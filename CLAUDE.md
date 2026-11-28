@@ -32,6 +32,8 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
    eAIP of de LVNL-MapServer, met de AIRAC erbij. Weet je het niet zeker, dan schrijf je
    "vereenvoudigd" of "nog te verifiëren", nooit een verzonnen regel.
    Gebruik **primaire bronnen** (LVNL, Eurocontrol); kopieën zoals de FAA NOTAM Search alleen ter vergelijking.
+   Uitzondering (Christian 28 nov): NOTAMs via EasyVFR/NOTAMbriefing (afgeleid van EAD) mogen als laag, met bron
+   "EAD via EasyVFR", de NOTAM-tekst erbij en de disclaimer dat de AIP en NOTAMs van LVNL leidend zijn.
    Disclaimer altijd zichtbaar: *alleen voor educatie*.
 2. **Live is heilig.** `main` = https://luchtruim3d.nl (GitHub Pages). Liever een dag
    niets publiceren dan iets dat op een telefoon stuk gaat. Bewaar vóór elke publicatie
@@ -67,7 +69,9 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
   pittig genoeg om ervaren spelers vast te houden. Elke missie heeft één leerdoel.
 - **Metadata zonder "spel"/"game" (Christian 23 nov).** Titel, beschrijving, og-tags, JSON-LD en
   manifest noemen de site educatief; zo komen we bij webfilters niet in de categorie Games.
-- **Privacy: geen cookiemelding, geen accounts met inloggen (Christian 23 nov).** localStorage
+- **Privacy: geen cookiemelding, geen eigen accounts (Christian 23 nov; verduidelijkt 28 nov).** Wij slaan nooit
+  gebruikersnamen of wachtwoorden op. Inloggen bij een derde (bv. "Inloggen met EasyVFR") mag als de gebruiker dat zelf kiest:
+  wachtwoord alleen bij die partij, token alleen in het geheugen. localStorage
   alleen functioneel en lokaal, zonder ID's. Analytics alleen anoniem en cookieloos, binnen AVG en
   Telecommunicatiewet; bij twijfel de strengste variant (minder meten > een melding).
 

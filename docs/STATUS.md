@@ -17,11 +17,17 @@
 
 ## Eerstvolgende stappen
 1. A55-test kantelen (wip/kantel-laad) → develop → suite → **live** (met release/<datum>).
-2. Bugs 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
-3. Dan BACKLOG-volgorde (U5 tempo per toestel bij de UX-story).
+2. Bugs: **0h stotter mobiel (meten → vangnet → opwarmen; dinsdag eerst)**, 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
+3. Heel NL: rode tests wip/tiles → preview + A55-meting (Christian test 11–14 dec); 'Heel NL missies' (De Kooy, Teuge; velden met PJA vallen af als landdoel).
+4. NOTAM: route "Inloggen met EasyVFR" gekozen (BACKLOG P3, N1–N4). Wacht op EasyVFR (call 1–4 dec) en LVNL GIS; AUP wacht op NOP Office.
+5. Dan BACKLOG-volgorde (U5 tempo per toestel bij de UX-story).
+
+## Reset-push (Christian 25 nov)
+- Reset geldig t/m 10 dec. 27 nov–4 dec heel NL voorbereiden; 7–10 dec bouwen; Christian test 11–14 dec, vóór Mexico (15 dec).
 
 ## Werkwijze
-- Suite **nooit 4 processen tegelijk** (kantelen/fps worden rood); twee helften (`--forms desk,p7` / `--forms p7l,se`, eigen `E2E_PORT`, `python3 -u`) of `tools/suite.py`. `THREE_DIR=/home/user/luchtruim3d/.devenv/node_modules/three` in worktrees.
-- Docs gaan via de claude/…-branch en mee bij publicatie (direct naar main pushen wordt geweigerd).
+- Suite **nooit 4 processen tegelijk** (kantelen/fps worden rood); twee helften (`--forms desk,p7` / `--forms p7l,se`, eigen `E2E_PORT`, `python3 -u`, time-out 7000 s) of `tools/suite.py`; géén andere browsertests tegelijk. Worktrees: `THREE_DIR=<repo>/.devenv/node_modules/three`. Merge-conflicten: `python tools/merge_resolve.py <label> index.html tools/e2e.py` (det-lijst nakijken).
+- Docs via de claude/…-branch, mee bij publicatie. **Eerst de nieuwste BACKLOG/docs van main ophalen vóór je commit** (Christian).
 - 1 SP ≈ 11 M tokens (Christian: 21% bij 240 M).
-- NOTAM: geen NOTAMs in de app tot er een geverifieerde primaire bron is (EAD Basic: voorwaarden lezen; LOG 28 nov).
+- OSM heel NL verversen: Action **data-osm-pbf** (workflow_dispatch op main, 23 min). Een push die `tools/fetch_osm.py` wijzigt op een wip-branch start óók `data-osm` (wist data/osm): annuleren als dat niet de bedoeling is.
+- NOTAM: nog geen NOTAMs in de app; eerst N1 (CORS/app). Homebriefing-data nooit gebruiken (voorwaarden).
