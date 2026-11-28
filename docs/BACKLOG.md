@@ -84,7 +84,6 @@ Nieuwe feedback (chat, app, testers) komt hier binnen; issues met label `feedbac
 - Niederrhein TMZ squawk/frequentie (DFS-AIP). *(CTR buiten openingstijden en eerste oproep Tower: geverifieerd 28 nov, zie CLAUDE.md)*
 
 ## Open vragen aan Christian
-- NOTAM-route EasyVFR botst met twee regels in CLAUDE.md: (1) grens 1 'primaire bronnen (LVNL, Eurocontrol); kopieën alleen ter vergelijking' (EasyVFR haalt NOTAMs uit EAD, is zelf geen primaire bron); (2) 'geen accounts met inloggen'. Voorstel: (1) toegestaan als laag met bron 'EAD via EasyVFR' en de NOTAM-tekst zelf erbij, LVNL blijft leidend; (2) gaat over eigen accounts, inloggen bij een derde op verzoek van de gebruiker mag. Christian bevestigt, dan CLAUDE.md aanpassen.
 - Vught 's avonds onzichtbaar: niet te reproduceren (EHP29 is H24 en in de app altijd actief). Zie je het nog, stuur dan een screenshot met tijd en modus.
 - Verduidelijkingsmails feedback: per stuk goedkeuren of vaste standaardvraag? → I
 - "Test GitHub Issues als backlog-werkvorm" (P3, 23 nov): nog nodig nu BACKLOG.md de enige lijst is? Zo niet: schrappen.
