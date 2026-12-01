@@ -21,7 +21,7 @@
 1. A55-test kantelen (wip/kantel-laad) → develop → suite → **live** (met release/<datum>).
 2. Bugs: **0h stotter mobiel: stap 1–2 klaar (wip/opwarmen), wacht op A55-meting met gl-tellers → dan gericht stap 3/4**, 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
 3. Heel NL: rode tests wip/tiles → preview + A55-meting (Christian test 11–14 dec); 'Heel NL missies' (De Kooy, Teuge; velden met PJA vallen af als landdoel).
-4. NOTAM: route "Inloggen met EasyVFR" gekozen (BACKLOG P3, N1–N4). Wacht op EasyVFR (call 1–4 dec) en LVNL GIS; AUP wacht op NOP Office.
+4. NOTAM: route "Inloggen met EasyVFR" gekozen (BACKLOG P3, N1–N4). Wacht op EasyVFR (call 1–4 dec; 1 dec nog niets gehoord) en LVNL GIS (30 nov doorgezet naar een collega); AUP wacht op NOP Office.
 5. Dan BACKLOG-volgorde (U5 tempo per toestel bij de UX-story).
 
 ## Reset-push (Christian 25 nov)
