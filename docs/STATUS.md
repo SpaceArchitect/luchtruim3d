@@ -1,8 +1,7 @@
 # Status — lees dit eerst
 
-> ⛽ **Budget vanavond (sessie di 1 dec 2026, 22:47): max ±10 SP (10% van de weeklimiet).** Christian 1 dec: dit **vervangt voor deze sessie** de normale ±25 SP-eis uit CLAUDE.md en de geplande taak ('niet stoppen onder het doel' geldt vanavond dus bij 10). Stop ruim op tijd, werk STATUS/LOG bij. Vanaf de volgende sessie weer ±25 SP, tenzij Christian anders zegt. Haal deze regel aan het eind van de sessie weg.
 
-*Bijgewerkt: 28 nov 2026 21u (sessie 27–28 nov). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. **Elke sessie door tot ±25 SP, ook als je op Christian wacht** (CLAUDE.md).*
+*Bijgewerkt: 1 dec 2026 (sessie 1 dec, budget 10 SP). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. **Elke sessie door tot ±25 SP, ook als je op Christian wacht** (CLAUDE.md).*
 
 ## Live
 - https://luchtruim3d.nl = `main` **28 nov 09:58 UTC** (5bf56cf): laadscherm, RT per blok, TRA/TSA-uitleg, dagelijkse uitdaging, AIRAC-vangnet. Terugdraaien: `release/2026-11-28-2`, `release/2026-11-28`, ouder.
@@ -12,6 +11,7 @@
 - Volledige suite 28 nov 20u: 336/338; rood = 2 kanteltests p7l → **echte bug** (zie hieronder). Niet live tot groen + telefoontest.
 
 ## Half af (werkbranches)
+- **`wip/opwarmen`** (1 dec, op develop): GPU-lek ballon dicht (elk frame een nieuwe GL-buffer), meetlat ?fps=1 met WebGL-tellers per traag frame, opwarmen na elke 'Missie klaarzetten'; vangnet d_no_new_gpu. **Christian (bundelen met de kanteltest):** A55 staand, motor, `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/opwarmen/index.html?fps=1` → ▶, 10 s vliegen, screenshot van het groene vak (traagste frames + 'gl …'-regel wijst de oorzaak aan).
 - **`wip/kantel-laad`**: kantelen ging uit na het laadscherm op een trage telefoon (terugval-wekker 2,5 s liep door tijdens zwaar werk). Fix: alleen 'stille' tijd telt. Test d_tilt_long_task (faalde eerst). **Raakt kantelen → Christian test op de A55 vóór live.** Daarna: merge in develop → volledige suite (`tools/suite.py` of twee helften) → live.
 - **`wip/ios-strook`**: grijze strook rechts op iPhone (Raquel); canvas herstelt zichzelf. Test d_view_fills; nog niet gedraaid.
 - **`wip/test-split`**: `tools/suite.py` = 64 tests parallel op 4 cores, 14 tijdgevoelige los (idee Christian). Eén keer naast de oude manier draaien, dan standaard.
@@ -19,7 +19,7 @@
 
 ## Eerstvolgende stappen
 1. A55-test kantelen (wip/kantel-laad) → develop → suite → **live** (met release/<datum>).
-2. Bugs: **0h stotter mobiel (meten → vangnet → opwarmen; dinsdag eerst)**, 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
+2. Bugs: **0h stotter mobiel: stap 1–2 klaar (wip/opwarmen), wacht op A55-meting met gl-tellers → dan gericht stap 3/4**, 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
 3. Heel NL: rode tests wip/tiles → preview + A55-meting (Christian test 11–14 dec); 'Heel NL missies' (De Kooy, Teuge; velden met PJA vallen af als landdoel).
 4. NOTAM: route "Inloggen met EasyVFR" gekozen (BACKLOG P3, N1–N4). Wacht op EasyVFR (call 1–4 dec) en LVNL GIS; AUP wacht op NOP Office.
 5. Dan BACKLOG-volgorde (U5 tempo per toestel bij de UX-story).
