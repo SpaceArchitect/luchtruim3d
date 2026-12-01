@@ -1,5 +1,7 @@
 # Status — lees dit eerst
 
+> ⛽ **Budget vanavond (sessie di 1 dec 2026, 22:47): max ±10 SP (10% van de weeklimiet).** Christian 1 dec: dit **vervangt voor deze sessie** de normale ±25 SP-eis uit CLAUDE.md en de geplande taak ('niet stoppen onder het doel' geldt vanavond dus bij 10). Stop ruim op tijd, werk STATUS/LOG bij. Vanaf de volgende sessie weer ±25 SP, tenzij Christian anders zegt. Haal deze regel aan het eind van de sessie weg.
+
 *Bijgewerkt: 28 nov 2026 21u (sessie 27–28 nov). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. **Elke sessie door tot ±25 SP, ook als je op Christian wacht** (CLAUDE.md).*
 
 ## Live
