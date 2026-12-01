@@ -1452,7 +1452,7 @@ function placeLabels(){lmMinSize();
   /* 0j (Christian 1 dec): volgorde = soort + afstand. Alleen 'soort' liet een stad of herkenningspunt op 40 km vóór een CTR op 5 km gaan (prio 1,5–2 vs 1–3).
      Nu telt elke 15 km als één prioriteitsstap: luchtruim dichtbij eerst, dan plaatsen/herkenningspunten van dichtbij naar ver (oriëntatie blijft). */
   const pr=L=>L.prio+(L.d||0)/15-(L.prev?0.5:0);list.sort((a,b)=>pr(a)-pr(b)||a.idx-b.idx);
-  const AR=acRect();/* 1 dec (Christian, A55 kaartmodus): toestel staat ook in de kaart in beeld → labels ook daar eromheen (was alleen vliegmodus) */
+  const AR=(()=>{const A=acRect();return A&&((typeof MODE!=='undefined'&&MODE==='fly')||(A[2]-A[0])*(A[3]-A[1])>400)?A:null;})();/* 1 dec (Christian, A55 kaartmodus): toestel staat ook in de kaart in beeld → labels ook daar eromheen (was alleen vliegmodus); een stipje in de verte (< 400 px²) blokkeert niets (d_label_near_air p7l: CTR-label weg door 11×2 px toestel) */
   /* Christian 26 nov: niet te druk. Budget: luchtruim, doel en sonde altijd; de rest (wegen, water, plaatsen, herkenningspunten, terreinen) samen ≤ 15% van het scherm in de kaart, ≤ 10% in vliegmodus. Al getoond = 10% marge (geen knipperen). */
   const FLY=typeof MODE!=='undefined'&&MODE==='fly',BUD=W*H*(FLY?.10:.15);let usedA=0;// Christian 25 nov: labels bedekten het eigen toestel → vrije zone; hysterese (al getoond = kleinere marge) tegen knipperen
   for(const L of list){if(!L.ok)continue;if(!L.w){const e=L.el,hid=e.style.display!=='block';if(hid){e.style.visibility='hidden';e.style.display='block';}L.w=e.offsetWidth||80;L.h=e.offsetHeight||16;if(hid){e.style.display='none';e.style.visibility='';}}/* stotter-a: per label meten (zoals vóór 26 nov 20:58) */

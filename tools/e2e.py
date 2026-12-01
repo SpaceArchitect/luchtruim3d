@@ -1516,9 +1516,9 @@ async def d_label_near_air(a):  # 0j (Christian 1 dec, A55): 'ik moet er bovenop
     for ident in ('EHEH', 'EHVK'):
         r = await a.ev("""(id)=>new Promise(res=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===id),L=f.label,p=L.pos3();
           const dir=new v.THREE.Vector3(p.x,0,p.z).normalize().multiplyScalar(-1);if(!isFinite(dir.x))dir.set(1,0,0);
-          const c=p.clone().setY(0).addScaledVector(dir,-30);c.y=4;v.camera.position.copy(c);v.controls.target.copy(c.clone().addScaledVector(dir,6).setY(0.3));v.controls.update();
+          const c=p.clone().setY(0).addScaledVector(dir,-30);c.y=4;v.camera.position.copy(c);v.controls.target.copy(c.clone().addScaledVector(dir,6).setY(2.6));v.controls.update();
           let k=0;const g=()=>{if(++k<12){requestAnimationFrame(g);return;}const cam=v.camera.position,far=[];
-            res({show:!!L.show,ok:!!L.ok,d:+L.pos3().distanceTo(cam).toFixed(1),far})};requestAnimationFrame(g);})""", ident)
+            const q=L.pos3().project(v.camera);res({show:!!L.show,ok:q.z<1&&Math.abs(q.x)<.9&&Math.abs(q.y)<.9,d:+L.pos3().distanceTo(cam).toFixed(1),far})};requestAnimationFrame(g);})""", ident)
         if r['ok'] and not r['show']: bad.append(f"kaart {ident}: label op {r['d']} km in beeld maar niet getoond")
         if not r['ok']: bad.append(f"kaart {ident}: testopzet: label niet in beeld ({r['d']} km)")
     ok(not bad, f'luchtruimlabels dichtbij: {bad}')
