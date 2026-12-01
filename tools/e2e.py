@@ -966,6 +966,19 @@ async def d_labels_off_aircraft(a):  # Christian 25 nov (Pixel liggend): labels 
             if(++k>=n)res({bad:[...new Set(bad)],sh});else requestAnimationFrame(f);};requestAnimationFrame(f);})''', 20)
         bad += [f'{ident}: {b}' for b in r['bad']]; shown += r['sh']
     ok(shown > 0, 'geen enkel label zichtbaar in vliegmodus (test bewijst niets)')
+    # 1 dec (Christian, A55 liggend): in de kaartmodus staat het toestel ook in beeld, en daar lag een label (Modelvliegen Netersel) erover → ook de kaart
+    await a.hit('#btnMode'); await a.frames(3); await a.wait(600); shown_m = 0
+    for ident in ('EHEH', 'EHDL', 'EHVK', 'EHGR'):
+        await a.ev('''(id)=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===id);const [x,n]=f.lp;Object.assign(v.PLANE,{x:x-3,n:n-3,alt:1500,hdg:45})}''', ident)
+        await a.frames(2)
+        await a.ev('''()=>{const v=window.__vfr;const m=v.model();m.updateMatrixWorld(true);const p=m.getWorldPosition(new v.THREE.Vector3());v.controls.target.copy(p);v.camera.position.set(p.x+1.2,p.y+1,p.z+1.6);v.controls.update()}''')
+        await a.frames(3)
+        r = await a.ev('''n=>new Promise(res=>{const v=window.__vfr,L=v.labels;for(const l of L){l.prev=Math.random()<.5;}let k=0,bad=[],sh=0;
+          const f=()=>{const A=v.acRect();if(A)for(const l of L){if(l.el.style.display!=='block')continue;sh++;const b=l.el.getBoundingClientRect();
+            if(b.left<A[2]&&b.right>A[0]&&b.top<A[3]&&b.bottom>A[1])bad.push(l.el.textContent.slice(0,30));}
+            if(++k>=n)res({bad:[...new Set(bad)],sh,A:!!A});else requestAnimationFrame(f);};requestAnimationFrame(f);})''', 20)
+        bad += [f'kaart {ident}: {b}' for b in r['bad']]; shown_m += r['sh'] if r['A'] else 0
+    ok(shown_m > 0, 'kaart: toestel of labels niet in beeld (test bewijst niets)')
     ok(not bad, f'label over het eigen toestel: {bad[:4]}')
 
 async def d_fail_restart(a):  # Christian 26 nov: fout vóór keerpunt 1 (verboden gebied, geen klaring) → meteen stoppen met de reden, ↻ opnieuw of toch door
@@ -1457,6 +1470,59 @@ async def d_no_new_gpu(a):  # 1 dec (BACKLOG 0h, A55: 140 + 62 ms render ±2 s n
         if r: bad.append(f'{ac}: {r}')
     ok(not bad, f'nieuw GPU-werk tijdens het vliegen (WebGL-aanroepen in 10 s): {bad}')
 
+async def d_tempo_start(a):  # 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóór EHP29 → omkeren onmogelijk → direct mislukt). Klasse: elke vaste missie,
+    # elk toestel, op het hoogste tempo starten → (1) de omkeerafstand past vóór het eerste gebied op de koers; (2) zweef/motor: écht vliegen, bij de
+    # eerste melding ▶, 2 s reactie, dan vol omdraaien → geen overtreding (een TRA als leerdoel mag je in). Alleen wat de gebruiker kan (▶, stuurknop), geen teleport.
+    await a.hit('#modal [data-ac=motor]'); await a.frames(3)
+    bad, n = [], 0
+    for ac in ('glider', 'motor', 'balloon'):
+        if (await a.v('v.ACTYPE')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
+        for mid in await a.ev('(ac)=>window.__vfr.MISSIONS.filter(m=>m.ac===ac).map(m=>m.id)', ac):
+            await a.ev('(id)=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(v.MISSIONS.filter(x=>x.ac===v.ACTYPE&&x.id!==id).map(x=>x.id)));v.setTempo(6);v.newTask()}', mid)
+            await a.frames(2)
+            r = await a.ev('()=>{const v=window.__vfr,P=v.PLANE,h=v.scanAhead(P.hdg*Math.PI/180,30);return {id:(v.MISSION||{}).id,ti:v.TEMPOS?null:null,t:+document.getElementById("tChip").textContent.replace(/[^0-9]/g,""),need:v.turnNeed(+document.getElementById("tempo").value),d:h&&h.d,f:h&&h.f.ident}}')
+            if r['id'] != mid: continue
+            n += 1
+            if r['d'] is not None and r['need'] > r['d']: bad.append(f"{mid} ×{r['t']}: omkeren kost {r['need']:.1f} km, {r['f']} op {r['d']} km"); continue
+            if ac == 'balloon' or r['d'] is None or r['d'] > 25: continue
+            await a.hit('#btnPause'); f = r['f']; turned, inside = False, False
+            for _ in range(900):
+                await a.frames(1)
+                q = await a.ev('(f)=>{const v=window.__vfr;return {p:v.PAUSED,n:(v.NOTICE||"").replace(/<[^>]+>/g,"").slice(0,70),in:v.FAILS.size>0||/mislukt/.test(v.NOTICE||""),h:v.PLANE.hdg}}', f)
+                if q['in']: inside = True; break
+                if q['p'] and not turned:
+                    await a.hit('#btnPause'); await a.wait(2000)  # ▶, dan 2 s reactie
+                    await a.ev("()=>{window.__vfr.keys['arrowright']=true}"); h0 = q['h']; turned = True
+                elif q['p']: await a.hit('#btnPause')
+                if turned and abs(((q['h'] - h0 + 540) % 360) - 180) > 170: break
+            await a.ev("()=>{window.__vfr.keys['arrowright']=false}")
+            if inside: bad.append(f"{mid} ×{r['t']}: toch {f} in (start {r['d']} km ervoor, gedraaid={turned}, {q['n']})")
+    await a.ev('()=>window.__vfr.setTempo(0)')
+    ok(n >= 10, f'te weinig missies gestart: {n}')
+    ok(not bad, f'tempo bij missiestart: niet op tijd om te keren: {bad}')
+
+async def d_label_near_air(a):  # 0j (Christian 1 dec, A55): 'ik moet er bovenop zitten voor een luchtruimlabel, dorpen op 50 km zie ik wel'.
+    # Klasse: luchtruim dichtbij gaat vóór plaatsen ver weg. (1) vliegen: 3 km buiten de rand van een CTR (wegvliegend, dus niet 'vooruit') = dichtbij;
+    # (2) kaart, ingezoomd: een luchtruimlabel op 30 km in beeld staat er (plaatsen/herkenningspunten blijven: Christian 1 dec, oriëntatie).
+    await a.fly('glider'); bad = []
+    for ident in ('EHEH', 'EHVK', 'EHGR', 'EHDL'):
+        r = await a.ev("""(id)=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===id);if(!f)return 'geen '+id;const [cx,cn]=f.lp;
+          for(const b of [0,90,180,270]){const h=b*Math.PI/180;let d=0;while(d<40&&v.featsAt(cx+Math.sin(h)*d,cn+Math.cos(h)*d).includes(f))d+=.1;
+            const x=cx+Math.sin(h)*(d+3),n=cn+Math.cos(h)*(d+3);if(v.featsAt(x,n).includes(f))continue;
+            Object.assign(v.PLANE,{x,n,alt:1000,hdg:b,bank:0,pitch:0});for(const g of v.LAYERS)v.WARNED.add(g.ident);v.NOTICE='';v.PAUSED=true;v.hudTick();
+            if(!f.near)return id+' '+b+'°: 3 km buiten de rand niet "dichtbij"';}return ''}""", ident)
+        if r: bad.append(r)
+    await a.hit('#btnMode'); await a.frames(3); await a.wait(600)
+    for ident in ('EHEH', 'EHVK'):
+        r = await a.ev("""(id)=>new Promise(res=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===id),L=f.label,p=L.pos3();
+          const dir=new v.THREE.Vector3(p.x,0,p.z).normalize().multiplyScalar(-1);if(!isFinite(dir.x))dir.set(1,0,0);
+          const c=p.clone().setY(0).addScaledVector(dir,-30);c.y=4;v.camera.position.copy(c);v.controls.target.copy(c.clone().addScaledVector(dir,6).setY(0.3));v.controls.update();
+          let k=0;const g=()=>{if(++k<12){requestAnimationFrame(g);return;}const cam=v.camera.position,far=[];
+            res({show:!!L.show,ok:!!L.ok,d:+L.pos3().distanceTo(cam).toFixed(1),far})};requestAnimationFrame(g);})""", ident)
+        if r['ok'] and not r['show']: bad.append(f"kaart {ident}: label op {r['d']} km in beeld maar niet getoond")
+        if not r['ok']: bad.append(f"kaart {ident}: testopzet: label niet in beeld ({r['d']} km)")
+    ok(not bad, f'luchtruimlabels dichtbij: {bad}')
+
 async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer haperingen, stabiele 30 fps is een harde eis'). Klasse: geen uitschieters in hoofdthread-werk
     # in 10 s vliegen na het laadscherm, per toestel. Timers (achtergrondwerk zoals de generator): > 25 ms = fout. Animatieframes: > max(40 ms, 4× de mediaan) = fout
     # (28 nov: los gemeten max 9–12 ms bij mediaan 4–7; uitschieters tot 39 ms kwamen alleen van twee browsers tegelijk op deze machine)
@@ -1898,7 +1964,7 @@ async def main():
     seed = o.seed if o.seed is not None else random.randrange(10**6)
     url = serve()
     smoke = [('laden', t_load), ('kaart+sonde', t_map_probe), ('3 toestellen', t_aircraft), ('modusknop 1 regel', t_modebtn), ('één menu', t_one_menu), ('overlap', t_overlap), ('draaien', t_rotate)]
-    det = [('opdracht "vlieg naar"', d_task_text), ('ballondoel bereikbaar met de wind', d_balloon_reachable), ('buitenlandse CTR: radio-info', d_foreign_ctr), ('banner RMZ 1 regel', d_banner_rmz), ('geweigerde klaring op tijd', d_refused), ('klaring aangrenzend gebied', d_adjacent_clearance), ('waarschuwing 2–20 s vooraf', d_warn_lead), ('RMZ Volkel: eerst oproepen', d_rmz_call), ('doel als lijn', d_goal_line), ('ballon voorbij doel', d_balloon_past), ('geslaagd met klaring', d_clearance_success), ('geen klasse G buiten NL', d_outside_nl), ('camera slepen/knijpen zonder schokken', d_touch_smooth), ('kantelen', d_tilt), ('camera: geen sprong, niet direct terugveren', d_cam_no_jump), ('panelpunten 14 nov', d_panel_fixes), ('waarschuwing niet afgekapt', d_ahead_full), ('opdracht vanaf de sonde', d_probe_task), ('kantelen na draaien staand↔liggend', d_tilt_rotate), ('kantelen standaard + knoppen weg', d_tilt_default), ('toetsen zoals MSFS', d_msfs_keys), ('ballon: ↑ = branden', d_balloon_keys), ('sneltoetskaart', d_keycard), ('spatie bij keerpunten', d_space_waypoints), ('kantelen: terugval naar knoppen', d_tilt_fallback), ('kantelen blijft aan na laadscherm', d_tilt_long_task), ('kantel-looping + ballon', d_tilt_loop_balloon), ('RMZ: oproepen vanuit de RMZ', d_rmz_inside_call), ('zoomen desktop', d_zoom_desktop), ('opstijgen met kantelen', d_tilt_takeoff), ('alles aan + labels aan/uit', d_defaults_labels), ('doelbaken', d_goal_marker), ('tik op melding = verder', d_tap_notice), ('geen z-fighting grondlijnen', d_no_zfight), ('bruggen niet te groot', d_bridge_size), ('3D-herkenningspunten niet te groot', d_lm_size), ('labels: budget en geen overlap', d_label_budget), ('fout in missie: opnieuw of door', d_fail_restart), ('Start na missie = volgende', d_start_next), ('grondring op de grond', d_hg_ring_ground), ('vario = echte stijgsnelheid', d_vario_real), ('rivier-/wegdoel = hele rivier', d_line_goal_whole), ('alles aanklikbaar (ook ENR 5.5)', d_click_all), ('camera liggend dichtbij', d_chase_landscape), ('labels niet over het toestel', d_labels_off_aircraft), ('toestel wisselen via toesteltje', d_ac_switch), ('landen in de stad', d_land_city), ('kantelen geleidelijk', d_tilt_analog), ('missies', d_missions), ('open menu ligt bovenop', d_menu_on_top), ('niet haperen bij missies', d_no_freeze), ('▶ start zonder vastlopen', d_start_smooth), ('laadscherm', d_loading), ('canvas dekt het scherm', d_view_fills), ('geen code in zichtbare tekst', d_no_code_in_text), ('infovak na kaart → vliegen', d_info_after_map), ('TRA/TSA: hoe weet je of het actief is', d_tra_status), ('na weigering zelf omkeren', d_refuse_turn), ('30 fps tijdens het vliegen', d_smooth_flight), ('geen nieuw GPU-werk na het laadscherm', d_no_new_gpu), ('generator niet tijdens het vliegen', d_gen_bg_idle), ('RT per blok', d_rt_advice), ('missiegenerator', d_generator), ('gedeelde ENR 5.5-terreinen (Malden)', d_shared_sites), ('geen voorbeeldcircuit', d_no_circuit), ('P-gebieden H24 zichtbaar', d_h24_always), ('labels knipperen niet', d_labels_steady), ('missies echt uitvliegen', d_missions_flown), ('draaien staand↔liggend (echt)', d_tilt_rotate_real), ('lierterreinen', d_winch_sites), ('ENR 5.5-terreinen', d_enr55_sites), ('sonde liggend als lade', d_landscape_probe), ('paradropzones: eigen grens en operator', d_para_text), ('klaring CTR dekt RMZ (Deelen)', d_ctr_covers_rmz), ('kantelen na pauze/missie', d_tilt_pause_edges), ('kantelen: melding in de bocht', d_tilt_notice_bend), ('bruggen Maas/Waal', d_bridges), ('doorsnede', d_cross_section), ('rondleiding', d_tour), ('herkenningspunten', d_landmarks), ('dagelijkse uitdaging', d_daily)]
+    det = [('opdracht "vlieg naar"', d_task_text), ('ballondoel bereikbaar met de wind', d_balloon_reachable), ('buitenlandse CTR: radio-info', d_foreign_ctr), ('banner RMZ 1 regel', d_banner_rmz), ('geweigerde klaring op tijd', d_refused), ('klaring aangrenzend gebied', d_adjacent_clearance), ('waarschuwing 2–20 s vooraf', d_warn_lead), ('RMZ Volkel: eerst oproepen', d_rmz_call), ('doel als lijn', d_goal_line), ('ballon voorbij doel', d_balloon_past), ('geslaagd met klaring', d_clearance_success), ('geen klasse G buiten NL', d_outside_nl), ('camera slepen/knijpen zonder schokken', d_touch_smooth), ('kantelen', d_tilt), ('camera: geen sprong, niet direct terugveren', d_cam_no_jump), ('panelpunten 14 nov', d_panel_fixes), ('waarschuwing niet afgekapt', d_ahead_full), ('opdracht vanaf de sonde', d_probe_task), ('kantelen na draaien staand↔liggend', d_tilt_rotate), ('kantelen standaard + knoppen weg', d_tilt_default), ('toetsen zoals MSFS', d_msfs_keys), ('ballon: ↑ = branden', d_balloon_keys), ('sneltoetskaart', d_keycard), ('spatie bij keerpunten', d_space_waypoints), ('kantelen: terugval naar knoppen', d_tilt_fallback), ('kantelen blijft aan na laadscherm', d_tilt_long_task), ('kantel-looping + ballon', d_tilt_loop_balloon), ('RMZ: oproepen vanuit de RMZ', d_rmz_inside_call), ('zoomen desktop', d_zoom_desktop), ('opstijgen met kantelen', d_tilt_takeoff), ('alles aan + labels aan/uit', d_defaults_labels), ('doelbaken', d_goal_marker), ('tik op melding = verder', d_tap_notice), ('geen z-fighting grondlijnen', d_no_zfight), ('bruggen niet te groot', d_bridge_size), ('3D-herkenningspunten niet te groot', d_lm_size), ('labels: budget en geen overlap', d_label_budget), ('fout in missie: opnieuw of door', d_fail_restart), ('Start na missie = volgende', d_start_next), ('grondring op de grond', d_hg_ring_ground), ('vario = echte stijgsnelheid', d_vario_real), ('rivier-/wegdoel = hele rivier', d_line_goal_whole), ('alles aanklikbaar (ook ENR 5.5)', d_click_all), ('camera liggend dichtbij', d_chase_landscape), ('labels niet over het toestel', d_labels_off_aircraft), ('toestel wisselen via toesteltje', d_ac_switch), ('landen in de stad', d_land_city), ('kantelen geleidelijk', d_tilt_analog), ('missies', d_missions), ('open menu ligt bovenop', d_menu_on_top), ('niet haperen bij missies', d_no_freeze), ('▶ start zonder vastlopen', d_start_smooth), ('laadscherm', d_loading), ('canvas dekt het scherm', d_view_fills), ('geen code in zichtbare tekst', d_no_code_in_text), ('infovak na kaart → vliegen', d_info_after_map), ('TRA/TSA: hoe weet je of het actief is', d_tra_status), ('na weigering zelf omkeren', d_refuse_turn), ('30 fps tijdens het vliegen', d_smooth_flight), ('geen nieuw GPU-werk na het laadscherm', d_no_new_gpu), ('tempo bij missiestart: omkeren past', d_tempo_start), ('luchtruimlabels dichtbij', d_label_near_air), ('generator niet tijdens het vliegen', d_gen_bg_idle), ('RT per blok', d_rt_advice), ('missiegenerator', d_generator), ('gedeelde ENR 5.5-terreinen (Malden)', d_shared_sites), ('geen voorbeeldcircuit', d_no_circuit), ('P-gebieden H24 zichtbaar', d_h24_always), ('labels knipperen niet', d_labels_steady), ('missies echt uitvliegen', d_missions_flown), ('draaien staand↔liggend (echt)', d_tilt_rotate_real), ('lierterreinen', d_winch_sites), ('ENR 5.5-terreinen', d_enr55_sites), ('sonde liggend als lade', d_landscape_probe), ('paradropzones: eigen grens en operator', d_para_text), ('klaring CTR dekt RMZ (Deelen)', d_ctr_covers_rmz), ('kantelen na pauze/missie', d_tilt_pause_edges), ('kantelen: melding in de bocht', d_tilt_notice_bend), ('bruggen Maas/Waal', d_bridges), ('doorsnede', d_cross_section), ('rondleiding', d_tour), ('herkenningspunten', d_landmarks), ('dagelijkse uitdaging', d_daily)]
     async with async_playwright() as p:
         try:
             b = await p.chromium.launch(args=ARGS)

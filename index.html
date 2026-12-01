@@ -1436,7 +1436,7 @@ function placeLabels(){lmMinSize();
     if(L.isSlice&&!SLICE_ON)return false;
     if(L.ref&&typeof MODE!=='undefined'&&MODE==='fly'&&!L.ref.near)return false;
     if(L.isAir&&L.ref&&(typeof MODE==='undefined'||MODE!=='fly')&&!L.ref.forceShow){// kaart: label aan/uit op afstand (geen vervaging); gevaren reiken verder
-      const vd=camera.position.distanceTo(controls.target),far=vd*(HAZ.has(L.ref.layer)?1.6:1.0)*(L.prev?1.1:1);if(L.pos3().distanceTo(cam)>Math.max(far,25))return false;}
+      const vd=camera.position.distanceTo(controls.target),far=vd*(HAZ.has(L.ref.layer)?1.6:1.0)*(L.prev?1.1:1);if(L.pos3().distanceTo(cam)>Math.max(far,(HAZ.has(L.ref.layer)?45:35)*(L.prev?1.1:1)))return false;}/* 0j: luchtruim reikt minstens zo ver als plaatsnamen (was 25 vs 45) */
     if(L.isPin&&MODE==='fly')return false;
     if(L.isGoal&&!goalViz.visible)return false;
     if(L.isHg&&(!vis.gld||RELAX||L.pos3().distanceTo(cam)>(MODE==='fly'?15:60)))return false;
@@ -1449,8 +1449,10 @@ function placeLabels(){lmMinSize();
     if(typeof MODE!=='undefined'&&MODE==='fly'&&(L.tickFt!==undefined||L.isSlice))return false;
     return true;});
   for(const L of list){const p=L.pos3();L.d=p.distanceTo(cam);v.copy(p).project(camera);L.sx=(v.x+1)/2*W;L.sy=(1-v.y)/2*H;L.ok=v.z<1&&L.sx>-50&&L.sx<W+50&&L.sy>-20&&L.sy<H+20;}
-  list.sort((a,b)=>(a.prio-(a.prev?0.5:0))-(b.prio-(b.prev?0.5:0))||a.idx-b.idx);
-  const AR=typeof MODE!=='undefined'&&MODE==='fly'?acRect():null;
+  /* 0j (Christian 1 dec): volgorde = soort + afstand. Alleen 'soort' liet een stad of herkenningspunt op 40 km vóór een CTR op 5 km gaan (prio 1,5–2 vs 1–3).
+     Nu telt elke 15 km als één prioriteitsstap: luchtruim dichtbij eerst, dan plaatsen/herkenningspunten van dichtbij naar ver (oriëntatie blijft). */
+  const pr=L=>L.prio+(L.d||0)/15-(L.prev?0.5:0);list.sort((a,b)=>pr(a)-pr(b)||a.idx-b.idx);
+  const AR=acRect();/* 1 dec (Christian, A55 kaartmodus): toestel staat ook in de kaart in beeld → labels ook daar eromheen (was alleen vliegmodus) */
   /* Christian 26 nov: niet te druk. Budget: luchtruim, doel en sonde altijd; de rest (wegen, water, plaatsen, herkenningspunten, terreinen) samen ≤ 15% van het scherm in de kaart, ≤ 10% in vliegmodus. Al getoond = 10% marge (geen knipperen). */
   const FLY=typeof MODE!=='undefined'&&MODE==='fly',BUD=W*H*(FLY?.10:.15);let usedA=0;// Christian 25 nov: labels bedekten het eigen toestel → vrije zone; hysterese (al getoond = kleinere marge) tegen knipperen
   for(const L of list){if(!L.ok)continue;if(!L.w){const e=L.el,hid=e.style.display!=='block';if(hid){e.style.visibility='hidden';e.style.display='block';}L.w=e.offsetWidth||80;L.h=e.offsetHeight||16;if(hid){e.style.display='none';e.style.visibility='';}}/* stotter-a: per label meten (zoals vóór 26 nov 20:58) */
@@ -1855,7 +1857,7 @@ addEventListener('keydown',e=>{const t=e.target.tagName;if(t==='INPUT'||t==='SEL
   const k=(ACTYPE==='balloon'?null:KMAP[k0])||k0;/* 28 nov: MSFS-omkering alleen voor vliegtuigen; ballon W/↑ = branden (besluit 23 nov) */
   if(k===' '){e.preventDefault();/* Christian 21 nov: missie klaar → Spatie = volgende missie; keerpunt → Spatie = door naar het volgende */playNext();return;}
   if(k==='l'){startLoop();return;}if(k==='c'){camReset();return;}
-  if(k==='+'||k==='='){setTempo(TI+1);return;} if(k==='-'||k==='_'){setTempo(TI-1);return;}
+  if(k==='+'||k==='='){userTempo(TI+1);return;} if(k==='-'||k==='_'){setTempo(TI-1);return;}
   if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;});
 addEventListener('keyup',e=>{const k0=e.key.toLowerCase();keys[k0]=false;if(KMAP[k0])keys[KMAP[k0]]=false;});
 const releaseAll=()=>{for(const k in keys)keys[k]=false;if(typeof PTR!=='undefined'){PTR.clear();pinch0=null;dragging=false;}document.querySelectorAll('[data-k].on').forEach(b=>b.classList.remove('on'));};
@@ -1943,8 +1945,8 @@ $('optTilt').onchange=async e=>{if(e.target.checked){try{if(typeof DeviceOrienta
   else{removeEventListener('deviceorientation',onTilt);$('stillHint').hidden=true;keys['tl']=keys['tr']=keys['tu']=keys['td']=false;TAX.r=TAX.p=0;document.body.classList.remove('tiltmode');if(e.isTrusted!==false){try{localStorage.setItem('vfr3d_tilt','0');}catch(_){}}tiltNote('');}};
 function autoTilt(){/* S1c (Christian): op telefoon/tablet standaard kantelen, knoppen weg; geen sensor = knoppen terug; uitzetten in Weergave wordt onthouden */
   let pref=null;try{pref=localStorage.getItem('vfr3d_tilt');}catch(_){}
-  if(!matchMedia('(pointer:coarse)').matches||pref==='0'||$('optTilt').checked)return;$('optTilt').checked=true;$('optTilt').onchange({target:$('optTilt')});}$('tSlow').onclick=()=>setTempo(TI-1);$('tFast').onclick=()=>setTempo(TI+1);
-$('tempo').oninput=e=>setTempo(+e.target.value);
+  if(!matchMedia('(pointer:coarse)').matches||pref==='0'||$('optTilt').checked)return;$('optTilt').checked=true;$('optTilt').onchange({target:$('optTilt')});}$('tSlow').onclick=()=>setTempo(TI-1);$('tFast').onclick=()=>userTempo(TI+1);
+$('tempo').oninput=e=>userTempo(+e.target.value);
 
 const models={};
 {const white=new THREE.MeshBasicMaterial({color:0xffffff}),dark=new THREE.LineBasicMaterial({color:0x1c2024});
@@ -2110,6 +2112,7 @@ function pickTask(x,n,hdg,ac){let best=null;
   return f.t==='L'?`Vlieg naar <b>${f.name}</b> (${km} km)`+Q:`Vlieg naar de <b>${f.name}</b> (${km} km)`+Q;}// D2: 'vlieg naar', geen 'volg'; richting staat al in de pijl
 const GLINES=g=>g.lines||[g.pts];function goalDist(g,x,n){return g.pts?Math.min(...GLINES(g).map(p=>distPoly(x,n,p))):Math.hypot(g.x-x,g.n-n);}
 function goalNear(g,x,n){return g.pts?GLINES(g).map(p=>nearestOn(p,x,n)).reduce((b,q)=>Math.hypot(q[0]-x,q[1]-n)<Math.hypot(b[0]-x,b[1]-n)?q:b):[g.x,g.n];}
+function nearRing(f,x,n,R){for(const r of f.rings){const b=r.bb;if(!b||x<b[0]-R||x>b[2]+R||n<b[1]-R||n>b[3]+R)continue;if(distPoly(x,n,r)<=R||Math.hypot(r[0][0]-r[r.length-1][0],r[0][1]-r[r.length-1][1])>.01&&distPoly(x,n,[r[r.length-1],r[0]])<=R)return true;}return false;}
 function distPoly(x,n,pts){let m=1e9;for(let i=0;i<pts.length;i++){const [ax,an]=pts[i];if(pts.length===1||i===pts.length-1){m=Math.min(m,Math.hypot(ax-x,an-n));continue;}const [bx,bn]=pts[i+1],dx=bx-ax,dn=bn-an,L=dx*dx+dn*dn||1e-9,t=Math.max(0,Math.min(1,((x-ax)*dx+(n-an)*dn)/L));m=Math.min(m,Math.hypot(ax+t*dx-x,an+t*dn-n));}return m;}
 function towardTown(x0,n0,x,n){const br=(a,b)=>Math.atan2(a,b)*180/Math.PI,b0=br(x-x0,n-n0);let b=null,bd=1e9;for(const c of [...CITYXY,...TOWNXY]){if(c.nm==='Lommel')continue;const df=Math.abs(((br(c.x-x0,c.n-n0)-b0)+540)%360-180),dd=Math.hypot(c.x-x0,c.n-n0);if(df>35||dd<3)continue;const d=Math.hypot(c.x-x,c.n-n);if(d<bd){bd=d;b=c;}}return b?b.nm:'het doel';}
 // ---------- MISSIES (Christian 21 nov: 'interessantere missies dan 5 km rechtuit') ----------
@@ -2328,7 +2331,7 @@ function rtClick(k){const [act,arg]=k.split(':');
     CLR.add(RT.f.ident);WARNED.add(RT.f.ident);NOTICE=`✅ Klaring voor <b>${short(RT.f)}</b>. Blijf op ${RT.alt} ft: hoger of lager kan ander luchtruim zijn.<br><small>(vereenvoudigd) · ▶ = verder</small>`;RT=null;hudTick();}}
 let FAIL_SHOWN=false;
 function newTask(){const st=randomStart(ACTYPE);if(st.pending){TASK='';GOAL=null;PAUSED=true;NOTICE=GEN_WAIT;hudTick();return;}if(TILT)TILT.hist=[];/* geen koers/hoogte van de vorige opdracht terugzetten */Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg,bank:0,pitch:0});WARNED.clear();FAILS.clear();CLR.clear();REFUSED.clear();REFW.clear();
-  TASK=st.task||'';GOAL=st.task?{...LASTGOAL}:null;PAUSED=true;NOTICE=(st.task?`🎯 ${st.task}<br>`:'')+'<small>▶ = start</small>'+(MISSION&&!MISSION.day&&!RELAX?' <button class="nt day mini">📅 Vandaag</button>':'');chase(0,true);hudTick();}
+  TASK=st.task||'';GOAL=st.task?{...LASTGOAL}:null;PAUSED=true;NOTICE=(st.task?`🎯 ${st.task}<br>`:'')+'<small>▶ = start</small>'+(MISSION&&!MISSION.day&&!RELAX?' <button class="nt day mini">📅 Vandaag</button>':'');chase(0,true);hudTick();{const m=maxTempo();if(TI>m.ti){const t0=TEMPO();setTempo(m.ti);NOTICE+=`<br><small>⏱ Tempo ×${t0} → ×${TEMPO()}: zo kun je nog op tijd omkeren vóór <b>${short(m.f)}</b></small>`;hudTick();}}}
 function setHTML(el,h){if(el.__last!==h){el.__last=h;el.innerHTML=h;}}
 function setMode(m,ac){
   if(ONLY_MAP)m='map';if(ONLY_FLY&&m==='map')m='fly';
@@ -2442,19 +2445,27 @@ function status(inside,x,n){
   if(!inNL(x,n))sub.push('Buiten NL: data onvolledig');
   return {cls,head,tags,sub,radio};
 }
+/* Eerste gebied op de koers waarvoor je iets moet doen (klaring, oproepen, P/R/…); stappen van 0,5 km. Gebruikt door de waarschuwing én de tempobegrenzing (1 dec, 0f) */
+function scanAhead(h,maxD){for(let d=.5;d<=maxD;d+=.5){const ax=PLANE.x+Math.sin(h)*d,an=PLANE.n+Math.cos(h)*d;const here=applies(featsAt(ax,an),PLANE.alt);
+    const g=governing(here),gNow=governing(INSIDE);
+    if(needsClr(g)&&g!==gNow&&(!needsClr(gNow)||((AIPINFO[g.ident]||{}).freq!==(AIPINFO[gNow.ident]||{}).freq)))return {f:g,d,clr:true};
+    if(rzOf(here))return {f:rzOf(here),d,call:true};
+    const fs=here.filter(f=>!INSIDE.includes(f)&&['P','R','PJA','UAS','TRA','TSA','TMZ','RMZ','ATZ'].includes(f.layer));if(fs.length){fs.sort((a,b)=>(PRIO[a.layer]||9)-(PRIO[b.layer]||9));return {f:fs[0],d};}}return null;}
+/* 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóór EHP29, omkeren onmogelijk → direct mislukt). Draaien gaat in échte tijd, vooruit ×tempo: de afstand die je nodig hebt om zelf om te keren
+   (6 s reactie + 2,5 × draaicirkelstraal, zelfde formule als de waarschuwing) groeit met het tempo. Hoogste tempo waarbij dat nog past vóór het eerste gebied op de koers. */
+function turnNeed(ti){const spd=(ACTYPE==='balloon'?windAt(PLANE.alt).kt:AC[ACTYPE].kt)*1.852/3600*TEMPOS[ti],TR=AC[ACTYPE].turn?spd/(AC[ACTYPE].turn*Math.PI/180):0;return spd*6+2.5*TR;}
+function maxTempo(){if(MODE!=='fly'||RELAX)return {ti:TEMPOS.length-1};const a=scanAhead(PLANE.hdg*Math.PI/180,Math.max(6,turnNeed(TEMPOS.length-1)+1));if(!a)return {ti:TEMPOS.length-1};let ti=TEMPOS.length-1;while(ti>0&&turnNeed(ti)>a.d-.5)ti--;return {ti,f:a.f};}
+function userTempo(i){const m=maxTempo();if(i>TI&&i>m.ti){setTempo(Math.max(TI,m.ti));$('tChip').textContent='×'+TEMPO()+' max';$('tChip').title=`Sneller kan pas als je verder van ${short(m.f)} bent: anders kun je niet op tijd omkeren`;return;}setTempo(i);$('tChip').title='';}
 function hudTick(){if(MISSION&&MODE==='fly'){const p=[PLANE.x,PLANE.n];if(MLAST&&!PAUSED){const d=Math.hypot(p[0]-MLAST[0],p[1]-MLAST[1]);if(d<3)MDIST+=d;}MLAST=p;}document.body.classList.toggle('menuopen',!$('panel').classList.contains('hidden')||!$('a11y').classList.contains('hidden')||!$('timePop').classList.contains('hidden'));if(PAUSED&&TAKEOFF_ASKED&&PLANE.alt<=0&&NOTICE){const up=keys['arrowup']||keys['w']||keys['tu'];if(!up)TO_WAIT=false;else if(!TO_WAIT){PAUSED=false;NOTICE='';}}
   const px=MODE==='fly'?PLANE.x:PROBE.x,pn=MODE==='fly'?PLANE.n:PROBE.n,alt=curAlt();
   COLUMN=featsAt(px,pn);INSIDE=applies(COLUMN,alt).filter(f=>f.layer!=='LFA');
   const h=PLANE.hdg*Math.PI/180;let ahead=null;
   const NOW=performance.now(),spd=(ACTYPE==='balloon'?windAt(PLANE.alt).kt:AC[ACTYPE].kt)*1.852/3600*TEMPO(),TR=AC[ACTYPE].turn?spd/(AC[ACTYPE].turn*Math.PI/180):0,TURN_NEED=spd*6+2.5*TR,WD=Math.max(0.4,Math.min(20,Math.max(spd*8,TURN_NEED)));// waarschuwen ~8 s schermtijd vooraf, en altijd ver genoeg om zelf om te keren
   /* Christian 28 nov (×10, klaring De Peel geweigerd → kon niet meer omkeren): draaien gaat 25°/s in échte tijd, vooruit vliegen schaalt met het tempo → draaicirkelstraal TR groeit ×tempo. TURN_NEED = 6 s reactie + 2,5 × TR (ook bij geleidelijk kantelen = halve draaisnelheid) */
-  if(MODE==='fly')for(let d=.5;d<=Math.max(6,WD+1)&&!ahead;d+=.5){const ax=PLANE.x+Math.sin(h)*d,an=PLANE.n+Math.cos(h)*d;const here=applies(featsAt(ax,an),PLANE.alt);
-    const g=governing(here),gNow=governing(INSIDE);
-    if(needsClr(g)&&g!==gNow&&(!needsClr(gNow)||((AIPINFO[g.ident]||{}).freq!==(AIPINFO[gNow.ident]||{}).freq)))ahead={f:g,d,clr:true};
-    else if(rzOf(here))ahead={f:rzOf(here),d,call:true};
-    else{const fs=here.filter(f=>!INSIDE.includes(f)&&['P','R','PJA','UAS','TRA','TSA','TMZ','RMZ','ATZ'].includes(f.layer));if(fs.length){fs.sort((a,b)=>(PRIO[a.layer]||9)-(PRIO[b.layer]||9));ahead={f:fs[0],d};}}}
+  if(MODE==='fly')ahead=scanAhead(h,Math.max(6,WD+1));
   LASTAHEAD=ahead&&{id:ahead.f.ident,d:ahead.d,clr:!!ahead.clr,call:!!ahead.call,WD};
-  for(const f of LAYERS)f.near=INSIDE.includes(f)||(ahead&&ahead.f===f)||(innerWidth>600&&Math.hypot(f.lp[0]-px,f.lp[1]-pn)<10);
+  /* 0j (Christian 1 dec, A55: 'moet er bovenop zitten voor een luchtruimlabel'): 'dichtbij' was afstand tot het labelpunt (midden van het gebied, bij een CTR/TMA al gauw > 10 km) en op een smal scherm helemaal niet → nu afstand tot de rand, ook staand. Gevaren verder. */
+  const NR=innerWidth>600?10:6;for(const f of LAYERS)f.near=INSIDE.includes(f)||(ahead&&ahead.f===f)||(f.active!==false&&nearRing(f,px,pn,NR*(HAZ.has(f.layer)?1.5:1)));
   if(MODE==='fly'){
     const st=status(INSIDE,PLANE.x,PLANE.n);const above=COLUMN.filter(f=>f.lo>PLANE.alt&&f.layer!=='LFA').sort((a,b)=>a.lo-b.lo)[0];
     // eerste keer een klaringsgebied vóór je: even pauzeren en uitleggen
@@ -2707,7 +2718,7 @@ function gateTick(raw){if(!GATE)return;if(raw>0)GATE.best=Math.min(GATE.best,Mat
   if(MODE==='fly'){if(!PAUSED&&!(GATE&&GATE.on))sim(dt);if(dragging){const k=Math.min(1,dt*14);camYaw+=(CT.yaw-camYaw)*k;CAM.pitch+=(CT.pitch-CAM.pitch)*k;if(pinch0)CAM.dist+=(CT.dist-CAM.dist)*k;}else if(performance.now()-REL_T>1500){const f=Math.pow(REDUCED?0:.975,dt*60);camYaw*=f;CAM.pitch*=f;}/* S1b panel: niet direct terugveren */CAM.free=Math.abs(CAM.dist-1)>.05;VZ_S+=((PAUSED?0:VZ)-VZ_S)*Math.min(1,dt*3);chase(dt);document.body.classList.toggle('bal',ACTYPE==='balloon');document.body.classList.add('flying');}else{controls.update();document.body.classList.remove('flying');}
   placePlane();acc+=dt;if(acc>.15){acc=0;hudTick();}
   const tA=performance.now();goalVizTick(now);renderer.render(scene,camera);const tB=performance.now();placeLabels();const tC=performance.now();drawCompass();drawTape();drawMini();if(FPS)FPS.seg=[Math.round(tA-now),Math.round(tB-tA),Math.round(tC-tB),Math.round(performance.now()-tC)];})();
-window.__vfr={fitView,renderer,TYPE_TXT,showInfo,setTempo,REFUSED,get GEN_STEPS(){return GEN_STEPS},get GEN_RUN(){return GEN_RUN},genAsync,rtAdvice,placeLabels,extraGroups:()=>[pwGroup,windGroup,vrpGroup,rwGroup].filter(Boolean),scene,get FAIL_SHOWN(){return FAIL_SHOWN},acRect,chase,model:()=>models[ACTYPE],pickHits,ray,goalDist,decode,get INSIDE(){return INSIDE},THREE,get EXAG(){return EXAG},TOUR,tourStart,get TI_(){return TI_},scr:(x,n)=>{const v=new THREE.Vector3(x,0,-n).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];},XS,showXS,xsStart,xsClose,warnText,HG,hgNear,hgGroup,hgCyl,balloonPlan,MISSIONS,misStart,nextMission,misDone,get MISSION(){return MISSION},windAt,TAX,CLR,labels,vis,landText,builtUp,proj,goalViz,get GVPOS(){return goalViz.visible?[beacon.position.x,-beacon.position.z]:null},get LOOP(){return LOOP},tiltAngles,resetTilt(){TILT=null},get LASTGOAL(){return LASTGOAL},balloonReach,windAt,get AHEAD(){return LASTAHEAD},get TILT(){return TILT},tiltAng,set PAUSED(v){PAUSED=v},set TASK(t){TASK=t},set NOTICE(v){NOTICE=v},rtClick,RTOUT,REFUSED,FAILS,pickTask,distPoly,TASKF,newTask,BRIDGES,keyCard,keyCardClose,kbText,AIPINFO,AC,oneMenu,get CAMT(){return CT},get dbg(){const m=models[ACTYPE];return {MODE,ct:camTarget.toArray().map(a=>+a.toFixed(2)),mv:m.visible,mp:m.position.toArray().map(a=>+a.toFixed(2)),ms:m.scale.x,rot:[m.rotation.x,m.rotation.y],CHOSEN,ACTYPE,camYaw,dragging,CAM,VZ_S,hdg:PLANE.hdg,ptr:PTR.size}},camera,controls,WARNED,get NOTICE(){return NOTICE},get GOAL(){return GOAL},set GOAL(g){GOAL=g},get VRP(){return VRP},get TASK(){return TASK},lmGroup,MPT_EXTRA,genAsync,GEN_RUN,misVerify,MIS_OK,balloonSim,driftStep,genMission,genPool,GEN,planRoute,planBlocked,applies,needsClr,rmzLive,MPT,BOUNDS:[gx0,gn0,gx1,gn1],misSeries,misStars,get MDIST(){return MDIST},get MREF(){return MREF},lmScale:()=>lmGroup.children.slice(0,3).map(g=>g.scale.x.toFixed(2)).join('/'),PLANE,PROBE,get MODE(){return MODE},get ACTYPE(){return ACTYPE},get TEMPO(){return TEMPO()},get PAUSED(){return PAUSED},setMode,setTempo,keys,hudTick,showProbe,LAYERS,featsAt,governing,inNL,freeLine,startDay,daySeed,dayLog,dayStreak,dayShareText,get DAY_REQ(){return DAY_REQ},gateShow,gateTick,get GATE(){return GATE}};
+window.__vfr={maxTempo,turnNeed,scanAhead,userTempo,fitView,renderer,TYPE_TXT,showInfo,setTempo,REFUSED,get GEN_STEPS(){return GEN_STEPS},get GEN_RUN(){return GEN_RUN},genAsync,rtAdvice,placeLabels,extraGroups:()=>[pwGroup,windGroup,vrpGroup,rwGroup].filter(Boolean),scene,get FAIL_SHOWN(){return FAIL_SHOWN},acRect,chase,model:()=>models[ACTYPE],pickHits,ray,goalDist,decode,get INSIDE(){return INSIDE},THREE,get EXAG(){return EXAG},TOUR,tourStart,get TI_(){return TI_},scr:(x,n)=>{const v=new THREE.Vector3(x,0,-n).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];},XS,showXS,xsStart,xsClose,warnText,HG,hgNear,hgGroup,hgCyl,balloonPlan,MISSIONS,misStart,nextMission,misDone,get MISSION(){return MISSION},windAt,TAX,CLR,labels,vis,landText,builtUp,proj,goalViz,get GVPOS(){return goalViz.visible?[beacon.position.x,-beacon.position.z]:null},get LOOP(){return LOOP},tiltAngles,resetTilt(){TILT=null},get LASTGOAL(){return LASTGOAL},balloonReach,windAt,get AHEAD(){return LASTAHEAD},get TILT(){return TILT},tiltAng,set PAUSED(v){PAUSED=v},set TASK(t){TASK=t},set NOTICE(v){NOTICE=v},rtClick,RTOUT,REFUSED,FAILS,pickTask,distPoly,TASKF,newTask,BRIDGES,keyCard,keyCardClose,kbText,AIPINFO,AC,oneMenu,get CAMT(){return CT},get dbg(){const m=models[ACTYPE];return {MODE,ct:camTarget.toArray().map(a=>+a.toFixed(2)),mv:m.visible,mp:m.position.toArray().map(a=>+a.toFixed(2)),ms:m.scale.x,rot:[m.rotation.x,m.rotation.y],CHOSEN,ACTYPE,camYaw,dragging,CAM,VZ_S,hdg:PLANE.hdg,ptr:PTR.size}},camera,controls,WARNED,get NOTICE(){return NOTICE},get GOAL(){return GOAL},set GOAL(g){GOAL=g},get VRP(){return VRP},get TASK(){return TASK},lmGroup,MPT_EXTRA,genAsync,GEN_RUN,misVerify,MIS_OK,balloonSim,driftStep,genMission,genPool,GEN,planRoute,planBlocked,applies,needsClr,rmzLive,MPT,BOUNDS:[gx0,gn0,gx1,gn1],misSeries,misStars,get MDIST(){return MDIST},get MREF(){return MREF},lmScale:()=>lmGroup.children.slice(0,3).map(g=>g.scale.x.toFixed(2)).join('/'),PLANE,PROBE,get MODE(){return MODE},get ACTYPE(){return ACTYPE},get TEMPO(){return TEMPO()},get PAUSED(){return PAUSED},setMode,setTempo,keys,hudTick,showProbe,LAYERS,featsAt,governing,inNL,freeLine,startDay,daySeed,dayLog,dayStreak,dayShareText,get DAY_REQ(){return DAY_REQ},gateShow,gateTick,get GATE(){return GATE}};
 
 </script>
 </body>
