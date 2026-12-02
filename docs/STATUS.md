@@ -1,13 +1,13 @@
 # Status — lees dit eerst
 
 
-*Bijgewerkt: 1 dec 2026 (sessie 1 dec, budget 10 SP). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. **Elke sessie door tot ±25 SP, ook als je op Christian wacht** (CLAUDE.md).*
+*Bijgewerkt: 2 dec 2026 ochtend (sessie 1–2 dec, budget 10 SP, gebruikt ±4,5). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. **Elke sessie door tot ±25 SP, ook als je op Christian wacht** (CLAUDE.md).*
 
 ## Live
 - https://luchtruim3d.nl = `main` **28 nov 09:58 UTC** (5bf56cf): laadscherm, RT per blok, TRA/TSA-uitleg, dagelijkse uitdaging, AIRAC-vangnet. Terugdraaien: `release/2026-11-28-2`, `release/2026-11-28`, ouder.
 
-## Klaar op `develop` (nog niet live) — 182bcfa, **volledige suite 2 dec groen (368/368, twee helften)**
-- Stotterfix 28 nov + infovak, CTR-waarschuwing, ballon ↑, TRA/TSA-uitleg; kantelfix na laadscherm (d_tilt_long_task); 1 dec: GPU-lek ballon, meetlat gl-tellers, opwarmen per missie (0h), iPhone-strook (0e), tempo bij missiestart (0f), label over toestel in de kaart (0i), luchtruimlabels dichtbij (0j).
+## Klaar op `develop` (nog niet live) — d0faf0d, **volledige suite 2 dec groen (372/372, twee helften)**
+- Stotterfix 28 nov + infovak, CTR-waarschuwing, ballon ↑, TRA/TSA-uitleg; kantelfix na laadscherm (d_tilt_long_task); 1 dec: GPU-lek ballon, meetlat gl-tellers, opwarmen per missie (0h), iPhone-strook (0e), tempo bij missiestart (0f), label over toestel in de kaart (0i), luchtruimlabels dichtbij (0j); 2 dec: ballon ≥ 1000 ft boven bebouwing (0c).
 - **Live zodra Christian op de A55 test** (raakt kantelen + draaien): `https://raw.githack.com/SpaceArchitect/luchtruim3d/develop/index.html` → zweef, kantelen aan, ▶, 30 s sturen met kantelen; telefoon staand↔liggend draaien (geen grijze strook, kantelen blijft werken); daarna `?fps=1` en screenshot van het groene vak. Dan `release/<datum>` + main = develop.
 
 ## Voor Christian (gebundeld, als het uitkomt)
@@ -16,16 +16,15 @@
 3. **Liggend: welke camera?** Plaat `docs/liggend-varianten-2dec.png` (A huidig · B bredere blik · C + verder vooruit · D bredere blik, toestel middelgroot). Op de A55 liggend proberen: `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/liggend/index.html?cam=d` (a/b/c/d). Mijn voorkeur: D.
 
 ## Half af (werkbranches)
-- `wip/opwarmen` = develop (1 dec; mag weg na live).
+- `wip/opwarmen`, `wip/ballon-laag`, `wip/kantel-laad`, `wip/ios-strook` zitten in develop (mogen weg na live).
 - `wip/liggend` (2 dec, op develop): camera-varianten liggend via ?cam=; daarna de gekozen variant standaard + test + UI ≤ ⅓ liggend (0d).
-- `wip/ballon-laag` (2 dec, op develop): 0c ballon ≥ 1000 ft boven bebouwing (planner + melding, d_balloon_builtup) → na groene tests in develop.
 - **`wip/relief`** (2 dec, op develop): proef landschap stap 1 = schaduwreliëf (Copernicus GLO-30, 69 kB, geen extra geometrie, d_relief). Screenshot `docs/relief-bergdal-2dec.png` (links aan, rechts uit). **Christian: kijken** → `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/relief/index.html` (Berg en Dal, Posbank, Heuvelrug). Effect is bescheiden; echt glooiend = stap 2 (hoogte in de grond, AGL/landen op terreinhoogte).
 - **`wip/test-split`**: `tools/suite.py` = 64 tests parallel op 4 cores, 14 tijdgevoelige los (idee Christian). Eén keer naast de oude manier draaien, dan standaard.
 - `wip/tiles` (heel NL), `wip/vindbaar-28nov` (Christian: privacytekst over.html), `wip/nop-spike` (1a deel 1 klaar, wacht op NOP Office).
 
 ## Eerstvolgende stappen
-1. A55-test door Christian (zie hierboven) → **live** (release/<datum>, main = develop 182bcfa of nieuwer; suite is al groen).
-2. Bugs: 0h wacht op A55-meting met gl-tellers (Christian 1 dec: 'redelijk stabiel 30 fps, één uitschieter ±100 ms'); 0e/0f/0i/0j op develop; 0c gebouwd (wip/ballon-laag); 0d varianten wachten op keuze; 0g (WebKit) kan niet in de cloud zonder 'playwright install' → pc-sessie, 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
+1. A55-test door Christian (zie hierboven) → **live** (release/<datum>, main = develop d0faf0d of nieuwer; suite is al groen).
+2. Bugs: 0h wacht op A55-meting met gl-tellers (Christian 1 dec: 'redelijk stabiel 30 fps, één uitschieter ±100 ms'); 0e/0f/0i/0j op develop; 0c op develop; 0d varianten wachten op keuze; 0g (WebKit) kan niet in de cloud zonder 'playwright install' → pc-sessie, 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
 3. Landschap (Christian 1 dec: volgende grote stap): stap 1 schaduwreliëf op wip/relief; stap 2 terrein als geometrie (grond + vlakken + wegen op hoogte, luchtruim-GND volgt maaiveld), dan procedurele objecten (bos/heide/zand). Fps-test bij elke stap.
 4. Heel NL: rode tests wip/tiles → preview + A55-meting (Christian test 11–14 dec); 'Heel NL missies' (De Kooy, Teuge; velden met PJA vallen af als landdoel).
 5. NOTAM: route "Inloggen met EasyVFR" gekozen (BACKLOG P3, N1–N4). Wacht op EasyVFR (call 1–4 dec; 1 dec nog niets gehoord) en LVNL GIS (30 nov doorgezet naar een collega); AUP wacht op NOP Office.
