@@ -4,26 +4,17 @@
 *Bijgewerkt: 2 dec 2026 ochtend (sessie 1–2 dec, budget 10 SP, gebruikt ±4,5). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. **Elke sessie door tot ±25 SP, ook als je op Christian wacht** (CLAUDE.md).*
 
 ## Live
-- https://luchtruim3d.nl = `main` **28 nov 09:58 UTC** (5bf56cf): laadscherm, RT per blok, TRA/TSA-uitleg, dagelijkse uitdaging, AIRAC-vangnet. Terugdraaien: `release/2026-11-28-2`, `release/2026-11-28`, ouder.
-
-## Klaar op `develop` (nog niet live) — d0faf0d, **volledige suite 2 dec groen (372/372, twee helften)**
-- Stotterfix 28 nov + infovak, CTR-waarschuwing, ballon ↑, TRA/TSA-uitleg; kantelfix na laadscherm (d_tilt_long_task); 1 dec: GPU-lek ballon, meetlat gl-tellers, opwarmen per missie (0h), iPhone-strook (0e), tempo bij missiestart (0f), label over toestel in de kaart (0i), luchtruimlabels dichtbij (0j); 2 dec: ballon ≥ 1000 ft boven bebouwing (0c).
-- **Live zodra Christian op de A55 test** (raakt kantelen + draaien): `https://raw.githack.com/SpaceArchitect/luchtruim3d/develop/index.html` → zweef, kantelen aan, ▶, 30 s sturen met kantelen; telefoon staand↔liggend draaien (geen grijze strook, kantelen blijft werken); daarna `?fps=1` en screenshot van het groene vak. Dan `release/<datum>` + main = develop.
-
-## Voor Christian (gebundeld, als het uitkomt)
-1. **A55 kanteltest develop** (zie hierboven) → dan gaat alles van 1 dec live.
-2. **Reliëf bekijken:** `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/relief/index.html` (Berg en Dal, Posbank). Verder met stap 2 (echte hoogte)?
-3. **Liggend: welke camera?** Plaat `docs/liggend-varianten-2dec.png` (op wip/liggend) (A huidig · B bredere blik · C + verder vooruit · D bredere blik, toestel middelgroot). Op de A55 liggend proberen: `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/liggend/index.html?cam=d` (a/b/c/d). Mijn voorkeur: D.
+- https://luchtruim3d.nl = `main` **2 dec 08:51 UTC** (e03a19d; index.html = develop d0faf0d, volledige suite 372/372): kantelfix (Christian A55: 'voelt een stuk natuurlijker'), stotter/GPU-lek, iPhone-strook, tempo bij missiestart, labels (toestel, luchtruim dichtbij), ballon ≥ 1000 ft boven bebouwing. Camera liggend = A (ongewijzigd). Terugdraaien: `release/2026-12-02`, `release/2026-11-28-2`, ouder.
 
 ## Half af (werkbranches)
-- `wip/opwarmen`, `wip/ballon-laag`, `wip/kantel-laad`, `wip/ios-strook` zitten in develop (mogen weg na live).
-- `wip/liggend` (2 dec, op develop): camera-varianten liggend via ?cam=; daarna de gekozen variant standaard + test + UI ≤ ⅓ liggend (0d).
-- **`wip/relief`** (2 dec, op develop): proef landschap stap 1 = schaduwreliëf (Copernicus GLO-30, 69 kB, geen extra geometrie, d_relief). Screenshot `docs/relief-bergdal-2dec.png` (op wip/relief) (links aan, rechts uit). **Christian: kijken** → `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/relief/index.html` (Berg en Dal, Posbank, Heuvelrug). Effect is bescheiden; echt glooiend = stap 2 (hoogte in de grond, AGL/landen op terreinhoogte).
+- `wip/opwarmen`, `wip/ballon-laag`, `wip/kantel-laad`, `wip/ios-strook` zijn live (mogen weg).
+- `wip/liggend`: varianten B–D afgewezen (Christian 2 dec: 'te ver uitgezoomd'; voorkeur A). Volgende: A bijstellen zodat liggend zo veel mogelijk als staand voelt (zelfde toestelgrootte/blik, niet verder uitzoomen) → screenshot staand vs liggend, dan Christian.
+- `wip/relief`: **niet live** (Christian 2 dec: weinig effect, fps merkbaar lager op de A55). Vermoeden: doorzichtige laag over de hele grond zonder dieptetest = extra vulpass per pixel (fill-rate). Volgende: schaduw inbakken in de grondkleur (vertexkleur/texture van de grond zelf, geen extra laag) en fps meten vóór Christian; of direct stap 2 (echte hoogte).
 - **`wip/test-split`**: `tools/suite.py` = 64 tests parallel op 4 cores, 14 tijdgevoelige los (idee Christian). Eén keer naast de oude manier draaien, dan standaard.
 - `wip/tiles` (heel NL), `wip/vindbaar-28nov` (Christian: privacytekst over.html), `wip/nop-spike` (1a deel 1 klaar, wacht op NOP Office).
 
 ## Eerstvolgende stappen
-1. A55-test door Christian (zie hierboven) → **live** (release/<datum>, main = develop d0faf0d of nieuwer; suite is al groen).
+1. Liggend: camera A laten voelen als staand (0d); reliëf zonder fps-verlies (zie boven).
 2. Bugs: 0h wacht op A55-meting met gl-tellers (Christian 1 dec: 'redelijk stabiel 30 fps, één uitschieter ±100 ms'); 0e/0f/0i/0j op develop; 0c op develop; 0d varianten wachten op keuze; 0g (WebKit) kan niet in de cloud zonder 'playwright install' → pc-sessie, 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
 3. Landschap (Christian 1 dec: volgende grote stap): stap 1 schaduwreliëf op wip/relief; stap 2 terrein als geometrie (grond + vlakken + wegen op hoogte, luchtruim-GND volgt maaiveld), dan procedurele objecten (bos/heide/zand). Fps-test bij elke stap.
 4. Heel NL: rode tests wip/tiles → preview + A55-meting (Christian test 11–14 dec); 'Heel NL missies' (De Kooy, Teuge; velden met PJA vallen af als landdoel).
