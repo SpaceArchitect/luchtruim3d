@@ -940,20 +940,24 @@ async def d_click_all(a):  # Christian 25 nov: elk luchtruim aanklikbaar, ook EN
       const p=new T.Vector3(h.x,h.top*0.0003048*v.EXAG*.5,-h.n).project(v.camera);v.ray.setFromCamera(new T.Vector2(p.x,p.y),v.camera);const hs=v.pickHits().map(q=>q.object.userData.h&&q.object.userData.h.nm).filter(Boolean);return {nm:h.nm,hs};}''')
     ok(r['nm'] in r['hs'], f'vliegmodus: straal door terrein {r["nm"]} raakt het niet: {r["hs"][:3]}')
 
-async def d_chase_landscape(a):  # Christian 25 nov (Pixel liggend): chase-camera te ver weg, toestel nauwelijks zichtbaar
+async def d_chase_landscape(a):  # Christian 25 nov (Pixel liggend): chase-camera te ver weg. 2 dec (Christian): spanwijdte liggend = staand ('hetzelfde formaat')
     if not a.touch: return
     vw = a.pg.viewport_size; W, H = min(vw['width'], vw['height']), max(vw['width'], vw['height'])
-    await a.fly('glider'); st = await a.v('v.PLANE')
-    meas = '''()=>{const v=window.__vfr,T=v.THREE,o=v.model();o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
-      for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){const p=new T.Vector3(x,y,z).project(v.camera);const sx=(p.x+1)/2*innerWidth,sy=(1-p.y)/2*innerHeight;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy);}
-      return Math.max(x1-x0,y1-y0);}'''
-    out = []
-    for w, h in ((W, H), (H, W)):
-        await a.pg.set_viewport_size({'width': w, 'height': h}); await a.wait(600)
-        await a.place(st['x'], st['n'], 1500, st['hdg'], paused=True); await a.ev('()=>window.__vfr.chase(0,true)'); await a.frames(4)
-        out.append(await a.ev(meas))
-    await a.pg.set_viewport_size({'width': W, 'height': H}); await a.wait(400)
-    ok(out[1] >= .75 * out[0], f'toestel liggend {out[1]:.0f} px vs staand {out[0]:.0f} px (moet ≥ 75%)')
+    meas = '()=>{const A=window.__vfr.acRect();return A?A[2]-A[0]:-1}'
+    bad = []
+    for ac in ('glider', 'motor'):
+        await a.fly(ac)
+        for _ in range(100):
+            if await a.ev('()=>document.getElementById("loadScr").classList.contains("off")'): break
+            await a.wait(100)
+        st = await a.v('v.PLANE'); out = []
+        for w, h in ((W, H), (H + 24, W - 52)):  # 2 dec: liggend zoals een echte telefoon (adresbalk kost hoogte: Pixel 7 863×360)
+            await a.pg.set_viewport_size({'width': w, 'height': h}); await a.wait(600)
+            await a.place(st['x'], st['n'], 1500, 0, paused=True); await a.ev('()=>window.__vfr.chase(0,true)'); await a.frames(4)
+            out.append(await a.ev(meas))
+        await a.pg.set_viewport_size({'width': W, 'height': H}); await a.wait(400)
+        if not (.92 * out[0] <= out[1] <= 1.08 * out[0]): bad.append(f'{ac}: spanwijdte liggend {out[1]:.0f} px vs staand {out[0]:.0f} px')
+    ok(not bad, f'toestel liggend niet even groot als staand: {bad}')
 
 async def d_labels_off_aircraft(a):  # Christian 25 nov (Pixel liggend): labels bedekken het eigen toestel. Over meerdere frames, vanuit willekeurige voorgeschiedenis
     await a.fly('glider'); bad = []; shown = 0
