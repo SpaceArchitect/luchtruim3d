@@ -1,20 +1,20 @@
 # Status — lees dit eerst
 
 
-*Bijgewerkt: 2 dec 2026 ochtend (sessie 1–2 dec, budget 10 SP, gebruikt ±4,5). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. **Elke sessie door tot ±25 SP, ook als je op Christian wacht** (CLAUDE.md).*
+*Bijgewerkt: 2 dec 2026 (sessie 1–2 dec, budget 10 SP). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. **Elke sessie door tot ±25 SP, ook als je op Christian wacht** (CLAUDE.md).*
 
 ## Live
-- https://luchtruim3d.nl = `main` **2 dec 08:51 UTC** (e03a19d; index.html = develop d0faf0d, volledige suite 372/372): kantelfix (Christian A55: 'voelt een stuk natuurlijker'), stotter/GPU-lek, iPhone-strook, tempo bij missiestart, labels (toestel, luchtruim dichtbij), ballon ≥ 1000 ft boven bebouwing. Camera liggend = A (ongewijzigd). Terugdraaien: `release/2026-12-02`, `release/2026-11-28-2`, ouder.
+- https://luchtruim3d.nl = `main` **2 dec** (beb77a9; index.html = develop f40d9f5, volledige suite 370/370): kantelfix, stotter/GPU-lek, iPhone-strook, tempo bij missiestart, labels (toestel, luchtruim dichtbij), ballon ≥ 1000 ft boven bebouwing, **camera liggend: spanwijdte = staand** (telefoons), propellerschijf motor hersteld. Terugdraaien: `release/2026-12-02-2` (live 08:51), `release/2026-12-02`, ouder.
+- **Christian graag even op de A55 liggend kijken** of het toestel nu even groot voelt als staand.
 
 ## Half af (werkbranches)
 - `wip/opwarmen`, `wip/ballon-laag`, `wip/kantel-laad`, `wip/ios-strook` zijn live (mogen weg).
-- `wip/liggend`: varianten B–D afgewezen (Christian 2 dec: 'te ver uitgezoomd'; voorkeur A). Volgende: A bijstellen zodat liggend zo veel mogelijk als staand voelt (zelfde toestelgrootte/blik, niet verder uitzoomen) → screenshot staand vs liggend, dan Christian.
 - `wip/relief`: **niet live** (Christian 2 dec: weinig effect, fps merkbaar lager op de A55). Vermoeden: doorzichtige laag over de hele grond zonder dieptetest = extra vulpass per pixel (fill-rate). Volgende: schaduw inbakken in de grondkleur (vertexkleur/texture van de grond zelf, geen extra laag) en fps meten vóór Christian; of direct stap 2 (echte hoogte).
 - **`wip/test-split`**: `tools/suite.py` = 64 tests parallel op 4 cores, 14 tijdgevoelige los (idee Christian). Eén keer naast de oude manier draaien, dan standaard.
 - `wip/tiles` (heel NL), `wip/vindbaar-28nov` (Christian: privacytekst over.html), `wip/nop-spike` (1a deel 1 klaar, wacht op NOP Office).
 
 ## Eerstvolgende stappen
-1. Liggend: camera A laten voelen als staand (0d); reliëf zonder fps-verlies (zie boven).
+1. 0d rest: UI liggend ≤ ⅓ (statusregel 2 regels, tijdknop over frequentiechip); reliëf zonder fps-verlies (zie boven); dan U-story/heel NL.
 2. Bugs: 0h wacht op A55-meting met gl-tellers (Christian 1 dec: 'redelijk stabiel 30 fps, één uitschieter ±100 ms'); 0e/0f/0i/0j op develop; 0c op develop; 0d varianten wachten op keuze; 0g (WebKit) kan niet in de cloud zonder 'playwright install' → pc-sessie, 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
 3. Landschap (Christian 1 dec: volgende grote stap): stap 1 schaduwreliëf op wip/relief; stap 2 terrein als geometrie (grond + vlakken + wegen op hoogte, luchtruim-GND volgt maaiveld), dan procedurele objecten (bos/heide/zand). Fps-test bij elke stap.
 4. Heel NL: rode tests wip/tiles → preview + A55-meting (Christian test 11–14 dec); 'Heel NL missies' (De Kooy, Teuge; velden met PJA vallen af als landdoel).
