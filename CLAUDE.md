@@ -49,8 +49,7 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
 ## 🎨 Smaak (ontwerpprincipes die zich bewezen hebben)
 
 - **Minimaal, intuïtief, immersief.** Elke knop moet zich bewijzen. Er is altijd maar één
-  menu tegelijk open, en het landschap blijft zichtbaar: UI ≤ ⅓ van het scherm
-  (klein staand ≤ 38%).
+  menu tegelijk open, en het landschap blijft zichtbaar: UI ≤ ⅓ van het scherm.
 - **Geen papieren kaart als ondergrond.** We tonen het landschap zoals je het vanuit de lucht
   ziet: **zo mooi en realistisch mogelijk, mits het licht blijft** (goedkoop te draaien, ook op
   een telefoon). Denk aan procedurele objecten (bos, heide, duinen, zand) en herkenningspunten
