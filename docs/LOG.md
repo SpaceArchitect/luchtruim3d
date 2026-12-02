@@ -224,3 +224,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 2 dec: besluit Christian: geen dynamische tempobegrenzing; vaste schaal (zweef/motor ×30, ballon ×60), startplekken met draairuimte, U5 → P1 (0m). Principe: minder UI en minder code (Ockham) wint van een extra regel of melding.
 - 2 dec: README noemde nog AIRAC 29 okt → 12-2026 (26 nov). Oorzaak: README stond niet op de AIRAC-checklist. Vangnet: stap toegevoegd aan het terugkerende AIRAC-punt in BACKLOG P0.
 - 2 dec: besluit (Christian akkoord): statisch blijven zonder build-stap, maar index.html geleidelijk opsplitsen in data/*.json + ES-modules; eerst data samen met heel NL (BACKLOG P2).
+- 2 dec: YAGNI-opruiming (Christian): tools/usage.py en usage_probe.py (werkten niet, Cloudflare) en panel_shots.py (panelrondes afgeschaft) verwijderd; nergens meer aangeroepen, staan nog in de git-geschiedenis.

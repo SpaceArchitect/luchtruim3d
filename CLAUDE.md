@@ -134,8 +134,8 @@ Start dan een subagent met een duidelijke rol. Dat is gereedschap, geen verplich
 ## ⛽ Budget
 
 Christian geeft een plafond per sessie of per week op (bijv. "tot ±60% van de weeklimiet").
-De weeklimiet is in de cloud **niet** af te lezen. `tools/usage.py`/`usage_probe.py` werken niet
-(Cloudflare blokkeert, zie LOG 22 nov); gebruik ze niet. De meting is Christians SP-terugmelding.
+De weeklimiet is in de cloud **niet** af te lezen. Uitlezen via een script werkt niet
+(Cloudflare blokkeert, zie LOG 22 nov; `usage.py`/`usage_probe.py` verwijderd 2 dec). De meting is Christians SP-terugmelding.
 Op de pc met ingelogde browser kun je de meter wel aflezen: doe dat bij de start en af en toe tussendoor
 (https://claude.ai/settings/usage; in de pagina:
 `[...document.querySelectorAll('[aria-valuenow]')].map(m=>m.getAttribute('aria-valuenow'))`,
