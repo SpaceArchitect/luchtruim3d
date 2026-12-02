@@ -223,3 +223,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 2 dec: 0l besloten (Christian): bij begrensd tempo geen tekst ('max' weg); chip toont alleen ×N en 'sneller' doet niets. Minder tekst > uitleg.
 - 2 dec: besluit Christian: geen dynamische tempobegrenzing; vaste schaal (zweef/motor ×30, ballon ×60), startplekken met draairuimte, U5 → P1 (0m). Principe: minder UI en minder code (Ockham) wint van een extra regel of melding.
 - 2 dec: README noemde nog AIRAC 29 okt → 12-2026 (26 nov). Oorzaak: README stond niet op de AIRAC-checklist. Vangnet: stap toegevoegd aan het terugkerende AIRAC-punt in BACKLOG P0.
+- 2 dec: besluit (Christian akkoord): statisch blijven zonder build-stap, maar index.html geleidelijk opsplitsen in data/*.json + ES-modules; eerst data samen met heel NL (BACKLOG P2).
