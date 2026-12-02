@@ -49,3 +49,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 2 dec: besluit Christian: vaste opruimronde direct na elke AIRAC-wissel (tools, workflows, branches, dode code, docs, backlog) → BACKLOG P0 terugkerend. Eerste punt: data-osm.yml.
 
 - 2 dec: BACKLOG opgeschoond (Christian: 'ruim je zooi op'), in place: live punten geschrapt (0 laadscherm, 0a refuse-turn, 0b infovak na kaart, 0c, 0e, 0f, 0i, 0j, 1d; alle met test in de suite en LOG-regel), lange 'Stand'-verslagen ingekort tot wat nog open is; open verificatie ballon/SERA naar 'Nog te verifiëren', iPhone-bevestiging bij 0g. ±33 → ±24 kB.
+- 2 dec: LOG archiveren = per kalendermaand (niet per AIRAC), uitgevoerd in de eerste opruimronde na de maand. Nieuwe Action branches-opruimen (ma 03:23 UTC): verwijdert wip/claude/ccr-branches die volledig in main of develop zitten en ≥ 7 dagen geen commit hadden; geen handwerk (Christian).
