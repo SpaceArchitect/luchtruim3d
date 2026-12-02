@@ -18,13 +18,14 @@
 ## Half af (werkbranches)
 - `wip/opwarmen` = develop (1 dec; mag weg na live).
 - `wip/liggend` (2 dec, op develop): camera-varianten liggend via ?cam=; daarna de gekozen variant standaard + test + UI ≤ ⅓ liggend (0d).
+- `wip/ballon-laag` (2 dec, op develop): 0c ballon ≥ 1000 ft boven bebouwing (planner + melding, d_balloon_builtup) → na groene tests in develop.
 - **`wip/relief`** (2 dec, op develop): proef landschap stap 1 = schaduwreliëf (Copernicus GLO-30, 69 kB, geen extra geometrie, d_relief). Screenshot `docs/relief-bergdal-2dec.png` (links aan, rechts uit). **Christian: kijken** → `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/relief/index.html` (Berg en Dal, Posbank, Heuvelrug). Effect is bescheiden; echt glooiend = stap 2 (hoogte in de grond, AGL/landen op terreinhoogte).
 - **`wip/test-split`**: `tools/suite.py` = 64 tests parallel op 4 cores, 14 tijdgevoelige los (idee Christian). Eén keer naast de oude manier draaien, dan standaard.
 - `wip/tiles` (heel NL), `wip/vindbaar-28nov` (Christian: privacytekst over.html), `wip/nop-spike` (1a deel 1 klaar, wacht op NOP Office).
 
 ## Eerstvolgende stappen
 1. A55-test door Christian (zie hierboven) → **live** (release/<datum>, main = develop 182bcfa of nieuwer; suite is al groen).
-2. Bugs: 0h wacht op A55-meting met gl-tellers (Christian 1 dec: 'redelijk stabiel 30 fps, één uitschieter ±100 ms'); 0e/0f/0i/0j op develop; dan 0d (liggend), 0c (ballon laag); 0g (WebKit) kan niet in de cloud zonder 'playwright install' → pc-sessie, 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
+2. Bugs: 0h wacht op A55-meting met gl-tellers (Christian 1 dec: 'redelijk stabiel 30 fps, één uitschieter ±100 ms'); 0e/0f/0i/0j op develop; 0c gebouwd (wip/ballon-laag); 0d varianten wachten op keuze; 0g (WebKit) kan niet in de cloud zonder 'playwright install' → pc-sessie, 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
 3. Landschap (Christian 1 dec: volgende grote stap): stap 1 schaduwreliëf op wip/relief; stap 2 terrein als geometrie (grond + vlakken + wegen op hoogte, luchtruim-GND volgt maaiveld), dan procedurele objecten (bos/heide/zand). Fps-test bij elke stap.
 4. Heel NL: rode tests wip/tiles → preview + A55-meting (Christian test 11–14 dec); 'Heel NL missies' (De Kooy, Teuge; velden met PJA vallen af als landdoel).
 5. NOTAM: route "Inloggen met EasyVFR" gekozen (BACKLOG P3, N1–N4). Wacht op EasyVFR (call 1–4 dec; 1 dec nog niets gehoord) en LVNL GIS (30 nov doorgezet naar een collega); AUP wacht op NOP Office.
