@@ -6,7 +6,7 @@
 Nieuwe feedback (chat, app, testers) komt hier binnen; issues met label `feedback` worden hier opgenomen en gesloten.
 
 ## P0 — gaat altijd voor
-- [S] **Terugkerend — nooit schrappen:** AIRAC-wissel elke 28 dagen (do). Eerstvolgende: **24 dec 2026** (AMDT 13-2026), daarna 21 jan 2027, 18 feb 2027, 18 mrt 2027. Check eerst of data/eaip en data/lvnl die dag echt zijn ververst (26 nov sloeg de cron over). Stappen: data ophalen, `build_airspace.py --check`, `aip_check.py`, footer, `mission_report.py --fly --gen 8` + missietests. Na afloop alleen de datum doorschuiven en een LOG-regel — CLAUDE.md, Christian 25 nov
+- [S] **Terugkerend — nooit schrappen:** AIRAC-wissel elke 28 dagen (do). Bij elke wissel ook de AIRAC in `README.md` bijwerken (Christian 2 dec: stond nog op 29 okt). Eerstvolgende: **24 dec 2026** (AMDT 13-2026), daarna 21 jan 2027, 18 feb 2027, 18 mrt 2027. Check eerst of data/eaip en data/lvnl die dag echt zijn ververst (26 nov sloeg de cron over). Stappen: data ophalen, `build_airspace.py --check`, `aip_check.py`, footer, `mission_report.py --fly --gen 8` + missietests. Na afloop alleen de datum doorschuiven en een LOG-regel — CLAUDE.md, Christian 25 nov
 - [S–M] Kapotte data-actie of live-bug — CLAUDE.md
 
 ## P1 — nu

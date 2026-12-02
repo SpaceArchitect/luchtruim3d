@@ -4,7 +4,7 @@ Educatieve webtool die het Nederlandse VFR-luchtruim (regio Eindhoven) in 3D laa
 
 **⚠ Alleen voor educatie, niet voor vluchtvoorbereiding. De AIP van LVNL is leidend.**
 
-- Luchtruim: LVNL VFR chart (geoservices.lvnl.nl), AIRAC 29 okt 2026, bijgeknipt en vereenvoudigd.
+- Luchtruim: LVNL VFR chart (geoservices.lvnl.nl), AIRAC 12-2026 (26 nov 2026), bijgeknipt en vereenvoudigd.
 - Kaart: © OpenStreetMap-bijdragers (ODbL).
 - Techniek: één statische pagina (`index.html`) met three.js 0.160 via jsDelivr.
 
