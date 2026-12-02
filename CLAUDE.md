@@ -183,7 +183,8 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
   verwijst, is leidend; lees hem na STATUS. Nu: `docs/OPDRACHT-23nov.md`.
 - Input van Christian buiten een werksessie (bijv. in een chat) komt altijd in de repo
   (STATUS/OPDRACHT/LOG), niet alleen in een projectdoc: geplande sessies lezen alleen de repo.
-- `docs/LOG.md`: beslissingen en lessen, één regel per stuk, met datum. Alleen toevoegen.
+- `docs/LOG.md`: beslissingen en lessen, één regel per stuk, met datum. Alleen toevoegen. Na afloop van een maand (of AIRAC-cyclus) verplaats je die regels ongewijzigd naar
+  `docs/archief/LOG-<jjjj-mm>.md` en zet je bovenaan LOG een korte samenvatting van wat nog geldt (Christian 2 dec).
 - De claude.ai-projectdocs (`claude/0x-…`) zijn **archief**: achtergrond, geen opdracht.
 - **Eindcontrole elke sessie (Christian 25 nov):** vraag jezelf vóór het eindbericht af: *zijn BACKLOG, STATUS en LOG up to date?*
   Loop BACKLOG regel voor regel na tegen wat er deze sessie gebouwd, getest of gemeld is (klaar = schrappen + LOG-regel; nieuwe

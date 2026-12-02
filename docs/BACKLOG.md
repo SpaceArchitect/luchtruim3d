@@ -8,7 +8,7 @@ Nieuwe feedback (chat, app, testers) komt hier binnen; issues met label `feedbac
 ## P0 — gaat altijd voor
 - [S] **Terugkerend — nooit schrappen:** AIRAC-wissel elke 28 dagen (do). Bij elke wissel ook de AIRAC in `README.md` bijwerken (Christian 2 dec: stond nog op 29 okt). Eerstvolgende: **24 dec 2026** (AMDT 13-2026), daarna 21 jan 2027, 18 feb 2027, 18 mrt 2027. Check eerst of data/eaip en data/lvnl die dag echt zijn ververst (26 nov sloeg de cron over). Stappen: data ophalen, `build_airspace.py --check`, `aip_check.py`, footer, `mission_report.py --fly --gen 8` + missietests. Na afloop alleen de datum doorschuiven en een LOG-regel — CLAUDE.md, Christian 25 nov
 - [S–M] Kapotte data-actie of live-bug — CLAUDE.md
-- [S] **Terugkerend — nooit schrappen: opruimronde na elke AIRAC-wissel** (Christian 2 dec; eerstvolgende na 24 dec). Wat niets of niemand meer gebruikt → weg: tools, workflows, branches (`release/` laatste ±5), dode code, verouderde docs, backlogpunten. Ook deze backlog en CLAUDE.md inkorten. Suite groen vóór live.
+- [S] **Terugkerend — nooit schrappen: opruimronde na elke AIRAC-wissel** (Christian 2 dec; eerstvolgende na 24 dec). Wat niets of niemand meer gebruikt → weg: tools, workflows, branches (`release/` laatste ±5), dode code, verouderde docs, backlogpunten. Ook deze backlog en CLAUDE.md inkorten (in place) en LOG per maand archiveren. Suite groen vóór live.
 - [S] **data-osm.yml nog nodig?** Waarschijnlijk vervangen door data-osm-pbf en wist `data/osm` bij een push op `wip/**`. Komt de regionale data er niet meer vandaan → workflow + STATUS-waarschuwing weg.
 
 ## P1 — nu
