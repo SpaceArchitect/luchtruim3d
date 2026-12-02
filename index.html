@@ -1299,6 +1299,8 @@ app.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xe6edf4,160,340);
 const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.5,2000);
+/* 0d (2 dec): camera-varianten liggend om te vergelijken op de telefoon: ?cam=a (huidig) | b (bredere blik) | c (b + verder vooruit kijken) | d (bredere blik, toestel middelgroot) */
+{const m=location.search.match(/[?&]cam=([abcd])/);if(m)window.CAMV=m[1];}
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.dampingFactor=0.08;controls.maxPolarAngle=Math.PI/2-0.02;controls.minDistance=3;controls.maxDistance=400;controls.screenSpacePanning=false;
 
@@ -2063,7 +2065,7 @@ let camTween=null;
 function tweenCam(p1,t1,ms=800){if(matchMedia('(prefers-reduced-motion: reduce)').matches)ms=1;camTween={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,st:performance.now(),ms};}
 let LASTAHEAD=null,CAMOFF_OK=false;const PLANEPOS=new THREE.Vector3(),CAMOFF=new THREE.Vector3(),CAMOFF_T=new THREE.Vector3();
 function chase(dt,instant){
-  /* Christian 25 nov: liggend op de telefoon was het toestel nauwelijks zichtbaar (vaste afstand, verticale FOV → half zo groot bij half zo hoog scherm); lage schermen: camera dichterbij */const CK=Math.min(1,Math.max(.5,innerHeight/700));
+  /* Christian 25 nov: liggend op de telefoon was het toestel nauwelijks zichtbaar (vaste afstand, verticale FOV → half zo groot bij half zo hoog scherm); lage schermen: camera dichterbij */const CV=(window.CAMV||'a'),CK=CV==='a'?Math.min(1,Math.max(.5,innerHeight/700)):CV==='d'&&innerHeight<innerWidth?.72:1;{const f=CV==='a'||innerHeight>=innerWidth?50:2*Math.atan(Math.tan(25*Math.PI/180)*Math.sqrt(Math.max(1,700/innerHeight)))*180/Math.PI;if(Math.abs(camera.fov-f)>.01){camera.fov=f;camera.updateProjectionMatrix();}}
   const h=PLANE.hdg*Math.PI/180+camYaw,py=PLANE.alt*FT*EXAG,D0=(ACTYPE==='balloon'?7.5:6.5)*CAM.dist*CK,H0=(ACTYPE==='balloon'?2.8:2.4)*CAM.dist*CK;
   // klimmen voelbaar (Boyd): camera zakt iets achter en onder het toestel als je stijgt, komt erboven als je daalt
   const vz=(LOOP||ACTYPE==="balloon")?0:PLANE.pitch/.32,// D2: beeld kantelt in hetzelfde tempo als het toestel (zelfde demping dt*4)
@@ -2075,7 +2077,7 @@ function chase(dt,instant){
   PLANEPOS.set(PLANE.x,py,-PLANE.n);CAMOFF_T.copy(camTarget).sub(PLANEPOS);
   if(instant||!CAMOFF_OK){CAMOFF.copy(CAMOFF_T);CAMOFF_OK=true;}else CAMOFF.lerp(CAMOFF_T,Math.min(1,(dt||0)*(dragging?14:4)));
   camera.position.copy(PLANEPOS).add(CAMOFF);if(camera.position.y<.35)camera.position.y=.35;
-  const hh=h,lk=3*Math.min(1,CAM.dist);// S1b: kijkpunt draait mee met de camera (zuivere baan om het toestel); geen wissel tussen 'vooruit' en 'toestel' meer bij slepen (glitch desktop)
+  const hh=h,lk=((window.CAMV==='c'&&innerHeight<innerWidth)?6:(window.CAMV==='d'&&innerHeight<innerWidth)?4.5:3)*Math.min(1,CAM.dist);// S1b: kijkpunt draait mee met de camera (zuivere baan om het toestel); geen wissel tussen 'vooruit' en 'toestel' meer bij slepen (glitch desktop)
   look.set(PLANE.x+CAM.panX+Math.sin(hh)*lk,py+.35*CAM.dist+vz*.6,-(PLANE.n+CAM.panN+Math.cos(hh)*lk));
   camera.lookAt(look);
   if(SHAKE>0){SHAKE=Math.max(0,SHAKE-dt);const s=SHAKE*.25;camera.position.x+=(Math.random()-.5)*s;camera.position.y+=(Math.random()-.5)*s;}
