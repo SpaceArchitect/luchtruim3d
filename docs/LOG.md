@@ -225,3 +225,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 2 dec: README noemde nog AIRAC 29 okt → 12-2026 (26 nov). Oorzaak: README stond niet op de AIRAC-checklist. Vangnet: stap toegevoegd aan het terugkerende AIRAC-punt in BACKLOG P0.
 - 2 dec: besluit (Christian akkoord): statisch blijven zonder build-stap, maar index.html geleidelijk opsplitsen in data/*.json + ES-modules; eerst data samen met heel NL (BACKLOG P2).
 - 2 dec: YAGNI-opruiming (Christian): tools/usage.py en usage_probe.py (werkten niet, Cloudflare) en panel_shots.py (panelrondes afgeschaft) verwijderd; nergens meer aangeroepen, staan nog in de git-geschiedenis.
+- 2 dec: besluit Christian: vaste opruimronde direct na elke AIRAC-wissel (tools, workflows, branches, dode code, docs, backlog) → BACKLOG P0 terugkerend. Eerste punt: data-osm.yml.
