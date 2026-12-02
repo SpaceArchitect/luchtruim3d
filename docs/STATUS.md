@@ -13,12 +13,12 @@
 ## Voor Christian (gebundeld, als het uitkomt)
 1. **A55 kanteltest develop** (zie hierboven) → dan gaat alles van 1 dec live.
 2. **Reliëf bekijken:** `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/relief/index.html` (Berg en Dal, Posbank). Verder met stap 2 (echte hoogte)?
-3. **Liggend: welke camera?** Plaat `docs/liggend-varianten-2dec.png` (A huidig · B bredere blik · C + verder vooruit · D bredere blik, toestel middelgroot). Op de A55 liggend proberen: `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/liggend/index.html?cam=d` (a/b/c/d). Mijn voorkeur: D.
+3. **Liggend: welke camera?** Plaat `docs/liggend-varianten-2dec.png` (op wip/liggend) (A huidig · B bredere blik · C + verder vooruit · D bredere blik, toestel middelgroot). Op de A55 liggend proberen: `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/liggend/index.html?cam=d` (a/b/c/d). Mijn voorkeur: D.
 
 ## Half af (werkbranches)
 - `wip/opwarmen`, `wip/ballon-laag`, `wip/kantel-laad`, `wip/ios-strook` zitten in develop (mogen weg na live).
 - `wip/liggend` (2 dec, op develop): camera-varianten liggend via ?cam=; daarna de gekozen variant standaard + test + UI ≤ ⅓ liggend (0d).
-- **`wip/relief`** (2 dec, op develop): proef landschap stap 1 = schaduwreliëf (Copernicus GLO-30, 69 kB, geen extra geometrie, d_relief). Screenshot `docs/relief-bergdal-2dec.png` (links aan, rechts uit). **Christian: kijken** → `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/relief/index.html` (Berg en Dal, Posbank, Heuvelrug). Effect is bescheiden; echt glooiend = stap 2 (hoogte in de grond, AGL/landen op terreinhoogte).
+- **`wip/relief`** (2 dec, op develop): proef landschap stap 1 = schaduwreliëf (Copernicus GLO-30, 69 kB, geen extra geometrie, d_relief). Screenshot `docs/relief-bergdal-2dec.png` (op wip/relief) (links aan, rechts uit). **Christian: kijken** → `https://raw.githack.com/SpaceArchitect/luchtruim3d/wip/relief/index.html` (Berg en Dal, Posbank, Heuvelrug). Effect is bescheiden; echt glooiend = stap 2 (hoogte in de grond, AGL/landen op terreinhoogte).
 - **`wip/test-split`**: `tools/suite.py` = 64 tests parallel op 4 cores, 14 tijdgevoelige los (idee Christian). Eén keer naast de oude manier draaien, dan standaard.
 - `wip/tiles` (heel NL), `wip/vindbaar-28nov` (Christian: privacytekst over.html), `wip/nop-spike` (1a deel 1 klaar, wacht op NOP Office).
 
