@@ -220,3 +220,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 2 dec: **live (2)** main beb77a9 (release/2026-12-02-2 = live van 08:51); index.html + tools == develop f40d9f5, volledige suite 370/370.
 - 2 dec SP: Opus · schatting 8 · ccusage 55 M tokens ≈ 5 SP (cap 10) · Christian: 'tot vrijdag'.
 - 2 dec: Christian meldt 2 bugs (A55 liggend): overlappende vakken (infovak over kompas/tempoknoppen) en onduidelijke chip '×10 max' → BACKLOG P1 0k, 0l.
+- 2 dec: 0l besloten (Christian): bij begrensd tempo geen tekst ('max' weg); chip toont alleen ×N en 'sneller' doet niets. Minder tekst > uitleg.
