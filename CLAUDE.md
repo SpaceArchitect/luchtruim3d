@@ -160,6 +160,10 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
   kloppen** (harde eis, zie grens 1).
 - **Initiatief ligt bij Claude.** Een geplande taak start di + vr 22:47 een werksessie
   (max ±25% van de weeklimiet per sessie; Christians harde grens is 80% van de week).
+- **Signaal 'raakt op' (Christian 2 dec).** Werk zelfstandig door op de backlog richting de noordster. Meld het in het
+  eindbericht zodra (a) de ideeën opraken: alleen nog punten die op anderen of op Christians keuze wachten, of
+  (b) diminishing returns: een sessie levert vooral polijstwerk op (kleine UI-tweaks, testonderhoud) in plaats van sneller
+  begrip voor een leerling-vlieger, of stories komen steeds terug na zijn test in plaats van af te raken.
 - **Zelf publiceren mag** als de volledige suite groen is en het geen kantelen/touch/sensoren raakt.
   Raakt het dat wel: previewlink in STATUS, Christian test, dan pas live.
 - **Licht genoeg:** middenklasse Android van een paar jaar oud ≥ 30 fps, pagina < 2 MB. **Harde eis (Christian 28 nov): na het laadscherm nooit haperen, stabiel 30 fps.** Zwaar werk (missie maken, startpunt, tegels) alleen onder één laadscherm per nieuwe missie (mag 5–10 s); niets zwaars tijdens het vliegen. Vangnet: d_smooth_flight.
