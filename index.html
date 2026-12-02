@@ -2168,9 +2168,10 @@ function misStart0(m){const L=MPT(),g=L[m.legs[0]];if(!g)return null;const al=m.
     if(hit)return {x,n,alt:al,hdg:Math.round(to)};}return null;}
 function driftStep(x,n,a,ds){const to=(windAt(a).from+180)*Math.PI/180;return [x+Math.sin(to)*ds,n+Math.cos(to)*ds];}
 function driftHits(x,n,a,D,id){for(let s2=0;s2<D;s2+=.2){[x,n]=driftStep(x,n,a,.2);if(featsAt(x,n).some(f=>f.ident===id&&f.lo<=a&&f.hi>a))return true;}return false;}
+const BAL_ALTS=[300,600,900,1000,1200,1500,1800,2100,2400,2700,3000];/* 0c: 1000 ft erbij (laagste hoogte boven bebouwing) */
 function balloonPlan(x0,n0,g,d,a0=1000){// bestaat er een hoogteplan (eerst a1, dan a2) dat binnen 1,2 km van het doel komt zonder P/R/TRA/CTR?
   // 25 nov: eerlijk gerekend: de ballon stijgt/daalt 500 ft/min vanaf de starthoogte en drijft intussen mee (was: direct op hoogte)
-  for(let a1=300;a1<=3000;a1+=300)for(let a2=300;a2<=3000;a2+=300)for(const fr of [.25,.5,.75]){const p=balloonSim(x0,n0,g,d,a0,a1,a2,fr);if(p)return [a1,a2,fr];}
+  for(const a1 of BAL_ALTS)for(const a2 of BAL_ALTS)for(const fr of [.25,.5,.75]){const p=balloonSim(x0,n0,g,d,a0,a1,a2,fr);if(p)return [a1,a2,fr];}
   return null;}
 function balloonSim(x0,n0,g,d,a0,a1,a2,fr,cb){let x=x0,n=n0,a=a0;const D=d*1.4;
   for(let s2=0;s2<D;s2+=.2){const t=s2<d*fr?a1:a2,w=windAt(a),rate=AC.balloon.fpm/Math.max(1,w.kt*1.852/60);a+=Math.sign(t-a)*Math.min(Math.abs(t-a),rate*.2);
