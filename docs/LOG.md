@@ -219,3 +219,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 2 dec: **bug propellerschijf motor**: part(g,geo,mat,x,y,z) i.p.v. part(g,geo,x,y,z,mat) → positie = materiaal-object, motortoestel-rechthoek NaN → labels ontweken de motor nooit (d_labels_off_aircraft testte alleen zweef). Gevonden doordat de nieuwe spanwijdtetest NaN gaf. Les: test per toestel, niet alleen zweef.
 - 2 dec: **live (2)** main beb77a9 (release/2026-12-02-2 = live van 08:51); index.html + tools == develop f40d9f5, volledige suite 370/370.
 - 2 dec SP: Opus · schatting 8 · ccusage 55 M tokens ≈ 5 SP (cap 10) · Christian: 'tot vrijdag'.
+- 2 dec: Christian meldt 2 bugs (A55 liggend): overlappende vakken (infovak over kompas/tempoknoppen) en onduidelijke chip '×10 max' → BACKLOG P1 0k, 0l.
