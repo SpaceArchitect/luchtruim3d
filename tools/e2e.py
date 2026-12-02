@@ -364,9 +364,9 @@ async def d_rmz_call(a):  # Christian 14 nov + AIP ENR 2.1/2.2: Volkel CTR dicht
             ok('Opgeroepen' in (await a.v('v.NOTICE') or ''), 'oproep niet bevestigd')
             await a.hit('#banner [data-rt=close]') if await a.visible('#banner [data-rt=close]') else None
         await a.ev('()=>{window.__vfr.NOTICE="";window.__vfr.PAUSED=false}')
-        for _ in range(120):
+        for _ in range(600):  # 2 dec: was 120× 2 frames vast → op p7 (×5, trager) soms nog niet in de RMZ; nu tot erin (max ±30 s), andere melding = ▶ zoals een gebruiker
             await a.frames(2)
-            if await a.ev('()=>{const v=window.__vfr;return v.featsAt(v.PLANE.x,v.PLANE.n).some(f=>f.ident==="EHVKRMZ")}'): break
+            if await a.ev('()=>{const v=window.__vfr;if(v.PAUSED&&v.NOTICE&&!/RMZ/.test(v.NOTICE)){v.NOTICE="";v.PAUSED=false}return v.featsAt(v.PLANE.x,v.PLANE.n).some(f=>f.ident==="EHVKRMZ")}'): break
         await a.ev('()=>window.__vfr.hudTick()')
         f = await a.ev('()=>[...window.__vfr.FAILS.values()]')
         bad = any('oproep' in x for x in f)
