@@ -227,7 +227,7 @@
     body:not(.looking) #info{bottom:181px!important;overflow:auto}
     body:not(.looking).tiltmode #info{bottom:97px!important}body:not(.looking).kbd:not(.tiltmode) #info{bottom:181px!important}}
   /* #6 staand: in de vliegmodus lag het infovak (onderlade) over stuurknoppen, tempochip en statusregel → lade boven statusregel en tempochip. Vangnet d_ui_states. */
-  @media (max-width:700px) and (orientation:portrait){body:not(.looking) #info{bottom:310px!important;max-height:calc(100% - 480px)!important}}
+  @media (max-width:700px) and (orientation:portrait){body:not(.looking) #info{bottom:310px!important;max-height:calc(100% - 500px)!important}body:not(.looking):has(#info[style*="block"]) .banner{max-height:60px!important;overflow:auto}}
   /* 28 nov (Christian): laadscherm. Stotter van seconden bij openen/▶ (GPU-pipelines, A55) valt achter dit scherm; weg zodra het beeld vloeiend loopt. Blokkeert nooit klikken. */
   #loadScr{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(214,224,214,.97);pointer-events:none;transition:opacity .25s}
   #loadScr.soft{background:rgba(214,224,214,.55)}
