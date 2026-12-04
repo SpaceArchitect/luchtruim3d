@@ -1465,6 +1465,7 @@ async def d_tiles_probe_cold(a):  # 28 nov: sonde in Groningen en meteen vliegen
 async def d_tiles(a):  # 28 nov heel NL: landschap per tegel. Laadt in de buurt, verbergt ver weg, bouwt zonder lange blokkade, geen dubbel landschap in de regio
     await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.wait(1500)  # openingsanimatie van de kaartcamera eerst af (die zet het midden terug)
     go = """async([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x,30,-n+25);v.controls.update();
+      v.tileTick();/* 4 dec (p7l in Actions): zelf de tegels laten kiezen. Anders kon de lus stoppen vóór het eerste frame op de nieuwe plek (oude tegels al 'ready'). */
       for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,100));const s=Object.values(v.TILE_ST);if(s.length&&s.every(t=>t.state!=='loading'))break;}
       return Object.fromEntries(Object.entries(v.TILE_ST).map(([k,t])=>[k,{state:t.state,on:t.on,max:t.max||0,vis:!!(t.group&&t.group.visible)}]))}"""
     r = await a.ev(go, [6.56, 53.22])  # Groningen
@@ -1474,6 +1475,7 @@ async def d_tiles(a):  # 28 nov heel NL: landschap per tegel. Laadt in de buurt,
     ok(lab > 0, 'tegel Groningen zonder labels (plaatsen/wegen)')
     r = await a.ev(go, [4.9, 51.3])  # zuidwesten: Groningen ver weg
     ok(not r['nl-43']['on'] and not r['nl-43']['vis'], f'tegel Groningen niet verborgen op 250 km: {r["nl-43"]}')
+    await a.frames(3)  # 4 dec (p7 in Actions): placeLabels loopt per frame ná tileTick; zonder frames las de test de labelstand van vóór het verbergen
     shown = await a.v("v.labels.filter(L=>L.tile==='nl-43'&&L.show).length")
     ok(shown == 0, f'{shown} labels van een verborgen tegel nog getoond')
     dup = await a.ev("""()=>{const v=window.__vfr,R={x0:4.75,y0:51.2,x1:6.15,y1:52.15},[a0,b0]=v.proj(R.x0,R.y0),[a1,b1]=v.proj(R.x1,R.y1);
