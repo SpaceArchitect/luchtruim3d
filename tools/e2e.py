@@ -1347,7 +1347,7 @@ async def d_labels_steady(a):  # Christian 24 nov: label Deelen CTR knippert in 
         await a.frames(3)
         for step in range(40):  # stapjes van 4 %: zo landt een label vroeg of laat in de hysterese-band
             await a.ev('()=>{const v=window.__vfr,t=v.controls.target,p=v.camera.position;p.sub(t).multiplyScalar(1.04).add(t);v.controls.update()}')
-            seq = await a.ev('''n=>new Promise(r=>{const v=window.__vfr,L=v.labels,h=L.map(()=>"");let k=0;for(const l of L){l.prev=Math.random()<.5;l.show=Math.random()<.5;}/* elke voorgeschiedenis */const f=()=>{L.forEach((l,i)=>h[i]+=l.show?1:0);if(++k>=n)r(L.map((l,i)=>[l.el.textContent.slice(0,30),h[i].slice(3)]).filter(([_,s])=>/01|10/.test(s)));else requestAnimationFrame(f)};requestAnimationFrame(f)})''', 14)
+            seq = await a.ev('''n=>new Promise(r=>{const v=window.__vfr,L=v.labels.slice()/* 4 dec heel NL: tegels voegen tijdens de meting labels toe → h[i] undefined → fout in rAF → promise hing eeuwig */,h=L.map(()=>"");let k=0;for(const l of L){l.prev=Math.random()<.5;l.show=Math.random()<.5;}/* elke voorgeschiedenis */const f=()=>{L.forEach((l,i)=>h[i]+=l.show?1:0);if(++k>=n)r(L.map((l,i)=>[l.el.textContent.slice(0,30),h[i].slice(3)]).filter(([_,s])=>/01|10/.test(s)));else requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>r([["HANGT: "+k+" van "+n+" frames in 20 s",""]]),20000)/* 4 dec: hing soms eeuwig op p7/se (CI 45 min); nu rood met diagnose */})''', 14)
             for nm, s in seq: bad.append(f'{ident} stap {step}: {nm} {s}')
             if len(bad) > 3: break
     ok(not bad, f'labels knipperen bij stilstaande camera: {bad[:3]}')
