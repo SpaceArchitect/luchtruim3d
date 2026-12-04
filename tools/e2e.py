@@ -209,8 +209,14 @@ async def t_one_menu(a):
     if await a.visible('#timeBtn'):
         await a.hit('#timeBtn'); ok(await a.menus_open() == ['timePop'], f'twee menu\'s open: {await a.menus_open()}')
         await a.hit('#timeBtn')
-    await a.hit('#btnPanel'); await a.hit('#btnAc')
-    ok(await a.menus_open() == ['modal'], f'weergavemenu blijft over toestelkeuze: {await a.menus_open()}')
+    await a.hit('#btnPanel')
+    # 4 dec (Mac, p7, 1 op 4 runs): tik op 'Ander toestel kiezen' opende soms niets. Diagnose bij falen: wat lag er op het tikpunt, en kwam de tik aan
+    await a.ev("()=>{window.__AC=[];const b=document.getElementById('btnAc');for(const t of ['pointerdown','pointerup','click'])addEventListener(t,e=>window.__AC.push(t+':'+(e.target.id||e.target.tagName)),true)}")
+    await a.hit('#btnAc')
+    m = await a.menus_open()
+    if m != ['modal']:
+        d = await a.ev("()=>{const b=document.getElementById('btnAc').getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {at:e?(e.id||e.tagName):'-',box:[b.x,b.y,b.width,b.height].map(Math.round),ev:window.__AC,gate:!!(window.__vfr.GATE&&window.__vfr.GATE.on)}}")
+        ok(False, f'weergavemenu blijft over toestelkeuze: {m} {d}')
     await a.hit('#modal [data-ac=motor]'); ok(await a.menus_open() == [], 'menu blijft open na toestelkeuze')
 
 OVERLAP_JS = '''()=>{const sels=["header .title","#timeBtn","#btnMode","#btnBig","#btnPanel","#compass","#banner","#ctrl","#loc","#btnCam","#tChip"];const R=[];
@@ -553,6 +559,10 @@ async def d_cam_no_jump(a):  # Christian 14 nov: 'hele beeld schokt en springt h
         await a.ev('()=>{const v=window.__vfr;v.setTempo(5);for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);window.__R=[];const f=()=>{const c=v.camera.position,p=v.PLANE;window.__R.push([c.x-p.x,c.y,-c.z-p.n]);if(window.__R.length<500)requestAnimationFrame(f)};requestAnimationFrame(f)}')
         await a.wait(800)
         vw = a.pg.viewport_size; cx, cy = vw['width'] * .45, vw['height'] * .55
+        # 4 dec (p7l motor, 0.00→0.00): op 45/55% lag soms een label of melding, dan kwam het slepen niet bij de kaart. Zoek een vrije strook canvas, zoals een gebruiker doet
+        fr = await a.ev('''([W,H])=>{const c=document.querySelector('canvas');for(const fy of [.55,.45,.65,.35,.75])for(const fx of [.45,.3,.2,.55])
+          {const x=W*fx,y=H*fy;let ok=true;for(let k=0;k<20&&ok;k+=3)ok=document.elementFromPoint(x+k*6,y)===c;if(ok)return [x,y]}return null}''', [vw['width'], vw['height']])
+        if fr: cx, cy = fr
         if a.touch:
             cdp = await a.ctx.new_cdp_session(a.pg)
             await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': cx, 'y': cy, 'id': 0}]})
@@ -1503,8 +1513,13 @@ async def d_tiles(a):  # 28 nov heel NL: landschap per tegel. Laadt in de buurt,
 
 async def d_loading(a):  # 28 nov (Christian): één laadscherm per nieuwe missie (toestel kiezen, volgende missie), niet bij ▶; daarna geen haperingen. Nooit klikken blokkeren
     on = "()=>{const L=document.getElementById('loadScr');return !!L&&!L.classList.contains('off')}"
-    t0 = await a.ev("""async()=>{const t=performance.now(),L=document.getElementById('loadScr');while(!L.classList.contains('off')&&performance.now()-t<8500)await new Promise(r=>setTimeout(r,50));return performance.now()-t}""")
-    ok(t0 < 8500, f'laadscherm hangt na het openen ({t0:.0f} ms extra)')
+    # 4 dec (Mac, 3-7 jobs parallel): onder CPU-belasting blijven frames boven de drempel en houdt het scherm terecht vast (ontwerp: pas dicht als het vloeiend is, max 20 s).
+    # Klasse die we vangen: scherm blijft open terwijl de frames wél vloeiend zijn, of langer dan de harde grens van 20 s.
+    r0 = await a.ev("""async()=>{const t=performance.now(),L=document.getElementById('loadScr'),F=[];let lt=performance.now();const f=()=>{const q=performance.now();F.push(q-lt);lt=q;if(!L.classList.contains('off'))requestAnimationFrame(f)};requestAnimationFrame(f);
+      while(!L.classList.contains('off')&&performance.now()-t<21000)await new Promise(r=>setTimeout(r,50));const G=window.__vfr.GATE,thr=Math.max(70,G.best*1.6+4),S=F.slice(-30).sort((x,y)=>x-y);return {t:performance.now()-t,med:S[S.length>>1]||0,thr}}""")
+    t0 = r0['t']
+    ok(t0 < 20500, f'laadscherm hangt na het openen ({t0:.0f} ms, harde grens 20 s): {r0}')
+    ok(t0 < 8500 or r0['med'] > r0['thr'], f'laadscherm bleef {t0:.0f} ms open terwijl de frames vloeiend waren: {r0}')
     ok(await a.ev("()=>getComputedStyle(document.getElementById('loadScr')).pointerEvents") == 'none', 'laadscherm blokkeert klikken')
     watch = "()=>{window.__LS=[];new MutationObserver(()=>{const L=document.getElementById('loadScr');if(!L.classList.contains('off'))window.__LS.push(document.getElementById('loadTxt').textContent)}).observe(document.getElementById('loadScr'),{attributes:true})}"
     await a.ev(watch)
@@ -1587,12 +1602,12 @@ async def d_no_new_gpu(a):  # 1 dec (BACKLOG 0h, A55: 140 + 62 ms render ±2 s n
         if r: bad.append(f'{ac}: {r}')
     ok(not bad, f'nieuw GPU-werk tijdens het vliegen (WebGL-aanroepen in 10 s): {bad}')
 
-async def d_tempo_start(a):  # 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóór EHP29 → omkeren onmogelijk → direct mislukt). Klasse: elke vaste missie,
+async def d_tempo_start(a, acs=('glider',)):  # 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóór EHP29 → omkeren onmogelijk → direct mislukt). Klasse: elke vaste missie,
     # elk toestel, op het hoogste tempo starten → (1) de omkeerafstand past vóór het eerste gebied op de koers; (2) zweef/motor: écht vliegen, bij de
     # eerste melding ▶, 2 s reactie, dan vol omdraaien → geen overtreding (een TRA als leerdoel mag je in). Alleen wat de gebruiker kan (▶, stuurknop), geen teleport.
     await a.hit('#modal [data-ac=motor]'); await a.frames(3)
     bad, n = [], 0
-    for ac in ('glider', 'motor', 'balloon'):
+    for ac in acs:  # 4 dec: per toestel een eigen test (alle drie samen ±330 s, testpoort-grens 360 s)
         if (await a.v('v.ACTYPE')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
         for mid in await a.ev('(ac)=>window.__vfr.MISSIONS.filter(m=>m.ac===ac).map(m=>m.id)', ac):
             await a.ev('(id)=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(v.MISSIONS.filter(x=>x.ac===v.ACTYPE&&x.id!==id).map(x=>x.id)));v.setTempo(6);v.newTask()}', mid)
@@ -1603,9 +1618,12 @@ async def d_tempo_start(a):  # 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóó
             if r['d'] is not None and r['need'] > r['d']: bad.append(f"{mid} ×{r['t']}: omkeren kost {r['need']:.1f} km, {r['f']} op {r['d']} km"); continue
             if ac == 'balloon' or r['d'] is None or r['d'] > 25: continue
             await a.hit('#btnPause'); f = r['f']; turned, inside = False, False
-            for _ in range(900):
-                await a.frames(1)
-                q = await a.ev('(f)=>{const v=window.__vfr;return {p:v.PAUSED,n:(v.NOTICE||"").replace(/<[^>]+>/g,"").slice(0,70),in:v.FAILS.size>0||/mislukt/.test(v.NOTICE||""),h:v.PLANE.hdg}}', f)
+            # 4 dec: wachten in de pagina (tot pauze, overtreding of 170° gedraaid) i.p.v. per frame heen en weer met Python: 344 s → ±1/10, ruim binnen de 360 s van de testpoort
+            WAIT = '''([h0,mx])=>new Promise(r=>{const v=window.__vfr;let k=0;const q=()=>({p:v.PAUSED,n:(v.NOTICE||"").replace(/<[^>]+>/g,"").slice(0,70),in:v.FAILS.size>0||/mislukt/.test(v.NOTICE||""),h:v.PLANE.hdg});
+              const f=()=>{const x=q();if(x.in||x.p||(h0!==null&&Math.abs(((x.h-h0+540)%360)-180)>170)||++k>=mx)r(x);else requestAnimationFrame(f)};requestAnimationFrame(f)})'''
+            h0 = None
+            for _ in range(60):
+                q = await a.ev(WAIT, [h0, 900])
                 if q['in']: inside = True; break
                 if q['p'] and not turned:
                     await a.hit('#btnPause'); await a.wait(2000)  # ▶, dan 2 s reactie
@@ -1614,12 +1632,17 @@ async def d_tempo_start(a):  # 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóó
                     await a.ev("(k)=>{window.__vfr.keys[k]=true}", side); h0 = q['h']; turned = True
                 elif q['p']: await a.hit('#btnPause')
                 if turned and abs(((q['h'] - h0 + 540) % 360) - 180) > 170: break
+                if not q['p']: break  # 900 frames zonder melding: klaar (zoals vroeger)
             await a.ev("()=>{const k=window.__vfr.keys;k['arrowright']=false;k['arrowleft']=false}")
             if inside: bad.append(f"{mid} ×{r['t']}: toch {f} in (start {r['d']} km ervoor, gedraaid={turned}, {q['n']})")
     await a.ev('()=>window.__vfr.setTempo(0)')
-    ok(n >= 10, f'te weinig missies gestart: {n}')
+    ok(n >= 3, f'te weinig missies gestart: {n}')
     ok(not bad, f'tempo bij missiestart: niet op tijd om te keren: {bad}')
 
+
+async def d_tempo_start_motor(a): await d_tempo_start(a, ('motor',))
+async def d_tempo_start_balloon(a): await d_tempo_start(a, ('balloon',))
+TEMPO_EXTRA = [('tempo bij missiestart: omkeren past (motor)', d_tempo_start_motor), ('tempo bij missiestart: omkeren past (ballon)', d_tempo_start_balloon)]
 async def d_label_near_air(a):  # 0j (Christian 1 dec, A55): 'ik moet er bovenop zitten voor een luchtruimlabel, dorpen op 50 km zie ik wel'.
     # Klasse: luchtruim dichtbij gaat vóór plaatsen ver weg. (1) vliegen: 3 km buiten de rand van een CTR (wegvliegend, dus niet 'vooruit') = dichtbij;
     # (2) kaart, ingezoomd: een luchtruimlabel op 30 km in beeld staat er (plaatsen/herkenningspunten blijven: Christian 1 dec, oriëntatie).
@@ -2137,7 +2160,7 @@ async def main():
         for form in forms:
             br = wk if BROWSER.get(form) == 'webkit' else b
             n = 0
-            for layer, tests in (('smoke', smoke), ('det', det + EXTRA_DET)):
+            for layer, tests in (('smoke', smoke), ('det', det + EXTRA_DET + TEMPO_EXTRA)):
                 if o.only and o.only != layer: continue
                 for name, fn in tests:
                     if o.k and o.k.lower() not in name.lower() and o.k not in fn.__name__: continue
