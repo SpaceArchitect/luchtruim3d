@@ -1412,7 +1412,7 @@ async def d_shared_sites(a):  # Christian 23 nov (A3): Malden zweef + model over
 async def d_generator(a):  # besluit 23 nov + Christian 25 nov: na 6 vaste missies per toestel oneindig nieuwe, oplopend moeilijk, en altijd 100% haalbaar
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     for ac in ('glider', 'motor', 'balloon'):
-        ok(await a.ev('(ac)=>window.__vfr.misSeries(ac).length', ac) == 6, f'{ac}: geen 6 vaste missies')
+        ok(await a.ev('(ac)=>window.__vfr.misSeries(ac).length', ac) >= 6, f'{ac}: minder dan 6 vaste missies')  # 4 dec: motor heeft er 7 sinds 'lely' (heel NL, landdoel)
         g = await a.ev('(ac)=>[1,2,3,4,5,6,7,8].map(L=>{const m=window.__vfr.genMission(ac,L);return m&&{id:m.id,legs:m.legs.length,lvl:m.lvl}})', ac)
         ok(all(g), f'{ac}: generator gaf geen missie voor niveau {[i + 1 for i, x in enumerate(g) if not x]}')
         ok(g[0]['legs'] <= g[-1]['legs'] and g[0]['lvl'] <= g[-1]['lvl'], f'{ac}: niet oplopend: {g}')
@@ -1461,6 +1461,7 @@ async def d_tiles_probe_cold(a):  # 28 nov: sonde in Groningen en meteen vliegen
 async def d_tiles(a):  # 28 nov heel NL: landschap per tegel. Laadt in de buurt, verbergt ver weg, bouwt zonder lange blokkade, geen dubbel landschap in de regio
     await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.wait(1500)  # openingsanimatie van de kaartcamera eerst af (die zet het midden terug)
     go = """async([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x,30,-n+25);v.controls.update();
+      v.tileTick();/* 4 dec (p7l in Actions): zelf de tegels laten kiezen. Anders kon de lus stoppen vóór het eerste frame op de nieuwe plek (oude tegels al 'ready'). */
       for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,100));const s=Object.values(v.TILE_ST);if(s.length&&s.every(t=>t.state!=='loading'))break;}
       return Object.fromEntries(Object.entries(v.TILE_ST).map(([k,t])=>[k,{state:t.state,on:t.on,max:t.max||0,vis:!!(t.group&&t.group.visible)}]))}"""
     r = await a.ev(go, [6.56, 53.22])  # Groningen
@@ -1597,10 +1598,12 @@ async def d_tempo_start(a):  # 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóó
                 if q['in']: inside = True; break
                 if q['p'] and not turned:
                     await a.hit('#btnPause'); await a.wait(2000)  # ▶, dan 2 s reactie
-                    await a.ev("()=>{window.__vfr.keys['arrowright']=true}"); h0 = q['h']; turned = True
+                    # 4 dec: draai de kant op waar het gebied het verst weg is (zoals een vlieger doet); altijd rechts liep bij Gilze (schuine rand) de CTR in
+                    side = await a.ev("(f)=>{const v=window.__vfr,h=v.PLANE.hdg*Math.PI/180,d=a=>{const r=v.scanAhead(h+a,6);return r&&r.f.ident===f?r.d:99};return d(.6)>=d(-.6)?'arrowright':'arrowleft'}", f)
+                    await a.ev("(k)=>{window.__vfr.keys[k]=true}", side); h0 = q['h']; turned = True
                 elif q['p']: await a.hit('#btnPause')
                 if turned and abs(((q['h'] - h0 + 540) % 360) - 180) > 170: break
-            await a.ev("()=>{window.__vfr.keys['arrowright']=false}")
+            await a.ev("()=>{const k=window.__vfr.keys;k['arrowright']=false;k['arrowleft']=false}")
             if inside: bad.append(f"{mid} ×{r['t']}: toch {f} in (start {r['d']} km ervoor, gedraaid={turned}, {q['n']})")
     await a.ev('()=>window.__vfr.setTempo(0)')
     ok(n >= 10, f'te weinig missies gestart: {n}')
