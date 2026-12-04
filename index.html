@@ -752,16 +752,24 @@ function ribbonGeo(P,w,y){const pos=[],idx=[];for(let i=0;i<P.length;i++){const 
 /* 4 dec (#5, stotter A55): ±1800 draw calls per frame (desktop, regio). Vaste stukken landschap zonder eigen gedrag (vlakken, spoor, hoogspanning, wegen/water, bovenrand ENR 5.5)
    per materiaal en renderOrder samenvoegen tot één object: zelfde beeld, veel minder draw calls. Alleen zichtbare Mesh/Line zonder userData, zonder kinderen, niet instanced, zonder textuur
    (userData = pickbaar of getest per stuk). Vangnet d_draw_calls. */
-function mergeStatic(par){const B=new Map(),V=new THREE.Vector3();
+function mergeStatic(par){const B=new Map();
   for(const o of par.children){if(!o.visible||o.children.length||o.isInstancedMesh||Object.keys(o.userData).length||!(o.isMesh||o.isLine)||Array.isArray(o.material)||o.material.map)continue;
-    const k=(o.isMesh?'M':'L')+'|'+o.material.uuid+'|'+o.renderOrder;if(!B.has(k))B.set(k,[]);B.get(k).push(o);}
-  for(const os of B.values()){if(os.length<2)continue;const o0=os[0];let obj;
-    if(o0.isMesh){const gs=os.map(o=>{o.updateMatrix();let g=new THREE.BufferGeometry();g.setAttribute('position',o.geometry.attributes.position);if(o.geometry.index)g.setIndex(o.geometry.index);g=g.index?g.toNonIndexed():g.clone();return g.applyMatrix4(o.matrix);});
-      obj=new THREE.Mesh(mergeGeometries(gs),o0.material);}
-    else{const P=[];for(const o of os){o.updateMatrix();const a=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:a.count,pt=i=>V.fromBufferAttribute(a,ix?ix.getX(i):i).applyMatrix4(o.matrix).clone();
-        if(o.isLineSegments)for(let i=0;i+1<n;i+=2)P.push(pt(i),pt(i+1));else{for(let i=0;i+1<n;i++)P.push(pt(i),pt(i+1));if(o.isLineLoop&&n>2)P.push(pt(n-1),pt(0));}}
-      obj=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P),o0.material);if(o0.material.isLineDashedMaterial)obj.computeLineDistances();}
-    obj.renderOrder=o0.renderOrder;obj.userData.merged=os.length;for(const o of os)par.remove(o);par.add(obj);}}
+    const k=(o.isMesh?'M':'L')+'|'+o.material.uuid+'|'+o.renderOrder;o.updateMatrix();if(!B.has(k))B.set(k,[]);B.get(k).push([o,o.matrix]);}
+  for(const it of B.values()){if(it.length<2)continue;for(const [o] of it)par.remove(o);par.add(mergedObj(it));}}
+function mergedObj(it){const o0=it[0][0],V=new THREE.Vector3();let obj;/* it = [[object, matrix t.o.v. de nieuwe ouder]], allemaal zelfde soort, materiaal en renderOrder */
+  if(o0.isMesh){const gs=it.map(([o,M])=>{let g=new THREE.BufferGeometry();g.setAttribute('position',o.geometry.attributes.position);if(o.geometry.index)g.setIndex(o.geometry.index);g=g.index?g.toNonIndexed():g.clone();return g.applyMatrix4(M);});
+    obj=new THREE.Mesh(mergeGeometries(gs),o0.material);}
+  else{const P=[];for(const [o,M] of it){const a=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:a.count,pt=i=>V.fromBufferAttribute(a,ix?ix.getX(i):i).applyMatrix4(M).clone();
+      if(o.isLineSegments)for(let i=0;i+1<n;i+=2)P.push(pt(i),pt(i+1));else{for(let i=0;i+1<n;i++)P.push(pt(i),pt(i+1));if(o.isLineLoop&&n>2)P.push(pt(n-1),pt(0));}}
+    obj=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P),o0.material);if(o0.material.isLineDashedMaterial)obj.computeLineDistances();}
+  obj.renderOrder=o0.renderOrder;obj.userData.merged=it.length;return obj;}
+/* 4 dec (#5): een 3D-herkenningspunt (gebouw, brug) bestond uit 5–15 losse meshes + randlijnen (elk een draw call). Plat slaan tot één object per materiaal binnen de groep;
+   de groep zelf (positie, schaal per afstand in lmMinSize) blijft. Alleen als niets erin eigen gedrag heeft (userData) of onzichtbaar is. */
+function flattenGroup(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),B=new Map();let ok=true;
+  g.traverse(o=>{if(o===g||(!o.isMesh&&!o.isLine)){if(o!==g&&(Object.keys(o.userData).length||!o.visible))ok=false;return;}
+    if(!o.visible||o.isInstancedMesh||Object.keys(o.userData).length||Array.isArray(o.material)||o.material.map){ok=false;return;}
+    const k=(o.isMesh?'M':'L')+'|'+o.material.uuid+'|'+o.renderOrder;if(!B.has(k))B.set(k,[]);B.get(k).push([o,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)]);});
+  if(!ok)return;const out=[...B.values()].map(mergedObj);g.clear();for(const o of out)g.add(o);}
 function tileMesh(geos,mat,y,order,grp){if(!geos.length)return;const g=mergeGeometries(geos.map(x=>x.index?x.toNonIndexed():x));geos.forEach(x=>x.dispose());const m=new THREE.Mesh(g,mat);m.position.y=y;m.renderOrder=order;grp.add(m);}
 async function buildTile(id,d){/* in plakjes van ±6 ms (telefoon ±4× trager): een tegel bouwen mag zelf geen stotter geven */let tY=performance.now(),busy=0;const Y=async()=>{if(performance.now()-tY>6){const dt=performance.now()-tY;busy+=dt;TILE_ST[id].max=Math.max(TILE_ST[id].max||0,Math.round(dt));await new Promise(r=>setTimeout(r));tY=performance.now();}};const AL=(...a)=>{const L=addLabel(...a);L.tile=id;st.nlab=(st.nlab||0)+1;return L;};const T0=performance.now(),st=TILE_ST[id],grp=new THREE.Group(),lab=[];grp.visible=false;scene.add(grp);
   const G={U:[],H:[],Q:[],road:[],river:[]},rail=[],P3=[],P1=[],rw={paved:[],grass:[]};
@@ -860,9 +868,10 @@ const LM={
     const bos=new THREE.Mesh(new THREE.CircleGeometry(1.35,40),new THREE.MeshBasicMaterial({color:0x2f5a34,depthWrite:false}));bos.rotation.x=-Math.PI/2;bos.position.y=.002;bos.renderOrder=1;g.add(bos);
     const x=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0xf4f8e0,depthWrite:false,side:THREE.DoubleSide}));x.scale.set(1.8,1.8,1);x.rotation.x=-Math.PI/2;x.position.y=.004;x.renderOrder=2;g.add(x);}},
 };
+const LM_EDGE=new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6});/* 4 dec (#5): gedeeld randmateriaal → flattenGroup voegt samen */
 for(const [t,name,lo,la] of OSM){if(t!=='L'||!LM[name])continue;const [x,n]=proj(+lo,+la);const g=new THREE.Group();LM[name].build(g);
-  g.traverse(o=>{if(o.isMesh)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6})));});
-  g.position.set(x,0,-n);g.userData.flat=(name==='Zweefveld Malden');lmGroup.add(g);
+  g.traverse(o=>{if(o.isMesh)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),LM_EDGE));});
+  g.position.set(x,0,-n);flattenGroup(g);g.userData.flat=(name==='Zweefveld Malden');lmGroup.add(g);
   if(name!=='Zweefveld Malden'){const LL=addLabel(LM[name].icon+' '+name.replace('kathedraal',''),'lm',()=>new THREE.Vector3(x,.26*EXAG+.15,-n),2);LL.isLm=true;}}
 // Snelwegbruggen over grote rivieren (Christian 21 nov: "bij Maas en Waal mis ik bruggen"): berekend als kruising snelweg × rivier uit de OSM-data.
 // Rivieren zijn in OSM bij bruggen opgeknipt: losse stukken van dezelfde rivier worden eerst verbonden (gat < 0,04°).
@@ -884,7 +893,7 @@ const BRIDGES=(()=>{const big=/^(Maas|Waal|Nederrijn|Lek|Bergsche Maas|Amer|Bove
    const deck=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.7),deckM);deck.position.y=.024;g.add(deck);
    for(let i=0;i<6;i++){const q=new THREE.Mesh(new THREE.BoxGeometry(.06,.018,.014),pierM);q.position.set(0,.009,-.3+i*.12);g.add(q);}
    g.traverse(o=>{if(o.isMesh)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),edge));});
-   g.position.set(b.x,0,-b.n);g.userData.bridge=b.ref+' '+b.river;g.userData.bridgeObj=b;lmGroup.add(g);
+   g.position.set(b.x,0,-b.n);flattenGroup(g);g.userData.bridge=b.ref+' '+b.river;g.userData.bridgeObj=b;lmGroup.add(g);
    const LL=addLabel(`🌉 ${b.ref} · ${b.river}`,"lm",()=>new THREE.Vector3(b.x,.03*EXAG+.06,-b.n),2);LL.isLm=true;}}
 
 $('optLm').onchange=e=>{LM_ON=e.target.checked;lmGroup.visible=LM_ON;rwGroup.visible=LM_ON;areaGroup.visible=LM_ON;pwGroup.visible=LM_ON;};$('optPw').onchange=e=>{pwGroup.visible=e.target.checked;};$('optRelax').onchange=e=>setRelax(e.target.checked);$('optHC').onchange=e=>{HC=e.target.checked;update();document.body.classList.toggle('hc',HC);for(const L of labels)L.w=0;try{localStorage.setItem('vfr3d_hc',HC?'1':'0')}catch(_){}};
