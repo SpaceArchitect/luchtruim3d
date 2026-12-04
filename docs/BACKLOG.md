@@ -73,6 +73,7 @@ Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binn
 - **#37** · 3 SP · **Vindbaarheid 'educatie'** — blok 1 klaar op `wip/vindbaar-28nov` (metadata zonder spel/game, JSON-LD, over.html, robots, sitemap). **Wacht op Christians akkoord over over.html** (privacytekst 'verwerkingsverantwoordelijke'), dan mee live. Rest: favicon, manifest, mailtje IT. (OPDRACHT-23nov §J)
 - **#38** · 1 SP · **UX-review door een losse subagent** — na elk zichtbaar blok (toegankelijkheid, beginnersgevoel). (Christian 23 nov, OPDRACHT-23nov §G)
 - **#39** · 2 SP · **Cookieloze teller** — opties naast elkaar, Christian kiest; + privacytekst. (Christian 23 nov, OPDRACHT-23nov §F)
+- **#61** · 100 SP · **Routebriefing in 3D** (Boyd 4 dec; was idee 'doorsnede A→B') — route aantikken via de sonde (🧭), hoogte + toestel kiezen → doorsnede langs de route, conflictlijst (klaring, oproepen, transponder/squawk, TRA = check NOTAM/AUP), voorstel voor een hoogte zonder klaring, omweg via de planner, camerarit en deellink (`?route=lon,lat;…&alt=&ac=`). Zelfde regels als sonde en planner. **Preview gebouwd (PR, Boyd 4 dec), wacht op Christians review**; daarna: Christian test op telefoon (camerarit), dan live. Vangnet: d_route_briefing (40 willekeurige routes tegen de regels, geen GPU-werk tijdens de rit, link = zelfde uitkomst).
 
 ## P3 — koers en groter werk
 ### Epic — generator v2 (v1: docs/MISSIES.md)
@@ -100,7 +101,7 @@ Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binn
 ## Ideeën (niet gepland, geen SP)
 - Hapering na draaien staand↔liggend (A55 ±219 ms, 28 nov): alleen als het storend wordt (Christian). Opties: kort laadscherm of lichtere resize.
 - BE/DE: grensstrook heeft geen landschap (Geofabrik-extract = alleen NL) → extracten van BE/DE toevoegen; labels eerst, DFS-AIP.
-- LVNL-obstakellaag (masten, windmolens) · hoog contrast in de 3D-scène · IFR-naderingsgebieden (VAC) · doorsnede A→B · legenda/afkortingen.
+- LVNL-obstakellaag (masten, windmolens) · hoog contrast in de 3D-scène · IFR-naderingsgebieden (VAC) · legenda/afkortingen.
 - Highscorelijst met bijnaam (alleen na akkoord Christian + privacycheck) · anonieme terugkeer-gebeurtenissen (pas na juridische check) · IGC-import als lokale tool voor alleen Christian (niet op de site). (OPDRACHT-23nov §D–F)
 - Gebruikerstest met zweefvliegers van Christians club (middag tijdens het winteronderhoud), pas als de site 'af' is: papieren kaart vs. app (Christian 28 nov).
 

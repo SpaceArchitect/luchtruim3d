@@ -1,10 +1,12 @@
 name: data-osm
 # OpenStreetMap (ODbL) via Overpass → branch data/osm. Akkoord Christian 21 nov. Raakt main/live niet.
+# #4 (4 dec): blijft nodig. data/osm is de enige bron voor bos (forest.json, #20) en de herkenningspunten (osm/herkenning,
+# bruggen/torens in index.html); data-osm-pbf maakt die lagen niet. Wel: alleen nog handmatig starten (een push op wip/**
+# overschreef data/osm ongevraagd) en nooit pushen als Overpass een laag niet leverde (anders een gat in data/osm).
 on:
-  push:
-    branches: ['wip/**']
-    paths: ['tools/fetch_osm.py', '.github/workflows/data-osm.yml']
   workflow_dispatch:
+    inputs:
+      regions: {description: 'regio''s voor fetch_osm.py', required: false, default: 'arnhem-nijmegen herkenning'}
 permissions:
   contents: write
 jobs:
@@ -13,7 +15,16 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/fetch_osm.py arnhem-nijmegen herkenning
+      - run: python3 tools/fetch_osm.py ${{ github.event.inputs.regions || 'arnhem-nijmegen herkenning' }}
+      - name: Geen push bij ontbrekende lagen
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys
+          bad = {m: json.load(open(m)).get('missing') for m in glob.glob('osm/*/meta.json')}
+          bad = {k: v for k, v in bad.items() if v}
+          print('ontbrekend:', bad or 'niets')
+          sys.exit(1 if bad or not glob.glob('osm/*/meta.json') else 0)
+          PY
       - name: Naar branch data/osm
         run: |
           git config user.name "luchtruim3d-bot"; git config user.email "bot@luchtruim3d.nl"
