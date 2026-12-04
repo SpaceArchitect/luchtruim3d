@@ -2049,6 +2049,14 @@ async def main():
     print(f'\nseed={seed}  screenshots in {SHOTS}')
     sys.exit(1 if nfail else 0)
 
+async def d_og_image(a):  # #58 (4 dec): het linkvoorbeeld (og:image) bestaat, is 1200x630 en blijft licht (< 150 kB; was 405 kB)
+    img = await a.ev('()=>document.querySelector("meta[property=\\"og:image\\"]").content')
+    ok(img.endswith('/og.png'), f'og:image wijst niet naar og.png: {img}')
+    p = os.path.join(ROOT, 'og.png'); ok(os.path.isfile(p), 'og.png ontbreekt')
+    kb = os.path.getsize(p) / 1024; ok(kb < 150, f'og.png te zwaar: {kb:.0f} kB')
+    w, h = __import__('struct').unpack('>II', open(p, 'rb').read()[16:24]); ok((w, h) == (1200, 630), f'og.png is {w}x{h}, verwacht 1200x630')
+EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
+
 LOGIC_ONLY = {d_missions_flown, d_generator}  # vormonafhankelijk en zwaar (±15 min per vorm)
 
 if __name__ == '__main__':
