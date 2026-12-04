@@ -2,7 +2,7 @@
 """Regressiesuite Luchtruim in 3D (02-instructies D0).
 
 Gebruik:  python3 tools/e2e.py [--seed N] [--forms desk,p7,p7l,se] [--only smoke|det|fuzz]
-Vereist:  playwright (python) en three@0.160.0 in $THREE_DIR (default /home/claude/h/node_modules/three).
+Vereist:  playwright (python). three.js 0.160 staat sinds 4 dec in vendor/.
 Alle bediening gaat via echte klikken/tikken (Playwright mouse/touchscreen/keyboard of CDP-touch),
 nooit element.click(). Alleen de opzet van een scenario (positie, doel) gebeurt via window.__vfr.
 """
@@ -10,13 +10,14 @@ import asyncio, json, math, os, random, shutil, sys, tempfile, threading, http.s
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-THREE = os.environ.get('THREE_DIR') or os.path.join(ROOT, '.devenv', 'node_modules', 'three')  # tools/setup.py installeert dit
+THREE = os.environ.get('THREE_DIR') or os.path.join(ROOT, '.devenv', 'node_modules', 'three')  # alleen nog voor oude branches met de CDN-importmap
+VENDOR = os.path.join(ROOT, 'vendor')  # three.js zit sinds 4 dec in de repo (BACKLOG #57)
 PORT = int(os.environ.get('E2E_PORT', '8766'))
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 
 def serve():
     d = tempfile.mkdtemp()
-    if not os.path.isdir(THREE): sys.exit(f'three.js niet gevonden in {THREE} — draai eerst: python tools/setup.py')
+    if not os.path.isdir(THREE) and not os.path.isdir(VENDOR): sys.exit(f'three.js niet gevonden in {THREE} — draai eerst: python tools/setup.py')
     html = open(os.environ.get('E2E_INDEX', os.path.join(ROOT, 'index.html')), encoding='utf-8').read()
     html = html.replace('https://cdn.jsdelivr.net/npm/three@0.160.0/', '/three/')
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(html)
@@ -28,6 +29,9 @@ def serve():
             if self.path.startswith('/favicon'):  # browser vraagt dit zelf; 404 zou als JS-fout tellen
                 self.send_response(204); self.end_headers(); return
             super().do_GET()
+    if os.path.isdir(VENDOR):  # #57: three.js uit vendor/ (de CDN-vervanging hierboven doet dan niets meer)
+        try: os.symlink(VENDOR, os.path.join(d, 'vendor'))
+        except OSError: shutil.copytree(VENDOR, os.path.join(d, 'vendor'))
     h = functools.partial(Q, directory=d)
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), h)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -131,6 +135,14 @@ async def run(layer, name, form, fn, a):
         try: await a.shot('FAIL_' + name)
         except Exception: pass
         a.errs.clear()
+
+async def d_vendor_three(a):  # #57 (4 dec): three.js komt uit vendor/ in de repo, nooit van een CDN (CDN uit of geblokkeerd = app start niet)
+    imp = await a.ev('()=>document.querySelector("script[type=importmap]").textContent')
+    ok('http' not in imp and 'vendor/three-0.160.0/' in imp, f'importmap wijst niet (alleen) naar vendor/: {imp[:120]}')
+    ext = await a.ev('()=>performance.getEntriesByType("resource").map(r=>r.name).filter(n=>!n.startsWith(location.origin)&&/\\.(m?js)(\\?|$)/.test(n))')
+    ok(not ext, f'scripts van buiten geladen: {ext[:3]}')
+    ok(await a.ev('()=>!!window.__vfr&&!!window.__vfr.THREE'), 'app start niet met three.js uit vendor/')
+EXTRA_DET.append(('three.js uit vendor/', d_vendor_three))
 
 # ---------------- smoke ----------------
 async def t_load(a):
