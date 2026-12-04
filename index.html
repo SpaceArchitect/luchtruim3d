@@ -2038,8 +2038,8 @@ function drawTape(){if(!csz($('tape'))[0])return;const [g,W,H]=prep($('tape'));c
       const nm=f.name.replace(/^(EINDHOVEN|NIEUW MILLIGEN|AMSTERDAM|ROTTERDAM|MAASTRICHT|KLEINE-BROGEL|NIEDERRHEIN|GILZE-RIJEN|VOLKEL|DE PEEL) /,'');
       const t=(CTRL.includes(f.layer)?nm:f.layer)+(f.cls?' · kl. '+f.cls:'');g.fillText(t.slice(0,Math.floor((y0-y1)/6.2)),0,0);g.restore();}}
   if(MODE==='fly'&&ACTYPE==='balloon'){g.fillStyle='#b4410b';g.font='700 10px system-ui';for(let a=1000;a<top;a+=1000){const w=windAt(a),yy=y(a);g.save();g.translate(W-10,yy-7);g.rotate(((w.from+180)%360)*Math.PI/180);g.beginPath();g.moveTo(0,-6);g.lineTo(4,4);g.lineTo(-4,4);g.closePath();g.fill();g.restore();}}
-  const ya=y(curAlt());g.strokeStyle='#1c2024';g.lineWidth=3;g.beginPath();g.moveTo(34,ya);g.lineTo(W-2,ya);g.stroke();
-  g.fillStyle='#1c2024';g.beginPath();g.moveTo(36,ya);g.lineTo(26,ya-6);g.lineTo(26,ya+6);g.fill();}
+  if(MODE==='fly'){/* #63 (Christian 3 dec): in de kaart geen hoogtelijn, de sonde is altijd alles van GND omhoog; vliegend = eigen hoogte */const ya=y(curAlt());g.strokeStyle='#1c2024';g.lineWidth=3;g.beginPath();g.moveTo(34,ya);g.lineTo(W-2,ya);g.stroke();
+  g.fillStyle='#1c2024';g.beginPath();g.moveTo(36,ya);g.lineTo(26,ya-6);g.lineTo(26,ya+6);g.fill();}}
 let MINI_KEY='',MINI_CV=null;
 function drawMini(){const c=$('mini');if(!csz(c)[0])return;const [g,W,H]=prep(c);const s=Math.min(W/(gx1-gx0),H/(gn1-gn0));
   const X=x=>(x-gx0)*s,Y=n=>H-(n-gn0)*s;
