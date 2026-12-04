@@ -248,6 +248,9 @@ async def d_band(a):  # #56 hoogteband (Boyd 4 dec): 'ik vlieg tot 3000 ft' -> a
         bad = await a.v("v.labels.filter(L=>L.show&&L.ref&&L.ref.lo>=3000).map(L=>L.ref.ident)")
         ok(not bad, f'labels boven de band zichtbaar: {bad[:5]}')
     ok(await a.ev("()=>localStorage.getItem('l3d_band')") == '3000', 'keuze niet onthouden')
+    await a.ev('()=>window.__vfr.showProbe()'); await a.frames(2)  # sonde-lijst: regels boven de band vaag, met tekst als tweede kanaal
+    ab = await a.ev('()=>[...document.querySelectorAll("#info .item.above summary")].map(e=>e.textContent)')
+    ok(ab and all('boven jouw hoogte' in t for t in ab), f'sonde-lijst markeert regels boven de band niet: {ab[:3]}')
     await a.hit('#btnPanel'); await a.pg.select_option('#band', ''); await a.wait(200); await a.hit('#btnPanel'); await a.frames(6)
     back = await a.v(above + ".map(" + EDGE + ")")
     ok(max(back) >= max(before) - 0.01, f'na "alles" niet terug: {max(back):.2f} < {max(before):.2f}')
