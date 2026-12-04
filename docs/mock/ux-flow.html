@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mock UX-flow (#21)</title>
+<!-- Mock voor BACKLOG #21: statisch, geen app-code. Schermen via ?s=tour|kies|missie|vlucht.
+     Achtergrond = screenshot van de echte app (develop f40d9f5). Niet gelinkt vanuit de site. -->
+<style>
+  :root{--ink:#1c2024;--muted:#4a4f55;--line:#d9dde3;--accent:#3e63dd;--tour:#0b3a6e}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#dfe8ef}
+  #bg{position:fixed;inset:0;background:url(bg-desk.jpg) center/cover no-repeat}
+  @media (max-width:700px){#bg{background-image:url(bg-mob.jpg)}}
+  .scr{display:none}.scr.on{display:block}
+  .dim{position:fixed;inset:0;background:rgba(20,24,28,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+  .box{background:#fff;border-radius:14px;width:min(460px,100%);padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.5}
+  h2{margin:0 0 10px;font-size:20px}
+  .disc{background:#fff4d6;border:2px solid #d4a514;border-radius:8px;padding:6px 10px;margin:0 0 12px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+  .tile{display:flex;flex-direction:column;gap:2px;min-height:76px;padding:12px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:15px;font-weight:600;text-align:left;color:var(--ink);cursor:pointer}
+  .tile:hover,.tile:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(62,99,221,.2)}
+  .tile .t{display:flex;align-items:center;gap:8px}
+  .tile svg{flex:none}
+  .tile small{font-weight:400;color:var(--muted);font-size:12px;line-height:1.3}
+  .tile .badge{align-self:flex-start;margin-top:4px;font-size:11px;font-weight:600;color:#0b5a2a;background:#e3f5e8;border-radius:6px;padding:1px 6px}
+  .tile.day{border-color:#d4a514;background:#fffaf0}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+  .link{background:none;border:0;color:var(--accent);font:inherit;font-size:13px;padding:12px 4px;min-height:44px;cursor:pointer}
+  .back{background:none;border:0;font:inherit;font-size:14px;color:var(--muted);padding:10px 0;min-height:44px;cursor:pointer}
+  .note{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0;min-height:48px}
+  .switch b{font-weight:600}.switch small{display:block;color:var(--muted);font-size:12px}
+  .sw{width:46px;height:26px;border-radius:13px;background:var(--accent);position:relative;flex:none}
+  .sw:after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+  .ac3{grid-template-columns:1fr 1fr 1fr}
+  @media (max-width:400px){.ac3{grid-template-columns:1fr}.ac3 .tile{min-height:56px}}
+  /* rondleiding: kaart onderin, landschap blijft zichtbaar */
+  #tourCard{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(560px,94vw);background:var(--tour);color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.4;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+  #tourCard .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;opacity:.85}
+  #tourCard .skip{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;font:inherit;font-size:14px;padding:8px 14px;min-height:44px;cursor:pointer}
+  #tourCard .dots{display:flex;gap:5px}#tourCard .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}#tourCard .dots i.on{background:#fff}
+  #tourCard .nav{display:flex;justify-content:flex-end;margin-top:10px}
+  #tourCard .next{background:#fff;color:var(--tour);border:0;border-radius:8px;font:inherit;font-weight:600;padding:10px 16px;min-height:44px;cursor:pointer}
+  .hl{position:fixed;border:3px solid #ffd23f;border-radius:50%;box-shadow:0 0 0 9999px rgba(11,58,110,.18);pointer-events:none}
+  #home{position:fixed;left:10px;bottom:24px;background:rgba(255,255,255,.94);border:0;border-radius:10px;padding:10px 14px;min-height:44px;font:inherit;font-size:14px;box-shadow:0 1px 6px rgba(0,0,0,.2)}
+  #mocktag{position:fixed;left:8px;bottom:4px;font-size:10px;color:#4a4f55;background:rgba(255,255,255,.7);padding:1px 6px;border-radius:4px}
+</style></head>
+<body>
+<div id="bg"></div>
+
+<!-- 1. Startrondleiding: alleen nieuwe bezoeker (l3d_tour ontbreekt) -->
+<section class="scr" id="tour">
+  <div class="hl" id="hl"></div>
+  <div id="tourCard" role="dialog" aria-label="Rondleiding">
+    <div class="top"><div class="dots" aria-label="stap 2 van 7"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><button class="skip" onclick="go('kies')">Sla over</button></div>
+    <div><b>CTR</b> (controlezone), hier <b>Eindhoven CTR</b>: begint op de grond en loopt tot 3000 ft. Klasse D: je hebt <b>klaring</b> nodig van de toren.</div>
+    <div class="nav"><button class="next" onclick="go('kies')">Volgende ▶</button></div>
+  </div>
+</section>
+
+<!-- 2. Keuzescherm: na de rondleiding, en voor terugkerende bezoekers meteen -->
+<section class="scr" id="kies">
+  <div class="dim"><div class="box" role="dialog" aria-label="Wat wil je doen?">
+    <h2>Luchtruim in 3D</h2>
+    <p class="disc">⚠ <b>Alleen voor educatie.</b> De AIP van LVNL is leidend.</p>
+    <div class="tiles">
+      <button class="tile" onclick="go('')"><span class="t"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3v15M15 6v15" stroke="currentColor" stroke-width="2"/></svg>Kaart verkennen</span><small>Tik op de grond: wat hangt erboven?</small></button>
+      <button class="tile" onclick="go('missie')"><span class="t"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Missies</span><small>Vlieg naar een doel, met één leerdoel per missie</small><span class="badge">5 van 14 gehaald</span></button>
+      <button class="tile" onclick="go('vlucht')"><span class="t"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>Verkenningsvlucht</span><small>Vrij rondvliegen, geen opdracht</small></button>
+      <button class="tile day" onclick="go('')"><span class="t"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/></svg>Uitdaging van vandaag</span><small>Voor iedereen dezelfde · vr 4 dec</small><span class="badge">reeks: 3 dagen</span></button>
+    </div>
+    <div class="row"><button class="link" onclick="go('tour')">🎬 Rondleiding opnieuw</button><span class="note" style="margin:0">AIRAC 26 nov 2026</span></div>
+  </div></div>
+</section>
+
+<!-- 3a. Toestelkeuze na Missies -->
+<section class="scr" id="missie">
+  <div class="dim"><div class="box" role="dialog" aria-label="Kies je toestel">
+    <button class="back" onclick="go('kies')">← Terug</button>
+    <h2>Missies: kies je toestel</h2>
+    <div class="tiles ac3">
+      <button class="tile" onclick="go('')"><span class="t"><svg viewBox="0 0 40 20" width="30" height="15"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg>Zweef</span><small>55 kt · thermiek</small><span class="badge">3 van 6</span></button>
+      <button class="tile" onclick="go('')"><span class="t"><svg viewBox="0 0 40 20" width="30" height="15"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg>Motor</span><small>100 kt · klaring vragen</small><span class="badge">2 van 5</span></button>
+      <button class="tile" onclick="go('')"><span class="t"><svg viewBox="0 0 20 26" width="17" height="22"><ellipse cx="10" cy="9" rx="8" ry="9" fill="currentColor"/><path d="M5 16l3 5h4l3-5" stroke="currentColor" fill="none"/><rect x="7.5" y="21" width="5" height="4" fill="currentColor"/></svg>Ballon</span><small>sturen met hoogte</small><span class="badge" style="color:#4a4f55;background:#eef0f3">0 van 3</span></button>
+    </div>
+    <p class="note kb"><b>Toetsen (zoals MSFS):</b> A D = draaien · S/W = neus omhoog/omlaag · + − = tempo · spatie = pauze.</p>
+    <p class="note touch"><b>Op de telefoon:</b> kantel om te sturen · ⏩ ⏪ tempo · ❚❚ pauze.</p>
+  </div></div>
+</section>
+
+<!-- 3b. Toestelkeuze na Verkenningsvlucht: luchtruim standaard aan, keuze onthouden -->
+<section class="scr" id="vlucht">
+  <div class="dim"><div class="box" role="dialog" aria-label="Kies je toestel">
+    <button class="back" onclick="go('kies')">← Terug</button>
+    <h2>Verkenningsvlucht</h2>
+    <div class="switch"><span><b>Met luchtruim</b><small>Uit = relaxvlucht: alleen landschap, geen meldingen</small></span><span class="sw" role="switch" aria-checked="true" aria-label="Met luchtruim"></span></div>
+    <div class="tiles ac3">
+      <button class="tile" onclick="go('')"><span class="t"><svg viewBox="0 0 40 20" width="30" height="15"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg>Zweef</span><small>55 kt</small></button>
+      <button class="tile" onclick="go('')"><span class="t"><svg viewBox="0 0 40 20" width="30" height="15"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg>Motor</span><small>100 kt</small></button>
+      <button class="tile" onclick="go('')"><span class="t"><svg viewBox="0 0 20 26" width="17" height="22"><ellipse cx="10" cy="9" rx="8" ry="9" fill="currentColor"/><path d="M5 16l3 5h4l3-5" stroke="currentColor" fill="none"/><rect x="7.5" y="21" width="5" height="4" fill="currentColor"/></svg>Ballon</span><small>met de wind</small></button>
+    </div>
+  </div></div>
+</section>
+
+<!-- In de app: altijd één knop terug naar het keuzescherm (OPDRACHT-23nov §C.4) -->
+<button id="home" onclick="go('kies')" hidden>⌂ Start</button>
+<div id="mocktag">mock #21 · niet live</div>
+
+<script>
+const touch=matchMedia('(pointer:coarse)').matches;
+document.querySelectorAll(touch?'.kb':'.touch').forEach(e=>e.style.display='none');
+function place(){const hl=document.getElementById('hl'),m=innerWidth<=700;
+  // markeert Eindhoven CTR op de achtergrond-screenshot
+  Object.assign(hl.style,m?{left:'12%',top:'50%',width:'76%',height:'12%'}:{left:'470px',top:'360px',width:'300px',height:'170px'});}
+function go(s){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===s));
+  document.getElementById('home').hidden=!!s;history.replaceState(null,'','?s='+s);place();}
+go(new URLSearchParams(location.search).get('s')??'kies');
+</script>
+</body></html>
