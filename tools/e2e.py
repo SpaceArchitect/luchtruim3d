@@ -177,7 +177,7 @@ async def t_modebtn(a):
         b = await a.pg.locator('#btnMode').bounding_box()
         ok(b['height'] < 52, f'modusknop over twee regels (h={b["height"]:.0f})')
         txt = (await a.pg.locator('#btnMode').inner_text()).strip()
-        ok(txt in ('→ Kaart', '→ Vliegen', 'Kaart', 'Vliegen'), f'modusknop tekst {txt!r}')  # smal scherm (≤ 380 px): pijl weg voor de knop 🧭 Route
+        ok(txt in ('→ Kaart', '→ Vliegen'), f'modusknop tekst {txt!r}')
         await a.hit('#btnMode')
 
 async def t_one_menu(a):
@@ -296,7 +296,7 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
     link = await a.v('v.rbLinkUrl()'); items = await a.v('v.RB.res.items.map(i=>i.key).join()')
     ok('route=' in link and 'alt=4500' in link, f'link mist route of hoogte: {link}')
     pg2 = await a.ctx.new_page(); await pg2.goto(link + '&e2e&t=wkday')
-    for _ in range(40):
+    for _ in range(120):  # trage CI-runner: laadscherm + kaartknop kan > 10 s duren
         if await pg2.evaluate("()=>!!window.__vfr&&window.__vfr.RB.open"): break
         await pg2.wait_for_timeout(250)
     r2 = await pg2.evaluate("()=>({o:window.__vfr.RB.open,alt:window.__vfr.RB.alt,n:window.__vfr.RB.pts.length,it:window.__vfr.RB.res&&window.__vfr.RB.res.items.map(i=>i.key).join()})")
@@ -312,13 +312,14 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
     # vaste knop 🧭 Route (Boyd 4 dec: instap via de sonde was onvindbaar): zonder sonde, eerste tik = vertrekpunt
     off = await a.ev('(W)=>[...document.querySelectorAll("header button")].filter(b=>getComputedStyle(b).display!=="none"&&getComputedStyle(b).visibility!=="hidden"&&b.id).filter(b=>{const r=b.getBoundingClientRect();return r.right>W+1||r.left<-1}).map(b=>b.id)', vw['width'])  # innerWidth groeit mee met overloop: vergelijk met de echte viewport
     ok(not off, f'knoppen in de bovenbalk buiten beeld: {off}')  # iPhone SE: label 'Route' duwde ⚙ eruit
-    ok(await a.visible('#btnRoute'), 'geen vaste knop voor de routebriefing in kaartmodus')
-    await a.hit('#btnRoute'); await a.frames(2); ok(await a.visible('#rbHint'), 'knop Route start het aantikken niet')
-    for fx in (0.3, 0.7):  # waar de camera na de rit ook staat: tik op de grond in beeld
-        xy = [vw['width'] * fx, vw['height'] * 0.6]; await a.tap_xy(xy[0], xy[1]); await a.frames(2)
-    n = await a.v('v.RB.pts.length'); ok(n == 2, f'na 2 tikken {n} punten (scr {xy}, pick {await a.v("v.RB.pick")})')
-    await a.hit('#rbDone'); await a.frames(3); ok(await a.visible('#rb'), 'route via de knop opent geen briefing')
-    await a.hit('#rbClose'); await a.frames(2)
+    if vw['width'] > 380:  # iPhone SE: knop verborgen (bovenbalk te vol in WebKit), daar alleen via de sonde
+        ok(await a.visible('#btnRoute'), 'geen vaste knop voor de routebriefing in kaartmodus')
+        await a.hit('#btnRoute'); await a.frames(2); ok(await a.visible('#rbHint'), 'knop Route start het aantikken niet')
+        for fx in (0.3, 0.7):  # waar de camera na de rit ook staat: tik op de grond in beeld
+            xy = [vw['width'] * fx, vw['height'] * 0.6]; await a.tap_xy(xy[0], xy[1]); await a.frames(2)
+        n = await a.v('v.RB.pts.length'); ok(n == 2, f'na 2 tikken {n} punten (scr {xy}, pick {await a.v("v.RB.pick")})')
+        await a.hit('#rbDone'); await a.frames(3); ok(await a.visible('#rb'), 'route via de knop opent geen briefing')
+        await a.hit('#rbClose'); await a.frames(2)
 
 async def d_band(a):  # #56 hoogteband (Boyd 4 dec): 'ik vlieg tot 3000 ft' -> alles wat erboven begint vaag en zonder label; terug naar 'alles' -> normaal
     EDGE = "f=>Math.max(...f.edges.map(e=>e.material.opacity))"
