@@ -38,7 +38,9 @@ def serve():
 FORMS = {'desk': dict(viewport={'width': 1280, 'height': 800}),
          'p7': 'Pixel 7', 'p7l': 'Pixel 7 landscape', 'se': 'iPhone SE'}
 RES = {'smoke': [], 'det': [], 'fuzz': []}
+EXTRA_DET = []  # tests die zichzelf aanmelden met EXTRA_DET.append((naam, fn)): geen merge-conflicten in de det-lijst (4 dec)
 SHOTS = os.environ.get('E2E_SHOTS', '/tmp/e2e-shots')
+BROWSER = {}  # vorm -> 'webkit' bij --webkit se (CI: echte iPhone-engine, BACKLOG #10)
 
 class Fail(Exception): pass
 def ok(c, msg):
@@ -120,6 +122,8 @@ async def run(layer, name, form, fn, a):
         await fn(a); await a.no_errs(name); await a.sane()
         RES[layer].append((form, name, 'OK', ''))
     except Exception as e:
+        if BROWSER.get(form) == 'webkit' and ('only available in Chromium' in str(e) or 'cdp' in str(e).lower()):
+            RES[layer].append((form, name, 'SKIP', 'CDP bestaat alleen in Chromium; gedekt op de andere vormen')); a.errs.clear(); return
         RES[layer].append((form, name, 'FAIL', str(e)[:300]))
         try: await a.shot('FAIL_' + name)
         except Exception: pass
@@ -423,7 +427,7 @@ async def d_touch_smooth(a):  # Christian 14 nov: glitch bij slepen met de muis 
 
 async def cam_smooth(a, ac):
     await a.fly(ac)
-    await a.ev('()=>{window.__vfr.PAUSED=true;window.__L=[];const f=()=>{const c=window.__vfr.camera.position;window.__L.push([c.x,c.y,c.z,window.__vfr.dbg.CAM.dist]);if(window.__L.length<400)requestAnimationFrame(f)};requestAnimationFrame(f)}')
+    await a.ev('()=>{window.__vfr.PAUSED=true;window.__L=[];const f=()=>{const c=window.__vfr.camera.position;window.__L.push([c.x,c.y,c.z,window.__vfr.dbg.CAM.dist,performance.now()]);if(window.__L.length<400)requestAnimationFrame(f)};requestAnimationFrame(f)}')
     vw = a.pg.viewport_size; cx, cy = vw['width'] / 2, vw['height'] / 2
     if not a.touch:
         await a.pg.mouse.move(cx, cy); await a.pg.mouse.down()
@@ -444,12 +448,16 @@ async def cam_smooth(a, ac):
     L = await a.ev('()=>window.__L')
     ok(len(L) > 10, 'te weinig frames')
     V = [[L[i][k] - L[i - 1][k] for k in range(3)] for i in range(1, len(L))]
-    st = [math.hypot(*v) for v in V]
+    # stap per frame genormaliseerd naar 1/60 s: een traag frame (CI-runner, GC) met evenredige beweging is geen sprong van de camera;
+    # haperingen zelf vangt d_smooth_flight (CI 4 dec: glider 1.66 bij mediaan 0 op desk, lokaal groen)
+    DT = [max(1.0, L[i][4] - L[i - 1][4]) / (1000 / 60) for i in range(1, len(L))]
+    st = [math.hypot(*v) / max(1.0, d) for v, d in zip(V, DT)]
     med = sorted(st)[len(st) // 2] + 1e-6
     jerk = max(abs(st[i] - st[i - 1]) for i in range(1, len(st)))
     rev = sum(1 for i in range(1, len(V)) if st[i] > 0.02 and st[i - 1] > 0.02 and sum(V[i][k] * V[i - 1][k] for k in range(3)) < -0.3 * st[i] * st[i - 1])
     ok(rev <= 4, f'{ac}: camera schokt heen en weer: {rev} omkeringen')
-    ok(jerk < max(1.5, 12 * med), f'{ac}: camera springt: max sprong {jerk:.2f} (mediaan stap {med:.3f})')
+    ij = max(range(1, len(st)), key=lambda i: abs(st[i] - st[i - 1]))
+    ok(jerk < max(1.5, 12 * med), f'{ac}: camera springt: max sprong {jerk:.2f} (mediaan stap {med:.3f}, frame {DT[ij] * 16.7:.0f} ms)')
     if a.touch: ok(max(x[3] for x in L) - min(x[3] for x in L) > 0.05, f'{ac}: knijpen verandert de zoom niet ({L[0][3]:.2f}→{L[-1][3]:.2f})')
 
 SEND = '(o)=>window.dispatchEvent(Object.assign(new Event("deviceorientation"),{alpha:0,beta:o.beta,gamma:o.gamma}))'
@@ -655,7 +663,7 @@ async def d_msfs_keys(a):  # Christian 21 nov: W/↑ = neus omlaag, S/↓ = neus
     for _ in range(50):
         await a.wait(100)
         if not await a.v('!!v.LOOP'): break
-    ok(not await a.v('!!v.LOOP'), 'looping eindigt niet')
+    ok(not await a.v('!!v.LOOP'), 'looping eindigt niet ' + json.dumps(await a.v('[v.PAUSED,v.NOTICE&&v.NOTICE.slice(0,60),v.LOOP&&v.LOOP.t,v.MODE]')))
     ok(not await a.visible('#ctrl [data-k=arrowup]') and await a.visible('#btnPause'), 'desktop: stuurknoppen zichtbaar of pauzeknop weg')
     t = await a.ev('()=>document.querySelector(".note.kb")?.textContent||""')
     ok('W of ↑' in t and 'Shift+S' in t, f'uitleg toetsen niet bijgewerkt: {t[:80]}')
@@ -755,7 +763,7 @@ async def d_tilt_loop_balloon(a):  # Christian: looping door te kantelen; ballon
     for _ in range(300):  # wandklok (max 30 s): onder belasting zijn frames traag
         await a.wait(100)
         if not await a.v('!!v.LOOP'): break
-    ok(not await a.v('!!v.LOOP'), 'looping eindigt niet')
+    ok(not await a.v('!!v.LOOP'), 'looping eindigt niet ' + json.dumps(await a.v('[v.PAUSED,v.NOTICE&&v.NOTICE.slice(0,60),v.LOOP&&v.LOOP.t,v.MODE]')))
     await a.ev(SEND, orient(0, 45, ang)); await a.frames(2)
     ok(not await a.v('!!v.LOOP'), 'tweede looping zonder eerst terug naar neutraal')
     # ballon: naar je toe = stijgen, naar voren = dalen, nooit een looping
@@ -1439,7 +1447,7 @@ async def d_shared_sites(a):  # Christian 23 nov (A3): Malden zweef + model over
 async def d_generator(a):  # besluit 23 nov + Christian 25 nov: na 6 vaste missies per toestel oneindig nieuwe, oplopend moeilijk, en altijd 100% haalbaar
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     for ac in ('glider', 'motor', 'balloon'):
-        ok(await a.ev('(ac)=>window.__vfr.misSeries(ac).length', ac) == 6, f'{ac}: geen 6 vaste missies')
+        ok(await a.ev('(ac)=>window.__vfr.misSeries(ac).length', ac) >= 6, f'{ac}: minder dan 6 vaste missies')  # 4 dec: motor heeft er 7 sinds 'lely' (heel NL, landdoel)
         g = await a.ev('(ac)=>[1,2,3,4,5,6,7,8].map(L=>{const m=window.__vfr.genMission(ac,L);return m&&{id:m.id,legs:m.legs.length,lvl:m.lvl}})', ac)
         ok(all(g), f'{ac}: generator gaf geen missie voor niveau {[i + 1 for i, x in enumerate(g) if not x]}')
         ok(g[0]['legs'] <= g[-1]['legs'] and g[0]['lvl'] <= g[-1]['lvl'], f'{ac}: niet oplopend: {g}')
@@ -1624,10 +1632,12 @@ async def d_tempo_start(a):  # 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóó
                 if q['in']: inside = True; break
                 if q['p'] and not turned:
                     await a.hit('#btnPause'); await a.wait(2000)  # ▶, dan 2 s reactie
-                    await a.ev("()=>{window.__vfr.keys['arrowright']=true}"); h0 = q['h']; turned = True
+                    # 4 dec: draai de kant op waar het gebied het verst weg is (zoals een vlieger doet); altijd rechts liep bij Gilze (schuine rand) de CTR in
+                    side = await a.ev("(f)=>{const v=window.__vfr,h=v.PLANE.hdg*Math.PI/180,d=a=>{const r=v.scanAhead(h+a,6);return r&&r.f.ident===f?r.d:99};return d(.6)>=d(-.6)?'arrowright':'arrowleft'}", f)
+                    await a.ev("(k)=>{window.__vfr.keys[k]=true}", side); h0 = q['h']; turned = True
                 elif q['p']: await a.hit('#btnPause')
                 if turned and abs(((q['h'] - h0 + 540) % 360) - 180) > 170: break
-            await a.ev("()=>{window.__vfr.keys['arrowright']=false}")
+            await a.ev("()=>{const k=window.__vfr.keys;k['arrowright']=false;k['arrowleft']=false}")
             if inside: bad.append(f"{mid} ×{r['t']}: toch {f} in (start {r['d']} km ervoor, gedraaid={turned}, {q['n']})")
     await a.ev('()=>window.__vfr.setTempo(0)')
     ok(n >= 10, f'te weinig missies gestart: {n}')
@@ -2027,8 +2037,12 @@ async def d_cross_section(a):  # backlog M4: doorsnede langs een lijn (verticaal
     ok(await a.visible('#xsHint'), 'geen hint om het eindpunt te kiezen')
     xy = await a.ev('()=>{const v=window.__vfr;const [x,n]=v.proj(5.62,51.45);return v.scr(x,n)}')
     vw = a.pg.viewport_size; ok(0 < xy[0] < vw['width'] and 0 < xy[1] < vw['height'], f'eindpunt buiten beeld {xy}')
+    await a.ev('()=>{window.__PE=[];for(const t of ["pointerdown","pointerup","click"])addEventListener(t,e=>window.__PE.push(t+":"+(e.pointerType||"")+":"+(e.target.id||e.target.tagName)),true)}')
     await a.tap_xy(xy[0], xy[1]); await a.frames(3)
-    ok(await a.visible('#xs'), 'doorsnede-paneel opent niet')
+    if not await a.visible('#xs'):  # diagnose (WebKit 4 dec): wat lag er op het tikpunt, en wachtte de app nog op het eindpunt?
+        d = await a.ev('(p)=>{const e=document.elementFromPoint(p[0],p[1]),X=window.__vfr.XS;return (e?(e.id||e.tagName)+"."+e.className:"-")+" pick="+X.pick+" a="+JSON.stringify(X.a)+" b="+JSON.stringify(X.b)+" mode="+window.__vfr.MODE}', xy)
+        d += ' errs=' + '; '.join(a.errs[:3]) + ' events=' + ','.join(await a.ev('()=>window.__PE||[]'))
+        ok(False, f'doorsnede-paneel opent niet (tik {xy[0]:.0f},{xy[1]:.0f} op {d})')
     runs = await a.v('v.XS.drawn&&v.XS.drawn.runs')
     ok(runs and 'EHEH' in runs, f'Eindhoven CTR niet in de doorsnede: {runs}')
     m = await a.menus_open(); ok(len(m) <= 1, f'meerdere menu\'s open: {m}')
@@ -2118,38 +2132,57 @@ async def main():
     ap.add_argument('--only', default=''); ap.add_argument('--steps', type=int, default=40)
     ap.add_argument('-k', default='', help='alleen tests waarvan de naam deze tekst bevat')
     ap.add_argument('--quick', action='store_true', help='smoke op desk+p7 (snelle check per commit)')
+    ap.add_argument('--shard', default='', help='i/n: alleen elke n-de test vanaf i (CI draait shards parallel)')
+    ap.add_argument('--skip-logic', action='store_true', help='sla de zware vormonafhankelijke tests over (CI draait die als eigen job)')
+    ap.add_argument('--webkit', default='', help='vormen die in WebKit draaien i.p.v. Chromium, bv. se')
     o = ap.parse_args()
     if o.quick: o.only, o.forms = 'smoke', 'desk,p7'
+    si, sn = (int(x) for x in o.shard.split('/')) if o.shard else (1, 1)
+    for f in filter(None, o.webkit.split(',')): BROWSER[f] = 'webkit'
     forms = o.forms.split(',')
     seed = o.seed if o.seed is not None else random.randrange(10**6)
     url = serve()
     smoke = [('laden', t_load), ('kaart+sonde', t_map_probe), ('3 toestellen', t_aircraft), ('modusknop 1 regel', t_modebtn), ('één menu', t_one_menu), ('overlap', t_overlap), ('draaien', t_rotate)]
     det = [('opdracht "vlieg naar"', d_task_text), ('ballondoel bereikbaar met de wind', d_balloon_reachable), ('buitenlandse CTR: radio-info', d_foreign_ctr), ('banner RMZ 1 regel', d_banner_rmz), ('geweigerde klaring op tijd', d_refused), ('klaring aangrenzend gebied', d_adjacent_clearance), ('waarschuwing 2–20 s vooraf', d_warn_lead), ('RMZ Volkel: eerst oproepen', d_rmz_call), ('doel als lijn', d_goal_line), ('ballon voorbij doel', d_balloon_past), ('geslaagd met klaring', d_clearance_success), ('geen klasse G buiten NL', d_outside_nl), ('camera slepen/knijpen zonder schokken', d_touch_smooth), ('kantelen', d_tilt), ('camera: geen sprong, niet direct terugveren', d_cam_no_jump), ('panelpunten 14 nov', d_panel_fixes), ('waarschuwing niet afgekapt', d_ahead_full), ('opdracht vanaf de sonde', d_probe_task), ('kantelen na draaien staand↔liggend', d_tilt_rotate), ('kantelen standaard + knoppen weg', d_tilt_default), ('toetsen zoals MSFS', d_msfs_keys), ('ballon: ↑ = branden', d_balloon_keys), ('sneltoetskaart', d_keycard), ('spatie bij keerpunten', d_space_waypoints), ('kantelen: terugval naar knoppen', d_tilt_fallback), ('kantelen blijft aan na laadscherm', d_tilt_long_task), ('kantel-looping + ballon', d_tilt_loop_balloon), ('RMZ: oproepen vanuit de RMZ', d_rmz_inside_call), ('zoomen desktop', d_zoom_desktop), ('opstijgen met kantelen', d_tilt_takeoff), ('alles aan + labels aan/uit', d_defaults_labels), ('doelbaken', d_goal_marker), ('tik op melding = verder', d_tap_notice), ('geen z-fighting grondlijnen', d_no_zfight), ('bruggen niet te groot', d_bridge_size), ('3D-herkenningspunten niet te groot', d_lm_size), ('labels: budget en geen overlap', d_label_budget), ('fout in missie: opnieuw of door', d_fail_restart), ('Start na missie = volgende', d_start_next), ('grondring op de grond', d_hg_ring_ground), ('vario = echte stijgsnelheid', d_vario_real), ('rivier-/wegdoel = hele rivier', d_line_goal_whole), ('alles aanklikbaar (ook ENR 5.5)', d_click_all), ('camera liggend dichtbij', d_chase_landscape), ('labels niet over het toestel', d_labels_off_aircraft), ('toestel wisselen via toesteltje', d_ac_switch), ('landen in de stad', d_land_city), ('kantelen geleidelijk', d_tilt_analog), ('missies', d_missions), ('open menu ligt bovenop', d_menu_on_top), ('niet haperen bij missies', d_no_freeze), ('▶ start zonder vastlopen', d_start_smooth), ('laadscherm', d_loading), ('canvas dekt het scherm', d_view_fills), ('geen code in zichtbare tekst', d_no_code_in_text), ('infovak na kaart → vliegen', d_info_after_map), ('TRA/TSA: hoe weet je of het actief is', d_tra_status), ('na weigering zelf omkeren', d_refuse_turn), ('30 fps tijdens het vliegen', d_smooth_flight), ('geen nieuw GPU-werk na het laadscherm', d_no_new_gpu), ('tempo bij missiestart: omkeren past', d_tempo_start), ('luchtruimlabels dichtbij', d_label_near_air), ('ballon niet laag boven bebouwing', d_balloon_builtup), ('generator niet tijdens het vliegen', d_gen_bg_idle), ('RT per blok', d_rt_advice), ('missiegenerator', d_generator), ('gedeelde ENR 5.5-terreinen (Malden)', d_shared_sites), ('geen voorbeeldcircuit', d_no_circuit), ('P-gebieden H24 zichtbaar', d_h24_always), ('labels knipperen niet', d_labels_steady), ('missies echt uitvliegen', d_missions_flown), ('draaien staand↔liggend (echt)', d_tilt_rotate_real), ('lierterreinen', d_winch_sites), ('ENR 5.5-terreinen', d_enr55_sites), ('sonde liggend als lade', d_landscape_probe), ('paradropzones: eigen grens en operator', d_para_text), ('klaring CTR dekt RMZ (Deelen)', d_ctr_covers_rmz), ('kantelen na pauze/missie', d_tilt_pause_edges), ('kantelen: melding in de bocht', d_tilt_notice_bend), ('bruggen Maas/Waal', d_bridges), ('doorsnede', d_cross_section), ('rondleiding', d_tour), ('herkenningspunten', d_landmarks), ('dagelijkse uitdaging', d_daily), ('heel NL: landschap per tegel', d_tiles), ('heel NL: sonde koud', d_tiles_probe_cold), ('CTR-tijden uit de AIP', d_ctr_hours), ('landdoel', d_land_goal), ('idents uniek per luchtruimsoort', d_unique_idents), ('datablokken uit data/', d_data_files)]
+    det += EXTRA_DET
     async with async_playwright() as p:
-        try:
-            b = await p.chromium.launch(args=ARGS)
-        except Exception:
-            # cloud: Playwright-versie past niet bij de voorgeïnstalleerde browser
-            exe = os.environ.get('PW_CHROMIUM', '/opt/pw-browsers/chromium')
-            if not os.path.exists(exe): raise
-            b = await p.chromium.launch(args=ARGS, executable_path=exe)
+        b = None
+        if any(BROWSER.get(f) != 'webkit' for f in forms):  # alleen WebKit-vormen (CI-job se): geen Chromium nodig
+            try:
+                b = await p.chromium.launch(args=ARGS)
+            except Exception:
+                # cloud: Playwright-versie past niet bij de voorgeïnstalleerde browser
+                exe = os.environ.get('PW_CHROMIUM', '/opt/pw-browsers/chromium')
+                if not os.path.exists(exe): raise
+                b = await p.chromium.launch(args=ARGS, executable_path=exe)
+        wk = None
+        if BROWSER:
+            wk = await p.webkit.launch()
         for form in forms:
+            br = wk if BROWSER.get(form) == 'webkit' else b
+            n = 0
             for layer, tests in (('smoke', smoke), ('det', det)):
                 if o.only and o.only != layer: continue
                 for name, fn in tests:
                     if o.k and o.k.lower() not in name.lower() and o.k not in fn.__name__: continue
                     if fn in LOGIC_ONLY and form != 'desk' and 'desk' in forms: continue  # pure logica (missies uitvliegen): één schermvorm is genoeg
-                    a = await new_app(p, b, form, url); await run(layer, name, form, fn, a); await a.ctx.close()
+                    if fn in LOGIC_ONLY and o.skip_logic: continue
+                    n += 1
+                    if (n - 1) % sn != si - 1: continue
+                    a = await new_app(p, br, form, url); await run(layer, name, form, fn, a); await a.ctx.close()
             if (not o.only or o.only == 'fuzz') and not o.k:
                 for k in range(2):
-                    s = seed + k; a = await new_app(p, b, form, url)
+                    if (n + k) % sn != si - 1: continue
+                    s = seed + k; a = await new_app(p, br, form, url)
                     await run('fuzz', f'monkey seed {s}', form, lambda a, s=s: fuzz(a, s, o.steps), a); await a.ctx.close()
-        await b.close()
+        if b: await b.close()
+        if wk: await wk.close()
     nfail = 0
     for layer in RES:
         print(f'\n== {layer}: {sum(r[2]=="OK" for r in RES[layer])}/{len(RES[layer])} OK')
         for f, n, st, msg in RES[layer]:
-            if st != 'OK': nfail += 1; print(f'  ✗ [{f}] {n}: {msg}')
+            if st == 'SKIP': print(f'  – [{f}] {n}: {msg}')
+            elif st != 'OK': nfail += 1; print(f'  ✗ [{f}] {n}: {msg}')
     print(f'\nseed={seed}  screenshots in {SHOTS}')
     sys.exit(1 if nfail else 0)
 
