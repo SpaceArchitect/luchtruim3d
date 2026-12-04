@@ -81,7 +81,7 @@
   .banner .head{font-size:14.5px;font-weight:700;margin-top:2px}
   .banner .ahead{color:#1c2024!important;font-weight:700;border:2px solid #1c2024;border-radius:6px;padding:3px 7px;margin-top:6px;background:#fff8d6}
   .banner .above{color:#1c2024!important}
-  .banner .notice{background:#0b3a6e;color:#fff;border-radius:6px;padding:7px 9px;margin-bottom:6px;font-size:14px}#a11y{position:absolute;z-index:40;top:56px;right:110px;background:#fff;border:2px solid #1c2024;border-radius:10px;padding:10px 12px;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.25)}#a11y.hidden{display:none}#a11y label{display:flex;gap:8px;align-items:center;padding:6px 0}#a11y input{width:22px;height:22px}#relaxChip{display:none;position:absolute;top:104px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.85);border-radius:14px;padding:4px 12px;font-size:13px;pointer-events:none;z-index:5}body.hc .lbl{background:#000!important;color:#fff!important;border:2px solid #fff!important;font-weight:700}body.hc .lbl .lim{color:#ffd23f!important}
+  .banner .notice{background:#0b3a6e;color:#fff;border-radius:6px;padding:7px 9px;margin-bottom:6px;font-size:14px}#a11y{position:absolute;z-index:40;top:56px;right:110px;background:#fff;border:2px solid #1c2024;border-radius:10px;padding:10px 12px;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.25)}#a11y.hidden{display:none}#a11y label{display:flex;gap:8px;align-items:center;padding:6px 0}#a11y input{width:22px;height:22px}#relaxChip{display:none;position:absolute;top:104px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.85);border-radius:14px;padding:4px 12px;font-size:13px;pointer-events:none;z-index:5}#relaxChip{transition:opacity .6s}#relaxChip.fade{opacity:0}@media (prefers-reduced-motion: reduce){#relaxChip{transition:none}}body.hc .lbl{background:#000!important;color:#fff!important;border:2px solid #fff!important;font-weight:700}body.hc .lbl .lim{color:#ffd23f!important}
   .banner .rt{display:block;width:100%;text-align:left;margin-top:6px;padding:8px 10px;border-radius:8px;border:2px solid #fff;background:rgba(255,255,255,.12);color:#fff;font:600 14px/1.5 system-ui,sans-serif;cursor:pointer}.banner .rt span{white-space:normal;background:rgba(255,255,255,.14);border-radius:4px;padding:0 4px}.banner .rt i{font-style:normal;opacity:.7;margin:0 3px}.banner .rtadv{font-size:.92em}.banner .rtnote{display:block;font-size:13px;margin-top:6px;color:#dfe9f7}.banner .rt:hover{background:rgba(255,255,255,.25)}
   .banner .stars{font-weight:400;font-size:13px;line-height:1.3}.banner .soff{text-decoration:underline dotted}
   .banner .nt{display:block;margin-top:6px;min-height:40px;padding:6px 12px;border-radius:8px;border:0;background:#fff;color:#0b3a6e;font-weight:700;font-size:14px;cursor:pointer}
@@ -1096,7 +1096,10 @@ function warnText(f){const i=AIPINFO[f.ident]||{};
   const what={P:'<b>verboden gebied</b>: hier nooit in',R:i.notam?'restricted, actief via NOTAM: check de NOTAMs':(f.active===false?'restricted, nu niet actief':'restricted, <b>nu actief</b>: verboden zonder toestemming MILATCC Schiphol'),PJA:i.warn?i.warn.replace(/^Paradropzone/,'<b>Paradropzone</b>'):'<b>parachutisten</b> tot '+f.hiTxt+' · operator: zie AIP ENR 5.5',UAS:'<b>dronegebied</b> tot 600 ft, actief via NOTAM',TRA:'militair, kan actief zijn: check de NOTAMs',TSA:'militair, kan actief zijn: check de NOTAMs'}[f.layer]||f.layer;
   const link=(i.notam||['TRA','TSA','UAS'].includes(f.layer))?' · '+AIP_LINK:'';
   return `⚠ Vlak voor je: <b>${f.name}</b> (${f.loTxt}–${f.hiTxt})<br>${what}${link}<br><small>▶ = toch doorvliegen</small>`;}
-function setRelax(on){RELAX=on;airGroup.visible=!on;vrpGroup.visible=!on;sliceGroup.visible=!on;pin.visible=!on;$('banner').style.display=on?'none':'';$('relaxChip').style.display=on?'block':'none';
+/* #62 (Christian 4 dec, liggend): de relaxmelding bleef staan zolang relax aan was, over labels en horizon → ±4 s tonen, dan wegfaden (minder beweging: direct weg) */
+let RELAX_T=0;function relaxChipShow(on){const c=$('relaxChip');clearTimeout(RELAX_T);c.classList.remove('fade');c.style.display=on?'block':'none';
+  if(on)RELAX_T=setTimeout(()=>{c.classList.add('fade');RELAX_T=setTimeout(()=>{c.style.display='none';c.classList.remove('fade');},REDUCED?0:600);},4000);}
+function setRelax(on){RELAX=on;airGroup.visible=!on;vrpGroup.visible=!on;sliceGroup.visible=!on;pin.visible=!on;$('banner').style.display=on?'none':'';relaxChipShow(on);
   const c=$('optRelax');if(c)c.checked=on;if(on){NOTICE='';}hudTick();}
 let BANNER_OPEN=false,TASK='';$('banner').addEventListener('click',e=>{if(e.target.closest('a'))return;const rb=e.target.closest('[data-rt]');if(rb){e.stopPropagation();rtClick(rb.dataset.rt);return;}if(e.target.closest('.nt.day')){e.stopPropagation();gatePrep('Missie klaarzetten…',startDay);return;}if(e.target.closest('.nt.dshare')){e.stopPropagation();dayShare();return;}if(e.target.closest('.nt')){e.stopPropagation();gatePrep('Missie klaarzetten…',newTask);return;}
   // Fleur 14 nov: tik op een melding = ▶ verder (niet bij radiokeuzes: die moeten bewust)
@@ -1746,9 +1749,12 @@ document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(b.dataset.ac
 
 // ---------- sonde ----------
 function probeAt(e){const v=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v,camera);
-  const o=ray.ray.origin,d=ray.ray.direction;if(Math.abs(d.y)<1e-6)return;const t=-o.y/d.y;if(t<0)return;
+  const o=ray.ray.origin,d=ray.ray.direction,t=Math.abs(d.y)<1e-6?-1:-o.y/d.y;
   let x=o.x+d.x*t,n=-(o.z+d.z*t);
-  {const ph=XS.pick?[]:pickHits(),h0=ph.find(q=>q.object.userData.h)||ph[0];/* terreinen zijn klein: raak je er één, dan gaat die voor *//* Christian 25 nov: tik op een volume of terrein = sonde dáár (niet op de grond erachter) */if(h0&&h0.distance<t*Math.hypot(d.x,d.y,d.z)){const hh=h0.object.userData.h;if(hh){x=hh.x;n=hh.n;}else{x=h0.point.x;n=-h0.point.z;}}}if(x<gx0||x>gx1||n<gn0||n>gn1)return;
+  /* #61 (Christian 3 dec): sonde = waar je op de grond klikt. Eerder gold de eerste geraakte volumewand/bovenvlak (25 nov), schuin bekeken tot 8 km verderop.
+     Alleen een ENR 5.5-terrein (klein, eigen cilinder) gaat nog voor; wijst de klik boven de horizon, dan het geraakte volume. */
+  {const ph=XS.pick?[]:pickHits(),hg=ph.find(q=>q.object.userData.h);if(hg&&(t<0||hg.distance<t*Math.hypot(d.x,d.y,d.z))){x=hg.object.userData.h.x;n=hg.object.userData.h.n;}
+   else if(t<0){if(!ph[0])return;x=ph[0].point.x;n=-ph[0].point.z;}}if(x<gx0||x>gx1||n<gn0||n>gn1)return;
   if(XS.pick){XS.pick=false;$('xsHint').style.display='none';XS.b=[x,n];showXS();return;}
   if(RB.pick){rbAdd(x,n);return;}/* #61 routebriefing: punten aantikken */
   PROBE.user=true;PROBE.x=x;PROBE.n=n;PROBE.name=whereText(x,n);hudTick();showProbe();}
