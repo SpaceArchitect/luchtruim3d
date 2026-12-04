@@ -218,7 +218,14 @@
   @media (max-height:500px) and (orientation:landscape){
     #info{top:54px!important;bottom:8px!important;right:8px!important;left:auto!important;width:min(290px,33vw)!important;max-height:none!important;padding:8px 10px!important;font-size:12px}
     body:has(#info[style*="block"]) #tape{display:none!important}
-    body:has(#info[style*="block"]) #north{right:calc(min(290px,33vw) + 18px)!important}}
+    body:has(#info[style*="block"]) #north{right:calc(min(290px,33vw) + 18px)!important}
+    /* #6 (Christian 2 dec, A55): in de vliegmodus lag het infovak over kompas, tempochip en trager/Pauze/sneller. Nu: kompas weg zolang het vak open is,
+       vak eindigt boven de tempochip (stuurknoppen 3 rijen) of boven de ene rij ⏪ ❚❚ ⏩ (kantelen/toetsenbord); inhoud scrolt. Vangnet d_ui_states. */
+    body:not(.looking):has(#info[style*="block"]) #compass{visibility:hidden}
+    body:not(.looking) #info{bottom:181px!important;overflow:auto}
+    body:not(.looking).tiltmode #info{bottom:97px!important}body:not(.looking).kbd:not(.tiltmode) #info{bottom:181px!important}}
+  /* #6 staand: in de vliegmodus lag het infovak (onderlade) over stuurknoppen, tempochip en statusregel → lade boven statusregel en tempochip. Vangnet d_ui_states. */
+  @media (max-width:700px) and (orientation:portrait){body:not(.looking) #info{bottom:310px!important;max-height:calc(100% - 480px)!important}}
   /* 28 nov (Christian): laadscherm. Stotter van seconden bij openen/▶ (GPU-pipelines, A55) valt achter dit scherm; weg zodra het beeld vloeiend loopt. Blokkeert nooit klikken. */
   #loadScr{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(214,224,214,.97);pointer-events:none;transition:opacity .25s}
   #loadScr.soft{background:rgba(214,224,214,.55)}
