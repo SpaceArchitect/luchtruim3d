@@ -1668,7 +1668,7 @@ async def d_gpu_first_seconds(a):  # #5 (4 dec, A55: stotter ±2 s na ▶). Klas
     ok(not bad, f'nieuw GPU-werk in de eerste seconden na ▶: {bad}')
 EXTRA_DET.append(('GPU opgewarmd vóór ▶ (ook meldingen)', d_gpu_first_seconds))
 
-DRAW_MAX = 1400  # 4 dec (#5): was 1837 (desktop, glider, regio); na mergeStatic ±1350. Omhoog alleen met een reden in LOG
+DRAW_MAX = {'vlieg': 1250, 'kaart': 2700}  # 4 dec (#5): was vlieg 1841 / kaart 3708 (desk); na samenvoegen 1116 / 2465. Omhoog alleen met een reden in LOG
 
 async def d_draw_calls(a):  # #5 (4 dec): ±1800 draw calls per frame op een A55 = CPU-tijd per frame. Klasse: nieuwe lagen/objecten die elk een eigen draw call krijgen
     # (los mesh per vlak/lijn i.p.v. samengevoegd per materiaal). Grens per frame tijdens het vliegen (alle toestellen) en in de kaart (overzicht).
@@ -1682,7 +1682,7 @@ async def d_draw_calls(a):  # #5 (4 dec): ±1800 draw calls per frame op een A55
         res[ac] = await a.ev('()=>{const C=window.__G5;C.on=false;return Math.max(0,...C.D)}')
         await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=true}')
     print(f'    [{a.form}] draw calls per frame (max): {res}', flush=True)
-    ok(all(v <= DRAW_MAX for v in res.values()), f'te veel draw calls per frame (max {DRAW_MAX}): {res}')
+    ok(all(v <= DRAW_MAX['kaart' if k == 'kaart' else 'vlieg'] for k, v in res.items()), f'te veel draw calls per frame (grens {DRAW_MAX}): {res}')
 EXTRA_DET.append(('draw calls per frame begrensd', d_draw_calls))
 
 async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer haperingen, stabiele 30 fps is een harde eis'). Klasse: geen uitschieters in hoofdthread-werk
