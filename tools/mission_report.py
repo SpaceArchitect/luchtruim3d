@@ -1,5 +1,6 @@
 """Missierapport: vliegt (plant) elke missie en meet hoe moeilijk hij echt is.
 Gebruik: python tools/mission_report.py [--json pad] [--fly] [--gen N] [--ac balloon]
+--fly: elke vaste missie uitvliegen; meldt per missie de sterren (5 = haalbaar, #31) en waarom een ster mist.
 Per poot: rechte lijn, route met klaring, route zonder klaring (omvliegen/stijgen/dalen), hoogtes, conflictgebieden op de rechte lijn."""
 import asyncio, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,15 +30,22 @@ async def main():
                 c, n = l['clr'], l['noclr']
                 print(f"   → {l['to']:22} recht {l['d']:5} km · met klaring {c and c['len']} {c and c['alts']} · zonder {n and n['len']} {n and n['alts']} · {l['ms']} ms · op de lijn: {', '.join(l['on'])}")
         ACS = tuple(sys.argv[sys.argv.index('--ac') + 1].split(',')) if '--ac' in sys.argv else ('glider', 'motor', 'balloon')  # bv. --ac balloon
-        if '--fly' in sys.argv:  # elke vaste missie echt uitvliegen (route zonder klaring waar die bestaat) en meten
+        if '--fly' in sys.argv:  # elke vaste missie echt uitvliegen (route zonder klaring waar die bestaat, anders/ook met klaring) en meten
+            short = []  # #31: per vaste missie moeten 5 sterren haalbaar zijn
             for ac in ACS:
                 await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
                 for mid in await a.ev('(ac)=>window.__vfr.MISSIONS.filter(m=>m.ac===ac).map(m=>m.id)', ac):
-                    st = {}
-                    try:
-                        await a.ev('()=>window.__vfr.RTOUT.clear()'); await e2e.fly_mission(a, mid, 'around', st)
-                    except Exception as ex: st['fout'] = str(ex)[:120]
-                    print(f"VLUCHT {mid:10} {json.dumps(st, ensure_ascii=False)}")
+                    best = None
+                    for mode in (('around',) if ac == 'balloon' else ('around', 'clr')):
+                        st = {'mode': mode}
+                        try:
+                            await a.ev('()=>window.__vfr.RTOUT.clear()'); await e2e.fly_mission(a, mid, mode, st)
+                        except Exception as ex: st['fout'] = str(ex)[:160]
+                        print(f"VLUCHT {mid:10} {json.dumps(st, ensure_ascii=False)}")
+                        if best is None or st.get('stars', 0) > best.get('stars', 0): best = st
+                        if st.get('stars') == 5: break
+                    if best.get('stars') != 5: short.append(f"{mid}: {best.get('stars', 0)}/5 · {best.get('why') or best.get('fout')}")
+            print('STERREN: elke vaste missie 5/5 haalbaar' if not short else 'STERREN < 5:\n  ' + '\n  '.join(short))
         if '--gen' in sys.argv:
             for ac in ACS:
                 for L in range(1, int(sys.argv[sys.argv.index('--gen') + 1]) + 1):
