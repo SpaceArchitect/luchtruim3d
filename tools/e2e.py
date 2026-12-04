@@ -1900,7 +1900,7 @@ async def d_cross_section(a):  # backlog M4: doorsnede langs een lijn (verticaal
     ok(await a.visible('#xsHint'), 'geen hint om het eindpunt te kiezen')
     xy = await a.ev('()=>{const v=window.__vfr;const [x,n]=v.proj(5.62,51.45);return v.scr(x,n)}')
     vw = a.pg.viewport_size; ok(0 < xy[0] < vw['width'] and 0 < xy[1] < vw['height'], f'eindpunt buiten beeld {xy}')
-    await a.ev('()=>{window.__PE=[];for(const t of ["pointerdown","pointerup","click"])window.__vfr.renderer.domElement.addEventListener(t,e=>window.__PE.push(t[7]||t[0]+":"+(e.pointerType||"")),true)}')
+    await a.ev('()=>{window.__PE=[];for(const t of ["pointerdown","pointerup","click"])addEventListener(t,e=>window.__PE.push(t+":"+(e.pointerType||"")+":"+(e.target.id||e.target.tagName)),true)}')
     await a.tap_xy(xy[0], xy[1]); await a.frames(3)
     if not await a.visible('#xs'):  # diagnose (WebKit 4 dec): wat lag er op het tikpunt, en wachtte de app nog op het eindpunt?
         d = await a.ev('(p)=>{const e=document.elementFromPoint(p[0],p[1]),X=window.__vfr.XS;return (e?(e.id||e.tagName)+"."+e.className:"-")+" pick="+X.pick+" a="+JSON.stringify(X.a)+" b="+JSON.stringify(X.b)+" mode="+window.__vfr.MODE}', xy)
