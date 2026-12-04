@@ -1724,6 +1724,9 @@ function newTask(){const st=randomStart(ACTYPE);if(st.pending){TASK='';GOAL=null
 function setHTML(el,h){if(el.__last!==h){el.__last=h;el.innerHTML=h;}}
 let PROBE_PEND=false;function probeTask(){PROBE_PEND=false;let t=null,hd=PLANE.hdg;const hs=ACTYPE==='balloon'?[(windAt(Math.max(300,PLANE.alt)).from+180)%360]:[0,45,90,135,180,225,270,315];for(const h of hs){t=pickTask(PLANE.x,PLANE.n,h,ACTYPE);if(t){hd=h;break;}}/* S1b panel (Fatima): ook vanaf de sonde een opdracht */
   TASK=t&&!RELAX?t:'';GOAL=TASK?{...LASTGOAL}:null;PLANE.hdg=hd;if(TASK){PAUSED=true;NOTICE=`🎯 ${t}<br><small>▶ = start</small>`;chase(0,true);}}
+/* Starthoogte vanaf de sonde (Christian 5 dec): 2000 ft voor alle drie (zijn inschatting; bron nog te verifiëren, BACKLOG #68), maar 200 ft onder het eerste klaringsgebied boven die plek, nooit onder 1000 ft (SERA.5005(f): minimumhoogte boven bebouwing) */
+const CRUISE={glider:2000,motor:2000,balloon:2000};
+function probeStartAlt(x,n,ac){const c=CRUISE[ac]||2000,st=freeStop(featsAt(x,n).filter(f=>f.layer!=='LFA'));return Math.max(1000,st&&st.a>0?Math.min(c,Math.floor((st.a-200)/100)*100):c);}
 function setMode(m,ac){
   if(ONLY_MAP)m='map';if(ONLY_FLY&&m==='map')m='fly';
   const prev=MODE;MODE=m;LOOP=null;FAR_AT=null;setTimeout(update,0);/* verre volumes (vliegmodus) weer tonen of opnieuw bepalen */if(ac&&AC[ac]){ACTYPE=ac;CHOSEN=true;tempoLoad();}
@@ -1732,7 +1735,7 @@ function setMode(m,ac){
   $('btnMode').innerHTML=m==='fly'?'<span class="ar">→ </span>Kaart':'<span class="ar">→ </span>Vliegen';
   $('tape').classList.toggle('off',m==='fly'?!$('optTape').checked:false);
   if(m==='fly'&&(prev!=='fly'||ac)){camReset();keyCardAuto();}else if(m!=='fly')keyCardClose();// elke vlucht begint met de camera achter het toestel
-  if(m==='fly'&&prev!=='fly'&&PROBE.user){{const lo=PROBE.x/KX+LON0,la=PROBE.n/KY+LAT0;GEN_AREA=inRegion(lo,la)?null:[Math.round(PROBE.x/10)*10,Math.round(PROBE.n/10)*10];}PLANE.x=PROBE.x;PLANE.n=PROBE.n;if(ACTYPE!=='balloon')PLANE.alt=1000;/* #63 (Christian 3 dec): vanaf de sonde altijd op 1000 ft (onder elke TMA, circuithoogte); was de verborgen hoogtesnede = 2000 ft of de vorige vlucht */PROBE.user=false;WARNED.clear();FAILS.clear();CLR.clear();
+  if(m==='fly'&&prev!=='fly'&&PROBE.user){{const lo=PROBE.x/KX+LON0,la=PROBE.n/KY+LAT0;GEN_AREA=inRegion(lo,la)?null:[Math.round(PROBE.x/10)*10,Math.round(PROBE.n/10)*10];}PLANE.x=PROBE.x;PLANE.n=PROBE.n;PLANE.alt=probeStartAlt(PROBE.x,PROBE.n,ACTYPE);/* Christian 5 dec: niet 1000 ft (dat is de minimumhoogte boven bebouwing), zweef kruist ±700 m; was de verborgen hoogtesnede = 2000 ft of de vorige vlucht */PROBE.user=false;WARNED.clear();FAILS.clear();CLR.clear();
     probeTask();if(!TASK&&window.GATE_WAIT&&GATE_WAIT()){PROBE_PEND=true;if(typeof gateShow==='function'&&!(GATE&&GATE.on))gateShow('Missie klaarzetten…',600,false,10);}/* heel NL: tegels bouwen nog → opnieuw zodra ze klaar zijn */}
   if(m==='fly'){$('info').style.display='none';if(prev!=='fly')chase(0,true);}
   else{
