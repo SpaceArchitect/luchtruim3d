@@ -200,7 +200,7 @@
     #ctrl{grid-template-columns:repeat(3,56px)!important;grid-template-rows:repeat(3,42px)!important;gap:4px}
     #tChip{bottom:150px!important}#loc{max-width:calc(100vw - 232px)!important}#miniwrap{bottom:10px!important}}
   /* S1b: klein staand scherm (iPhone SE): bovenbalk past, kleinere stuurknoppen */
-  @media (max-width:380px) and (orientation:portrait){header{gap:5px}header button{padding:7px 8px;font-size:13px}#timeBtn{font-size:12px!important;gap:3px}
+  @media (max-width:380px) and (orientation:portrait){.banner{padding:5px 10px}/* 4 dec (iPhone SE, Mac-fonts): waarschuwingsregel + frequentie op 2 regels → UI 39% (max 38%); 6 px minder rand */header{gap:5px}header button{padding:7px 8px;font-size:13px}#timeBtn{font-size:12px!important;gap:3px}
     #ctrl{grid-template-columns:repeat(3,50px)!important;grid-template-rows:repeat(3,44px)!important;gap:4px}#loc{max-width:calc(100vw - 186px)!important}#tChip{bottom:160px!important}}
   /* S1b: op de telefoon vervangt de waarschuwingsregel de statusregel (minder banner, meer landschap) */
   @media (max-width:700px),(max-height:500px){.banner.hasAhead .head{display:none}.banner.hasAhead .ahead{margin-top:2px!important}}

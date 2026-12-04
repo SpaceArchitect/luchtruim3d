@@ -650,7 +650,10 @@ async def d_tilt_rotate(a):  # Christian 14 nov avond: na staand→liggend→sta
         await cdp.send('Emulation.setDeviceMetricsOverride', {'width': w, 'height': h, 'deviceScaleFactor': 1, 'mobile': True, 'screenOrientation': {'type': typ, 'angle': angle}})
         await stream(-20, -15, angle, 120)  # nog bewegend
         await stream(0, 0, angle, 700)      # telefoon ligt weer stil in de nieuwe stand
-        k = await a.v(keys); ok(k == [False] * 4, f'na draaien naar {angle}°: blijft sturen {k}')
+        k = await a.v(keys)
+        if k != [False] * 4:  # 4 dec (Mac p7, wisselvallig): toestand van de ijking erbij, om de oorzaak te vinden
+            d = await a.ev("()=>{const v=window.__vfr,T=v.TILT,n=performance.now();return {T:T&&{pend:!!T.pend,recal:!!T.recal,ang:T.ang,sAng:T.sAng,phys:T.phys,t0:T.t0&&+T.t0.toFixed(1),p0:T.p0&&+T.p0.toFixed(1),startAge:T.start&&Math.round(n-T.start),tsAge:T.ts&&Math.round(n-T.ts)},scr:v.tiltAng()}}")
+            ok(False, f'na draaien naar {angle}°: blijft sturen {k} {d}')
         await stream(15, 0, angle, 120); ok((await a.v(keys))[1], f'na draaien naar {angle}°: rechts kantelen werkt niet')
         await stream(0, 0, angle, 120); ok(await a.v(keys) == [False] * 4, f'na draaien naar {angle}°: niet terug naar rechtuit')
         prev = angle
