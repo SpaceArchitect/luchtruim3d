@@ -1468,10 +1468,12 @@ let LAST_DAY=null;
 function misMark(id){try{const d=misDone();if(!d.includes(id)){d.push(id);localStorage.setItem('l3d_missies',JSON.stringify(d));hatsBuild();/* #32: nieuw hoedje bij missie-einde (buffer hervullen, geen nieuw GPU-object) */}}catch(_){}}
 function misFree(x,n,alt){if(x<gx0+4||x>gx1-4||n<gn0+4||n>gn1-4||!inNL(x,n))return false;if(hgNear(x,n,2.6).some(h=>alt<=h.top+700))return false;/* niet starten naast een ENR 5.5-terrein: anders eerst een waarschuwing i.p.v. de opdracht (full suite 21 nov) */const fs=applies(featsAt(x,n),alt);return !needsClr(governing(fs))&&!fs.some(f=>['P','R','UAS','PJA','TRA','TSA'].includes(f.layer)||rmzLive(f));}
 const MIS_ST=new Map();function misStart(m){if(MIS_ST.has(m.id))return MIS_ST.get(m.id);const W0=WIND;WIND=m.wind||null;try{const r=misStart0(m);MIS_ST.set(m.id,r);return r;}finally{WIND=W0;}}
+/* 5 dec: met #8 (omkeerruimte) kwam 'tmam' 16 km van Reusel te liggen; de rechte lijn liep over België, de planner blijft in NL → geen route zonder klaring, leerdoel weg (d_stars). Startlijn moet binnen NL blijven. */
+const lineInNL=(x,n,g)=>{const d=Math.hypot(g[0]-x,g[1]-n);for(let s=0;s<=d;s+=.5)if(!inNL(x+(g[0]-x)*s/d,n+(g[1]-n)*s/d))return false;return true;};
 function misStart0(m){const L=MPT(),g=L[m.legs[0]];if(!g)return null;const al=m.alt;
   for(let d=9;d<=(m.ac==='balloon'?18:m.ac==='motor'?34:22);d+=1.5)for(let k=0;k<36;k++){const brg=(k*10+(m.ac==='balloon'?0:5))%360;const to=(brg+180)%360;// brg = richting vanaf het doel naar de start
     if(m.ac==='balloon'&&!balloonReach(to))continue;const x=g[0]+Math.sin(brg*Math.PI/180)*d,n=g[1]+Math.cos(brg*Math.PI/180)*d;
-    if(!misFree(x,n,al)||!misFree(x+Math.sin(to*Math.PI/180)*1.5,n+Math.cos(to*Math.PI/180)*1.5,al)||planBlocked(x,n,al,true,.6)||!startRoom(x,n,al,to,m.ac))continue;/* 25 nov: start ruim (0,6 km, ±150 ft) buiten klaringsgebieden: niet op de grens */
+    if(!misFree(x,n,al)||!misFree(x+Math.sin(to*Math.PI/180)*1.5,n+Math.cos(to*Math.PI/180)*1.5,al)||planBlocked(x,n,al,true,.6)||!startRoom(x,n,al,to,m.ac)||(m.ac!=='balloon'&&!lineInNL(x,n,g)))continue;/* 25 nov: start ruim (0,6 km, ±150 ft) buiten klaringsgebieden: niet op de grens */
     if(m.ac==='balloon'){if(m.les&&!driftHits(x,n,300,d*1.2,m.les))continue;if(!balloonPlan(x,n,g,d,al))continue;return {x,n,alt:al,hdg:Math.round(to)};}
     let hit=!m.les;for(let s2=0;s2<=d&&!hit;s2+=.25){const px=x+(g[0]-x)*s2/d,pn=n+(g[1]-n)*s2/d;if(featsAt(px,pn).some(f=>f.ident===m.les&&f.lo<=al&&f.hi>al))hit=true;}
     if(hit)return {x,n,alt:al,hdg:Math.round(to)};}return null;}
@@ -1725,7 +1727,7 @@ function setMode(m,ac){
   $('btnMode').innerHTML=m==='fly'?'<span class="ar">→ </span>Kaart':'<span class="ar">→ </span>Vliegen';
   $('tape').classList.toggle('off',m==='fly'?!$('optTape').checked:false);
   if(m==='fly'&&(prev!=='fly'||ac)){camReset();keyCardAuto();}else if(m!=='fly')keyCardClose();// elke vlucht begint met de camera achter het toestel
-  if(m==='fly'&&prev!=='fly'&&PROBE.user){{const lo=PROBE.x/KX+LON0,la=PROBE.n/KY+LAT0;GEN_AREA=inRegion(lo,la)?null:[Math.round(PROBE.x/10)*10,Math.round(PROBE.n/10)*10];}PLANE.x=PROBE.x;PLANE.n=PROBE.n;if(SLICE>0&&ACTYPE!=='balloon')PLANE.alt=SLICE;PROBE.user=false;WARNED.clear();FAILS.clear();CLR.clear();
+  if(m==='fly'&&prev!=='fly'&&PROBE.user){{const lo=PROBE.x/KX+LON0,la=PROBE.n/KY+LAT0;GEN_AREA=inRegion(lo,la)?null:[Math.round(PROBE.x/10)*10,Math.round(PROBE.n/10)*10];}PLANE.x=PROBE.x;PLANE.n=PROBE.n;if(ACTYPE!=='balloon')PLANE.alt=1000;/* #63 (Christian 3 dec): vanaf de sonde altijd op 1000 ft (onder elke TMA, circuithoogte); was de verborgen hoogtesnede = 2000 ft of de vorige vlucht */PROBE.user=false;WARNED.clear();FAILS.clear();CLR.clear();
     probeTask();if(!TASK&&window.GATE_WAIT&&GATE_WAIT()){PROBE_PEND=true;if(typeof gateShow==='function'&&!(GATE&&GATE.on))gateShow('Missie klaarzetten…',600,false,10);}/* heel NL: tegels bouwen nog → opnieuw zodra ze klaar zijn */}
   if(m==='fly'){$('info').style.display='none';if(prev!=='fly')chase(0,true);}
   else{
