@@ -38,6 +38,7 @@ FORMS = {'desk': dict(viewport={'width': 1280, 'height': 800}),
          'p7': 'Pixel 7', 'p7l': 'Pixel 7 landscape', 'se': 'iPhone SE'}
 RES = {'smoke': [], 'det': [], 'fuzz': []}
 SHOTS = os.environ.get('E2E_SHOTS', '/tmp/e2e-shots')
+BROWSER = {}  # vorm -> 'webkit' bij --webkit se (CI: echte iPhone-engine, BACKLOG #10)
 
 class Fail(Exception): pass
 def ok(c, msg):
@@ -119,6 +120,8 @@ async def run(layer, name, form, fn, a):
         await fn(a); await a.no_errs(name); await a.sane()
         RES[layer].append((form, name, 'OK', ''))
     except Exception as e:
+        if BROWSER.get(form) == 'webkit' and ('only available in Chromium' in str(e) or 'cdp' in str(e).lower()):
+            RES[layer].append((form, name, 'SKIP', 'CDP bestaat alleen in Chromium; gedekt op de andere vormen')); a.errs.clear(); return
         RES[layer].append((form, name, 'FAIL', str(e)[:300]))
         try: await a.shot('FAIL_' + name)
         except Exception: pass
@@ -1984,8 +1987,13 @@ async def main():
     ap.add_argument('--only', default=''); ap.add_argument('--steps', type=int, default=40)
     ap.add_argument('-k', default='', help='alleen tests waarvan de naam deze tekst bevat')
     ap.add_argument('--quick', action='store_true', help='smoke op desk+p7 (snelle check per commit)')
+    ap.add_argument('--shard', default='', help='i/n: alleen elke n-de test vanaf i (CI draait shards parallel)')
+    ap.add_argument('--skip-logic', action='store_true', help='sla de zware vormonafhankelijke tests over (CI draait die als eigen job)')
+    ap.add_argument('--webkit', default='', help='vormen die in WebKit draaien i.p.v. Chromium, bv. se')
     o = ap.parse_args()
     if o.quick: o.only, o.forms = 'smoke', 'desk,p7'
+    si, sn = (int(x) for x in o.shard.split('/')) if o.shard else (1, 1)
+    for f in filter(None, o.webkit.split(',')): BROWSER[f] = 'webkit'
     forms = o.forms.split(',')
     seed = o.seed if o.seed is not None else random.randrange(10**6)
     url = serve()
@@ -1999,23 +2007,34 @@ async def main():
             exe = os.environ.get('PW_CHROMIUM', '/opt/pw-browsers/chromium')
             if not os.path.exists(exe): raise
             b = await p.chromium.launch(args=ARGS, executable_path=exe)
+        wk = None
+        if BROWSER:
+            wk = await p.webkit.launch()
         for form in forms:
+            br = wk if BROWSER.get(form) == 'webkit' else b
+            n = 0
             for layer, tests in (('smoke', smoke), ('det', det)):
                 if o.only and o.only != layer: continue
                 for name, fn in tests:
                     if o.k and o.k.lower() not in name.lower() and o.k not in fn.__name__: continue
                     if fn in LOGIC_ONLY and form != 'desk' and 'desk' in forms: continue  # pure logica (missies uitvliegen): één schermvorm is genoeg
-                    a = await new_app(p, b, form, url); await run(layer, name, form, fn, a); await a.ctx.close()
+                    if fn in LOGIC_ONLY and o.skip_logic: continue
+                    n += 1
+                    if (n - 1) % sn != si - 1: continue
+                    a = await new_app(p, br, form, url); await run(layer, name, form, fn, a); await a.ctx.close()
             if (not o.only or o.only == 'fuzz') and not o.k:
                 for k in range(2):
-                    s = seed + k; a = await new_app(p, b, form, url)
+                    if (n + k) % sn != si - 1: continue
+                    s = seed + k; a = await new_app(p, br, form, url)
                     await run('fuzz', f'monkey seed {s}', form, lambda a, s=s: fuzz(a, s, o.steps), a); await a.ctx.close()
         await b.close()
+        if wk: await wk.close()
     nfail = 0
     for layer in RES:
         print(f'\n== {layer}: {sum(r[2]=="OK" for r in RES[layer])}/{len(RES[layer])} OK')
         for f, n, st, msg in RES[layer]:
-            if st != 'OK': nfail += 1; print(f'  ✗ [{f}] {n}: {msg}')
+            if st == 'SKIP': print(f'  – [{f}] {n}: {msg}')
+            elif st != 'OK': nfail += 1; print(f'  ✗ [{f}] {n}: {msg}')
     print(f'\nseed={seed}  screenshots in {SHOTS}')
     sys.exit(1 if nfail else 0)
 

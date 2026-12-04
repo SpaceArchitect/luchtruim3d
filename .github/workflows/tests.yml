@@ -1,0 +1,80 @@
+name: tests
+# Testpoort (BACKLOG #55, Boyd 4 dec): de volledige suite (tools/e2e.py) op elke PR en push naar develop en main.
+# 4 schermvormen x 3 shards parallel, plus de twee zware vormonafhankelijke tests als eigen job.
+# Vorm 'se' (iPhone SE) draait in WebKit, de engine van elke iPhone-browser (BACKLOG #10).
+# De job 'testpoort' is de ene check die Christian in de branchbescherming van main verplicht zet:
+# dan kan er niets naar main (= live) zonder groen.
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  suite:
+    name: ${{ matrix.form }} ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        form: [desk, p7, p7l, se]
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playwright en three.js
+        run: |
+          pip install -q playwright==1.65.3
+          if [ "${{ matrix.form }}" = se ]; then python -m playwright install --with-deps webkit; else python -m playwright install --with-deps chromium; fi
+          if ! grep -q 'vendor/three' index.html; then mkdir -p .devenv && cd .devenv && echo '{"private":true}' > package.json && npm i -s three@0.160.0; fi
+      - name: Suite
+        env:
+          E2E_SHOTS: ${{ runner.temp }}/shots
+        run: |
+          WK=""; [ "${{ matrix.form }}" = se ] && WK="--webkit se"
+          python -u tools/e2e.py --forms ${{ matrix.form }} --shard ${{ matrix.shard }}/3 --skip-logic $WK
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.form }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+
+  uitvliegen:
+    name: ${{ matrix.test }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [d_missions_flown, d_generator]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playwright en three.js
+        run: |
+          pip install -q playwright==1.65.3
+          python -m playwright install --with-deps chromium
+          if ! grep -q 'vendor/three' index.html; then mkdir -p .devenv && cd .devenv && echo '{"private":true}' > package.json && npm i -s three@0.160.0; fi
+      - name: ${{ matrix.test }}
+        run: python -u tools/e2e.py --forms desk -k ${{ matrix.test }}
+
+  testpoort:
+    if: always()
+    needs: [suite, uitvliegen]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Alles groen?
+        run: |
+          echo "suite: ${{ needs.suite.result }} · uitvliegen: ${{ needs.uitvliegen.result }}"
+          [ "${{ needs.suite.result }}" = success ] && [ "${{ needs.uitvliegen.result }}" = success ]
