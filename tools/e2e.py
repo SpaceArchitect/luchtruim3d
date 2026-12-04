@@ -2,7 +2,7 @@
 """Regressiesuite Luchtruim in 3D (02-instructies D0).
 
 Gebruik:  python3 tools/e2e.py [--seed N] [--forms desk,p7,p7l,se] [--only smoke|det|fuzz]
-Vereist:  playwright (python) en three@0.160.0 in $THREE_DIR (default /home/claude/h/node_modules/three).
+Vereist:  playwright (python). three.js 0.160 staat in vendor/ (sinds 4 dec).
 Alle bediening gaat via echte klikken/tikken (Playwright mouse/touchscreen/keyboard of CDP-touch),
 nooit element.click(). Alleen de opzet van een scenario (positie, doel) gebeurt via window.__vfr.
 """
@@ -10,18 +10,23 @@ import asyncio, json, math, os, random, shutil, sys, tempfile, threading, http.s
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-THREE = os.environ.get('THREE_DIR') or os.path.join(ROOT, '.devenv', 'node_modules', 'three')  # tools/setup.py installeert dit
+VENDOR = os.path.join(ROOT, 'vendor')  # three.js zit sinds 4 dec in de repo (BACKLOG #57); geen CDN, geen npm meer nodig
+THREE = os.environ.get('THREE_DIR') or os.path.join(ROOT, '.devenv', 'node_modules', 'three')  # alleen voor oude branches met de CDN-importmap
 PORT = int(os.environ.get('E2E_PORT', '8766'))
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 
 def serve():
     d = tempfile.mkdtemp()
-    if not os.path.isdir(THREE): sys.exit(f'three.js niet gevonden in {THREE} — draai eerst: python tools/setup.py')
     html = open(os.environ.get('E2E_INDEX', os.path.join(ROOT, 'index.html')), encoding='utf-8').read()
-    html = html.replace('https://cdn.jsdelivr.net/npm/three@0.160.0/', '/three/')
+    links = [(VENDOR, 'vendor')]
+    if 'cdn.jsdelivr.net/npm/three' in html:  # oude index.html (vóór #57): CDN omleiden naar een lokale three
+        if not os.path.isdir(THREE): sys.exit(f'three.js niet gevonden in {THREE} — draai eerst: python tools/setup.py')
+        html = html.replace('https://cdn.jsdelivr.net/npm/three@0.160.0/', '/three/'); links.append((THREE, 'three'))
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(html)
-    try: os.symlink(THREE, os.path.join(d, 'three'))
-    except OSError: shutil.copytree(THREE, os.path.join(d, 'three'))  # Windows zonder symlinkrecht
+    for src, name in links:
+        if not os.path.isdir(src): continue
+        try: os.symlink(src, os.path.join(d, name))
+        except OSError: shutil.copytree(src, os.path.join(d, name))  # Windows zonder symlinkrecht
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
         def do_GET(self):
