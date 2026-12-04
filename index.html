@@ -152,7 +152,7 @@
   body.looking #north{display:flex!important}
   body{-webkit-user-select:none;user-select:none}
   @media (min-width:701px){#north{--ns:1.4}}
-  body.welcome #btnMode,body.welcome #btnBig,body.welcome #btnPanel,body.welcome #a11y{visibility:hidden!important}
+  body.welcome #btnMode,body.welcome #btnRoute,body.flying #btnRoute,body.onlyfly #btnRoute,body.welcome #btnBig,body.welcome #btnPanel,body.welcome #a11y{visibility:hidden!important}
   body.looking #loc{display:none}
   #panel .row:has(#optTape),#panel .row:has(#optMini),#panel .row:has(#optBig),#panel .row:has(#optPw),#panel .row:has(#optRelax),#panel .row:has(#optHC){display:none}
   #info{z-index:6}
@@ -248,7 +248,7 @@
   <div class="title">Luchtruim in 3D · kaart &amp; vliegen<small>Nederland · LVNL, CC BY 4.0 (AIRAC 26 nov 2026) · © OpenStreetMap</small></div>
   <div id="timebar"><button id="timeBtn" aria-label="Tijdstip kiezen"><svg viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5v5l3.5 2" stroke="currentColor" stroke-width="2" fill="none"/></svg> <span id="timeTxt"></span> ▾</button><div id="timeWhat"></div><div id="timePop" class="hidden"><div class="note">Luchtruim hangt af van dag en tijd (AIP). Kies:</div><button data-tm="now">Nu</button><button data-tm="wkday">Doordeweeks overdag</button><button data-tm="weekend" class="wide">Avond / weekend / feestdag</button><div class="row" style="margin-top:6px;width:100%;align-items:center;gap:10px"><select id="tDay" aria-label="Dag"><option value="1">ma</option><option value="2">di</option><option value="3">wo</option><option value="4">do</option><option value="5">vr</option><option value="6">za</option><option value="0">zo</option></select><label class="hol"><input type="checkbox" id="tHol"> Feestdag</label><b id="tClock" style="margin-left:auto;font-size:18px"></b></div><input type="range" id="tSlide" min="0" max="95" step="1" list="tTicks" aria-label="Tijd (per kwartier)"><datalist id="tTicks"><option value="28"></option><option value="32"></option><option value="36"></option><option value="67"></option><option value="68"></option></datalist><div class="ticks"><span style="left:33.7%">07–09</span><span style="left:71%">16:45–17</span></div><div id="popWhat" class="note"></div><div class="note">Lokale tijd (Nederland), UTC tussen haakjes.</div></div></div>
 <div class="sp"></div>
-  <button id="btnMode" style="visibility:hidden">Vliegen</button><button id="btnBig" aria-label="Grote letters aan of uit" title="Grote letters">Aa</button><button id="btnPanel" aria-label="Weergave">⚙<span class="bl"> Weergave</span></button>
+  <button id="btnMode" style="visibility:hidden">Vliegen</button><button id="btnRoute" aria-label="Routebriefing: route aantikken">🧭<span class="bl"> Route</span></button><button id="btnBig" aria-label="Grote letters aan of uit" title="Grote letters">Aa</button><button id="btnPanel" aria-label="Weergave">⚙<span class="bl"> Weergave</span></button>
 </header>
 <div id="panel" class="hidden">
   <div class="flysec"><h3>Vliegen</h3>
@@ -1957,6 +1957,7 @@ function rbRideTick(dt){const R=RB.ride;if(!R)return;R.d=Math.min(RB.P.D,R.d+R.v
   const g=RB.geo;if(g){const c=$('rbCur');c.style.display='block';c.style.left=(g.L+(g.W-g.L-4)*R.d/RB.P.D)+'px';}
   const s=RB.P[p.k];if(p.k!==R.lastK){R.lastK=p.k;const it=RB.res.items.find(i=>i.segs.some(g=>R.d>=g[0]-.15&&R.d<=g[1]+.15)&&i.kind!=='info');const t=it?`${RB_KIND[it.kind].i} km ${rbKm(R.d)}: ${it.f&&it.f.ident?short(it.f):it.what} · ${it.what}`:`✓ km ${rbKm(R.d)}: vrij`;if($('rbNow').textContent!==t)$('rbNow').textContent=t;}
   if(R.d>=RB.P.D){RB.ride=null;$('rbRide').textContent='▶ Vlieg mee';}}
+$('btnRoute').onclick=()=>{if(RB.pick){rbClose();return;}if(MODE!=='map')setMode('map');rbClose();rbStart();};/* Boyd 4 dec: 'route vanaf hier' zat twee stappen diep in de sonde → vaste knop */
 $('rbUndo').onclick=()=>{RB.pts.pop();rb3Dpick();rbHintUpd();};$('rbDone').onclick=rbShow;$('rbCancel').onclick=rbClose;$('rbClose').onclick=rbClose;$('rbRide').onclick=rbRide;
 $('rbAlt').onchange=e=>{RB.alt=+e.target.value;RB.alt2=null;rbRender();};$('rbAc').onchange=e=>{RB.ac=e.target.value;RB.alt2=null;rbRender();};
 $('rbSum').addEventListener('click',e=>{if(e.target.id==='rbTake'){RB.alt=RB.sug;$('rbAlt').value=RB.alt;rbRender();}if(e.target.id==='rbDetour')rbDetour();});

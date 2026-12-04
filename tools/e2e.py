@@ -302,6 +302,14 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
     # sluiten: alles weg, geen lek
     await a.hit('#rbClose'); await a.frames(2)
     ok(not await a.visible('#rb'), 'briefing sluit niet'); ok(await a.v('v.RB.objs.length') == 0, '3D-route blijft staan na sluiten')
+    # vaste knop 🧭 Route (Boyd 4 dec: instap via de sonde was onvindbaar): zonder sonde, eerste tik = vertrekpunt
+    ok(await a.visible('#btnRoute'), 'geen vaste knop voor de routebriefing in kaartmodus')
+    await a.hit('#btnRoute'); await a.frames(2); ok(await a.visible('#rbHint'), 'knop Route start het aantikken niet')
+    for fx in (0.3, 0.7):  # waar de camera na de rit ook staat: tik op de grond in beeld
+        xy = [vw['width'] * fx, vw['height'] * 0.6]; await a.tap_xy(xy[0], xy[1]); await a.frames(2)
+    n = await a.v('v.RB.pts.length'); ok(n == 2, f'na 2 tikken {n} punten (scr {xy}, pick {await a.v("v.RB.pick")})')
+    await a.hit('#rbDone'); await a.frames(3); ok(await a.visible('#rb'), 'route via de knop opent geen briefing')
+    await a.hit('#rbClose'); await a.frames(2)
 
 async def d_band(a):  # #56 hoogteband (Boyd 4 dec): 'ik vlieg tot 3000 ft' -> alles wat erboven begint vaag en zonder label; terug naar 'alles' -> normaal
     EDGE = "f=>Math.max(...f.edges.map(e=>e.material.opacity))"
