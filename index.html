@@ -194,7 +194,7 @@
     header .title small{display:none}
   }
   /* S1 panel 11: knoppen bovenaan nooit over twee regels; onderregel niet onder de stuurknoppen */
-  header button{white-space:nowrap}#btnRoute{min-width:44px}@media (max-width:380px){header{gap:4px}#btnMode .ar{display:none}}@media (max-width:480px){#btnPanel .bl,#btnRoute .bl{display:none}#btnPanel{min-width:44px}}
+  header button{white-space:nowrap}#btnRoute{min-width:44px}@media (max-width:380px){#btnRoute{display:none}}/* iPhone SE (WebKit): bovenbalk te vol → daar alleen via de sonde (🧭 Route vanaf hier) */@media (max-width:480px){#btnPanel .bl,#btnRoute .bl{display:none}#btnPanel{min-width:44px}}
   @media (max-width:700px){#loc{max-width:calc(100vw - 236px)!important}}
   /* S1b (Christian 14 nov, telefoon liggend: 'ik zie niks'): compacte indeling, banner links naast de stuurknoppen */
   @media (max-height:500px) and (orientation:landscape){header .title{display:none!important}
