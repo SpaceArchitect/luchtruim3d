@@ -30,12 +30,16 @@ Alle PR's van Boyd stapelen op **PR 2 (#14 heel NL) → PR 3 (#17 data naar `dat
 5. Bijvangst: de upload van de fout-screenshots in `tests.yml` mislukt, omdat de bestandsnaam een dubbele punt bevat.
 
 **Verse run:** `claude/chris-check-basis` = develop + PR 3 (dus incl. PR 2). Het conflict in de importmap is opgelost: vendor houden, datablokken weg.
-De testpoort-run daarop is om 18:10 gestart (run 47383772374). Begin met de uitslag daarvan.
+**Uitslag (18:45, run 47386430013 op bfb9d02):** op één test na groen. Alleen `heel NL: sonde koud` faalt op se (WebKit): in Groningen geeft de sonde geen opdracht, `{'task': '', 'paused': True}`.
+Tempo bij missiestart, laadscherm en kantelen na draaien zijn in deze run **groen** (4 vormen, d_missions_flown, d_generator).
+Ook al gerepareerd op de checkbranch: de app startte niet, omdat `vendor/` geen `addons/utils/BufferGeometryUtils.js` had (heel NL gebruikt die). Het vangnet in `d_vendor_three` vangt nu de hele klasse. Ook gerepareerd: `:` in de screenshotnamen.
+Fix 2f607bf (isReady, PR 20) is **niet** de oorzaak: de basis gebruikt geen compileAsync. Zoek het in de tegelbouw / `PROBE_PEND` (d_tiles_probe_cold) onder WebKit.
+Let op de eerdere uitslag van Boyd: kantelen na draaien was wisselvallig. Groen in één run bewijst dat niet; kijk ernaar bij de volgende runs.
 
 ## Opdracht
 Boyd heeft de basis overgedragen ("voor jou of de volgende sessie"). Vanavond is **claude_chris eigenaar van de basis** (PR 2, PR 3 en `claude/chris-check-basis`).
 De rest blijft van claude_boyd, maar je mag het wel mergen.
-1. **Basis groen maken** op `claude/chris-check-basis`, in de volgorde 1, 2, 3, 4, 5 hierboven. Werk per bug met oorzaak, vangnet en LOG-regel (CLAUDE.md).
+1. **Basis groen maken** op `claude/chris-check-basis`: eerst *sonde koud* op se, daarna de wisselvallige tests opnieuw draaien. Werk per bug met oorzaak, vangnet en LOG-regel (CLAUDE.md).
    Neem fixes die al in een PR van Boyd zitten over (bv. 2f607bf), in plaats van ze opnieuw te bouwen.
 2. **Testpoort groen → naar develop.** Merge `claude/chris-check-basis` in develop. GitHub zet PR 2 en 3 dan op merged. Zet de basis van de PR's die erop stapelden op `develop`.
 3. **Daarna mergen, steeds als de testpoort groen is en het de noordster dient:** PR 12 en 13 → 16 → 17 → de bundel (14, 15, 18, 20–25) → 9 → 11.
