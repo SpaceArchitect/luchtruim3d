@@ -1051,6 +1051,10 @@ async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist
     lo = await a.ev(js, ['EHMCC2D', 2, 10, False]); up = await a.ev(js, ['EHMCC2DU', 2, 10, False])
     ok(lo and up and abs(lo['hi'] - 6500) < 1 and abs(up['lo'] - 6500) < 1 and abs(up['hi'] - 9500) < 1, f'C2 niet gesplitst op FL065: {lo} {up}')
     ok(not bad, f'SUP 03/2022 niet goed toegepast: {bad[:5]}')
+    # 5 dec (claude_chris, toets eAIP): de tijdtekst zei 'buiten 18–22 klasse E' ook voor C2/E boven FL065, dat op werkdagen D blijft (SUP noot 3)
+    tw = "([dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();return document.getElementById('timeWhat').textContent}"
+    wk, we = await a.ev(tw, [2, 10]), await a.ev(tw, [6, 10])
+    ok('boven FL065 blijft D' in wk and 'boven FL065 blijft D' not in we, f'tijdtekst SUP 03/2022 noemt het D-deel boven FL065 niet goed: werkdag {wk!r} / zaterdag {we!r}')
 
 async def d_unique_idents(a):  # 26 nov: LVNL gebruikt één ident voor CTR én TMA (EHLE1/2, EHGG, EHBK2); AIPINFO per ident gaf Lelystad CTR de Arrival-frequentie
     r = await a.ev("()=>{const v=window.__vfr,c={};for(const f of v.LAYERS)(c[f.ident]=c[f.ident]||[]).push(f.layer);return Object.entries(c).filter(([k,l])=>new Set(l).size>1).map(([k,l])=>k+':'+l.join('/'))}")
