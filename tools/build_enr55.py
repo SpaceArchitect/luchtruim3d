@@ -1,4 +1,4 @@
-"""ENR 5.5 (eAIP LVNL) → datablok <script id="enr55"> in index.html.
+"""ENR 5.5 (eAIP LVNL) → datablok data/enr55.txt (#17).
 
 Activiteiten met een cirkel: schermvliegen/deltavliegen (lier), zweefvliegen (lierstart),
 modelvliegen (UAS) en ULV. Per terrein: positie, straal, bovengrens (GND–top) en operator.
@@ -64,7 +64,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--bbox', default='4.75,51.2,6.25,52.15')
     ap.add_argument('--src', default=None, help='pad naar EH-ENR_5.5-en-GB.html (standaard: branch data/eaip)')
-    ap.add_argument('--check', action='store_true', help='alleen tonen, index.html niet aanpassen')
+    ap.add_argument('--check', action='store_true', help='alleen tonen, data/enr55.txt niet aanpassen')
     a = ap.parse_args()
     x0, y0, x1, y1 = map(float, a.bbox.split(','))
     src = open(a.src, encoding='utf-8').read() if a.src else subprocess.run(
@@ -76,15 +76,9 @@ def main():
     print(Counter(e['typ'] for e in rows), file=sys.stderr)
     if a.check:
         print('\n'.join(lines)); return
-    p = os.path.join(ROOT, 'index.html')
-    s = open(p, encoding='utf-8').read()
-    blk = '<script type="text/plain" id="enr55">\n' + '\n'.join(lines) + '\n</script>'
-    if 'id="enr55"' in s:
-        s = re.sub(r'<script type="text/plain" id="enr55">.*?</script>', lambda _: blk, s, flags=re.S)
-    else:
-        s = s.replace('<script type="importmap">', blk + '\n<script type="importmap">', 1)
-    open(p, 'w', encoding='utf-8').write(s)
-    print(f'{len(rows)} terreinen → index.html', file=sys.stderr)
+    import datablok  # #17: data/enr55.txt
+    datablok.write('enr55', '\n' + '\n'.join(lines) + '\n')
+    print(f'{len(rows)} terreinen → data/enr55.txt', file=sys.stderr)
 
 
 if __name__ == '__main__':

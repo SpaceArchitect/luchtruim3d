@@ -1,0 +1,215 @@
+
+gld|Ameland/Ameland|EHALGLD001|5.67722|53.45167|0.25|2000|AGL|+31 (0)519 554 030|118.355
+gld|Arnhem/Deelen|EHDLGLD001|5.87194|52.05972|0.25|2300|AGL|Zweefvliegclub Deelen/Rotterdam|123.505
+gld|Axel|EHAAGLD013|3.89139|51.25556|0.25|2300|AGL|Eerste Zeeuws Vlaamse Aero Club|123.355
+gld|Bergen Op Zoom/Woensdrecht|EHWOGLD001|4.34222|51.44889|0.25|2000|AGL|West Brabantse Aero Club|122.480
+gld|Breda/Gilze-Rijen|EHGRGLD001|4.93194|51.5675|0.25|2300|AGL|GLC Illustrious|123.380
+gld|Castricum|EHAAGLD015|4.62667|52.53667|0.25|1500|AGL|Eerste Zaanse Zweefvlieg Club|123.505
+gld|De Voorst|EHAAGLD016|5.91056|52.68472|0.25|1700|AGL|Zweefvliegclub Noordoostpolder|122.480
+gld|Deventer/Teuge|EHTEGLD001|6.04667|52.24472|0.25|1700|AGL|ZVC Teuge|121.005
+gld|Enschede/Twente|EHTWGLD001|6.88917|52.27583|0.25|2200|AMSL|Twentsche Zweefvlieg Club|119.955
+gld|Haamstede|EHAAGLD017|3.71222|51.70889|0.25|2300|AGL|ZC Haamstede|122.505
+gld|Hilversum/Hilversum|EHHVGLD001|5.14694|52.19194|0.25|2300|AGL|Gooise Zweefvliegclub|
+gld|Hoogeveen/Hoogeveen|EHHOGLD001|6.51611|52.73083|0.25|2300|AGL|Vliegclub Hoogeveen|122.505
+gld|Langeveld|EHAAGLD018|4.51361|52.29778|0.25|1500|AGL|Kennemer Zweefvlieg Club|123.355
+gld|Leeuwarden/Leeuwarden|EHLWGLD001|5.7525|53.22528|0.25|2000|AGL|Friese Aero Club|123.355
+gld|Lemelerveld|EHAAGLD019|6.33278|52.46778|0.25|2300|AGL|Aero Club Salland|122.505
+gld|Malden|EHAAGLD020|5.88|51.78583|0.25|2300|AGL|Nijmeegse Aeroclub|123.355
+gld|Middelburg/Midden-Zeeland|EHMZGLD001|3.73111|51.51222|0.25|2000|AGL|Stichting Samenwerkende Zweefvliegers Midden Zeeland|119.255
+gld|Nistelrode|EHAAGLD021|5.54944|51.68333|0.25|2000|AGL|Aeroclub Nistelrode|129.980
+gld|Noordkop|EHAAGLD026|5.005|52.89528|0.25|2300|AGL|Zweefvliegcentrum Noordkop|123.380
+gld|Oostwold/Oostwold|EHOWGLD001|7.03278|53.20861|0.25|500|AMSL|||nowinch
+gld|Schinveld|EHAAGLD022|6.0025|50.98194|0.25|2000|AGL|Eerste Limburgse Zweefvliegclub|123.505
+gld|Soesterberg|EHAAGLD025|5.26417|52.13389|0.25|2300|AGL|Amsterdamsche Club voor Zweefvliegen|129.980
+gld|Terlet|EHTLGLD001|5.92444|52.05722|0.25|2300|AGL|Stichting Nationaal Zweefvliegcentrum Terlet|123.380
+gld|Texel/Texel|EHTXGLD001|4.83361|53.11528|0.25|500|AMSL|Zweefvliegclub Texel|119.305|nowinch
+gld|Uden/Volkel|EHVKGLD001|5.70778|51.65722|0.25|2300|AGL|ZVC Volkel|123.355
+gld|Veendam|EHAAGLD023|6.82361|53.08444|0.25|1500|AGL|Noord Nederlandse Zweefvliegclub|122.505
+gld|Venlo|EHAAGLD024|6.21611|51.36306|0.25|2000|AGL|Venlo Eindhoven Zweefvliegclub|122.480
+gld|Venray/De Peel|EHDPGLD001|5.85556|51.51722|0.25|2300|AGL|Zweefvliegclub Eindhovense Studenten / KLu Zweefvliegclub De|
+hg|Aalten|EHAAGLD030|6.5825|51.96389|0.25|1500|AMSL|Skyclub Holland|
+hg|Aalten|EHAAGLD031|6.77861|51.95333|0.25|1500|AMSL|Skyclub Holland|
+hg|Aarlanderveen|EHAAGLD032|4.74111|52.14111|0.25|1300|AMSL|SkyGliders|
+hg|Akkrum|EHAAGLD001|5.79472|53.05417|0.25|500|AMSL||
+hg|Akkrum|EHAAGLD002|5.80778|53.05083|0.25|500|AMSL||
+hg|Akkrum|EHAAGLD003|5.82694|53.05722|0.25|500|AMSL||
+hg|Alteveer|EHAAGLD085|6.49694|52.68722|0.25|1500|AMSL||
+hg|Ambt Delden|EHAAGLD033|6.70417|52.2375|0.25|1500|AMSL|Plus 4|
+hg|Ameide|EHAAGLD034|4.95083|51.94139|0.25|1500|AMSL|Maurik Paragliding|
+hg|America|EHAAGLD035|5.96333|51.44167|0.25|700|AMSL|Falcon Air|
+hg|Arum|EHAAGLD004|5.49833|53.13389|0.25|500|AMSL||
+hg|Balkbrug|EHAAGLD086|6.35528|52.60389|0.25|1500|AMSL||
+hg|Beverwijk|EHAAGLD027|4.69639|52.48083|0.25|1000|AMSL|Moonair|
+hg|Bronkhorst|EHAAGLD037|6.43028|51.99694|0.25|1500|AMSL|Skyclub Holland|
+hg|Bronkhorst|EHAAGLD038|6.43278|51.98222|0.25|1500|AMSL|Skyclub Holland|
+hg|Bruinehaar|EHAAGLD028|6.7|52.46667|0.25|1500|AMSL|Twentse Paragliding en Delta Club Skyline|
+hg|Doorn|EHAAGLD069|5.35333|52.01889|0.25|1500|AMSL|Verbon Paragliding|
+hg|Drogteropslagen|EHAAGLD070|6.49889|52.62944|0.25|1500|AMSL||
+hg|Eesergroen|EHAAGLD071|6.76694|52.88306|0.25|1500|AMSL|Parapente Noord-Nederland|
+hg|Eesergroen|EHAAGLD089|6.74667|52.88833|0.25|1500|AMSL|Parapente Noord-Nederland|
+hg|Eesergroen|EHAAGLD090|6.79889|52.88111|0.25|1500|AMSL|Parapente Noord-Nederland|
+hg|Eibergen|EHAAGLD009|6.62056|52.10861|0.25|500|AMSL||
+hg|Ell|EHAAGLD061|5.76528|51.19972|0.25|1500|AMSL|Paraglidingclub GGLV|
+hg|Empe|EHAAGLD010|6.105|52.14167|0.25|500|AMSL||
+hg|Feanwalden|EHAAGLD039|5.95556|53.26139|0.25|1500|AMSL|AA Paragliding Holland|
+hg|Gendt|EHAAGLD036|5.94083|51.895|0.25|1500|AMSL|Zeilvliegvereniging PLUS 5|
+hg|Giethoorn|EHAAGLD040|6.07139|52.75306|0.25|1500|AMSL|AA Paragliding Holland|
+hg|Griendtsveen|EHAAGLD041|5.925|51.44167|0.25|700|AMSL|Falcon Air|
+hg|Groesbeek|EHAAGLD067|5.95111|51.79972|0.25|1500|AMSL|De Wolkenkrabbers|
+hg|Groot-Ammers|EHAAGLD076|4.80694|51.91694|0.25|500|AMSL||
+hg|Hoek|EHAAGLD042|3.76389|51.32694|0.25|3000|AMSL|Vliegende Hollander|
+hg|Jirnsum|EHAAGLD005|5.75306|53.05806|0.25|500|AMSL||
+hg|Kollumerzwaag|EHAAGLD006|6.05639|53.26889|0.25|500|AMSL||
+hg|Kronenberg|EHAAGLD059|5.98806|51.42389|0.25|1500|AMSL|Paraglidingclub GGLV|
+hg|Lunteren|EHAAGLD011|5.56139|52.10222|0.25|500|AMSL||
+hg|Manderveen|EHAAGLD052|6.81111|52.45722|0.25|1500|AMSL|Cloud to Cloud Paragliding|
+hg|Markelo|EHAAGLD088|6.43194|52.23389|0.25|1500|AMSL|Plus 4|
+hg|Meerkerk|EHAAGLD053|4.97417|51.92278|0.25|1500|AMSL|Action Pilots Paragliding|
+hg|Molenaarsgraaf|EHAAGLD077|4.83056|51.86278|0.25|500|AMSL||
+hg|Nieuw-Schoonebeek|EHAAGLD066|7.01361|52.64111|0.25|1500|AMSL|Delta Fly Adventures|
+hg|Nieuwerbrug|EHAAGLD078|4.81333|52.085|0.25|500|AMSL||
+hg|Nieuwkoop|EHAAGLD044|4.75806|52.14028|0.25|1300|AMSL|SkyGliders|
+hg|Nieuwvliet|EHAAGLD029|3.45556|51.3675|0.25|3000|AMSL|Vliegterrein Nieuwvliet|
+hg|Nistelrode|EHAAGLD091|5.54944|51.68333|0.25|2500|AGL|Parasailing Team Nistelrode|
+hg|Noordeloos|EHAAGLD045|4.94389|51.915|0.25|1500|AMSL|Maurik Paragliding|
+hg|Numansdorp|EHAAGLD046|4.45556|51.75306|0.25|1500|AMSL|Vereniging Paragliding Club Sky Rebels|
+hg|Reeuwijk|EHAAGLD079|4.66639|52.05944|0.25|500|AMSL||
+hg|Rinsemageest|EHAAGLD047|5.94056|53.30417|0.25|1500|AMSL|AA Paragliding Holland|
+hg|Sas Van Gent|EHAAGLD055|3.78611|51.28389|0.25|3500|AMSL||
+hg|Schalkwijk (Houten)|EHAAGLD048|5.185|51.98194|0.25|1500|AMSL|AA Paragliding Holland|
+hg|Sibculo|EHAAGLD065|6.64472|52.49778|0.25|1500|AMSL|Paraglidingschool Inferno|
+hg|Stadskanaal|EHSTGLD001|7.02278|52.99861|0.25|1500|AMSL|WED|
+hg|Stegeren|EHAAGLD054|6.49333|52.55917|0.25|1500|AMSL|Eurofly Paragliding|
+hg|Sterksel|EHAAGLD049|5.63694|51.34556|0.25|1500|AMSL|Action Paragliding|
+hg|Swolgen|EHAAGLD007|6.11806|51.50639|0.25|500|AMSL||
+hg|Terheijden|EHAAGLD068|4.78861|51.64694|0.25|1500|AMSL|Sky Rebels / De Wolkenkrabbers|
+hg|Terwolde|EHAAGLD012|6.0925|52.25833|0.25|500|AMSL||
+hg|Tirns|EHAAGLD073|5.63833|53.05583|0.25|500|AMSL||
+hg|Tirns|EHAAGLD074|5.63417|53.055|0.25|500|AMSL||
+hg|Toldijk|EHAAGLD064|6.22417|52.03333|0.25|1500|AMSL|Gelderse Schermvliegers|
+hg|Veldhoek|EHAAGLD063|6.41944|52.03889|0.25|1500|AMSL|Achterhoekse Vliegers XCC|
+hg|Veulen|EHAAGLD008|5.96722|51.47556|0.25|500|AMSL||
+hg|Vlijmen|EHAAGLD062|5.21083|51.67583|0.25|1500|AMSL|Zuidnederlandse Zeilvliegvereniging De Buizerd|
+hg|Wijchen|EHAAGLD072|5.73944|51.83083|0.25|500|AMSL||
+hg|Winterswijk|EHAAGLD050|6.78278|51.97694|0.25|1500|AMSL|Skyclub Holland|
+hg|Winterswijk|EHAAGLD051|6.77667|51.95167|0.25|1500|AMSL|Skyclub Holland|
+hg|Witmarsum|EHAAGLD075|5.47306|53.11278|0.25|500|AMSL||
+hg|Wânswert|EHAAGLD056|5.84417|53.31472|0.25|1200|AMSL|Vliegterrein Wânswert|
+hg|Zeddam|EHAAGLD057|6.275|51.91472|0.25|1500|AMSL|Maurik Paragliding|
+hg|Zelhem|EHAAGLD058|6.31833|52.01917|0.25|1500|AMSL|Maurik Paragliding|
+uas|Abbenes|EHAAUAV001|4.59667|52.22472|0.25|480|AMSL|Hoofddorpse Luchtvaartclub|
+uas|Almere|EHAAUAV002|5.34861|52.32083|0.5|980|AMSL|Modelvliegtuigsport Vereniging Almere|
+uas|Appingedam|EHAAUAV004|6.81583|53.30278|0.926|980|AMSL|Aero Club Fivelingo|
+uas|Barendrecht|EHAAUAV005|4.51667|51.83528|0.5|610|AMSL|Modelvliegclub Europoort|
+uas|Bath|EHAAUAV006|4.23111|51.39639|0.25|1010|AMSL|RMVC Alouette|
+uas|Bemmel|EHAAUAV007|5.87806|51.90167|0.926|1020|AMSL|RMV Nimbus|
+uas|Boekeloo|EHAAUAV008|6.80917|52.18972|0.926|1080|AMSL|Twentse Radio Modelvliegtuigclub|
+uas|Boerdonk|EHAAUAV009|5.60667|51.57111|0.25|1030|AMSL|Modelvliegclub De Sticks|
+uas|Born|EHAAUAV010|5.79167|51.05306|0.926|1090|AMSL|Modelvliegclub Swentibold|
+uas|Borssele|EHAAUAV011|3.78639|51.49778|0.926|990|AMSL|MVC Delta Vlissingen|
+uas|Boxtel|EHAAUAV012|5.31472|51.565|0.926|1020|AMSL|Boxtelse Modelvliegtuigclub|
+uas|Deelen|EHAAUAV013|5.87167|52.04889|0.926|1000|AMSL|Deelense Modelvliegclub De Brik|
+uas|Den Helder|EHAAUAV015|4.78194|52.91806|0.25|710|AMSL|Helderse Modelvliegclub|
+uas|Dongen|EHAAUAV016|4.98861|51.61861|0.25|180|AMSL|Modelvliegclub Snoopey|
+uas|Doornspijk|EHAAUAV017|5.83944|52.41528|0.926|1000|AMSL|Modelbouwvereniging Jules Verne|
+uas|Ede|EHAAUAV019|5.72889|52.02944|0.25|1080|AMSL|Verenigde Edese Modelvliegclubs VEM Vliegclub Zuid Ginkel|
+uas|Een|EHAAUAV020|6.37167|53.10556|0.926|1010|AMSL|Roder Luchtvaartclub|
+uas|Eibergen|EHAAUAV021|6.67083|52.09861|0.926|1060|AMSL|Eibergse Radio Modelvliegclub|
+uas|Elshout|EHAAUAV099|5.13972|51.71139|0.926|990|AMSL|Vughtse Modelvliegclub The Hawks|
+uas|Emmeloord|EHAAUAV022|5.74306|52.69111|0.926|980|AMSL|Luchtvaartclub Emmeloord|
+uas|Enkhuizen|EHAAUAV023|5.24972|52.73472|0.926|980|AMSL|Modelvliegclub Pegasus|
+uas|Ermelo|EHAAUAV024|5.67778|52.28167|0.926|1110|AMSL|Ermelose Luchtvaart Club|
+uas|Geldrop|EHAAUAV025|5.52917|51.40861|0.25|460|AMSL|Modelvliegclub Ornithos|
+uas|Gilze|EHAAUAV026|4.98833|51.55361|0.25|1020|AMSL|Brabantse Luchtvaart Club|
+uas|Gilze-Rijen|EHAAUAV027|4.90944|51.57444|0.926|736|AMSL|Modelvliegclub Gilze Rijen|
+uas|Goirle|EHAAUAV028|5.02972|51.50556|0.25|1050|AMSL|Goirlese Luchtvaartclub De Thermiekvogels|
+uas|Goirle|EHAAUAV029|5.025|51.48333|0.25|1050|AMSL|Elektromodelvliegclub Nieuwkerk|
+uas|Goirle|EHAAUAV030|5.03556|51.5175|0.25|1050|AMSL|RMZC De Rechte Heide|
+uas|Greffelkamp|EHAAUAV031|6.10833|51.95806|0.926|1020|AMSL|Modelbouw Club Zevenaar|
+uas|Grotel|EHAAUAV032|5.69444|51.51889|0.926|1040|AMSL|F23D Vereniging van Wedstrijd Modelvliegers|
+uas|Harreveld|EHAAUAV033|6.48944|51.99222|0.926|1050|AMSL|Lichtenvoordse Model Club|
+uas|Heesakker|EHAAUAV034|5.26472|51.60778|0.926|1010|AMSL|Modelvliegclub Oisterwijk|
+uas|Heeze|EHAAUAV035|5.52389|51.38278|0.25|470|AMSL|Modelzweefvliegclub De Starthaak|
+uas|Heiloo|EHAAUAV036|4.73139|52.58861|0.926|990|AMSL|Radio Vlieg Club Heiloo|
+uas|Hieslum|EHAAUAV037|5.49861|53.01028|0.926|990|AMSL|Radio Modelvliegclub The Eagles ZWH|
+uas|Hillegom|EHAAUAV038|4.5975|52.31083|0.85|460|AMSL|V4 Vereniging van Zweefvliegtuigmodelbestuurders|
+uas|Hoogeveen|EHHOUAV001|6.52|52.73111|0.25|1030|AMSL|Regionale Modelvlieg Vereniging Phoenix|
+uas|Hoogland|EHAAUAV039|5.34333|52.1875|0.926|990|AMSL|Vereniging Modelvliegclub Otto Lilienthal|
+uas|Houtdorp|EHAAUAV040|5.72722|52.2525|0.926|1090|AMSL|KNVvL Modelvliegsport, Vrije vlucht Houtdorperveld|
+uas|Huizen|EHAAUAV041|5.23056|52.30944|0.926|1000|AMSL|Modelbouw Club Huizen|
+uas|Hulst|EHAAUAV042|4.02333|51.27944|0.926|990|AMSL|Modelvliegclub Alpha|
+uas|Kampen|EHAAUAV043|5.87417|52.55667|0.926|990|AMSL|Modelvliegclub Cumulus|
+uas|Katwoude|EHAAUAV044|5.03861|52.48056|0.926|980|AMSL|Modelvliegtuigclub Crash|
+uas|Kruisland|EHAAUAV045|4.37722|51.55694|0.25|990|AMSL|Modelvliegclub Bouwen Vliegen Lijmen|
+uas|Langeschouw|EHAAUAV046|4.50833|51.48333|0.25|1030|AMSL|West Brabantse Luchtvaart Club De Grondpiloten|
+uas|Leeuwarden|EHLWUAV001|5.74111|53.22861|0.25|990|AMSL|Leeuwarder Luchtvaart Club Aeria|
+uas|Losser|EHAAUAV014|7.05417|52.35278|0.926|1080|AMSL|RC Modelvliegclub Losser|
+uas|Malden|EHAAUAV047|5.88333|51.78333|0.926|1090|AMSL||
+uas|Medemblik|EHAAUAV048|5.08111|52.77056|0.926|1010|AMSL|Modelvliegclub Beaufort 7|
+uas|Molenschot|EHAAUAV049|4.88806|51.56306|0.25|200|AMSL|Vliegclub Molenheide|
+uas|Montfoort|EHAAUAV050|4.95472|52.0175|0.926|980|AMSL|Modelvliegclub De Vier Poorten|
+uas|Nederweert|EHAAUAV052|5.80528|51.24556|0.926|1090|AMSL|Modelvliegclub Nederweert|
+uas|Netersel|EHAAUAV053|5.2|51.39306|0.25|510|AMSL|Aeroclub Bladel|
+uas|Nijswiller|EHAAUAV054|5.95194|50.80194|0.926|1540|AMSL|AERO '79|
+uas|Noordkant|EHAAUAV055|5.90444|51.64611|0.25|1030|AMSL|Modelvliegclub Columbia|
+uas|Nuth|EHAAUAV056|5.85167|50.92361|0.25|750|AMSL|Thermiek '58|
+uas|Odoorn|EHAAUAV057|6.81833|52.84139|0.926|1050|AMSL|Odoorner Luchtvaart Club|
+uas|Oirlo|EHAAUAV058|6.01583|51.5|0.25|1080|AMSL|MMVC De Pioniers|
+uas|Olst|EHAAUAV059|6.13139|52.33667|0.926|1000|AMSL|Deventer Luchtvaartclub-Modelvliegsport|
+uas|Oosterhout|EHAAUAV060|4.82806|51.65861|0.926|1000|AMSL|Modelvliegsport Oosterhout|
+uas|Oosterland|EHAAUAV061|4.03944|51.66194|0.926|990|AMSL|MVC Delta Vlissingen|
+uas|Oss|EHAAUAV062|5.51472|51.78528|0.926|1010|AMSL|Modelvliegvereniging Delta Oss|
+uas|Pesse|EHAAUAV063|6.42528|52.76|0.926|1020|AMSL|Regionale Modelvlieg Vereniging Phoenix|
+uas|Posterholt|EHAAUAV064|6.02667|51.09944|0.926|1160|AMSL|De Vliegende Hollander|
+uas|Reuver|EHAAUAV065|6.11056|51.2725|0.926|1070|AMSL|Modelvliegclub De Stootkop|
+uas|Roodkerk|EHAAUAV095|5.93417|53.26778|0.25|990|AMSL|Dokkumer Modelvliegclub|
+uas|Rosmalen|EHAAUAV066|5.39361|51.75722|0.926|1000|AMSL|Modelvliegvereniging 's-Hertogenbosch|
+uas|Rozenburg|EHAAUAV067|4.195|51.93528|0.926|1010|AMSL|Electronica en modelbouw Club Rozenburg|
+uas|Rozendaal|EHAAUAV068|5.97056|52.02861|0.926|1200|AMSL|Arnhemse Luchtvaart Club|
+uas|Sittard|EHAAUAV069|5.80944|50.99778|0.35|760|AMSL|Luchtvaartclub Limbricht-Sittard|
+uas|Slootdorp|EHAAUAV070|4.975|52.88028|0.926|990|AMSL|Modelvliegclub Wieringermeer|
+uas|Sneek|EHAAUAV071|5.65222|53.05694|0.926|990|AMSL|Modelvliegclub Sneek|
+uas|Soest|EHAAUAV072|5.32694|52.17972|0.926|990|AMSL|Vereniging Modelvliegclub Otto Lilienthal|
+uas|Soesterberg|EHAAUAV073|5.29806|52.13611|0.926|1080|AMSL|Modelvliegclub De Vrije Vogels|
+uas|Someren|EHAAUAV074|5.65778|51.3525|0.926|1070|AMSL|Modelvliegclub De Valken|
+uas|Speuld|EHAAUAV076|5.73|52.26472|0.926|1080|AMSL|KNVvL Modelvliegsport, Vrije vlucht Speulderveld|
+uas|Stadskanaal|EHAAUAV077|6.99139|52.97583|0.926|1010|AMSL|Modelvliegclub Stadskanaal & Omstreken|
+uas|Steenwijk|EHAAUAV078|6.06917|52.76778|0.926|990|AMSL|Regionale Modelvliegsport Vereniging De Pelikaan|
+uas|Ter Apelkanaal|EHAAUAV051|7.06778|52.92083|0.926|1020|AMSL|Modelvliegclub Ter Apel|
+uas|Ubbena|EHAAUAV079|6.56583|53.05556|0.35|370|AMSL|RCM Assen|
+uas|Uddel|EHAAUAV080|5.78|52.27472|0.926|1100|AMSL|VMVC-Aerodynamic|
+uas|Uden|EHAAUAV081|5.58639|51.65111|0.25|1020|AMSL|Radio Modelvliegclub Uden|
+uas|Utrecht|EHAAUAV082|5.03139|52.06083|0.926|990|AMSL|Modelvliegclub Midden Nederland|
+uas|Valkenburg|EHAAUAV083|4.415|52.16278|0.926|990|AMSL|Leidsche Luchtvaartclub, Modelvliegclub Valkenburg|
+uas|Valkenburg|EHAAUAV084|4.42389|52.17278|0.926|990|AMSL|Leidsche Luchtvaartclub, Modelvliegclub Valkenburg|
+uas|Valkenburg|EHAAUAV100|4.42806|52.16444|0.926|990|AMSL|Leidsche Luchtvaartclub, Modelvliegclub Valkenburg|
+uas|Varssel|EHAAUAV085|6.37333|52.05167|0.926|1040|AMSL|Modelbouwclub De Hoogvliegers|
+uas|Veendam|EHAAUAV086|6.88722|53.09306|0.926|1000|AMSL|Veendammer Luchtvaartclub|
+uas|Velddriel|EHAAUAV101|5.31417|51.75917|0.926|1000|AMSL|Modelvliegclub Maasdriel|
+uas|Vorchten|EHAAUAV088|6.0925|52.40333|0.926|1000|AMSL|Modelvliegclub Noordoost Veluwe|
+uas|Weert|EHAAUAV089|5.67694|51.28417|0.926|1090|AMSL|Modelbouwclub Weert|
+uas|Wilbertoord|EHAAUAV090|5.78083|51.66|0.25|1050|AMSL|Modelvliegclub The Red Baron|
+uas|Winterswijk|EHAAUAV091|6.7475|51.97639|0.926|1110|AMSL|Winterswijkse Luchtvaartclub|
+uas|Woerden|EHAAUAV092|4.84667|52.07639|0.926|980|AMSL|Modelvliegclub Woerden|
+uas|Zeewolde|EHAAUAV094|5.33333|52.30889|0.45|980|AMSL|Gooi en Eemland Vereniging van Modelvliegers|
+uas|Zuidschermer|EHAAUAV096|4.76861|52.59139|0.926|980|AMSL|E-Heli Vereniging Alkmaar|
+uas|Zuidschermer|EHAAUAV097|4.77556|52.60139|0.926|980|AMSL|Aeroclub Kennemerland|
+uas|Zwartewaal|EHAAUAV098|4.23306|51.87278|0.25|1000|AMSL|Modelvliegclub Voorne-Putten|
+ulm|Arum|EHAAULT004|5.51389|53.13806|0.25|500|AMSL||
+ulm|Cabauw|EHAAULT006|4.88806|51.97111|0.25|500|AMSL||
+ulm|Drachten/Drachten|EHDRULT001|6.12917|53.11806|0.25|500|AMSL|MON|
+ulm|Ede|EHAAULT012|5.64583|52.06278|0.25|500|AMSL||
+ulm|Emmer-Compascuum|EHAAULT013|7.00361|52.81472|0.25|500|AMSL||
+ulm|Grootegast|EHAAULT011|6.285|53.19167|0.25|500|AMSL||
+ulm|Langezwaag|EHAAULT005|6.00111|52.97167|0.25|500|AMSL||
+ulm|Loenen|EHAAULT002|5.01333|52.22861|0.25|500|AMSL||
+ulm|Middenmeer|EHMMULT001|5.02278|52.81583|0.25|500|AMSL||
+ulm|Nieuwehorne|EHAAULT007|6.07944|52.94139|0.25|500|AMSL||
+ulm|Obdam|EHAAULT001|4.93306|52.67778|0.25|500|AMSL||
+ulm|Oostwold/Oostwold|EHOWULT001|7.03278|53.20861|0.25|500|AMSL||
+ulm|Polsbroek|EHAAULT003|4.86778|51.97111|0.25|500|AMSL||
+ulm|Voorst|EHAAULT010|6.41694|51.87417|0.25|500|AMSL||
+ulm|Warstiens|EHAAULT014|5.875|53.16917|0.25|500|AMSL||
+ulm|Weert/Budel|EHBDULT001|5.60083|51.25444|0.25|500|AMSL||
+ulm|Ypecolsga|EHAAULT008|5.605|52.93389|0.25|500|AMSL||
+ulm|Ypecolsga|EHAAULT009|5.60222|52.92694|0.25|500|AMSL||
