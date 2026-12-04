@@ -298,6 +298,9 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
     r2 = await pg2.evaluate("()=>({o:window.__vfr.RB.open,alt:window.__vfr.RB.alt,n:window.__vfr.RB.pts.length,it:window.__vfr.RB.res&&window.__vfr.RB.res.items.map(i=>i.key).join()})")
     ok(r2['o'] and r2['alt'] == 4500 and r2['n'] == 3, f'link opent de briefing niet goed: {r2}')
     ok(r2['it'] == items, f'link geeft een andere uitkomst: {r2["it"]} vs {items}')
+    # hele klasse: elke aangetikte route overleeft de link exact (punten liggen al op linkprecisie)
+    rt = await a.v('(()=>{const o=[],[x0,n0,x1,n1]=v.BOUNDS;let r=777;const R=()=>{r=(r*16807)%2147483647;return r/2147483647};const same=P=>JSON.stringify(v.rbParse(v.rbLinkUrl.call(null,P).replace(/^[^?]*/,"")).pts)===JSON.stringify(P);if(!same(v.RB.pts))o.push("aangetikt");for(let k=0;k<30;k++){const P=[];for(let j=0;j<3;j++)P.push(v.rbSnap(x0+R()*(x1-x0),n0+R()*(n1-n0)));if(!same(P))o.push(k)}return o})()')
+    ok(not rt, f'link geeft andere punten terug: {rt}')
     await pg2.close()
     # sluiten: alles weg, geen lek
     await a.hit('#rbClose'); await a.frames(2)
