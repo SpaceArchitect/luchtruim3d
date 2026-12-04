@@ -1494,8 +1494,13 @@ async def d_tiles(a):  # 28 nov heel NL: landschap per tegel. Laadt in de buurt,
 
 async def d_loading(a):  # 28 nov (Christian): één laadscherm per nieuwe missie (toestel kiezen, volgende missie), niet bij ▶; daarna geen haperingen. Nooit klikken blokkeren
     on = "()=>{const L=document.getElementById('loadScr');return !!L&&!L.classList.contains('off')}"
-    t0 = await a.ev("""async()=>{const t=performance.now(),L=document.getElementById('loadScr');while(!L.classList.contains('off')&&performance.now()-t<8500)await new Promise(r=>setTimeout(r,50));return performance.now()-t}""")
-    ok(t0 < 8500, f'laadscherm hangt na het openen ({t0:.0f} ms extra)')
+    # 4 dec (Mac, 3-7 jobs parallel): onder CPU-belasting blijven frames boven de drempel en houdt het scherm terecht vast (ontwerp: pas dicht als het vloeiend is, max 20 s).
+    # Klasse die we vangen: scherm blijft open terwijl de frames wél vloeiend zijn, of langer dan de harde grens van 20 s.
+    r0 = await a.ev("""async()=>{const t=performance.now(),L=document.getElementById('loadScr'),F=[];let lt=performance.now();const f=()=>{const q=performance.now();F.push(q-lt);lt=q;if(!L.classList.contains('off'))requestAnimationFrame(f)};requestAnimationFrame(f);
+      while(!L.classList.contains('off')&&performance.now()-t<21000)await new Promise(r=>setTimeout(r,50));const G=window.__vfr.GATE,thr=Math.max(70,G.best*1.6+4),S=F.slice(-30).sort((x,y)=>x-y);return {t:performance.now()-t,med:S[S.length>>1]||0,thr}}""")
+    t0 = r0['t']
+    ok(t0 < 20500, f'laadscherm hangt na het openen ({t0:.0f} ms, harde grens 20 s): {r0}')
+    ok(t0 < 8500 or r0['med'] > r0['thr'], f'laadscherm bleef {t0:.0f} ms open terwijl de frames vloeiend waren: {r0}')
     ok(await a.ev("()=>getComputedStyle(document.getElementById('loadScr')).pointerEvents") == 'none', 'laadscherm blokkeert klikken')
     watch = "()=>{window.__LS=[];new MutationObserver(()=>{const L=document.getElementById('loadScr');if(!L.classList.contains('off'))window.__LS.push(document.getElementById('loadTxt').textContent)}).observe(document.getElementById('loadScr'),{attributes:true})}"
     await a.ev(watch)
