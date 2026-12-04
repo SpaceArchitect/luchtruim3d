@@ -30,7 +30,7 @@ def suite_tests():
     """Alleen tests die gedefinieerd zijn én in de det-lijst van main() staan (een losse functie draait nooit mee)."""
     src = open(os.path.join(ROOT, 'tools', 'e2e.py'), encoding='utf-8').read()
     defined = set(re.findall(r'^async def (d_[a-z0-9_]+)', src, re.M))
-    det = ''.join(re.findall(r'^\s+det = \[.*$', src, re.M))
+    det = ''.join(re.findall(r'^\s+det = \[.*$', src, re.M)) + ''.join(re.findall(r'^EXTRA_DET\.append\(.*$', src, re.M))
     return defined & set(re.findall(r'\b(d_[a-z0-9_]+)\)', det))
 
 
