@@ -760,8 +760,9 @@ async def d_tilt_loop_balloon(a):  # Christian: looping door te kantelen; ballon
     ok(not await a.v('!!v.LOOP'), 'tweede looping zonder eerst terug naar neutraal')
     # ballon: naar je toe = stijgen, naar voren = dalen, nooit een looping
     await a.fly('balloon')
-    st = await a.ev('()=>{const v=window.__vfr;for(let k=0;k<20000;k++){const r=k<3000?60:300,x=v.PLANE.x+(Math.random()-.5)*r,n=v.PLANE.n+(Math.random()-.5)*r;if(v.inNL(x,n)&&!v.HG.some(h=>Math.hypot(h.x-x,h.n-n)<h.r+6)&&!v.featsAt(x,n).some(f=>f.lo<4000))return {x,n}}return null}')
-    ok(st, 'geen vrije plek voor de ballon gevonden')
+    # 4 dec: zoek rond de vrije plek van het zweefvliegtuig, niet rond PLANE: na het toestelwissel kan PLANE (missiestart/laadscherm) ergens anders of nog niet geplaatst zijn (CI p7: 'geen vrije plek')
+    st = await a.ev('([x0,n0])=>{const v=window.__vfr;for(let k=0;k<20000;k++){const r=k?(k<3000?60:300):0,x=x0+(Math.random()-.5)*r,n=n0+(Math.random()-.5)*r;if(v.inNL(x,n)&&!v.HG.some(h=>Math.hypot(h.x-x,h.n-n)<h.r+6)&&!v.featsAt(x,n).some(f=>f.lo<4000))return {x,n}}return null}', [st['x'], st['n']])
+    ok(st, 'geen vrije plek voor de ballon gevonden ' + json.dumps(await a.v('[v.PLANE.x,v.PLANE.n,v.MODE,v.ACTYPE]')))
     # 28 nov: eerst gepauzeerd plaatsen en alles 'gezien', dan pas vliegen (race: melding Lierterrein Toldijk pauzeerde de ballon)
     await a.place(st['x'], st['n'], 1000, 0, paused=True)
     await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);v.NOTICE="";v.PAUSED=false;v.resetTilt()}')
