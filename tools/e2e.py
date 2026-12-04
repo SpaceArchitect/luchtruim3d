@@ -263,6 +263,21 @@ async def d_ui_states(a):  # #6/#7 (Christian 2 dec, A55 liggend): infovak over 
         # vast in beeld <= 1/3; met het infovak open (zelf geopend, ✕ sluit, zoals een menu) blijft minstens de helft landschap
         mx = lim if not layer else 0.5
         ok(r['ui'] <= mx, f'{name}: UI bedekt {r["ui"]*100:.0f}% van het scherm (max {mx*100:.0f}%)')
+    # #7 (Christian + Raquel 28 nov, liggend): statusregel liep over naar 2 regels. Slechtste geval: pauze, naast een snelweg en
+    # herkenningspunt (ASML Veldhoven, A67), ballon met wind en vario. Hele klasse: elk toestel, gepauzeerd en vliegend.
+    lines = '''()=>{const e=document.getElementById('loc');const r=document.createRange();r.selectNodeContents(e);
+      const t=new Set([...r.getClientRects()].filter(q=>q.width>1&&q.height>1).map(q=>Math.round(q.top+q.height/2)));const b=e.getBoundingClientRect();
+      return {n:[...t].filter((y,i,a)=>!a.some(z=>z<y&&y-z<8)).length,h:b.height,r:b.right,w:innerWidth,txt:e.innerText.slice(0,160)}}'''
+    for ac in ('glider', 'balloon'):
+        if await a.visible('#info .close'): await a.hit('#info .close')
+        if ac != 'glider': await a.fly(ac)
+        xn = await a.v('v.proj(5.452,51.405)'); await a.place(xn[0], xn[1], 1500, 300); await a.frames(4)
+        for paused in (True, False):
+            await a.ev('p=>{const v=window.__vfr;v.PAUSED=p;v.hudTick()}', paused); await a.frames(3)
+            m = await a.ev(lines)
+            ok(m['n'] <= 1, f'statusregel {ac} {"pauze" if paused else "vliegen"}: {m["n"]} regels ({m["txt"]})')
+            ok(m['r'] <= m['w'] + 1, f'statusregel buiten beeld: {m}')
+    await a.shot('uistate_statusregel')
 EXTRA_DET.append(('UI-vakken per toestand: geen overlap, <= 1/3', d_ui_states))
 
 async def t_rotate(a):
