@@ -1538,9 +1538,6 @@ $('pgCopy').onclick=async()=>{pgShow();const c=$('pgCode').value;let okc=false;t
   if(!okc){try{$('pgCode').select();okc=document.execCommand('copy');}catch(_){}}
   $('pgMsg').textContent=okc?'✓ Gekopieerd. Plak de code op je andere apparaat.':'Kopiëren lukt niet vanzelf: selecteer de code en kopieer hem.';};
 $('pgGo').onclick=()=>{const r=pgImport($('pgIn').value);$('pgMsg').textContent=r.msg;$('pgMsg').classList.toggle('err',!r.ok);if(r.ok){$('pgIn').value='';pgShow();$('pgMsg').textContent=r.msg;}};
-function misScore(fl){// opdracht B: ⭐ gehaald · ⭐ zonder overtreding · ⭐ strakke route (≤ 1,35× de rechte lijn; ballon 1,6×), los van het tempo
-  const r=MREF>0?MDIST/MREF:1,lim=ACTYPE==='balloon'?1.6:1.35,n=1+(fl?0:1)+(!fl&&r<=lim?1:0);
-  return {n,txt:'⭐'.repeat(n)+'☆'.repeat(3-n)+(fl?' · overtreding':r>lim?` · route ${r.toFixed(1).replace('.',',')}× de rechte lijn: plan strakker`:' · strakke route')};}
 function misScore(fl){// #31 (4 dec): 5 sterren, elk los te halen: ⭐ gehaald · ⭐ zonder overtreding · ⭐ strakke route (≤ 1,35× de rechte lijn; ballon 1,6×) · ⭐ radio (verplichte oproep/klaring gedaan, oproep en readback in één keer goed) · ⭐ marge (nergens binnen 200 ft boven of onder een grens die je niet in mocht)
   const r=MREF>0?MDIST/MREF:1,lim=ACTYPE==='balloon'?1.6:1.35,miss=[...FAILS.values()].find(t=>/zonder (oproep|klaring)/.test(t));
   const S=[[true,'doel'],[!fl&&!MLOW,fl?'overtreding':MLOW?'onder 1000 ft boven bebouwing (SERA.5005(f))':'geen overtreding'],[r<=lim,r<=lim?'strakke route':`route ${r.toFixed(1).replace('.',',')}× de rechte lijn`],
