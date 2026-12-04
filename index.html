@@ -1830,11 +1830,18 @@ function qzStart(){if(MODE!=='map')setMode('map');oneMenu('quiz');$('panel').cla
   QZ={qs:qzMake(rnd),i:0,score:0,relax0:RELAX,answered:false};if(!QZ.qs.length){QZ=null;return;}
   document.body.classList.add('quiz');$('quiz').classList.remove('hidden');qzShow();}
 function qzDot(q){if(!QZ.dot){QZ.dot=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),new THREE.MeshBasicMaterial({color:0xf0b400}));QZ.stick=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,6),new THREE.MeshBasicMaterial({color:0x1c2024}));scene.add(QZ.dot,QZ.stick);}
-  const y=Math.max(.3,q.alt*FT*EXAG);QZ.dot.position.set(q.x,y,-q.n);QZ.dot.visible=q.alt>0;QZ.stick.scale.y=y;QZ.stick.position.set(q.x,y/2,-q.n);QZ.stick.visible=q.alt>0;}
+  /* Christian 4 dec: 'bij vraag 3 ben ik ineens de sonde kwijt': bij 'hoe hoog zonder klaring' (geen hoogte) was de stip verborgen. Nu altijd een stip; zonder hoogte
+     staat hij op de grond met een paal tot de bovenkant van de kaart, zoals de sonde in kaartmodus (de vraag gaat over de hele kolom). */
+  const y=Math.max(.3,q.alt*FT*EXAG),top=q.alt>0?y:CAP*FT*EXAG;QZ.dot.position.set(q.x,y,-q.n);QZ.dot.visible=true;QZ.stick.scale.y=top;QZ.stick.position.set(q.x,top/2,-q.n);QZ.stick.visible=true;}
 function qzShow(){const q=QZ.qs[QZ.i];QZ.answered=false;setRelax(true);$('relaxChip').style.display='none';qzDot(q);
-  const d=innerWidth<=700?15:11,top=Math.max(q.alt,1500)*FT*EXAG;tweenCam(new THREE.Vector3(q.x-d*.55,Math.max(top*1.8,d*.8),-(q.n-d)),new THREE.Vector3(q.x,top*.3,-q.n),1200);
   $('quizTxt').innerHTML=`<small>Vraag ${QZ.i+1}/${QZ.qs.length} · ${q.place} · ${TIMELABEL.replace(/^nu:\s*/,'')}</small><br>${q.ask}`;
-  $('quizOpts').innerHTML=q.opts.map((o,k)=>`<button class="qopt" data-k="${k}">${o}</button>`).join('');$('quizNext').hidden=true;$('quizWhy').innerHTML='';}
+  $('quizOpts').innerHTML=q.opts.map((o,k)=>`<button class="qopt" data-k="${k}">${o}</button>`).join('');$('quizNext').hidden=true;$('quizWhy').innerHTML='';
+  /* Christian 4 dec ('sonde kwijt'): de stip moet in het vrije stuk tussen de knoppen bovenin en de quizkaart staan. Camera schuift evenwijdig aan het beeld
+     (zelfde kijkrichting) zodat de stip daar midden in valt, op elke schermvorm. */
+  const d=innerWidth<=700?15:11,top=Math.max(q.alt,1500)*FT*EXAG,P=QZ.dot.position.clone(),p1=new THREE.Vector3(q.x-d*.55,Math.max(top*1.8,d*.8),-(q.n-d)),
+    dir=P.clone().sub(p1),D=dir.length();dir.normalize();const right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0)).normalize(),up=new THREE.Vector3().crossVectors(right,dir);
+  const cTop=$('quiz').getBoundingClientRect().top||innerHeight*.7,yc=1-2*((64+cTop)/2)/innerHeight,h=D*Math.tan(camera.fov*Math.PI/360),sh=up.multiplyScalar(-yc*h);
+  tweenCam(p1.add(sh),P.clone().add(sh),1200);}
 function qzAnswer(k){if(!QZ||QZ.answered)return;const q=QZ.qs[QZ.i],pick=q.opts[k],good=pick===q.good;QZ.answered=true;if(good)QZ.score++;
   for(const b of $('quizOpts').querySelectorAll('.qopt')){const o=q.opts[+b.dataset.k];b.disabled=true;if(o===q.good)b.classList.add('good');else if(o===pick)b.classList.add('bad');}
   setRelax(QZ.relax0);if(!QZ.relax0)$('relaxChip').style.display='none';const col=featsAt(q.x,q.n).filter(f=>f.layer!=='LFA'),fl=freeLine(col,q.x,q.n);
