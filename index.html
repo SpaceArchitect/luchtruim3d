@@ -252,6 +252,7 @@
   <div class="row"><input type="checkbox" id="optMini"><label for="optMini">Minikaartje</label></div>
   <div class="row"><input type="checkbox" id="optBig"><label for="optBig">Grote letters</label></div>
   <div class="row"><input type="checkbox" id="optLm" checked><label for="optLm">Herkenningspunten</label></div>
+  <div class="row"><input type="checkbox" id="optTour"><label for="optTour">🏛️ Toeristenmodus: iconische gebouwen</label></div>
   <div class="row"><input type="checkbox" id="optPw"><label for="optPw">Hoogspanning en windmolens</label></div>
   <div class="row"><input type="checkbox" id="optRelax"><label for="optRelax">Relaxmodus: luchtruim en meldingen verbergen</label></div>
   <div class="row"><input type="checkbox" id="optHC"><label for="optHC">Hoog contrast</label></div>
@@ -305,7 +306,7 @@
 
 <script type="module">
 /* #17 (4 dec): datablokken staan in data/*.txt i.p.v. ingebakken in index.html (kleinere diffs, minder merge-conflicten). Eén keer laden vóór de rest; no-cache = altijd de versie die bij deze index.html hoort (ETag, goedkoop). */
-const DATA_IDS=["enr55", "airspace", "borders", "osm", "nl", "rwdata", "pwdata", "areadata"];
+const DATA_IDS=["enr55", "airspace", "borders", "osm", "nl", "rwdata", "pwdata", "areadata", "toerisme"];
 const DATA=Object.fromEntries(await Promise.all(DATA_IDS.map(async k=>{const r=await fetch('data/'+k+'.txt',{cache:'no-cache'});if(!r.ok)throw new Error('data/'+k+'.txt: '+r.status);return [k,await r.text()];})).catch(e=>{const t=document.getElementById('loadTxt');if(t)t.textContent='Kaartgegevens niet geladen. Controleer je verbinding en herlaad de pagina.';throw e;}));
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -525,7 +526,7 @@ function acRect(){const o=models[ACTYPE];if(!o||!o.visible)return null;o.updateM
 /* 26 nov: verborgen labels maten 0 → standaard 80×16 (2–5× te klein: overlap, budget). Meten in één batch: eerst alles uitklappen (schrijven), dan alles lezen (één layout), dan terug. Per label meten gaf op de Galaxy A55 een frame van 112 ms bij ▶ (Christian, ?fps=1) */
 function measureLabels(list){const todo=list.filter(L=>L.ok&&!L.w);if(!todo.length)return;const hid=todo.filter(L=>L.el.style.display!=='block');
   for(const L of hid){L.el.style.visibility='hidden';L.el.style.display='block';}for(const L of todo){L.w=L.el.offsetWidth||80;L.h=L.el.offsetHeight||16;}for(const L of hid){L.el.style.display='none';L.el.style.visibility='';}}
-function placeLabels(){lmMinSize();
+function placeLabels(){lmMinSize();toerScale();
   const W=innerWidth,H=innerHeight,placed=[];const cam=camera.position;
   for(const L of labels){L.prev=L.show;L.show=false;}// eerst: hysterese moet het vorige frame lezen, niet dat van twee frames terug (dat gaf knipperen 0101…, bug 24 nov Deelen)
   const list=labels.filter(L=>{
@@ -546,6 +547,7 @@ function placeLabels(){lmMinSize();
     if(L.isTown&&(innerWidth<=600&&MODE!=='fly'||L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?14:45)))return false;
     if(L.isLake&&L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?12:LM_NEAR))return false;
     if(L.isVrp&&(RELAX||L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?20:40)))return false;
+    if(L.isToer&&(!TOER_ON||L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?40:TOER_NEAR)*(L.prev?1.15:1)))return false;
     if(L.isLm&&(!LM_ON||((typeof MODE==='undefined'||MODE!=='fly')&&L.pos3().distanceTo(cam)>LM_NEAR*(L.prev?1.15:1))))return false;
     if(typeof MODE!=='undefined'&&MODE==='fly'&&(L.tickFt!==undefined||L.isSlice))return false;
     return true;});
@@ -870,6 +872,68 @@ const BRIDGES=(()=>{const big=/^(Maas|Waal|Nederrijn|Lek|Bergsche Maas|Amer|Bove
    g.position.set(b.x,0,-b.n);g.userData.bridge=b.ref+' '+b.river;g.userData.bridgeObj=b;lmGroup.add(g);
    const LL=addLabel(`🌉 ${b.ref} · ${b.river}`,"lm",()=>new THREE.Vector3(b.x,.03*EXAG+.06,-b.n),2);LL.isLm=true;}}
 
+// ---------- TOERISTENMODUS (Boyd 4 dec): iconische gebouwen door heel NL, standaard uit, aan in ⚙ Weergave ----------
+// Data: data/toerisme.txt (één regel per gebouw, uitbreidbaar). Elk model wordt bij het opbouwen samengevoegd tot één mesh per kleur + één lijnenset,
+// zodat 14 gebouwen samen ±40 draw calls kosten en niets als de modus uit staat (groep onzichtbaar).
+let TOER_ON=false;const TOER_NEAR=80;// km camera-afstand voor de labels in de kaart; in de vliegmodus 40 km. Lange objecten (brug, kering) schalen zoals de snelwegbruggen: hooguit ×base (d_bridge_size)
+const toerGroup=new THREE.Group();toerGroup.visible=false;scene.add(toerGroup);
+const TOER=DATA.toerisme.trim().split('\n').filter(l=>l&&l[0]!=='#').map(l=>{const a=l.split('|');return {nm:a[0],plaats:a[1],lo:+a[2],la:+a[3],vorm:a[4],h:+a[5]||40,dir:+a[6]||0,icon:a[7]||'📍',bron:a[8]||''};});
+const TOER_VORM={
+  tuibrug:(g,t)=>{// Erasmusbrug: lang dek, knikkende witte pyloon ('De Zwaan'), tuikabels naar het dek
+    const D=tC(0x8fa3b8),W=tC(0xf4f5f7),H=t.h/1000;tBox(g,D,.045,.014,.8,0,.03,0);for(const z of [-.3,-.1,.32])tBox(g,tC(0x9aa1a8),.05,.03,.02,0,.015,z);
+    const p1=tBox(g,W,.016,H*.55,.016,0,H*.27,.12);p1.rotation.x=-.12;const p2=tBox(g,W,.014,H*.5,.014,0,H*.74,.17);p2.rotation.x=.22;
+    const pts=[];for(let i=0;i<8;i++){pts.push(new THREE.Vector3(0,H*(.55+i*.05),.12+H*.03+i*.004),new THREE.Vector3(0,.028,.1-.07*(i+1)));}for(let i=0;i<3;i++)pts.push(new THREE.Vector3(0,H*(.7+i*.08),.17),new THREE.Vector3(0,.028,.24+i*.05));
+    tLines(g,pts,0xf4f5f7);},
+  mast:(g,t)=>{// Euromast / Gerbrandytoren: slanke schacht, kraaiennest, antenne
+    const H=t.h/1000,B=tC(0xd9dcdf),R=tC(0xc0453a),bs=t.h>250?.012:.009;tCyl(g,B,bs*.7,bs,H*.55,0,H*.275,0);
+    tCyl(g,B,bs*2.6,bs*2.6,H*.03,0,H*.56,0);tCyl(g,B,bs*.45,bs*.6,H*.42,0,H*.79,0);
+    if(t.h>250)for(const y of [.86,.93])tCyl(g,R,bs*.5,bs*.5,H*.03,0,H*y,0);else tCyl(g,R,bs*.5,bs*.5,H*.04,0,H*.97,0);},
+  kerktoren:(g,t)=>{// Domtoren / Martinitoren: vierkante romp in geledingen, achtkantige lantaarn
+    const H=t.h/1000,S=tC(0xb7a07e),T=tC(0x6d7f7a);tBox(g,S,.022,H*.5,.022,0,H*.25,0);tBox(g,S,.018,H*.18,.018,0,H*.59,0);
+    tCyl(g,S,.009,.011,H*.17,0,H*.765,0,8);const sp=tCone(g,T,.008,H*.15,0,H*.925,0,8);sp.rotation.y=Math.PI/8;},
+  scheef:(g,t)=>{// Oldehove: korte scheve toren
+    const H=t.h/1000,S=tC(0xa8694a),k=new THREE.Group();k.rotation.z=.07;g.add(k);tBox(k,S,.016,H,.016,0,H/2,0);tBox(k,S,.019,.002,.019,0,H,0);},
+  paleis:(g,t)=>{// Vredespaleis / Het Loo: brede vleugel met zadeldak en hoektorens
+    const H=t.h/1000,W=tC(0xc29b77),D=tC(0x55636a);tBox(g,W,.12,.02,.04,0,.01,0);tBox(g,D,.122,.008,.042,0,.024,0);
+    for(const x of [-.055,.055])tBox(g,W,.025,.024,.06,x,.012,.01);tBox(g,W,.018,H*.6,.018,-.045,H*.3,-.01);tCone(g,D,.014,H*.4,-.045,H*.8,-.01,4);},
+  museum:(g,t)=>{// Rijksmuseum: rechthoek met twee binnenhoven en twee torens in het midden
+    const W=tC(0xa8553f),D=tC(0x4d5a5f),H=t.h/1000;tBox(g,W,.14,.025,.012,0,.0125,-.04);tBox(g,W,.14,.025,.012,0,.0125,.04);
+    for(const x of [-.065,0,.065])tBox(g,W,.012,.025,.09,x,.0125,0);for(const x of [-.012,.012]){tBox(g,W,.012,H*.75,.012,x,H*.375,.04);tCone(g,D,.01,H*.25,x,H*.875,.04,4);}},
+  molens:(g,t)=>{// Zaanse Schans / Kinderdijk: rij molens met wieken
+    const B=tC(0x4b5a4f),R=tC(0x7a4a2e),Wk=tC(0xece6da),H=t.h/1000;
+    for(let i=0;i<8;i++){const z=-.28+i*.08,x=(i%2)*.04;tCyl(g,B,.006,.011,H*.75,x,H*.375,z,8);tCone(g,R,.008,H*.18,x,H*.84,z,8);
+      for(let k=0;k<4;k++){const w=tBox(g,Wk,.002,H*.55,.006,x+.012,H*.82,z);w.rotation.x=k*Math.PI/2+.4;w.translateY(H*.27);}}},
+  kering:(g,t)=>{// Oosterscheldekering: rij pijlers met schuiven over ±3 km, dam eromheen
+    const P=tC(0x9aa1a8),D=tC(0x5b6168),H=t.h/1000;tBox(g,D,.03,.008,8,0,.004,0);for(let i=0;i<24;i++)tBox(g,P,.05,H,.012,0,H/2,-1.5+i*.13);tBox(g,P,.06,.006,3.1,0,H*.85,0);},
+  uitkijktoren:(g,t)=>{// Wilhelminatoren Drielandenpunt: open toren met platform, vlaggen van NL/BE/DE
+    const S=tC(0x8c8f93),H=t.h/1000;for(const [x,z] of [[-.004,-.004],[.004,-.004],[.004,.004],[-.004,.004]])tBox(g,S,.0015,H,.0015,x,H/2,z);tBox(g,S,.014,.0015,.014,0,H,0);
+    [[0xae1c28,-.01],[0x111111,0],[0xffcc00,.01]].forEach(([c,x])=>tBox(g,tC(c),.006,.004,.0005,x,H+.008,.012));},
+};
+function tC(c){return new THREE.MeshBasicMaterial({color:c});}
+function tBox(g,m,sx,sy,sz,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);g.add(o);return o;}
+function tCyl(g,m,r0,r1,h,x,y,z,seg=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,seg),m);o.position.set(x,y,z);g.add(o);return o;}
+function tCone(g,m,r,h,x,y,z,seg=8){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg),m);o.position.set(x,y,z);g.add(o);return o;}
+function tLines(g,pts,c){const o=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:c}));g.add(o);return o;}
+// samenvoegen: per kleur één mesh, alle randen in één lijnenset (lichter op telefoons)
+function toerMerge(src){src.updateMatrixWorld(true);const byC=new Map(),edges=[],ln=[];
+  src.traverse(o=>{if(o.isMesh){const ge=o.geometry.clone().applyMatrix4(o.matrixWorld),k=o.material.color.getHex();for(const a of Object.keys(ge.attributes))if(a!=='position')ge.deleteAttribute(a);const gi=ge.index?ge.toNonIndexed():ge;
+    (byC.get(k)||byC.set(k,[]).get(k)).push(gi);edges.push(new THREE.EdgesGeometry(o.geometry,30).applyMatrix4(o.matrixWorld));}
+    else if(o.isLineSegments)ln.push([o.geometry.clone().applyMatrix4(o.matrixWorld),o.material]);});
+  const out=new THREE.Group();for(const [k,gs] of byC)out.add(new THREE.Mesh(mergeGeometries(gs),new THREE.MeshBasicMaterial({color:k})));
+  if(edges.length)out.add(new THREE.LineSegments(mergeGeometries(edges),new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6})));
+  for(const [ge,m] of ln)out.add(new THREE.LineSegments(ge,m));return out;}
+const TOER_LBL=[];
+for(const t of TOER){if(t.vorm==='bestaand'||!inNLbox(t.lo,t.la))continue;const [x,n]=proj(t.lo,t.la),src=new THREE.Group();(TOER_VORM[t.vorm]||TOER_VORM.kerktoren)(src,t);
+  const g=toerMerge(src);g.rotation.y=-t.dir*Math.PI/180;g.position.set(x,0,-n);g.userData.nm=t.nm;g.userData.toer=t;toerGroup.add(g);
+  const top=Math.max(.04,t.h/1000);const LL=addLabel(t.icon+' '+t.nm+' · '+t.plaats,'lm toer',()=>new THREE.Vector3(x,(top+.01)*g.scale.y+.25,-n),1.2);LL.isToer=true;TOER_LBL.push(LL);}/* prio 1,2: wie de modus aanzet, wil ze zien (vóór plaatsen en wegen, na luchtruim dichtbij) */
+function inNLbox(lo,la){return lo>=BBOX.x0&&lo<=BBOX.x1&&la>=BBOX.y0&&la<=BBOX.y1;}
+function toerScale(){if(!TOER_ON)return;const H=innerHeight,P=document.body.classList.contains('big')?22:14,base=Math.max(1,EXAG/2),t=2*Math.tan(camera.fov*Math.PI/360);
+  for(const g of toerGroup.children){const d=camera.position.distanceTo(g.position),v=g.userData.toer.vorm;if(v==='kering'){g.scale.set(1,base,1);continue;}/* 8 km dam: ware lengte, alleen de hoogte overdreven */
+    if(v==='tuibrug'){const k=Math.min(2,Math.max(1,P*t*d/(0.4*H)));g.scale.set(k,Math.max(k,base),k);continue;}/* brug hooguit ×2 lang (d_bridge_size: ≤ 2,5 km), pyloon zoals de rest */
+    g.scale.setScalar(Math.min(base*3,Math.max(base,P*t*d/(0.1*H))));}}
+function setToer(on){TOER_ON=!!on;toerGroup.visible=TOER_ON;const cb=$('optTour');if(cb)cb.checked=TOER_ON;for(const L of TOER_LBL)L.w=0;try{localStorage.setItem('vfr3d_toer',TOER_ON?'1':'0')}catch(_){}}
+$('optTour').onchange=e=>setToer(e.target.checked);
+try{if(/[?&]toerist=1/.test(location.search)||localStorage.getItem('vfr3d_toer')==='1')setToer(true);}catch(_){}
 $('optLm').onchange=e=>{LM_ON=e.target.checked;lmGroup.visible=LM_ON;rwGroup.visible=LM_ON;areaGroup.visible=LM_ON;pwGroup.visible=LM_ON;};$('optPw').onchange=e=>{pwGroup.visible=e.target.checked;};$('optRelax').onchange=e=>setRelax(e.target.checked);$('optHC').onchange=e=>{HC=e.target.checked;update();document.body.classList.toggle('hc',HC);for(const L of labels)L.w=0;try{localStorage.setItem('vfr3d_hc',HC?'1':'0')}catch(_){}};
 $('optBig').onchange=e=>{document.body.classList.toggle('big',e.target.checked);for(const L of labels)L.w=0;try{localStorage.setItem('vfr3d_big',e.target.checked?'1':'0')}catch(_){}};
 $('btnBig').onclick=()=>{if($('a11y').classList.contains('hidden'))oneMenu('a11y');$('a11y').classList.toggle('hidden');$('a11yBig').checked=$('optBig').checked;$('a11yHC').checked=$('optHC').checked;};$('a11yBig').onchange=e=>{$('optBig').checked=e.target.checked;$('optBig').onchange({target:$('optBig')});};$('a11yHC').onchange=e=>{$('optHC').checked=e.target.checked;$('optHC').onchange({target:$('optHC')});};try{if(localStorage.getItem('vfr3d_hc')==='1'){$('optHC').checked=true;$('optHC').onchange({target:$('optHC')});}}catch(_){}
@@ -1923,7 +1987,7 @@ function gateTick(raw){if(!GATE)return;if(raw>0)GATE.best=Math.min(GATE.best,Mat
   if(MODE==='fly'){if(!PAUSED&&!(GATE&&GATE.on))sim(dt);if(dragging){const k=Math.min(1,dt*14);camYaw+=(CT.yaw-camYaw)*k;CAM.pitch+=(CT.pitch-CAM.pitch)*k;if(pinch0)CAM.dist+=(CT.dist-CAM.dist)*k;}else if(performance.now()-REL_T>1500){const f=Math.pow(REDUCED?0:.975,dt*60);camYaw*=f;CAM.pitch*=f;}/* S1b panel: niet direct terugveren */CAM.free=Math.abs(CAM.dist-1)>.05;VZ_S+=((PAUSED?0:VZ)-VZ_S)*Math.min(1,dt*3);chase(dt);document.body.classList.toggle('bal',ACTYPE==='balloon');document.body.classList.add('flying');}else{controls.update();document.body.classList.remove('flying');}
   placePlane();acc+=dt;if(acc>.15){acc=0;hudTick();}
   const tA=performance.now();farTick();tileTick();goalVizTick(now);renderer.render(scene,camera);const tB=performance.now();placeLabels();const tC=performance.now();drawCompass();drawTape();drawMini();if(FPS)FPS.seg=[Math.round(tA-now),Math.round(tB-tA),Math.round(tC-tB),Math.round(performance.now()-tC)];})();
-window.__vfr={DATA,hrsSched,hrsActive,applyTime,set CUSTOM(c){CUSTOM=c},set TIMEMODE(m){TIMEMODE=m},TILE_ST,TILES,tileTick,chaseK,balloonSim,nearBuilt,MPT,get WIND(){return WIND},set WIND(w){WIND=w},maxTempo,turnNeed,scanAhead,userTempo,fitView,renderer,TYPE_TXT,showInfo,setTempo,REFUSED,get GEN_STEPS(){return GEN_STEPS},get GEN_RUN(){return GEN_RUN},genAsync,rtAdvice,placeLabels,extraGroups:()=>[pwGroup,windGroup,vrpGroup,rwGroup].filter(Boolean),scene,get FAIL_SHOWN(){return FAIL_SHOWN},acRect,chase,model:()=>models[ACTYPE],pickHits,ray,goalDist,decode,get INSIDE(){return INSIDE},THREE,get EXAG(){return EXAG},TOUR,tourStart,get TI_(){return TI_},scr:(x,n)=>{const v=new THREE.Vector3(x,0,-n).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];},XS,showXS,xsStart,xsClose,warnText,HG,hgNear,hgGroup,hgCyl,balloonPlan,MISSIONS,misStart,nextMission,misDone,get MISSION(){return MISSION},windAt,TAX,CLR,labels,vis,landText,builtUp,proj,goalViz,get GVPOS(){return goalViz.visible?[beacon.position.x,-beacon.position.z]:null},get LOOP(){return LOOP},tiltAngles,resetTilt(){TILT=null},get LASTGOAL(){return LASTGOAL},balloonReach,windAt,get AHEAD(){return LASTAHEAD},get TILT(){return TILT},tiltAng,set PAUSED(v){PAUSED=v},set TASK(t){TASK=t},set NOTICE(v){NOTICE=v},rtClick,RTOUT,REFUSED,FAILS,pickTask,distPoly,TASKF,newTask,BRIDGES,keyCard,keyCardClose,kbText,AIPINFO,AC,oneMenu,get CAMT(){return CT},get dbg(){const m=models[ACTYPE];return {MODE,ct:camTarget.toArray().map(a=>+a.toFixed(2)),mv:m.visible,mp:m.position.toArray().map(a=>+a.toFixed(2)),ms:m.scale.x,rot:[m.rotation.x,m.rotation.y],CHOSEN,ACTYPE,camYaw,dragging,CAM,VZ_S,hdg:PLANE.hdg,ptr:PTR.size}},camera,controls,WARNED,get NOTICE(){return NOTICE},get GOAL(){return GOAL},set GOAL(g){GOAL=g},get VRP(){return VRP},get TASK(){return TASK},lmGroup,MPT_EXTRA,genAsync,GEN_RUN,misVerify,MIS_OK,balloonSim,driftStep,genMission,genPool,GEN,planRoute,planBlocked,applies,needsClr,rmzLive,MPT,BOUNDS:[gx0,gn0,gx1,gn1],misSeries,misStars,get MDIST(){return MDIST},get MREF(){return MREF},lmScale:()=>lmGroup.children.slice(0,3).map(g=>g.scale.x.toFixed(2)).join('/'),PLANE,PROBE,get MODE(){return MODE},get ACTYPE(){return ACTYPE},get TEMPO(){return TEMPO()},get PAUSED(){return PAUSED},setMode,setTempo,keys,hudTick,showProbe,LAYERS,featsAt,governing,inNL,freeLine,startDay,daySeed,dayLog,dayStreak,dayShareText,get DAY_REQ(){return DAY_REQ},gateShow,gateTick,get GATE(){return GATE},update};
+window.__vfr={DATA,hrsSched,hrsActive,applyTime,set CUSTOM(c){CUSTOM=c},set TIMEMODE(m){TIMEMODE=m},TILE_ST,TILES,tileTick,chaseK,balloonSim,nearBuilt,MPT,get WIND(){return WIND},set WIND(w){WIND=w},maxTempo,turnNeed,scanAhead,userTempo,fitView,renderer,TYPE_TXT,showInfo,setTempo,REFUSED,get GEN_STEPS(){return GEN_STEPS},get GEN_RUN(){return GEN_RUN},genAsync,rtAdvice,placeLabels,extraGroups:()=>[pwGroup,windGroup,vrpGroup,rwGroup,toerGroup].filter(Boolean),toerGroup,TOER,setToer,get TOER_ON(){return TOER_ON},scene,get FAIL_SHOWN(){return FAIL_SHOWN},acRect,chase,model:()=>models[ACTYPE],pickHits,ray,goalDist,decode,get INSIDE(){return INSIDE},THREE,get EXAG(){return EXAG},TOUR,tourStart,get TI_(){return TI_},scr:(x,n)=>{const v=new THREE.Vector3(x,0,-n).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];},XS,showXS,xsStart,xsClose,warnText,HG,hgNear,hgGroup,hgCyl,balloonPlan,MISSIONS,misStart,nextMission,misDone,get MISSION(){return MISSION},windAt,TAX,CLR,labels,vis,landText,builtUp,proj,goalViz,get GVPOS(){return goalViz.visible?[beacon.position.x,-beacon.position.z]:null},get LOOP(){return LOOP},tiltAngles,resetTilt(){TILT=null},get LASTGOAL(){return LASTGOAL},balloonReach,windAt,get AHEAD(){return LASTAHEAD},get TILT(){return TILT},tiltAng,set PAUSED(v){PAUSED=v},set TASK(t){TASK=t},set NOTICE(v){NOTICE=v},rtClick,RTOUT,REFUSED,FAILS,pickTask,distPoly,TASKF,newTask,BRIDGES,keyCard,keyCardClose,kbText,AIPINFO,AC,oneMenu,get CAMT(){return CT},get dbg(){const m=models[ACTYPE];return {MODE,ct:camTarget.toArray().map(a=>+a.toFixed(2)),mv:m.visible,mp:m.position.toArray().map(a=>+a.toFixed(2)),ms:m.scale.x,rot:[m.rotation.x,m.rotation.y],CHOSEN,ACTYPE,camYaw,dragging,CAM,VZ_S,hdg:PLANE.hdg,ptr:PTR.size}},camera,controls,WARNED,get NOTICE(){return NOTICE},get GOAL(){return GOAL},set GOAL(g){GOAL=g},get VRP(){return VRP},get TASK(){return TASK},lmGroup,MPT_EXTRA,genAsync,GEN_RUN,misVerify,MIS_OK,balloonSim,driftStep,genMission,genPool,GEN,planRoute,planBlocked,applies,needsClr,rmzLive,MPT,BOUNDS:[gx0,gn0,gx1,gn1],misSeries,misStars,get MDIST(){return MDIST},get MREF(){return MREF},lmScale:()=>lmGroup.children.slice(0,3).map(g=>g.scale.x.toFixed(2)).join('/'),PLANE,PROBE,get MODE(){return MODE},get ACTYPE(){return ACTYPE},get TEMPO(){return TEMPO()},get PAUSED(){return PAUSED},setMode,setTempo,keys,hudTick,showProbe,LAYERS,featsAt,governing,inNL,freeLine,startDay,daySeed,dayLog,dayStreak,dayShareText,get DAY_REQ(){return DAY_REQ},gateShow,gateTick,get GATE(){return GATE},update};
 
 </script>
 </body>
