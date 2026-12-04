@@ -10,6 +10,11 @@ on:
   push:
     branches: [develop, main]
   workflow_dispatch:
+    inputs:
+      k:
+        description: 'alleen tests waarvan de naam dit bevat (leeg = alles)'
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -40,7 +45,7 @@ jobs:
           E2E_SHOTS: ${{ runner.temp }}/shots
         run: |
           WK=""; [ "${{ matrix.form }}" = se ] && WK="--webkit se"
-          python -u tools/e2e.py --forms ${{ matrix.form }} --shard ${{ matrix.shard }}/3 --skip-logic $WK
+          K="${{ inputs.k }}"; python -u tools/e2e.py --forms ${{ matrix.form }} --shard ${{ matrix.shard }}/3 --skip-logic $WK ${K:+-k "$K"}
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
