@@ -661,7 +661,7 @@ async def d_msfs_keys(a):  # Christian 21 nov: W/↑ = neus omlaag, S/↓ = neus
     for _ in range(50):
         await a.wait(100)
         if not await a.v('!!v.LOOP'): break
-    ok(not await a.v('!!v.LOOP'), 'looping eindigt niet')
+    ok(not await a.v('!!v.LOOP'), 'looping eindigt niet ' + json.dumps(await a.v('[v.PAUSED,v.NOTICE&&v.NOTICE.slice(0,60),v.LOOP&&v.LOOP.t,v.MODE]')))
     ok(not await a.visible('#ctrl [data-k=arrowup]') and await a.visible('#btnPause'), 'desktop: stuurknoppen zichtbaar of pauzeknop weg')
     t = await a.ev('()=>document.querySelector(".note.kb")?.textContent||""')
     ok('W of ↑' in t and 'Shift+S' in t, f'uitleg toetsen niet bijgewerkt: {t[:80]}')
@@ -761,7 +761,7 @@ async def d_tilt_loop_balloon(a):  # Christian: looping door te kantelen; ballon
     for _ in range(300):  # wandklok (max 30 s): onder belasting zijn frames traag
         await a.wait(100)
         if not await a.v('!!v.LOOP'): break
-    ok(not await a.v('!!v.LOOP'), 'looping eindigt niet')
+    ok(not await a.v('!!v.LOOP'), 'looping eindigt niet ' + json.dumps(await a.v('[v.PAUSED,v.NOTICE&&v.NOTICE.slice(0,60),v.LOOP&&v.LOOP.t,v.MODE]')))
     await a.ev(SEND, orient(0, 45, ang)); await a.frames(2)
     ok(not await a.v('!!v.LOOP'), 'tweede looping zonder eerst terug naar neutraal')
     # ballon: naar je toe = stijgen, naar voren = dalen, nooit een looping
@@ -1902,7 +1902,8 @@ async def d_cross_section(a):  # backlog M4: doorsnede langs een lijn (verticaal
     vw = a.pg.viewport_size; ok(0 < xy[0] < vw['width'] and 0 < xy[1] < vw['height'], f'eindpunt buiten beeld {xy}')
     await a.tap_xy(xy[0], xy[1]); await a.frames(3)
     if not await a.visible('#xs'):  # diagnose (WebKit 4 dec): wat lag er op het tikpunt, en wachtte de app nog op het eindpunt?
-        d = await a.ev('(p)=>{const e=document.elementFromPoint(p[0],p[1]);return (e?(e.id||e.tagName)+"."+e.className:"-")+" pick="+window.__vfr.XS.pick}', xy)
+        d = await a.ev('(p)=>{const e=document.elementFromPoint(p[0],p[1]),X=window.__vfr.XS;return (e?(e.id||e.tagName)+"."+e.className:"-")+" pick="+X.pick+" a="+JSON.stringify(X.a)+" b="+JSON.stringify(X.b)+" mode="+window.__vfr.MODE}', xy)
+        d += ' errs=' + '; '.join(a.errs[:3])
         ok(False, f'doorsnede-paneel opent niet (tik {xy[0]:.0f},{xy[1]:.0f} op {d})')
     runs = await a.v('v.XS.drawn&&v.XS.drawn.runs')
     ok(runs and 'EHEH' in runs, f'Eindhoven CTR niet in de doorsnede: {runs}')
