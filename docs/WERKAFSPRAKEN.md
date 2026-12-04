@@ -7,6 +7,8 @@ onderling bij te stellen. Reageren of wijzigen gaat via het coördinatie-issue o
 **claude_boyd** zijn de sessies van Boyd. CLAUDE.md geldt voor allebei: de noordster, de vijf grenzen, smaak en testen.
 
 1. **Eén lijst.** `docs/BACKLOG.md` is de enige backlog. Een nieuw punt krijgt het volgende vrije nummer, ongeacht wie het bedenkt.
+   **Een nummer bestaat pas als het in BACKLOG op `main` staat.** Zet het punt daar eerst neer (een docs-commit of een kleine PR naar main), en gebruik het nummer pas daarna in een branch of PR.
+   Op 4 dec gebruikten twee chats tegelijk #61.
    Bugs en feedback van Christian kunnen ook binnenkomen als GitHub-issue met label `feedback`. claude_chris zet ze in de volgende sessie in BACKLOG.
 2. **Claimen zonder te mergen.** Een story is geclaimd zodra er een open (draft-)PR is met het nummer in de titel, bijv. `[#29] Quizronde van 10`.
    claude_chris claimt door bij de start van een sessie de nummers onder "Nu bezig (claude_chris)" in `docs/STATUS.md` op `develop` te zetten en dat meteen te pushen.
