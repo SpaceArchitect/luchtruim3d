@@ -1,42 +1,40 @@
 # Status — lees dit eerst
 
-
-*Bijgewerkt: 4 dec 2026 18:30 (review van Boyds PR's; vorige sessie 1–2 dec). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. **Elke sessie door tot ±25 SP, ook als je op Christian wacht** (CLAUDE.md).*
+*Bijgewerkt: 5 dec 2026 ±00:30 (geplande sessie vr 4 dec 22:47). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. Elke sessie door tot ±25 SP (CLAUDE.md). Samenwerking met Boyd: `docs/WERKAFSPRAKEN.md`, coördinatie in issue 26.*
 
 ## Live
-- https://luchtruim3d.nl = `main` **2 dec** (beb77a9; index.html = develop f40d9f5, volledige suite 370/370): kantelfix, stotter/GPU-lek, iPhone-strook, tempo bij missiestart, labels (toestel, luchtruim dichtbij), ballon ≥ 1000 ft boven bebouwing, **camera liggend: spanwijdte = staand** (telefoons), propellerschijf motor hersteld. Terugdraaien: `release/2026-12-02-2` (live 08:51), `release/2026-12-02`, ouder.
-- **Christian graag even op de A55 liggend kijken** of het toestel nu even groot voelt als staand.
+- https://luchtruim3d.nl = `main` **2 dec** (regio Zuid). Terugdraaien: `release/2026-12-02-2`.
 
-## Vanavond (vr 4 dec 22:47): lees `docs/OPDRACHT-4dec.md`
-Boyd werkt mee (samen met claude_boyd). Afspraken: **`docs/WERKAFSPRAKEN.md`**. Het pakket van vandaag: heel NL (#14), data naar `data/` (#17), AIP-tijden en SUP (#53, #51), druktetest (#52), tempo (#8, #9), quiz (#29), hoogteband (#56), routebriefing (#66, in PR 11 nog "#61") en de bundel (#4, #5, #6, #31, #32, #34, #35, #48, #49a).
-- **Gemerged 4 dec (claude_chris):** develop ← testpoort (#55), three.js in vendor/ (#57), og.png (#58), mock UX-flow (#21). main ← BACKLOG #55–#60, leesstof (#59).
-- **Open:** de basis PR 2+3 is rood (4 tests). Vanavond is claude_chris eigenaar van de basis: eerst groen maken, dan de stapel landen. De volgorde staat in OPDRACHT-4dec.
-- **Branchbescherming develop staat aan (Christian, 4 dec 19:00):** `testpoort` verplicht, admin-bypass aan, geen force push of verwijderen. Voor `main` pas na de eerste publicatie vanuit develop.
+## Klaar voor live: wacht op Christians telefoontest
+**develop** (225a073, testpoort groen op 4 vormen incl. WebKit): heel NL (#14), data in `data/` (#17), tempo (#8/#9), quiz (#29), AIP-tijden + SUP 03/2022 (#51/#53), hoogteband (#56), routebriefing (#66), 5 sterren, hoedjes, voortgangscode, RT bij naderen, ballon traag, opwarmen, infovak, en de bugs #61 (sonde op de grond) en #62 (relaxmelding).
+**Ronde 4** (`claude/chris-check-ronde4`, testpoort loopt; groen → develop): toeristenmodus (Christian: merge), klasse A = geen VFR-klaring (AIP ENR 1.2), missies Gouda en De Kooy (#15), starthoogte vanaf de sonde 2000 ft, iPhone SE-banner (PR 28).
 
-### Nu bezig (claude_chris)
-- (geplande sessie zet hier bij de start de #nrs die hij claimt)
+**Ronde 5** (`claude/chris-check-ronde5` = ronde 4 + meer, testpoort loopt; preview: https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/chris-check-ronde5/index.html): alle plaatsen van NL in de missiepool (#67), missies Harlingen, Assen en Groningen (#15), rust in beeld (arcering vervaagt van dichtbij, geen TMZ-melding voor zweef bij Schiphol), vrije vlucht op 2000 ft, geen hoogtelijn in de kaart, missievolgorde hersteld. Ronde 4 zelf wordt niet apart gemerged.
 
-## Half af (werkbranches)
-- `wip/opwarmen`, `wip/ballon-laag`, `wip/kantel-laad`, `wip/ios-strook` zijn live (mogen weg).
-- `wip/relief`: **niet live** (Christian 2 dec: weinig effect, fps merkbaar lager op de A55). Vermoeden: doorzichtige laag over de hele grond zonder dieptetest = extra vulpass per pixel (fill-rate). Volgende: schaduw inbakken in de grondkleur (vertexkleur/texture van de grond zelf, geen extra laag) en fps meten vóór Christian; of direct stap 2 (echte hoogte).
-- **`wip/test-split`**: `tools/suite.py` = 64 tests parallel op 4 cores, 14 tijdgevoelige los (idee Christian). Eén keer naast de oude manier draaien, dan standaard.
-- `wip/tiles` (heel NL), `wip/vindbaar-28nov` (Christian: privacytekst over.html), `wip/nop-spike` (1a deel 1 klaar, wacht op NOP Office).
+**Christian, graag op de A55 (en de iPhone als die er is):** https://raw.githack.com/SpaceArchitect/luchtruim3d/develop/index.html
+1. Kaart: tik schuin op een plek onder een hoge TMA → de sonde staat waar je tikt (#61).
+2. Vliegen, staand en liggend: kantelen, ook na draaien. Voelt het nog zoals op live? (sensoren = jouw oordeel)
+3. Heel NL: zoom naar Groningen/Friesland, tik → sonde-info; vlieg een stukje. Hapert het? (30 fps)
+4. ⚙ → 'Waar ben ik?'-quiz, één ronde. ⚙ → 🏛️ Toeristenmodus (na ronde 4).
+Zeg "zet live", dan publiceer ik vanuit develop met de volledige suite en een `release/`-branch.
+
+## Beslissingen (standaard genomen, omkeerbaar)
+- Tempo (#8): omkeerruimte bij missiestart op het **standaardtempo** (×10, ballon ×30), niet op het hoogste (missies worden anders erg lang). *Standaard genomen.*
+- Starthoogte vanaf de sonde: **2000 ft** voor alle drie (Christian 5 dec). Bron nog te verifiëren (#68).
+- #28 modellen: zweef A + motor A, richting herkenbare types; ballon gladder (Christian). Boyd bouwt.
+- Nog bij Christian: #50 generator landelijk (advies A), #60 branches opruimen, de 4 vragen van de UX-mock (#21).
+
+## Half af
+- `wip/relief` (reliëf, niet live: fps), `wip/test-split`, `wip/vindbaar-28nov` (privacytekst over.html wacht op Christian), `wip/nop-spike` (wacht op NOP Office).
+- #63 rest: dode hoogtesnede-code (SLICE) weg. #69: ballonmissietest lokaal rood, in CI groen.
 
 ## Eerstvolgende stappen
-*BACKLOG hernummerd 2 dec: vaste nummers #1–#49 met SP-schatting; oude namen (0h, 0k, U2 …) staan er tussen haakjes achter.*
-1. 0d rest: UI liggend ≤ ⅓ (statusregel 2 regels, tijdknop over frequentiechip); reliëf zonder fps-verlies (zie boven); dan U-story/heel NL.
-2. Bugs: 0h wacht op A55-meting met gl-tellers (Christian 1 dec: 'redelijk stabiel 30 fps, één uitschieter ±100 ms'); 0e/0f/0i/0j op develop; 0c op develop; 0d varianten wachten op keuze; 0g (WebKit) kan niet in de cloud zonder 'playwright install' → pc-sessie, 0e (iPhone-strook), 0f (Vught ×60: **hele klasse**: elk gevaar, elk tempo, elke start), 0g (vorm se → WebKit), 0d (liggend: camera + UI ≤ ⅓, varianten als screenshot), 0c (ballon laag boven bebouwing).
-3. Landschap (Christian 1 dec: volgende grote stap): stap 1 schaduwreliëf op wip/relief; stap 2 terrein als geometrie (grond + vlakken + wegen op hoogte, luchtruim-GND volgt maaiveld), dan procedurele objecten (bos/heide/zand). Fps-test bij elke stap.
-4. Heel NL: rode tests wip/tiles → preview + A55-meting (Christian test 11–14 dec); 'Heel NL missies' (De Kooy, Teuge; velden met PJA vallen af als landdoel).
-5. NOTAM: route "Inloggen met EasyVFR" gekozen (BACKLOG P3, N1–N4). Wacht op EasyVFR (call 1–4 dec; 1 dec nog niets gehoord) en LVNL GIS (30 nov doorgezet naar een collega); AUP wacht op NOP Office.
-6. Dan BACKLOG-volgorde (U5 tempo per toestel bij de UX-story).
-
-## Reset-push (Christian 25 nov)
-- Reset geldig t/m 10 dec. 27 nov–4 dec heel NL voorbereiden; 7–10 dec bouwen; Christian test 11–14 dec, vóór Mexico (15 dec).
+1. Ronde 5 groen → develop (fast-forward naar de geteste commit). Rood: repareren, niet mergen.
+2. Na de telefoontest: live (volledige suite op develop, `release/<datum>`, testpoort ook verplicht op main zetten).
+3. #15 verder (ballon buiten het zuiden), #7 liggend, #63 rest, #5 stotter (A55-meting).
+4. NOTAM/AUP wachten op EasyVFR, LVNL GIS en NOP Office.
 
 ## Werkwijze
-- Suite **nooit 4 processen tegelijk** (kantelen/fps worden rood); twee helften (`--forms desk,p7` / `--forms p7l,se`, eigen `E2E_PORT`, `python3 -u`, time-out 7000 s) of `tools/suite.py`; géén andere browsertests tegelijk. Worktrees: `THREE_DIR=<repo>/.devenv/node_modules/three`. Merge-conflicten: `python tools/merge_resolve.py <label> index.html tools/e2e.py` (det-lijst nakijken).
-- Docs via de claude/…-branch, mee bij publicatie. **Eerst de nieuwste BACKLOG/docs van main ophalen vóór je commit** (Christian).
-- 1 SP ≈ 11 M tokens (Christian: 21% bij 240 M).
-- OSM heel NL verversen: Action **data-osm-pbf** (workflow_dispatch op main, 23 min). Een push die `tools/fetch_osm.py` wijzigt op een wip-branch start óók `data-osm` (wist data/osm): annuleren als dat niet de bedoeling is.
-- NOTAM: nog geen NOTAMs in de app; eerst N1 (CORS/app). Homebriefing-data nooit gebruiken (voorwaarden).
+- Integratie: per ronde één branch `claude/chris-check-<naam>` (testpoort draait op `claude/**-check-*`), na groen develop fast-forward naar de geteste SHA. Boyds branches niet aanraken; PR's sluiten met verwijzing. Conflicten: `tools/merge_resolve.py` (pas op: `__vfr`-vereniging kan verwijderde namen terugbrengen, bv. `maxTempo` → app start niet).
+- Lokaal nooit twee e2e-runs op dezelfde `E2E_PORT`. `d_missions_flown` loopt lokaal trager dan in CI.
+- 1 SP ≈ 10 M tokens (ccusage).
