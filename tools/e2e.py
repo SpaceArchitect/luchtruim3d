@@ -426,7 +426,7 @@ async def d_touch_smooth(a):  # Christian 14 nov: glitch bij slepen met de muis 
 
 async def cam_smooth(a, ac):
     await a.fly(ac)
-    await a.ev('()=>{window.__vfr.PAUSED=true;window.__L=[];const f=()=>{const c=window.__vfr.camera.position;window.__L.push([c.x,c.y,c.z,window.__vfr.dbg.CAM.dist]);if(window.__L.length<400)requestAnimationFrame(f)};requestAnimationFrame(f)}')
+    await a.ev('()=>{window.__vfr.PAUSED=true;window.__L=[];const f=()=>{const c=window.__vfr.camera.position;window.__L.push([c.x,c.y,c.z,window.__vfr.dbg.CAM.dist,performance.now()]);if(window.__L.length<400)requestAnimationFrame(f)};requestAnimationFrame(f)}')
     vw = a.pg.viewport_size; cx, cy = vw['width'] / 2, vw['height'] / 2
     if not a.touch:
         await a.pg.mouse.move(cx, cy); await a.pg.mouse.down()
@@ -447,12 +447,16 @@ async def cam_smooth(a, ac):
     L = await a.ev('()=>window.__L')
     ok(len(L) > 10, 'te weinig frames')
     V = [[L[i][k] - L[i - 1][k] for k in range(3)] for i in range(1, len(L))]
-    st = [math.hypot(*v) for v in V]
+    # stap per frame genormaliseerd naar 1/60 s: een traag frame (CI-runner, GC) met evenredige beweging is geen sprong van de camera;
+    # haperingen zelf vangt d_smooth_flight (CI 4 dec: glider 1.66 bij mediaan 0 op desk, lokaal groen)
+    DT = [max(1.0, L[i][4] - L[i - 1][4]) / (1000 / 60) for i in range(1, len(L))]
+    st = [math.hypot(*v) / max(1.0, d) for v, d in zip(V, DT)]
     med = sorted(st)[len(st) // 2] + 1e-6
     jerk = max(abs(st[i] - st[i - 1]) for i in range(1, len(st)))
     rev = sum(1 for i in range(1, len(V)) if st[i] > 0.02 and st[i - 1] > 0.02 and sum(V[i][k] * V[i - 1][k] for k in range(3)) < -0.3 * st[i] * st[i - 1])
     ok(rev <= 4, f'{ac}: camera schokt heen en weer: {rev} omkeringen')
-    ok(jerk < max(1.5, 12 * med), f'{ac}: camera springt: max sprong {jerk:.2f} (mediaan stap {med:.3f})')
+    ij = max(range(1, len(st)), key=lambda i: abs(st[i] - st[i - 1]))
+    ok(jerk < max(1.5, 12 * med), f'{ac}: camera springt: max sprong {jerk:.2f} (mediaan stap {med:.3f}, frame {DT[ij] * 16.7:.0f} ms)')
     if a.touch: ok(max(x[3] for x in L) - min(x[3] for x in L) > 0.05, f'{ac}: knijpen verandert de zoom niet ({L[0][3]:.2f}→{L[-1][3]:.2f})')
 
 SEND = '(o)=>window.dispatchEvent(Object.assign(new Event("deviceorientation"),{alpha:0,beta:o.beta,gamma:o.gamma}))'
@@ -1985,7 +1989,9 @@ async def d_cross_section(a):  # backlog M4: doorsnede langs een lijn (verticaal
     xy = await a.ev('()=>{const v=window.__vfr;const [x,n]=v.proj(5.62,51.45);return v.scr(x,n)}')
     vw = a.pg.viewport_size; ok(0 < xy[0] < vw['width'] and 0 < xy[1] < vw['height'], f'eindpunt buiten beeld {xy}')
     await a.tap_xy(xy[0], xy[1]); await a.frames(3)
-    ok(await a.visible('#xs'), 'doorsnede-paneel opent niet')
+    if not await a.visible('#xs'):  # diagnose (WebKit 4 dec): wat lag er op het tikpunt, en wachtte de app nog op het eindpunt?
+        d = await a.ev('(p)=>{const e=document.elementFromPoint(p[0],p[1]);return (e?(e.id||e.tagName)+"."+e.className:"-")+" pick="+window.__vfr.XS.pick}', xy)
+        ok(False, f'doorsnede-paneel opent niet (tik {xy[0]:.0f},{xy[1]:.0f} op {d})')
     runs = await a.v('v.XS.drawn&&v.XS.drawn.runs')
     ok(runs and 'EHEH' in runs, f'Eindhoven CTR niet in de doorsnede: {runs}')
     m = await a.menus_open(); ok(len(m) <= 1, f'meerdere menu\'s open: {m}')
