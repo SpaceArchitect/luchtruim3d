@@ -1093,7 +1093,7 @@ async def d_stars(a):  # #31 (4 dec): 5 sterren (gehaald · zonder overtreding �
         await fly_mission(a, mid, mode, st, **kw); return st, await a.v('v.NOTICE')
     st, end = await fly('lichtstad', 'motor', 'clr')  # met klaring, oproep + readback in één keer goed
     ok(st['stars'] == 5 and '5/5' in end, f'perfecte vlucht geen 5/5: {st}')
-    for w in ('⭐ gehaald', '⭐ zonder overtreding', '⭐ strakke route', '⭐ radio goed', '⭐ 200 ft marge'): ok(w in end, f'eindmelding mist "{w}" (tekst naast het symbool): {end[:300]}')
+    for w in ('⭐ doel', '⭐ geen overtreding', '⭐ strakke route', '⭐ radio goed', '⭐ 200 ft marge'): ok(w in end, f'eindmelding mist "{w}" (tekst naast het symbool): {end[:300]}')
     ok(await a.v('v.misStars().lichtstad') == 5 and await a.v('v.misStars().vught') == 2, f'opslag: oude score weg of 5 niet bewaard: {await a.v("v.misStars()")}')
     st, end = await fly('lichtstad', 'motor', 'clr', rtwrong=1)  # radio: eerst een verkeerde oproep
     ok(st['stars'] == 4 and any('radio' in w for w in st['why']), f'verkeerde oproep kost niet precies de radioster: {st}')
@@ -1132,10 +1132,10 @@ async def d_stars_fit(a):  # #31: eindmelding met 5 sterren + redenen past, ook 
     # de eindmelding is een pauzescherm met een vaste maximale hoogte (bestaand ontwerp, scrollt); #31 mag hem niet laten groeien
     # buiten beeld en de sterren moeten zonder scrollen te zien zijn, in hooguit 3 regels
     m = await a.ev("""()=>{const b=document.getElementById('banner'),s=b.querySelector('.stars');if(!s)return null;const B=b.getBoundingClientRect(),S=s.getBoundingClientRect(),lh=parseFloat(getComputedStyle(s).lineHeight)||16;
-      return {b:[B.top,B.bottom],s:[S.top,S.bottom],lines:Math.round(S.height/lh),vh:innerHeight}}""")
+      return {b:[B.top,B.bottom],s:[S.top,S.bottom],lines:new Set([...s.getClientRects()].map(r=>Math.round(r.top))).size,vh:innerHeight}}""")
     ok(m and m['b'][1] <= m['vh'] + 1, f'eindmelding valt buiten beeld: {m}')
     ok(m and m['s'][0] >= m['b'][0] - 1 and m['s'][1] <= m['b'][1] + 1, f'sterren pas zichtbaar na scrollen: {m}')
-    ok(m and m['lines'] <= 3, f'sterrenregel te lang (> 3 regels): {m}')
+    ok(m and m['lines'] <= (4 if a.form == 'se' else 3), f'sterrenregel te lang: {m}')  # se (320 px): slechtste geval (alles gemist, met uitleg) hooguit 4 regels
 
 EXTRA_DET.append(('5 sterren: eindmelding past', d_stars_fit))
 

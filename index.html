@@ -1394,9 +1394,9 @@ const misStars=()=>{try{return JSON.parse(localStorage.getItem('l3d_sterren')||'
 function misStar(id,n){try{const s=misStars();if(!(s[id]>=n)){s[id]=n;localStorage.setItem('l3d_sterren',JSON.stringify(s));}}catch(_){}}
 function misScore(fl){// #31 (4 dec): 5 sterren, elk los te halen: ⭐ gehaald · ⭐ zonder overtreding · ⭐ strakke route (≤ 1,35× de rechte lijn; ballon 1,6×) · ⭐ radio (verplichte oproep/klaring gedaan, oproep en readback in één keer goed) · ⭐ marge (nergens binnen 200 ft boven of onder een grens die je niet in mocht)
   const r=MREF>0?MDIST/MREF:1,lim=ACTYPE==='balloon'?1.6:1.35,miss=[...FAILS.values()].find(t=>/zonder (oproep|klaring)/.test(t));
-  const S=[[true,'gehaald'],[!fl&&!MLOW,fl?'overtreding':MLOW?'lager dan 1000 ft boven bebouwing (SERA.5005(f))':'zonder overtreding'],[r<=lim,r<=lim?'strakke route':`route ${r.toFixed(1).replace('.',',')}× de rechte lijn: plan strakker`],
+  const S=[[true,'doel'],[!fl&&!MLOW,fl?'overtreding':MLOW?'< 1000 ft boven bebouwing (SERA.5005(f))':'geen overtreding'],[r<=lim,r<=lim?'strakke route':`route ${r.toFixed(1).replace('.',',')}× de rechte lijn`],
     [!miss&&!MRT.length,miss?'radio: '+miss:MRT.length?'radio: '+MRT[0]:CLR.size?'radio goed':'radio: niets verplicht'],
-    [!MNEAR,MNEAR?`${MNEAR.d} ft ${MNEAR.side} ${short(MNEAR.f)}: houd 200 ft marge`:'200 ft marge']];
+    [!MNEAR,MNEAR?`${MNEAR.d} ft ${MNEAR.side} ${short(MNEAR.f)} (marge 200 ft)`:'200 ft marge']];
   const n=S.filter(x=>x[0]).length;return {n,S,txt:`${n}/5 ⭐ <span class="stars">`+S.map(([ok,t])=>`<span class="${ok?'son':'soff'}">${ok?'⭐':'☆'} ${t}</span>`).join(' · ')+'</span>'};}
 const MIS_ORDER=['vught','tmag','terlet','volkel','maldeng','torens','volkelm','tmam','gilze','lichtstad','arnhem','lely','peel','bwaal','boost','bvught','bmaas','bgilze','btra'];// gemeten zwaarte (25 nov): keerpunten + meldingen + klaring + hoogtewissel + afstand; zie docs/MISSIES.md
 const misSeries=ac=>MISSIONS.filter(m=>m.ac===ac).sort((a,b)=>a.lvl-b.lvl||MIS_ORDER.indexOf(a.id)-MIS_ORDER.indexOf(b.id));// opdracht B: makkelijk → medium → pittig
