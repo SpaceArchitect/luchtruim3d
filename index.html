@@ -268,6 +268,9 @@
   <p class="note">3000 ft is maar 0,9 km hoog, terwijl dit gebied 100 km breed is. Op ware schaal zie je de lagen bijna niet. Daarom rekken we de hoogte op.</p>
   <h3>Toon tot</h3>
   <div class="row"><select id="cap"><option value="6500">FL065 (laag luchtruim)</option><option value="10000" selected>FL100 (10.000 ft)</option><option value="19500">FL195</option></select></div>
+  <h3>Ik vlieg tot</h3>
+  <div class="row"><select id="band" aria-describedby="bandNote"><option value="">alles even duidelijk</option><option value="3000">3000 ft (bv. ballon)</option><option value="4500">4500 ft (bv. zweef)</option><option value="6500">FL065 (bv. motor)</option></select></div>
+  <p class="note" id="bandNote">Luchtruim dat helemaal boven jouw hoogte begint, wordt vaag en krijgt geen label. Het blijft er wel.</p>
   <h3>Lagen</h3>
   <div id="toggles"></div>
   <h3>Over</h3>
@@ -417,6 +420,9 @@ for(const s of DATA.borders.trim().split(';')){
 const airGroup=new THREE.Group();scene.add(airGroup);
 const sliceGroup=new THREE.Group();scene.add(sliceGroup);
 let CAP=10000, EXAG=6, SLICE=2000, SLICE_ON=false;
+let BAND=Infinity;/* #56 hoogteband (Boyd 4 dec): 'ik vlieg tot …'; volumes die helemaal boven BAND beginnen worden vaag, zonder label */
+try{const b=+localStorage.getItem('l3d_band');if(b>0)BAND=b;}catch(_){}
+const aboveBand=f=>f.lo>=BAND&&!f.forceShow&&selected!==f&&!(typeof MODE!=='undefined'&&MODE==='fly'&&typeof PLANE!=='undefined'&&PLANE.alt+1000>=f.lo);/* vlieg je toch hoger: wat binnen 1000 ft boven je begint, telt weer volledig (gevaren gaan voor) */
 let selected=null;
 const vis=Object.fromEntries(GROUPS.map(g=>[g.id,g.on]));
 
@@ -529,6 +535,7 @@ function placeLabels(){lmMinSize();
     if(L.tile&&!TILE_ST[L.tile].on)return false;// heel NL: labels van een verre tegel niet
     if(L.ref&&(L.ref.hidden||!(vis[L.ref.group.id]||L.ref.forceShow)))return false;
     if(L.tickFt!==undefined&&L.tickFt>CAP)return false;
+    if(L.ref&&L.ref.lo!==undefined&&aboveBand(L.ref))return false;
     if(L.isSlice&&!SLICE_ON)return false;
     if(L.ref&&typeof MODE!=='undefined'&&MODE==='fly'&&!L.ref.near)return false;
     if(L.isAir&&L.ref&&(typeof MODE==='undefined'||MODE!=='fly')&&!L.ref.forceShow){// kaart: label aan/uit op afstand (geen vervaging); gevaren reiken verder
@@ -573,9 +580,9 @@ function update(){try{hgGroup.visible=vis.gld&&!RELAX;hgCyl.scale.y=EXAG;}catch(
   for(const c of sliceGroup.children){c.position.y=SLICE*FT*EXAG+(c.userData.plate?0:0.01);}
   for(const f of LAYERS){if(f.hidden)continue;
     const on=(vis[f.group.id]||!!f.forceShow)&&!farAway(f);const inSlice=f.active!==false&&SLICE_ON&&SLICE>=f.lo&&SLICE<f.hi;
-    const dim=SLICE_ON&&!inSlice;
+    const dim=SLICE_ON&&!inSlice||aboveBand(f);
     for(const m of f.meshes){m.visible=on;if(m.material.visible!==false){m.material.opacity=(m.userData.floor?(HC?.08:(typeof MODE!=='undefined'&&MODE==='fly')?.12:(dim?.12:.3)):(selected===f?.4:inSlice?.2:dim?.04:.1))*WEIGHT(f)*(f.camInside&&!m.userData.floor?0:1)*(f.active===false&&!f.viaRmz?0:1);}}
-    for(const e of f.edges){e.visible=on;e.material.opacity=f.active===false&&!f.viaRmz?.18:e.userData.floor?(dim?.3:.95):(selected===f?1:dim?.15:.55)*(WEIGHT(f)<1&&selected!==f?.6:1);}
+    for(const e of f.edges){e.visible=on;e.material.opacity=aboveBand(f)?.1:f.active===false&&!f.viaRmz?.18:e.userData.floor?(dim?.3:.95):(selected===f?1:dim?.15:.55)*(WEIGHT(f)<1&&selected!==f?.6:1);}
     for(const s of f.slices)s.visible=on&&inSlice;
   }
   for(const c of sliceGroup.children)if(!c.userData.f&&c.type!=='Line')c.visible=SLICE_ON;
@@ -602,6 +609,7 @@ const $=id=>document.getElementById(id);
 $('slice').oninput=e=>{SLICE=+e.target.value;update();};
 $('sliceOn').onchange=e=>{SLICE_ON=e.target.checked;update();};
 $('exag').oninput=e=>{EXAG=+e.target.value;update();};
+$('band').value=BAND<Infinity?String(BAND):'';$('band').onchange=e=>{BAND=+e.target.value||Infinity;try{localStorage.setItem('l3d_band',e.target.value)}catch(_){}update();};
 $('cap').onchange=e=>{CAP=+e.target.value;$('slice').max=CAP;if(SLICE>CAP){SLICE=CAP;$('slice').value=CAP;}build();};
 function oneMenu(keep){// leidraad: er is altijd maar één menu tegelijk open (D2: weergavemenu over toestelkeuze)
   for(const id of ['panel','a11y','timePop'])if(id!==keep)$(id).classList.add('hidden');
