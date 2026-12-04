@@ -2097,6 +2097,10 @@ async def main():
     if o.quick: o.only, o.forms = 'smoke', 'desk,p7'
     si, sn = (int(x) for x in o.shard.split('/')) if o.shard else (1, 1)
     for f in filter(None, o.webkit.split(',')): BROWSER[f] = 'webkit'
+    if not o.k and si == 1:  # #35 bugregister: elke bug-regel in LOG heeft een test die in de det-lijst staat (geen browser, < 1 s)
+        import subprocess
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'bugregister.py')], capture_output=True, text=True)
+        RES['register'] = [('-', 'bugregister', 'OK' if r.returncode == 0 else 'FAIL', (r.stdout + r.stderr).strip()[-300:])]
     forms = o.forms.split(',')
     seed = o.seed if o.seed is not None else random.randrange(10**6)
     url = serve()
