@@ -1573,6 +1573,13 @@ async def d_quiz(a):  # #29 (Christian 23 nov, OPDRACHT-23nov §E): 'Waar ben ik
     score = 0
     for i, q in enumerate(qs):
         ok(await a.v('v.RELAX') is True, f'vraag {i+1}: luchtruim zichtbaar tijdens de vraag')
+        # Christian 4 dec (Voerendaal, mobiel staand): 'bij vraag 3 ben ik ineens de sonde kwijt'. Klasse: bij élke vraag (ook 'hoe hoog zonder klaring', zonder hoogte)
+        # staat de stip/stok van de plek in beeld, onder de knoppen bovenin en boven de quizkaart, ook nadat de camera is uitgevlogen.
+        await a.wait(1600); await a.frames(3)
+        m = await a.ev('''(q)=>{const v=window.__vfr,y=Math.max(.3,q.alt*0.0003048*v.EXAG),P=new v.THREE.Vector3(q.x,y,-q.n).project(v.camera),c=document.getElementById('quiz').getBoundingClientRect(),
+          vis=!!(v.QZ.dot&&v.QZ.dot.visible);return {vis,x:(P.x+1)/2*innerWidth,y:(1-P.y)/2*innerHeight,z:P.z,W:innerWidth,top:c.top}}''', q)
+        ok(m['vis'], f"vraag {i+1} ({q['kind']}, {q['place']}): sonde/stip niet zichtbaar")
+        ok(m['z'] < 1 and 8 <= m['x'] <= m['W'] - 8 and 64 <= m['y'] <= m['top'] - 8, f"vraag {i+1} ({q['kind']}, {q['place']}): sonde buiten beeld of onder de quizkaart: {m}")
         ok(len(set(q['opts'])) == len(q['opts']) >= 3 and q['good'] in q['opts'], f"vraag {i+1}: opties kloppen niet: {q['opts']}")
         e = await a.ev(EXPECT, q); g = q['good']
         if q['kind'] == 'plafond': ok(('vanaf de grond' in g) if e == 'grond' else (e.strip() in g), f"vraag {i+1} {q['place']}: quiz '{g}', sonde '{e}'")
