@@ -752,7 +752,7 @@ async def d_tilt_loop_balloon(a):  # Christian: looping door te kantelen; ballon
     if not a.touch: return
     await a.hit('#modal [data-ac=glider]'); await tilt_on(a)
     st = await a.ev('()=>{const v=window.__vfr;for(let k=0;k<20000;k++){const r=k<3000?60:300,x=v.PLANE.x+(Math.random()-.5)*r,n=v.PLANE.n+(Math.random()-.5)*r;if(v.inNL(x,n)&&!v.HG.some(h=>Math.hypot(h.x-x,h.n-n)<h.r+6)/* 28 nov: niet bij een ENR 5.5-terrein (melding onderbrak de test, ook op live) */&&!v.featsAt(x,n).some(f=>f.lo<4000)&&!v.featsAt(x+Math.sin(0)*6,n+6).some(f=>f.lo<4000))return {x,n}}return null}')
-    ok(st, 'geen vrije plek gevonden')
+    ok(st, 'geen vrije plek gevonden'); st0 = st
     await a.place(st['x'], st['n'], 2000, 0, paused=True)  # eerst alle meldingen 'gezien', dan pas vliegen (race)
     await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident);v.NOTICE="";v.PAUSED=false;v.resetTilt()}')
     ang = await a.v('v.tiltAng()')
@@ -769,6 +769,7 @@ async def d_tilt_loop_balloon(a):  # Christian: looping door te kantelen; ballon
     # ballon: naar je toe = stijgen, naar voren = dalen, nooit een looping
     await a.fly('balloon')
     st = await a.ev('()=>{const v=window.__vfr;for(let k=0;k<20000;k++){const r=k<3000?60:300,x=v.PLANE.x+(Math.random()-.5)*r,n=v.PLANE.n+(Math.random()-.5)*r;if(v.inNL(x,n)&&!v.HG.some(h=>Math.hypot(h.x-x,h.n-n)<h.r+6)&&!v.featsAt(x,n).some(f=>f.lo<4000))return {x,n}}return null}')
+    st = st or st0  # 4 dec (heel NL): rond de startplek van de ballonmissie kan alles onder 4000 ft luchtruim hebben; de vrije plek van het zweefdeel is ook voor de ballon vrij
     ok(st, 'geen vrije plek voor de ballon gevonden')
     # 28 nov: eerst gepauzeerd plaatsen en alles 'gezien', dan pas vliegen (race: melding Lierterrein Toldijk pauzeerde de ballon)
     await a.place(st['x'], st['n'], 1000, 0, paused=True)
@@ -1379,7 +1380,7 @@ async def d_labels_steady(a):  # Christian 24 nov: label Deelen CTR knippert in 
         await a.frames(3)
         for step in range(40):  # stapjes van 4 %: zo landt een label vroeg of laat in de hysterese-band
             await a.ev('()=>{const v=window.__vfr,t=v.controls.target,p=v.camera.position;p.sub(t).multiplyScalar(1.04).add(t);v.controls.update()}')
-            seq = await a.ev('''n=>new Promise(r=>{const v=window.__vfr,L=v.labels,h=L.map(()=>"");let k=0;for(const l of L){l.prev=Math.random()<.5;l.show=Math.random()<.5;}/* elke voorgeschiedenis */const f=()=>{L.forEach((l,i)=>h[i]+=l.show?1:0);if(++k>=n)r(L.map((l,i)=>[l.el.textContent.slice(0,30),h[i].slice(3)]).filter(([_,s])=>/01|10/.test(s)));else requestAnimationFrame(f)};requestAnimationFrame(f)})''', 14)
+            seq = await a.ev('''n=>new Promise(r=>{const v=window.__vfr,L=v.labels.slice()/* 4 dec heel NL: tegels voegen tijdens de meting labels toe → h[i] undefined → fout in rAF → promise hing eeuwig */,h=L.map(()=>"");let k=0;for(const l of L){l.prev=Math.random()<.5;l.show=Math.random()<.5;}/* elke voorgeschiedenis */const f=()=>{L.forEach((l,i)=>h[i]+=l.show?1:0);if(++k>=n)r(L.map((l,i)=>[l.el.textContent.slice(0,30),h[i].slice(3)]).filter(([_,s])=>/01|10/.test(s)));else requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>r([["HANGT: "+k+" van "+n+" frames in 20 s",""]]),20000)/* 4 dec: hing soms eeuwig op p7/se (CI 45 min); nu rood met diagnose */})''', 14)
             for nm, s in seq: bad.append(f'{ident} stap {step}: {nm} {s}')
             if len(bad) > 3: break
     ok(not bad, f'labels knipperen bij stilstaande camera: {bad[:3]}')
