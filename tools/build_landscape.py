@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zet ruwe OSM-data (branch data/osm, tools/fetch_osm.py) om naar de compacte landschapsblokken in index.html.
+"""Zet ruwe OSM-data (branch data/osm, tools/fetch_osm.py) om naar de compacte landschapsblokken in data/*.txt (#17).
 
     git fetch origin data/osm
     python tools/build_landscape.py --region arnhem-nijmegen --clip 4.75,51.8,6.15,52.15 [--write]
@@ -159,14 +159,13 @@ def main():
 
 
 def write(out):
-    p = os.path.join(ROOT, 'index.html'); h = open(p, encoding='utf-8').read()
+    import datablok  # #17: data/<blok>.txt
     for bid, sep in (('osm', '\n'), ('areadata', '\n'), ('rwdata', '\n'), ('pwdata', '\n'), ('borders', ';')):
         if not out[bid]: continue
-        m = re.search(r'(<script id="%s" type="text/plain">)(.*?)(</script>)' % bid, h, re.S)
-        cur = m.group(2).rstrip()
+        cur = datablok.read(bid).rstrip()
         add = [l for l in out[bid] if l not in cur]
-        h = h[:m.start(2)] + cur + sep + sep.join(add) + h[m.end(2):]
-    open(p, 'w', encoding='utf-8').write(h); print('index.html bijgewerkt (landschap)')
+        datablok.write(bid, cur + sep + sep.join(add))
+    print('data/*.txt bijgewerkt (landschap)')
 
 
 if __name__ == '__main__':

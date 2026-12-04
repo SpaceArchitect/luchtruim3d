@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Bouwt het ingebakken luchtruimblok (<script id="airspace">) uit de LVNL Geoportaal-data (branch data/lvnl).
+"""Bouwt het ingebakken luchtruimblok (data/airspace.txt, #17) uit de LVNL Geoportaal-data (branch data/lvnl).
 
     git fetch origin data/lvnl
-    python tools/build_airspace.py --bbox 4.75,51.2,6.15,51.8 --check     # vergelijk met index.html, verandert niets
-    python tools/build_airspace.py --bbox 4.75,51.2,6.15,51.8 --write     # vervang het NL-deel in index.html
+    python tools/build_airspace.py --bbox 4.75,51.2,6.15,51.8 --check     # vergelijk met data/airspace.txt, verandert niets
+    python tools/build_airspace.py --bbox 4.75,51.2,6.15,51.8 --write     # vervang het NL-deel in data/airspace.txt
 
 Regelformaat (zie index.html, LAYERS):
     layer|ident|naam|typ|klasse|lo|loUnit|loRef|hi|hiUnit|hiRef|ringen
@@ -75,9 +75,8 @@ def main():
     # LVNL gebruikt soms één ident voor CTR én TMA (EHLE1, EHLE2, EHGG, EHBK2): AIPINFO is per ident → TMA krijgt suffix 'T' (26 nov)
     ctr_ids = {l.split('|')[1] for l in lines if l.startswith('CTR|')}
     lines = [('TMA|' + l.split('|')[1] + 'T|' + l.split('|', 2)[2]) if l.startswith('TMA|') and l.split('|')[1] in ctr_ids else l for l in lines]
-    html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
-    m = re.search(r'(<script id="airspace" type="text/plain">)(.*?)(</script>)', html, re.S)
-    cur = m.group(2).strip().split('\n')
+    import datablok  # #17: data/airspace.txt
+    cur = datablok.read('airspace').strip().split('\n')
     foreign = [l for l in cur if re.match(r'^[A-Z]+\|(EB|ED)', l)]
     new_ids = {l.split('|')[1] for l in lines}; cur_ids = {l.split('|')[1] for l in cur}
     print(f'Geoportaal: {len(lines)} volumes in bbox · huidig: {len(cur)} · buitenland behouden: {len(foreign)}')
@@ -95,8 +94,7 @@ def main():
     diff = bool(changed or (new_ids - cur_ids) or (cur_ids - new_ids - {l.split("|")[1] for l in foreign}))
     if o.check and not o.write: sys.exit(1 if diff else 0)
     if o.write:
-        html = html[:m.start(2)] + '\n'.join(lines + foreign) + html[m.end(2):]
-        open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(html); print('index.html bijgewerkt')
+        datablok.write('airspace', '\n'.join(lines + foreign)); print('data/airspace.txt bijgewerkt')
 
 
 if __name__ == '__main__':
