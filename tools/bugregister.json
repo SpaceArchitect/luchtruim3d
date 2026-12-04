@@ -1,0 +1,17 @@
+{
+  "_uitleg": "koppeling: stukje tekst uit een LOG-regel → tests (d_naam of familie d_naam*), voor oude regels die zelf geen testnaam noemen. gaten: stukje tekst → reden waarom er (nog) geen test is. Zie tools/bugregister.py (#35).",
+  "koppeling": {
+    "na de kantel-bug op live": [
+      "d_tilt*"
+    ],
+    "kantel-bug (P1-6)": [
+      "d_tilt*"
+    ]
+  },
+  "gaten": {
+    "kapotte data-actie data-osm-nl": "geen app-bug; vangnet zit in de workflow (missing-lagen, betere tegel nooit vervangen)",
+    "les (Christian):** sessie 27 nov stopte": "procesles, geen bug",
+    "volledige suite develop (6a9b5ad) rood": "testomgeving (4 processen tegelijk); vangnet = werkwijze in STATUS (nooit 4 tegelijk)",
+    "README noemde nog AIRAC 29 okt": "doc-bug; vangnet = stap in AIRAC-checklist (#1)"
+  }
+}
