@@ -38,6 +38,7 @@ def serve():
 FORMS = {'desk': dict(viewport={'width': 1280, 'height': 800}),
          'p7': 'Pixel 7', 'p7l': 'Pixel 7 landscape', 'se': 'iPhone SE'}
 RES = {'smoke': [], 'det': [], 'fuzz': []}
+TEST_TIMEOUT = 360  # s per test; daarboven FAIL i.p.v. een CI-job die 45 min hangt (4 dec)
 EXTRA_DET = []  # tests die zichzelf aanmelden met EXTRA_DET.append((naam, fn)): geen merge-conflicten in de det-lijst (4 dec)
 SHOTS = os.environ.get('E2E_SHOTS', '/tmp/e2e-shots')
 BROWSER = {}  # vorm -> 'webkit' bij --webkit se (CI: echte iPhone-engine, BACKLOG #10)
@@ -119,7 +120,10 @@ async def new_app(p, b, form, url):
 
 async def run(layer, name, form, fn, a):
     try:
-        await fn(a); await a.no_errs(name); await a.sane()
+        print(f'  … [{form}] {name}', flush=True)  # voortgang: een hangende test is in de CI-log te zien (4 dec)
+        async def body(): await fn(a); await a.no_errs(name); await a.sane()
+        try: await asyncio.wait_for(body(), TEST_TIMEOUT)
+        except asyncio.TimeoutError: raise AssertionError(f'test hangt: niet klaar binnen {TEST_TIMEOUT} s')
         RES[layer].append((form, name, 'OK', ''))
     except Exception as e:
         if BROWSER.get(form) == 'webkit' and ('only available in Chromium' in str(e) or 'cdp' in str(e).lower()):
@@ -2216,7 +2220,7 @@ async def main():
         for form in forms:
             br = wk if BROWSER.get(form) == 'webkit' else b
             n = 0
-            for layer, tests in (('smoke', smoke), ('det', det)):
+            for layer, tests in (('smoke', smoke), ('det', det + EXTRA_DET)):
                 if o.only and o.only != layer: continue
                 for name, fn in tests:
                     if o.k and o.k.lower() not in name.lower() and o.k not in fn.__name__: continue
