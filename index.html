@@ -44,6 +44,7 @@
   header button{pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.12)}
   #panel{position:absolute;z-index:30;top:70px;left:10px;width:290px;max-height:calc(100% - 80px);overflow:auto;background:var(--panel);border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.15);padding:12px 14px;font-size:13px}
   #panel.hidden{display:none}
+#panel .pgrow{display:flex;gap:6px;align-items:center;margin:4px 0}#panel .pgrow input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;font:13px ui-monospace,monospace;padding:0 8px;border:1px solid #c9ced6;border-radius:8px}#panel .pgrow .xsbtn{margin-top:0;flex:none}#pgMsg.err{color:#b3261e;font-weight:600}
   #panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 6px}
   #panel h3:first-child{margin-top:0}
   .row{display:flex;align-items:center;gap:8px;margin:5px 0}
@@ -277,6 +278,12 @@
   <div class="row"><select id="cap"><option value="6500">FL065 (laag luchtruim)</option><option value="10000" selected>FL100 (10.000 ft)</option><option value="19500">FL195</option></select></div>
   <h3>Lagen</h3>
   <div id="toggles"></div>
+  <h3>Voortgang</h3>
+  <p class="note" id="pgSum"></p>
+  <p class="note">Zet je missies en sterren over naar een ander apparaat: kopieer de code hier en plak hem daar. Geen account, de code blijft bij jou.</p>
+  <div class="pgrow"><input id="pgCode" readonly aria-label="Jouw voortgangscode"><button id="pgCopy" class="xsbtn">📋 Kopieer</button></div>
+  <div class="pgrow"><input id="pgIn" placeholder="Plak hier een code" aria-label="Voortgangscode plakken" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="pgGo" class="xsbtn">Overzetten</button></div>
+  <p class="note" id="pgMsg" role="status" aria-live="polite"></p>
   <h3>Over</h3>
   <p class="note">Bronnen: luchtruim LVNL Geoportaal (CC BY 4.0, AIRAC 26 nov 2026) · kaart © OpenStreetMap-bijdragers (ODbL).</p>
 </div>
@@ -1424,6 +1431,64 @@ let MISSION=null,MDIST=0,MREF=0,MLAST=null;const LVL=['','makkelijk','medium','p
 function misRef(m,st){const L=MPT();let p=[st.x,st.n],d=0;for(const nm of m.legs){const q=L[nm];d+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q;}return d;}// rechte lijn start → keerpunten
 const misStars=()=>{try{return JSON.parse(localStorage.getItem('l3d_sterren')||'{}')}catch(_){return {}}};
 function misStar(id,n){try{const s=misStars();if(!(s[id]>=n)){s[id]=n;localStorage.setItem('l3d_sterren',JSON.stringify(s));}}catch(_){}}
+// ---------- VOORTGANGSCODE (#34, 4 dec): voortgang als korte tekstcode met controlegetal; plakken op een ander apparaat = overzetten ----------
+// Geen server, geen ID's: de code bevat alleen missies, sterren en dagresultaten. Formaat: versie-byte + velden (tag, lengte, inhoud) + CRC-16,
+// als Crockford-base32 in groepjes van 4. Nieuwe velden (5 sterren, hoedjes, livery) = nieuwe tag; een oudere versie slaat onbekende tags over.
+const PG_FIX=['vught','volkel','torens','lichtstad','lely','gilze','bvught','terlet','peel','tmag','maldeng','tmam','volkelm','bmaas','bgilze','btra','bwaal','arnhem','boost'];// vaste volgorde: alleen achteraan toevoegen
+const PG_AC=['glider','motor','balloon'],PG_A='0123456789ABCDEFGHJKMNPQRSTVWXYZ',PG_V=1,PG_E0=Date.UTC(2020,0,1);
+function pgCrc(b){let c=0xFFFF;for(const x of b){c^=x<<8;for(let k=0;k<8;k++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF;}return c;}
+const pgDay=s=>/^\d{8}$/.test(s)?Math.round((Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6))-PG_E0)/864e5):-1;
+const pgDayS=d=>new Date(PG_E0+d*864e5).toISOString().slice(0,10).replace(/-/g,'');
+function pgVar(o,v){do{let b=v&127;v=Math.floor(v/128);o.push(v?b|128:b);}while(v);}
+function pgId(o,id){let m;const f=PG_FIX.indexOf(id);if(f>=0)return pgVar(o,3+f);
+  if((m=/^gen-([a-z]+)-(\d+)$/.exec(id))&&PG_AC.includes(m[1])&&String(+m[2])===m[2]){pgVar(o,1);o.push(PG_AC.indexOf(m[1]));return pgVar(o,+m[2]);}
+  if((m=/^day-(\d{8})-([a-z]+)$/.exec(id))&&PG_AC.includes(m[2])&&pgDay(m[1])>=0&&pgDayS(pgDay(m[1]))===m[1]){pgVar(o,2);o.push(PG_AC.indexOf(m[2]));return pgVar(o,pgDay(m[1]));}
+  const u=[...new TextEncoder().encode(id)].slice(0,255);pgVar(o,0);o.push(u.length);o.push(...u);}
+function pgEncode(st,extra=[],ver=PG_V){// st = {l3d_missies:[..], l3d_sterren:{..}, l3d_dag:{..}}; extra/ver alleen voor tests
+  const done=st.l3d_missies||[],stars=st.l3d_sterren||{},day=st.l3d_dag||{},ids=[...done,...Object.keys(stars).filter(i=>!done.includes(i))];
+  const r1=[];pgVar(r1,ids.length);for(const id of ids){pgId(r1,id);r1.push(Math.min(15,Math.max(0,stars[id]|0))|(done.includes(id)?16:0));}
+  const ds=Object.keys(day).map(k=>[pgDay(k),day[k]|0]).filter(([d])=>d>=0).sort((p,q)=>p[0]-q[0]),r2=[];pgVar(r2,ds.length);let p=0;for(const [d,n] of ds){pgVar(r2,d-p);r2.push(Math.min(15,Math.max(0,n)));p=d;}
+  const b=[ver];for(const [t,r] of [[1,r1],[2,r2],...extra]){b.push(t);pgVar(b,r.length);b.push(...r);}const c=pgCrc(b);b.push(c>>8,c&255);
+  let s='',acc=0,n=0;for(const x of b){acc=(acc<<8)|x;n+=8;while(n>=5){s+=PG_A[(acc>>(n-5))&31];n-=5;}acc&=(1<<n)-1;}if(n)s+=PG_A[(acc<<(5-n))&31];
+  return 'L3D-'+s.match(/.{1,4}/g).join('-');}
+function pgDecode(code){// → {ok, st} of {ok:false, msg}; gooit nooit
+  const bad={ok:false,msg:'Deze code klopt niet. Kopieer hem opnieuw, helemaal.'};
+  let s=String(code||'').toUpperCase().replace(/[^0-9A-Z]/g,'');if(!s)return {ok:false,msg:'Plak eerst een code.'};
+  if(s.startsWith('L3D'))s=s.slice(3);s=s.replace(/O/g,'0').replace(/[IL]/g,'1');if(s.length<6)return bad;
+  const b=[];let acc=0,n=0;for(const ch of s){const v=PG_A.indexOf(ch);if(v<0)return bad;acc=(acc<<5)|v;n+=5;if(n>=8){b.push((acc>>(n-8))&255);n-=8;}acc&=(1<<n)-1;}
+  if(n>=5||acc)return bad;/* restbits moeten nul zijn: anders afgeknipt of gewijzigd */
+  if(b.length<3||pgCrc(b.slice(0,-2))!==((b[b.length-2]<<8)|b[b.length-1]))return bad;
+  if(b[0]!==PG_V)return b[0]>PG_V?{ok:false,msg:'Deze code komt uit een nieuwere versie. Ververs de pagina en probeer opnieuw.'}:bad;
+  const E=b.length-2;let i=1;const rd=()=>{if(i>=E)throw 0;return b[i++];},vr=()=>{let v=0,m=1,x;do{x=rd();v+=(x&127)*m;m*=128;}while(x&128&&m<2**35);return v;};
+  const st={l3d_missies:[],l3d_sterren:{},l3d_dag:{}};
+  try{while(i<E){const t=rd(),L=vr(),end=i+L;if(end>E)return bad;
+      if(t===1){const k=vr();for(let q=0;q<k;q++){const ty=vr();let id=null;
+          if(ty===0){const l=rd();const u=[];for(let z=0;z<l;z++)u.push(rd());id=new TextDecoder().decode(new Uint8Array(u));}
+          else if(ty===1){const a=PG_AC[rd()],lv=vr();id=a?`gen-${a}-${lv}`:null;}
+          else if(ty===2){const a=PG_AC[rd()],d=vr();id=a?`day-${pgDayS(d)}-${a}`:null;}
+          else id=PG_FIX[ty-3]||null;/* missie uit een nieuwere versie: onbekend hier, overslaan */
+          const f=rd();if(!id)continue;if(f&16)st.l3d_missies.push(id);if(f&15)st.l3d_sterren[id]=f&15;}}
+      else if(t===2){const k=vr();let p=0;for(let q=0;q<k;q++){p+=vr();const n=rd()&15;if(n)st.l3d_dag[pgDayS(p)]=n;}}
+      if(i>end)return bad;i=end;}/* onbekende tag: overslaan */
+  }catch(_){return bad;}
+  return {ok:true,st};}
+function pgState(){const g=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(_){return d}};return {l3d_missies:g('l3d_missies',[]),l3d_sterren:g('l3d_sterren',{}),l3d_dag:g('l3d_dag',{})};}
+function pgImport(code){// samenvoegen: gehaalde missies erbij, per missie/dag de beste sterren. Eerst alles controleren, dan pas schrijven
+  const r=pgDecode(code);if(!r.ok)return r;const cur=pgState(),inn=r.st;
+  const m=[...cur.l3d_missies];for(const id of inn.l3d_missies)if(!m.includes(id))m.push(id);
+  const s={...cur.l3d_sterren};for(const id in inn.l3d_sterren)s[id]=Math.max(s[id]|0,inn.l3d_sterren[id]);
+  const d={...cur.l3d_dag};for(const k in inn.l3d_dag)d[k]=Math.max(d[k]|0,inn.l3d_dag[k]);
+  const old={};try{for(const k of ['l3d_missies','l3d_sterren','l3d_dag'])old[k]=localStorage.getItem(k);
+    localStorage.setItem('l3d_missies',JSON.stringify(m));localStorage.setItem('l3d_sterren',JSON.stringify(s));localStorage.setItem('l3d_dag',JSON.stringify(d));}
+  catch(_){try{for(const k in old)old[k]===null?localStorage.removeItem(k):localStorage.setItem(k,old[k]);}catch(_){}return {ok:false,msg:'Opslaan lukt niet in deze browser (privévenster?). Er is niets gewijzigd.'};}
+  return {ok:true,msg:`Voortgang overgezet: ${inn.l3d_missies.length} missies, ${Object.values(inn.l3d_sterren).reduce((t,n)=>t+n,0)} ⭐. Wat hier al stond, blijft staan.`};}
+function pgShow(){const st=pgState(),n=Object.values(st.l3d_sterren).reduce((t,x)=>t+(x|0),0),r=dayStreak();
+  $('pgSum').textContent=`${st.l3d_missies.length} missies gehaald · ${n} ⭐ · reeks ${r} ${r===1?'dag':'dagen'}`;$('pgCode').value=pgEncode(st);}
+$('btnPanel').addEventListener('click',()=>{if(!$('panel').classList.contains('hidden')){$('pgMsg').textContent='';pgShow();}});
+$('pgCopy').onclick=async()=>{pgShow();const c=$('pgCode').value;let okc=false;try{await navigator.clipboard.writeText(c);okc=true;}catch(_){}
+  if(!okc){try{$('pgCode').select();okc=document.execCommand('copy');}catch(_){}}
+  $('pgMsg').textContent=okc?'✓ Gekopieerd. Plak de code op je andere apparaat.':'Kopiëren lukt niet vanzelf: selecteer de code en kopieer hem.';};
+$('pgGo').onclick=()=>{const r=pgImport($('pgIn').value);$('pgMsg').textContent=r.msg;$('pgMsg').classList.toggle('err',!r.ok);if(r.ok){$('pgIn').value='';pgShow();$('pgMsg').textContent=r.msg;}};
 function misScore(fl){// opdracht B: ⭐ gehaald · ⭐ zonder overtreding · ⭐ strakke route (≤ 1,35× de rechte lijn; ballon 1,6×), los van het tempo
   const r=MREF>0?MDIST/MREF:1,lim=ACTYPE==='balloon'?1.6:1.35,n=1+(fl?0:1)+(!fl&&r<=lim?1:0);
   return {n,txt:'⭐'.repeat(n)+'☆'.repeat(3-n)+(fl?' · overtreding':r>lim?` · route ${r.toFixed(1).replace('.',',')}× de rechte lijn: plan strakker`:' · strakke route')};}
@@ -1948,7 +2013,7 @@ function gateTick(raw){if(!GATE)return;if(raw>0)GATE.best=Math.min(GATE.best,Mat
   if(MODE==='fly'){if(!PAUSED&&!(GATE&&GATE.on))sim(dt);if(dragging){const k=Math.min(1,dt*14);camYaw+=(CT.yaw-camYaw)*k;CAM.pitch+=(CT.pitch-CAM.pitch)*k;if(pinch0)CAM.dist+=(CT.dist-CAM.dist)*k;}else if(performance.now()-REL_T>1500){const f=Math.pow(REDUCED?0:.975,dt*60);camYaw*=f;CAM.pitch*=f;}/* S1b panel: niet direct terugveren */CAM.free=Math.abs(CAM.dist-1)>.05;VZ_S+=((PAUSED?0:VZ)-VZ_S)*Math.min(1,dt*3);chase(dt);document.body.classList.toggle('bal',ACTYPE==='balloon');document.body.classList.add('flying');}else{controls.update();document.body.classList.remove('flying');}
   placePlane();acc+=dt;if(acc>.15){acc=0;hudTick();}
   const tA=performance.now();farTick();tileTick();goalVizTick(now);renderer.render(scene,camera);const tB=performance.now();placeLabels();const tC=performance.now();drawCompass();drawTape();drawMini();if(FPS)FPS.seg=[Math.round(tA-now),Math.round(tB-tA),Math.round(tC-tB),Math.round(performance.now()-tC)];})();
-window.__vfr={DATA,hrsSched,hrsActive,applyTime,set CUSTOM(c){CUSTOM=c},set TIMEMODE(m){TIMEMODE=m},TILE_ST,TILES,tileTick,chaseK,balloonSim,nearBuilt,MPT,get WIND(){return WIND},set WIND(w){WIND=w},maxTempo,turnNeed,scanAhead,userTempo,fitView,renderer,TYPE_TXT,showInfo,setTempo,REFUSED,get GEN_STEPS(){return GEN_STEPS},get GEN_RUN(){return GEN_RUN},genAsync,rtAdvice,placeLabels,extraGroups:()=>[pwGroup,windGroup,vrpGroup,rwGroup].filter(Boolean),scene,get FAIL_SHOWN(){return FAIL_SHOWN},acRect,chase,model:()=>models[ACTYPE],pickHits,ray,goalDist,decode,get INSIDE(){return INSIDE},THREE,get EXAG(){return EXAG},TOUR,tourStart,get TI_(){return TI_},scr:(x,n)=>{const v=new THREE.Vector3(x,0,-n).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];},XS,showXS,xsStart,xsClose,warnText,HG,hgNear,hgGroup,hgCyl,balloonPlan,MISSIONS,misStart,nextMission,misDone,get MISSION(){return MISSION},windAt,TAX,CLR,labels,vis,landText,builtUp,proj,goalViz,get GVPOS(){return goalViz.visible?[beacon.position.x,-beacon.position.z]:null},get LOOP(){return LOOP},tiltAngles,resetTilt(){TILT=null},get LASTGOAL(){return LASTGOAL},balloonReach,windAt,get AHEAD(){return LASTAHEAD},get TILT(){return TILT},tiltAng,set PAUSED(v){PAUSED=v},set TASK(t){TASK=t},set NOTICE(v){NOTICE=v},rtClick,RTOUT,REFUSED,FAILS,pickTask,distPoly,TASKF,newTask,BRIDGES,keyCard,keyCardClose,kbText,AIPINFO,AC,oneMenu,get CAMT(){return CT},get dbg(){const m=models[ACTYPE];return {MODE,ct:camTarget.toArray().map(a=>+a.toFixed(2)),mv:m.visible,mp:m.position.toArray().map(a=>+a.toFixed(2)),ms:m.scale.x,rot:[m.rotation.x,m.rotation.y],CHOSEN,ACTYPE,camYaw,dragging,CAM,VZ_S,hdg:PLANE.hdg,ptr:PTR.size}},camera,controls,WARNED,get NOTICE(){return NOTICE},get GOAL(){return GOAL},set GOAL(g){GOAL=g},get VRP(){return VRP},get TASK(){return TASK},lmGroup,MPT_EXTRA,genAsync,GEN_RUN,misVerify,MIS_OK,balloonSim,driftStep,genMission,genPool,GEN,planRoute,planBlocked,applies,needsClr,rmzLive,MPT,BOUNDS:[gx0,gn0,gx1,gn1],misSeries,misStars,get MDIST(){return MDIST},get MREF(){return MREF},lmScale:()=>lmGroup.children.slice(0,3).map(g=>g.scale.x.toFixed(2)).join('/'),PLANE,PROBE,get MODE(){return MODE},get ACTYPE(){return ACTYPE},get TEMPO(){return TEMPO()},get PAUSED(){return PAUSED},setMode,setTempo,keys,hudTick,showProbe,LAYERS,featsAt,governing,inNL,freeLine,startDay,daySeed,dayLog,dayStreak,dayShareText,get DAY_REQ(){return DAY_REQ},gateShow,gateTick,get GATE(){return GATE},update};
+window.__vfr={DATA,pgEncode,pgDecode,pgImport,hrsSched,hrsActive,applyTime,set CUSTOM(c){CUSTOM=c},set TIMEMODE(m){TIMEMODE=m},TILE_ST,TILES,tileTick,chaseK,balloonSim,nearBuilt,MPT,get WIND(){return WIND},set WIND(w){WIND=w},maxTempo,turnNeed,scanAhead,userTempo,fitView,renderer,TYPE_TXT,showInfo,setTempo,REFUSED,get GEN_STEPS(){return GEN_STEPS},get GEN_RUN(){return GEN_RUN},genAsync,rtAdvice,placeLabels,extraGroups:()=>[pwGroup,windGroup,vrpGroup,rwGroup].filter(Boolean),scene,get FAIL_SHOWN(){return FAIL_SHOWN},acRect,chase,model:()=>models[ACTYPE],pickHits,ray,goalDist,decode,get INSIDE(){return INSIDE},THREE,get EXAG(){return EXAG},TOUR,tourStart,get TI_(){return TI_},scr:(x,n)=>{const v=new THREE.Vector3(x,0,-n).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];},XS,showXS,xsStart,xsClose,warnText,HG,hgNear,hgGroup,hgCyl,balloonPlan,MISSIONS,misStart,nextMission,misDone,get MISSION(){return MISSION},windAt,TAX,CLR,labels,vis,landText,builtUp,proj,goalViz,get GVPOS(){return goalViz.visible?[beacon.position.x,-beacon.position.z]:null},get LOOP(){return LOOP},tiltAngles,resetTilt(){TILT=null},get LASTGOAL(){return LASTGOAL},balloonReach,windAt,get AHEAD(){return LASTAHEAD},get TILT(){return TILT},tiltAng,set PAUSED(v){PAUSED=v},set TASK(t){TASK=t},set NOTICE(v){NOTICE=v},rtClick,RTOUT,REFUSED,FAILS,pickTask,distPoly,TASKF,newTask,BRIDGES,keyCard,keyCardClose,kbText,AIPINFO,AC,oneMenu,get CAMT(){return CT},get dbg(){const m=models[ACTYPE];return {MODE,ct:camTarget.toArray().map(a=>+a.toFixed(2)),mv:m.visible,mp:m.position.toArray().map(a=>+a.toFixed(2)),ms:m.scale.x,rot:[m.rotation.x,m.rotation.y],CHOSEN,ACTYPE,camYaw,dragging,CAM,VZ_S,hdg:PLANE.hdg,ptr:PTR.size}},camera,controls,WARNED,get NOTICE(){return NOTICE},get GOAL(){return GOAL},set GOAL(g){GOAL=g},get VRP(){return VRP},get TASK(){return TASK},lmGroup,MPT_EXTRA,genAsync,GEN_RUN,misVerify,MIS_OK,balloonSim,driftStep,genMission,genPool,GEN,planRoute,planBlocked,applies,needsClr,rmzLive,MPT,BOUNDS:[gx0,gn0,gx1,gn1],misSeries,misStars,get MDIST(){return MDIST},get MREF(){return MREF},lmScale:()=>lmGroup.children.slice(0,3).map(g=>g.scale.x.toFixed(2)).join('/'),PLANE,PROBE,get MODE(){return MODE},get ACTYPE(){return ACTYPE},get TEMPO(){return TEMPO()},get PAUSED(){return PAUSED},setMode,setTempo,keys,hudTick,showProbe,LAYERS,featsAt,governing,inNL,freeLine,startDay,daySeed,dayLog,dayStreak,dayShareText,get DAY_REQ(){return DAY_REQ},gateShow,gateTick,get GATE(){return GATE},update};
 
 </script>
 </body>

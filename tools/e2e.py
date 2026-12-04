@@ -1132,6 +1132,54 @@ async def d_daily(a):  # BACKLOG P2-D (Christian 23 nov): dagelijkse uitdaging: 
         if m2.get('day'): break
     ok(m2.get('legs') == legs, f'andere dagopdracht na herladen: {m2.get("legs")} vs {legs}')
 
+async def d_progress_code(a):  # #34 (4 dec): voortgang als tekstcode met controlegetal. Export → wissen → import = identieke stand; foute code = nette melding, niets gewijzigd
+    st = {'l3d_missies': ['vught', 'tmag', 'gen-glider-3', 'day-20261204-motor', 'zz-onbekend-2027'],
+          'l3d_sterren': {'vught': 3, 'tmag': 2, 'gen-glider-3': 3, 'day-20261204-motor': 2, 'lely': 1, 'zz-onbekend-2027': 1, 'gen-balloon-12@4,5': 2},
+          'l3d_dag': {'20261202': 1, '20261203': 2, '20261204': 3}}
+    keys = list(st)
+    snap = '()=>JSON.stringify(Object.fromEntries(["l3d_missies","l3d_sterren","l3d_dag","l3d_keys_seen"].map(k=>[k,localStorage.getItem(k)])))'
+    async def open_panel():
+        if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
+        await a.hit('#btnPanel'); ok(await a.menus_open() == ['panel'], f'Weergave niet als enig menu open: {await a.menus_open()}')
+    await a.ev('s=>{for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]));localStorage.setItem("l3d_keys_seen","1")}', st)
+    await open_panel()
+    code = await a.ev('()=>document.getElementById("pgCode").value')
+    ok(code.startswith('L3D-') and 20 < len(code) <= 200, f'code vreemd of te lang ({len(code)}): {code}')
+    sm = await a.ev('()=>document.getElementById("pgSum").textContent')
+    ok('4 missies' in sm or '5 missies' in sm, f'samenvatting: {sm}')
+    # knoppen en invoer ≥ 44 px; liggend past het menu in een derde van het scherm
+    for sel in ('#pgCopy', '#pgGo', '#pgIn'):
+        h = await a.ev(f'()=>document.querySelector("{sel}").getBoundingClientRect().height'); ok(h >= 44, f'{sel} {h:.0f} px hoog (< 44)')
+    if a.form == 'p7l':
+        w = await a.ev('()=>document.getElementById("panel").getBoundingClientRect().width/innerWidth'); ok(w <= .34, f'menu liggend {w:.0%} van de breedte (> 1/3)')
+    await a.hit('#pgCopy'); m = await a.ev('()=>document.getElementById("pgMsg").textContent'); ok('opie' in m, f'kopiëren zonder melding: {m!r}')
+    # ander apparaat: alles weg, herladen, plakken
+    await a.ev('()=>{for(const k of ["l3d_missies","l3d_sterren","l3d_dag"])localStorage.removeItem(k)}')
+    await a.pg.reload(); await a.frames(3)
+    await open_panel()
+    before = await a.ev(snap)
+    tampered = code[:-2] + ('A' if code[-2] != 'A' else 'B') + code[-1]
+    mid = code[:10] + ('7' if code[10] != '7' else '8') + code[11:]
+    for bad in ('', 'hallo', code[:-3], code[:len(code) // 2], tampered, mid, code + 'Q', 'L3D-' + '0' * 8):
+        await a.pg.fill('#pgIn', bad); await a.hit('#pgGo')
+        m = await a.ev('()=>document.getElementById("pgMsg").textContent')
+        ok(m and ('klopt niet' in m or 'Plak' in m), f'foute code {bad!r}: geen nette melding ({m!r})')
+        ok(await a.ev(snap) == before, f'foute code {bad!r} veranderde de stand')
+    await a.pg.fill('#pgIn', '  ' + code.lower().replace('-', ' ') + '\n'); await a.hit('#pgGo')
+    m = await a.ev('()=>document.getElementById("pgMsg").textContent'); ok('overgezet' in m.lower(), f'goede code (kleine letters, spaties) niet aangenomen: {m!r}')
+    got = await a.ev('k=>Object.fromEntries(k.map(x=>[x,JSON.parse(localStorage.getItem(x))]))', keys)
+    ok(got == st, f'stand na import ≠ origineel:\n{got}\n{st}')
+    ok(await a.ev('()=>localStorage.getItem("l3d_keys_seen")') == '1', 'import raakte een sleutel buiten de voortgang')
+    # importeren op een apparaat met eigen voortgang = samenvoegen, beste sterren blijven
+    await a.ev('()=>{localStorage.setItem("l3d_sterren",JSON.stringify({vught:1,peel:2}));localStorage.setItem("l3d_missies",JSON.stringify(["peel"]))}')
+    await a.pg.fill('#pgIn', code); await a.hit('#pgGo')
+    s2 = await a.ev('()=>JSON.parse(localStorage.getItem("l3d_sterren"))'); ok(s2.get('vught') == 3 and s2.get('peel') == 2, f'samenvoegen: {s2}')
+    # vooruit compatibel: onbekend veld in de code → negeren; nieuwere hoofdversie → nette melding
+    r = await a.ev('s=>{const v=window.__vfr;localStorage.clear();const c=v.pgEncode(s,[[99,[1,2,3,4,5]]]);const ok1=v.pgImport(c);const c2=v.pgEncode(s,[],2);const r2=v.pgImport(c2);return {ok1,r2,st:localStorage.getItem("l3d_dag")}}', st)
+    ok(r['ok1'].get('ok') and r['st'] and not r['r2'].get('ok') and 'nieuwere' in r['r2'].get('msg', ''), f'versie/onbekend veld: {r}')
+    await a.no_errs('voortgangscode')
+EXTRA_DET.append(('voortgangscode', d_progress_code))
+
 async def d_tap_notice(a):  # Fleur 14 nov: tik op een melding = verder (nu "lege melding onderin")
     await a.hit('#modal [data-ac=glider]'); await a.frames(3)
     st = await a.v('v.PLANE')
