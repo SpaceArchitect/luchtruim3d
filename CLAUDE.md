@@ -183,7 +183,10 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - `docs/BACKLOG.md`: **de enige backlog**, op prioriteit (P0–P4, open vragen, niet doen). Alles wat nog moet of
   kan, staat hier; nieuwe feedback (chat, app-issues, testers) eerst hier. Klaar = schrappen + regel in LOG.
 - `docs/OPDRACHT-<datum>.md`: een uitgewerkte opdracht van Christian. De nieuwste waar STATUS naar
-  verwijst, is leidend; lees hem na STATUS. Nu: `docs/OPDRACHT-23nov.md`.
+  verwijst, is leidend; lees hem als STATUS of een story ernaar verwijst. Nu: `docs/OPDRACHT-23nov.md`.
+- **Vaste leesstof per sessie (voorstel Boyd 4 dec):** lees bij de start CLAUDE.md, STATUS en van BACKLOG de kop plus P0–P1
+  (tot `## P2`). Van LOG alleen het blok "in het kort" en de laatste ±10 regels. Al het andere (rest van BACKLOG, LOG, OPDRACHT,
+  KENNIS, archief) zoek je gericht op (grep op #nr of trefwoord) als je werk het raakt. Dat is ±35 kB in plaats van ±86 kB per start.
 - Input van Christian buiten een werksessie (bijv. in een chat) komt altijd in de repo
   (STATUS/OPDRACHT/LOG), niet alleen in een projectdoc: geplande sessies lezen alleen de repo.
 - `docs/LOG.md`: beslissingen en lessen, één regel per stuk, met datum. Alleen toevoegen. Per kalendermaand archiveren: in de eerste opruimronde na het einde van een maand verplaats je de regels van die hele maand ongewijzigd naar
@@ -209,33 +212,9 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
   onderwerp) of als een kleiner model volstaat (bv. Sonnet voor teksten, data of
   routinefixes; Opus voor ontwerp, lastige bugs en de briefing).
 
-## 📚 Vastgelegde kennis (uit de projectdocs 03–09, 23 nov)
-
-**AIP (AIRAC 11-2026; bij elke AIRAC opnieuw toetsen):**
-- Eindhoven TMA gaat voor op Nieuw Milligen TMA D (ENR 2.1: overlappende delen uitgesloten). TMA D = E 1500 ft–FL065, B FL065–FL195.
-- TMZ D: ondergrens 1200 ft AMSL alleen op werkdagen 09–17 lokaal, anders 2500 ft. Geldt niet in de CTR's De Peel, Eindhoven,
-  Gilze-Rijen, Kleine-Brogel, Niederrhein en Volkel, en niet in EHAAGLD087 Malden (2500 ft–FL045). Hang/paraglider: altijd 2500 ft.
-- CTR's (klasse D): Eindhoven en De Peel 07–24 lokaal (Eindhoven Tower 131.005); Volkel en Gilze-Rijen ma–vr 08:00–16:45, niet op
-  feestdagen; daarbuiten de RMZ. Eindhoven TMA oversteken: Eindhoven Arrival 132.530.
-- In een CTR is klaring nodig; uitluisteren is niet genoeg. VFR-transponder 7000 tenzij ATC anders zegt. **Wél frequency monitoring codes (FMC)**
-  (ENR 1.2, AIRAC 11-2026): TMZ Schiphol Area (onder Schiphol TMA 1, 500–1500 ft AMSL) verplicht 124.300 uitluisteren + 7020
-  (zweef/hang/para/paramotor/model vrijgesteld); in Rotterdam TMA 1+2 bij alleen uitluisteren op 122.990 → 7010; onder Rotterdam TMA 1+2
-  sterk aanbevolen 124.300 + 7020. Bij tweeweg-contact geen FMC maar 7000. Valt nu buiten de regio; nodig bij heel NL. **Squawk alleen tonen bij een TMZ** (7000, of 7020 in de TMZ Schiphol Area) (Christian: anders lijkt het alsof je erin mag).
-- Feestdagen: AIP GEN 2.1 §6 (11 dagen; Pasen en Pinksteren berekend). AIP SUP 03/2022 (Lelystad TMA 3–5, Nieuw Milligen TMA
-  B/C2/E) inbouwen zodra de regio die TMA's bevat.
-- **Geverifieerd 28 nov (eAIP AIRAC 12-2026):** EHEH AD 2.17/2.18: CTR Eindhoven (D, GND–3000 ft AMSL) 0600–2300 UTC (zomer 0500–2200) = 07–24 lokaal;
-  ATS-eenheid = Eindhoven Tower 131.005 → **de CTR in = eerst Tower**; Eindhoven Arrival 132.530 alleen voor 'VFR traffic crossing Eindhoven TMA';
-  Tower: 'Outside OPR HR contact Dutch MIL Info 132.350'. ENR 2.2: RMZ Eindhoven en RMZ De Peel GND–3000 ft AMSL, 2300–0600 UTC (zomer 2200–0500),
-  Dutch MIL Info 132.350 → buiten de openingstijden is de CTR niet actief en geldt de RMZ.
-- **Nog te verifiëren:** Niederrhein TMZ (squawk 6101 + Langen Radar 119.110? bron was een AI-overzicht → DFS-AIP, niet in de LVNL-spiegel).
-
-**Licenties:** LVNL Geoportaal CC BY 4.0 · OSM ODbL ("© OpenStreetMap-bijdragers") · three.js MIT · Natural Earth publiek domein · Copernicus DEM GLO-30 (vrij met bronvermelding © DLR/Airbus, COPERNICUS EU/ESA; reliëf, 2 dec).
-
-**Open ideeën en "niet doen":** staan in `docs/BACKLOG.md`.
-
-**Feedback eerste gebruikers (14 nov; geen vliegers):** Fleur (iPhone): tik op een melding = verder; toestel wisselen moeilijk te
-vinden; liggend minder overzichtelijk. Boyd: kon het doel van zijn opdracht niet vinden → doel altijd zichtbaar maken. Karen:
-"leuke training tool". Feedback van echte vliegers ontbreekt nog → feedbackkanaal (opdracht I).
+## 📚 Vastgelegde kennis
+AIP-kennis (TMZ D, CTR-tijden, FMC/squawks, feestdagen, AIP SUP, wat nog te verifiëren is), licenties en de feedback van de eerste
+gebruikers staan in **`docs/KENNIS.md`**. Lees die bij AIRAC-werk en bij alles wat de AIP raakt. Ideeën en "niet doen": `docs/BACKLOG.md`.
 
 ## 🧠 Lessen die we al betaald hebben
 
