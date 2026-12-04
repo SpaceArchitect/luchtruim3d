@@ -65,9 +65,9 @@
     <p class="disc">⚠ <b>Alleen voor educatie.</b> De AIP van LVNL is leidend.</p>
     <div class="tiles">
       <button class="tile" onclick="go('')"><span class="t"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3v15M15 6v15" stroke="currentColor" stroke-width="2"/></svg>Kaart verkennen</span><small>Tik op de grond: wat hangt erboven?</small></button>
-      <button class="tile" onclick="go('missie')"><span class="t"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Missies</span><small>Vlieg naar een doel, met één leerdoel per missie</small><span class="badge">5 van 14 gehaald</span></button>
+      <button class="tile" onclick="go('missie','Missies: kies je toestel')"><span class="t"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Missies</span><small>Vlieg naar een doel, met één leerdoel per missie</small><span class="badge">5 van 14 gehaald</span></button>
       <button class="tile" onclick="go('vlucht')"><span class="t"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>Verkenningsvlucht</span><small>Vrij rondvliegen, geen opdracht</small></button>
-      <button class="tile day" onclick="go('')"><span class="t"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/></svg>Uitdaging van vandaag</span><small>Voor iedereen dezelfde · vr 4 dec</small><span class="badge">reeks: 3 dagen</span></button>
+      <button class="tile day" onclick="go('missie','Uitdaging van vandaag: kies je toestel')"><span class="t"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/></svg>Uitdaging van vandaag</span><small>Voor iedereen dezelfde · vr 4 dec</small><span class="badge">reeks: 3 dagen</span></button>
     </div>
     <div class="row"><button class="link" onclick="go('tour')">🎬 Rondleiding opnieuw</button><span class="note" style="margin:0">AIRAC 26 nov 2026</span></div>
   </div></div>
@@ -77,7 +77,7 @@
 <section class="scr" id="missie">
   <div class="dim"><div class="box" role="dialog" aria-label="Kies je toestel">
     <button class="back" onclick="go('kies')">← Terug</button>
-    <h2>Missies: kies je toestel</h2>
+    <h2 id="misT">Missies: kies je toestel</h2>
     <div class="tiles ac3">
       <button class="tile" onclick="go('')"><span class="t"><svg viewBox="0 0 40 20" width="30" height="15"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg>Zweef</span><small>55 kt · thermiek</small><span class="badge">3 van 6</span></button>
       <button class="tile" onclick="go('')"><span class="t"><svg viewBox="0 0 40 20" width="30" height="15"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg>Motor</span><small>100 kt · klaring vragen</small><span class="badge">2 van 5</span></button>
@@ -112,7 +112,7 @@ document.querySelectorAll(touch?'.kb':'.touch').forEach(e=>e.style.display='none
 function place(){const hl=document.getElementById('hl'),m=innerWidth<=700;
   // markeert Eindhoven CTR op de achtergrond-screenshot
   Object.assign(hl.style,m?{left:'12%',top:'50%',width:'76%',height:'12%'}:{left:'470px',top:'360px',width:'300px',height:'170px'});}
-function go(s){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===s));
+function go(s,t){if(t)document.getElementById('misT').textContent=t;document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===s));
   document.getElementById('home').hidden=!!s;history.replaceState(null,'','?s='+s);place();}
 go(new URLSearchParams(location.search).get('s')??'kies');
 </script>
