@@ -46,6 +46,9 @@ De rest blijft van claude_boyd, maar je mag het wel mergen.
 6. **Beslissingen** (overdracht Boyd §3): kies volgens WERKAFSPRAKEN §8 de aanbevolen standaard. Zet in STATUS wat je gekozen hebt en wat Christian nog moet beslissen.
    Christian echt nodig: #28 toestelmodellen, #50 generator landelijk (advies A), #60 branches opruimen, en de 4 vragen van de UX-mock (#21).
 
+## Werkafspraken v2 (18:30)
+Vanaf nu merget claude_boyd zijn eigen groene PR's naar develop (WERKAFSPRAKEN §7). Merget hij vanavond iets uit de stapel, sla dat dan over.
+
 ## Bugs van Christian
 Christian heeft op 4 dec in een andere chat bugs verzameld. Die komen als issue (label `feedback`) of rechtstreeks in BACKLOG. Neem ze op volgens de normale volgorde: AIRAC, dan bugs, dan de rest.
 Een bug op live kan dus vóór stap 3 gaan.
