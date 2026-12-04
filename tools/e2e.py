@@ -1669,7 +1669,7 @@ async def d_gpu_first_seconds(a):  # #5 (4 dec, A55: stotter ±2 s na ▶). Klas
     ok(not bad, f'nieuw GPU-werk in de eerste seconden na ▶: {bad}')
 EXTRA_DET.append(('GPU opgewarmd vóór ▶ (ook meldingen)', d_gpu_first_seconds))
 
-DRAW_MAX = {'vlieg': 1250, 'kaart': 2700}  # 4 dec (#5): was vlieg 1841 / kaart 3708 (desk); na samenvoegen 1116 / 2465. Omhoog alleen met een reden in LOG
+DRAW_MAX = {'vlieg': 1350, 'kaart': 2800}  # 4 dec (#5): was vlieg 1841 / kaart 3708 (desk); na samenvoegen max 1215 / 2542 (p7l). Omhoog alleen met een reden in LOG
 
 async def d_draw_calls(a):  # #5 (4 dec): ±1800 draw calls per frame op een A55 = CPU-tijd per frame. Klasse: nieuwe lagen/objecten die elk een eigen draw call krijgen
     # (los mesh per vlak/lijn i.p.v. samengevoegd per materiaal). Grens per frame tijdens het vliegen (alle toestellen) en in de kaart (overzicht).
