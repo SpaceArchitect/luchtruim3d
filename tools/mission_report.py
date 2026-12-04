@@ -1,5 +1,5 @@
 """Missierapport: vliegt (plant) elke missie en meet hoe moeilijk hij echt is.
-Gebruik: python tools/mission_report.py [--json pad]
+Gebruik: python tools/mission_report.py [--json pad] [--fly] [--gen N] [--ac balloon]
 Per poot: rechte lijn, route met klaring, route zonder klaring (omvliegen/stijgen/dalen), hoogtes, conflictgebieden op de rechte lijn."""
 import asyncio, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,8 +28,9 @@ async def main():
             for l in r.get('legs', []):
                 c, n = l['clr'], l['noclr']
                 print(f"   → {l['to']:22} recht {l['d']:5} km · met klaring {c and c['len']} {c and c['alts']} · zonder {n and n['len']} {n and n['alts']} · {l['ms']} ms · op de lijn: {', '.join(l['on'])}")
+        ACS = tuple(sys.argv[sys.argv.index('--ac') + 1].split(',')) if '--ac' in sys.argv else ('glider', 'motor', 'balloon')  # bv. --ac balloon
         if '--fly' in sys.argv:  # elke vaste missie echt uitvliegen (route zonder klaring waar die bestaat) en meten
-            for ac in ('glider', 'motor', 'balloon'):
+            for ac in ACS:
                 await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
                 for mid in await a.ev('(ac)=>window.__vfr.MISSIONS.filter(m=>m.ac===ac).map(m=>m.id)', ac):
                     st = {}
@@ -38,7 +39,7 @@ async def main():
                     except Exception as ex: st['fout'] = str(ex)[:120]
                     print(f"VLUCHT {mid:10} {json.dumps(st, ensure_ascii=False)}")
         if '--gen' in sys.argv:
-            for ac in ('glider', 'motor', 'balloon'):
+            for ac in ACS:
                 for L in range(1, int(sys.argv[sys.argv.index('--gen') + 1]) + 1):
                     r = await a.ev('''([ac,L])=>{const v=window.__vfr,t=performance.now(),m=v.genMission(ac,L);return m&&{id:m.id,lvl:m.lvl,legs:m.legs,alt:m.alt,brief:m.brief,goal:m.goal,ms:Math.round(performance.now()-t)}||{id:ac+L,none:1,ms:Math.round(performance.now()-t)}}''', [ac, L])
                     print(f"{r['id']:16} {r['ms']:5} ms", 'GEEN' if r.get('none') else f"lvl{r['lvl']} {r['alt']} ft · {r['brief'][:110]} · {r['goal'][:40]}")

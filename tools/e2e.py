@@ -103,7 +103,7 @@ class App:
         await s.frames(3)
         ok(await s.v('v.MODE') == 'fly' and await s.v('v.ACTYPE') == ac, f'niet in vliegmodus met {ac}')
     async def place(s, x, n, alt, hdg, paused=False):
-        await s.ev('([x,n,a,h,p])=>{const v=window.__vfr;Object.assign(v.PLANE,{x,n,alt:a,hdg:h,bank:0,pitch:0});v.NOTICE="";v.PAUSED=p;v.WARNED.clear();v.FAILS.clear();v.CLR.clear();v.REFUSED.clear();v.GOAL=null;v.TASK="";v.hudTick()}', [x, n, alt, hdg, paused])
+        await s.ev('([x,n,a,h,p])=>{const v=window.__vfr;Object.assign(v.PLANE,{x,n,alt:a,hdg:h,bank:0,pitch:0,vs:0,heat:0});v.NOTICE="";v.PAUSED=p;v.WARNED.clear();v.FAILS.clear();v.CLR.clear();v.REFUSED.clear();v.GOAL=null;v.TASK="";v.hudTick()}', [x, n, alt, hdg, paused])
 
 async def new_app(p, b, form, url):
     spec = FORMS[form]
@@ -869,6 +869,33 @@ async def d_hg_ring_ground(a):  # Christian 25 nov: grondring van lier-/zweef-/m
     ok(r['n'] > 10, f'te weinig grondringen: {r["n"]}')
     ok(not r['bad'], f'ring niet op de cilindervoet/grond (naam, ring-y, voet-y in km): {r["bad"]}')
 
+async def d_balloon_inertia(a):  # #49a (4 dec, OPDRACHT-21nov blok 6): branden/dalen werkt met traagheid: niet direct, en na loslaten loopt het ±10 s uit.
+    # Gemeten over veel frames (vliegtijd = wandtijd × tempo), niet één frame; de app draait zelf (geen eigen stappen).
+    await a.hit('#modal [data-ac=balloon]'); await a.frames(2)
+    st = await a.v('v.PLANE')
+    for sign, key in ((1, 'arrowup'), (-1, 'arrowdown')):
+        await a.place(st['x'], st['n'], 2500, st['hdg'], paused=True)
+        tl = await a.ev('''([key])=>new Promise(res=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident);
+          v.GOAL=null;v.TASK="";v.setTempo(2);v.NOTICE="";v.PAUSED=false;const T=v.TEMPO,out=[];let last=null,t=0,rel=null;
+          const f=now=>{if(last!==null)t+=Math.min(.1,(now-last)/1000)*T;last=now;/* zelfde dt-begrenzing als de app-lus */if(v.PAUSED||v.NOTICE){v.NOTICE="";v.PAUSED=false;}
+            if(t<12)v.keys[key]=true;else{if(rel===null)rel=t;v.keys[key]=false;}out.push([+t.toFixed(2),v.PLANE.alt]);if(t<30)requestAnimationFrame(f);else{v.keys[key]=false;res({out,rel})}};requestAnimationFrame(f)})''', [key])
+        pts, rel = tl['out'], tl['rel']
+        def rate(t0, t1):  # ft/min vliegtijd over een venster (gemiddeld over alle frames erin)
+            w = [p for p in pts if t0 <= p[0] <= t1]
+            ok(len(w) >= 3, f'te weinig frames tussen {t0} en {t1} s: {len(w)}')
+            return (w[-1][1] - w[0][1]) / (w[-1][0] - w[0][0]) * 60 * sign
+        fpm = await a.v('v.AC.balloon.fpm')
+        r0, r_full = rate(0, 1.5), rate(9, 12)
+        ok(r0 < .3 * fpm, f'ballon {key}: reageert direct ({r0:.0f} ft/min in de eerste 1,5 s): geen traagheid')
+        ok(r_full > .7 * fpm, f'ballon {key}: na 10 s nog niet op snelheid ({r_full:.0f} ft/min)')
+        r_a, r_b, r_c = rate(rel, rel + 3), rate(rel + 4, rel + 7), rate(rel + 14, rel + 18)
+        ok(r_a > .5 * fpm and r_b > .1 * fpm, f'ballon {key}: loopt na loslaten niet ±10 s uit ({r_a:.0f}, {r_b:.0f} ft/min)')
+        ok(abs(r_c) < .1 * fpm, f'ballon {key}: blijft na 15 s nog {r_c:.0f} ft/min gaan (moet tot rust komen)')
+        mono = [pts[i + 1][1] - pts[i][1] for i in range(len(pts) - 1) if rel <= pts[i][0] <= rel + 6]
+        ok(all(d * sign >= -0.5 for d in mono), f'ballon {key}: hoogte springt terug tijdens de uitloop')
+
+EXTRA_DET.append(('ballon: traagheid branden/dalen', d_balloon_inertia))
+
 async def d_vario_real(a):  # Christian 25 nov: vario toonde altijd de vaste stijgsnelheid (400 ft/min), niet hoe hard je echt stijgt
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     st = await a.v('v.PLANE')
@@ -1270,8 +1297,7 @@ async def d_winch_sites(a):  # backlog 15 nov: schermvlieg-/lierterreinen ontbra
 FLY_STEP = '''(noClr)=>{const v=window.__vfr,g=v.GOAL;if(!g)return {end:v.NOTICE||''};
   if(v.ACTYPE==='balloon'){const gk=g.name+g.li;if(window.__wpk!==gk){window.__wpk=gk;const d=Math.hypot(g.x-v.PLANE.x,g.n-v.PLANE.n);window.__bp={pl:v.balloonPlan(v.PLANE.x,v.PLANE.n,[g.x,g.n],d,v.PLANE.alt),d,s:0};window.__alts=new Set();}
     const B=window.__bp;if(!B.pl)return {n:'GEEN HOOGTEPLAN',p:false,fails:['geen hoogteplan'],alt:v.PLANE.alt};
-    if(!v.PAUSED){const [a1,a2,fr]=B.pl,t=B.s<B.d*fr?a1:a2,w=v.windAt(v.PLANE.alt),rate=v.AC.balloon.fpm/Math.max(1,w.kt*1.852/60);v.PLANE.alt+=Math.sign(t-v.PLANE.alt)*Math.min(Math.abs(t-v.PLANE.alt),rate*.2);
-      [v.PLANE.x,v.PLANE.n]=v.driftStep(v.PLANE.x,v.PLANE.n,v.PLANE.alt,.2);B.s+=.2;window.__alts.add(t);}
+    if(!v.PAUSED){const [a1,a2,fr]=B.pl,t=B.s<B.d*fr?a1:a2;/* #49a: zelfde traagheidsmodel als de app en de planner */[v.PLANE.x,v.PLANE.n,v.PLANE.alt]=v.balloonStep(v.PLANE.x,v.PLANE.n,v.PLANE.alt,v.PLANE,t,.2);B.s+=.2;window.__alts.add(t);}
     v.hudTick();return {n:v.NOTICE||'',p:v.PAUSED,open:null,fails:[...v.FAILS.values()],alt:v.PLANE.alt};}
   const gk=g.name+g.li;if(window.__wpk!==gk){window.__wpk=gk;const from=[v.PLANE.x,v.PLANE.n],to=[g.x,g.n],o={ac:v.ACTYPE};
     const M=v.MISSION,land=M&&M.land&&g.li===M.legs.length-1?M.land:0;/* landdoel: een route die te hoog boven het veld eindigt is geen oplossing */
