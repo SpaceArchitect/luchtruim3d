@@ -98,7 +98,8 @@ class App:
         e = [x for x in s.errs if 'favicon' not in x]
         ok(not e, f'JS-fouten ({where}): {e[:3]}')
     async def shot(s, name):
-        os.makedirs(SHOTS, exist_ok=True); await s.pg.screenshot(path=f'{SHOTS}/{s.form}_{name}.png')
+        os.makedirs(SHOTS, exist_ok=True); name = ''.join(c if c.isalnum() or c in '-_.' else '_' for c in name)  # geen ':' e.d.: upload-artifact weigert die (CI 4 dec)
+        await s.pg.screenshot(path=f'{SHOTS}/{s.form}_{name}.png')
     async def fly(s, ac):  # via de echte knoppen naar vliegen met toestel ac
         if not await s.visible('#modal [data-ac=%s]' % ac):
             if await s.v('v.MODE') != 'fly': await s.hit('#btnMode')
@@ -143,6 +144,11 @@ async def d_vendor_three(a):  # #57 (4 dec): three.js komt uit vendor/ in de rep
     ext = await a.ev('()=>performance.getEntriesByType("resource").map(r=>r.name).filter(n=>!n.startsWith(location.origin)&&/\\.(m?js)(\\?|$)/.test(n))')
     ok(not ext, f'scripts van buiten geladen: {ext[:3]}')
     ok(await a.ev('()=>!!window.__vfr&&!!window.__vfr.THREE'), 'app start niet met three.js uit vendor/')
+    # hele klasse (4 dec, claude_chris): elke three/addons-import in index.html moet in vendor/ staan. BufferGeometryUtils (heel NL) ontbrak na de merge van #57 + #14: app startte niet
+    import re as _re
+    html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    miss = [m for m in sorted(set(_re.findall(r"three/addons/([\w/]+\.js)", html))) if not os.path.isfile(os.path.join(VENDOR, 'three-0.160.0', 'addons', m))]
+    ok(not miss, f'three/addons ontbreekt in vendor/: {miss}')
 EXTRA_DET.append(('three.js uit vendor/', d_vendor_three))
 
 # ---------------- smoke ----------------
