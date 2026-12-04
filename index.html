@@ -629,7 +629,10 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.data
 // ---------- aanklikken ----------
 const ray=new THREE.Raycaster();const down={x:0,y:0};
 renderer.domElement.addEventListener('pointerdown',e=>{down.x=e.clientX;down.y=e.clientY;});
-renderer.domElement.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)return;
+/* iPhone (WebKit, testpoort 4 dec): na een tik op de kaart vuurt WebKit de 'click' af op wat er dán onder de vinger ligt. Opent de tik een paneel (doorsnede, sonde),
+   dan raakte die klik het ✕ van dat nieuwe paneel en ging het meteen weer dicht. Een klik buiten het canvas vlak na een tik op het canvas is zo'n spookklik: negeren. */
+let TAP_T=0;addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)TAP_T=0;},true);/* nieuwe echte aanraking elders = geen spookklik */addEventListener('click',e=>{if(performance.now()-TAP_T<500&&e.target!==renderer.domElement){e.stopPropagation();e.preventDefault();TAP_T=0;}},true);
+renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerType==='touch')TAP_T=performance.now();if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)return;
   if(MODE==='map'){probeAt(e);return;}
   ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),camera);
   const hits=pickHits();
