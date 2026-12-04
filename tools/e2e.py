@@ -1629,6 +1629,51 @@ async def d_balloon_builtup(a):  # 0c (Christian 28 nov, 'Drijf naar Lent'): doe
     await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.frames(10)
     n2 = await a.v('v.NOTICE') or ''; ok('Boven bebouwing' not in n2, f'melding komt steeds terug (moet één keer zolang je laag boven de stad blijft): {n2[:120]!r}')
 
+GL_COUNT = """()=>{const v=window.__vfr,gl=v.renderer.getContext();if(gl.__w5)return;gl.__w5=1;const C=window.__G5={on:false,n:{},F:[],D:[]};
+  for(const n of ['compileShader','linkProgram','createTexture','texImage2D','texStorage2D','createBuffer','bufferData']){const f=gl[n];if(!f)continue;gl[n]=function(...x){if(C.on)C.n[n]=(C.n[n]||0)+1;return f.apply(this,x)}}
+  const ra=window.requestAnimationFrame;let last=0;const tick=t=>{if(C.on){if(last)C.F.push(Math.round(t-last));C.D.push(v.renderer.info.render.calls)}last=t;ra(tick)};ra(tick);}"""
+
+async def gate_off(a):
+    for _ in range(200):
+        if await a.ev('()=>document.getElementById("loadScr").classList.contains("off")'): return
+        await a.wait(100)
+    raise Fail('laadscherm na 20 s nog niet weg')
+
+async def d_gpu_first_seconds(a):  # #5 (4 dec, A55: stotter ±2 s na ▶). Klasse: alles wat de GPU voor het eerst ziet (programma, textuur, buffer) hoort onder het laadscherm,
+    # ook wat pas na ▶ in beeld komt: waarschuwingen/meldingen (hier NIET weggedrukt, anders dan d_no_new_gpu), doelbaken, andere toestellen. Telt renderer.info.programs
+    # en memory.textures plus de WebGL-aanroepen vanaf 'laadscherm weg' tot 4 s vliegen na ▶. Headless ziet de stotter zelf niet, wél of er iets nieuws gecompileerd/geüpload wordt.
+    await a.ev(GL_COUNT)
+    bad = []
+    for ac in ('glider', 'motor', 'balloon'):
+        await a.fly(ac); await gate_off(a)
+        pre = await a.v('[v.renderer.info.programs.length,v.renderer.info.memory.textures]')
+        await a.ev('()=>{const C=window.__G5;C.n={};C.F=[];C.D=[];C.on=true}')
+        await a.hit('#btnPause'); await a.wait(4000)
+        r = await a.ev('()=>{const C=window.__G5;C.on=false;return {n:C.n,F:C.F.slice(0,12)}}')
+        post = await a.v('[v.renderer.info.programs.length,v.renderer.info.memory.textures]')
+        print(f'    [{a.form}] {ac}: programma\'s {pre[0]}→{post[0]}, texturen {pre[1]}→{post[1]}, eerste frames na ▶ {r["F"]} ms', flush=True)
+        if post != pre or r['n']: bad.append(f'{ac}: programma\'s {pre[0]}→{post[0]}, texturen {pre[1]}→{post[1]}, gl {r["n"]}')
+        await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=true}')
+    ok(not bad, f'nieuw GPU-werk in de eerste seconden na ▶: {bad}')
+EXTRA_DET.append(('GPU opgewarmd vóór ▶ (ook meldingen)', d_gpu_first_seconds))
+
+DRAW_MAX = 1400  # 4 dec (#5): was 1837 (desktop, glider, regio); na mergeStatic ±1350. Omhoog alleen met een reden in LOG
+
+async def d_draw_calls(a):  # #5 (4 dec): ±1800 draw calls per frame op een A55 = CPU-tijd per frame. Klasse: nieuwe lagen/objecten die elk een eigen draw call krijgen
+    # (los mesh per vlak/lijn i.p.v. samengevoegd per materiaal). Grens per frame tijdens het vliegen (alle toestellen) en in de kaart (overzicht).
+    await a.ev(GL_COUNT)
+    res = {}
+    await a.frames(5); res['kaart'] = await a.v('v.renderer.info.render.calls')
+    for ac in ('glider', 'motor', 'balloon'):
+        await a.fly(ac); await gate_off(a)
+        await a.ev('()=>{const C=window.__G5;C.D=[];C.on=true}')
+        await a.hit('#btnPause'); await a.wait(2500)
+        res[ac] = await a.ev('()=>{const C=window.__G5;C.on=false;return Math.max(0,...C.D)}')
+        await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=true}')
+    print(f'    [{a.form}] draw calls per frame (max): {res}', flush=True)
+    ok(all(v <= DRAW_MAX for v in res.values()), f'te veel draw calls per frame (max {DRAW_MAX}): {res}')
+EXTRA_DET.append(('draw calls per frame begrensd', d_draw_calls))
+
 async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer haperingen, stabiele 30 fps is een harde eis'). Klasse: geen uitschieters in hoofdthread-werk
     # in 10 s vliegen na het laadscherm, per toestel. Timers (achtergrondwerk zoals de generator): > 25 ms = fout. Animatieframes: > max(40 ms, 4× de mediaan) = fout
     # (28 nov: los gemeten max 9–12 ms bij mediaan 4–7; uitschieters tot 39 ms kwamen alleen van twee browsers tegelijk op deze machine)
