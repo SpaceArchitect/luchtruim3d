@@ -1391,7 +1391,7 @@ async def d_shared_sites(a):  # Christian 23 nov (A3): Malden zweef + model over
 async def d_generator(a):  # besluit 23 nov + Christian 25 nov: na 6 vaste missies per toestel oneindig nieuwe, oplopend moeilijk, en altijd 100% haalbaar
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     for ac in ('glider', 'motor', 'balloon'):
-        ok(await a.ev('(ac)=>window.__vfr.misSeries(ac).length', ac) == 6, f'{ac}: geen 6 vaste missies')
+        ok(await a.ev('(ac)=>window.__vfr.misSeries(ac).length', ac) >= 6, f'{ac}: minder dan 6 vaste missies')  # 4 dec: motor heeft er 7 sinds 'lely' (heel NL, landdoel)
         g = await a.ev('(ac)=>[1,2,3,4,5,6,7,8].map(L=>{const m=window.__vfr.genMission(ac,L);return m&&{id:m.id,legs:m.legs.length,lvl:m.lvl}})', ac)
         ok(all(g), f'{ac}: generator gaf geen missie voor niveau {[i + 1 for i, x in enumerate(g) if not x]}')
         ok(g[0]['legs'] <= g[-1]['legs'] and g[0]['lvl'] <= g[-1]['lvl'], f'{ac}: niet oplopend: {g}')
@@ -1617,10 +1617,12 @@ async def d_tempo_start(a):  # 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóó
                 if q['in']: inside = True; break
                 if q['p'] and not turned:
                     await a.hit('#btnPause'); await a.wait(2000)  # ▶, dan 2 s reactie
-                    await a.ev("()=>{window.__vfr.keys['arrowright']=true}"); h0 = q['h']; turned = True
+                    # 4 dec: draai de kant op waar het gebied het verst weg is (zoals een vlieger doet); altijd rechts liep bij Gilze (schuine rand) de CTR in
+                    side = await a.ev("(f)=>{const v=window.__vfr,h=v.PLANE.hdg*Math.PI/180,d=a=>{const r=v.scanAhead(h+a,6);return r&&r.f.ident===f?r.d:99};return d(.6)>=d(-.6)?'arrowright':'arrowleft'}", f)
+                    await a.ev("(k)=>{window.__vfr.keys[k]=true}", side); h0 = q['h']; turned = True
                 elif q['p']: await a.hit('#btnPause')
                 if turned and abs(((q['h'] - h0 + 540) % 360) - 180) > 170: break
-            await a.ev("()=>{window.__vfr.keys['arrowright']=false}")
+            await a.ev("()=>{const k=window.__vfr.keys;k['arrowright']=false;k['arrowleft']=false}")
             if inside: bad.append(f"{mid} ×{r['t']}: toch {f} in (start {r['d']} km ervoor, gedraaid={turned}, {q['n']})")
     await a.ev('()=>window.__vfr.setTempo(0)')
     ok(n >= 10, f'te weinig missies gestart: {n}')
