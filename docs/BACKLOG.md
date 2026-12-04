@@ -3,7 +3,7 @@
 **Volgorde (Christian 25 nov):** AIRAC-wissel → bugs → de rest, op prioriteit. Refinement door Claude, getoetst aan de noordster.
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** twee niveaus. **Epic** = kopje (een doel van meerdere sessies, zonder nummer). **Story** = genummerd punt eronder, één regel: `- **#nr** · SP · **titel** — wat en waarom. Vangnet: … (bron, datum)`. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #66**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #67**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Klaar = schrappen + één regel in `docs/LOG.md`; terugkerende punten: datum doorschuiven.
 Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
@@ -34,6 +34,7 @@ Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binn
 - **#58** · *gemerged naar develop 4 dec (claude_chris), nog niet live* · 0,5 SP · **og.png verkleinen** — linkvoorbeeld was 405 kB, nu 80 kB (128 kleuren, zelfde afmeting).
 - **#59** · *gemerged naar main 4 dec (claude_chris)* · 1 SP · **Vaste sessie-leesstof inkorten** — elke sessie leest CLAUDE.md + STATUS + BACKLOG + LOG + OPDRACHT (±86 kB) voordat er iets gebouwd wordt. Voorstel-PR: wat elke sessie echt nodig heeft vs. wat naslag is. Raakt Christians werkwijze: hij beslist.
 - **#60** · 0,5 SP · **Oude branches eenmalig opruimen** — ±70 branches. Lijst met voorstel ligt bij Christian (gemerged → Action; release/ laatste 5; oude sessiebranches eerst als tag `archief/…` bewaren). Na zijn ja: eenmalige workflow. Daarna houdt #2 het bij.
+- **#66** · *in behandeling: Boyd (PR 11), 4 dec* · 5 SP · **Routebriefing in 3D** — route aantikken, doorsnede langs de route, conflicten, hoogtevoorstel, camerarit en deellink (was het idee "doorsnede A→B"). In PR 11 heette dit #61; hernummerd omdat #61 al de sonde-klik-bug is. Let op #63 (YAGNI: sonde altijd vanaf GND): de routebriefing moet daarmee kloppen.
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status, met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen (25 nov). NM B2B geparkeerd (certificaat + overeenkomst, voor operationele partijen).*

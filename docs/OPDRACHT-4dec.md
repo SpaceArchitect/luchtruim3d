@@ -19,7 +19,7 @@ Alle PR's van Boyd stapelen op **PR 2 (#14 heel NL) → PR 3 (#17 data naar `dat
 | 2 | 16 → 17 | #53 + #51 AIP-tijden en SUP 03/2022, #52 druktetest | draft, op 3 |
 | 3 | 12, 13 | #8 + #9 tempo, #29 quiz | **groen + ready**, op 3 |
 | 4 | 14, 15, 18, 20–25 | #4, #35, #6, #5, #34, #48, #49a, #32, #31 | draft; samen getest op `claude/project-thread-vz261r-check-bundel` |
-| 5 | 9 → 11 | #56 hoogteband, #61 routebriefing | draft, op 3 |
+| 5 | 9 → 11 | #56 hoogteband, #66 routebriefing (in PR 11 "#61") | draft, op 3 |
 | — | 19 | #28 toestelmodellen (preview) | wacht op Christians keuze, niet mergen |
 
 **Rode tests in de basis** (Boyds herhaalrun op de Mac en in Actions):

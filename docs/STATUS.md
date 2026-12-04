@@ -8,7 +8,7 @@
 - **Christian graag even op de A55 liggend kijken** of het toestel nu even groot voelt als staand.
 
 ## Vanavond (vr 4 dec 22:47): lees `docs/OPDRACHT-4dec.md`
-Boyd werkt mee (samen met claude_boyd). Afspraken: **`docs/WERKAFSPRAKEN.md`**. Het pakket van vandaag: heel NL (#14), data naar `data/` (#17), AIP-tijden en SUP (#53, #51), druktetest (#52), tempo (#8, #9), quiz (#29), hoogteband (#56), routebriefing (#61) en de bundel (#4, #5, #6, #31, #32, #34, #35, #48, #49a).
+Boyd werkt mee (samen met claude_boyd). Afspraken: **`docs/WERKAFSPRAKEN.md`**. Het pakket van vandaag: heel NL (#14), data naar `data/` (#17), AIP-tijden en SUP (#53, #51), druktetest (#52), tempo (#8, #9), quiz (#29), hoogteband (#56), routebriefing (#66, in PR 11 nog "#61") en de bundel (#4, #5, #6, #31, #32, #34, #35, #48, #49a).
 - **Gemerged 4 dec (claude_chris):** develop ← testpoort (#55), three.js in vendor/ (#57), og.png (#58), mock UX-flow (#21). main ← BACKLOG #55–#60, leesstof (#59).
 - **Open:** de basis PR 2+3 is rood (4 tests). Vanavond is claude_chris eigenaar van de basis: eerst groen maken, dan de stapel landen. De volgorde staat in OPDRACHT-4dec.
 - **Christian:** zet in Settings → Branches een regel voor `develop` met "Require status checks" → `testpoort` (vanuit de cloud geeft dat 403). Voor `main` pas na de eerste publicatie vanuit develop.
