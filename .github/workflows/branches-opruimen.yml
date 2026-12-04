@@ -1,0 +1,32 @@
+name: branches-opruimen
+# Verwijdert werkbranches (wip/, claude/, ccr-) waarvan elke commit al in main of develop zit
+# en waarvan de laatste commit ouder is dan 7 dagen (een net aangemaakte, nog lege branch blijft staan).
+# main, develop, release/* en data/* worden nooit aangeraakt. Christian 2 dec: opruimen zonder handwerk.
+on:
+  schedule:
+    - cron: '23 3 * * 1'   # elke maandag 03:23 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  opruimen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gemergede werkbranches verwijderen
+        run: |
+          set -eu
+          cutoff=$(date -u -d '7 days ago' +%s)
+          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
+          for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin); do
+            b=${ref#origin/}
+            case "$b" in wip/*|claude/*|ccr-*) ;; *) continue ;; esac
+            [ "$(git log -1 --format=%ct "$ref")" -lt "$cutoff" ] || { echo "te nieuw: $b"; continue; }
+            if git merge-base --is-ancestor "$ref" origin/main || git merge-base --is-ancestor "$ref" origin/develop; then
+              echo "weg: $b"; git push -q origin --delete "$b"
+            else
+              echo "blijft (niet gemerged): $b"
+            fi
+          done
