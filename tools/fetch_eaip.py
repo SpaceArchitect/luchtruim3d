@@ -27,8 +27,8 @@ for p in pages:
 try:
     sb = base.rsplit('eAIP/', 1)[0] + 'eSUP/'; sm = get(sb + 'menu.html').decode('utf-8', 'replace')
     open(os.path.join('eaip', 'eSUP_menu.html'), 'w', encoding='utf-8').write(sm)
-    for h in sorted({h for h in re.findall(r"href=['\"]([^'\"#]+\.html)", sm) if 'menu' not in h}):
-        try: open(os.path.join('eaip', 'eSUP_' + os.path.basename(h).replace(' ', '_')), 'wb').write(get(sb + urllib.parse.quote(h))); got.append('eSUP/' + h)
+    for h in sorted({h for h in re.findall(r"href=['\"]([^'\"#]+\.html)", sm) if 'menu' not in h and not h.startswith('..')}):
+        try: open(os.path.join('eaip', 'eSUP_' + h.replace('/', '__').replace(' ', '_')), 'wb').write(get(sb + urllib.parse.quote(h))); got.append('eSUP/' + h)
         except Exception as e: bad.append(f'eSUP/{h}: {e}')
 except Exception as e: bad.append(f'eSUP/menu.html: {e}')
 json.dump({'edition': ed, 'effective': f'{y}-{m}-{d}', 'pages': got, 'failed': bad, 'source': base}, open('eaip/meta.json', 'w'), indent=1)
