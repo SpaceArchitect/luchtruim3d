@@ -99,7 +99,7 @@ def main():
     CL = box(*km(x0, y0), *km(x1, y1)); D = load(o.region, o.src); out = {k: [] for k in ('osm', 'areadata', 'rwdata', 'pwdata', 'nl', 'borders')}
     # snelwegen per wegnummer, rivieren per naam
     roads, rivers = {}, {}
-    for k in ('motorways', 'rivers', 'urban', 'water', 'heath_sand', 'aeroways', 'power', 'places'): D.setdefault(k, {'elements': []})
+    for k in ('motorways', 'rivers', 'urban', 'water', 'heath_sand', 'aeroways', 'power', 'places', 'junctions', 'bridges', 'towers'): D.setdefault(k, {'elements': []})
     for el in D['motorways']['elements']:
         t = el.get('tags', {}); ref = (t.get('ref') or '').split(';')[0].replace(' ', '')
         if t.get('highway') == 'motorway' and ref: roads.setdefault(ref, []).append(LineString(way_km(el)))
@@ -153,9 +153,72 @@ def main():
     inU = lambda pl: any(g.contains(Point(km(pl[1], pl[2]))) for g in U)
     towns = [t for t in towns if inU(t)]
     out['places'] = {'cities': cities, 'towns': towns}
+    out['lm'] = landmarks(D, CL, rivers)
     for k, v in out.items(): print(k, len(v) if not isinstance(v, dict) else {a: len(b) for a, b in v.items()})
     json.dump(out, open(o.out or os.path.join(tempfile.gettempdir(), f'landscape-{o.region}.json'), 'w'), ensure_ascii=False)
     if o.write: write(out)
+
+
+# #16 herkenningspunten heel NL (Christian 26 nov): bruggen over grote rivieren, knooppunten, hoge bouwwerken. Alleen wat je vanuit de lucht herkent.
+BIG = {'Waal', 'Nederrijn', 'Lek', 'Boven-Rijn', 'Pannerdensch Kanaal', 'IJssel', 'Maas', 'Amsterdam-Rijnkanaal', 'Afgedamde Maas', 'Noordzeekanaal',
+       'Nieuwe Waterweg', 'Nieuwe Maas', 'Oude Maas', 'Noord', 'Boven Merwede', 'Beneden Merwede', 'Nieuwe Merwede', 'Hollandsch Diep', 'Bergsche Maas', 'Amer'}
+
+
+def _ctr(el):
+    if el.get('type') == 'node': return el['lon'], el['lat']
+    g = el.get('geometry') or [p for m in el.get('members', []) for p in m.get('geometry', [])]
+    g = [p for p in g if p]
+    return (sum(p['lon'] for p in g) / len(g), sum(p['lat'] for p in g) / len(g)) if g else (None, None)
+
+
+def landmarks(D, CL, rivers):
+    """['b', naam, ref, rivier, lon, lat, koers°] · ['k', naam, lon, lat] · ['t', naam, lon, lat, hoogte_m]. Bruggen: alleen echte bruggen (bridge=yes /
+    man_made=bridge), nooit tunnels; snelwegbrug = snelwegdeel met bridge=yes dat een grote rivier kruist."""
+    out, W = [], [(nm, unary_union(ls)) for nm, ls in rivers.items() if nm in BIG]
+    seen = []
+    def near(lo, la, d=.012): return any(abs(a - lo) < d and abs(b - la) < d * .65 for a, b in seen)
+    for el in D.get('motorways', {}).get('elements', []):
+        t = el.get('tags', {})
+        if t.get('highway') != 'motorway' or t.get('bridge') in (None, 'no') or t.get('tunnel') not in (None, 'no'): continue
+        p = way_km(el)
+        if len(p) < 2: continue
+        g = LineString(p)
+        for nm, rg in W:
+            x = g.intersection(rg)
+            if x.is_empty: continue
+            c = x.centroid if x.geom_type != 'Point' else x
+            if not CL.contains(c): continue
+            lo, la = ll(c.x, c.y)
+            if near(lo, la): continue
+            (ax, ay), (bx, by) = p[0], p[-1]
+            ref = (t.get('ref') or '').split(';')[0].replace(' ', '')
+            bn = t.get('bridge:name') or (t.get('name') if re.search(r'brug', t.get('name', ''), re.I) else '')
+            seen.append((lo, la)); out.append(['b', bn or ref, ref, nm, round(lo, 5), round(la, 5), round(math.degrees(math.atan2(bx - ax, by - ay)) % 180)])
+    for el in D.get('bridges', {}).get('elements', []):
+        t = el.get('tags', {}); nm = t.get('name', '')
+        if not re.search(r'brug', nm, re.I): continue
+        lo, la = _ctr(el)
+        if lo is None or not CL.contains(Point(km(lo, la))) or near(lo, la): continue
+        hit = [rn for rn, rg in W if rg.distance(Point(km(lo, la))) < .35]
+        if not hit: continue
+        g = [km(q['lon'], q['lat']) for q in (el.get('geometry') or [q for m in el.get('members', []) for q in m.get('geometry', [])]) if q]
+        a, b = max(((p, q) for p in g for q in g), key=lambda pq: (pq[0][0] - pq[1][0]) ** 2 + (pq[0][1] - pq[1][1]) ** 2) if len(g) > 1 else (g[0], g[0])
+        seen.append((lo, la)); out.append(['b', nm, '', hit[0], round(lo, 5), round(la, 5), round(math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) % 180)])
+    ks = []
+    for el in D.get('junctions', {}).get('elements', []):
+        nm = re.sub(r'^(Knooppunt|Kp\.?)\s*', '', el.get('tags', {}).get('name', '')).strip(); lo, la = el.get('lon'), el.get('lat')
+        if not nm or lo is None or not CL.contains(Point(km(lo, la))): continue
+        if any(k[1] == nm and abs(k[2] - lo) < .03 and abs(k[3] - la) < .02 for k in ks): continue  # één per knooppunt (meerdere afritnodes)
+        ks.append(['k', nm, round(lo, 4), round(la, 4)])
+    out += ks
+    for el in D.get('towers', {}).get('elements', []):
+        t = el.get('tags', {}); lo, la = _ctr(el)
+        m = re.match(r'^\s*([0-9]+(?:[.,][0-9]+)?)', t.get('height', ''))
+        h = float(m.group(1).replace(',', '.')) if m else 0
+        if lo is None or h < 100 or not CL.contains(Point(km(lo, la))): continue
+        if any(o[0] == 't' and abs(o[2] - lo) < .01 and abs(o[3] - la) < .007 for o in out): continue
+        out.append(['t', t['name'], round(lo, 4), round(la, 4), round(h)])
+    return out
 
 
 def write(out):

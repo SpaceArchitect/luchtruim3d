@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tiles: {description: 'tegels (bv. nl-01 nl-12), leeg = alle', required: false, default: ''}
+      target: {description: 'doelbranch (proef: bv. data/osm-nl-proef; standaard data/osm-nl)', required: false, default: 'data/osm-nl'}
 permissions:
   contents: write
 jobs:
@@ -50,7 +51,7 @@ jobs:
           PY
           ls -la osm-nl
           git config user.name "luchtruim3d-bot"; git config user.email "bot@luchtruim3d.nl"
-          git checkout --orphan data/osm-nl
+          git checkout --orphan osm-nl-out
           git rm -rq --cached . ; git add -f osm-nl
           git commit -qm "OSM heel NL compact $(date -u +%F)"
-          git push -f origin HEAD:refs/heads/data/osm-nl
+          git push -f origin HEAD:refs/heads/${{ github.event.inputs.target || 'data/osm-nl' }}
