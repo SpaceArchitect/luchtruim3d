@@ -662,14 +662,14 @@ const rwGroup=new THREE.Group();scene.add(rwGroup);
    const m=new THREE.Mesh(new THREE.BoxGeometry(W,.004,L+W*.5),isGrass?grass:paved);m.position.set((x0+x1)/2,.006,-(n0+n1)/2);m.rotation.y=Math.atan2(x1-x0,-(n1-n0));m.renderOrder=2;rwGroup.add(m);}}}
 {const rp=[];rwGroup.children.forEach(m=>rp.push([m.position.x,-m.position.z]));for(const o of scene.children)if(o.userData.fd&&rp.some(([x,n])=>Math.hypot(x-o.userData.fd[0],n-o.userData.fd[1])<1.5))o.visible=false;}
 // ---------- vlakken (zand, plassen) en snelwegknooppunten als herkenningspunt ----------
-const areaGroup=new THREE.Group();scene.add(areaGroup);
+const areaGroup=new THREE.Group();scene.add(areaGroup);const RAILM=[];/* 4 dec (#5): één materiaal voor al het spoor, zodat mergeStatic het kan samenvoegen */
 const vrpGroup=new THREE.Group();scene.add(vrpGroup);const vrpM=new THREE.MeshBasicMaterial({color:0x1d4f91});const VRP={EHEH:proj(5.3744,51.45)};
 {const sand=new THREE.MeshBasicMaterial({color:0xf3e3b5,side:THREE.DoubleSide}),lake=new THREE.MeshBasicMaterial({color:0x6fa8dc,side:THREE.DoubleSide,depthWrite:false}),urb=new THREE.MeshBasicMaterial({color:0xcdcac6,side:THREE.DoubleSide,depthWrite:false}),heathM=new THREE.MeshBasicMaterial({color:0xc7b8d4,side:THREE.DoubleSide,depthWrite:false});
  const URBAN=[];window.__URBAN=URBAN;// bebouwde kom (getekende stadsvormen), voor landingsteksten
  for(const l of DATA.areadata.trim().split('\n')){const a=l.split('|');
   if(a[0]==='T'){const v=decode(a[2]).map(([lo,la])=>{const [x,n]=proj(lo,la);return new THREE.Vector3(x,.006,-n);});
-    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineBasicMaterial({color:0x2d2f33,depthWrite:false}));ln.renderOrder=2;areaGroup.add(ln);/* Christian 26 nov: spoor knipperde (zwart en wit 1 m uit elkaar, allebei in de dieptebuffer → z-fighting op de telefoon). Basislijn schrijft geen diepte; streepjes (renderOrder 3) liggen er altijd bovenop */
-    const dl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(v.map(p=>p.clone().setY(.007))),new THREE.LineDashedMaterial({color:0xffffff,dashSize:.25,gapSize:.25,depthWrite:false}));dl.computeLineDistances();dl.renderOrder=3;areaGroup.add(dl);continue;}
+    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),RAILM[0]||(RAILM[0]=new THREE.LineBasicMaterial({color:0x2d2f33,depthWrite:false})));ln.renderOrder=2;areaGroup.add(ln);/* Christian 26 nov: spoor knipperde (zwart en wit 1 m uit elkaar, allebei in de dieptebuffer → z-fighting op de telefoon). Basislijn schrijft geen diepte; streepjes (renderOrder 3) liggen er altijd bovenop */
+    const dl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(v.map(p=>p.clone().setY(.007))),RAILM[1]||(RAILM[1]=new THREE.LineDashedMaterial({color:0xffffff,dashSize:.25,gapSize:.25,depthWrite:false})));dl.computeLineDistances();dl.renderOrder=3;areaGroup.add(dl);continue;}
   if(a[0]==='V'){const [x,n]=proj(+a[2],+a[3]);VRP[a[1]]=[x,n];const tri=new THREE.Mesh(new THREE.ConeGeometry(.22,.02,3),vrpM);tri.position.set(x,.012,-n);vrpGroup.add(tri);
     const LL=addLabel('▲ '+a[1]+(/^(ZULU|ECHO|WHISKEY|TANGO)$/.test(a[1])?' · 1500':''),'vrp',()=>new THREE.Vector3(x,.05,-n),2.5);LL.isVrp=true;continue;}
   if(a[0]==='VR'){const v=a[1].split(',').map(k=>{const p=VRP[k];return new THREE.Vector3(p[0],.01,-p[1]);});const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineDashedMaterial({color:0x2f6fe0,dashSize:.9,gapSize:.3}));ln.computeLineDistances();ln.renderOrder=3;vrpGroup.add(ln);continue;}
@@ -686,7 +686,8 @@ const vrpGroup=new THREE.Group();scene.add(vrpGroup);const vrpM=new THREE.MeshBa
     P.forEach(([x,y,r,h,rot],i)=>{Q.setFromEuler(E.set(0,rot,0));M4.compose(new THREE.Vector3(x,.004,-y),Q,new THREE.Vector3(r,h*EXAG/6*6,r*.6));im.setMatrixAt(i,M4);});
     const sh=new THREE.InstancedMesh(dg,new THREE.MeshBasicMaterial({color:0xc9b27a}),P.length);P.forEach(([x,y,r,h,rot],i)=>{Q.setFromEuler(E.set(0,rot,0));M4.compose(new THREE.Vector3(x+r*.15,.003,-y+r*.1),Q,new THREE.Vector3(r*1.02,h*.55*EXAG,r*.62));sh.setMatrixAt(i,M4);});
     m.parent?m.parent.add(im,sh):scene.add(im,sh);}
-  if(a[1]){const lp=labelPoint(pts.map(p=>[p.x,p.y]));const LL=addLabel((a[0]==='S'?'🏜️ ':'💧 ')+a[1],'lm',()=>new THREE.Vector3(lp[0],.05,-lp[1]),2);LL.isLm=true;if(a[0]==='Q'){LL.isLake=true;LL.prio=1.8;}}}}
+  if(a[1]){const lp=labelPoint(pts.map(p=>[p.x,p.y]));const LL=addLabel((a[0]==='S'?'🏜️ ':'💧 ')+a[1],'lm',()=>new THREE.Vector3(lp[0],.05,-lp[1]),2);LL.isLm=true;if(a[0]==='Q'){LL.isLake=true;LL.prio=1.8;}}}
+ mergeStatic(areaGroup);}
 // ---------- hoogspanning (≥150 kV) en windmolens: eigen laag, standaard uit ----------
 const pwGroup=new THREE.Group();pwGroup.visible=true;scene.add(pwGroup);const windGroup=new THREE.Group();pwGroup.add(windGroup);
 {const raw=DATA.pwdata.trim().split('\n');const dec=s=>{let x=0,y=0;return s.split(' ').map(p=>{const v=p.split(',').map(Number);x+=v[0];y+=v[1];return [x/1e4,y/1e4,v[2]||0];});};
@@ -710,7 +711,8 @@ const pwGroup=new THREE.Group();pwGroup.visible=true;scene.add(pwGroup);const wi
    const mast=new THREE.Mesh(new THREE.CylinderGeometry(.0018,.0035,Hm,6),wm);mast.position.y=Hm/2;g.add(mast);
    const rot=new THREE.Group();rot.position.set(0,Hm,-.003);rot.rotation.y=Math.PI*0.25;
    for(let b=0;b<3;b++){const bl=new THREE.Mesh(new THREE.BoxGeometry(.003,Hm*.45,.0015),wm);bl.position.y=Hm*.225;const piv=new THREE.Group();piv.rotation.z=b*2*Math.PI/3;piv.add(bl);rot.add(piv);}
-   g.add(rot);g.userData.rot=rot;windGroup.add(g);}}}
+   g.add(rot);g.userData.rot=rot;windGroup.add(g);}}
+ mergeStatic(pwGroup);}
 let LM_ON=true,RELAX=false,HC=false;const LM_NEAR=35;// km camera-afstand waarbinnen labels van herkenningspunten op de kaart verschijnen
 function lmMinSize(){const S=Math.max(1,EXAG/2);if(pwGroup.visible){pwGroup.scale.y=S;for(const g of windGroup.children){g.scale.set(S,1,S);g.userData.rot.children.forEach(p=>p.rotation.z+=.03);}}if(!LM_ON)return;const H=innerHeight,P=document.body.classList.contains('big')?22:14,base=Math.max(1,EXAG/2),t=2*Math.tan(camera.fov*Math.PI/360);
   for(const g of lmGroup.children){if(g.userData.flat)continue;const d=camera.position.distanceTo(g.position);g.scale.setScalar(Math.min(g.userData.bridge?base:base*3,Math.max(g.userData.bridge?1:base,P*t*d/(0.1*H))));}}/* brug dichtbij op ware grootte (×1), ver weg hooguit ×base *//* Christian 26 nov: bruggen werden op 80 km ×30 (een plaat van 21 km over het scherm). Plafond: brug nooit groter dan schaal 'base' (±2 km), andere punten ×3; ver weg vertelt het label het */
@@ -720,7 +722,8 @@ function ribbon(pts,w,y,color,order){
     const nx=-dy*w/2,ny=dx*w/2;pos.push(P[i][0]+nx,y,-(P[i][1]+ny),P[i][0]-nx,y,-(P[i][1]-ny));
     if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
-  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,depthWrite:false}));m.renderOrder=order;scene.add(m);return m;}
+  const m=new THREE.Mesh(g,RIBM[color]||(RIBM[color]=new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,depthWrite:false})));m.renderOrder=order;ribGroup.add(m);return m;}
+const ribGroup=new THREE.Group(),RIBM={};scene.add(ribGroup);/* 4 dec (#5): wegen en water in één groep met gedeeld materiaal per kleur → mergeStatic */
 function along(pts,every,first){const out=[];let acc=0,next=first;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const d=Math.hypot(b[0]-a[0],b[1]-a[1]);
   while(acc+d>=next){const t=(next-acc)/d;out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);next+=every;}acc+=d;}return out;}
 const plen=p=>{let t=0;for(let i=1;i<p.length;i++)t+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return t;};
@@ -735,6 +738,7 @@ for(const [t,name,s] of OSM){if(t==='L')continue;const pts=decode(s).map(([lo,la
     if(!waterLab[name]||plen(pts)>waterLab[name].len)waterLab[name]={len:plen(pts),pts};}
   else{const ref=name.replace(' ','').replace('E34','A67');ribbon(pts,.16,-0.02,0xf0a33a,-0.3);
     for(const p of along(pts,24,Math.min(6,plen(pts)/2)))addLabel(ref,'road',()=>new THREE.Vector3(p[0],.02,-p[1]),4.5);}}
+mergeStatic(ribGroup);
 for(const [nm,{pts}] of Object.entries(waterLab)){const L=plen(pts);for(const p of along(pts,28,L/2>14?8:L/2))addLabel(nm,'water',()=>new THREE.Vector3(p[0],.02,-p[1]),6);}
 // ---------- heel NL (28 nov): landschap buiten de regio per tegel (data/osm-nl/nl-XY.json, OSM ODbL), pas laden als je in de buurt komt ----------
 /* Waarom: heel NL is ±1 MB landschap; alles bij het openen bouwen kost een telefoon seconden en geheugen. Een tegel (1,0° × 0,6°) wordt geladen
@@ -752,6 +756,27 @@ const TM={urb:new THREE.MeshBasicMaterial({color:0xcdcac6,side:THREE.DoubleSide,
 function ribbonGeo(P,w,y){const pos=[],idx=[];for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
   const nx=-dy*w/2,ny=dx*w/2;pos.push(P[i][0]+nx,y,-(P[i][1]+ny),P[i][0]-nx,y,-(P[i][1]-ny));if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);return g;}
+/* 4 dec (#5, stotter A55): ±1800 draw calls per frame (desktop, regio). Vaste stukken landschap zonder eigen gedrag (vlakken, spoor, hoogspanning, wegen/water, bovenrand ENR 5.5)
+   per materiaal en renderOrder samenvoegen tot één object: zelfde beeld, veel minder draw calls. Alleen zichtbare Mesh/Line zonder userData, zonder kinderen, niet instanced, zonder textuur
+   (userData = pickbaar of getest per stuk). Vangnet d_draw_calls. */
+function mergeStatic(par){const B=new Map();
+  for(const o of par.children){if(!o.visible||o.children.length||o.isInstancedMesh||Object.keys(o.userData).length||!(o.isMesh||o.isLine)||Array.isArray(o.material)||o.material.map)continue;
+    const k=(o.isMesh?'M':'L')+'|'+o.material.uuid+'|'+o.renderOrder;o.updateMatrix();if(!B.has(k))B.set(k,[]);B.get(k).push([o,o.matrix]);}
+  for(const it of B.values()){if(it.length<2)continue;for(const [o] of it)par.remove(o);par.add(mergedObj(it));}}
+function mergedObj(it){const o0=it[0][0],V=new THREE.Vector3();let obj;/* it = [[object, matrix t.o.v. de nieuwe ouder]], allemaal zelfde soort, materiaal en renderOrder */
+  if(o0.isMesh){const gs=it.map(([o,M])=>{let g=new THREE.BufferGeometry();g.setAttribute('position',o.geometry.attributes.position);if(o.geometry.index)g.setIndex(o.geometry.index);g=g.index?g.toNonIndexed():g.clone();return g.applyMatrix4(M);});
+    obj=new THREE.Mesh(mergeGeometries(gs),o0.material);}
+  else{const P=[];for(const [o,M] of it){const a=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:a.count,pt=i=>V.fromBufferAttribute(a,ix?ix.getX(i):i).applyMatrix4(M).clone();
+      if(o.isLineSegments)for(let i=0;i+1<n;i+=2)P.push(pt(i),pt(i+1));else{for(let i=0;i+1<n;i++)P.push(pt(i),pt(i+1));if(o.isLineLoop&&n>2)P.push(pt(n-1),pt(0));}}
+    obj=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P),o0.material);if(o0.material.isLineDashedMaterial)obj.computeLineDistances();}
+  obj.renderOrder=o0.renderOrder;obj.userData.merged=it.length;return obj;}
+/* 4 dec (#5): een 3D-herkenningspunt (gebouw, brug) bestond uit 5–15 losse meshes + randlijnen (elk een draw call). Plat slaan tot één object per materiaal binnen de groep;
+   de groep zelf (positie, schaal per afstand in lmMinSize) blijft. Alleen als niets erin eigen gedrag heeft (userData) of onzichtbaar is. */
+function flattenGroup(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),B=new Map();let ok=true;
+  g.traverse(o=>{if(o===g||(!o.isMesh&&!o.isLine)){if(o!==g&&(Object.keys(o.userData).length||!o.visible))ok=false;return;}
+    if(!o.visible||o.isInstancedMesh||Object.keys(o.userData).length||Array.isArray(o.material)||o.material.map){ok=false;return;}
+    const k=(o.isMesh?'M':'L')+'|'+o.material.uuid+'|'+o.renderOrder;if(!B.has(k))B.set(k,[]);B.get(k).push([o,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)]);});
+  if(!ok)return;const out=[...B.values()].map(mergedObj);g.clear();for(const o of out)g.add(o);}
 function tileMesh(geos,mat,y,order,grp){if(!geos.length)return;const g=mergeGeometries(geos.map(x=>x.index?x.toNonIndexed():x));geos.forEach(x=>x.dispose());const m=new THREE.Mesh(g,mat);m.position.y=y;m.renderOrder=order;grp.add(m);}
 async function buildTile(id,d){/* in plakjes van ±6 ms (telefoon ±4× trager): een tegel bouwen mag zelf geen stotter geven */let tY=performance.now(),busy=0;const Y=async()=>{if(performance.now()-tY>6){const dt=performance.now()-tY;busy+=dt;TILE_ST[id].max=Math.max(TILE_ST[id].max||0,Math.round(dt));await new Promise(r=>setTimeout(r));tY=performance.now();}};const AL=(...a)=>{const L=addLabel(...a);L.tile=id;st.nlab=(st.nlab||0)+1;return L;};const T0=performance.now(),st=TILE_ST[id],grp=new THREE.Group(),lab=[];grp.visible=false;scene.add(grp);
   const G={U:[],H:[],Q:[],road:[],river:[]},rail=[],P3=[],P1=[],rw={paved:[],grass:[]};
@@ -850,9 +875,10 @@ const LM={
     const bos=new THREE.Mesh(new THREE.CircleGeometry(1.35,40),new THREE.MeshBasicMaterial({color:0x2f5a34,depthWrite:false}));bos.rotation.x=-Math.PI/2;bos.position.y=.002;bos.renderOrder=1;g.add(bos);
     const x=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0xf4f8e0,depthWrite:false,side:THREE.DoubleSide}));x.scale.set(1.8,1.8,1);x.rotation.x=-Math.PI/2;x.position.y=.004;x.renderOrder=2;g.add(x);}},
 };
+const LM_EDGE=new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6});/* 4 dec (#5): gedeeld randmateriaal → flattenGroup voegt samen */
 for(const [t,name,lo,la] of OSM){if(t!=='L'||!LM[name])continue;const [x,n]=proj(+lo,+la);const g=new THREE.Group();LM[name].build(g);
-  g.traverse(o=>{if(o.isMesh)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6})));});
-  g.position.set(x,0,-n);g.userData.flat=(name==='Zweefveld Malden');lmGroup.add(g);
+  g.traverse(o=>{if(o.isMesh)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),LM_EDGE));});
+  g.position.set(x,0,-n);flattenGroup(g);g.userData.flat=(name==='Zweefveld Malden');lmGroup.add(g);
   if(name!=='Zweefveld Malden'){const LL=addLabel(LM[name].icon+' '+name.replace('kathedraal',''),'lm',()=>new THREE.Vector3(x,.26*EXAG+.15,-n),2);LL.isLm=true;}}
 // Snelwegbruggen over grote rivieren (Christian 21 nov: "bij Maas en Waal mis ik bruggen"): berekend als kruising snelweg × rivier uit de OSM-data.
 // Rivieren zijn in OSM bij bruggen opgeknipt: losse stukken van dezelfde rivier worden eerst verbonden (gat < 0,04°).
@@ -874,7 +900,7 @@ const BRIDGES=(()=>{const big=/^(Maas|Waal|Nederrijn|Lek|Bergsche Maas|Amer|Bove
    const deck=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.7),deckM);deck.position.y=.024;g.add(deck);
    for(let i=0;i<6;i++){const q=new THREE.Mesh(new THREE.BoxGeometry(.06,.018,.014),pierM);q.position.set(0,.009,-.3+i*.12);g.add(q);}
    g.traverse(o=>{if(o.isMesh)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),edge));});
-   g.position.set(b.x,0,-b.n);g.userData.bridge=b.ref+' '+b.river;g.userData.bridgeObj=b;lmGroup.add(g);
+   g.position.set(b.x,0,-b.n);flattenGroup(g);g.userData.bridge=b.ref+' '+b.river;g.userData.bridgeObj=b;lmGroup.add(g);
    const LL=addLabel(`🌉 ${b.ref} · ${b.river}`,"lm",()=>new THREE.Vector3(b.x,.03*EXAG+.06,-b.n),2);LL.isLm=true;}}
 
 $('optLm').onchange=e=>{LM_ON=e.target.checked;lmGroup.visible=LM_ON;rwGroup.visible=LM_ON;areaGroup.visible=LM_ON;pwGroup.visible=LM_ON;};$('optPw').onchange=e=>{pwGroup.visible=e.target.checked;};$('optRelax').onchange=e=>setRelax(e.target.checked);$('optHC').onchange=e=>{HC=e.target.checked;update();document.body.classList.toggle('hc',HC);for(const L of labels)L.w=0;try{localStorage.setItem('vfr3d_hc',HC?'1':'0')}catch(_){}};
@@ -1861,7 +1887,8 @@ const hgShareTxt=h=>{const o=h.shared.find(g=>g.typ==='gld')||h.shared[0];if(!o)
   const H=h.top*FT,c=new THREE.Mesh(new THREE.CylinderGeometry(h.r,h.r,H,32,1,true),hgSecondary(h)?m.cyl2:m.cyl);c.position.set(h.x,H/2,-h.n);c.userData.hg=h.nm;c.userData.typ=h.typ;c.userData.h=h;hgCyl.add(c);
   const top=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([...Array(32)].map((_,i)=>new THREE.Vector3(Math.cos(i/32*2*Math.PI)*h.r,0,Math.sin(i/32*2*Math.PI)*h.r))),m.edge);top.position.set(h.x,H,-h.n);if(hgSecondary(h)){top.material=m.dash;top.computeLineDistances();}hgCyl.add(top);
   if(h.typ==='gld')continue;/* zweefvliegvelden hebben al een veldlabel */
-  const t=HGT[h.typ],L=addLabel(t.icon+' '+t.lbl+' · '+h.nm+' · <span class="lim">'+h.lim+'</span>'+(h.shared.length?' · <i>gedeeld terrein</i>':''),'lm hg',()=>new THREE.Vector3(h.x,h.top*FT*EXAG,-h.n),h.typ==='uas'?2:3);L.isHg=true;}}
+  const t=HGT[h.typ],L=addLabel(t.icon+' '+t.lbl+' · '+h.nm+' · <span class="lim">'+h.lim+'</span>'+(h.shared.length?' · <i>gedeeld terrein</i>':''),'lm hg',()=>new THREE.Vector3(h.x,h.top*FT*EXAG,-h.n),h.typ==='uas'?2:3);L.isHg=true;}
+ mergeStatic(hgCyl);/* 4 dec (#5): de bovenranden (lijnen) per materiaal; cilinders blijven los (pickbaar) */}
 function hgWarn(h){const t=HGT[h.typ];const one=g=>`${HGT[g.typ].icon} <b>${HGT[g.typ].what} ${g.nm}</b>: ${HGT[g.typ].txt}, van de grond tot <b>${g.top} ft ${g.ref}</b>${g.nowinch?' (geen lierstarts)':''}.${g.com?' Luister uit op '+g.com+'.':''}`;
   return `${[h,...h.shared].map(one).join('<br>')}${h.shared.length?'<br>'+hgShareTxt(h.typ==='gld'?h.shared[0]:h):''}<br><small>AIP ENR 5.5 · activiteit dagelijks bekendgemaakt (UDP) · ▶ = verder</small>`;}
 function hgNear(x,n,r){return HG.filter(h=>Math.hypot(h.x-x,h.n-n)<r).sort((a,b)=>Math.hypot(a.x-x,a.n-n)-Math.hypot(b.x-x,b.n-n));}
@@ -1902,15 +1929,17 @@ if(FPS){try{const gl=renderer.getContext(),C=FPS.gl={};for(const [n,k] of [['com
 function fpsGl(){const C=FPS.gl;if(!C)return '';const t=Object.entries(C).filter(([k,v])=>v).map(([k,v])=>`${k}+${Math.round(v)}`).join(' ');for(const k in C)C[k]=0;return (t?'gl '+t+' · ':'')+'calls '+renderer.info.render.calls;}
 document.addEventListener('visibilitychange',()=>{if(FPS)FPS.hid=true;});
 /* 26 nov (stotter A55, 112 ms bij ▶): shaders van alles wat later pas in beeld komt (doel, schaduw, verre volumes) bij het laden al compileren, ook wat nu verborgen is; anders compileert de GPU midden in de vlucht */
-function warmGPU(){try{/* stotter-d: echt tekenen (1×1 px, alles zichtbaar, geen culling) bij het laden, zodat de GPU-pipelines (ANGLE/Vulkan) al bestaan vóór ▶ */const hid=[],cul=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true;}if(o.frustumCulled){cul.push(o);o.frustumCulled=false;}});try{renderer.setScissorTest(true);renderer.setScissor(0,0,1,1);renderer.render(scene,camera);}finally{renderer.setScissorTest(false);for(const o of hid)o.visible=false;for(const o of cul)o.frustumCulled=true;}}catch(_){}/* review 28 nov: herstel altijd, ook als render gooit */}
-warmGPU();/* 1 dec (0h stap 3): ook na elke 'Missie klaarzetten' (nieuwe doel-, route- en waarschuwingsobjecten), onder het laadscherm */
+function warmGPU(){try{/* stotter-d: echt tekenen (1×1 px, alles zichtbaar, geen culling) bij het laden, zodat de GPU-pipelines (ANGLE/Vulkan) al bestaan vóór ▶ */const hid=[],cul=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true;}if(o.frustumCulled){cul.push(o);o.frustumCulled=false;}});try{for(const o of hid.concat(cul))for(const m of [].concat(o.material||[]))for(const k of ['map','alphaMap'])if(m[k]&&m[k].isTexture)renderer.initTexture(m[k]);/* 4 dec (#5): elke textuur vooraf naar de GPU */renderer.setScissorTest(true);renderer.setScissor(0,0,1,1);renderer.render(scene,camera);}finally{renderer.setScissorTest(false);for(const o of hid)o.visible=false;for(const o of cul)o.frustumCulled=true;}}catch(_){}/* review 28 nov: herstel altijd, ook als render gooit */}
+/* 4 dec (#5): eerst alle shaders parallel laten compileren (compileAsync: KHR_parallel_shader_compile, hoofdthread blijft vrij), dán de echte warmGPU-render; het laadscherm wacht hierop (max 4 s) */
+function warmAll(done){let fin=false;const end=()=>{if(fin)return;fin=true;try{warmGPU();}finally{done();}};try{renderer.compileAsync(scene,camera).then(end,end);}catch(_){end();}setTimeout(end,4000);}
+/* 1 dec (0h stap 3): ook na elke 'Missie klaarzetten' (nieuwe doel-, route- en waarschuwingsobjecten), onder het laadscherm */
 /* Laadscherm-poort: weg na 4 vloeiende frames (≤ max(70 ms, 1,6× het snelste frame), zodat het ook op trage apparaten en headless werkt), minstens GATE.min ms, uiterlijk 8 s. */
-var GATE={on:true,ok:0,t0:performance.now(),min:0,best:1e9};
+var GATE={on:true,ok:0,t0:performance.now(),min:0,best:1e9,work:true};warmAll(()=>{GATE.work=false;GATE.ok=0;});
 /* 28 nov (Christian): één laadscherm per nieuwe missie; daarna nooit haperen (30 fps = harde eis). Zwaar werk (missie maken, startpunt, eerste vliegbeeld) gebeurt hieronder. */
 /* 28 nov: labels die pas tijdens het vliegen voor het eerst zichtbaar worden, werden dán gemeten (geforceerde layout per label → op een A55 een frame > 33 ms).
    Onder het laadscherm alles in één keer meten; daarna is er tijdens het vliegen niets meer te meten. */
 function premeasureLabels(){try{const todo=labels.filter(L=>!L.w&&L.el);for(const L of todo)L.ok=true;measureLabels(todo);}catch(_){}}
-function gatePrep(txt,fn){if(!GATE){fn();return;}gateShow(txt,600,false,10);GATE.work=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{try{fn();premeasureLabels();warmGPU();}finally{GATE.work=false;GATE.ok=0;GATE.t0=performance.now();}}));}
+function gatePrep(txt,fn){if(!GATE){fn();return;}gateShow(txt,600,false,10);GATE.work=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{try{fn();premeasureLabels();}finally{warmAll(()=>{GATE.work=false;GATE.ok=0;GATE.t0=performance.now();});}}));}
 function gateShow(txt,min=350,soft=true,need=4){if(!GATE)return;const L=document.getElementById('loadScr');GATE.on=true;GATE.ok=0;GATE.need=need;GATE.t0=performance.now();GATE.min=min;document.getElementById('loadTxt').textContent=txt;L.classList.toggle('soft',soft);L.classList.remove('off');}
 function gateTick(raw){if(!GATE)return;if(raw>0)GATE.best=Math.min(GATE.best,Math.max(8,raw));if(!GATE.on)return;GATE.ok=raw<=Math.max(70,GATE.best*1.6+4)?GATE.ok+1:0;/* ≥ 70 ms: een telefoon die tussen 16 en 33 ms wisselt is vloeiend genoeg; alleen echte haperingen houden het scherm vast */const el=performance.now()-GATE.t0;
   if((GATE.ok>=(GATE.need||4)&&el>=GATE.min&&!GATE.work&&!(typeof GEN_RUN!=='undefined'&&[...GEN_RUN.values()].some(c=>c.fg))&&!(window.GATE_WAIT&&window.GATE_WAIT()))||(el>20000&&!GATE.work)){GATE.pre=true;premeasureLabels();/* 4 dec (merge heel NL): elke keer, niet alleen de eerste: tegels die onder dit laadscherm klaarkwamen hebben nieuwe labels */GATE.on=false;GATE.offAt=performance.now();document.getElementById('loadScr').classList.add('off');}}
