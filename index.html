@@ -1504,7 +1504,7 @@ const PLAN_ALTS=ac=>ac==='motor'?[500,1000,1500,2000,2500,3000,3500,4500]:[500,1
 const PLAN_BAD=['P','R','UAS','PJA','TRA','TSA'];
 function planBlocked(x,n,alt,noClr,m,goal){for(const [dx,dn] of [[0,0],[m,0],[-m,0],[0,m],[0,-m]]){const px=x+dx,pn=n+dn;
   if(px<gx0+1||px>gx1-1||pn<gn0+1||pn>gn1-1||!inNL(px,pn))return true;const col=featsAt(px,pn);
-  for(const a of [alt-150,alt,alt+150]){const fs=applies(col,a);if(fs.some(f=>PLAN_BAD.includes(f.layer)))return true;if(noClr&&needsClr(governing(fs)))return true;}// ±150 ft marge: niet op de grens vliegen
+  for(const a of [alt-150,alt,alt+150]){const fs=applies(col,a);if(fs.some(f=>PLAN_BAD.includes(f.layer)||f.cls==='A'))return true;if(noClr&&needsClr(governing(fs)))return true;}// ±150 ft marge: niet op de grens vliegen
   if(HG.some(h=>Math.hypot(h.x-px,h.n-pn)<h.r+.4&&alt<=h.top+700&&!(goal&&Math.hypot(h.x-goal[0],h.n-goal[1])<1.5)))return true;}return false;}// terrein bij het doel telt niet: daar wil je juist heen
 function planRoute(from,to,alt0,opt={}){const S=.4,A=PLAN_ALTS(opt.ac||ACTYPE),K=A.length,pad=opt.pad||10,GL_CAP=(opt.ac||ACTYPE)==='glider'&&!opt.thermal;/* BACKLOG P2 (25 nov): zweefkist zonder thermiek hooguit ±1000 ft boven de starthoogte (was 1000 → 3500 ft over Volkel). Na de wijziging: mission_report --fly, vaste zweefmissies moeten haalbaar blijven */
   const bx0=Math.min(from[0],to[0])-pad,bn0=Math.min(from[1],to[1])-pad,W=Math.ceil((Math.max(from[0],to[0])+pad-bx0)/S)+1,H=Math.ceil((Math.max(from[1],to[1])+pad-bn0)/S)+1;
@@ -1683,8 +1683,10 @@ const CALLSIGN='PH-ABC',ACNAME={glider:'glider',motor:'Cessna 172',balloon:'ball
 function posEN(x,n){let b=null,bd=1e9;for(const c of [...CITYXY,...TOWNXY]){if(c.nm==='Lommel')continue;const d=Math.hypot(c.x-x,c.n-n);if(d<bd){bd=d;b=c;}}
   if(bd<1.5)return 'overhead '+b.nm;const br=(Math.atan2(x-b.x,n-b.n)*180/Math.PI+360)%360;return Math.round(bd)+' km '+['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(br/45)%8]+' of '+b.nm;}
 // 24 nov (Evoluon-bug): klaring aanvragen moet kunnen zolang je een klaringsgebied nadert of erin zit, niet alleen bij de eerste melding
-const clrBtn=(f,lbl)=>!RELAX&&f&&needsClr(f)&&!cleared(f)&&AIPINFO[f.ident]&&AIPINFO[f.ident].freq?` <button class="nt mini" data-rt="open:${f.ident}" aria-label="Klaring aanvragen bij ${unitS(AIPINFO[f.ident].unit)} ${AIPINFO[f.ident].freq}">📻 ${lbl||'Klaring'}</button>`:'';
-function rtButton(f){return ` <button class="nt" data-rt="open:${f.ident}">📻 ${f.layer==='RMZ'?'Oproepen':'Klaring aanvragen'}</button>`;}
+const clrBtn=(f,lbl)=>!RELAX&&f&&needsClr(f)&&!VFR_BAN(f)&&!cleared(f)&&AIPINFO[f.ident]&&AIPINFO[f.ident].freq?` <button class="nt mini" data-rt="open:${f.ident}" aria-label="Klaring aanvragen bij ${unitS(AIPINFO[f.ident].unit)} ${AIPINFO[f.ident].freq}">📻 ${lbl||'Klaring'}</button>`:'';
+/* 5 dec (AIP ENR 1.4): klasse A = alleen IFR. VFR krijgt daar nooit een klaring → geen klaringsknop, planner vliegt er nooit doorheen (d_class_a) */
+const VFR_BAN=f=>!!f&&f.cls==='A';
+function rtButton(f){if(VFR_BAN(f))return '';return ` <button class="nt" data-rt="open:${f.ident}">📻 ${f.layer==='RMZ'?'Oproepen':'Klaring aanvragen'}</button>`;}
 const rmzLive=f=>f.layer==='RMZ'&&f.active!==false&&!!(AIPINFO[f.ident]&&AIPINFO[f.ident].freq);
 const rmzOk=(f,set)=>cleared(f)||set.some(g=>g!==f&&g.layer==='CTR'&&g.active!==false&&cleared(g));// Christian 21 nov: met klaring van de CTR-verkeersleiding (Deelen Tower) heb je al tweezijdig contact; dat dekt de RMZ die over de CTR ligt (vereenvoudigd)
 const rzOf=here=>here.find(f=>rmzLive(f)&&!INSIDE.includes(f)&&!rmzOk(f,here));
@@ -1695,7 +1697,7 @@ const rtBtn=(parts,k)=>`<button class="rt" data-rt="${k}">${parts.map(p=>`<span>
 const RTCLOSE='<button class="nt" data-rt="close">Sluiten</button>';
 function rtClick(k){const [act,arg]=k.split(':');
   if(act==='close'){RT=null;NOTICE='';hudTick();return;}
-  if(act==='open'){const f=LAYERS.find(g=>g.ident===arg),i=AIPINFO[f.ident]||{},st=(i.unit||'Tower').replace(/\s*\(.*$/,''),isR=f.layer==='RMZ';
+  if(act==='open'){if(VFR_BAN(LAYERS.find(g=>g.ident===arg)))return;const f=LAYERS.find(g=>g.ident===arg),i=AIPINFO[f.ident]||{},st=(i.unit||'Tower').replace(/\s*\(.*$/,''),isR=f.layer==='RMZ';
     const alt=Math.round(PLANE.alt/100)*100,where=posRT(PLANE.x,PLANE.n),req=isR?'entering radio mandatory zone':(f.layer==='CTR'?'request to enter control zone':'request to enter controlled airspace')+' for crossing';
     const full=[st,CALLSIGN,'VFR '+ACNAME[ACTYPE],where,'altitude '+alt+' ft',req];
     const opts=[[full,1],[[CALLSIGN,st,...full.slice(2)],'order'],[[st,CALLSIGN,req],'info']].sort(()=>Math.random()-.5);
@@ -1867,7 +1869,7 @@ function hudTick(){if(MISSION&&MODE==='fly'){const p=[PLANE.x,PLANE.n];if(MLAST&
     // eerste keer een klaringsgebied vóór je: even pauzeren en uitleggen
     if(RELAX)ahead=null;
     if(ahead&&!ahead.clr&&ahead.d<=WD&&WARN_LAYERS.includes(ahead.f.layer)&&!WARNED.has(ahead.f.ident)&&!PAUSED){WARNED.add(ahead.f.ident);ahead.f.forceShow=true;update();PAUSED=true;NOTICE=warnText(ahead.f);}
-    if(ahead&&ahead.clr&&!cleared(ahead.f)&&ahead.d<=WD&&!WARNED.has(ahead.f.ident)&&!PAUSED){WARNED.add(ahead.f.ident);FIRST_WARN_DONE=true;PAUSED=true;{const ii=AIPINFO[ahead.f.ident];NOTICE=`🔶 Over ${ahead.d.toFixed(1).replace('.',',')} km: <b>${short(ahead.f)}</b> · klaring nodig${rtNote(ahead.f)}<br><small>▶ = verder</small>${ii&&ii.freq&&!RELAX?rtButton(ahead.f):''}`;}}
+    if(ahead&&ahead.clr&&!cleared(ahead.f)&&ahead.d<=WD&&!WARNED.has(ahead.f.ident)&&!PAUSED){WARNED.add(ahead.f.ident);FIRST_WARN_DONE=true;PAUSED=true;{const ii=AIPINFO[ahead.f.ident];NOTICE=`🔶 Over ${ahead.d.toFixed(1).replace('.',',')} km: <b>${short(ahead.f)}</b> · ${VFR_BAN(ahead.f)?'verboden voor VFR (klasse A)':'klaring nodig'}${rtNote(ahead.f)}<br><small>▶ = verder</small>${ii&&ii.freq&&!RELAX?rtButton(ahead.f):''}`;}}
     if(ahead&&ahead.call&&ahead.d<=WD&&!WARNED.has(ahead.f.ident)&&!PAUSED&&!RELAX){WARNED.add(ahead.f.ident);PAUSED=true;NOTICE=`📻 Over ${ahead.d.toFixed(1).replace('.',',')} km: <b>${short(ahead.f)}</b> · eerst oproepen${rtNote(ahead.f)}<br><small>▶ = verder</small>${rtButton(ahead.f)}`;}
     if(ahead&&!ahead.clr&&!ahead.call&&ahead.f.layer==='TMZ'&&ahead.d<=WD&&!WARNED.has(ahead.f.ident)&&!PAUSED&&!RELAX){WARNED.add(ahead.f.ident);PAUSED=true;NOTICE=`📡 Over ${ahead.d.toFixed(1).replace('.',',')} km: <b>${short(ahead.f)}</b> · transponder${rtNote(ahead.f)}<br><small>▶ = verder</small>`;}/* #48: TMZ = transponder (squawk alleen hier) */
     /* 0c (Christian 28 nov): ballon laag boven bebouwing. SERA.5005(f)(1): boven bebouwing minstens 1000 ft boven het hoogste obstakel binnen 600 m, behalve bij opstijgen en landen (vereenvoudigd: 1000 ft boven de grond) */
