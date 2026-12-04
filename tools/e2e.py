@@ -1620,7 +1620,7 @@ async def d_no_new_gpu(a):  # 1 dec (BACKLOG 0h, A55: 140 + 62 ms render ±2 s n
     # createBuffer/bufferData/createTexture/texImage2D. (Vond 1 dec: ballon-driftlijn maakte elk frame een nieuwe buffer = GPU-geheugenlek.)
     await a.ev("""()=>{const gl=window.__vfr.renderer.getContext();if(gl.__w)return;gl.__w=1;const C=window.__GL={};
       for(const n of ['compileShader','linkProgram','createBuffer','bufferData','createTexture','texImage2D','texStorage2D','createVertexArray']){const f=gl[n];if(!f)continue;gl[n]=function(...x){if(C.on)C[n]=(C[n]||0)+1;return f.apply(this,x)}}}""")
-    bad = []
+    bad = []; await a.ev(HATS_SEED)  # #32: toren wordt onder het laadscherm gebouwd, niet tijdens het vliegen
     for ac in ('glider', 'motor', 'balloon'):
         await a.fly(ac)
         await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident)}')
@@ -1755,13 +1755,62 @@ async def d_draw_calls(a):  # #5 (4 dec): ±1800 draw calls per frame op een A55
     ok(all(v <= DRAW_MAX['kaart' if k == 'kaart' else 'vlieg'] for k, v in res.items()), f'te veel draw calls per frame (grens {DRAW_MAX}): {res}')
 EXTRA_DET.append(('draw calls per frame begrensd', d_draw_calls))
 
+HATS_SEED = '()=>{localStorage.setItem("l3d_missies",JSON.stringify(Array.from({length:30},(_,i)=>"hoed-"+i)))}'  # #32: 30 gehaalde missies (verzonnen ids: kiest geen echte missie af)
+
+async def d_hats(a):  # #32 Hoedentoren (4 dec). Klassen: aantal ≠ gehaalde missies of > 30; meer dan één mesh/draw call; uit = toch iets (of vrije zone blijft groot);
+    # labels over de toren; nieuw GPU-object bij missie-einde; toestelschaal verandert; toren hangt aan het verkeerde toestel na wisselen
+    await a.ev('()=>{localStorage.setItem("l3d_missies",JSON.stringify(["hoed-a","hoed-b","hoed-c"]))}')
+    bad = []
+    for ac in ('glider', 'motor', 'balloon'):
+        await a.fly(ac)
+        r = await a.ev("""()=>{const v=window.__vfr,H=v.HAT,m=v.model();let k=0;v.scene.traverse(o=>{if(o.name==='hoedentoren')k++});
+          const r=v.renderer;H.mesh.visible=true;r.render(v.scene,v.camera);const c1=r.info.render.calls;H.mesh.visible=false;r.render(v.scene,v.camera);const c0=r.info.render.calls;H.mesh.visible=H.n>0;
+          return {n:H.n,k,par:H.mesh.parent===m,dc:c1-c0,sc:m.scale.x}}""")
+        if r['n'] != 3: bad.append(f"{ac}: {r['n']} hoedjes bij 3 gehaalde missies")
+        if r['k'] != 1 or r['dc'] != 1: bad.append(f"{ac}: {r['k']} meshes, {r['dc']} draw calls (moet 1/1)")
+        if not r['par']: bad.append(f'{ac}: toren hangt niet aan het actieve toestel')
+        if r['sc'] != 1: bad.append(f"{ac}: toestelschaal {r['sc']}")
+    # missie-einde: één hoedje erbij, zonder nieuwe GL-buffer/shader
+    r = await a.ev("""()=>{const v=window.__vfr,gl=v.renderer.getContext(),C={};const W=['createBuffer','bufferData','compileShader','linkProgram'],O={};
+      for(const n of W){O[n]=gl[n];gl[n]=function(...x){C[n]=(C[n]||0)+1;return O[n].apply(this,x)}}
+      const n0=v.HAT.n;localStorage.setItem("l3d_missies",JSON.stringify(["hoed-a","hoed-b"]));v.hatsBuild();const n1=v.HAT.n;
+      v.renderer.render(v.scene,v.camera);for(const n of W)gl[n]=O[n];return {n0,n1,C}}""")
+    if r['n1'] != 2: bad.append(f"herbouw na wijziging voortgang: {r['n1']} hoedjes (verwacht 2)")
+    if r['C']: bad.append(f"nieuw GPU-werk bij herbouwen: {r['C']}")
+    await a.ev('()=>{localStorage.setItem("l3d_missies",JSON.stringify(Array.from({length:45},(_,i)=>"hoed-"+i)))}')
+    await a.fly('glider')
+    n = await a.v('v.HAT.n'); ok(n == 30, f'45 gehaalde missies → {n} hoedjes (max 30)')
+    # labels niet over de toren: vrije zone (acRect) omvat de toren, en geen getoond label overlapt de toren op het scherm
+    await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident)}')
+    await a.hit('#btnPause'); over = []
+    for _ in range(12):
+        await a.frames(6)
+        q = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,H=v.HAT.mesh,b=H.geometry.boundingBox,p=new T.Vector3();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;H.updateMatrixWorld(true);
+          for(let i=0;i<8;i++){p.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).applyMatrix4(H.matrixWorld).project(v.camera);const sx=(p.x+1)/2*innerWidth,sy=(1-p.y)/2*innerHeight;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy);}
+          const A=v.acRect(),lab=v.labels.filter(L=>L.el&&L.el.style.display==='block').map(L=>{const r=L.el.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,L.el.textContent.slice(0,30)]});
+          const hit=lab.filter(r=>r[0]<x1&&r[2]>x0&&r[1]<y1&&r[3]>y0).map(r=>r[4]);return {t:[x0,y0,x1,y1],A,hit,nl:lab.length}}""")
+        t, A = q['t'], q['A']
+        ok(A and A[0] <= t[0] + 1 and A[1] <= t[1] + 1 and A[2] >= t[2] - 1 and A[3] >= t[3] - 1, f'vrije zone {A} omvat de toren {t} niet')
+        ok((t[3] - t[1]) > 20, f'toren nauwelijks zichtbaar op het scherm: {t}')
+        over += q['hit']
+    if over: bad.append(f'labels over de hoedentoren: {sorted(set(over))[:5]}')
+    # uit in ⚙ Weergave: niets meer en de vrije zone is weer die van het kale toestel
+    if not await a.visible('#optHats'): await a.hit('#btnPanel'); await a.wait(400)
+    await a.hit('#optHats')
+    r = await a.ev('()=>{const v=window.__vfr,H=v.HAT;return {n:H.n,vis:H.mesh.visible,dr:H.mesh.geometry.drawRange.count,e:H.mesh.geometry.boundingBox.isEmpty(),ls:localStorage.getItem("l3d_hoeden")}}')
+    if r['n'] or r['vis'] or r['dr'] or not r['e'] or r['ls'] != '0': bad.append(f'uit = toch hoedjes: {r}')
+    await a.hit('#optHats'); n = await a.v('v.HAT.n')
+    if n != 30: bad.append(f'weer aan: {n} hoedjes')
+    ok(not bad, '; '.join(bad))
+EXTRA_DET.append(('hoedentoren', d_hats))
+
 async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer haperingen, stabiele 30 fps is een harde eis'). Klasse: geen uitschieters in hoofdthread-werk
     # in 10 s vliegen na het laadscherm, per toestel. Timers (achtergrondwerk zoals de generator): > 25 ms = fout. Animatieframes: > max(40 ms, 4× de mediaan) = fout
     # (28 nov: los gemeten max 9–12 ms bij mediaan 4–7; uitschieters tot 39 ms kwamen alleen van twee browsers tegelijk op deze machine)
     # (de mediaan vangt de drukte van de testmachine; een A55 is ±5× trager, dus 25 ms hier ≈ een 30 fps-frame daar)
     await a.ev("""()=>{if(window.__TW)return;window.__TW={on:false,F:[],tm:0,tw:''};const T=window.__TW,wrap=(f,kind)=>function(...x){const t=performance.now();try{return f.apply(this,x)}finally{const d=performance.now()-t;if(T.on){if(kind==='frame')T.F.push(d);else if(d>T.tm){T.tm=d;T.tw=f.name||'anoniem'}}}};
       const st=window.setTimeout;window.setTimeout=(f,ms,...x)=>st(typeof f==='function'?wrap(f,'timer'):f,ms,...x);const ra=window.requestAnimationFrame;window.requestAnimationFrame=f=>ra(wrap(f,'frame'));}""")
-    bad = []
+    bad = []; await a.ev(HATS_SEED)  # #32: met de volle hoedentoren (30) = zwaarste geval
     for ac in ('glider', 'motor', 'balloon'):
         await a.fly(ac)
         await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident)}')  # meldingen pauzeren: hier gaat het om haperen tijdens het vliegen
