@@ -1467,6 +1467,7 @@ async def d_tiles(a):  # 28 nov heel NL: landschap per tegel. Laadt in de buurt,
     ok(lab > 0, 'tegel Groningen zonder labels (plaatsen/wegen)')
     r = await a.ev(go, [4.9, 51.3])  # zuidwesten: Groningen ver weg
     ok(not r['nl-43']['on'] and not r['nl-43']['vis'], f'tegel Groningen niet verborgen op 250 km: {r["nl-43"]}')
+    await a.frames(3)  # 4 dec (p7 in Actions): placeLabels loopt per frame ná tileTick; zonder frames las de test de labelstand van vóór het verbergen
     shown = await a.v("v.labels.filter(L=>L.tile==='nl-43'&&L.show).length")
     ok(shown == 0, f'{shown} labels van een verborgen tegel nog getoond')
     dup = await a.ev("""()=>{const v=window.__vfr,R={x0:4.75,y0:51.2,x1:6.15,y1:52.15},[a0,b0]=v.proj(R.x0,R.y0),[a1,b1]=v.proj(R.x1,R.y1);
