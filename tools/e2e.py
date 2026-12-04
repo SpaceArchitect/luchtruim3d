@@ -173,7 +173,7 @@ async def t_modebtn(a):
         b = await a.pg.locator('#btnMode').bounding_box()
         ok(b['height'] < 52, f'modusknop over twee regels (h={b["height"]:.0f})')
         txt = (await a.pg.locator('#btnMode').inner_text()).strip()
-        ok(txt in ('→ Kaart', '→ Vliegen'), f'modusknop tekst {txt!r}')
+        ok(txt in ('→ Kaart', '→ Vliegen', 'Kaart', 'Vliegen'), f'modusknop tekst {txt!r}')  # smal scherm (≤ 380 px): pijl weg voor de knop 🧭 Route
         await a.hit('#btnMode')
 
 async def t_one_menu(a):
@@ -303,6 +303,8 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
     await a.hit('#rbClose'); await a.frames(2)
     ok(not await a.visible('#rb'), 'briefing sluit niet'); ok(await a.v('v.RB.objs.length') == 0, '3D-route blijft staan na sluiten')
     # vaste knop 🧭 Route (Boyd 4 dec: instap via de sonde was onvindbaar): zonder sonde, eerste tik = vertrekpunt
+    off = await a.ev('(W)=>[...document.querySelectorAll("header button")].filter(b=>getComputedStyle(b).display!=="none"&&getComputedStyle(b).visibility!=="hidden"&&b.id).filter(b=>{const r=b.getBoundingClientRect();return r.right>W+1||r.left<-1}).map(b=>b.id)', vw['width'])  # innerWidth groeit mee met overloop: vergelijk met de echte viewport
+    ok(not off, f'knoppen in de bovenbalk buiten beeld: {off}')  # iPhone SE: label 'Route' duwde ⚙ eruit
     ok(await a.visible('#btnRoute'), 'geen vaste knop voor de routebriefing in kaartmodus')
     await a.hit('#btnRoute'); await a.frames(2); ok(await a.visible('#rbHint'), 'knop Route start het aantikken niet')
     for fx in (0.3, 0.7):  # waar de camera na de rit ook staat: tik op de grond in beeld

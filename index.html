@@ -29,7 +29,7 @@
   #rbNow{font-size:13px;min-height:18px;font-variant-numeric:tabular-nums}#rbNow .rblink{width:100%;font-size:13px;min-height:36px}
   #rbSum{border-radius:8px;padding:6px 8px;margin:4px 0;font-size:14px;line-height:1.45}#rbSum .xsbtn.mini{min-height:44px;margin:2px 0 0;padding:0 10px}
   #rb details.item{border-left:6px solid #999;padding:6px 0 6px 10px;margin:6px 0;background:#fafbfc;border-radius:4px;font-size:14px}#rb details.item summary{cursor:pointer;min-height:24px}#rb .item .lim{font-weight:650;font-variant-numeric:tabular-nums}#rb .item p{margin:4px 0;line-height:1.4}#rb .note{font-size:11px;color:#555}
-  #rbHint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#1c2024;color:#fff;border-radius:14px;padding:4px 6px 4px 14px;font-size:14px;z-index:9;max-width:96vw}#rbHint .xsbtn{margin:0;min-width:44px;white-space:nowrap}#rbHintTxt{white-space:nowrap}#rbHint .xsbtn:disabled{opacity:.45}
+  #rbHint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#1c2024;color:#fff;border-radius:14px;padding:4px 6px 4px 14px;font-size:14px;z-index:9;max-width:96vw}#rbHint .xsbtn{margin:0;min-width:44px;white-space:nowrap}#rbHintTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}@media (max-width:380px){#rbHintTxt{font-size:12px}#rbHint{padding-left:10px;gap:4px}}#rbHint .xsbtn:disabled{opacity:.45}
   .pbtns{display:flex;flex-wrap:wrap;gap:6px}
   @media (max-height:500px){#rbCanvas{height:110px}#rb{max-height:62vh;width:min(760px,70vw);left:auto;right:8px;transform:none}}@media (max-width:700px){#rbCanvas{height:112px}#rb{max-height:38vh;padding:6px 8px 4px}#rb .xshead{font-size:13px}#rb .rbctl{gap:4px 6px;font-size:13px}#rb .rbctl .xsbtn{padding:0 8px}#rb .rblbl{display:none}}
   body.rbopen #info{display:none!important}@media (max-height:500px){#xsCanvas{height:150px}#xs .xsnote{display:none}}@media (max-width:700px){#xsCanvas{height:190px}}
@@ -194,7 +194,7 @@
     header .title small{display:none}
   }
   /* S1 panel 11: knoppen bovenaan nooit over twee regels; onderregel niet onder de stuurknoppen */
-  header button{white-space:nowrap}@media (max-width:480px){#btnPanel .bl{display:none}#btnPanel{min-width:44px}}
+  header button{white-space:nowrap}#btnRoute{min-width:44px}@media (max-width:380px){header{gap:4px}#btnMode .ar{display:none}}@media (max-width:480px){#btnPanel .bl,#btnRoute .bl{display:none}#btnPanel{min-width:44px}}
   @media (max-width:700px){#loc{max-width:calc(100vw - 236px)!important}}
   /* S1b (Christian 14 nov, telefoon liggend: 'ik zie niks'): compacte indeling, banner links naast de stuurknoppen */
   @media (max-height:500px) and (orientation:landscape){header .title{display:none!important}
@@ -1541,7 +1541,7 @@ function setMode(m,ac){
   const prev=MODE;MODE=m;LOOP=null;FAR_AT=null;setTimeout(update,0);/* verre volumes (vliegmodus) weer tonen of opnieuw bepalen */if(ac&&AC[ac]){ACTYPE=ac;CHOSEN=true;}
   controls.enabled=m!=='fly';rulerGroup.visible=m!=='fly';
   document.body.classList.toggle('looking',m!=='fly');document.body.classList.toggle('balloon',ACTYPE==='balloon');
-  $('btnMode').innerHTML=m==='fly'?'→ Kaart':'→ Vliegen';
+  $('btnMode').innerHTML=m==='fly'?'<span class="ar">→ </span>Kaart':'<span class="ar">→ </span>Vliegen';
   $('tape').classList.toggle('off',m==='fly'?!$('optTape').checked:false);
   if(m==='fly'&&(prev!=='fly'||ac)){camReset();keyCardAuto();}else if(m!=='fly')keyCardClose();// elke vlucht begint met de camera achter het toestel
   if(m==='fly'&&prev!=='fly'&&PROBE.user){{const lo=PROBE.x/KX+LON0,la=PROBE.n/KY+LAT0;GEN_AREA=inRegion(lo,la)?null:[Math.round(PROBE.x/10)*10,Math.round(PROBE.n/10)*10];}PLANE.x=PROBE.x;PLANE.n=PROBE.n;if(SLICE>0&&ACTYPE!=='balloon')PLANE.alt=SLICE;PROBE.user=false;WARNED.clear();FAILS.clear();CLR.clear();
