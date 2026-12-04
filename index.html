@@ -341,7 +341,7 @@
 
 <script type="module">
 /* #17 (4 dec): datablokken staan in data/*.txt i.p.v. ingebakken in index.html (kleinere diffs, minder merge-conflicten). Eén keer laden vóór de rest; no-cache = altijd de versie die bij deze index.html hoort (ETag, goedkoop). */
-const DATA_IDS=["enr55", "airspace", "borders", "osm", "nl", "rwdata", "pwdata", "areadata", "toerisme"];
+const DATA_IDS=["enr55", "airspace", "borders", "osm", "nl", "rwdata", "pwdata", "areadata", "toerisme", "plaatsen"];
 const DATA=Object.fromEntries(await Promise.all(DATA_IDS.map(async k=>{const r=await fetch('data/'+k+'.txt',{cache:'no-cache'});if(!r.ok)throw new Error('data/'+k+'.txt: '+r.status);return [k,await r.text()];})).catch(e=>{const t=document.getElementById('loadTxt');if(t)t.textContent='Kaartgegevens niet geladen. Controleer je verbinding en herlaad de pagina.';throw e;}));
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1514,9 +1514,15 @@ const MISSIONS=[
  /* #15 heel NL (5 dec). AIP ENR 1.2 §3.1b: geen VFR in klasse A; §4: zweefvliegtuigen vrijgesteld van de TMZ Schiphol Area. De Kooy CTR: AD 2 / ENR 2.1, klasse D, GND–3000 ft. */
  {id:'gouda',lvl:2,goal:'Klasse A is alleen voor IFR: daar mag je als VFR-vlieger nooit in, ook niet met klaring.',ac:'glider',title:'Onder Schiphol door',legs:['Gouda'],les:'EHAM1',alt:2000,brief:'Glijd naar Gouda. Boven 1500 ft ligt daar de TMA van Schiphol: klasse A, dus geen VFR (AIP ENR 1.2). Daal op tijd. Als zweefvlieger ben je vrijgesteld van de TMZ eronder.'},
  {id:'kooy',lvl:2,goal:'Een CTR rond een marinevliegveld: klaring van De Kooy Tower, of eromheen.',ac:'motor',title:'Langs De Kooy',legs:['Zweefveld Noordkop'],les:'EHKD',alt:1000,brief:'Vlieg naar zweefveld Noordkop. De Kooy CTR (klasse D, grond tot 3000 ft) ligt op je route: klaring vragen bij De Kooy Tower of eromheen.'},
+ /* #15 noord (5 dec, plaatsen via #67). Leeuwarden CTR: klasse D GND–3000, Leeuwarden Tower 120.705 MON-FRI, daarbuiten RMZ Dutch MIL Info 132.350 (AIPINFO). Eelde CTR: klasse C GND–3000. EHR65 Witten: R, GND–2500 ft. */
+ {id:'harlingen',lvl:2,goal:'Een militaire CTR is op werkdagen open; daarbuiten geldt de RMZ.',ac:'motor',title:'Naar Harlingen',legs:['Harlingen'],les:'EHLW',alt:1500,brief:'Vlieg naar Harlingen. Leeuwarden CTR (klasse D, grond tot 3000 ft) ligt op je route: op werkdagen klaring van Leeuwarden Tower, anders is het een RMZ (Dutch MIL Info).'},
+ {id:'assen',lvl:1,goal:'Een beperkt gebied (R) ligt vast op de kaart: plan eromheen.',ac:'glider',title:'Langs Witten',legs:['Assen'],les:'EHR65',alt:2000,brief:'Glijd naar Assen. Vlak ervoor ligt het beperkte gebied Witten (R, grond tot 2500 ft): daar vlieg je omheen.'},
+ {id:'groningen',lvl:3,goal:'Een CTR klasse C: klaring van de toren, of er ruim boven langs.',ac:'motor',title:'Naar Groningen',legs:['Groningen'],les:'EHGG',alt:1500,brief:'Vlieg naar Groningen. Eelde CTR (klasse C, grond tot 3000 ft) ligt op je route: klaring vragen bij Eelde Tower, of er ruim boven langs.'},
  {id:'boost',lvl:1,goal:'De wind draait met de hoogte: combineer hoogtes.',ac:'balloon',title:'Oostenwind',legs:['Efteling'],les:null,alt:800,wind:{f0:60,f1:110,k0:6,k1:22},tip:'Met een ballon is hoogte je stuur: hier draait de wind met de hoogte mee van oost naar oost-zuidoost.',brief:'Vandaag waait het uit het oosten. Drijf naar de Efteling: laag drijf je meer naar het zuidwesten, hoog meer naar het westen.'},
 ];
-const MPT=()=>{const L={};for(const f of TASKF)if(f.t==='L')L[f.name]=f.pts[0];for(const c of CITYXY)L[c.nm]=[c.x,c.n];for(const [ic,nm,lo,la,g] of FIELDS)L[(g?'Zweefveld ':'Vliegveld ')+nm]=proj(lo,la);for(const t of TOWNXY)if(!L[t.nm])L[t.nm]=[t.x,t.n];return Object.assign(L,MPT_EXTRA);};const MPT_EXTRA={};// MPT_EXTRA: alleen voor tests (AIRAC-vangnet)
+const MPT=()=>{const L={};for(const f of TASKF)if(f.t==='L')L[f.name]=f.pts[0];for(const c of CITYXY)L[c.nm]=[c.x,c.n];for(const [ic,nm,lo,la,g] of FIELDS)L[(g?'Zweefveld ':'Vliegveld ')+nm]=proj(lo,la);for(const t of TOWNXY)if(!L[t.nm])L[t.nm]=[t.x,t.n];for(const p of NL_PLACES)if(!L[p.nm])L[p.nm]=[p.x,p.n];return Object.assign(L,MPT_EXTRA);};
+/* #67 (5 dec): alle steden en dorpen van heel NL (data/plaatsen.txt, tools/build_places.py) voor missies, ook als de tegel nog niet geladen is; geen labels */
+const NL_PLACES=(DATA.plaatsen||'').split('\n').filter(l=>l&&l[0]!=='#').map(l=>{const [nm,lo,la,k]=l.split('|');const [x,n]=proj(+lo,+la);return {nm,x,n,k};});const MPT_EXTRA={};// MPT_EXTRA: alleen voor tests (AIRAC-vangnet)
 const misDone=()=>{try{return JSON.parse(localStorage.getItem('l3d_missies')||'[]')}catch(_){return []}};
 // ---------- DAGELIJKSE UITDAGING (BACKLOG P2-D, Christian 23 nov) ----------
 // Iedereen krijgt per dag (Nederlandse datum) per toestel dezelfde uitdaging: generator met datum-seed, niveau 4 (twee keerpunten).
