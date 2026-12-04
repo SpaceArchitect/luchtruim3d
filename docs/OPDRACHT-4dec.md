@@ -7,7 +7,7 @@ Budget: standaard 25 SP.*
 ## Al gemerged (4 dec, 18:00–19:00, claude_chris namens Christian)
 - `develop` → PR 4 testpoort (#55), PR 5 three.js in `vendor/` (#57), PR 6 og.png (#58), PR 10 mock UX-flow (#21, alleen docs). Develop liep 71 commits achter op main; met PR 4 is dat bijgetrokken.
 - `main` → PR 7 (BACKLOG #55–#60), PR 8 (vaste leesstof + `docs/KENNIS.md`, #59), deze opdracht en de werkafspraken. Er is geen app-code live gegaan.
-- Nog niet gelukt: `testpoort` verplicht zetten op develop en main. De API-route is vanuit de cloud geblokkeerd (403). Christian doet dat zelf in Settings → Branches.
+- `testpoort` is verplicht op **develop** (Christian, 19:00).
   Op `main` pas zodra `tests.yml` daar staat, dus bij de eerste publicatie vanuit develop. Anders wacht elke PR naar main op een check die nooit komt.
 
 ## Wat er nog openstaat (stand 18:00)
