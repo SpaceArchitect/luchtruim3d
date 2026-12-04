@@ -1528,6 +1528,42 @@ async def d_rt_advice(a):  # BACKLOG P3 'RT per blok' (28 nov): per luchtruim wa
     # in het sondepaneel zichtbaar (CTR Eindhoven)
     await a.ev("()=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHEH');v.setProbe&&v.setProbe(f.lp[0],f.lp[1])}")
 
+async def d_rt_notice(a):  # #48 (4 dec): naderingsmelding bevat precies de 'Wat doe je'-tekst van de sonde (rtAdvice), per gebiedstype, en past op het scherm
+    await a.hit('#modal [data-ac=motor]'); await a.frames(2)
+    strip = '(h)=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent.replace(/\\s+/g," ").trim()}'
+    cand = '([l,wk])=>{const v=window.__vfr;return v.LAYERS.filter(f=>f.layer===l&&f.active!==false&&f.lo<5000&&v.inNL(f.lp[0],f.lp[1])&&(l!=="TMA"||/[BCD]/.test(f.cls||""))&&(l!=="RMZ"||v.rmzLive(f))).map(f=>[f.ident,f.lo])}'
+    for layer, wk in (('CTR', False), ('TMA', False), ('TMZ', False), ('RMZ', True)):
+        if wk: await a.ev('()=>{const v=window.__vfr;v.TIMEMODE="weekend";v.applyTime()}'); await a.frames(2)
+        ids = await a.ev(cand, [layer, wk])
+        ok(ids, f'{layer}: geen gebied gevonden')
+        got = None; tried = []
+        for ident, lo in ids[:8]:
+            al = (lo or 500) + 500
+            e = await a.ev(JS_FREE_EDGE, [ident, 1.8, al])
+            if not e: continue
+            await a.place(e[0], e[1], al, e[2], paused=False)
+            n = ''
+            for _ in range(300):
+                await a.frames(1); n = await a.v('v.NOTICE') or ''
+                if n: break
+            exp = await a.ev('(id)=>{const v=window.__vfr;return v.rtAdvice(v.LAYERS.find(f=>f.ident===id))}', ident)
+            tn, te = await a.ev(strip, n), await a.ev(strip, exp)
+            tried.append((ident, al, tn[:70]))
+            if te and te in tn: got = (ident, tn); break
+        ok(got, f'{layer}: geen naderingsmelding met de RT-tekst van de sonde ({a.form}): {tried}')
+        ident, tn = got
+        if layer != 'TMZ': ok('7000' not in tn, f'{layer} {ident}: squawk in de melding, maar alleen bij een TMZ: {tn}')
+        else: ok('7000' in tn, f'TMZ {ident}: geen squawk 7000: {tn}')
+        await a.frames(2)
+        r = await a.ev("""()=>{const b=document.getElementById('banner'),r=b.getBoundingClientRect(),c=document.getElementById('ctrl'),cr=c&&getComputedStyle(c).display!=='none'?c.getBoundingClientRect():null;
+          const t=b.querySelector('.rtadv'),tr=t&&t.getBoundingClientRect();return {sh:b.scrollHeight,ch:b.clientHeight,bot:Math.round(r.bottom),h:innerHeight,vis:!!t&&getComputedStyle(t).display!=='none'&&tr.height>0,
+          ov:!!cr&&r.left<cr.right&&cr.left<r.right&&r.top<cr.bottom&&cr.top<r.bottom}}""")
+        ok(r['vis'], f'{layer} {ident}: RT-tekst niet zichtbaar ({a.form}): {r}')
+        ok(r['sh'] <= r['ch'] + 1 and r['bot'] <= r['h'] and not r['ov'], f'{layer} {ident}: melding past niet ({a.form}): {r}')
+        await a.shot(f'rt_notice_{layer}')
+
+EXTRA_DET.append(('RT bij naderen', d_rt_notice))
+
 async def d_gen_bg_idle(a):  # 28 nov (stotter A55 1–1,5 s 'generator'): de volgende uitdaging vooraf maken mag tijdens het vliegen niet rekenen, wel als je stilstaat
     await a.fly('glider'); await a.wait(800)
     r = await a.ev("""async()=>{const v=window.__vfr,w=ms=>new Promise(r=>setTimeout(r,ms));for(const f of v.LAYERS)v.WARNED.add(f.ident);v.NOTICE='';v.PAUSED=false;
