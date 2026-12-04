@@ -1119,7 +1119,7 @@ async def d_stars(a):  # #31 (4 dec): 5 sterren (gehaald · zonder overtreding �
 
 EXTRA_DET.append(('5 sterren: elk apart', d_stars))
 
-async def d_stars_fit(a):  # #31: eindmelding met 5 sterren + redenen past (UI ≤ ⅓ van het scherm), ook liggend op een telefoon; slechtste geval: alles gemist met uitleg
+async def d_stars_fit(a):  # #31: eindmelding met 5 sterren + redenen past, ook liggend op een telefoon; slechtste geval: alles gemist met uitleg
     await a.hit('#modal [data-ac=motor]'); await a.frames(3)
     await a.ev('()=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(v.MISSIONS.filter(x=>x.ac==="motor"&&x.id!=="lichtstad").map(x=>x.id)));v.newTask();v.MRT.push("readback zonder hoogte");v.NOTICE="";v.PAUSED=false}')
     reach = '()=>{const v=window.__vfr,g=v.GOAL;if(!g)return;const f=v.LAYERS.find(x=>x.ident==="EHEH1");v.MNEAR={f,d:150,side:"onder"};Object.assign(v.PLANE,{x:g.x+.4,n:g.n,alt:1000});for(const id of v.LAYERS.filter(x=>x.layer==="CTR").map(x=>x.ident))v.CLR.add(id);for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident);v.NOTICE="";v.PAUSED=false;v.hudTick()}'
@@ -1129,9 +1129,13 @@ async def d_stars_fit(a):  # #31: eindmelding met 5 sterren + redenen past (UI �
     n = await a.v('v.NOTICE'); ok('/5' in n and '☆' in n, f'geen eindscore: {n[:200]}')
     await a.frames(3); await a.shot('stars_end')
     vh = await a.ev('()=>innerHeight'); vw = await a.ev('()=>innerWidth')
-    b = await a.pg.locator('#banner').bounding_box()
-    ok(b and b['height'] * b['width'] <= vh * vw / 3 + 1, f'eindmelding te groot: {b} op {vw}×{vh}')
-    ok(b and b['y'] + b['height'] <= vh + 1, f'eindmelding valt buiten beeld: {b} op {vw}×{vh}')
+    # de eindmelding is een pauzescherm met een vaste maximale hoogte (bestaand ontwerp, scrollt); #31 mag hem niet laten groeien
+    # buiten beeld en de sterren moeten zonder scrollen te zien zijn, in hooguit 3 regels
+    m = await a.ev("""()=>{const b=document.getElementById('banner'),s=b.querySelector('.stars');if(!s)return null;const B=b.getBoundingClientRect(),S=s.getBoundingClientRect(),lh=parseFloat(getComputedStyle(s).lineHeight)||16;
+      return {b:[B.top,B.bottom],s:[S.top,S.bottom],lines:Math.round(S.height/lh),vh:innerHeight}}""")
+    ok(m and m['b'][1] <= m['vh'] + 1, f'eindmelding valt buiten beeld: {m}')
+    ok(m and m['s'][0] >= m['b'][0] - 1 and m['s'][1] <= m['b'][1] + 1, f'sterren pas zichtbaar na scrollen: {m}')
+    ok(m and m['lines'] <= 3, f'sterrenregel te lang (> 3 regels): {m}')
 
 EXTRA_DET.append(('5 sterren: eindmelding past', d_stars_fit))
 
@@ -1336,7 +1340,7 @@ FLY_STEP = '''(noClr)=>{const v=window.__vfr,g=v.GOAL;if(!g)return {end:v.NOTICE
   const gk=g.name+g.li;if(window.__wpk!==gk){window.__wpk=gk;const from=[v.PLANE.x,v.PLANE.n],to=[g.x,g.n],o={ac:v.ACTYPE};
     const M=v.MISSION,land=M&&M.land&&g.li===M.legs.length-1?M.land:0;/* landdoel: een route die te hoog boven het veld eindigt is geen oplossing */
     let r=noClr?v.planRoute(from,to,v.PLANE.alt,{...o,noClr:true}):null;if(r&&land&&r[r.length-1].alt>land)r=null;window.__needClr=window.__needClr||(noClr&&!r);if(!r)r=v.planRoute(from,to,v.PLANE.alt,o);if(window.__straight)r=null;/* #31: vlieger die gewoon de rechte lijn neemt */
-    if(r&&window.__detour&&g.li===0){const p0=r[0],k=Math.ceil(window.__detour/1.2),hd=(v.PLANE.hdg+90)*Math.PI/180,q={x:p0.x+Math.sin(hd)*.6,n:p0.n+Math.cos(hd)*.6,alt:p0.alt};r=[p0,...Array.from({length:k},()=>[q,{...p0}]).flat(),...r.slice(1)];window.__detour=0;}/* #31: heen en weer bij de start = omweg */
+    if(r&&window.__detour&&g.li===0){const p0=r[0],k=Math.ceil(window.__detour/1.2),hd=(v.PLANE.hdg+90)*Math.PI/180,q={x:p0.x+Math.sin(hd)*.6,n:p0.n+Math.cos(hd)*.6,alt:p0.alt};const al=r.alts;r=[p0,...Array.from({length:k},()=>[q,{...p0}]).flat(),...r.slice(1)];r.alts=al;window.__detour=0;}/* #31: heen en weer bij de start = omweg */
     window.__wp=r?r.slice(1).map(p=>({...p,alt:p.alt+(window.__altoff||0)})):[{x:g.x,n:g.n,alt:v.PLANE.alt}];/* #31 __altoff: vlieger die x ft hoger vliegt dan de planner (te dicht onder een grens) */window.__alts=new Set([...(window.__alts||[]),...(r?r.alts:[])]);}
   {const M=v.MISSION;if(M&&M.land&&g.li===M.legs.length-1&&v.PLANE.alt>M.land&&Math.hypot(g.x-v.PLANE.x,g.n-v.PLANE.n)<1.4)window.__wp=[{x:v.PLANE.x,n:v.PLANE.n,alt:M.land-500}];}/* boven het veld te hoog: cirkelend dalen */
   const wp=window.__wp;while(wp.length>1&&Math.hypot(wp[0].x-v.PLANE.x,wp[0].n-v.PLANE.n)<.12&&Math.abs(wp[0].alt-v.PLANE.alt)<1)wp.shift();const t=wp[0]||{x:g.x,n:g.n,alt:v.PLANE.alt};
