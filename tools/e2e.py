@@ -1686,6 +1686,7 @@ async def d_hats(a):  # #32 Hoedentoren (4 dec). Klassen: aantal ≠ gehaalde mi
     await a.hit('#optHats'); n = await a.v('v.HAT.n')
     if n != 30: bad.append(f'weer aan: {n} hoedjes')
     ok(not bad, '; '.join(bad))
+EXTRA_DET.append(('hoedentoren', d_hats))
 
 async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer haperingen, stabiele 30 fps is een harde eis'). Klasse: geen uitschieters in hoofdthread-werk
     # in 10 s vliegen na het laadscherm, per toestel. Timers (achtergrondwerk zoals de generator): > 25 ms = fout. Animatieframes: > max(40 ms, 4× de mediaan) = fout
