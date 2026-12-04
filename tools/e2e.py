@@ -187,8 +187,14 @@ async def t_one_menu(a):
     if await a.visible('#timeBtn'):
         await a.hit('#timeBtn'); ok(await a.menus_open() == ['timePop'], f'twee menu\'s open: {await a.menus_open()}')
         await a.hit('#timeBtn')
-    await a.hit('#btnPanel'); await a.hit('#btnAc')
-    ok(await a.menus_open() == ['modal'], f'weergavemenu blijft over toestelkeuze: {await a.menus_open()}')
+    await a.hit('#btnPanel')
+    # 4 dec (Mac, p7, 1 op 4 runs): tik op 'Ander toestel kiezen' opende soms niets. Diagnose bij falen: wat lag er op het tikpunt, en kwam de tik aan
+    await a.ev("()=>{window.__AC=[];const b=document.getElementById('btnAc');for(const t of ['pointerdown','pointerup','click'])addEventListener(t,e=>window.__AC.push(t+':'+(e.target.id||e.target.tagName)),true)}")
+    await a.hit('#btnAc')
+    m = await a.menus_open()
+    if m != ['modal']:
+        d = await a.ev("()=>{const b=document.getElementById('btnAc').getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {at:e?(e.id||e.tagName):'-',box:[b.x,b.y,b.width,b.height].map(Math.round),ev:window.__AC,gate:!!(window.__vfr.GATE&&window.__vfr.GATE.on)}}")
+        ok(False, f'weergavemenu blijft over toestelkeuze: {m} {d}')
     await a.hit('#modal [data-ac=motor]'); ok(await a.menus_open() == [], 'menu blijft open na toestelkeuze')
 
 OVERLAP_JS = '''()=>{const sels=["header .title","#timeBtn","#btnMode","#btnBig","#btnPanel","#compass","#banner","#ctrl","#loc","#btnCam","#tChip"];const R=[];
