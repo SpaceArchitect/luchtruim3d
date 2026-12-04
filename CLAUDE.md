@@ -183,10 +183,11 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - `docs/BACKLOG.md`: **de enige backlog**, op prioriteit (P0–P4, open vragen, niet doen). Alles wat nog moet of
   kan, staat hier; nieuwe feedback (chat, app-issues, testers) eerst hier. Klaar = schrappen + regel in LOG.
 - `docs/OPDRACHT-<datum>.md`: een uitgewerkte opdracht van Christian. De nieuwste waar STATUS naar
-  verwijst, is leidend; lees hem als STATUS of een story ernaar verwijst. Nu: `docs/OPDRACHT-23nov.md`.
+  verwijst, is leidend; lees hem als STATUS of een story ernaar verwijst. Nu: `docs/OPDRACHT-4dec.md` (pakket Boyd landen); `docs/OPDRACHT-23nov.md` blijft de koers.
 - **Vaste leesstof per sessie (voorstel Boyd 4 dec):** lees bij de start CLAUDE.md, STATUS en van BACKLOG de kop plus P0–P1
   (tot `## P2`). Van LOG alleen het blok "in het kort" en de laatste ±10 regels. Al het andere (rest van BACKLOG, LOG, OPDRACHT,
   KENNIS, archief) zoek je gericht op (grep op #nr of trefwoord) als je werk het raakt. Dat is ±35 kB in plaats van ±86 kB per start.
+- `docs/WERKAFSPRAKEN.md`: hoe claude_chris en claude_boyd (Boyd, mede-ontwikkelaar sinds 4 dec) samenwerken: claimen, PR's, testpoort, wie merget. Begin elke sessie met de open PR's.
 - Input van Christian buiten een werksessie (bijv. in een chat) komt altijd in de repo
   (STATUS/OPDRACHT/LOG), niet alleen in een projectdoc: geplande sessies lezen alleen de repo.
 - `docs/LOG.md`: beslissingen en lessen, één regel per stuk, met datum. Alleen toevoegen. Per kalendermaand archiveren: in de eerste opruimronde na het einde van een maand verplaats je de regels van die hele maand ongewijzigd naar

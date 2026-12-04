@@ -1,22 +1,20 @@
 # Status — lees dit eerst
 
 
-*Bijgewerkt: 2 dec 2026 (sessie 1–2 dec, budget 10 SP). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. **Elke sessie door tot ±25 SP, ook als je op Christian wacht** (CLAUDE.md).*
+*Bijgewerkt: 4 dec 2026 18:30 (review van Boyds PR's; vorige sessie 1–2 dec). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. **Elke sessie door tot ±25 SP, ook als je op Christian wacht** (CLAUDE.md).*
 
 ## Live
 - https://luchtruim3d.nl = `main` **2 dec** (beb77a9; index.html = develop f40d9f5, volledige suite 370/370): kantelfix, stotter/GPU-lek, iPhone-strook, tempo bij missiestart, labels (toestel, luchtruim dichtbij), ballon ≥ 1000 ft boven bebouwing, **camera liggend: spanwijdte = staand** (telefoons), propellerschijf motor hersteld. Terugdraaien: `release/2026-12-02-2` (live 08:51), `release/2026-12-02`, ouder.
 - **Christian graag even op de A55 liggend kijken** of het toestel nu even groot voelt als staand.
 
-## In behandeling door Boyd (4 dec) — geplande sessie: niet aan beginnen
-Boyd werkt sinds 4 dec mee (op verzoek van Christian). Vandaag, 4 dec, pakt hij met Claude dit pakket op, elk als eigen PR die Christian reviewt en merget:
-- **#14** wip/tiles terug bij main: branch `claude/project-thread-cosbsx` (main 2 dec in wip/tiles gemerged, conflicten opgelost).
-- **#17** data uit index.html (refactor stap 1): bovenop #14.
-- **#53** steekproef AD 2.17, **#51** AIP SUP 03/2022, **#52** labels en fps bij landelijke dichtheid, **#50** generator landelijk (in die volgorde; #50 valt als eerste af als #14 tegenvalt).
-- Daarnaast, in andere threads van Boyd vandaag: **#21, #8, #9, #29** (volgende backlogpunten) en **#55 t/m #60** (testpoort, three.js zelf hosten, og.png, sessie-leesstof, hoogteband; #55–#60 staan in PR 7). Elk als eigen PR.
-- Eindpunt vandaag: een preview op een branch, **niet live**. Mergen naar develop/main doet alleen Christian.
-- **Stand 4 dec 12:20:** PR's #2 (#14), #3 (#17), #16 (#53+#51), #17 (#52), op elkaar gestapeld; in die volgorde mergen. #50 niet gebouwd: keuze voor Christian (A laten / B thuisregio kiezen / C willekeurig landelijk), zie de overdracht van Boyd.
+## Vanavond (vr 4 dec 22:47): lees `docs/OPDRACHT-4dec.md`
+Boyd werkt mee (samen met claude_boyd). Afspraken: **`docs/WERKAFSPRAKEN.md`**. Het pakket van vandaag: heel NL (#14), data naar `data/` (#17), AIP-tijden en SUP (#53, #51), druktetest (#52), tempo (#8, #9), quiz (#29), hoogteband (#56), routebriefing (#61) en de bundel (#4, #5, #6, #31, #32, #34, #35, #48, #49a).
+- **Gemerged 4 dec (claude_chris):** develop ← testpoort (#55), three.js in vendor/ (#57), og.png (#58), mock UX-flow (#21). main ← BACKLOG #55–#60, leesstof (#59).
+- **Open:** de basis PR 2+3 is rood (4 tests). Vanavond is claude_chris eigenaar van de basis: eerst groen maken, dan de stapel landen. De volgorde staat in OPDRACHT-4dec.
+- **Christian:** zet in Settings → Branches een regel voor `develop` met "Require status checks" → `testpoort` (vanuit de cloud geeft dat 403). Voor `main` pas na de eerste publicatie vanuit develop.
 
-**Voor de geplande sessie (di/vr 22:47):** begin niet aan #8, #9, #14, #17, #21, #29, #50–#53 en #55–#60 en push niet naar `wip/tiles` of de `claude/project-thread-*`-branches van 4 dec. Kijk eerst naar open PR's (`gh api repos/SpaceArchitect/luchtruim3d/pulls`) voor de stand. Zolang #17 open staat: geen wijzigingen in de ingebakken datablokken van index.html (`<script type="text/plain">`: airspace, enr55, osm, areadata …); die verhuizen naar `data/`. Codewijzigingen in index.html houden we klein, dat scheelt merge-conflicten. Goede kandidaten voor vanavond: #18 reliëf zonder fps-verlies, #7 (0d) UI liggend, #5 (0h) zodra de A55-meting er is, of NOTAM als EasyVFR iets van zich liet horen.
+### Nu bezig (claude_chris)
+- (geplande sessie zet hier bij de start de #nrs die hij claimt)
 
 ## Half af (werkbranches)
 - `wip/opwarmen`, `wip/ballon-laag`, `wip/kantel-laad`, `wip/ios-strook` zijn live (mogen weg).
