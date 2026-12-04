@@ -5,7 +5,7 @@
     python tools/setup.py --check  # alleen melden wat er is
 
 Zet neer:
-  - .devenv/node_modules/three   (three@0.160.0, zelfde versie als de CDN in index.html)
+  - (three.js 0.160 staat in vendor/; .devenv/node_modules/three alleen voor oude branches)
   - Python-pakket playwright + Chromium
 Niets hiervan gaat de repo in (.gitignore).
 """
@@ -32,8 +32,9 @@ def have_playwright():
 
 status = {}
 
-# 1. three.js
-status['three.js 0.160'] = os.path.isfile(os.path.join(THREE, 'build', 'three.module.js'))
+# 1. three.js: staat sinds 4 dec in vendor/ (BACKLOG #57); npm alleen nog voor oude branches met de CDN-importmap
+status['three.js 0.160'] = os.path.isfile(os.path.join(ROOT, 'vendor', 'three-0.160.0', 'three.module.min.js')) \
+    or os.path.isfile(os.path.join(THREE, 'build', 'three.module.js'))
 if not status['three.js 0.160'] and not CHECK:
     npm = shutil.which('npm') or shutil.which('npm.cmd')
     if npm:
