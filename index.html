@@ -241,7 +241,7 @@
   #loadScr .bar{height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}#loadScr .bar i{display:block;height:100%;width:35%;background:var(--accent);border-radius:2px;animation:ldb 1.1s ease-in-out infinite}
   @keyframes ldb{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
   @media (prefers-reduced-motion: reduce){#loadScr .bar i{animation:none;width:100%;opacity:.5}#loadScr,#loadScr.off{transition:none}}
-</style>
+#info .item.above{opacity:.65}#info .item.above[open]{opacity:1}</style>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/three.module.min.js","three/addons/":"./vendor/three-0.160.0/addons/"}}</script>
 </head>
 <body class="welcome">
@@ -284,6 +284,9 @@
   <p class="note">3000 ft is maar 0,9 km hoog, terwijl dit gebied 100 km breed is. Op ware schaal zie je de lagen bijna niet. Daarom rekken we de hoogte op.</p>
   <h3>Toon tot</h3>
   <div class="row"><select id="cap"><option value="6500">FL065 (laag luchtruim)</option><option value="10000" selected>FL100 (10.000 ft)</option><option value="19500">FL195</option></select></div>
+  <h3>Ik vlieg tot</h3>
+  <div class="row"><select id="band" aria-describedby="bandNote"><option value="">alles even duidelijk</option><option value="3000">3000 ft (bv. ballon)</option><option value="4500">4500 ft (bv. zweef)</option><option value="6500">FL065 (bv. motor)</option></select></div>
+  <p class="note" id="bandNote">Luchtruim dat helemaal boven jouw hoogte begint, wordt vaag en krijgt geen label. Het blijft er wel.</p>
   <h3>Lagen</h3>
   <div id="toggles"></div>
   <h3>Voortgang</h3>
@@ -442,6 +445,9 @@ for(const s of DATA.borders.trim().split(';')){
 const airGroup=new THREE.Group();scene.add(airGroup);
 const sliceGroup=new THREE.Group();scene.add(sliceGroup);
 let CAP=10000, EXAG=6, SLICE=2000, SLICE_ON=false;
+let BAND=Infinity;/* #56 hoogteband (Boyd 4 dec): 'ik vlieg tot …'; volumes die helemaal boven BAND beginnen worden vaag, zonder label */
+try{const b=+localStorage.getItem('l3d_band');if(b>0)BAND=b;}catch(_){}
+const aboveBand=f=>f.lo>=BAND&&!f.forceShow&&selected!==f&&!(typeof MODE!=='undefined'&&MODE==='fly'&&typeof PLANE!=='undefined'&&PLANE.alt+1000>=f.lo);/* vlieg je toch hoger: wat binnen 1000 ft boven je begint, telt weer volledig (gevaren gaan voor) */
 let selected=null;
 const vis=Object.fromEntries(GROUPS.map(g=>[g.id,g.on]));
 
@@ -554,6 +560,7 @@ function placeLabels(){lmMinSize();
     if(L.tile&&!TILE_ST[L.tile].on)return false;// heel NL: labels van een verre tegel niet
     if(L.ref&&(L.ref.hidden||!(vis[L.ref.group.id]||L.ref.forceShow)))return false;
     if(L.tickFt!==undefined&&L.tickFt>CAP)return false;
+    if(L.ref&&L.ref.lo!==undefined&&aboveBand(L.ref))return false;
     if(L.isSlice&&!SLICE_ON)return false;
     if(L.ref&&typeof MODE!=='undefined'&&MODE==='fly'&&!L.ref.near)return false;
     if(L.isAir&&L.ref&&(typeof MODE==='undefined'||MODE!=='fly')&&!L.ref.forceShow){// kaart: label aan/uit op afstand (geen vervaging); gevaren reiken verder
@@ -598,9 +605,9 @@ function update(){try{hgGroup.visible=vis.gld&&!RELAX;hgCyl.scale.y=EXAG;}catch(
   for(const c of sliceGroup.children){c.position.y=SLICE*FT*EXAG+(c.userData.plate?0:0.01);}
   for(const f of LAYERS){if(f.hidden)continue;
     const on=(vis[f.group.id]||!!f.forceShow)&&!farAway(f);const inSlice=f.active!==false&&SLICE_ON&&SLICE>=f.lo&&SLICE<f.hi;
-    const dim=SLICE_ON&&!inSlice;
+    const dim=SLICE_ON&&!inSlice||aboveBand(f);
     for(const m of f.meshes){m.visible=on;if(m.material.visible!==false){m.material.opacity=(m.userData.floor?(HC?.08:(typeof MODE!=='undefined'&&MODE==='fly')?.12:(dim?.12:.3)):(selected===f?.4:inSlice?.2:dim?.04:.1))*WEIGHT(f)*(f.camInside&&!m.userData.floor?0:1)*(f.active===false&&!f.viaRmz?0:1);}}
-    for(const e of f.edges){e.visible=on;e.material.opacity=f.active===false&&!f.viaRmz?.18:e.userData.floor?(dim?.3:.95):(selected===f?1:dim?.15:.55)*(WEIGHT(f)<1&&selected!==f?.6:1);}
+    for(const e of f.edges){e.visible=on;e.material.opacity=aboveBand(f)?.1:f.active===false&&!f.viaRmz?.18:e.userData.floor?(dim?.3:.95):(selected===f?1:dim?.15:.55)*(WEIGHT(f)<1&&selected!==f?.6:1);}
     for(const s of f.slices)s.visible=on&&inSlice;
   }
   for(const c of sliceGroup.children)if(!c.userData.f&&c.type!=='Line')c.visible=SLICE_ON;
@@ -627,6 +634,7 @@ const $=id=>document.getElementById(id);
 $('slice').oninput=e=>{SLICE=+e.target.value;update();};
 $('sliceOn').onchange=e=>{SLICE_ON=e.target.checked;update();};
 $('exag').oninput=e=>{EXAG=+e.target.value;update();};
+$('band').value=BAND<Infinity?String(BAND):'';$('band').onchange=e=>{BAND=+e.target.value||Infinity;try{localStorage.setItem('l3d_band',e.target.value)}catch(_){}update();};
 $('cap').onchange=e=>{CAP=+e.target.value;$('slice').max=CAP;if(SLICE>CAP){SLICE=CAP;$('slice').value=CAP;}build();};
 function oneMenu(keep){// leidraad: er is altijd maar één menu tegelijk open (D2: weergavemenu over toestelkeuze)
   for(const id of ['panel','a11y','timePop'])if(id!==keep)$(id).classList.add('hidden');
@@ -1761,7 +1769,7 @@ function showProbe(){if(MODE!=='map')return;oneMenu('info');const col=featsAt(PR
    <div class="free ${fl.cls}">${fl.txt}</div>${(()=>{const h=hgNear(PROBE.x,PROBE.n,2)[0];return h?`<div class="hgnote">${HGT[h.typ].icon} ${HGT[h.typ].what} ${h.nm} dichtbij: ${HGT[h.typ].txt}, ${h.lim} (AIP ENR 5.5).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}${h.shared.length?' '+hgShareTxt(h.typ==='gld'?h.shared[0]:h):''}</div>`:''})()}
    <button class="xsbtn" id="xsStart">📏 Doorsnede vanaf hier</button>
    <div class="note">Alle luchtruimen boven deze plek, van laag naar hoog. Hoogtes in ft AMSL; FL bij 1013 hPa. Tik op een regel voor uitleg.</div>`+
-   (col.length?col.map(f=>`<details class="item" style="border-left-color:${f.color}"><summary><span class="lim">${f.loTxt} – ${f.hiTxt}</span> ${f.name}${f.cls?' · klasse '+f.cls:''}</summary><p>${TYPE_TXT[f.layer]||''}${CLS_TXT[f.cls]&&CTRL.includes(f.layer)?' '+CLS_TXT[f.cls]:''}</p>${radioLine(f)?'<p>'+radioLine(f)+'</p>':''}${rtAdvice(f)?'<p class="rt">📻 <b>Wat doe je:</b> '+rtAdvice(f)+'</p>':''}${EXCL[f.ident]&&col.some(g=>EXCL[f.ident].includes(g.ident))?'<p><b>Geldt hier niet overal:</b> volgens de AIP is het deel dat overlapt met '+col.filter(g=>EXCL[f.ident].includes(g.ident)).map(g=>g.name).join(', ')+' uitgezonderd.</p>':''}</details>`).join(''):(inNL(PROBE.x,PROBE.n)?'<p>Hier ligt geen bijzonder luchtruim: klasse G.</p>':'<p>Buiten Nederland staat de luchtruimindeling (nog) niet in deze app. Kijk in de AIP van dat land.</p>'))+
+   (col.length?col.map(f=>`<details class="item${f.lo>=BAND?' above':''}" style="border-left-color:${f.color}"><summary><span class="lim">${f.loTxt} – ${f.hiTxt}</span> ${f.name}${f.cls?' · klasse '+f.cls:''}${f.lo>=BAND?' <small>(boven jouw hoogte)</small>':''}</summary><p>${TYPE_TXT[f.layer]||''}${CLS_TXT[f.cls]&&CTRL.includes(f.layer)?' '+CLS_TXT[f.cls]:''}</p>${radioLine(f)?'<p>'+radioLine(f)+'</p>':''}${rtAdvice(f)?'<p class="rt">📻 <b>Wat doe je:</b> '+rtAdvice(f)+'</p>':''}${EXCL[f.ident]&&col.some(g=>EXCL[f.ident].includes(g.ident))?'<p><b>Geldt hier niet overal:</b> volgens de AIP is het deel dat overlapt met '+col.filter(g=>EXCL[f.ident].includes(g.ident)).map(g=>g.name).join(', ')+' uitgezonderd.</p>':''}</details>`).join(''):(inNL(PROBE.x,PROBE.n)?'<p>Hier ligt geen bijzonder luchtruim: klasse G.</p>':'<p>Buiten Nederland staat de luchtruimindeling (nog) niet in deze app. Kijk in de AIP van dat land.</p>'))+
    (false&&ovl.length?`<details class="ovl"><summary>Overlap: welke geldt?</summary><p>${[...new Set(ovl)].slice(0,4).join('<br>')}</p><p class="note">Vereenvoudigd: een CTR gaat voor, daarna het kleinste (meest lokale) gebied. Check de AIP.</p></details>`:'')+
    `<p class="note">Tijdstip: ${TIMELABEL.replace(/^nu:\s*/,'')}. Bron: eAIP LVNL AIRAC 12-2026. Vereenvoudigd; controleer altijd de AIP en NOTAMs.</p>`;
   const MOB=matchMedia('(max-width:700px),(max-height:500px)').matches;// mobiel: elke nieuwe sondeplek start ingeklapt tot één regel (Christian 14 nov)
