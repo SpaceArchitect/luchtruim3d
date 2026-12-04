@@ -12,9 +12,10 @@ Boyd werkt sinds 4 dec mee (op verzoek van Christian). Vandaag, 4 dec, pakt hij 
 - **#14** wip/tiles terug bij main: branch `claude/project-thread-cosbsx` (main 2 dec in wip/tiles gemerged, conflicten opgelost).
 - **#17** data uit index.html (refactor stap 1): bovenop #14.
 - **#53** steekproef AD 2.17, **#51** AIP SUP 03/2022, **#52** labels en fps bij landelijke dichtheid, **#50** generator landelijk (in die volgorde; #50 valt als eerste af als #14 tegenvalt).
+- Daarnaast, in andere threads van Boyd vandaag: **#21, #8, #9, #29** (volgende backlogpunten) en **#55 t/m #60** (testpoort, three.js zelf hosten, og.png, sessie-leesstof, hoogteband; #55–#60 staan in PR 7). Elk als eigen PR.
 - Eindpunt vandaag: een preview op een branch, **niet live**. Mergen naar develop/main doet alleen Christian.
 
-**Voor de geplande sessie (di/vr 22:47):** begin niet aan #14, #17, #50, #51, #52, #53 en push niet naar `wip/tiles` of de `claude/project-thread-cosbsx*`-branches. Kijk eerst naar open PR's (`gh api repos/SpaceArchitect/luchtruim3d/pulls`) voor de stand. Zolang #17 open staat: geen wijzigingen in de ingebakken datablokken van index.html (`<script type="text/plain">`: airspace, enr55, osm, areadata …); die verhuizen naar `data/`. Codewijzigingen in index.html houden we klein, dat scheelt merge-conflicten. Goede kandidaten voor vanavond: #18 reliëf zonder fps-verlies, #7 (0d) UI liggend, #5 (0h) zodra de A55-meting er is, of NOTAM als EasyVFR iets van zich liet horen.
+**Voor de geplande sessie (di/vr 22:47):** begin niet aan #8, #9, #14, #17, #21, #29, #50–#53 en #55–#60 en push niet naar `wip/tiles` of de `claude/project-thread-*`-branches van 4 dec. Kijk eerst naar open PR's (`gh api repos/SpaceArchitect/luchtruim3d/pulls`) voor de stand. Zolang #17 open staat: geen wijzigingen in de ingebakken datablokken van index.html (`<script type="text/plain">`: airspace, enr55, osm, areadata …); die verhuizen naar `data/`. Codewijzigingen in index.html houden we klein, dat scheelt merge-conflicten. Goede kandidaten voor vanavond: #18 reliëf zonder fps-verlies, #7 (0d) UI liggend, #5 (0h) zodra de A55-meting er is, of NOTAM als EasyVFR iets van zich liet horen.
 
 ## Half af (werkbranches)
 - `wip/opwarmen`, `wip/ballon-laag`, `wip/kantel-laad`, `wip/ios-strook` zijn live (mogen weg).
