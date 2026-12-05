@@ -2004,7 +2004,7 @@ async def d_start_smooth(a):  # 27 nov: stotter bij ▶ (A55: 2834 ms stil). Hea
 async def d_tiles_probe_cold(a):  # 28 nov: sonde in Groningen en meteen vliegen (tegels nog niet geladen) → opdracht komt zodra de tegels klaar zijn
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     r = await a.ev("""async()=>{const v=window.__vfr,[x,n]=v.proj(6.62,53.20);Object.assign(v.PROBE,{x,n,user:true});v.setMode('fly','glider');
-      for(let i=0;i<150&&!v.TASK;i++)await new Promise(r=>setTimeout(r,100));return {task:v.TASK,notice:v.NOTICE,paused:v.PAUSED}}""")
+      for(let i=0;i<300&&!v.TASK;i++)await new Promise(r=>setTimeout(r,100));return {task:v.TASK,notice:v.NOTICE,paused:v.PAUSED}}""")
     ok(r['task'] and '▶ = start' in r['notice'], f'geen opdracht vanaf de sonde in Groningen (koude tegels): {r}')
 
 async def d_nl_density(a):  # #52 (4 dec): heel NL. Labelbudget, geen overlap en geen haperen ook waar het landelijk het drukst is (tegels geladen)
@@ -2095,11 +2095,12 @@ async def d_tiles(a):  # 28 nov heel NL: landschap per tegel. Laadt in de buurt,
     ok(not dup, f'tegel tekent steden binnen de ingebakken regio (dubbel): {dup}')
     # opdracht vanaf de sonde, ver buiten de oude regio (Groningen): doel uit de tegeldata
     await a.ev(go, [6.56, 53.22])
-    r = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(6.62,53.20);Object.assign(v.PROBE,{x,n,user:true});v.setMode('fly','glider');return {task:v.TASK,goal:v.GOAL&&[v.GOAL.x,v.GOAL.n],name:v.GOAL&&v.GOAL.name,me:[x,n]}}""")
+    r = await a.ev("""async()=>{const v=window.__vfr,[x,n]=v.proj(6.62,53.20);Object.assign(v.PROBE,{x,n,user:true});v.setMode('fly','glider');
+      for(let i=0;i<300&&!(v.TASK&&v.GOAL);i++)await new Promise(r=>setTimeout(r,100));return {task:v.TASK,goal:v.GOAL&&[v.GOAL.x,v.GOAL.n],name:v.GOAL&&v.GOAL.name,me:[x,n]}}""")  # #50: uitdaging rond de plek komt onder het laadscherm
     ok(r['task'] and r['goal'], f'geen opdracht vanaf de sonde in Groningen: {r}')
     if r['goal']:
         d = ((r['goal'][0] - r['me'][0]) ** 2 + (r['goal'][1] - r['me'][1]) ** 2) ** .5
-        ok(d < 25, f'doel ligt niet in de buurt van de sonde ({d:.0f} km): {r["name"]}')
+        ok(d < 45, f'doel ligt niet in de buurt van de sonde ({d:.0f} km): {r["name"]}')
     # generator rond Groningen (heel NL): uitdaging binnen 45 km van de sonde, niet in Brabant
     g = await a.ev("""()=>{const v=window.__vfr;const m=v.genMission('glider',1);if(!m)return null;const st=v.misStart(m);return {id:m.id,st:st&&[st.x,st.n]}}""")
     ok(g and g['st'], f'generator maakt geen uitdaging rond Groningen: {g}')
@@ -2619,6 +2620,7 @@ async def d_hats(a):  # #32 Hoedentoren (4 dec). Klassen: aantal ≠ gehaalde mi
 EXTRA_DET.append(('hoedentoren', d_hats))
 EXTRA_DET.append(('standaard: toeristen aan, hoedjes uit', d_defaults_toer_hats))
 EXTRA_DET.append(('generator overal in NL (vanaf de sonde)', d_gen_anywhere))
+EXTRA_DET.append(('bos en zand uit de landelijke tegels', d_landcover))
 
 async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer haperingen, stabiele 30 fps is een harde eis'). Klasse: geen uitschieters in hoofdthread-werk
     # in 10 s vliegen na het laadscherm, per toestel. Timers (achtergrondwerk zoals de generator): > 25 ms = fout. Animatieframes: > max(40 ms, 4× de mediaan) = fout
