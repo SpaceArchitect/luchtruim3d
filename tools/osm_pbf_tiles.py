@@ -23,18 +23,31 @@ LAYERS = {
     'water': ['wr/natural=water', 'wr/water'],
     'urban': ['wr/landuse=residential,commercial,retail,industrial'],
     'heath_sand': ['wr/natural=heath,sand'],
+    'forest': ['wr/landuse=forest', 'wr/natural=wood'],  # #20 bodemsoorten (5 dec)
     'aeroways': ['w/aeroway=runway,aerodrome', 'r/aeroway=aerodrome'],
     'power': ['w/power=line'],
     'places': ['n/place=city,town,village'],
     'border': ['r/boundary=administrative'],
     'rail': ['w/railway=rail'],
+    # #16 herkenningspunten heel NL (Christian 26 nov): knooppunten, bruggen over grote rivieren, hoge bouwwerken
+    'junctions': ['n/highway=motorway_junction'],
+    'bridges': ['wr/man_made=bridge'],
+    'towers': ['nw/man_made=tower,mast'],
 }
 KEEP = {
     'power': lambda t: re.match(r'^(150000|220000|380000)', t.get('voltage', '')) is not None,
     'border': lambda t: t.get('admin_level') == '2',
     'rail': lambda t: t.get('usage') == 'main',
+    'junctions': lambda t: re.match(r'^(Knooppunt|Kp\.? )', t.get('name', '')) is not None,
+    'bridges': lambda t: bool(t.get('name')),
+    'towers': lambda t: bool(t.get('name')) and _hgt(t) >= 100,
 }
-AREA = {'water', 'urban', 'heath_sand', 'border'}  # polygonen; de rest lijnen/punten
+
+
+def _hgt(t):
+    m = re.match(r'^\s*([0-9]+(?:[.,][0-9]+)?)', t.get('height', ''))
+    return float(m.group(1).replace(',', '.')) if m else 0.0
+AREA = {'water', 'urban', 'heath_sand', 'border', 'bridges', 'forest'}  # polygonen; de rest lijnen/punten
 
 
 def run(*a):
