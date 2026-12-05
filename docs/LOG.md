@@ -79,3 +79,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 5 dec: vrije vlucht (zonder missie) start ook op 2000 ft (was 1000, ballon 800); Christian: '2000 ft als baseline'. Missies houden de hoogte van hun leerdoel.
 - 5 dec: hoogtelijn in de sondekolom (kaart) weg (#63; Christian liet het oordeel aan mij). Hij toonde de verborgen hoogtesnede (2000 ft of de laatste vlieghoogte), een hoogte die je in de kaart niet kiest. In de vliegmodus blijft hij (eigen hoogte). Vangnet: d_probe_no_altline.
 - 5 dec (Christian): 'hoe maak je alle luchtruimen zichtbaar zonder te overprikkelen? daar zit de uitdaging' → epic Rust in beeld (#70).
+- 5 dec (Christian): **UI ≤ 33% op elke vorm**, ook klein staand (was 38% voor < 360 px); 'focus op het vliegen, net als in het echt' → #75.
