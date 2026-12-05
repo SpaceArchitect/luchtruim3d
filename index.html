@@ -576,8 +576,13 @@ function measureLabels(list){const todo=list.filter(L=>L.ok&&!L.w);if(!todo.leng
   for(const L of hid){L.el.style.visibility='hidden';L.el.style.display='block';}for(const L of todo){L.w=L.el.offsetWidth||80;L.h=L.el.offsetHeight||16;}for(const L of hid){L.el.style.display='none';L.el.style.visibility='';}}
 function placeLabels(){lmMinSize();toerScale();
   const W=innerWidth,H=innerHeight,placed=[];const cam=camera.position;
+  /* Christian 5 dec ('alleen labels, geen kaart' ver uitgezoomd; 'Leeuwarden boven de Amercentrale', labels > 200 km): een label alleen als wat erbij hoort zichtbaar is.
+     Kaart: mist schuift mee met de zoom (kaart blijft zichtbaar), labels niet voorbij de mist. Vliegen: niet verder dan het zicht (40 km) en de horizon vanaf je hoogte. Doel blijft. */
+  if(MODE!=='fly'){const vd=cam.distanceTo(controls.target);scene.fog.near=Math.max(160,vd*1.4);scene.fog.far=Math.max(340,vd*2.8);}else{scene.fog.near=160;scene.fog.far=340;}
+  const LBLMAX=MODE==='fly'?Math.min(40,3.57*Math.sqrt(Math.max(30,PLANE.alt*.3048))):scene.fog.near;
   for(const L of labels){L.prev=L.show;L.show=false;}// eerst: hysterese moet het vorige frame lezen, niet dat van twee frames terug (dat gaf knipperen 0101…, bug 24 nov Deelen)
   const list=labels.filter(L=>{
+    if(!L.isGoal&&L.pos3().distanceTo(cam)>LBLMAX*(L.prev?1.05:1))return false;
     if(L.tile&&!TILE_ST[L.tile].on)return false;// heel NL: labels van een verre tegel niet
     if(L.ref&&(L.ref.hidden||!(vis[L.ref.group.id]||L.ref.forceShow)))return false;
     if(L.tickFt!==undefined&&L.tickFt>CAP)return false;
@@ -692,13 +697,18 @@ renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerType==='touch')
   fs.sort((a,b)=>b.lo-a.lo);selected=fs[0]||null;showInfo(fs,hs);update();});
 // Christian 25 nov: álles aanklikbaar, ook ENR 5.5-terreinen (lier, zweef, model, ULV); volgorde = wat je raakt
 function pickHits(){if(RELAX)return [];const ms=airGroup.children.filter(o=>o.isMesh&&o.visible&&o.userData.f);if(hgGroup.visible)ms.push(...hgCyl.children.filter(o=>o.isMesh&&o.userData.h));return ray.intersectObjects(ms,false);}
+/* #72 (Christian 5 dec, desktop): sondelade lag over 'Route' rechtsboven: de lade stond vast op 70 px, de knoppenrij loopt op sommige breedtes lager. Lade begint onder de echte onderkant van de knoppen rechts (alleen als hij daar naast/onder ligt). */
+function infoBelowHeader(){const box=$('info');if(!box||box.style.display==='none')return;box.style.removeProperty('top');const ib=box.getBoundingClientRect();let low=0;
+  for(const b of document.querySelectorAll('header button')){const r=b.getBoundingClientRect(),cs=getComputedStyle(b);if(!r.width||cs.visibility==='hidden'||cs.display==='none')continue;if(r.right>ib.left&&r.left<ib.right&&r.top<ib.top+4)low=Math.max(low,r.bottom);}
+  if(low&&low+6>ib.top){box.style.setProperty('top',(low+8)+'px','important');}}/* CSS heeft top:…!important per vorm */
+addEventListener('resize',()=>infoBelowHeader());
 function closeInfo(){$('info').style.display='none';selected=null;update();}
 const hgItem=h=>{const t=HGT[h.typ];return `<div class="item hgitem" style="border-left-color:#${t.c.toString(16).padStart(6,'0')}"><h4>${t.icon} ${t.what} ${h.nm}</h4><div class="lim">ENR 5.5 · GND – ${h.top} ft ${h.ref}</div><p>${t.txt}${h.nowinch?' (geen lierstarts)':''}. Blijf erbuiten of eroverheen als er activiteit is; activiteit wordt dagelijks bekendgemaakt (UDP).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}</p>${h.shared.length?'<p>'+hgShareTxt(h.typ==='gld'?h.shared[0]:h)+'</p>':''}</div>`;};
 function showInfo(fs,hs=[]){
   const box=$('info');box.classList.remove('mini');/* Christian 28 nov: sonde-lade 'mini' uit de kaart bleef staan → in de vliegmodus alleen ✕ zichtbaar */box.scrollTop=0;box.innerHTML='<button class="close">✕</button><div class="note">Langs deze kijklijn, van hoog naar laag:</div>'+hs.map(hgItem).join('')+fs.map(f=>`<div class="item" style="border-left-color:${f.color}"><h4>${f.name}</h4>
   <div class="lim">${f.layer}${f.cls?' · klasse '+f.cls:''} · ${f.loTxt} – ${f.hiTxt}</div>
   <p>${TYPE_TXT[f.layer]||''}</p>${CLS_TXT[f.cls]&&['CTR','TMA','CTA'].includes(f.layer)?`<p>${CLS_TXT[f.cls]}</p>`:''}</div>`).join('')+'<p class="note">Vereenvoudigd. Controleer altijd de AIP en NOTAMs.</p>';
-  box.style.display='block';box.querySelector('.close').onclick=closeInfo;}
+  box.style.display='block';infoBelowHeader();box.querySelector('.close').onclick=closeInfo;}
 
 // ---------- HERKENNINGSPUNTEN (variant C) ----------
 const OSM=DATA.osm.trim().split('\n').map(l=>l.split('|'));
@@ -1887,7 +1897,7 @@ function showProbe(){if(MODE!=='map')return;oneMenu('info');const col=featsAt(PR
   if(MOB){fr.insertAdjacentHTML('beforeend',' <button class="more" aria-expanded="false">▾ meer</button>');const mb=fr.querySelector('.more');
     mb.onclick=e=>{e.stopPropagation();const open=box.classList.toggle('mini')===false;mb.setAttribute('aria-expanded',open);mb.textContent=open?'▴ minder':'▾ meer';};
     fr.onclick=e=>{if(e.target!==mb)mb.click();};}
-  box.style.display='block';if(innerWidth<=700)$('panel').classList.add('hidden');box.querySelector('.close').onclick=()=>{box.style.display='none';};}
+  box.style.display='block';infoBelowHeader();if(innerWidth<=700)$('panel').classList.add('hidden');box.querySelector('.close').onclick=()=>{box.style.display='none';};}
 
 // ---------- HUD ----------
 const DIRS=['N','NO','O','ZO','Z','ZW','W','NW'];
