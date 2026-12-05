@@ -2551,6 +2551,26 @@ async def d_defaults_toer_hats(a):  # Christian 5 dec: toeristenmodus standaard 
     ok(r['toer'] and r['tcb'], f'toeristenmodus niet standaard aan: {r}')
     ok(not r['hat'] and not r['cb'] and not r['hatN'], f'hoedjes niet standaard uit: {r}')
 
+async def d_gen_anywhere(a):  # #50 (Christian 5 dec: '6 km rechtuit vliegen is saai; de generator verzint voor iedere willekeurige locatie in NL een opdracht').
+    # Klasse: vanaf de sonde op verspreide plekken in heel NL → een gegenereerde uitdaging (niveau, leerdoel, ≥ 1 conflictgebied) rond die plek; alleen via de knoppen.
+    PLACES = [('Leeuwarden', 5.79, 53.15), ('Groningen', 6.56, 53.2), ('Zeeland', 3.85, 51.5), ('Den Helder', 4.78, 52.9), ('Enschede', 6.85, 52.22)]
+    bad, ok_n = [], 0
+    for ac in ('glider', 'motor'):
+        await a.fly(ac); await a.hit('#btnMode'); await a.frames(2)
+        for nm, lo, la in (PLACES[2:] if ac == 'motor' else PLACES[:3]):
+            await a.ev("([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}", [lo, la]); await a.frames(2)
+            await a.hit('#btnMode')
+            r = None
+            for _ in range(80):
+                await a.wait(500)
+                r = await a.ev("([lo,la])=>{const v=window.__vfr,M=v.MISSION,[x,n]=v.proj(lo,la);return M?{gen:!!M.gen,id:M.id,lvl:M.lvl,les:(M.teach||[M.les]).filter(Boolean).length+(M.goal&&/Op de rechte lijn: /.test((v.TASK||'').replace(/<[^>]+>/g,''))?1:0)/* hoog bouwwerk (HG) op de lijn = ook een leerdoel */,legs:M.legs.length,d:Math.round(Math.hypot(v.PLANE.x-x,v.PLANE.n-n)),task:(v.TASK||'').replace(/<[^>]+>/g,'').slice(0,60)}:{task:(v.TASK||'').replace(/<[^>]+>/g,'').slice(0,60),notice:(v.NOTICE||'').replace(/<[^>]+>/g,'').slice(0,60)}}", [lo, la])
+                if r.get('gen'): break
+            if not r or not r.get('gen'): bad.append(f'{ac} {nm}: geen uitdaging ({r})')
+            elif r['d'] > 60 or r['les'] < 1: bad.append(f'{ac} {nm}: uitdaging niet rond de plek of zonder leerdoel ({r})')
+            else: ok_n += 1
+            await a.hit('#btnMode'); await a.frames(2)
+    ok(not bad, f'generator niet overal in NL: {bad}')
+
 async def d_hats(a):  # #32 Hoedentoren (4 dec). Klassen: aantal ≠ gehaalde missies of > 30; meer dan één mesh/draw call; uit = toch iets (of vrije zone blijft groot);
     # labels over de toren; nieuw GPU-object bij missie-einde; toestelschaal verandert; toren hangt aan het verkeerde toestel na wisselen
     await a.ev('()=>{localStorage.setItem("l3d_missies",JSON.stringify(["hoed-a","hoed-b","hoed-c"]));localStorage.setItem("l3d_hoeden","1");document.getElementById("optHats").checked=true;window.__vfr.hatsBuild()}')  # 5 dec: standaard uit → gebruiker heeft ze aangezet
@@ -2598,6 +2618,7 @@ async def d_hats(a):  # #32 Hoedentoren (4 dec). Klassen: aantal ≠ gehaalde mi
     ok(not bad, '; '.join(bad))
 EXTRA_DET.append(('hoedentoren', d_hats))
 EXTRA_DET.append(('standaard: toeristen aan, hoedjes uit', d_defaults_toer_hats))
+EXTRA_DET.append(('generator overal in NL (vanaf de sonde)', d_gen_anywhere))
 
 async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer haperingen, stabiele 30 fps is een harde eis'). Klasse: geen uitschieters in hoofdthread-werk
     # in 10 s vliegen na het laadscherm, per toestel. Timers (achtergrondwerk zoals de generator): > 25 ms = fout. Animatieframes: > max(40 ms, 4× de mediaan) = fout
