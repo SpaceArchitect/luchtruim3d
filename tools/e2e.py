@@ -852,6 +852,26 @@ async def d_udp(a):  # #71b (5 dec, AIP ENR 1.2 §3.1a + GEN 2.7): zweef/MLA/MLH
     await a.ev('()=>window.__vfr.setMode("fly","motor")'); await a.frames(2)
     ok('BUITEN UDP' not in (await a.ev(tag, [2, 2])).upper(), 'motor krijgt de zweef-UDP-melding')
 
+async def d_vfr_levels(a):  # #47 (5 dec, AIP ENR 1.7): transitiehoogte VFR 3500 ft (niet 3000): daaronder ft, daarboven FL. Boven 3500 ft kruist VFR op FL055/075/… (koers 000–179°)
+    # of FL045/065/… (180–359°); motor in horizontale vlucht op een ander niveau ziet 'VFR: FLxxx/yyy' in de statusregel, op een goed niveau niet; zweef en ballon nooit.
+    await a.hit('#modal [data-ac=motor]'); await a.frames(2)
+    fa = await a.ev('()=>[3200,3500,3600,4000].map(window.__vfr.fmtAlt)')
+    ok(fa[0] == '3200 ft' and fa[1] == '3500 ft' and fa[2].startswith('FL036') and fa[3].startswith('FL040'), f'transitiehoogte VFR 3500 ft: {fa}')
+    cases = [(6000, 90, 'FL055/075'), (5500, 90, None), (6000, 270, 'FL045/065'), (6500, 270, None), (4000, 90, 'FL055'), (4000, 270, 'FL045'), (3000, 90, None)]
+    got = await a.ev('(c)=>c.map(([a,h])=>window.__vfr.vfrLvl(a,h))', [[c[0], c[1]] for c in cases])
+    ok(all((g or None) == c[2] for g, c in zip(got, cases)), f'VFR-kruisniveaus wijken af: {list(zip(cases, got))}')
+    loc = "([alt,hdg])=>{const v=window.__vfr;Object.assign(v.PLANE,{alt,hdg});v.hudTick();return document.getElementById('loc').innerText}"
+    pt = await a.v('v.PLANE')
+    await a.place(pt['x'], pt['n'], 6000, 90, paused=True); await a.frames(3)
+    ok('VFR: FL055/075' in await a.ev(loc, [6000, 90]), 'motor op 6000 ft koers 090: geen hint VFR-kruisniveau')
+    await a.frames(2); r = await a.ev(OVERLAP_JS); await a.shot('vfr_kruisniveau')
+    ok(not r['o'] and not r['out'], f'statusregel met kruisniveau: overlap {r["o"]}, buiten beeld {r["out"]}')
+    ok('VFR:' not in await a.ev(loc, [5500, 90]), 'motor op FL055 koers 090: toch een hint')
+    for ac in ('glider', 'balloon'):
+        await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
+        await a.place(pt['x'], pt['n'], 6000, 90, paused=True); await a.frames(2)
+        ok('VFR:' not in await a.ev(loc, [6000, 90]), f'{ac} krijgt de hint VFR-kruisniveau')
+
 async def d_balloon_keys(a):  # Christian 28 nov: ballon verkeerd om. Besluit 23 nov (BACKLOG): ballon W/↑ = branden (omhoog), S/↓ = dalen; de MSFS-omkering geldt alleen voor vliegtuigen
     if a.touch: return
     await a.hit('#modal [data-ac=balloon]'); await a.frames(2)
