@@ -16,11 +16,11 @@ Sinds vannacht ook: labels niet verder dan je ziet (#73), sondelade onder de kno
 4. ⚙ → 'Waar ben ik?'-quiz, één ronde. ⚙ → 🏛️ Toeristenmodus.
 Zeg "zet live", dan publiceer ik vanuit develop met de volledige suite en een `release/`-branch.
 
-## Beslissingen (standaard genomen, omkeerbaar)
-- Tempo (#8): omkeerruimte bij missiestart op het **standaardtempo** (×10, ballon ×30), niet op het hoogste (missies worden anders erg lang). *Standaard genomen.*
-- Starthoogte vanaf de sonde: **2000 ft** voor alle drie (Christian 5 dec). Bron nog te verifiëren (#68).
-- #28 modellen: zweef A + motor A, richting herkenbare types; ballon gladder (Christian). Boyd bouwt.
-- Nog bij Christian: #50 generator landelijk (advies A), #60 branches opruimen, de 4 vragen van de UX-mock (#21).
+## Beslissingen (standaard genomen, omkeerbaar; Christian mag omdraaien)
+- Tempo (#8): omkeerruimte bij missiestart op het standaardtempo (×10, ballon ×30). Starthoogte 2000 ft voor alle drie (#68: bron nog te verifiëren).
+- #28 toestelmodellen: variant A (zweef, motor, ballon), geen accenten of randlijnen (Boyd PR 34, in ronde 10).
+- Boyds kleine keuzes (ronde 10): #64 feedback = vooringevuld **GitHub-issue** (geen mailto) · #30 quiz: drempel 7/10 + vierde vraagsoort · #16 stadsbruggen (ARK) houden als herkenningspunt · #7 PAUZE/tijd weg uit de statusregel op mobiel · #75 SE-stuurknoppen 46 px breed, kompas 164 px.
+- Nog bij Christian: #50 generator landelijk (advies A), #60 branches opruimen, testpoort verplicht maken op `main` (branchbescherming, na de eerste publicatie vanuit develop).
 
 ## Half af
 - `wip/relief` (reliëf, niet live: fps), `wip/test-split`, `wip/vindbaar-28nov` (privacytekst over.html wacht op Christian), `wip/nop-spike` (wacht op NOP Office).
