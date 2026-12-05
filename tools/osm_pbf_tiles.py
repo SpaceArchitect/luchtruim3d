@@ -23,6 +23,7 @@ LAYERS = {
     'water': ['wr/natural=water', 'wr/water'],
     'urban': ['wr/landuse=residential,commercial,retail,industrial'],
     'heath_sand': ['wr/natural=heath,sand'],
+    'forest': ['wr/landuse=forest', 'wr/natural=wood'],  # #20 bodemsoorten (5 dec)
     'aeroways': ['w/aeroway=runway,aerodrome', 'r/aeroway=aerodrome'],
     'power': ['w/power=line'],
     'places': ['n/place=city,town,village'],
@@ -34,7 +35,7 @@ KEEP = {
     'border': lambda t: t.get('admin_level') == '2',
     'rail': lambda t: t.get('usage') == 'main',
 }
-AREA = {'water', 'urban', 'heath_sand', 'border'}  # polygonen; de rest lijnen/punten
+AREA = {'water', 'urban', 'heath_sand', 'border', 'forest'}  # polygonen; de rest lijnen/punten
 
 
 def run(*a):
