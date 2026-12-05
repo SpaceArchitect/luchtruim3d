@@ -245,7 +245,7 @@ async def t_overlap(a):  # Christian 14 nov: liggend 'zie ik niks door alle knop
         r = await a.ev(OVERLAP_JS)
         await a.shot('overlap_' + name.replace(' ', '_'))
         ok(not r['o'], f'{name}: overlap {r["o"]}'); ok(not r['out'], f'{name}: buiten beeld {r["out"]}')
-        lim = 0.38 if a.pg.viewport_size['width'] < 360 else 0.33  # klein staand scherm: stuurknoppen ≥ 44 px (WCAG) kosten ruimte; S5 haalt ze weg bij kantelen
+        lim = 0.33  # #75 (Christian 5 dec): UI ≤ 33% op elke vorm, ook klein staand; de SE-uitzondering (38%) vervalt
         if kind != 'rt': ok(r['ui'] <= lim, f'{name}: knoppen/banners bedekken {r["ui"]*100:.0f}% van het scherm (max {lim*100:.0f}%)')
 
 async def d_ui_states(a):  # #6/#7 (Christian 2 dec, A55 liggend): infovak over kompas en trager/Pauze/sneller, missievak eronder
@@ -253,7 +253,7 @@ async def d_ui_states(a):  # #6/#7 (Christian 2 dec, A55 liggend): infovak over 
     # niets buiten beeld, en samen <= 1/3 van het scherm (klein staand <= 38%). Toestanden via wat de gebruiker ziet na tikken.
     await a.fly('glider'); await a.hit('#btnPause'); await a.frames(20)
     js = OVERLAP_JS.replace('"#tChip"]', '"#tChip","#info"]')
-    lim = 0.38 if a.pg.viewport_size['width'] < 360 else 0.33
+    lim = 0.33  # #75 (Christian 5 dec): UI ≤ 33% op elke vorm, ook klein staand; de SE-uitzondering (38%) vervalt
     states = [('vliegen', None), ('infovak open', 'CTR'), ('infovak open, ander gebied', 'TMA')]
     for name, layer in states:
         if layer:
@@ -263,6 +263,21 @@ async def d_ui_states(a):  # #6/#7 (Christian 2 dec, A55 liggend): infovak over 
         # vast in beeld <= 1/3; met het infovak open (zelf geopend, ✕ sluit, zoals een menu) blijft minstens de helft landschap
         mx = lim if not layer else 0.5
         ok(r['ui'] <= mx, f'{name}: UI bedekt {r["ui"]*100:.0f}% van het scherm (max {mx*100:.0f}%)')
+    # #7 (Christian + Raquel 28 nov, liggend): statusregel liep over naar 2 regels. Slechtste geval: pauze, naast een snelweg en
+    # herkenningspunt (ASML Veldhoven, A67), ballon met wind en vario. Hele klasse: elk toestel, gepauzeerd en vliegend.
+    lines = '''()=>{const e=document.getElementById('loc');const r=document.createRange();r.selectNodeContents(e);
+      const t=new Set([...r.getClientRects()].filter(q=>q.width>1&&q.height>1).map(q=>Math.round(q.top+q.height/2)));const b=e.getBoundingClientRect();
+      return {n:[...t].filter((y,i,a)=>!a.some(z=>z<y&&y-z<8)).length,h:b.height,r:b.right,w:innerWidth,txt:e.innerText.slice(0,160)}}'''
+    for ac in ('glider', 'balloon'):
+        if await a.visible('#info .close'): await a.hit('#info .close')
+        if ac != 'glider': await a.fly(ac)
+        xn = await a.v('v.proj(5.452,51.405)'); await a.place(xn[0], xn[1], 1500, 300); await a.frames(4)
+        for paused in (True, False):
+            await a.ev('p=>{const v=window.__vfr;v.PAUSED=p;v.hudTick()}', paused); await a.frames(3)
+            m = await a.ev(lines)
+            ok(m['n'] <= 1, f'statusregel {ac} {"pauze" if paused else "vliegen"}: {m["n"]} regels ({m["txt"]})')
+            ok(m['r'] <= m['w'] + 1, f'statusregel buiten beeld: {m}')
+    await a.shot('uistate_statusregel')
 EXTRA_DET.append(('UI-vakken per toestand: geen overlap, <= 1/3', d_ui_states))
 
 async def t_rotate(a):
@@ -2868,8 +2883,9 @@ async def d_ahead_full(a):  # Noor 1: frequentie in de waarschuwingsregel nooit 
     e = await a.ev(JS_FREE_EDGE, ['EHEH', 1.8, 1000])
     await a.place(e[0], e[1], 1000, e[2], paused=True)
     await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);v.hudTick()}'); await a.frames(2)
-    r = await a.ev('()=>{const t=document.querySelector("#banner .ahead");return t?[t.innerText,t.scrollWidth,t.clientWidth]:null}')
-    ok(r and '131.005' in r[0] and r[1] <= r[2] + 1, f'waarschuwingsregel afgekapt: {r}')
+    r = await a.ev('()=>{const t=document.querySelector("#banner .ahead");if(!t)return null;const b=t.querySelector(".nt"),q=t.getBoundingClientRect(),c=b&&b.getBoundingClientRect();return [t.innerText,t.scrollWidth,t.clientWidth,q.height,c?c.right<=q.right+1&&c.left>=q.left-1:true]}')
+    ok(r and '131.005' in r[0] and r[1] <= r[2] + 1 and r[4], f'waarschuwingsregel afgekapt: {r}')
+    ok(r and r[3] <= 40, f'waarschuwingsregel loopt over meer regels (#75, UI ≤ ⅓ op de SE): {r}')  # 1 regel met klaringsknop ≈ 30 px
 
 async def d_tilt_takeoff(a):  # Daan 3: met kantelen opstijgen na de opstijgmelding
     if not a.touch: return
