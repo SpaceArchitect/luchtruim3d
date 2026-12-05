@@ -856,12 +856,13 @@ async def d_balloon_aip(a):  # #49b (5 dec, eAIP ENR 1.2 AIRAC 12-2026): ballonr
             ok('Opstijgen' in n and '4 uur' in n and '15 min' in n and 'ENR 1.2' in n and 'Bel ATC' in n, f'ballon opstijgen in CTR Eindhoven: geen telefonische toestemming genoemd: {n[:200]}')
             await a.frames(3); rb = await a.ev(OVERLAP_JS); await a.shot('ballon_ctr_opstijgen')  # langere melding: past, niets buiten beeld, niet groter dan die van de motor
             ok(not rb['o'] and not rb['out'], f'opstijgmelding ballon past niet: overlap {rb["o"]}, buiten beeld {rb["out"]}')
+            hb = await a.ev("()=>document.getElementById('banner').getBoundingClientRect().height")
             land = await a.ev('()=>window.__vfr.landText()')
             ok('telefo' in land and 'ENR 1.2' in land, f'ballon geland in de CTR: geen regel over toestemming: {land[:200]}')
         else:
             ok('klaring nodig' in n and '4 uur' not in n, f'motor opstijgen in de CTR: verkeerde melding: {n[:200]}')
-            await a.frames(3); rm = await a.ev(OVERLAP_JS)
-            ok(rb['ui'] <= rm['ui'] + .015, f'opstijgmelding ballon bedekt {rb["ui"]*100:.0f}% van het scherm, die van de motor {rm["ui"]*100:.0f}%')  # absolute grens: t_overlap/#75
+            await a.frames(3); hm = await a.ev("()=>document.getElementById('banner').getBoundingClientRect().height")
+            ok(hb <= hm + 4, f'opstijgmelding ballon is {hb:.0f} px hoog, die van de motor {hm:.0f} px')  # alleen de melding zelf vergelijken (hele-UI-% wisselde met andere vakken: 32–42% voor dezelfde motormelding); absolute grens: t_overlap/#75
 
 async def d_balloon_keys(a):  # Christian 28 nov: ballon verkeerd om. Besluit 23 nov (BACKLOG): ballon W/↑ = branden (omhoog), S/↓ = dalen; de MSFS-omkering geldt alleen voor vliegtuigen
     if a.touch: return
@@ -2092,9 +2093,12 @@ async def d_tiles(a):  # 28 nov heel NL: landschap per tegel. Laadt in de buurt,
     g = await a.ev("""()=>{const v=window.__vfr;const m=v.genMission('glider',1);if(!m)return null;const st=v.misStart(m),q=v.MPT()[m.legs[0]];return {id:m.id,st:st&&[st.x,st.n],goal:q&&[q[0],q[1]]}}""")
     ok(g and g['st'] and g['goal'], f'generator maakt geen uitdaging rond Groningen: {g}')
     if g and g['st'] and g['goal']:  # 5 dec (CI PR 36: start op 45 km): het doel komt uit de pool (≤ 40 km van de sonde), de start ligt daar tot 8 + 6 + L km vandaan → grens = regel, niet een gok
-        dg = ((g['goal'][0] - r['me'][0]) ** 2 + (g['goal'][1] - r['me'][1]) ** 2) ** .5
-        ds = ((g['st'][0] - r['me'][0]) ** 2 + (g['st'][1] - r['me'][1]) ** 2) ** .5
-        ok(dg <= 40.5 and ds <= 40.5 + 8 + 6 + 1 and '@' in g['id'], f'uitdaging niet rond Groningen (doel {dg:.0f} km, start {ds:.0f} km, {g["id"]})')
+        ok('@' in g['id'], f'uitdaging niet aan de sonde-regio gekoppeld: {g["id"]}')
+        c = [float(v) for v in g['id'].split('@')[1].split(',')] if '@' in g['id'] else r['me']  # midden van de pool = GEN_AREA (in de id), niet precies de sonde (Mac 5 dec: doel 41 km van de sonde)
+        dg = ((g['goal'][0] - c[0]) ** 2 + (g['goal'][1] - c[1]) ** 2) ** .5
+        ds = ((g['st'][0] - c[0]) ** 2 + (g['st'][1] - c[1]) ** 2) ** .5
+        dm = ((c[0] - r['me'][0]) ** 2 + (c[1] - r['me'][1]) ** 2) ** .5
+        ok(dm < 10 and dg <= 41 and ds <= 41 + 8 + 6 + 1, f'uitdaging niet rond Groningen (regio {dm:.0f} km van de sonde, doel {dg:.0f} km, start {ds:.0f} km, {g["id"]})')
 
 async def d_loading(a):  # 28 nov (Christian): één laadscherm per nieuwe missie (toestel kiezen, volgende missie), niet bij ▶; daarna geen haperingen. Nooit klikken blokkeren
     on = "()=>{const L=document.getElementById('loadScr');return !!L&&!L.classList.contains('off')}"
