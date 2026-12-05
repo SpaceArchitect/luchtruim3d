@@ -1,0 +1,17 @@
+# Toeristenmodus (Boyd 4 dec): iconische gebouwen, alleen zichtbaar als ⚙ Weergave → Toeristenmodus aan staat.
+# Uitbreiden = één regel toevoegen. Vorm kiest een low-poly bouwer in index.html (TOER_VORM); onbekende vorm = eenvoudige toren.
+# naam|plaats|lon|lat|vorm|hoogte_m|richting_graden|icoon|bron
+Erasmusbrug|Rotterdam|4.48667|51.90917|tuibrug|139|150|🌉|Wikipedia (coörd., pyloon 139 m); richting en pyloonplek vereenvoudigd
+Euromast|Rotterdam|4.46583|51.90611|mast|185|0|🗼|Wikipedia (coörd., 184,6 m incl. Space Tower)
+Domtoren|Utrecht|5.12140|52.09065|kerktoren|112|0|⛪|Wikipedia (coörd., 112,3 m)
+Gerbrandytoren|IJsselstein|5.05358|52.01007|mast|367|0|📡|Wikipedia (coörd., 366,8 m: hoogste bouwwerk van NL)
+Vredespaleis|Den Haag|4.29550|52.08660|paleis|80|0|🏛️|Wikipedia (coörd.); torenhoogte nog te verifiëren
+Rijksmuseum|Amsterdam|4.88520|52.36000|museum|60|0|🖼️|coörd. nog te verifiëren (OSM); vorm vereenvoudigd
+Zaanse Schans|Zaandam|4.81639|52.47389|molens|30|20|🌬️|Wikipedia (coörd.); molens vereenvoudigd
+Kinderdijk|Molenlanden|4.63800|51.88400|molens|30|135|🌬️|coörd. ±0,5 km (Wikipedia: dorp 51.8861 4.6310); 19 molens, hier 8, rijen vereenvoudigd
+Martinitoren|Groningen|6.56800|53.21921|kerktoren|97|0|⛪|Wikipedia (coörd., 96,8 m)
+Oldehove|Leeuwarden|5.78971|53.20298|scheef|39|0|🗼|Wikipedia (coörd., 39 m, scheve toren)
+Paleis Het Loo|Apeldoorn|5.94583|52.23417|paleis|30|0|👑|Wikipedia (coörd.)
+Oosterscheldekering|Neeltje Jans|3.70171|51.63128|kering|40|165|🌊|Wikipedia (kaartpunt; 9 km, pijlers 30–40 m); richting vereenvoudigd
+Drielandenpunt|Vaals|6.02083|50.75472|uitkijktoren|35|0|🔭|Wikipedia (coörd. top 322 m NAP, Wilhelminatoren 35 m)
+Evoluon|Eindhoven|5.4469|51.4435|bestaand|0|0|🛸|al herkenningspunt (data/osm.txt); toeristenmodus toont alleen het label
