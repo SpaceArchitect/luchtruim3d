@@ -7,7 +7,7 @@
 
 ## Klaar voor live: wacht op Christians telefoontest
 **develop = f2c43b4** (testpoort groen op 4 vormen incl. WebKit). Inhoud: heel NL (#14), data in `data/` (#17), tempo (#8/#9), quiz (#29), AIP-tijden + SUP 03/2022 (#51/#53), hoogteband (#56), routebriefing (#66), 5 sterren, hoedjes, voortgangscode, RT bij naderen, ballon traag, opwarmen, infovak, toeristenmodus, bugs #61 (sonde op de grond) en #62 (relaxmelding), klasse A zonder VFR-klaring (ENR 1.2), missies Gouda, De Kooy, Harlingen, Assen en Groningen (#15), alle plaatsen van NL in de missiepool (#67), arcering vervaagt van dichtbij, geen TMZ-melding voor zweef in de TMZ Schiphol Area, starthoogte 2000 ft, geen hoogtelijn in de kaart, iPhone SE-banner.
-**Ronde 6** (`claude/chris-check-ronde6`, testpoort loopt; groen → develop): labels niet verder dan je ziet (#73), sondelade onder de knoppen (#72), Noordzee/Waddenzee (#74).
+**Ronde 7** (`claude/chris-check-ronde7`, testpoort loopt; groen → develop): labels niet verder dan je ziet (#73), sondelade onder de knoppen (#72), Noordzee/Waddenzee (#74), hoogtesnede-code weg (#63), relaxmelding na het laadscherm (Boyd, PR 30).
 
 **Christian, graag op de A55 (en de iPhone als die er is):** https://raw.githack.com/SpaceArchitect/luchtruim3d/develop/index.html
 1. Kaart: tik schuin op een plek onder een hoge TMA → de sonde staat waar je tikt (#61).
@@ -24,10 +24,10 @@ Zeg "zet live", dan publiceer ik vanuit develop met de volledige suite en een `r
 
 ## Half af
 - `wip/relief` (reliëf, niet live: fps), `wip/test-split`, `wip/vindbaar-28nov` (privacytekst over.html wacht op Christian), `wip/nop-spike` (wacht op NOP Office).
-- #63 rest: dode hoogtesnede-code (SLICE) weg. #69: ballonmissietest lokaal rood, in CI groen.
+- #69: ballonmissietest lokaal rood, in CI groen. Boyd: PR 29 (#7) en 31 (#30 quiz-niveaus) open, die merget hij zelf.
 
 ## Eerstvolgende stappen
-1. Ronde 6 groen → develop (fast-forward naar de geteste commit). Rood: repareren, niet mergen. Boyds PR 29 (#7) merget hij zelf.
+1. Ronde 7 groen → develop (fast-forward naar de geteste commit). Rood: repareren, niet mergen. Boyds PR 29 (#7) merget hij zelf.
 2. Na de telefoontest: live (volledige suite op develop, `release/<datum>`, testpoort ook verplicht op main zetten).
 3. #15 verder (ballon buiten het zuiden), #7 liggend, #63 rest, #5 stotter (A55-meting).
 4. NOTAM/AUP wachten op EasyVFR, LVNL GIS en NOP Office.
