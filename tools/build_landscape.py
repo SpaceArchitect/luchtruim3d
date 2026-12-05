@@ -121,6 +121,12 @@ def main():
         if g.area >= .4: out['areadata'] += ring_lines('Q', g, tags.get('name', '') if g.area > 2 else '', .4, .05)
     heath = unary_union([g for t, g in polys(D['heath_sand']) if t.get('natural') == 'heath']).intersection(CL)
     out['areadata'] += ring_lines('H', heath, min_km2=.5)
+    # #20 (5 dec): bos (F) en zand/stuifzand (Z) als gedempte vlakken; alleen grote stukken, vereenvoudigd (licht houden)
+    if D.get('forest', {}).get('elements'):
+        forest = unary_union([g for _, g in polys(D['forest'])]).buffer(.08).buffer(-.08).intersection(CL)
+        out['areadata'] += ring_lines('F', forest, min_km2=1.0, simp=.1)
+    sand = unary_union([g for t, g in polys(D['heath_sand']) if t.get('natural') == 'sand']).intersection(CL)
+    out['areadata'] += ring_lines('Z', sand, min_km2=.3)
     if 'rail' in D:
         rl = linemerge(unary_union([LineString(way_km(e)) for e in D['rail']['elements'] if len(way_km(e)) > 1]).intersection(CL))
         for part in getattr(rl, 'geoms', [rl]):
