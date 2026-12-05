@@ -63,6 +63,10 @@ class App:
     async def frames(s, n=3):  # wacht n echte animatieframes
         await s.pg.evaluate('n=>new Promise(r=>{let k=0;const f=()=>++k>=n?r():requestAnimationFrame(f);requestAnimationFrame(f)})', n)
     async def hit(s, sel):  # echte klik of tik in het midden van het element
+        # #22 (6 dec): toestellen en 'zonder luchtruim' zitten achter een tegel (Missies / Verkenningsvlucht). Zoals de gebruiker: eerst de tegel.
+        m = re.fullmatch(r"#modal \[data-ac=(glider|motor|balloon)\]|#relaxBox", sel)
+        if m and not await s.visible(sel) and await s.visible('#tiles'):
+            await s.hit('#modal [data-tile=%s]' % ('free' if sel == '#relaxBox' else 'mis'))
         el = s.pg.locator(sel).first
         await el.wait_for(state='visible', timeout=8000)
         try: await el.scroll_into_view_if_needed(timeout=3000)
@@ -101,6 +105,7 @@ class App:
         os.makedirs(SHOTS, exist_ok=True); name = ''.join(c if c.isalnum() or c in '-_.' else '_' for c in name)  # geen ':' e.d.: upload-artifact weigert die (CI 4 dec)
         await s.pg.screenshot(path=f'{SHOTS}/{s.form}_{name}.png')
     async def fly(s, ac):  # via de echte knoppen naar vliegen met toestel ac
+        if not await s.visible('#modal [data-ac=%s]' % ac) and await s.visible('#tiles'): await s.hit('#modal [data-tile=mis]')
         if not await s.visible('#modal [data-ac=%s]' % ac):
             if await s.v('v.MODE') != 'fly': await s.hit('#btnMode')
             for _ in range(2):  # paneel schuift in; op klein scherm viel de tik soms midden in de animatie
