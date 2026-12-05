@@ -852,6 +852,32 @@ async def d_udp(a):  # #71b (5 dec, AIP ENR 1.2 §3.1a + GEN 2.7): zweef/MLA/MLH
     await a.ev('()=>window.__vfr.setMode("fly","motor")'); await a.frames(2)
     ok('BUITEN UDP' not in (await a.ev(tag, [2, 2])).upper(), 'motor krijgt de zweef-UDP-melding')
 
+async def d_balloon_aip(a):  # #49b (5 dec, eAIP ENR 1.2 AIRAC 12-2026): ballonregels. §1.2: nacht-VFR alleen voor vliegtuigen, helikopters, luchtschepen en TMG's (dus niet ballon) →
+    # ballon buiten de UDP: tag + statusregel zoals zweef (#71b). §10.3: opstijgen of landen in een CTR = telefonische toestemming (4 u vooraf, definitief ≤ 15 min vóór de start), geen gewone RT-klaring.
+    await a.hit('#modal [data-ac=balloon]'); await a.frames(3)
+    tag = "([dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=false;v.hudTick();const t=document.getElementById('banner').innerText+' | '+document.getElementById('loc').innerText;v.PAUSED=true;return t}"
+    night, day = await a.ev(tag, [2, 2]), await a.ev(tag, [2, 12])
+    ok('BUITEN UDP' in night.upper() and 'buiten UDP' in night.split(' | ')[1], f'ballon om 02:00 zonder melding buiten de UDP: {night[:160]}')
+    ok('BUITEN UDP' not in day.upper(), f'ballon om 12:00 toch BUITEN UDP: {day[:120]}')
+    ok('ballon' in (await a.ev("()=>document.getElementById('timeWhat').innerHTML")).lower(), 'tijdmenu noemt de ballon niet bij de UDP')
+    lp = await a.ev('()=>window.__vfr.LAYERS.find(f=>f.ident==="EHEH").lp')
+    up = "async()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false;v.keys['arrowup']=true;for(let i=0;i<40&&!v.NOTICE;i++)await new Promise(r=>requestAnimationFrame(r));v.keys['arrowup']=false;return v.NOTICE||''}"
+    for ac in ('balloon', 'motor'):
+        if (await a.v('v.ACTYPE')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
+        await a.ev(tag, [2, 12]); await a.place(lp[0], lp[1], 500, 0, paused=False); await a.frames(3)  # eerst in de lucht: de opstijgvraag komt opnieuw na een vlucht
+        await a.place(lp[0], lp[1], 0, 0, paused=False)
+        n = await a.ev(up)
+        if ac == 'balloon':
+            ok('Opstijgen' in n and '4 uur' in n and '15 min' in n and 'ENR 1.2' in n and 'Bel ATC' in n, f'ballon opstijgen in CTR Eindhoven: geen telefonische toestemming genoemd: {n[:200]}')
+            await a.frames(3); rb = await a.ev(OVERLAP_JS); await a.shot('ballon_ctr_opstijgen')  # langere melding: past, niets buiten beeld, niet groter dan die van de motor
+            ok(not rb['o'] and not rb['out'], f'opstijgmelding ballon past niet: overlap {rb["o"]}, buiten beeld {rb["out"]}')
+            land = await a.ev('()=>window.__vfr.landText()')
+            ok('telefo' in land and 'ENR 1.2' in land, f'ballon geland in de CTR: geen regel over toestemming: {land[:200]}')
+        else:
+            ok('klaring nodig' in n and '4 uur' not in n, f'motor opstijgen in de CTR: verkeerde melding: {n[:200]}')
+            await a.frames(3); rm = await a.ev(OVERLAP_JS)
+            ok(rb['ui'] <= rm['ui'] + .015, f'opstijgmelding ballon bedekt {rb["ui"]*100:.0f}% van het scherm, die van de motor {rm["ui"]*100:.0f}%')  # absolute grens: t_overlap/#75
+
 async def d_balloon_keys(a):  # Christian 28 nov: ballon verkeerd om. Besluit 23 nov (BACKLOG): ballon W/↑ = branden (omhoog), S/↓ = dalen; de MSFS-omkering geldt alleen voor vliegtuigen
     if a.touch: return
     await a.hit('#modal [data-ac=balloon]'); await a.frames(2)
@@ -2102,11 +2128,12 @@ async def d_tiles(a):  # 28 nov heel NL: landschap per tegel. Laadt in de buurt,
         d = ((r['goal'][0] - r['me'][0]) ** 2 + (r['goal'][1] - r['me'][1]) ** 2) ** .5
         ok(d < 45, f'doel ligt niet in de buurt van de sonde ({d:.0f} km): {r["name"]}')
     # generator rond Groningen (heel NL): uitdaging binnen 45 km van de sonde, niet in Brabant
-    g = await a.ev("""()=>{const v=window.__vfr;const m=v.genMission('glider',1);if(!m)return null;const st=v.misStart(m);return {id:m.id,st:st&&[st.x,st.n]}}""")
-    ok(g and g['st'], f'generator maakt geen uitdaging rond Groningen: {g}')
-    if g and g['st']:
-        d = ((g['st'][0] - r['me'][0]) ** 2 + (g['st'][1] - r['me'][1]) ** 2) ** .5
-        ok(d < 45 and '@' in g['id'], f'uitdaging niet rond Groningen ({d:.0f} km, {g["id"]})')
+    g = await a.ev("""()=>{const v=window.__vfr;const m=v.genMission('glider',1);if(!m)return null;const st=v.misStart(m),q=v.MPT()[m.legs[0]];return {id:m.id,st:st&&[st.x,st.n],goal:q&&[q[0],q[1]]}}""")
+    ok(g and g['st'] and g['goal'], f'generator maakt geen uitdaging rond Groningen: {g}')
+    if g and g['st'] and g['goal']:  # 5 dec (CI PR 36: start op 45 km): het doel komt uit de pool (≤ 40 km van de sonde), de start ligt daar tot 8 + 6 + L km vandaan → grens = regel, niet een gok
+        dg = ((g['goal'][0] - r['me'][0]) ** 2 + (g['goal'][1] - r['me'][1]) ** 2) ** .5
+        ds = ((g['st'][0] - r['me'][0]) ** 2 + (g['st'][1] - r['me'][1]) ** 2) ** .5
+        ok(dg <= 40.5 and ds <= 40.5 + 8 + 6 + 1 and '@' in g['id'], f'uitdaging niet rond Groningen (doel {dg:.0f} km, start {ds:.0f} km, {g["id"]})')
 
 async def d_loading(a):  # 28 nov (Christian): één laadscherm per nieuwe missie (toestel kiezen, volgende missie), niet bij ▶; daarna geen haperingen. Nooit klikken blokkeren
     on = "()=>{const L=document.getElementById('loadScr');return !!L&&!L.classList.contains('off')}"
