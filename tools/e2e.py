@@ -852,6 +852,19 @@ async def d_udp(a):  # #71b (5 dec, AIP ENR 1.2 §3.1a + GEN 2.7): zweef/MLA/MLH
     await a.ev('()=>window.__vfr.setMode("fly","motor")'); await a.frames(2)
     ok('BUITEN UDP' not in (await a.ev(tag, [2, 2])).upper(), 'motor krijgt de zweef-UDP-melding')
 
+async def d_winch_xpdr(a):  # #71c (5 dec, AIP ENR 1.6): zweef met lierstart: transponder pas aan na het ontkoppelen (advies). In de landingstekst (▲ = lierstart) en bij een zweefveld met lier in de sonde; motor niet.
+    await a.hit('#modal [data-ac=glider]'); await a.frames(2)
+    land = await a.ev('()=>window.__vfr.landText()')
+    ok('ontkoppel' in land and 'ENR 1.6' in land, f'zweef: landingstekst zonder lierstart-tip: {land[:200]}')
+    h = await a.ev('()=>window.__vfr.HG.find(h=>h.typ==="gld"&&!h.nowinch)')
+    ok(h, 'geen zweefveld met lier in ENR 5.5')
+    info = "(h)=>{const v=window.__vfr;v.setMode('map');v.PROBE.x=h.x;v.PROBE.n=h.n;v.showProbe();return document.getElementById('info').innerText}"
+    t = await a.ev(info, h)
+    ok('ontkoppel' in t and 'ENR 1.6' in t, f'sonde bij zweefveld {h["nm"]} zonder lierstart-tip: {t[:240]}')
+    await a.ev('()=>window.__vfr.setMode("fly","motor")'); await a.frames(2)
+    ok('ontkoppel' not in await a.ev('()=>window.__vfr.landText()'), 'motor krijgt de lierstart-tip')
+    ok('ontkoppel' not in await a.ev(info, h), 'motor krijgt de lierstart-tip in de sonde')
+
 async def d_balloon_keys(a):  # Christian 28 nov: ballon verkeerd om. Besluit 23 nov (BACKLOG): ballon W/↑ = branden (omhoog), S/↓ = dalen; de MSFS-omkering geldt alleen voor vliegtuigen
     if a.touch: return
     await a.hit('#modal [data-ac=balloon]'); await a.frames(2)
@@ -996,7 +1009,7 @@ async def d_tilt_loop_balloon(a):  # Christian: looping door te kantelen; ballon
     ok(not await a.v('!!v.LOOP'), 'tweede looping zonder eerst terug naar neutraal')
     # ballon: naar je toe = stijgen, naar voren = dalen, nooit een looping
     await a.fly('balloon')
-    st = await a.ev('()=>{const v=window.__vfr;for(let k=0;k<20000;k++){const r=k<3000?60:300,x=v.PLANE.x+(Math.random()-.5)*r,n=v.PLANE.n+(Math.random()-.5)*r;if(v.inNL(x,n)&&!v.HG.some(h=>Math.hypot(h.x-x,h.n-n)<h.r+6)&&!v.featsAt(x,n).some(f=>f.lo<4000)&&!v.nearBuilt(x,n))return {x,n}}return null}')  # 5 dec: niet boven bebouwing (SERA: ballon ≥ 1000 ft, dalen wordt daar terecht tegengehouden → wisselvallig rood)
+    st = await a.ev('()=>{const v=window.__vfr;for(let k=0;k<20000;k++){const r=k<3000?60:300,x=v.PLANE.x+(Math.random()-.5)*r,n=v.PLANE.n+(Math.random()-.5)*r;if(v.inNL(x,n)&&!v.HG.some(h=>Math.hypot(h.x-x,h.n-n)<h.r+6)&&!v.featsAt(x,n).some(f=>f.lo<4000)&&!v.nearBuilt(x,n)&&[...Array(13).keys()].every(d=>{const w=v.windAt(1500),h=(w.from+180)*Math.PI/180;return !v.featsAt(x+Math.sin(h)*d,n+Math.cos(h)*d).some(f=>f.lo<4000)}))return {x,n}}return null}')  # 5 dec (PR 37, CI p7): ook 12 km benedenwinds vrij: de ballon drijft op ×30 mee en een TMZ vóór je pauzeerde hem (op een trage runner verder gedreven). 5 dec: niet boven bebouwing (SERA: ballon ≥ 1000 ft, dalen wordt daar terecht tegengehouden → wisselvallig rood)
     st = st or st0  # 4 dec (heel NL): rond de startplek van de ballonmissie kan alles onder 4000 ft luchtruim hebben; de vrije plek van het zweefdeel is ook voor de ballon vrij
     ok(st, 'geen vrije plek voor de ballon gevonden')
     # 28 nov: eerst gepauzeerd plaatsen en alles 'gezien', dan pas vliegen (race: melding Lierterrein Toldijk pauzeerde de ballon)
