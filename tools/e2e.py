@@ -783,13 +783,18 @@ async def d_fly_start_alt(a):  # Christian 5 dec: vliegen vanaf de sonde start o
 async def d_probe_no_altline(a):  # #63 (Christian 3 dec): de hoogtelijn in 'Boven de sonde' (kaart) voegt niets toe: de sonde is altijd alles van GND omhoog.
     # In de vliegmodus blijft de lijn (eigen hoogte). Meten op de pixels van de kolom: een donkere lijn over vrijwel de hele breedte.
     LINE = """()=>{const c=document.getElementById('tape');if(!c||!c.width||getComputedStyle(c).display==='none')return null;const g=c.getContext('2d'),W=c.width,H=c.height,d=g.getImageData(0,0,W,H).data;let rows=0;
-      for(let y=0;y<H;y++){let n=0;for(let x=Math.round(W*.3);x<W-4;x++){const i=(y*W+x)*4;if(d[i]<120&&d[i+1]<120&&d[i+2]<120&&d[i+3]>150)n++;}if(n>(W*.7-4)*.4)rows++;}return rows}"""  # #79 (5 dec): ook een stippellijn (3000 ft) telt (± 55% donker)
+      for(let y=0;y<H;y++){let n=0;for(let x=Math.round(W*.3);x<W-4;x++){const i=(y*W+x)*4;if(d[i]<60&&d[i+1]<60&&d[i+2]<70&&d[i+3]>200)n++;}if(n>(W*.7-4)*.85)rows++;}return rows}"""
     await a.hit('#modal [data-ac=map]'); await a.wait(800); vw = a.pg.viewport_size
     await a.tap_xy(vw['width'] * .45, vw['height'] * .55); await a.frames(4)
     r = await a.ev(LINE)
     if r is None:  # kolom niet in beeld op deze vorm (klein scherm: ingeklapt)
         return
-    ok(r == 0, f'hoogtelijn of stippellijn (#79) in de sondekolom (kaart): {r} pixelrijen')
+    ok(r == 0, f'hoogtelijn in de sondekolom (kaart): {r} pixelrijen')
+    # #79 (Christian 5 dec): ook geen stippellijn '↑ FL · ft ↓' op 3000 ft. Structureel: onderschep wat er op de kolom getekend wordt (pixels tellen over gekleurde vakken was wankel)
+    drawn = await a.ev('''()=>{const c=document.getElementById('tape'),g=c.getContext('2d'),P=Object.getPrototypeOf(g),log=[],ft=P.fillText,sd=P.setLineDash;
+      g.fillText=function(t,...r){log.push('T:'+t);return ft.call(this,t,...r)};g.setLineDash=function(d){if(d&&d.length&&d[0]===4&&d[1]===3)log.push('dash43');return sd.call(this,d)};
+      window.__vfr.update();return new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{delete g.fillText;delete g.setLineDash;res(log)})))}''')
+    ok(not any('FL · ft' in t or t == 'dash43' for t in drawn), f'stippellijn 3000 ft nog in de sondekolom (#79): {[t for t in drawn if "ft" in t or "dash" in t][:5]}')
 
 async def d_tilt_rotate(a):  # Christian 14 nov avond: na staand→liggend→staand bleef het toestel een bocht maken (geijkt midden in de draai)
     if not a.touch: return
@@ -1211,7 +1216,8 @@ async def d_probe_marker(a):  # #61 heropend (Christian 5 dec, A55): 'de sonde m
     await a.hit('#modal [data-ac=map]'); await a.frames(3); await a.wait(1500)
     W, H = await a.ev('()=>[innerWidth,innerHeight]')
     bad, n = [], 0
-    for fx, fy in ((.5, .3), (.3, .45), (.65, .5), (.45, .2)):
+    for fx, fy in ((.5, .3), (.3, .45), (.65, .5), (.45, .2), (.2, .7), (.4, .75), (.15, .35), (.55, .6), (.3, .25)):
+        if n >= 4: break
         x, y = W * fx, H * fy
         # vrij van knoppen/lade met marge: een vingertik vlak naast een knop gaat (touch adjustment) naar die knop
         if not await a.ev('([x,y])=>[[0,0],[-30,0],[30,0],[0,-30],[0,30]].every(([dx,dy])=>document.elementFromPoint(x+dx,y+dy)?.tagName==="CANVAS")', [x, y]): continue
