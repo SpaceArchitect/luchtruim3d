@@ -1168,6 +1168,18 @@ async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodu
     await a.wait(5200); await a.frames(2)
     ok(not await vis(), 'relaxmelding staat na 6 s nog steeds over het beeld (#62)')
     ok(await a.v('v.RELAX') is True, 'relaxmodus ging uit toen de melding verdween')
+    # 5 dec (Boyd, testpoort rood op desk/p7l): de 4 s liepen al onder het laadscherm. Op een trage runner (en op de A55: laadscherm 5–10 s) was de
+    # melding weg vóór je hem kon lezen. Klasse: de tijd telt pas vanaf het moment dat het laadscherm dicht is, hoe lang dat ook duurt.
+    await a.ev('()=>{const v=window.__vfr;v.GATE.work=true;v.gateShow("test",350,true,4)}')
+    await a.hit('#btnPanel'); await a.wait(300); await a.ev('()=>{const o=document.getElementById("optRelax");o.checked=false;o.dispatchEvent(new Event("change"))}')
+    await a.ev('()=>{const o=document.getElementById("optRelax");o.checked=true;o.dispatchEvent(new Event("change"))}'); await a.hit('#btnPanel')
+    await a.wait(5500)
+    await a.ev('()=>{window.__vfr.GATE.work=false}')
+    for _ in range(60):
+        if not await a.v('v.GATE.on'): break
+        await a.wait(100)
+    await a.frames(2); await a.wait(500)
+    ok(await vis(), 'relaxmelding al verdwenen terwijl het laadscherm nog openstond (tijd telt pas na het laadscherm)')
 
 async def d_click_all(a):  # Christian 25 nov: elk luchtruim aanklikbaar, ook ENR 5.5-terreinen (lier, zweef, model, ULV); klik raakte alleen airGroup
     await a.hit('#modal [data-ac=map]'); await a.frames(3); await a.wait(1500)  # openingsanimatie van de camera eerst af
