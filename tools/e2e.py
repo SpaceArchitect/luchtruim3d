@@ -2545,9 +2545,15 @@ async def d_ac_models(a):  # #28 (Christian 5 dec: variant A voor zweef, motor e
     ok(not bad, 'toestelmodellen variant A: ' + ('; '.join(bad) or 'licht, zelfde formaat, geen accenten'))
 
 
+async def d_defaults_toer_hats(a):  # Christian 5 dec: toeristenmodus standaard aan, hoedjes standaard uit ('misschien terug op 1 april'). Nieuw toestel, lege opslag.
+    await a.fly('glider'); await a.frames(3)
+    r = await a.v('{toer:v.TOER_ON,hat:v.HAT.on,hatN:v.HAT.n,cb:document.getElementById("optHats").checked,tcb:document.getElementById("optTour").checked}')
+    ok(r['toer'] and r['tcb'], f'toeristenmodus niet standaard aan: {r}')
+    ok(not r['hat'] and not r['cb'] and not r['hatN'], f'hoedjes niet standaard uit: {r}')
+
 async def d_hats(a):  # #32 Hoedentoren (4 dec). Klassen: aantal ≠ gehaalde missies of > 30; meer dan één mesh/draw call; uit = toch iets (of vrije zone blijft groot);
     # labels over de toren; nieuw GPU-object bij missie-einde; toestelschaal verandert; toren hangt aan het verkeerde toestel na wisselen
-    await a.ev('()=>{localStorage.setItem("l3d_missies",JSON.stringify(["hoed-a","hoed-b","hoed-c"]))}')
+    await a.ev('()=>{localStorage.setItem("l3d_missies",JSON.stringify(["hoed-a","hoed-b","hoed-c"]));localStorage.setItem("l3d_hoeden","1");document.getElementById("optHats").checked=true;window.__vfr.hatsBuild()}')  # 5 dec: standaard uit → gebruiker heeft ze aangezet
     bad = []
     for ac in ('glider', 'motor', 'balloon'):
         await a.fly(ac)
@@ -2591,6 +2597,7 @@ async def d_hats(a):  # #32 Hoedentoren (4 dec). Klassen: aantal ≠ gehaalde mi
     if n != 30: bad.append(f'weer aan: {n} hoedjes')
     ok(not bad, '; '.join(bad))
 EXTRA_DET.append(('hoedentoren', d_hats))
+EXTRA_DET.append(('standaard: toeristen aan, hoedjes uit', d_defaults_toer_hats))
 
 async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer haperingen, stabiele 30 fps is een harde eis'). Klasse: geen uitschieters in hoofdthread-werk
     # in 10 s vliegen na het laadscherm, per toestel. Timers (achtergrondwerk zoals de generator): > 25 ms = fout. Animatieframes: > max(40 ms, 4× de mediaan) = fout
@@ -2910,8 +2917,10 @@ async def d_para_text(a):  # AIP ENR 5.5: elke paradropzone zijn eigen bovengren
 async def d_toerist(a):  # Boyd 4 dec: toeristenmodus. Standaard uit; aan via ⚙ Weergave (echte tik) → iconische gebouwen op de juiste plek, zichtbaar, niet te groot, licht (≤ 4 draw calls per gebouw); uit = weg
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     st = await a.v('{on:v.TOER_ON,vis:v.toerGroup.visible,lbl:v.labels.filter(L=>L.isToer&&L.el.style.display==="block").length}')
-    ok(not st['on'] and not st['vis'] and st['lbl'] == 0, f'toeristenmodus staat standaard aan: {st}')
-    await a.hit('#btnPanel'); await a.wait(400); await a.hit('label[for=optTour]'); await a.frames(3)
+    ok(st['on'] and st['vis'], f'toeristenmodus staat standaard uit (Christian 5 dec: standaard aan): {st}')
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit('label[for=optTour]'); await a.frames(3)  # uit
+    st = await a.v('{on:v.TOER_ON,vis:v.toerGroup.visible}'); ok(not st['on'] and not st['vis'], f'toeristenmodus gaat niet uit: {st}')
+    await a.hit('label[for=optTour]'); await a.frames(3)  # weer aan
     m = await a.menus_open(); ok(len(m) <= 1, f'meerdere menu\'s open: {m}')
     r = await a.ev('''()=>{const v=window.__vfr,out=[];let dc=0;for(const g of v.toerGroup.children){const t=g.userData.toer,[x,n]=v.proj(t.lo,t.la);g.traverse(o=>{if(o.isMesh||o.isLine)dc++});
       if(Math.hypot(g.position.x-x,-g.position.z-n)>.01)out.push(t.nm+' verkeerd geplaatst');}return {on:v.TOER_ON,vis:v.toerGroup.visible,n:v.toerGroup.children.length,dc,out,

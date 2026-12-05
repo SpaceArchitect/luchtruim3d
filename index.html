@@ -281,7 +281,7 @@
   <div class="row"><input type="checkbox" id="optLm" checked><label for="optLm">Herkenningspunten</label></div>
   <div class="row"><input type="checkbox" id="optTour"><label for="optTour">🏛️ Toeristenmodus: iconische gebouwen</label></div>
   <div class="row"><input type="checkbox" id="optPw"><label for="optPw">Hoogspanning en windmolens</label></div>
-  <div class="row"><input type="checkbox" id="optHats" checked><label for="optHats">Hoedjes op je toestel (één per gehaalde missie)</label></div>
+  <div class="row"><input type="checkbox" id="optHats"><label for="optHats">Hoedjes op je toestel (één per gehaalde missie)</label></div>
   <div class="row"><input type="checkbox" id="optRelax"><label for="optRelax">Relaxmodus: luchtruim en meldingen verbergen</label></div>
   <div class="row"><input type="checkbox" id="optHC"><label for="optHC">Hoog contrast</label></div>
   <h3>Bekijk vanuit</h3>
@@ -1030,8 +1030,8 @@ function toerScale(){if(!TOER_ON)return;const H=innerHeight,P=document.body.clas
     g.scale.setScalar(Math.min(base*3,Math.max(base,P*t*d/(0.1*H))));}}
 function setToer(on){TOER_ON=!!on;toerGroup.visible=TOER_ON;const cb=$('optTour');if(cb)cb.checked=TOER_ON;for(const L of TOER_LBL)L.w=0;try{localStorage.setItem('vfr3d_toer',TOER_ON?'1':'0')}catch(_){}}
 $('optTour').onchange=e=>setToer(e.target.checked);
-try{if(/[?&]toerist=1/.test(location.search)||localStorage.getItem('vfr3d_toer')==='1')setToer(true);}catch(_){}
-$('optLm').onchange=e=>{LM_ON=e.target.checked;lmGroup.visible=LM_ON;rwGroup.visible=LM_ON;areaGroup.visible=LM_ON;pwGroup.visible=LM_ON;};$('optPw').onchange=e=>{pwGroup.visible=e.target.checked;};$('optRelax').onchange=e=>setRelax(e.target.checked);$('optHats').onchange=e=>{try{localStorage.setItem('l3d_hoeden',e.target.checked?'1':'0')}catch(_){}hatsBuild();};try{$('optHats').checked=localStorage.getItem('l3d_hoeden')!=='0';}catch(_){}$('optHC').onchange=e=>{HC=e.target.checked;update();document.body.classList.toggle('hc',HC);for(const L of labels)L.w=0;try{localStorage.setItem('vfr3d_hc',HC?'1':'0')}catch(_){}};
+try{if(/[?&]toerist=1/.test(location.search)||localStorage.getItem('vfr3d_toer')!=='0')setToer(true);/* Christian 5 dec: toeristenmodus standaard aan */}catch(_){}
+$('optLm').onchange=e=>{LM_ON=e.target.checked;lmGroup.visible=LM_ON;rwGroup.visible=LM_ON;areaGroup.visible=LM_ON;pwGroup.visible=LM_ON;};$('optPw').onchange=e=>{pwGroup.visible=e.target.checked;};$('optRelax').onchange=e=>setRelax(e.target.checked);$('optHats').onchange=e=>{try{localStorage.setItem('l3d_hoeden',e.target.checked?'1':'0')}catch(_){}hatsBuild();};try{$('optHats').checked=localStorage.getItem('l3d_hoeden')==='1';}catch(_){}$('optHC').onchange=e=>{HC=e.target.checked;update();document.body.classList.toggle('hc',HC);for(const L of labels)L.w=0;try{localStorage.setItem('vfr3d_hc',HC?'1':'0')}catch(_){}};
 $('optBig').onchange=e=>{document.body.classList.toggle('big',e.target.checked);for(const L of labels)L.w=0;try{localStorage.setItem('vfr3d_big',e.target.checked?'1':'0')}catch(_){}};
 $('btnBig').onclick=()=>{if($('a11y').classList.contains('hidden'))oneMenu('a11y');$('a11y').classList.toggle('hidden');$('a11yBig').checked=$('optBig').checked;$('a11yHC').checked=$('optHC').checked;};$('a11yBig').onchange=e=>{$('optBig').checked=e.target.checked;$('optBig').onchange({target:$('optBig')});};$('a11yHC').onchange=e=>{$('optHC').checked=e.target.checked;$('optHC').onchange({target:$('optHC')});};try{if(localStorage.getItem('vfr3d_hc')==='1'){$('optHC').checked=true;$('optHC').onchange({target:$('optHC')});}}catch(_){}
 try{if(localStorage.getItem('vfr3d_big')==='1'||(localStorage.getItem('vfr3d_big')===null&&parseFloat(getComputedStyle(document.documentElement).fontSize)>18)){$('optBig').checked=true;$('optBig').onchange({target:$('optBig')});}}catch(_){};
@@ -1466,7 +1466,7 @@ const HAT_MAX=30,HAT={on:true,n:0,mesh:null},_hv=new THREE.Vector3();
  HAT.order=i=>TYPES[(i*3)%TYPES.length];}
 const HAT_AT={glider:[0,.11,-.43,.8],motor:[0,.167,-.12,.8],balloon:[0,1.41,0,1.5]};// anker (bovenop kap / vleugel / ballonkroon) + schaal
 function hatsAttach(){const m=models[ACTYPE],a=HAT_AT[ACTYPE];if(!m||!a)return;if(HAT.mesh.parent!==m)m.add(HAT.mesh);HAT.mesh.position.set(a[0],a[1],a[2]);HAT.mesh.scale.setScalar(a[3]);}
-function hatsBuild(){let k=0;try{HAT.on=localStorage.getItem('l3d_hoeden')!=='0';}catch(_){}
+function hatsBuild(){let k=0;try{HAT.on=localStorage.getItem('l3d_hoeden')==='1';/* Christian 5 dec: hoedjes standaard uit (misschien terug op 1 april) */}catch(_){}
   const n=HAT.on?Math.min(HAT_MAX,misDone().length):0,g=HAT.mesh.geometry,P=g.attributes.position,C=g.attributes.color,bb=g.boundingBox.makeEmpty();
   let y=0;for(let i=0;i<n;i++){const t=HAT.order(i),r=i*.9,cs=Math.cos(r),sn=Math.sin(r),dx=Math.sin(i*1.7)*.008,dz=Math.cos(i*1.3)*.006;
     for(let j=0;j<t.pos.length;j+=3){const x=t.pos[j],z=t.pos[j+2];P.array[k]=x*cs+z*sn+dx;P.array[k+1]=t.pos[j+1]+y;P.array[k+2]=-x*sn+z*cs+dz;C.array[k]=t.col[j];C.array[k+1]=t.col[j+1];C.array[k+2]=t.col[j+2];
