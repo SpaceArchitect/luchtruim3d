@@ -607,14 +607,14 @@ function placeLabels(){lmMinSize();toerScale();
   for(const L of list){const p=L.pos3();L.d=p.distanceTo(cam);v.copy(p).project(camera);L.sx=(v.x+1)/2*W;L.sy=(1-v.y)/2*H;L.ok=v.z<1&&L.sx>-50&&L.sx<W+50&&L.sy>-20&&L.sy<H+20;}
   /* 0j (Christian 1 dec): volgorde = soort + afstand. Alleen 'soort' liet een stad of herkenningspunt op 40 km vóór een CTR op 5 km gaan (prio 1,5–2 vs 1–3).
      Nu telt elke 15 km als één prioriteitsstap: luchtruim dichtbij eerst, dan plaatsen/herkenningspunten van dichtbij naar ver (oriëntatie blijft). */
-  const pr=L=>L.prio+(L.d||0)/15-(L.prev?0.5:0);list.sort((a,b)=>pr(a)-pr(b)||a.idx-b.idx);
+  const pr=L=>L.isPin?-99:L.prio+(L.d||0)/15-(L.prev?0.5:0);/* #61: de sonde gaat altijd voor (anders verdween hij achter een label dichterbij) */list.sort((a,b)=>pr(a)-pr(b)||a.idx-b.idx);
   const AR=(()=>{const A=acRect();return A&&((typeof MODE!=='undefined'&&MODE==='fly')||(A[2]-A[0])*(A[3]-A[1])>400)?A:null;})();/* 1 dec (Christian, A55 kaartmodus): toestel staat ook in de kaart in beeld → labels ook daar eromheen (was alleen vliegmodus); een stipje in de verte (< 400 px²) blokkeert niets (d_label_near_air p7l: CTR-label weg door 11×2 px toestel) */
   /* Christian 26 nov: niet te druk. Budget: luchtruim, doel en sonde altijd; de rest (wegen, water, plaatsen, herkenningspunten, terreinen) samen ≤ 15% van het scherm in de kaart, ≤ 10% in vliegmodus. Al getoond = 10% marge (geen knipperen). */
   const FLY=typeof MODE!=='undefined'&&MODE==='fly',BUD=W*H*(FLY?.10:.15);let usedA=0;// Christian 25 nov: labels bedekten het eigen toestel → vrije zone; hysterese (al getoond = kleinere marge) tegen knipperen
   for(const L of list){if(!L.ok)continue;if(!L.w){const e=L.el,hid=e.style.display!=='block';if(hid){e.style.visibility='hidden';e.style.display='block';}L.w=e.offsetWidth||80;L.h=e.offsetHeight||16;if(hid){e.style.display='none';e.style.visibility='';}}/* stotter-a: per label meten (zoals vóór 26 nov 20:58) */
-    const isTick=L.tickFt!==undefined;const x0=isTick?L.sx:L.sx-L.w/2,y0=L.sy-L.h/2;const r=[x0-2,y0-2,x0+L.w+2,y0+L.h+2];
+    const isTick=L.tickFt!==undefined;const x0=isTick?L.sx:L.sx-L.w/2,y0=L.isPin?L.sy-L.h-6:L.sy-L.h/2;/* #61: ▼ wijst naar de tikplek op de grond */const r=[x0-2,y0-2,x0+L.w+2,y0+L.h+2];
     if(placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;
-    if(AR){const m=L.prev?2:14;if(r[0]<AR[2]+m&&r[2]>AR[0]-m&&r[1]<AR[3]+m&&r[3]>AR[1]-m)continue;}
+    if(AR&&!L.isPin){const m=L.prev?2:14;if(r[0]<AR[2]+m&&r[2]>AR[0]-m&&r[1]<AR[3]+m&&r[3]>AR[1]-m)continue;}
     if(L.prio>=9&&L.d>140)continue;
     {const ess=L.isAir||L.isGoal||L.isPin,la=L.w*L.h;if(!ess&&usedA+la>BUD*(L.prev?1.1:1))continue;usedA+=la;}
     placed.push(r);L.show=true;{const tf=`translate(${Math.round(x0)}px,${Math.round(y0)}px)`;if(L.tf!==tf){L.tf=tf;L.el.style.transform=tf;}}/* 28 nov: alleen bij verandering (minder stijlwerk) */}
@@ -1482,7 +1482,7 @@ const driftLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THR
 const pin=new THREE.Group();scene.add(pin);
 {const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,1,0)]),new THREE.LineBasicMaterial({color:0x1c2024}));l.name='stick';pin.add(l);
  const c=new THREE.Mesh(new THREE.RingGeometry(.35,.6,32),new THREE.MeshBasicMaterial({color:0x1c2024,side:THREE.DoubleSide,depthWrite:false}));c.rotation.x=-Math.PI/2;c.position.y=.03;pin.add(c);}
-const pinLbl=addLabel('▼ sonde','lm',()=>new THREE.Vector3(PROBE.x,CAP*FT*EXAG+.3,-PROBE.n),0);pinLbl.isPin=true;
+const pinLbl=addLabel('sonde ▼','lm',()=>new THREE.Vector3(PROBE.x,0,-PROBE.n),0);/* #61 (Christian 3+5 dec): het label hing bovenaan de stok (CAP × EXAG ≈ 18 km hoog); schuin bekeken stond 'sonde' dan ver boven de tikplek. Nu op de grond, ▼ naar de tikplek */pinLbl.isPin=true;
 
 // landen: elk toestel stopt op de grond, de simulatie loopt gewoon door (geen pauze)
 function nearField(x,n){let best=null,bd=1e9;for(const [ic,nm,lo,la,g] of FIELDS){const [fx,fn]=proj(lo,la),d=Math.hypot(fx-x,fn-n);if(d<bd){bd=d;best={ic,nm,g};}}return bd<=1.5?best:null;}
@@ -2151,7 +2151,7 @@ function drawTape(){if(!csz($('tape'))[0])return;const [g,W,H]=prep($('tape'));c
   g.font='600 10.5px system-ui';g.textAlign='left';g.fillStyle='#3a3f45';g.strokeStyle='#c1c6cd';
   const step=top>12000?2000:top>6000?1000:500;
   for(let a=0;a<=top;a+=step){const yy=y(a);g.beginPath();g.moveTo(40,yy);g.lineTo(W-4,yy);g.lineWidth=.5;g.stroke();g.fillText(a===0?'GND':a>3000?'FL'+String(a/100).padStart(3,'0'):a+'',3,yy+3);}
-  {const yt=y(3000)-.5;g.save();g.setLineDash([4,3]);g.strokeStyle='#1c2024';g.lineWidth=1;g.beginPath();g.moveTo(3,yt);g.lineTo(W-4,yt);g.stroke();g.restore();g.fillStyle='#1c2024';g.font='600 8.5px system-ui';if(W>=130)g.fillText('↑ FL · ft ↓',W-48,yt-3);}
+  /* #79 (Christian 5 dec): geen stippellijn op 3000 ft meer (overgang ft → FL staat al in de schaal); less UI */
   const segs=COLUMN.filter(f=>f.layer!=='LFA'&&effLo(f,COLUMN)!==null&&effLo(f,COLUMN)<top).map(f=>({f,lo:effLo(f,COLUMN),hi:Math.min(f.hi,top)})).sort((a,b)=>a.lo-b.lo||b.hi-a.hi);
   const ends=[];for(const s of segs){let i=ends.findIndex(e=>e<=s.lo);if(i<0){i=ends.length;ends.push(0);}ends[i]=s.hi;s.lane=i;}
   const lw=Math.min(32,(W-48)/Math.max(1,ends.length));
