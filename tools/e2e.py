@@ -245,7 +245,7 @@ async def t_overlap(a):  # Christian 14 nov: liggend 'zie ik niks door alle knop
         r = await a.ev(OVERLAP_JS)
         await a.shot('overlap_' + name.replace(' ', '_'))
         ok(not r['o'], f'{name}: overlap {r["o"]}'); ok(not r['out'], f'{name}: buiten beeld {r["out"]}')
-        lim = 0.38 if a.pg.viewport_size['width'] < 360 else 0.33  # klein staand scherm: stuurknoppen ≥ 44 px (WCAG) kosten ruimte; S5 haalt ze weg bij kantelen
+        lim = 0.33  # #75 (Christian 5 dec): UI ≤ 33% op elke vorm, ook klein staand; de SE-uitzondering (38%) vervalt
         if kind != 'rt': ok(r['ui'] <= lim, f'{name}: knoppen/banners bedekken {r["ui"]*100:.0f}% van het scherm (max {lim*100:.0f}%)')
 
 async def d_ui_states(a):  # #6/#7 (Christian 2 dec, A55 liggend): infovak over kompas en trager/Pauze/sneller, missievak eronder
@@ -253,7 +253,7 @@ async def d_ui_states(a):  # #6/#7 (Christian 2 dec, A55 liggend): infovak over 
     # niets buiten beeld, en samen <= 1/3 van het scherm (klein staand <= 38%). Toestanden via wat de gebruiker ziet na tikken.
     await a.fly('glider'); await a.hit('#btnPause'); await a.frames(20)
     js = OVERLAP_JS.replace('"#tChip"]', '"#tChip","#info"]')
-    lim = 0.38 if a.pg.viewport_size['width'] < 360 else 0.33
+    lim = 0.33  # #75 (Christian 5 dec): UI ≤ 33% op elke vorm, ook klein staand; de SE-uitzondering (38%) vervalt
     states = [('vliegen', None), ('infovak open', 'CTR'), ('infovak open, ander gebied', 'TMA')]
     for name, layer in states:
         if layer:
