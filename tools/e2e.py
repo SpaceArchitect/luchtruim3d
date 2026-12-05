@@ -63,10 +63,6 @@ class App:
     async def frames(s, n=3):  # wacht n echte animatieframes
         await s.pg.evaluate('n=>new Promise(r=>{let k=0;const f=()=>++k>=n?r():requestAnimationFrame(f);requestAnimationFrame(f)})', n)
     async def hit(s, sel):  # echte klik of tik in het midden van het element
-        # #22 (6 dec): toestellen en 'zonder luchtruim' zitten achter een tegel (Missies / Verkenningsvlucht). Zoals de gebruiker: eerst de tegel.
-        m = re.fullmatch(r"#modal \[data-ac=(glider|motor|balloon)\]|#relaxBox", sel)
-        if m and not await s.visible(sel) and await s.visible('#tiles'):
-            await s.hit('#modal [data-tile=%s]' % ('free' if sel == '#relaxBox' else 'mis'))
         el = s.pg.locator(sel).first
         await el.wait_for(state='visible', timeout=8000)
         try: await el.scroll_into_view_if_needed(timeout=3000)
@@ -105,7 +101,6 @@ class App:
         os.makedirs(SHOTS, exist_ok=True); name = ''.join(c if c.isalnum() or c in '-_.' else '_' for c in name)  # geen ':' e.d.: upload-artifact weigert die (CI 4 dec)
         await s.pg.screenshot(path=f'{SHOTS}/{s.form}_{name}.png')
     async def fly(s, ac):  # via de echte knoppen naar vliegen met toestel ac
-        if not await s.visible('#modal [data-ac=%s]' % ac) and await s.visible('#tiles'): await s.hit('#modal [data-tile=mis]')
         if not await s.visible('#modal [data-ac=%s]' % ac):
             if await s.v('v.MODE') != 'fly': await s.hit('#btnMode')
             for _ in range(2):  # paneel schuift in; op klein scherm viel de tik soms midden in de animatie
@@ -1231,8 +1226,9 @@ async def d_probe_marker(a):  # #61 heropend (Christian 5 dec, A55): 'de sonde m
     ok(not bad, f'sonde zichtbaar naast de tikplek (#61): {bad}')
 
 async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodus: luchtruim verborgen' bleef staan zolang relax aan was, over labels en horizon.
-    # Alleen via de knoppen: 'Vliegen zonder luchtruim' op het keuzescherm, dan een toestel. Melding eerst zichtbaar, na ±4 s weg; relax blijft aan.
-    await a.hit('#relaxBox'); await a.hit('#modal [data-ac=glider]'); await a.frames(3); await a.wait(800)
+    # Alleen via de knoppen: toestel kiezen, dan ⚙ → Relaxmodus (6 dec KISS: het vinkje op het keuzescherm is weg). Melding eerst zichtbaar, na ±4 s weg; relax blijft aan.
+    await a.hit('#modal [data-ac=glider]'); await a.frames(3)
+    await a.hit('#btnPanel'); await a.wait(300); await a.hit('label[for=optRelax]'); await a.hit('#btnPanel'); await a.frames(3); await a.wait(800)
     vis = lambda: a.ev('()=>{const c=document.getElementById("relaxChip"),r=c.getBoundingClientRect();return getComputedStyle(c).display!=="none"&&+getComputedStyle(c).opacity>.05&&r.width>0}')
     ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"')
     ok(await vis(), 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')

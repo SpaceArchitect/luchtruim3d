@@ -190,15 +190,15 @@
   #info .item .lim{font-weight:650;font-variant-numeric:tabular-nums}
   #info .item p{margin:4px 0;line-height:1.4}
   #info .close{float:right;padding:2px 8px}
-  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;margin:12px 0 4px}
-  @media (min-width:700px) and (min-height:520px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#modal .box{max-width:620px}}
-  @media (orientation:landscape) and (max-height:500px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tile small{display:none}#modal .box{max-width:640px;padding:12px 16px}}
-  .tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:10px;text-align:left;font-size:15px;line-height:1.2}
-  .tile .ti{font-size:20px;line-height:1}.tile small{color:var(--muted);font-size:11.5px}
+  .pick{display:grid;gap:8px;margin:10px 0 4px}
+  .tile{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 12px;text-align:left;font-size:16px;line-height:1.25;border:1.5px solid #d6dadf;border-radius:12px;background:#fff}
+  .tile>span:not(.ti){display:flex;flex-direction:column}.tile .ti{font-size:26px;line-height:1}.tile small{color:#4f565e;font-size:12.5px}
+  .tile.fly{flex-wrap:wrap}.tile.fly>span:nth-child(2){flex:1}.acrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+  .acrow button{min-height:44px;font-size:14.5px;padding:4px;display:flex;align-items:center;justify-content:center;gap:4px}.acrow button.last{border-color:#0072b2;box-shadow:inset 0 0 0 1px #0072b2}
   .tile.day{background:#fff8e6;border-color:#e6b800}
-  .tile .prog{font-style:normal;font-size:11.5px;font-weight:600;color:#00693e;background:#e6f4ec;border-radius:8px;padding:1px 6px;margin-top:2px}.tile .prog:empty{display:none}
-  .acHead{display:flex;align-items:center;gap:10px;margin:10px 0 0}.acHead button{min-height:44px;padding:6px 10px}
-  #acStep.hidden,#tiles.hidden{display:none}
+  .more{display:grid;grid-template-columns:1fr 1fr;gap:8px}.more button{min-height:44px;font-size:14.5px}
+  #modal.acOnly .wel,#modal.acOnly .disc,#modal.acOnly h2{display:none}#modal.acOnly .tile.fly{border:0;padding:0}
+  @media (orientation:landscape) and (max-height:500px){.pick{grid-template-columns:1fr 1fr}.tile.fly{grid-row:span 2}.tile small{font-size:11.5px}#modal .box{max-width:680px;padding:12px 16px}#modal .note{display:none}}
   #modal{position:absolute;inset:0;background:rgba(20,24,28,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
   #modal .box{background:#fff;border-radius:14px;max-width:440px;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.5}
   #modal h2{margin:0 0 8px;font-size:18px}
@@ -338,26 +338,15 @@
 <div id="modal"><div class="box">
   <h2>Luchtruim in 3D</h2>
   <p class="disc">⚠ <b>Alleen voor educatie.</b> De AIP van LVNL is leidend.</p>
-  <div class="tiles" id="tiles">
-    <button class="tile" data-tile="tour"><span class="ti">🎬</span><b>Rondleiding</b><small>Luchtruim en bediening in 1 minuut</small></button>
-    <button class="tile" data-ac="map"><span class="ti">🗺️</span><b>Kaart verkennen</b><small>Tik op de grond: wat hangt erboven?</small></button>
-    <button class="tile" data-tile="mis"><span class="ti">🎯</span><b>Missies</b><small>Vlieg naar een doel, één leerdoel per missie</small><i class="prog" id="progMis"></i></button>
-    <button class="tile" data-tile="free"><span class="ti">🧭</span><b>Verkenningsvlucht</b><small>Vrij rondvliegen, geen opdracht</small></button>
-    <button class="tile day" data-tile="day"><span class="ti">📅</span><b>Uitdaging van vandaag</b><small id="dayTxt">Voor iedereen dezelfde</small><i class="prog" id="progDay"></i></button>
-    <button class="tile" data-tile="quiz"><span class="ti">❓</span><b>Waar ben ik?</b><small>Quiz: herken waar je bent</small><i class="prog" id="progQuiz"></i></button>
+  <div class="pick">
+    <button class="tile wel" data-ac="map"><span class="ti" aria-hidden="true">🗺️</span><span><b>Kaart</b><small>Tik op de grond: wat hangt erboven?</small></span></button>
+    <div class="tile fly"><span class="ti" aria-hidden="true">✈️</span><span><b>Vliegen</b><small id="flySub">Missies, elk met één leerdoel</small></span>
+      <div class="acrow" role="group" aria-label="Kies je toestel"><button data-ac="glider"><svg viewBox="0 0 40 20" width="30" height="15" aria-hidden="true"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg> Zweef</button><button data-ac="motor"><svg viewBox="0 0 40 20" width="30" height="15" aria-hidden="true"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg> Motor</button><button data-ac="balloon"><svg viewBox="0 0 20 26" width="17" height="22" aria-hidden="true"><ellipse cx="10" cy="9" rx="8" ry="9" fill="currentColor"/><path d="M5 16l3 5h4l3-5" stroke="currentColor" fill="none"/><rect x="7.5" y="21" width="5" height="4" fill="currentColor"/></svg> Ballon</button></div></div>
+    <button class="tile wel day" data-tile="day"><span class="ti" aria-hidden="true">📅</span><span><b>Uitdaging van vandaag</b><small id="dayTxt">Voor iedereen dezelfde</small></span></button>
+    <div class="more wel"><button data-tile="tour">🎬 Rondleiding</button><button data-tile="quiz">❓ Waar ben ik?</button></div>
   </div>
-  <div id="acStep" class="hidden">
-  <div class="acHead"><button id="acBack" aria-label="Terug naar het keuzescherm">← Terug</button><b id="acTitle">Kies je toestel</b></div>
-  <div class="choose">
-    <button data-ac="glider"><svg viewBox="0 0 40 20" width="30" height="15"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg> Zweefvliegtuig<small>Vliegen, 55 kt</small></button>
-    <button data-ac="motor"><svg viewBox="0 0 40 20" width="30" height="15"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg> Motorvliegtuig<small>Vliegen, 100 kt</small></button>
-    <button data-ac="balloon"><svg viewBox="0 0 20 26" width="17" height="22"><ellipse cx="10" cy="9" rx="8" ry="9" fill="currentColor"/><path d="M5 16l3 5h4l3-5" stroke="currentColor" fill="none"/><rect x="7.5" y="21" width="5" height="4" fill="currentColor"/></svg> Ballon<small>Sturen met hoogte (wind)</small></button>
-    <label class="relaxpick" id="relaxPick"><input type="checkbox" id="relaxBox"> 🌤️ Vliegen zonder luchtruim</label>
-  </div>
-  <p class="note touch"><b>Vliegen op de telefoon:</b> ◀ ▶ draaien · ▲ ▼ stijgen/dalen · ⏩ ⏪ tempo · ❚❚ pauze (knoppen rechtsonder).</p>
-  <p class="note kb"><b>Vliegen (zoals MSFS):</b> A D of ← → = draaien · S of ↓ = neus omhoog · W of ↑ = neus omlaag · Shift+S = looping · scrollen of + − = tempo · spatie = pauze/verder · slepen = rondkijken.</p>
-  <p class="note" id="acNote">Je start steeds op een andere plek en krijgt een kleine opdracht.</p>
-  </div>
+  <p class="note touch wel"><b>Vliegen op de telefoon:</b> kantel de telefoon om te sturen, of gebruik de knoppen rechtsonder.</p>
+  <p class="note kb wel"><b>Vliegen (zoals MSFS):</b> A D of ← → = draaien · S of ↓ = neus omhoog · W of ↑ = neus omlaag · Shift+S = looping · scrollen of + − = tempo · spatie = pauze/verder.</p>
   <button id="ok" style="display:none">ok</button>
 </div></div>
 
@@ -1947,36 +1936,30 @@ function setMode(m,ac){
   hudTick();
 }
 $('btnMode').onclick=()=>{if(MODE==='fly')setMode('map');else if(CHOSEN){PAUSED=false;setMode('fly');}else openChooser();};
-$('btnAc')&&($('btnAc').onclick=()=>openChooser(CHOICE==='free'?'free':'mis'));
+$('btnAc')&&($('btnAc').onclick=openChooser);
 $('loc').addEventListener('click',e=>{if(e.target.closest('.acsw')){e.stopPropagation();PAUSED=true;openChooser();}});// Fleur 14 nov: toestel wisselen was onvindbaar → tik op het toesteltje
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{setMode('map');setView(b.dataset.view);});
 $('btnPause').onclick=playNext;
-/* #22 (Christian 5 dec): keuzescherm met 6 gelijke tegels. Missies en Verkenningsvlucht → toestel; Uitdaging van vandaag = één toestel per dag voor iedereen; ⌂ Home = terug hierheen. */
+/* #22 (Christian 5 dec) + KISS (6 dec, variant B gekozen door 3 testers): Kaart · Vliegen (meteen een toestel kiezen = 1 tik) · Uitdaging van vandaag (toestel van de dag, voor iedereen gelijk) + Rondleiding/Quiz. ⌂ Home = terug hierheen. */
 let CHOICE='mis';const DAY_ACS=['glider','motor','balloon'];
-function dayAc(){const d=daySeed();let h=d;h=((h^(h>>>13))*2654435761)>>>0;return DAY_ACS[h%3];}
-function chooserStep(step){const ac=step!=='tiles';$('tiles').classList.toggle('hidden',ac);$('acStep').classList.toggle('hidden',!ac);
-  if(ac){CHOICE=step;const free=step==='free';$('acTitle').textContent=free?'Verkenningsvlucht: kies je toestel':'Missies: kies je toestel';$('relaxPick').style.display=free?'':'none';$('acNote').textContent=free?'Vrij vliegen zonder opdracht. Het luchtruim waarschuwt je wel.':'Je start steeds op een andere plek en krijgt een kleine opdracht.';
-    if(free){let r=false;try{r=localStorage.getItem('l3d_free_relax')==='1';}catch(_){}$('relaxBox').checked=r;}else $('relaxBox').checked=false;}
-  else tilesProgress();}
-function tilesProgress(){const n=new Set(misDone()).size;$('progMis').textContent=n?`${Math.min(n,MISSIONS.length)} van ${MISSIONS.length} gehaald`:'';
-  const st=dayStreak();$('progDay').textContent=st?`reeks: ${st} ${st===1?'dag':'dagen'}`:'';const nm={glider:'zweefvliegtuig',motor:'motorvliegtuig',balloon:'ballon'}[dayAc()];$('dayTxt').textContent=`Voor iedereen dezelfde · vandaag ${nm}`;
-  let q={};try{q=JSON.parse(localStorage.getItem('l3d_quiz'))||{};}catch(_){}$('progQuiz').textContent=q.rounds?`niveau ${qzLvl()} · beste ${q.best||0}`:'';}
-function openChooser(step){oneMenu('modal');chooserStep(step||(CHOICE==='free'?'free':'mis'));$('modal').style.display='flex';}
-function goHome(){PAUSED=true;if(MODE==='fly')hudTick();chooserStep('tiles');oneMenu('modal');$('modal').style.display='flex';}
+function dayAc(){let h=daySeed();h=Math.imul(h^(h>>>13),2654435761)>>>0;return DAY_ACS[h%3];}
+function tilesProgress(){const n=new Set(misDone()).size;$('flySub').textContent=n?`Missies met één leerdoel · ${Math.min(n,MISSIONS.length)} van ${MISSIONS.length} gehaald`:'Missies, elk met één leerdoel';
+  const st=dayStreak(),nm={glider:'zweefvliegtuig',motor:'motorvliegtuig',balloon:'ballon'}[dayAc()];$('dayTxt').textContent=`Voor iedereen dezelfde · vandaag ${nm}${st?` · reeks ${st}`:''}`;
+  document.querySelectorAll('.acrow [data-ac]').forEach(b=>b.classList.toggle('last',CHOSEN&&b.dataset.ac===ACTYPE));}
+function openChooser(){oneMenu('modal');tilesProgress();$('modal').classList.add('acOnly');$('modal').style.display='flex';}
+function goHome(){PAUSED=true;if(MODE==='fly')hudTick();tilesProgress();oneMenu('modal');$('modal').classList.remove('acOnly');$('modal').style.display='flex';}
 const leaveWelcome=()=>{$('modal').style.display='none';document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');};
 document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dataset.tile;
-  if(t==='mis'||t==='free'){chooserStep(t);return;}
-  if(t==='day'){CHOICE='day';const ab=document.querySelector(`#modal .choose [data-ac=${dayAc()}]`);ab.click();return;}
+  if(t==='day'){CHOICE='day';document.querySelector(`#modal .acrow [data-ac=${dayAc()}]`).click();return;}
   leaveWelcome();if(t==='tour')tourStart();else if(t==='quiz')qzStart();});
-$('acBack').onclick=()=>chooserStep('tiles');$('btnHome').onclick=goHome;
-$('relaxBox').addEventListener('change',()=>{if(CHOICE==='free')try{localStorage.setItem('l3d_free_relax',$('relaxBox').checked?'1':'0');}catch(_){}});
-setTimeout(()=>chooserStep('tiles'),0);/* na de hele module: qzLvl e.a. bestaan dan */
-document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(b.dataset.ac!=='map')autoTilt();$('modal').style.display='none';document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');let a=b.dataset.ac;if(a!=='map'){const want=$('relaxBox').checked;if(want!==RELAX)setTimeout(()=>setRelax(want),0);}
+$('btnHome').onclick=goHome;
+setTimeout(tilesProgress,0);/* na de hele module: dayStreak e.a. bestaan dan */
+document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(b.dataset.ac!=='map')autoTilt();$('modal').style.display='none';$('modal').classList.remove('acOnly');document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');let a=b.dataset.ac;
   if(a==='map'){setMode('map');setView('schuin');showProbe();return;}
-  if(CHOICE==='day'){CHOICE='mis';PROBE.user=false;$('relaxBox').checked=false;gatePrep('Uitdaging klaarzetten…',()=>{setMode('fly',a);startDay();});return;}/* #22: uitdaging van vandaag = toestel van de dag, meteen de dagopdracht */
-  const NOTASK=$('relaxBox').checked||CHOICE==='free';
-  gatePrep(CHOICE==='free'?'Vlucht klaarzetten…':'Missie klaarzetten…',()=>{
-  let task=null,pend=false;if(a!=='map'&&!PROBE.user){GEN_HERE=false;GEN_AREA=null;/* #50: toestelkeuze = weer de vaste reeks */const st=randomStart(a);task=st.task;pend=!!st.pending;GOAL=task&&!$('relaxBox').checked?{...LASTGOAL}:null;FAILS.clear();CLR.clear();Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg,bank:0,pitch:0});FIRST_WARN_DONE=false;WARNED.clear();}
+  if(CHOICE==='day'){CHOICE='mis';PROBE.user=false;gatePrep('Uitdaging klaarzetten…',()=>{setMode('fly',a);startDay();});return;}/* #22: uitdaging van vandaag = toestel van de dag, meteen de dagopdracht */
+  const NOTASK=RELAX;
+  gatePrep('Missie klaarzetten…',()=>{
+  let task=null,pend=false;if(a!=='map'&&!PROBE.user){GEN_HERE=false;GEN_AREA=null;/* #50: toestelkeuze = weer de vaste reeks */const st=randomStart(a);task=st.task;pend=!!st.pending;GOAL=task&&!RELAX?{...LASTGOAL}:null;FAILS.clear();CLR.clear();Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg,bank:0,pitch:0});FIRST_WARN_DONE=false;WARNED.clear();}
   if(NOTASK){GOAL=null;pend=false;}TASK=task&&!NOTASK?task:'';PAUSED=true;NOTICE=pend?GEN_WAIT:(task&&!NOTASK?`🎯 ${task}<br>`:'')+'<small>▶ = start</small>'+(MISSION&&!MISSION.day&&!NOTASK?' <button class="nt day mini">📅 Vandaag</button>':'');setMode('fly',a);});});
 
 // ---------- sonde ----------
