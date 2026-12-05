@@ -1490,9 +1490,9 @@ async def d_buttons_free(a):  # #72 (Christian 5 dec, desktop): sondelade over d
 
 async def d_sea(a):  # #74 (Christian 5 dec): Noordzee en Waddenzee ontbraken als water. Zee uit data/zee.txt (Natural Earth 10m, publiek domein).
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
-    r = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,rc=new T.Raycaster(),P={wadden:[5.3,53.25],noordzee:[4.2,52.5],westerschelde:[3.75,51.42],amsterdam:[4.9,52.37],ijsselmeer:[5.4,52.8],texel:[4.79,53.06]},o={};
+    r = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,rc=new T.Raycaster(),P={wadden:[5.3,53.25],noordzee:[4.2,52.5],achter_eilanden:[5.3,53.95],ver_noordzee:[2.5,53.0],westerschelde:[3.75,51.42],amsterdam:[4.9,52.37],ijsselmeer:[5.4,52.8],texel:[4.79,53.06]},o={};
       for(const k in P){const [x,n]=v.proj(...P[k]);rc.set(new T.Vector3(x,50,-n),new T.Vector3(0,-1,0));o[k]=rc.intersectObjects(v.seaGroup.children,false).length>0;}return o}""")
-    ok(r['wadden'] and r['noordzee'] and r['westerschelde'], f'zee ontbreekt: {r}')
+    ok(r['wadden'] and r['noordzee'] and r['achter_eilanden'] and r['ver_noordzee'] and r['westerschelde'], f'zee ontbreekt (5 dec: ook achter de eilanden en ver op de Noordzee): {r}')
     ok(not r['amsterdam'] and not r['texel'], f'land als zee getekend: {r}')
 
 async def d_dist_fade(a):  # #70 (Christian 5 dec, 'overprikkeld'; randen en wanden van verre volumes aan de horizon). Klasse: elk luchtruimmateriaal (vulling,
