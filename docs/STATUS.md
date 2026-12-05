@@ -1,21 +1,19 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 5 dec 2026 ±00:30 (geplande sessie vr 4 dec 22:47). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. Elke sessie door tot ±25 SP (CLAUDE.md). Samenwerking met Boyd: `docs/WERKAFSPRAKEN.md`, coördinatie in issue 26.*
+*Bijgewerkt: 5 dec 2026 ±03:30 (geplande sessie vr 4 dec 22:47). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. Elke sessie door tot ±25 SP (CLAUDE.md). Samenwerking met Boyd: `docs/WERKAFSPRAKEN.md`, coördinatie in issue 26.*
 
 ## Live
 - https://luchtruim3d.nl = `main` **2 dec** (regio Zuid). Terugdraaien: `release/2026-12-02-2`.
 
 ## Klaar voor live: wacht op Christians telefoontest
-**develop** (225a073, testpoort groen op 4 vormen incl. WebKit): heel NL (#14), data in `data/` (#17), tempo (#8/#9), quiz (#29), AIP-tijden + SUP 03/2022 (#51/#53), hoogteband (#56), routebriefing (#66), 5 sterren, hoedjes, voortgangscode, RT bij naderen, ballon traag, opwarmen, infovak, en de bugs #61 (sonde op de grond) en #62 (relaxmelding).
-**Ronde 4** (`claude/chris-check-ronde4`, testpoort loopt; groen → develop): toeristenmodus (Christian: merge), klasse A = geen VFR-klaring (AIP ENR 1.2), missies Gouda en De Kooy (#15), starthoogte vanaf de sonde 2000 ft, iPhone SE-banner (PR 28).
-
-**Ronde 5** (`claude/chris-check-ronde5` = ronde 4 + meer, testpoort loopt; preview: https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/chris-check-ronde5/index.html): alle plaatsen van NL in de missiepool (#67), missies Harlingen, Assen en Groningen (#15), rust in beeld (arcering vervaagt van dichtbij, geen TMZ-melding voor zweef bij Schiphol), vrije vlucht op 2000 ft, geen hoogtelijn in de kaart, missievolgorde hersteld. Ronde 4 zelf wordt niet apart gemerged.
+**develop = f2c43b4** (testpoort groen op 4 vormen incl. WebKit). Inhoud: heel NL (#14), data in `data/` (#17), tempo (#8/#9), quiz (#29), AIP-tijden + SUP 03/2022 (#51/#53), hoogteband (#56), routebriefing (#66), 5 sterren, hoedjes, voortgangscode, RT bij naderen, ballon traag, opwarmen, infovak, toeristenmodus, bugs #61 (sonde op de grond) en #62 (relaxmelding), klasse A zonder VFR-klaring (ENR 1.2), missies Gouda, De Kooy, Harlingen, Assen en Groningen (#15), alle plaatsen van NL in de missiepool (#67), arcering vervaagt van dichtbij, geen TMZ-melding voor zweef in de TMZ Schiphol Area, starthoogte 2000 ft, geen hoogtelijn in de kaart, iPhone SE-banner.
+**Ronde 6** (`claude/chris-check-ronde6`, testpoort loopt; groen → develop): labels niet verder dan je ziet (#73), sondelade onder de knoppen (#72), Noordzee/Waddenzee (#74).
 
 **Christian, graag op de A55 (en de iPhone als die er is):** https://raw.githack.com/SpaceArchitect/luchtruim3d/develop/index.html
 1. Kaart: tik schuin op een plek onder een hoge TMA → de sonde staat waar je tikt (#61).
 2. Vliegen, staand en liggend: kantelen, ook na draaien. Voelt het nog zoals op live? (sensoren = jouw oordeel)
-3. Heel NL: zoom naar Groningen/Friesland, tik → sonde-info; vlieg een stukje. Hapert het? (30 fps)
-4. ⚙ → 'Waar ben ik?'-quiz, één ronde. ⚙ → 🏛️ Toeristenmodus (na ronde 4).
+3. Heel NL: Groningen/Friesland, tik → sonde-info; vlieg een stukje. Hapert het? (30 fps) Vlak onder Schiphol TMA 1: nog overprikkeld?
+4. ⚙ → 'Waar ben ik?'-quiz, één ronde. ⚙ → 🏛️ Toeristenmodus.
 Zeg "zet live", dan publiceer ik vanuit develop met de volledige suite en een `release/`-branch.
 
 ## Beslissingen (standaard genomen, omkeerbaar)
@@ -29,7 +27,7 @@ Zeg "zet live", dan publiceer ik vanuit develop met de volledige suite en een `r
 - #63 rest: dode hoogtesnede-code (SLICE) weg. #69: ballonmissietest lokaal rood, in CI groen.
 
 ## Eerstvolgende stappen
-1. Ronde 5 groen → develop (fast-forward naar de geteste commit). Rood: repareren, niet mergen.
+1. Ronde 6 groen → develop (fast-forward naar de geteste commit). Rood: repareren, niet mergen. Boyds PR 29 (#7) merget hij zelf.
 2. Na de telefoontest: live (volledige suite op develop, `release/<datum>`, testpoort ook verplicht op main zetten).
 3. #15 verder (ballon buiten het zuiden), #7 liggend, #63 rest, #5 stotter (A55-meting).
 4. NOTAM/AUP wachten op EasyVFR, LVNL GIS en NOP Office.
