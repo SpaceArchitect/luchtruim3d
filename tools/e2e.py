@@ -853,7 +853,7 @@ async def d_balloon_aip(a):  # #49b (5 dec, eAIP ENR 1.2 AIRAC 12-2026): ballonr
         await a.place(lp[0], lp[1], 0, 0, paused=False)
         n = await a.ev(up)
         if ac == 'balloon':
-            ok('Opstijgen' in n and '4 uur' in n and '15 min' in n and 'ENR 1.2' in n and 'telefo' in n, f'ballon opstijgen in CTR Eindhoven: geen telefonische toestemming genoemd: {n[:200]}')
+            ok('Opstijgen' in n and '4 uur' in n and '15 min' in n and 'ENR 1.2' in n and 'Bel ATC' in n, f'ballon opstijgen in CTR Eindhoven: geen telefonische toestemming genoemd: {n[:200]}')
             await a.frames(3); rb = await a.ev(OVERLAP_JS); await a.shot('ballon_ctr_opstijgen')  # langere melding: past, niets buiten beeld, niet groter dan die van de motor
             ok(not rb['o'] and not rb['out'], f'opstijgmelding ballon past niet: overlap {rb["o"]}, buiten beeld {rb["out"]}')
             land = await a.ev('()=>window.__vfr.landText()')
