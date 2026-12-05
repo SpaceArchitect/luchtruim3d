@@ -2840,8 +2840,9 @@ async def d_ahead_full(a):  # Noor 1: frequentie in de waarschuwingsregel nooit 
     e = await a.ev(JS_FREE_EDGE, ['EHEH', 1.8, 1000])
     await a.place(e[0], e[1], 1000, e[2], paused=True)
     await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);v.hudTick()}'); await a.frames(2)
-    r = await a.ev('()=>{const t=document.querySelector("#banner .ahead");return t?[t.innerText,t.scrollWidth,t.clientWidth]:null}')
-    ok(r and '131.005' in r[0] and r[1] <= r[2] + 1, f'waarschuwingsregel afgekapt: {r}')
+    r = await a.ev('()=>{const t=document.querySelector("#banner .ahead");if(!t)return null;const b=t.querySelector(".nt"),q=t.getBoundingClientRect(),c=b&&b.getBoundingClientRect();return [t.innerText,t.scrollWidth,t.clientWidth,q.height,c?c.right<=q.right+1&&c.left>=q.left-1:true]}')
+    ok(r and '131.005' in r[0] and r[1] <= r[2] + 1 and r[4], f'waarschuwingsregel afgekapt: {r}')
+    ok(r and r[3] <= 40, f'waarschuwingsregel loopt over meer regels (#75, UI ≤ ⅓ op de SE): {r}')  # 1 regel met klaringsknop ≈ 30 px
 
 async def d_tilt_takeoff(a):  # Daan 3: met kantelen opstijgen na de opstijgmelding
     if not a.touch: return
