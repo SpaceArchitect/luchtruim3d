@@ -2089,11 +2089,12 @@ async def d_tiles(a):  # 28 nov heel NL: landschap per tegel. Laadt in de buurt,
         d = ((r['goal'][0] - r['me'][0]) ** 2 + (r['goal'][1] - r['me'][1]) ** 2) ** .5
         ok(d < 25, f'doel ligt niet in de buurt van de sonde ({d:.0f} km): {r["name"]}')
     # generator rond Groningen (heel NL): uitdaging binnen 45 km van de sonde, niet in Brabant
-    g = await a.ev("""()=>{const v=window.__vfr;const m=v.genMission('glider',1);if(!m)return null;const st=v.misStart(m);return {id:m.id,st:st&&[st.x,st.n]}}""")
-    ok(g and g['st'], f'generator maakt geen uitdaging rond Groningen: {g}')
-    if g and g['st']:
-        d = ((g['st'][0] - r['me'][0]) ** 2 + (g['st'][1] - r['me'][1]) ** 2) ** .5
-        ok(d < 45 and '@' in g['id'], f'uitdaging niet rond Groningen ({d:.0f} km, {g["id"]})')
+    g = await a.ev("""()=>{const v=window.__vfr;const m=v.genMission('glider',1);if(!m)return null;const st=v.misStart(m),q=v.MPT()[m.legs[0]];return {id:m.id,st:st&&[st.x,st.n],goal:q&&[q[0],q[1]]}}""")
+    ok(g and g['st'] and g['goal'], f'generator maakt geen uitdaging rond Groningen: {g}')
+    if g and g['st'] and g['goal']:  # 5 dec (CI PR 36: start op 45 km): het doel komt uit de pool (≤ 40 km van de sonde), de start ligt daar tot 8 + 6 + L km vandaan → grens = regel, niet een gok
+        dg = ((g['goal'][0] - r['me'][0]) ** 2 + (g['goal'][1] - r['me'][1]) ** 2) ** .5
+        ds = ((g['st'][0] - r['me'][0]) ** 2 + (g['st'][1] - r['me'][1]) ** 2) ** .5
+        ok(dg <= 40.5 and ds <= 40.5 + 8 + 6 + 1 and '@' in g['id'], f'uitdaging niet rond Groningen (doel {dg:.0f} km, start {ds:.0f} km, {g["id"]})')
 
 async def d_loading(a):  # 28 nov (Christian): één laadscherm per nieuwe missie (toestel kiezen, volgende missie), niet bij ▶; daarna geen haperingen. Nooit klikken blokkeren
     on = "()=>{const L=document.getElementById('loadScr');return !!L&&!L.classList.contains('off')}"
