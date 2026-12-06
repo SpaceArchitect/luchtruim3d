@@ -195,12 +195,12 @@
   .tile{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 12px;text-align:left;font-size:16px;line-height:1.25;border:1.5px solid #d6dadf;border-radius:12px;background:#fff}
   .tile>span:not(.ti){display:flex;flex-direction:column}.tile .ti{font-size:26px;line-height:1}.tile small{color:#4f565e;font-size:12.5px}
   .tile.fly{flex-wrap:wrap}.tile.fly>span:nth-child(2){flex:1}.acrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
-  .acrow button{min-height:44px;font-size:14.5px;padding:4px;display:flex;align-items:center;justify-content:center;gap:4px}.acrow button.last{border-color:#0072b2;box-shadow:inset 0 0 0 1px #0072b2}
+  .acrow button{min-height:44px;font-size:14.5px;padding:4px;display:flex;align-items:center;justify-content:center;gap:4px}
   .tile.day{background:#fff8e6;border-color:#e6b800}
   .more{display:grid;grid-template-columns:1fr 1fr;gap:8px}.more button{min-height:44px;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:4px 6px}
   #modal.acOnly .wel,#modal.acOnly .disc,#modal.acOnly h2{display:none}#modal.acOnly .tile.fly{border:0;padding:0}
-  @media (orientation:landscape) and (max-height:500px){#modal{padding:8px}#modal .box{max-width:720px;width:100%;padding:10px 14px;max-height:100%;overflow:auto}#modal h2{display:none}#modal .disc{margin:0 0 6px;padding:4px 8px;font-size:13px}.pick{grid-template-columns:1fr 1fr;gap:6px;margin:0}.tile{min-height:48px;padding:6px 10px;font-size:15px}.tile .ti{font-size:20px}.tile small{display:none}.tile.fly{grid-row:span 2;align-content:center}.more{grid-column:1}#modal .note{display:none}}
-  #modal{position:absolute;inset:0;background:rgba(20,24,28,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  @media (orientation:landscape) and (max-height:500px){#modal{padding:8px}#modal .box{max-width:760px;width:100%;padding:10px 14px;max-height:100%;overflow:auto}#modal h2{display:none}#modal .disc{margin:0 0 8px;padding:4px 8px;font-size:13px}.pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}.tile{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:8px;font-size:15.5px}.tile>span:not(.ti){align-items:center}.tile .ti{font-size:24px}.tile small{display:none}.tile.fly{flex-wrap:nowrap}.tile.fly>span:nth-child(2){flex:0}.acrow{grid-template-columns:1fr;gap:6px}.acrow button{min-height:44px}.more{grid-column:1/-1}#modal .note{display:none}}/* 6 dec (Christian: liggend kan beter): drie gelijke kolommen, toestellen onder elkaar */
+  #modal{position:absolute;inset:0;background:rgba(20,24,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
   #modal .box{background:#fff;border-radius:14px;max-width:440px;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.5}
   #modal h2{margin:0 0 8px;font-size:18px}
   #keycard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;background:rgba(255,255,255,.97);border-radius:14px;padding:16px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.45;max-width:min(420px,92vw)}
@@ -213,7 +213,7 @@
     header .title small{display:none}
   }
   /* S1 panel 11: knoppen bovenaan nooit over twee regels; onderregel niet onder de stuurknoppen */
-  header button{white-space:nowrap}#btnRoute,#btnHome{min-width:44px}@media (max-width:380px){#btnRoute{display:none}}/* iPhone SE (WebKit): bovenbalk te vol → daar alleen via de sonde (🧭 Route vanaf hier) */@media (max-width:480px){#btnPanel .bl,#btnRoute .bl{display:none}#btnPanel{min-width:44px}}
+  header button{white-space:nowrap}#btnRoute,#btnHome{min-width:44px}@media (max-width:380px){#btnRoute{display:none}}/* iPhone SE (WebKit): bovenbalk te vol → daar alleen via de sonde (🧭 Route vanaf hier) */@media (max-width:480px){#btnPanel .bl,#btnRoute .bl,#btnHome .bl{display:none}#btnPanel{min-width:44px}}@media (orientation:landscape) and (max-height:500px){#btnHome .bl{display:none}}
   @media (max-width:700px){#loc{max-width:calc(100vw - 236px)!important}}
   /* S1b (Christian 14 nov, telefoon liggend: 'ik zie niks'): compacte indeling, banner links naast de stuurknoppen */
   @media (max-height:500px) and (orientation:landscape){header .title{display:none!important}
@@ -346,8 +346,6 @@
     <button class="tile wel day" data-tile="day"><span class="ti" aria-hidden="true">📅</span><span><b>Uitdaging van vandaag</b><small id="dayTxt">Voor iedereen dezelfde</small></span></button>
     <div class="more wel"><button data-tile="tour">🎬 Rondleiding</button><button data-tile="quiz">❓ Waar ben ik?</button></div>
   </div>
-  <p class="note touch wel"><b>Vliegen op de telefoon:</b> kantel de telefoon om te sturen, of gebruik de knoppen rechtsonder.</p>
-  <p class="note kb wel"><b>Vliegen (zoals MSFS):</b> A D of ← → = draaien · S of ↓ = neus omhoog · W of ↑ = neus omlaag · Shift+S = looping · scrollen of + − = tempo · spatie = pauze/verder.</p>
   <button id="ok" style="display:none">ok</button>
 </div></div>
 
@@ -1945,8 +1943,7 @@ $('btnPause').onclick=playNext;
 let CHOICE='mis';const DAY_ACS=['glider','motor','balloon'];
 function dayAc(){let h=daySeed();h=Math.imul(h^(h>>>13),2654435761)>>>0;return DAY_ACS[h%3];}
 function tilesProgress(){const n=new Set(misDone()).size;$('flySub').textContent=n?`Missies met één leerdoel · ${Math.min(n,MISSIONS.length)} van ${MISSIONS.length} gehaald`:'Missies, elk met één leerdoel';
-  const st=dayStreak(),nm={glider:'zweefvliegtuig',motor:'motorvliegtuig',balloon:'ballon'}[dayAc()];$('dayTxt').textContent=`Voor iedereen dezelfde · vandaag ${nm}${st?` · reeks ${st}`:''}`;
-  document.querySelectorAll('.acrow [data-ac]').forEach(b=>b.classList.toggle('last',CHOSEN&&b.dataset.ac===ACTYPE));}
+  const st=dayStreak(),nm={glider:'zweefvliegtuig',motor:'motorvliegtuig',balloon:'ballon'}[dayAc()];$('dayTxt').textContent=`Voor iedereen dezelfde · vandaag ${nm}${st?` · reeks ${st}`:''}`;}
 function openChooser(){oneMenu('modal');tilesProgress();$('modal').classList.add('acOnly');$('modal').style.display='flex';}
 function goHome(){PAUSED=true;if(MODE==='fly')hudTick();tilesProgress();oneMenu('modal');$('modal').classList.remove('acOnly');$('modal').style.display='flex';}
 const leaveWelcome=()=>{$('modal').style.display='none';document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');};

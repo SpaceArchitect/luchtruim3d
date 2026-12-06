@@ -898,8 +898,9 @@ async def d_msfs_keys(a):  # Christian 21 nov: W/↑ = neus omlaag, S/↓ = neus
         if not await a.v('!!v.LOOP'): break
     ok(not await a.v('!!v.LOOP'), 'looping eindigt niet ' + json.dumps(await a.v('[v.PAUSED,v.NOTICE&&v.NOTICE.slice(0,60),v.LOOP&&v.LOOP.t,v.MODE]')))
     ok(not await a.visible('#ctrl [data-k=arrowup]') and await a.visible('#btnPause'), 'desktop: stuurknoppen zichtbaar of pauzeknop weg')
-    t = await a.ev('()=>document.querySelector(".note.kb")?.textContent||""')
-    ok('W of ↑' in t and 'Shift+S' in t, f'uitleg toetsen niet bijgewerkt: {t[:80]}')
+    await a.pg.keyboard.press('?'); await a.frames(2)  # 6 dec KISS: de toetsenregel op het startscherm is weg; de sneltoetskaart (?) is de uitleg
+    t = await a.ev('()=>document.getElementById("keycard")?.textContent||""')
+    ok('W' in t and '↑' in t and 'Shift+S' in t, f'sneltoetskaart mist W/↑/Shift+S: {t[:120]}')
 
 async def d_keycard(a):  # Christian 21 nov: kleine uitleg sneltoetsen vóór de vlucht, makkelijk over te slaan
     if a.touch:
