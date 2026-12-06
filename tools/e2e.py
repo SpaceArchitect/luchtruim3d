@@ -863,23 +863,23 @@ async def d_balloon_aip(a):  # #49b (5 dec, eAIP ENR 1.2 AIRAC 12-2026): ballonr
     ok('BUITEN UDP' not in day.upper(), f'ballon om 12:00 toch BUITEN UDP: {day[:120]}')
     ok('ballon' in (await a.ev("()=>document.getElementById('timeWhat').innerHTML")).lower(), 'tijdmenu noemt de ballon niet bij de UDP')
     lp = await a.ev('()=>window.__vfr.LAYERS.find(f=>f.ident==="EHEH").lp')
-    up = "async()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false;v.keys['arrowup']=true;for(let i=0;i<40&&!v.NOTICE;i++)await new Promise(r=>requestAnimationFrame(r));v.keys['arrowup']=false;return v.NOTICE||''}"
+    up = "async()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false;v.keys['arrowup']=true;for(let i=0;i<40&&!v.NOTICE;i++)await new Promise(r=>requestAnimationFrame(r));v.keys['arrowup']=false;v.hudTick();return [v.NOTICE||'',...("+NOTICE_H+")()]}"  # meten in dezelfde stap als de melding (WebKit SE: een aanroep later stond de klaringsbalk er al)
     for ac in ('balloon', 'motor'):
         if (await a.v('v.ACTYPE')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
         await a.ev(tag, [2, 12]); await a.place(lp[0], lp[1], 500, 0, paused=False); await a.frames(3)  # eerst in de lucht: de opstijgvraag komt opnieuw na een vlucht
         await a.place(lp[0], lp[1], 0, 0, paused=False)
-        n = await a.ev(up)
+        n, h0, t0, l0 = await a.ev(up)
         if ac == 'balloon':
             ok('Opstijgen' in n and '4 uur' in n and '15 min' in n and 'ENR 1.2' in n and 'Bel ATC' in n, f'ballon opstijgen in CTR Eindhoven: geen telefonische toestemming genoemd: {n[:200]}')
+            hb, tb, lb = h0, t0, l0
+            ok(0 < lb <= 3, f'opstijgmelding ballon is {lb} regels ({hb:.0f} px), max 3: {tb!r}')
             await a.frames(3); rb = await a.ev(OVERLAP_JS); await a.shot('ballon_ctr_opstijgen')  # langere melding: past, niets buiten beeld, niet groter dan die van de motor
             ok(not rb['o'] and not rb['out'], f'opstijgmelding ballon past niet: overlap {rb["o"]}, buiten beeld {rb["out"]}')
-            hb, tb, lb = await a.ev(NOTICE_H)
-            ok(0 < lb <= 3, f'opstijgmelding ballon is {lb} regels ({hb:.0f} px), max 3: {tb!r}')
             land = await a.ev('()=>window.__vfr.landText()')
             ok('telefo' in land and 'ENR 1.2' in land, f'ballon geland in de CTR: geen regel over toestemming: {land[:200]}')
         else:
             ok('klaring nodig' in n and '4 uur' not in n, f'motor opstijgen in de CTR: verkeerde melding: {n[:200]}')
-            hm, tm, lm = await a.ev(NOTICE_H)  # de motor krijgt soms de klaringsbalk (geen .notice): dan alleen de regelgrens hierboven
+            hm, tm, lm = h0, t0, l0  # de motor krijgt soms de klaringsbalk (geen .notice): dan alleen de regelgrens hierboven
             ok(hm == 0 or hb <= hm + 4, f'opstijgmelding ballon is {hb:.0f} px hoog ({tb!r}), die van de motor {hm:.0f} px ({tm!r})')  # alleen de melding zelf vergelijken (hele-UI-% wisselde met andere vakken: 32–42% voor dezelfde motormelding); absolute grens: t_overlap/#75
 
 async def d_balloon_keys(a):  # Christian 28 nov: ballon verkeerd om. Besluit 23 nov (BACKLOG): ballon W/↑ = branden (omhoog), S/↓ = dalen; de MSFS-omkering geldt alleen voor vliegtuigen
