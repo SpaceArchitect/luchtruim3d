@@ -309,6 +309,9 @@
   <h3>Ik vlieg tot</h3>
   <div class="seg" id="segBand" role="group" aria-label="Ik vlieg tot"><button data-v="3000">3000 ft</button><button data-v="4500">4500 ft</button><button data-v="6500">FL065</button><button data-v="">Alles</button></div>
   <p class="note">Luchtruim dat helemaal boven jouw hoogte begint, wordt vaag. Het blijft er wel.</p>
+  <h3>Toon</h3>
+  <div class="seg" id="segShow" role="group" aria-label="Welk luchtruim tonen"><button data-v="alles">Alles</button><button data-v="ctrtma">CTR/TMA</button><button data-v="gevaar">Gevaren</button><button data-v="zones">RMZ/TMZ</button></div>
+  <p class="note" id="showNote">Gevaren = P, R, D, militair (TRA/TSA), paradrop, drones en laagvliegen.</p>
   <h3>Landschap</h3>
   <div class="seg" id="segScene" role="group" aria-label="Landschap"><button data-v="rustig">Rustig</button><button data-v="rijk">Rijk</button></div>
   <p class="note">Rijk = met herkenningspunten en iconische gebouwen.</p>
@@ -1989,8 +1992,11 @@ document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dat
 /* ⚙ kort (6 dec): bedient de bestaande schakelaars, zodat beide menu's hetzelfde doen */
 {if(!/[?&]menu=lang\b/.test(location.search)){document.body.classList.add('menuKort');$('moreSet').open=false;}/* 6 dec: 4 testers kozen het korte menu → standaard (?menu=lang = oude lijst) */
  const fire=(el,v)=>{if(el.type==='checkbox'){if(el.checked!==v){el.checked=v;el.dispatchEvent(new Event('change'));}}else{el.value=v;el.dispatchEvent(new Event('change'));el.dispatchEvent(new Event('input'));}};
- const segSync=()=>{const b=$('band').value;document.querySelectorAll('#segBand button').forEach(x=>{const on=x.dataset.v===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});const rijk=$('optLm').checked;document.querySelectorAll('#segScene button').forEach(x=>{const on=(x.dataset.v==='rijk')===rijk;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});$('optRead').checked=$('optBig').checked;};
+ const segSync=()=>{const b=$('band').value;document.querySelectorAll('#segBand button').forEach(x=>{const on=x.dataset.v===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});const rijk=$('optLm').checked;document.querySelectorAll('#segScene button').forEach(x=>{const on=(x.dataset.v==='rijk')===rijk;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});$('optRead').checked=$('optBig').checked;const sh=showNow();document.querySelectorAll('#segShow button').forEach(x=>{const on=x.dataset.v===sh;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});};
  document.querySelectorAll('#segBand button').forEach(x=>x.onclick=()=>{fire($('band'),x.dataset.v);segSync();});
+ const SHOW={alles:null,ctrtma:['ctr','tma','atz'],gevaar:['prd','mil','pja','uas','lfa'],zones:['zone']};/* #77 (instructeur 6 dec): één balk om per soort uit te leggen */
+ const showNow=()=>{for(const [k,ids] of Object.entries(SHOW)){if(GROUPS.every(g=>$('g_'+g.id).checked===(!ids||ids.includes(g.id))))return k;}return '';};
+ document.querySelectorAll('#segShow button').forEach(x=>x.onclick=()=>{const ids=SHOW[x.dataset.v];for(const g of GROUPS)fire($('g_'+g.id),!ids||ids.includes(g.id));segSync();});
  document.querySelectorAll('#segScene button').forEach(x=>x.onclick=()=>{const r=x.dataset.v==='rijk';fire($('optLm'),r);fire($('optTour'),r);segSync();});
  $('optRead').onchange=e=>{fire($('optBig'),e.target.checked);fire($('optHC'),e.target.checked);};
  document.querySelectorAll('#quick [data-q]').forEach(x=>x.onclick=()=>$(x.dataset.q).click());
