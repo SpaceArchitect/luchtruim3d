@@ -219,7 +219,7 @@
     #modal .card small{padding-left:0;text-align:center;font-size:12.5px}#modal .card.fly #flySub{display:none}
     #modal .acrow{grid-template-columns:1fr;gap:5px;margin-top:0}#modal .acrow button{flex-direction:row;min-height:44px;gap:8px}
     #modal .more{gap:8px}#modal .more button{min-height:44px}}
-  @media (max-width:480px){header{gap:6px}#timeBtn .tnu{display:none}#btnRoute{display:none}}@media (max-width:360px){#timeBtn .tdag{display:none}#btnBig{display:none}#panel .row:has(#optBig),#panel .row:has(#optHC){display:flex!important}}/* 6 dec: bovenbalk past op elke telefoon (was op Pixel 7 al 4 px te breed → hele pagina breder dan het scherm) */
+  @media (max-width:480px){header{gap:6px}#timeBtn .tnu{display:none}#btnBig{display:none}#quick .readrow{display:flex!important}}@media (max-width:360px){#timeBtn .tdag{display:none}}/* 6 dec: bovenbalk past op elke telefoon (was op Pixel 7 al 4 px te breed → hele pagina breder dan het scherm) */
   #modal{position:absolute;inset:0;background:rgba(20,24,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
   #modal .box{background:#fff;border-radius:14px;max-width:440px;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.5}
   #modal h2{margin:0 0 8px;font-size:18px}
@@ -253,7 +253,7 @@
   .banner .notice [data-rt=close]{position:sticky;bottom:0;box-shadow:0 -4px 8px rgba(11,58,110,.6)}@media (max-height:500px),(max-width:700px){.banner .rtnote{display:none}}
   @media (max-height:500px),(max-width:700px){body.menuopen #compass{visibility:hidden}}
   body.menuopen .banner{visibility:hidden}
-  @media (max-height:500px),(max-width:400px){.banner .mlvl{display:none}}/* klein scherm: niveau/leerdoel-regel weg, anders bedekt de startmelding het midden (knijpen faalde, 25 nov); leerdoel staat ook in de uitleg na afloop *//* één ding tegelijk: menu open = melding even weg (Fatima); 25 nov ook op desktop: melding lag óver het tijdmenu */
+  @media (max-height:500px),(max-width:700px){.banner .mbrief,.banner .mlv{display:none}.banner .mlvl small,.banner small.mlvl{font-size:13px}}/* #81 (testpanel 6 dec, 4/4): op telefoons alleen 'Vlieg naar …' + 🎓 leerdoel + ▶; titel/uitleg/niveau op desktop. Was 25 nov: leerdoel weg op klein scherm (knijpen faalde) */
   /* S1c: kantelmodus (sensor geeft data): stuurknoppen weg, alleen ⏪ ❚❚ ⏩ in één rij */
   body.tiltmode #ctrl [data-k],body.tiltmode #btnLoop,body.kbd #ctrl [data-k],body.kbd #btnLoop{display:none!important}
   body.tiltmode #ctrl,body.kbd #ctrl{grid-template-rows:46px!important}body.tiltmode #ctrl #tSlow,body.kbd #ctrl #tSlow{grid-row:1!important;grid-column:1!important}body.tiltmode #btnPause,body.kbd #btnPause{grid-row:1!important;grid-column:2!important}body.tiltmode #ctrl #tFast,body.kbd #ctrl #tFast{grid-row:1!important;grid-column:3!important}
@@ -305,6 +305,7 @@
   <p class="note">Camera: slepen = rondkijken (loslaten = terug achter het toestel). Shift+scrollen of knijpen = zoomen. <b>C</b> = camera terug (zoom ook). <b>Shift+S</b> of <b>L</b> = looping.</p>
   <div class="row"><input type="checkbox" id="optTilt"><label for="optTilt">📱 Sturen door de telefoon te kantelen</label></div><p class="note" id="tiltNote" style="display:none"></p>
   <button id="btnAc">Ander toestel kiezen</button></div>
+  <div class="row readrow" style="display:none"><input type="checkbox" id="optRead"><label for="optRead">Grote letters en hoog contrast</label></div>
   <h3>Ik vlieg tot</h3>
   <div class="seg" id="segBand" role="group" aria-label="Ik vlieg tot"><button data-v="3000">3000 ft</button><button data-v="4500">4500 ft</button><button data-v="6500">FL065</button><button data-v="">Alles</button></div>
   <p class="note">Luchtruim dat helemaal boven jouw hoogte begint, wordt vaag. Het blijft er wel.</p>
@@ -1890,7 +1891,7 @@ function misLesson0(m){const fs=[...new Set([...(m.teach||[m.les]),...[...FAILS.
   return fs.map(f=>`<br>📘 <b>${short(f)}</b> · ${f.loTxt}–${f.hiTxt}: ${({P:'nooit in, op geen enkele hoogte binnen de grenzen',R:'beperkt gebied: alleen als het niet actief is',CTR:'klaring nodig'+(f.cls?' (klasse '+f.cls+')':''),TMA:'klaring nodig'+(f.cls?' (klasse '+f.cls+')':''),RMZ:'eerst oproepen op de radio',PJA:'parachutisten: status opvragen',UAS:'drones: blijf weg als het actief is',TRA:'militair, actief per AUP/UUP of NOTAM; dan verboden zonder toestemming (ENR 5.2); status in de lucht: Dutch MIL Info 132.350',TSA:'militair, actief per AUP/UUP of NOTAM; dan verboden zonder toestemming (ENR 5.2); status in de lucht: Dutch MIL Info 132.350'})[f.layer]||'check de AIP'}.`).join('')+(m.tip?`<br>📘 ${m.tip}`:'')+'<br><small>Vereenvoudigd; de AIP is leidend.</small>';}
 function randomStart(ac){FAIL_SHOWN=false;const nm=nextMission(ac);MISSION=null;WIND=null;
   if(nm&&nm.pending){genAsync(nm.ac,nm.L,()=>{if(MODE==='fly'&&ACTYPE===nm.ac&&!MISSION&&NOTICE.includes('wordt gemaakt'))newTask();},nm.seed||0);return {x:PLANE.x,n:PLANE.n,alt:PLANE.alt||1000,hdg:PLANE.hdg,task:null,pending:true};}
-  if(nm){MISSION=nm.m;WIND=nm.m.wind||null;LASTGOAL={...misLegGoal(nm.m,0),mis:nm.m.id,li:0};MREF=misRef(nm.m,nm.st);MDIST=0;MLAST=null;MRT=[];MNEAR=null;MLOW=false;if(!nm.m.day){const d=misDone().filter(i=>i.startsWith('gen-'+ac+'-')).length;/* 28 nov (Christian): geen rekenwerk tijdens het vliegen; de volgende uitdaging wordt onder het laadscherm gemaakt */}const ser=misSeries(nm.m.ac);return {...nm.st,task:misTask(nm.m,0)+`<br><b>${nm.m.title}</b> · ${nm.m.brief}<br class="mlvl"><small class="mlvl">${nm.m.gen?'uitdaging '+nm.m.genL+' (gegenereerd)':LVL[nm.m.lvl]+' · missie '+(ser.indexOf(nm.m)+1)+'/'+ser.length} · 🎓 ${nm.m.goal}</small>`};}
+  if(nm){MISSION=nm.m;WIND=nm.m.wind||null;LASTGOAL={...misLegGoal(nm.m,0),mis:nm.m.id,li:0};MREF=misRef(nm.m,nm.st);MDIST=0;MLAST=null;MRT=[];MNEAR=null;MLOW=false;if(!nm.m.day){const d=misDone().filter(i=>i.startsWith('gen-'+ac+'-')).length;/* 28 nov (Christian): geen rekenwerk tijdens het vliegen; de volgende uitdaging wordt onder het laadscherm gemaakt */}const ser=misSeries(nm.m.ac);return {...nm.st,task:misTask(nm.m,0)+`<span class="mbrief"><br><b>${nm.m.title}</b> · ${nm.m.brief}</span><br class="mlvl"><small class="mlvl"><span class="mlv">${nm.m.gen?'uitdaging '+nm.m.genL+' (gegenereerd)':LVL[nm.m.lvl]+' · missie '+(ser.indexOf(nm.m)+1)+'/'+ser.length} · </span>🎓 ${nm.m.goal}</small>`};}
   const alt=2000;/* (= CRUISE) Christian 5 dec: vrije vlucht start ook op 2000 ft (was 1000, ballon 800) */
   for(let k=0;k<400;k++){const x=gx0+8+Math.random()*(gx1-gx0-16),n=gn0+8+Math.random()*(gn1-gn0-16);if(!inNL(x,n))continue;
     const hdg=ac==='balloon'?Math.round((windAt(alt).from+180)%360):Math.round(Math.random()*360);let ok=true;
@@ -1984,9 +1985,10 @@ document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dat
 /* ⚙ kort (6 dec): bedient de bestaande schakelaars, zodat beide menu's hetzelfde doen */
 {if(!/[?&]menu=lang\b/.test(location.search)){document.body.classList.add('menuKort');$('moreSet').open=false;}/* 6 dec: 4 testers kozen het korte menu → standaard (?menu=lang = oude lijst) */
  const fire=(el,v)=>{if(el.type==='checkbox'){if(el.checked!==v){el.checked=v;el.dispatchEvent(new Event('change'));}}else{el.value=v;el.dispatchEvent(new Event('change'));el.dispatchEvent(new Event('input'));}};
- const segSync=()=>{const b=$('band').value;document.querySelectorAll('#segBand button').forEach(x=>{const on=x.dataset.v===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});const rijk=$('optLm').checked;document.querySelectorAll('#segScene button').forEach(x=>{const on=(x.dataset.v==='rijk')===rijk;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});};
+ const segSync=()=>{const b=$('band').value;document.querySelectorAll('#segBand button').forEach(x=>{const on=x.dataset.v===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});const rijk=$('optLm').checked;document.querySelectorAll('#segScene button').forEach(x=>{const on=(x.dataset.v==='rijk')===rijk;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});$('optRead').checked=$('optBig').checked;};
  document.querySelectorAll('#segBand button').forEach(x=>x.onclick=()=>{fire($('band'),x.dataset.v);segSync();});
  document.querySelectorAll('#segScene button').forEach(x=>x.onclick=()=>{const r=x.dataset.v==='rijk';fire($('optLm'),r);fire($('optTour'),r);segSync();});
+ $('optRead').onchange=e=>{fire($('optBig'),e.target.checked);fire($('optHC'),e.target.checked);};
  document.querySelectorAll('#quick [data-q]').forEach(x=>x.onclick=()=>$(x.dataset.q).click());
  $('btnPanel').addEventListener('click',()=>setTimeout(segSync,0));segSync();}
 $('btnHome').onclick=goHome;$('acClose').onclick=()=>{$('modal').style.display='none';$('modal').classList.remove('acOnly');};

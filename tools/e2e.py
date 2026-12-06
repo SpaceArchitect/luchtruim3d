@@ -208,7 +208,8 @@ async def t_modebtn(a):
 async def t_one_menu(a):
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     await a.hit('#btnPanel'); ok(await a.menus_open() == ['panel'], 'Weergave opent niet')
-    await a.hit('#btnBig'); ok(await a.menus_open() == ['a11y'], f'twee menu\'s open: {await a.menus_open()}')
+    if await a.visible('#btnBig'):  # 6 dec: op ≤ 360 px staat Aa in ⚙ (bovenbalk past anders niet, d_header_fits)
+        await a.hit('#btnBig'); ok(await a.menus_open() == ['a11y'], f'twee menu\'s open: {await a.menus_open()}')
     if await a.visible('#timeBtn'):
         await a.hit('#timeBtn'); ok(await a.menus_open() == ['timePop'], f'twee menu\'s open: {await a.menus_open()}')
         await a.hit('#timeBtn')
