@@ -2995,6 +2995,8 @@ async def d_para_text(a):  # AIP ENR 5.5: elke paradropzone zijn eigen bovengren
         # 27 nov (heel NL): ENPC is wél de operator van cluster Noord-Brabant (ENR 5.5, AIRAC 12-2026); elders nooit
         ENPC = {'EHAAPJA013', 'EHAAPJA014', 'EHAAPJA010', 'EHSEPJA001', 'EHAAPJA003'}
         ok(('ENPC' in t) == (ident in ENPC), f'{ident}: verkeerde operator: {t[:160]}')
+        # 6 dec: 'activiteit dagelijks bekendgemaakt' stond niet in de AIP (verzonnen). ENR 5.5 'Time of ACT: UDP' = mogelijk actief tijdens de daglichtperiode (GEN 2.7)
+        ok('bekendgemaakt' not in t, f'{ident}: niet-AIP-regel in de tekst: {t[:160]}')
     ops = {t.split('Operator:')[-1].split(',')[0].strip() for _, _, t in r if 'Operator:' in t}
     ok(len(r) < 2 or len(ops) > 1 or all(i in ENPC for i, _, _ in r), f'alle paradropzones dezelfde operator: {ops}')
 

@@ -451,7 +451,7 @@ const TYPE_TXT={
   /* AIP ENR 5.2 (AIRAC 12-2026): 'Activated by AUP/UUP or NOTAM outside defined period' · 'Prohibited when activated, unless permission from military ATS provider'. Live status: nog geen open primaire bron (spike 26 nov) → nooit 'inactief' tonen */
   TRA:'Tijdelijk gereserveerd gebied (militair). Actief volgens het dagelijkse luchtruimgebruiksplan (AUP/UUP) of, buiten de vaste tijden, per NOTAM (AIP ENR 5.2). Als het actief is: verboden zonder toestemming van de militaire verkeersleiding. Of het nu actief is, weet deze app niet. Vóór je vlucht: NOTAMs en het AUP/UUP (Eurocontrol, openbaar). In de lucht: vraag het aan Dutch MIL Info (MILATCC Schiphol), 132.350, H24 (AIP ENR 1.2 en 2.1).',
   TSA:'Tijdelijk gescheiden gebied (militair). Actief volgens het dagelijkse luchtruimgebruiksplan (AUP/UUP) of, buiten de vaste tijden, per NOTAM (AIP ENR 5.2). Als het actief is: verboden zonder toestemming van de militaire verkeersleiding. Of het nu actief is, weet deze app niet. Vóór je vlucht: NOTAMs en het AUP/UUP (Eurocontrol, openbaar). In de lucht: vraag het aan Dutch MIL Info (MILATCC Schiphol), 132.350, H24 (AIP ENR 1.2 en 2.1).',
-  PJA:'Paradropzone: hier springen parachutisten, tot de bovengrens op het label. Activiteit wordt dagelijks bekendgemaakt (UDP): bel de operator of luister uit.',
+  PJA:'Paradropzone: hier springen parachutisten, tot de bovengrens op het label. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5): bel de operator of luister uit.',
   UAS:'Dronegebied (militair, RPAS). Actief via NOTAM: dan verboden zonder toestemming van MILATCC Schiphol.',
   GLD:'Zweefvlieggebied: reken op intensief zweefvliegverkeer.',
   CLIMB:'Klimgebied voor zweefvliegers. Zie de AIP voor de voorwaarden.',
@@ -734,7 +734,7 @@ function infoBelowHeader(){const box=$('info');if(!box||box.style.display==='non
   if(low&&low+6>ib.top){box.style.setProperty('top',(low+8)+'px','important');}}/* CSS heeft top:…!important per vorm */
 addEventListener('resize',()=>infoBelowHeader());
 function closeInfo(){$('info').style.display='none';selected=null;update();}
-const hgItem=h=>{const t=HGT[h.typ];return `<div class="item hgitem" style="border-left-color:#${t.c.toString(16).padStart(6,'0')}"><h4>${t.icon} ${t.what} ${h.nm}</h4><div class="lim">ENR 5.5 · GND – ${h.top} ft ${h.ref}</div><p>${t.txt}${h.nowinch?' (geen lierstarts)':''}. Blijf erbuiten of eroverheen als er activiteit is; activiteit wordt dagelijks bekendgemaakt (UDP).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}</p>${h.shared.length?'<p>'+hgShareTxt(h.typ==='gld'?h.shared[0]:h)+'</p>':''}</div>`;};
+const hgItem=h=>{const t=HGT[h.typ];return `<div class="item hgitem" style="border-left-color:#${t.c.toString(16).padStart(6,'0')}"><h4>${t.icon} ${t.what} ${h.nm}</h4><div class="lim">ENR 5.5 · GND – ${h.top} ft ${h.ref}</div><p>${t.txt}${h.nowinch?' (geen lierstarts)':''}. Blijf erbuiten of eroverheen als er activiteit is; mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}</p>${h.shared.length?'<p>'+hgShareTxt(h.typ==='gld'?h.shared[0]:h)+'</p>':''}</div>`;};
 function showInfo(fs,hs=[]){
   const box=$('info');box.classList.remove('mini');/* Christian 28 nov: sonde-lade 'mini' uit de kaart bleef staan → in de vliegmodus alleen ✕ zichtbaar */box.scrollTop=0;box.innerHTML='<button class="close">✕</button><div class="note">Langs deze kijklijn, van hoog naar laag:</div>'+hs.map(hgItem).join('')+fs.map(f=>`<div class="item" style="border-left-color:${f.color}"><h4>${f.name}</h4>
   <div class="lim">${f.layer}${f.cls?' · klasse '+f.cls:''} · ${f.loTxt} – ${f.hiTxt}</div>
@@ -1116,11 +1116,11 @@ const AIPINFO={
   EHR63:{warn:'Restricted area (R), militair. Volgens de AIP actief ma–do 08:00–24:00 en vr 08:00–17:00 (daarbuiten alleen via NOTAM). Als het actief is: verboden zonder toestemming van MILATCC Schiphol.',sched:'r6x'},
   EHR64:{warn:'Restricted area (R), militair. Wordt alleen via NOTAM actief: check eerst de NOTAMs. Als het actief is: verboden zonder toestemming van MILATCC Schiphol.',notam:true},
   EHTSA57:{warn:'Dronegebied (RPAS), militair, tot 600 ft. Wordt via NOTAM actief: check eerst de NOTAMs. Als het actief is: verboden zonder toestemming van MILATCC Schiphol.',notam:true},
-  EHAAPJA019:{warn:'Paradropzone tot FL060: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt (UDP). Operator: Skydive Hilversum, +31 (0)35 577 1849.'},EHAAPJA020:{warn:'Paradropzone tot FL060: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt (UDP). Operator: Skydive Hilversum, +31 (0)35 577 1849.'},/* AIP ENR 5.5, AIRAC 11-2026 */EHAAPJA013:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt. Operator: Skydive ENPC, 0165 320 955.'},
-  EHAAPJA014:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt. Operator: Skydive ENPC, 0165 320 955.'},
-  EHSEPJA001:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt. Operator: Skydive ENPC, 0165 320 955.'},
-  EHAAPJA003:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt. Operator: Skydive ENPC, 0165 320 955.'},
-  EHAAPJA010:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt. Operator: Skydive ENPC, 0165 320 955.'},
+  EHAAPJA019:{warn:'Paradropzone tot FL060: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive Hilversum, +31 (0)35 577 1849.'},EHAAPJA020:{warn:'Paradropzone tot FL060: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive Hilversum, +31 (0)35 577 1849.'},/* AIP ENR 5.5, AIRAC 11-2026 */EHAAPJA013:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive ENPC, 0165 320 955.'},
+  EHAAPJA014:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive ENPC, 0165 320 955.'},
+  EHSEPJA001:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive ENPC, 0165 320 955.'},
+  EHAAPJA003:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive ENPC, 0165 320 955.'},
+  EHAAPJA010:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive ENPC, 0165 320 955.'},
   EHVKRMZ:{unit:'Dutch MIL Info',freq:'132.350',hrs:'miloff'}/* AIP ENR 2.2 RMZ VOLKEL: SAT SUN HOL H24, Dutch MIL Info 132.350 */,EHGRRMZ:{unit:'Dutch MIL Info',freq:'132.350',hrs:'miloff'},
 };
 AIPINFO.EHMCC2DU={...AIPINFO.EHMCC2D};AIPINFO.EHMCEDU={...AIPINFO.EHMCED};/* #51: bovenste deel FL065–FL095 (SUP 03/2022) */
@@ -2527,7 +2527,7 @@ const hgShareTxt=h=>{const o=h.shared.find(g=>g.typ==='gld')||h.shared[0];if(!o)
   const t=HGT[h.typ],L=addLabel(t.icon+' '+t.lbl+' · '+h.nm+' · <span class="lim">'+h.lim+'</span>'+(h.shared.length?' · <i>gedeeld terrein</i>':''),'lm hg',()=>new THREE.Vector3(h.x,h.top*FT*EXAG,-h.n),h.typ==='uas'?2:3);L.isHg=true;}
  mergeStatic(hgCyl);/* 4 dec (#5): de bovenranden (lijnen) per materiaal; cilinders blijven los (pickbaar) */}
 function hgWarn(h){const t=HGT[h.typ];const one=g=>`${HGT[g.typ].icon} <b>${HGT[g.typ].what} ${g.nm}</b>: ${HGT[g.typ].txt}, van de grond tot <b>${g.top} ft ${g.ref}</b>${g.nowinch?' (geen lierstarts)':''}.${g.com?' Luister uit op '+g.com+'.':''}`;
-  return `${[h,...h.shared].map(one).join('<br>')}${h.shared.length?'<br>'+hgShareTxt(h.typ==='gld'?h.shared[0]:h):''}<br><small>AIP ENR 5.5 · activiteit dagelijks bekendgemaakt (UDP) · ▶ = verder</small>`;}
+  return `${[h,...h.shared].map(one).join('<br>')}${h.shared.length?'<br>'+hgShareTxt(h.typ==='gld'?h.shared[0]:h):''}<br><small>AIP ENR 5.5 · mogelijk actief tijdens de UDP (daglichtperiode) · ▶ = verder</small>`;}
 function hgNear(x,n,r){return HG.filter(h=>Math.hypot(h.x-x,h.n-n)<r).sort((a,b)=>Math.hypot(a.x-x,a.n-n)-Math.hypot(b.x-x,b.n-n));}
 // ---------- missiedoel in de wereld (Boyd 14 nov: "kon de A67 niet vinden") ----------
 const goalViz=new THREE.Group();goalViz.visible=false;scene.add(goalViz);let GVK=null;
