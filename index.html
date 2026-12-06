@@ -116,8 +116,8 @@
   .lbl .lim{color:#2b2f33!important;font-weight:650}
   .lbl.water{color:#174f8f!important;font-size:12.5px!important;font-weight:700!important;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff!important}
   #ctrl{grid-template-columns:repeat(3,62px)!important;grid-template-rows:repeat(3,50px)!important}
-  #ctrl button small{display:block;font-size:10.5px;font-weight:700;line-height:1}
-  #ctrl #tSlow::after{content:'trager';display:block;font-size:10px}#ctrl #tFast::after{content:'sneller';display:block;font-size:10px}
+  #ctrl button small{display:block;font-size:12px;font-weight:700;line-height:1}
+  #ctrl #tSlow::after{content:'trager';display:block;font-size:12px}#ctrl #tFast::after{content:'sneller';display:block;font-size:12px}
   #tChip{bottom:178px!important}
   .lbl .off{background:#1c2024;color:#fff;border-radius:3px;padding:0 4px;font-size:10.5px;font-weight:700}
   #timebar{pointer-events:auto;position:relative;max-width:330px;z-index:7}
@@ -134,7 +134,7 @@
   .val{font-variant-numeric:tabular-nums;font-weight:650;min-width:64px;text-align:right}
   /* ⚙ kort (6 dec, optie voor de testers via ?menu=kort): de vaak gebruikte keuzes bovenaan, de rest achter 'Meer instellingen' */
   #quick,#moreSet>summary{display:none}body.menuKort #quick{display:block}body.menuKort #moreSet>summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer;margin-top:8px;border-top:1px solid #e3e6ea}
-  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1.5px solid #c9ced6;border-radius:10px;overflow:hidden}.seg button{min-height:44px;border:0;border-radius:0;background:#fff;font-size:14px;padding:4px 6px;line-height:1.15}.seg button+button{border-left:1px solid #c9ced6}.seg button.on{background:#0072b2;color:#fff}
+  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1.5px solid #c9ced6;border-radius:10px;overflow:hidden}.seg button{min-height:44px;border:0;border-radius:0;background:#fff;font-size:14px;padding:4px 6px;line-height:1.15}.seg button+button{border-left:1px solid #c9ced6}.seg button.on{background:#0072b2;color:#fff;font-weight:600}.seg button.on::before{content:'✓ '}.qbtns.one{grid-template-columns:1fr}
   .qbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.qbtns button{min-height:44px;font-size:14px;border-radius:8px;padding:4px 2px}@media (max-width:380px){.qbtns button,.seg button{font-size:13px}}
   body.menuKort #moreSet>summary{list-style:none}body.menuKort #moreSet>summary::-webkit-details-marker{display:none}body.menuKort #moreSet>summary::before{content:'▸';display:inline-block;width:1.2em;transition:transform .15s}body.menuKort #moreSet[open]>summary::before{transform:rotate(90deg)}
   body.menuKort #moreSet .flysec ~ h3:first-of-type{margin-top:6px}
@@ -155,7 +155,7 @@
   #mini{width:200px;height:144px;border-radius:8px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.15)}
   #loc{margin-top:6px;background:var(--panel);border-radius:8px;padding:5px 9px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:min(560px,calc(100vw - 260px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* #7: statusregel altijd één regel; wat niet past valt achteraan weg (tijd staat ook op de tijdknop) */
   @media (max-width:700px),(max-height:500px){#loc .pz,#loc .tl{display:none}}/* #7: pauze zie je aan ▶ Start, tijd op de tijdknop */
-  #ctrl #btnLoop{grid-column:3;grid-row:1;font-size:15px;line-height:1}#ctrl #btnLoop small{display:block;font-size:10px}body.bal #btnLoop{visibility:hidden}
+  #ctrl #btnLoop{grid-column:3;grid-row:1;font-size:15px;line-height:1}#ctrl #btnLoop small{display:block;font-size:12px}body.bal #btnLoop{visibility:hidden}
   body:not(.flying) #btnCam{display:none}@media (pointer:coarse){#btnCam small{display:none}}#btnCam small{display:block;font-size:10px;font-weight:500;color:#60646c}
   #btnCam{position:absolute;right:10px;bottom:200px;z-index:12;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid #c9ced6;background:#fff;font:600 13px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.15)}
   .vario{padding:0 5px;border-radius:4px}.vario.up{background:#d6f5e3;color:#18794e}.vario.dn{background:#fde2e1;color:#b42318}
@@ -204,13 +204,12 @@
   #modal .card .hd{display:flex;align-items:center;gap:10px}#modal .card .hd b{font-size:17px}
   #modal .ico{width:24px;height:24px;flex:none;color:#0072b2}#modal .card.day .ico{color:#8a6100}
   #modal .card small{display:block;color:#4f565e;font-size:13px;padding-left:34px}
-  #modal .card.day{background:#fff8e6;border-color:#e6b800}
   #modal .acrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
   #modal .acrow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 4px;font-size:14.5px;border-radius:10px}
   #modal .acico{width:34px;height:17px}
   #modal .more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   #modal .more button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-size:15px;border-radius:12px;white-space:nowrap}
-  #modal.acOnly .card:not(.fly),#modal.acOnly .more,#modal.acOnly .disc,#modal.acOnly h2,#modal.acOnly #flySub{display:none}#modal.acOnly .card.fly{border:0;padding:0}#modal.acOnly .box{max-width:380px;width:100%}#modal.acOnly .pick{grid-template-columns:1fr!important}#modal.acOnly .acrow{grid-template-columns:repeat(3,minmax(0,1fr))!important}#modal.acOnly .acrow button{flex-direction:column!important;min-height:56px}#modal.acOnly .card .hd{flex-direction:row!important}#modal.acOnly .card .hd b{min-height:0!important}
+  #modal.acOnly .card:not(.fly),#modal.acOnly .more,#modal.acOnly .disc,#modal.acOnly h2,#modal.acOnly #flySub{display:none}#modal .card.fly{position:relative}#acClose{display:none}#modal.acOnly #acClose{display:flex;align-items:center;justify-content:center;position:absolute;top:0;right:0;width:44px;height:44px;padding:0;font-size:18px}#modal.acOnly .card.fly{border:0;padding:0}#modal.acOnly .box{max-width:380px;width:100%}#modal.acOnly .pick{grid-template-columns:1fr!important}#modal.acOnly .acrow{grid-template-columns:repeat(3,minmax(0,1fr))!important}#modal.acOnly .acrow button{flex-direction:column!important;min-height:56px}#modal.acOnly .card .hd{flex-direction:row!important}#modal.acOnly .card .hd b{min-height:0!important}
   @media (min-width:700px) and (min-height:560px){#modal .box{max-width:480px;width:100%}}
   @media (max-width:380px){#modal .box{padding:16px}#modal .more button{font-size:14px;gap:5px;padding:4px}#modal .more .ico{width:20px;height:20px}}
   /* liggend (telefoon): drie gelijke kolommen, koppen op één lijn, toestellen onder elkaar */
@@ -300,21 +299,30 @@
 </header>
 <div id="panel" class="hidden">
   <div id="quick">
-  <h3>Ik vlieg tot</h3>
-  <div class="seg" id="segBand" role="group" aria-label="Ik vlieg tot"><button data-v="3000">3000 ft</button><button data-v="4500">4500 ft</button><button data-v="6500">FL065</button><button data-v="">Alles</button></div>
-  <p class="note">Luchtruim dat helemaal boven jouw hoogte begint, wordt vaag. Het blijft er wel.</p>
-  <h3>Landschap</h3>
-  <div class="seg" id="segScene" role="group" aria-label="Landschap"><button data-v="rustig">Rustig</button><button data-v="rijk">Rijk</button></div>
-  <p class="note">Rijk = met herkenningspunten en iconische gebouwen.</p>
-  <div class="qbtns"><button data-q="btnTour">Rondleiding</button><button data-q="btnQuiz">Quiz</button><button data-q="btnFeedback">Feedback</button></div>
-  </div>
-  <details id="moreSet" open><summary>Meer instellingen</summary>
   <div class="flysec"><h3>Vliegen</h3>
   <div class="row"><input type="range" id="tempo" min="0" max="6" step="1" value="2"><span class="val" id="tempoVal"></span></div>
   <p class="note">Tempo: ×1 is echte snelheid. Ook met scrollen of + en −.</p>
   <p class="note">Camera: slepen = rondkijken (loslaten = terug achter het toestel). Shift+scrollen of knijpen = zoomen. <b>C</b> = camera terug (zoom ook). <b>Shift+S</b> of <b>L</b> = looping.</p>
   <div class="row"><input type="checkbox" id="optTilt"><label for="optTilt">📱 Sturen door de telefoon te kantelen</label></div><p class="note" id="tiltNote" style="display:none"></p>
   <button id="btnAc">Ander toestel kiezen</button></div>
+  <h3>Ik vlieg tot</h3>
+  <div class="seg" id="segBand" role="group" aria-label="Ik vlieg tot"><button data-v="3000">3000 ft</button><button data-v="4500">4500 ft</button><button data-v="6500">FL065</button><button data-v="">Alles</button></div>
+  <p class="note">Luchtruim dat helemaal boven jouw hoogte begint, wordt vaag. Het blijft er wel.</p>
+  <h3>Landschap</h3>
+  <div class="seg" id="segScene" role="group" aria-label="Landschap"><button data-v="rustig">Rustig</button><button data-v="rijk">Rijk</button></div>
+  <p class="note">Rijk = met herkenningspunten en iconische gebouwen.</p>
+  <div class="qbtns one"><button data-q="btnFeedback">💬 Feedback of klopt iets niet?</button></div>
+  </div>
+  <details id="moreSet" open><summary>Meer instellingen</summary>
+  <h3>Bekijk vanuit</h3>
+  <div class="views">
+    <button data-view="schuin">Schuin</button>
+    <button data-view="boven">Boven</button>
+    <button data-view="zij">Zij</button>
+  </div>
+  <h3>Verticale overdrijving</h3>
+  <div class="row"><input type="range" id="exag" min="1" max="15" step="0.5" value="6"><span class="val" id="exagVal"></span></div>
+  <p class="note">3000 ft is maar 0,9 km hoog, terwijl dit gebied 100 km breed is. Op ware schaal zie je de lagen bijna niet. Daarom rekken we de hoogte op.</p>
   <h3>Hulpmiddelen</h3>
   <div class="row"><input type="checkbox" id="optTape"><label for="optTape">Hoogteband (luchtruimstapel)</label></div>
   <div class="row"><input type="checkbox" id="optMini"><label for="optMini">Minikaartje</label></div>
@@ -325,19 +333,10 @@
   <div class="row"><input type="checkbox" id="optHats"><label for="optHats">Hoedjes op je toestel (één per gehaalde missie)</label></div>
   <div class="row"><input type="checkbox" id="optRelax"><label for="optRelax">Relaxmodus: luchtruim en meldingen verbergen</label></div>
   <div class="row"><input type="checkbox" id="optHC"><label for="optHC">Hoog contrast</label></div>
-  <h3>Bekijk vanuit</h3>
-  <div class="views">
-    <button data-view="schuin">Schuin</button>
-    <button data-view="boven">Boven</button>
-    <button data-view="zij">Zij</button>
-  </div>
   <button id="btnTour" class="xsbtn">🎬 Rondleiding (1 minuut)</button>
   <button id="btnQuiz" class="xsbtn">❓ Waar ben ik? (quiz)</button>
   <a id="btnFeedback" class="xsbtn fb" href="https://github.com/SpaceArchitect/luchtruim3d/issues/new" target="_blank" rel="noopener">💬 Feedback of klopt iets niet?</a>
   <p class="note">Opent een formulier op GitHub (account nodig). Er gaat alleen mee wat je daar zelf ziet: plek, tijd in de app en schermgrootte. Geen ID's.</p>
-  <h3>Verticale overdrijving</h3>
-  <div class="row"><input type="range" id="exag" min="1" max="15" step="0.5" value="6"><span class="val" id="exagVal"></span></div>
-  <p class="note">3000 ft is maar 0,9 km hoog, terwijl dit gebied 100 km breed is. Op ware schaal zie je de lagen bijna niet. Daarom rekken we de hoogte op.</p>
   <h3>Toon tot</h3>
   <div class="row"><select id="cap"><option value="6500">FL065 (laag luchtruim)</option><option value="10000" selected>FL100 (10.000 ft)</option><option value="19500">FL195</option></select></div>
   <h3>Ik vlieg tot</h3>
@@ -373,7 +372,7 @@
   <p class="disc">⚠ <b>Alleen voor educatie.</b> De AIP van LVNL is leidend.</p>
   <div class="pick">
     <button class="card" data-ac="map"><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><b>Kaart</b></span><small>Tik op de grond: wat hangt erboven?</small></button>
-    <div class="card fly"><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4 11l8-2 8 2M9 20l3-1 3 1"/></svg><b>Vliegen</b></span><small id="flySub">Missies, elk met één leerdoel</small>
+    <div class="card fly"><button id="acClose" aria-label="Sluiten">✕</button><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4 11l8-2 8 2M9 20l3-1 3 1"/></svg><b>Vliegen</b></span><small id="flySub">Missies, elk met één leerdoel</small>
       <div class="acrow" role="group" aria-label="Vliegen: kies je toestel"><button data-ac="glider"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg><span>Zweef</span></button><button data-ac="motor"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg><span>Motor</span></button><button data-ac="balloon"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><ellipse cx="20" cy="7.5" rx="6.5" ry="7" fill="currentColor"/><path d="M16 13l2.5 3.5h3L24 13" stroke="currentColor" fill="none"/><rect x="18" y="16.5" width="4" height="3" fill="currentColor"/></svg><span>Ballon</span></button></div></div>
     <button class="card day" data-tile="day"><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Uitdaging<span class="lx"> van vandaag</span></b></span><small id="dayTxt">Voor iedereen dezelfde</small></button>
   </div>
@@ -1983,14 +1982,14 @@ document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dat
   if(t==='day'){CHOICE='day';document.querySelector(`#modal .acrow [data-ac=${dayAc()}]`).click();return;}
   leaveWelcome();if(t==='tour')tourStart();else if(t==='quiz')qzStart();});
 /* ⚙ kort (6 dec): bedient de bestaande schakelaars, zodat beide menu's hetzelfde doen */
-{if(/[?&]menu=kort\b/.test(location.search)){document.body.classList.add('menuKort');$('moreSet').open=false;}
+{if(!/[?&]menu=lang\b/.test(location.search)){document.body.classList.add('menuKort');$('moreSet').open=false;}/* 6 dec: 4 testers kozen het korte menu → standaard (?menu=lang = oude lijst) */
  const fire=(el,v)=>{if(el.type==='checkbox'){if(el.checked!==v){el.checked=v;el.dispatchEvent(new Event('change'));}}else{el.value=v;el.dispatchEvent(new Event('change'));el.dispatchEvent(new Event('input'));}};
- const segSync=()=>{const b=$('band').value;document.querySelectorAll('#segBand button').forEach(x=>x.classList.toggle('on',x.dataset.v===b));const rijk=$('optLm').checked;document.querySelectorAll('#segScene button').forEach(x=>x.classList.toggle('on',(x.dataset.v==='rijk')===rijk));};
+ const segSync=()=>{const b=$('band').value;document.querySelectorAll('#segBand button').forEach(x=>{const on=x.dataset.v===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});const rijk=$('optLm').checked;document.querySelectorAll('#segScene button').forEach(x=>{const on=(x.dataset.v==='rijk')===rijk;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});};
  document.querySelectorAll('#segBand button').forEach(x=>x.onclick=()=>{fire($('band'),x.dataset.v);segSync();});
  document.querySelectorAll('#segScene button').forEach(x=>x.onclick=()=>{const r=x.dataset.v==='rijk';fire($('optLm'),r);fire($('optTour'),r);segSync();});
  document.querySelectorAll('#quick [data-q]').forEach(x=>x.onclick=()=>$(x.dataset.q).click());
  $('btnPanel').addEventListener('click',()=>setTimeout(segSync,0));segSync();}
-$('btnHome').onclick=goHome;
+$('btnHome').onclick=goHome;$('acClose').onclick=()=>{$('modal').style.display='none';$('modal').classList.remove('acOnly');};
 setTimeout(tilesProgress,0);/* na de hele module: dayStreak e.a. bestaan dan */
 document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(b.dataset.ac!=='map')autoTilt();$('modal').style.display='none';$('modal').classList.remove('acOnly');document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');let a=b.dataset.ac;
   if(a==='map'){setMode('map');setView('schuin');showProbe();return;}
