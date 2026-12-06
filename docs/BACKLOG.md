@@ -3,7 +3,7 @@
 **Volgorde (Christian 25 nov):** AIRAC-wissel → bugs → de rest, op prioriteit. Refinement door Claude, getoetst aan de noordster.
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** twee niveaus. **Epic** = kopje (een doel van meerdere sessies, zonder nummer). **Story** = genummerd punt eronder, één regel: `- **#nr** · SP · **titel** — wat en waarom. Vangnet: … (bron, datum)`. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #92**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #93**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Klaar = schrappen + één regel in `docs/LOG.md`; terugkerende punten: datum doorschuiven.
 Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
@@ -15,7 +15,7 @@ Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binn
 
 ## P1 — nu
 ### Bugs
-- **#89** · 2 SP · **Weergavemenu open tijdens vliegen verbergt de melding 'nadert gebied'** — issue 45 (Christian 6 dec): met ⚙ open zie je de missiemelding niet; de sim pauzeert, spatie vliegt door, je vliegt het gebied in zonder te weten waarom. Fix: een veiligheidsmelding sluit elk menu (één menu tegelijk, melding wint) en de pauze-tekst staat altijd in beeld; mislukt-reden noemt 'afgeleid'. Vangnet (klasse): voor elk menu/lade (⚙, sonde, info, missieoverzicht) open → naderen → melding zichtbaar en niet bedekt, 4 vormen.
+- **#89** · *klaar 6 dec: nieuwe melding sluit elk menu; ▶/spatie met een menu over een melding sluit eerst het menu; d_menu_notice (faalde op de oude code)* · 2 SP · **Weergavemenu open tijdens vliegen verbergt de melding 'nadert gebied'** — issue 45 (Christian 6 dec).
 - **#82** · *klaar 6 dec (ronde 23): voetregel met disclaimer + bronvermelding, optie c; d_disclaimer* · 2 SP · **Disclaimer 'alleen voor educatie' ook ín de app op telefoons (grens 1)**
 - **#61** · *klaar 6 dec (ronde 12), wacht op Christians bevestiging op de A55* · 2 SP · **Sonde verschijnt niet waar je op de grond klikt** — oorzaak: PROBE stond goed, maar het label '▼ sonde' hing ±18 km hoog bovenaan de stok (schuin ±150 px boven de tikplek) en verdween soms achter labels dichterbij. Nu 'sonde ▼' op de grond, punt op de tikplek, altijd voorrang. Vangnet d_probe_marker (echte tik, 4 vormen). (Christian 3 dec, opnieuw 5 dec)
 - **#5** · *live 5 dec* · 5 SP · **Stotter na ▶ op de A55** — Christian 28 nov: 140 + 62 ms render ±2 s na ▶; 1 dec: 'redelijk stabiel 30 fps, één uitschieter ±100 ms'. Klaar: meetlat ?fps=1 met gl-tellers, d_no_new_gpu (GPU-lek ballon gedicht), opwarmen na elke missie deels. Open: (1) A55-meting met gl-tellers; (2) ±400 draw calls per frame → samenvoegen/instancing; (3) opwarmen afmaken onder het laadscherm: `compileAsync(scene, camera)` met echte scène en mist, `initTexture()` voor elke textuur (ook canvas-labels/minimap), één render met alles zichtbaar en `frustumCulled=false`; (4) tijdens het vliegen geen materiaalwissels die nieuwe shaders maken; waarschuwingsmateriaal vooraf; eventueel devicePixelRatio ≤ 2. Achtergrond (three.js r160): eerste-keer-haperingen = shader compileren, textuur- en geometrie-upload.
@@ -38,6 +38,8 @@ Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binn
 - **#60** · 0,5 SP · **Oude branches eenmalig opruimen** — ±70 branches. Lijst met voorstel ligt bij Christian (gemerged → Action; release/ laatste 5; oude sessiebranches eerst als tag `archief/…` bewaren). Na zijn ja: eenmalige workflow. Daarna houdt #2 het bij.
 - **#66** · *live 5 dec* · 5 SP · **Routebriefing in 3D** — route aantikken, doorsnede langs de route, conflicten, hoogtevoorstel, camerarit en deellink (was het idee "doorsnede A→B"). In PR 11 heette dit #61; hernummerd omdat #61 al de sonde-klik-bug is. Let op #63 (YAGNI: sonde altijd vanaf GND): de routebriefing moet daarmee kloppen.
 
+
+- **#92** · 1 SP · **Testpoort zuiniger (wachtrij)** — Christian 6 dec: 'testpoort doet het niet meer'. Repo is public → standaardrunners kosten niets ('gross' is catalogusprijs, 'billed' $0), maar één run = 15 jobs ≈ 4,4 uur rekentijd en een gratis account draait 20 jobs tegelijk → 4 PR's tegelijk = wachtrij. Voorstel: geen run op draft-PR's (`types: [opened, synchronize, reopened, ready_for_review]` + job-`if: !draft`), docs-only commits overslaan op job-niveau (skipped telt als groen). Raakt de testpoort → akkoord Boyd (WERKAFSPRAKEN 7b).
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status, met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen (25 nov). NM B2B geparkeerd (certificaat + overeenkomst, voor operationele partijen).*
