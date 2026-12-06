@@ -276,6 +276,7 @@
   /* Christian 21 nov: kaart liggend op mobiel moeilijk leesbaar → sonde als smalle lade rechts (≤ ⅓), kolom "boven de sonde" weg zolang de lade open is (de lijst toont dezelfde stapel) */
   @media (max-height:500px) and (orientation:landscape){
     #info{top:54px!important;bottom:8px!important;right:8px!important;left:auto!important;width:min(290px,33vw)!important;max-height:none!important;padding:8px 10px!important;font-size:12px}
+    #info.mini{bottom:auto!important;max-height:calc(100% - 62px)!important}/* Christian 6 dec: ingeklapt alleen 'vrij tot …' + ▾ meer, niet de hele rechterhelft; uitgeklapt weer van boven tot onder met scrollen */
     body:has(#info[style*="block"]) #tape{display:none!important}
     body:has(#info[style*="block"]) #north{right:calc(min(290px,33vw) + 18px)!important}
     /* #6 (Christian 2 dec, A55): in de vliegmodus lag het infovak over kompas, tempochip en trager/Pauze/sneller. Nu: kompas weg zolang het vak open is,
