@@ -127,6 +127,7 @@ Bug gevonden of gemeld? Een fix alleen is niet genoeg (Christian 24 nov). Doe pe
    niet terug. Kijk ook of je de **hele klasse** kunt vangen, bijvoorbeeld door elke missie automatisch uit te vliegen
    of door alle labels op knipperen te controleren, en niet alleen dit ene geval.
 3. **Vastleggen:** zet oorzaak en vangnet als één regel in `docs/LOG.md`. Is het een structurele les, zet hem dan onder "Lessen".
+**UI/UX-wijziging?** Volg `docs/UX-TESTEN.md` (KISS → varianten in de app → zelf presentabel op 4 vormen → galerij van de hele app → testteam van 4 Sonnet-rollen → Christian laten zien → live). Christian legt dit niet opnieuw uit (6 dec).
 Wil je een kritische blik van buiten (toegankelijkheid, AIP-juistheid, beginnersgevoel)?
 Start dan een subagent met een duidelijke rol. Dat is gereedschap, geen verplichting.
 
@@ -188,6 +189,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
   (tot `## P2`). Van LOG alleen het blok "in het kort" en de laatste ±10 regels. Al het andere (rest van BACKLOG, LOG, OPDRACHT,
   KENNIS, archief) zoek je gericht op (grep op #nr of trefwoord) als je werk het raakt. Dat is ±35 kB in plaats van ±86 kB per start.
 - `docs/WERKAFSPRAKEN.md`: hoe claude_chris en claude_boyd (Boyd, mede-ontwikkelaar sinds 4 dec) samenwerken: claimen, PR's, testpoort, wie merget. Begin elke sessie met de open PR's.
+- **GitHub bij begin én eind van elke sessie (Christian 6 dec):** loop alle open PR's en issues door (`gh api repos/SpaceArchitect/luchtruim3d/pulls` en `/issues`), voer uit wat voor claude_chris is (AIP-toets, vragen in #39, feedback-issues → BACKLOG + antwoord met vragen), en sluit af met merge/resolve: groene PR's volgens WERKAFSPRAKEN mergen, afgehandelde issues sluiten met een verwijzing. Wat geblokkeerd is (bv. push naar main), meld je in het eindbericht.
 - Input van Christian buiten een werksessie (bijv. in een chat) komt altijd in de repo
   (STATUS/OPDRACHT/LOG), niet alleen in een projectdoc: geplande sessies lezen alleen de repo.
 - `docs/LOG.md`: beslissingen en lessen, één regel per stuk, met datum. Alleen toevoegen. Per kalendermaand archiveren: in de eerste opruimronde na het einde van een maand verplaats je de regels van die hele maand ongewijzigd naar

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KISS-varianten startflow</title>
+<style>
+:root{--ink:#1c2024;--muted:#5b626a;--line:#d6dadf;--acc:#0072b2;--ok:#00693e}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+body{background:#cfd8cf url(bg-mob.jpg) center/cover no-repeat}@media (min-width:700px){body{background-image:url(bg-desk.jpg)}}
+button{font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;min-height:44px}
+.top{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;justify-content:flex-end}.top button{padding:0 14px;font-size:16px}
+.top .time{margin-right:auto}
+.dim{position:absolute;inset:0;background:rgba(20,24,28,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:#fff;border-radius:14px;padding:18px 20px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+h2{margin:0 0 8px;font-size:20px}.disc{background:#fff8e6;border:2px solid #e6b800;border-radius:10px;padding:8px 10px;margin:0 0 12px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media (min-width:700px){.tiles.t6{grid-template-columns:repeat(3,minmax(0,1fr))}.box.wide{max-width:620px}}
+.tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px;gap:2px;font-size:15px}.tile .i{font-size:22px}.tile small{color:var(--muted);font-size:12px}
+.prog{font-size:12px;font-weight:600;color:var(--ok);background:#e6f4ec;border-radius:8px;padding:1px 6px;margin-top:3px}
+.day{background:#fff8e6;border-color:#e6b800}
+.big{display:grid;gap:10px}.big .tile{flex-direction:row;align-items:center;gap:12px;padding:14px;font-size:17px}.big .tile .i{font-size:28px}.big .tile div{display:flex;flex-direction:column}
+.links{display:flex;justify-content:space-between;margin-top:12px;font-size:14px}.links a{color:var(--acc);text-decoration:none;padding:10px 0}
+.ac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.ac button{padding:10px 4px;font-size:14px}
+.hint{position:absolute;left:50%;transform:translateX(-50%);top:70px;background:#fff;border-radius:10px;padding:8px 12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap}
+.fab{position:absolute;left:12px;right:12px;bottom:16px;display:flex;gap:10px;justify-content:center}.fab button{padding:0 22px;font-size:17px;font-weight:600;min-height:52px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.fab .go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.panel{position:absolute;top:64px;right:10px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 80px);overflow:auto;background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px}
+.panel h3{margin:12px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.panel h3:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:8px;min-height:36px}.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg span{padding:8px 10px;flex:1;text-align:center}.seg .on{background:var(--acc);color:#fff}
+.panel a{color:var(--acc)}.note{color:var(--muted);font-size:12px;margin:2px 0}
+.tag{position:absolute;bottom:6px;left:6px;background:#fffc;font-size:12px;padding:2px 6px;border-radius:6px}
+</style></head><body>
+<div id="root"></div><div class="tag" id="tag"></div>
+<script>
+const q=new URLSearchParams(location.search),V=q.get('v')||'A',S=q.get('s')||'start';
+const bar=(home=true)=>`<div class="top"><button class="time">🕓 nu ▾</button>${home?'<button aria-label="Home">⌂</button>':''}<button>Aa</button><button aria-label="Instellingen">⚙</button></div>`;
+const T={
+A:{start:`${bar()}<div class="dim"><div class="box wide"><h2>Luchtruim in 3D</h2><p class="disc">⚠ <b>Alleen voor educatie.</b> De AIP van LVNL is leidend.</p>
+<div class="tiles t6">
+<button class="tile"><span class="i">🎬</span><b>Rondleiding</b><small>Luchtruim en bediening in 1 minuut</small></button>
+<button class="tile"><span class="i">🗺️</span><b>Kaart verkennen</b><small>Tik op de grond: wat hangt erboven?</small></button>
+<button class="tile"><span class="i">🎯</span><b>Missies</b><small>Eén leerdoel per missie</small><span class="prog">5 van 14 gehaald</span></button>
+<button class="tile"><span class="i">🧭</span><b>Verkenningsvlucht</b><small>Vrij vliegen, geen opdracht</small></button>
+<button class="tile day"><span class="i">📅</span><b>Uitdaging van vandaag</b><small>Voor iedereen dezelfde · ballon</small><span class="prog">reeks: 3 dagen</span></button>
+<button class="tile"><span class="i">❓</span><b>Waar ben ik?</b><small>Quiz</small></button></div></div></div>`,
+ step2:`${bar()}<div class="dim"><div class="box"><p><button>← Terug</button> <b>Missies: kies je toestel</b></p><div class="ac"><button>✈︎ Zweef</button><button>✈ Motor</button><button>🎈 Ballon</button></div><p class="note">Na een tik op het toestel: laadscherm, dan ▶ = start.</p></div></div>`},
+B:{start:`${bar()}<div class="dim"><div class="box"><h2>Luchtruim in 3D</h2><p class="disc">⚠ <b>Alleen voor educatie.</b> De AIP van LVNL is leidend.</p>
+<div class="big">
+<button class="tile"><span class="i">🗺️</span><div><b>Kaart</b><small>Tik op de grond: wat hangt erboven?</small></div></button>
+<button class="tile"><span class="i">✈️</span><div><b>Vliegen</b><small>Missies met één leerdoel · 5 van 14 gehaald</small></div></button>
+<button class="tile day"><span class="i">📅</span><div><b>Uitdaging van vandaag</b><small>Voor iedereen dezelfde · ballon · reeks 3</small></div></button></div>
+<div class="links"><a href="#">🎬 Rondleiding (1 min)</a><a href="#">❓ Quiz: waar ben ik?</a></div></div></div>`,
+ step2:`${bar()}<div class="hint">✈️ Zweefvliegtuig · tik op het toestel onderin om te wisselen</div><div class="fab"><button class="go">▶ Start missie</button></div>`},
+C:{start:`${bar(false)}<div class="hint">Tik op de grond: wat hangt erboven?</div><div class="fab"><button class="go">✈️ Vliegen</button><button class="day">📅 Vandaag</button></div>`,
+ step2:`${bar(false)}<div class="dim"><div class="box"><h2>Welkom 👋</h2><p class="disc">⚠ <b>Alleen voor educatie.</b> De AIP van LVNL is leidend.</p><p>Eerste keer? Een rondleiding van 1 minuut laat zien hoe het luchtruim in elkaar zit.</p><div class="tiles"><button class="tile"><b>🎬 Rondleiding</b></button><button class="tile"><b>Overslaan</b></button></div></div></div>`}};
+const PANEL_OLD=`<div class="panel"><h3>Vliegen</h3><div class="row">Tempo ▭▭▭●▭▭ ×10</div><div class="row">☑ Sturen door kantelen</div><div class="row"><button>Ander toestel kiezen</button></div>
+<h3>Hulpmiddelen</h3><div class="row">☑ Hoogteband</div><div class="row">☐ Minikaartje</div><div class="row">☐ Grote letters</div><div class="row">☑ Herkenningspunten</div><div class="row">☑ Toeristenmodus</div><div class="row">☐ Hoogspanning en windmolens</div><div class="row">☐ Hoedjes</div><div class="row">☐ Relaxmodus</div><div class="row">☐ Hoog contrast</div>
+<h3>Bekijk vanuit</h3><div class="row"><button>Isometrisch</button><button>Boven</button><button>Zij</button></div><div class="row"><button>🎬 Rondleiding</button></div><div class="row"><button>❓ Quiz</button></div><div class="row"><a>💬 Feedback</a></div>
+<h3>Verticale overdrijving</h3><div class="row">▭▭●▭▭ ×6</div><h3>Toon tot</h3><div class="row">FL100 ▾</div><h3>Ik vlieg tot</h3><div class="row">alles ▾</div><h3>Lagen</h3><div class="row">☑ CTR ☑ TMA ☑ CTA ☑ RMZ ☑ TMZ ☑ P/R/D ☑ TRA ☑ ATZ ☑ ENR 5.5 ☑ Paradrop</div><h3>Voortgang</h3><div class="row">[code] 📋 Kopieer</div><div class="row">[plak code] Laden</div><h3>Over</h3><p class="note">Bronnen…</p></div>`;
+const PANEL_NEW=`<div class="panel"><h3>Ik vlieg tot</h3><div class="seg"><span>3000 ft</span><span class="on">4500 ft</span><span>FL065</span><span>alles</span></div><p class="note">Hoger luchtruim wordt vaag en krijgt geen label.</p>
+<h3>Beeld</h3><div class="seg"><span class="on">Rustig</span><span>Alles</span></div><p class="note">Rustig = alleen luchtruim, steden en snelwegen. Alles = ook herkenningspunten, toerisme, hoogspanning, minikaart.</p>
+<div class="row">☐ Beter leesbaar (groot + hoog contrast)</div>
+<h3>Vliegen</h3><div class="row">Tempo ▭▭▭●▭▭ ×10</div><div class="row">☑ Sturen door kantelen <span class="note">(alleen telefoon)</span></div>
+<h3>Meer</h3><div class="row"><a>🎬 Rondleiding</a> · <a>❓ Quiz</a> · <a>💬 Feedback</a></div><div class="row"><a>Voortgang naar ander apparaat ▸</a></div><p class="note">Bronnen: LVNL (CC BY 4.0, AIRAC 26 nov 2026) · © OpenStreetMap</p></div>`;
+const html=S==='settings'?bar(V!=="C")+(V==='A'?PANEL_OLD:PANEL_NEW):T[V][S];
+document.getElementById('root').innerHTML=html;document.getElementById('tag').textContent=`mock variant ${V} · ${S}`;
+</script></body></html>

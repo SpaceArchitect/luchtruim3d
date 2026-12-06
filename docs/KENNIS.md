@@ -29,3 +29,8 @@
 **Feedback eerste gebruikers (14 nov; geen vliegers):** Fleur (iPhone): tik op een melding = verder; toestel wisselen moeilijk te
 vinden; liggend minder overzichtelijk. Boyd: kon het doel van zijn opdracht niet vinden → doel altijd zichtbaar maken. Karen:
 "leuke training tool". Feedback van echte vliegers ontbreekt nog → feedbackkanaal (opdracht I).
+
+## Ontwerpregels van Christian (latere besluiten)
+- **Toestelmodellen: alleen gladde modellen** (variant A, geen accenten of zwarte randlijnen), ook later in de hangaar (Christian 5 dec, #39 punt 5).
+- **UDP in de AIP** = *uniform daylight period* (GEN 2.7: 15 min vóór zon op tot 15 min na zon onder op 52°N 005°E). In ENR 5.5 'Time of ACT: UDP' = mogelijk actief overdag; het betekent niet 'dagelijks bekendgemaakt' (fout gecorrigeerd 6 dec).
+- **VFR-transitiehoogte 3500 ft** in de hele Amsterdam FIR (IFR 3000 ft); boven 3500 ft VFR op een FL bij de magnetische koers (ENR 1.7 §1.1, §3.2, §3.4) — gecontroleerd 6 dec bij de AIP-toets van PR 38.
