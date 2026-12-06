@@ -812,8 +812,9 @@ async def d_tilt_rotate(a):  # Christian 14 nov avond: na staand→liggend→sta
         t_end = ms / 1000
         import time as _t
         t0 = _t.time()
-        while _t.time() - t0 < t_end:
-            await a.ev(SEND, orient(turn, back, ang, p0)); await a.wait(40)
+        n = 0
+        while _t.time() - t0 < t_end or n < ms // 40:  # 6 dec (ronde 21, p7 wisselvallig): minstens zoveel metingen als een telefoon in die tijd stuurt (trage runner = te weinig → nooit geijkt)
+            await a.ev(SEND, orient(turn, back, ang, p0)); await a.wait(40); n += 1
     prev = 0
     await stream(0, 0, 0, 300)
     for typ, angle in (('landscapePrimary', 90), ('portraitPrimary', 0), ('landscapeSecondary', 270), ('portraitPrimary', 0)):
@@ -1686,8 +1687,7 @@ async def d_daily(a):  # BACKLOG P2-D (Christian 23 nov): dagelijkse uitdaging: 
     ok('luchtruim3d.nl' in t and '⭐⭐⭐' in t and 'reeks 2' in t, f'deeltekst: {t}')
     # zelfde dag = zelfde opdracht (na herladen)
     await a.pg.reload(); await a.frames(3)
-    if await a.visible('#modal [data-ac=glider]'): await a.hit('#modal [data-ac=glider]'); await a.frames(2)
-    await a.ev('()=>window.__vfr.startDay()')
+    await a.hit('#modal [data-tile=day]'); await a.frames(2)  # zoals de gebruiker: weer de tegel (toestel van de dag)
     for _ in range(150):
         await a.wait(200); m2 = await a.v('v.MISSION||{}')
         if m2.get('day'): break
