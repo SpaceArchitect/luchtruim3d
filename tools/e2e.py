@@ -64,7 +64,7 @@ class App:
         await s.pg.evaluate('n=>new Promise(r=>{let k=0;const f=()=>++k>=n?r():requestAnimationFrame(f);requestAnimationFrame(f)})', n)
     async def hit(s, sel):  # echte klik of tik in het midden van het element
         # 6 dec (KISS ⚙ kort): zeldzame instellingen staan achter 'Meer instellingen'; zoals de gebruiker: eerst openklappen
-        if await s.pg.evaluate("q=>{const e=document.querySelector(q),d=document.getElementById('moreSet'),p=document.getElementById('panel');return !!(e&&d&&!d.open&&d.contains(e)&&p&&!p.classList.contains('hidden'))}", sel):
+        if await s.pg.evaluate("q=>{const e=document.querySelector(q),d=document.getElementById('moreSet'),p=document.getElementById('panel');return !!(e&&d&&!d.open&&d.contains(e)&&e.tagName!=='SUMMARY'&&p&&!p.classList.contains('hidden'))}", sel):
             await s.hit('#moreSet>summary')
         el = s.pg.locator(sel).first
         await el.wait_for(state='visible', timeout=8000)
