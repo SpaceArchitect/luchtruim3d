@@ -1667,8 +1667,7 @@ async def d_stars_fit(a):  # #31: eindmelding met 5 sterren + redenen past, ook 
 EXTRA_DET.append(('5 sterren: eindmelding past', d_stars_fit))
 
 async def d_daily(a):  # BACKLOG P2-D (Christian 23 nov): dagelijkse uitdaging: zelfde opdracht per dag, sterren + reeks lokaal, delen als tekst
-    await a.hit('#modal [data-ac=glider]'); await a.frames(2)
-    await a.hit('#banner .nt.day')
+    await a.hit('#modal [data-tile=day]'); await a.frames(2)  # 6 dec KISS: de uitdaging start vanaf de tegel op het startscherm (knop '📅 Vandaag' in het missievak weg)
     for _ in range(150):
         await a.wait(200); m = await a.v('v.MISSION||{}')
         if m.get('day'): break
