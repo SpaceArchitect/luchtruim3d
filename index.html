@@ -254,7 +254,60 @@
   #loadScr .bar{height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}#loadScr .bar i{display:block;height:100%;width:35%;background:var(--accent);border-radius:2px;animation:ldb 1.1s ease-in-out infinite}
   @keyframes ldb{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
   @media (prefers-reduced-motion: reduce){#loadScr .bar i{animation:none;width:100%;opacity:.5}#loadScr,#loadScr.off{transition:none}}
-#info .item.above{opacity:.65}#info .item.above[open]{opacity:1}</style>
+#info .item.above{opacity:.65}#info .item.above[open]{opacity:1}  /* ontwerpvarianten routebriefing-lade (?rbv=A|B|C) */
+  body.rbv.rbopen #timeWhat{display:none}body.rbv #rb .rbctl .xsbtn{white-space:nowrap}body.rbv-B .rbll,body.rbv-C .rbll{display:none}
+  body.rbv #rb{box-sizing:border-box;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "ttl" "body" "ctl";gap:4px;overflow:hidden;max-height:none;height:236px;width:min(780px,96vw);padding:8px 10px;border-radius:16px;bottom:10px}
+  body.rbv #rb.hidden{display:none}
+  body.rbv .rbvtop{grid-area:top;display:flex;gap:8px;align-items:stretch;min-width:0}body.rbv #rbClose{flex:none;min-width:44px;min-height:44px}
+  body.rbv #rbVerdict{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border-radius:10px;padding:0 4px 0 10px;min-height:44px;background:color-mix(in srgb,var(--vc) 18%,#fff);border:2px solid var(--vc)}
+  body.rbv #rbVerdict .vi{font-size:18px;flex:none}body.rbv #rbVerdict .vt{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.15}
+  body.rbv #rbVerdict .vt b,body.rbv #rbVerdict .vt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.rbv #rbVerdict .vt b{font-size:15px}body.rbv #rbVerdict .vt small{font-size:12.5px;opacity:.85}
+  body.rbv #rbVTake{flex:none;margin:0;min-height:36px;padding:0 10px;font-weight:650}
+  body.rbv .rbvttl{grid-area:ttl;min-width:0}body.rbv #rbTitle{display:block;font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.rbv .rbvbody{grid-area:body;min-height:0;position:relative}body.rbv .rbvbody>*{display:none}body.rbv .rbwrap{display:block;height:100%}body.rbv #rbCanvas{height:100%!important}
+  body.rbv #rb.rbvopen .rbvbody>*{display:none}body.rbv #rb.rbvopen .rbvlist{display:block;height:100%;overflow:auto;padding-right:4px}
+  body.rbv #rb .rbctl{grid-area:ctl;flex-wrap:nowrap;gap:6px;min-width:0}body.rbv #rb .rbctl label{display:flex;align-items:center;gap:4px;flex:none}body.rbv #rb .rbctl select{padding:0 4px}
+  body.rbv #rbTab{margin-left:auto;flex:none;min-width:44px;min-height:44px;padding:0 10px}body.rbv .rbvn{display:inline-block;min-width:20px;border-radius:10px;background:var(--ink);color:#fff;font-size:12px;line-height:20px;text-align:center}
+  body.rbv #rbNow{position:absolute;left:12px;top:-30px;background:var(--panel);border-radius:8px;padding:2px 8px;min-height:0}body.rbv #rbNow:empty{display:none}
+  body.rbv #rbSum{margin-top:0}
+  @media (max-width:700px){body.rbv #rb{height:236px;padding:6px 8px;gap:3px}body.rbv #rb .rbctl .rblbl,body.rbv .rbll{display:none}}
+  @media (max-width:380px),(max-height:700px) and (max-width:700px){body.rbv #rb{height:168px}body.rbv .rbvttl{display:none}body.rbv #rb{grid-template-areas:"top" "body" "ctl";grid-template-rows:auto minmax(0,1fr) auto}body.rbv #rbVerdict .vt b{font-size:14px}body.rbv #rb .rbctl{gap:4px}body.rbv #rb .rbctl .xsbtn{padding:0 7px}body.rbv #rb .rbctl select{font-size:13px}}
+  /* liggend: twee kolommen, lade laag en breed */
+  @media (max-height:500px){body.rbv #rb{left:50%;right:auto;transform:translateX(-50%);width:64vw;height:31vh;min-height:0;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top body" "ttl body" "ctl body";align-items:start;padding:6px 8px}body.rbv .rbvbody{height:100%}body.rbv #rb .rbctl{align-self:end;flex-wrap:wrap}body.rbv #rb .rbctl .rblbl,body.rbv .rbll{display:none}body.rbv #rb .rbctl .xsbtn{padding:0 7px}}
+  /* A: licht en rustig: profiel vooraan, lijst achter ≡ */
+  body.rbv-A .rbvbody .rbwrap{display:block}
+  /* B: kleurband + kaarten; profiel klein eronder (desktop/p7), lijst achter ≡ */
+  body.rbv-B #rb{padding-top:0}body.rbv-B .rbvtop{margin:0 -10px;padding:6px 8px 6px 10px;background:var(--vc,#009e73);border-radius:16px 16px 0 0}
+  body.rbv-B #rbVerdict{border:0;background:transparent;padding-left:0}body.rbv-B .rbvtop:has(.k-ok),body.rbv-B .rbvtop:has(.k-bad){color:#fff}body.rbv-B .rbvtop:has(.k-ok) #rbClose,body.rbv-B .rbvtop:has(.k-bad) #rbClose{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.5)}
+  body.rbv-B #rbVTake{background:#fff;color:#1c2024}
+  body.rbv-B .rbvbody{display:grid;grid-template-rows:auto minmax(0,1fr);gap:4px}body.rbv-B .rbvbody #rbCards{display:flex}body.rbv-B .rbvbody .rbwrap{display:block;min-height:0}
+  body.rbv-B #rbCards{gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 4px;scrollbar-width:none}
+  body.rbv-B .rbcard{flex:none;scroll-snap-align:start;width:196px;border-radius:10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16);border-top:5px solid var(--c);padding:5px 9px 6px;font-size:12.5px;line-height:1.3;cursor:pointer}
+  body.rbv-B .rbcard .ch{display:flex;gap:5px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.rbv-B .rbcard .ch b{overflow:hidden;text-overflow:ellipsis}body.rbv-B .rbcard .cw{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.rbv-B .rbcard .cf{font-weight:650;font-variant-numeric:tabular-nums}
+  @media (max-width:380px),(max-height:700px) and (max-width:700px){body.rbv-B .rbvbody .rbwrap{display:none}body.rbv-B .rbvbody{grid-template-rows:1fr}}
+  @media (max-height:500px){body.rbv-B #rb{padding-top:6px}body.rbv-B .rbvtop{margin:0;border-radius:10px;padding:2px 4px 2px 8px}body.rbv-B .rbvbody .rbwrap{display:none}body.rbv-B .rbvbody{grid-template-rows:1fr}body.rbv-B #rbCards{flex-wrap:wrap;overflow:auto;align-content:flex-start}body.rbv-B .rbcard{width:calc(50% - 4px)}}
+  /* C: donker glas + tijdlijn van wat je moet doen, langs de route */
+  body.rbv-C #rb{background:rgba(22,26,31,.82);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);color:#e8edf2;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  body.rbv-C #rbVerdict{background:transparent;border:0;border-left:5px solid var(--vc);border-radius:4px;padding-left:9px}body.rbv-C #rbVerdict .vt b{font-size:16px}body.rbv-C #rbTitle{color:#a9b3bd}
+  body.rbv-C #rb .xsbtn,body.rbv-C #rb select{background:rgba(255,255,255,.08);color:#e8edf2;border:1px solid rgba(255,255,255,.22)}body.rbv-C #rb select option{color:#1c2024}body.rbv-C #rbVTake{background:var(--vc);color:#1c2024;border:0}body.rbv-C .rbvn{background:#e8edf2;color:#1c2024}
+  body.rbv-C .rbvbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}body.rbv-C .rbvbody #rbSteps,body.rbv-C .rbvbody .rbwrap{display:block;min-height:0}body.rbv-C #rbSteps{overflow:auto}
+  body.rbv-C #rbSteps .tl{position:relative;height:14px;margin:6px 4px 8px;border-radius:7px;background:rgba(0,158,115,.55)}body.rbv-C #rbSteps .tl i{position:absolute;top:0;bottom:0;border-radius:7px}body.rbv-C #rbSteps .tl em{position:absolute;top:-1px;transform:translateX(-50%);font:700 11px system-ui;font-style:normal;color:#fff;background:#1c2024;border:1.5px solid #fff;border-radius:8px;padding:0 3px;line-height:13px}body.rbv-C #rbSteps .tl em:last-child{transform:translateX(-100%)}
+  body.rbv-C #rbSteps .step{display:flex;gap:8px;font-size:13px;line-height:1.3;padding:3px 0 3px 8px;border-left:3px solid var(--sc,#888);margin:2px 0}body.rbv-C #rbSteps .sk{flex:none;min-width:44px;color:#a9b3bd;font-variant-numeric:tabular-nums}
+  body.rbv-C .k-ok{--sc:#009e73}body.rbv-C .k-clr{--sc:#e69f00}body.rbv-C .k-bad{--sc:#d55e00}body.rbv-C .k-warn{--sc:#f0e442}body.rbv-C .k-call{--sc:#56b4e9}body.rbv-C .k-tmz{--sc:#cc79a7}body.rbv-C .tl i{background:var(--sc)}
+  body.rbv-C #rb.rbvopen .rbvlist{color:#1c2024;background:#fff;border-radius:8px;padding:4px 8px}
+  @media (max-width:700px){body.rbv-C .rbvbody{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:2px}body.rbv-C #rbSteps .step{display:none}body.rbv-C #rbSteps .step:first-of-type{display:flex}body.rbv-C #rbSteps{overflow:hidden}}
+  @media (max-width:380px),(max-height:700px) and (max-width:700px){body.rbv-C #rbSteps .step{display:none!important}body.rbv-C #rbSteps .tl{margin:4px 4px 2px}}
+  @media (max-height:500px){body.rbv-C .rbvbody{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:0}body.rbv-C #rbSteps .step{display:none}}
+
+  @media (max-width:380px),(max-height:700px) and (max-width:700px){body.rbv #rb .rbctl .rblbl{display:none}body.rbv-C .rbvbody .rbwrap{display:none}body.rbv-C #rbSteps .step{display:flex!important}body.rbv-C .rbvbody{grid-template-rows:1fr}}
+  @media (max-height:500px){body.rbv #rb{grid-template-columns:minmax(0,47%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top body" "ctl body"}body.rbv .rbvttl{display:none}body.rbv #rb .rbctl{flex-wrap:nowrap;gap:4px}body.rbv #rb .rbctl select{font-size:13px}body.rbv #rbVerdict .vt b{font-size:13.5px}body.rbv #rbVerdict .vt small{font-size:12px}body.rbv #rbVTake{padding:0 6px;font-size:12.5px}}
+  body.rbv-B #rb{height:290px}@media (max-width:700px){body.rbv-B .rbvbody .rbwrap{display:none}body.rbv-B .rbvbody{grid-template-rows:1fr}body.rbv-B #rb{height:236px}body.rbv-B .rbcard{width:62vw;font-size:13.5px;padding:8px 10px}body.rbv-B .rbcard .ch{font-size:15px}body.rbv-B .rbcard .cw,body.rbv-B .rbcard .cf{margin-top:3px}}
+  @media (max-width:380px),(max-height:700px) and (max-width:700px){body.rbv-B #rb{height:168px}body.rbv-B .rbcard{padding:5px 9px;font-size:12.5px}body.rbv-B .rbcard .ch{font-size:14px}body.rbv-B .rbcard .cw,body.rbv-B .rbcard .cf{margin-top:0}}
+  @media (max-height:500px){body.rbv-B #rb{height:31vh}body.rbv-B .rbcard{width:calc(50% - 4px)}}
+
+  @media (max-width:380px),(max-height:700px) and (max-width:700px){body.rbv #rb,body.rbv-B #rb{height:141px;gap:3px;padding:5px 6px}body.rbv-B .rbcard .cw{display:none}body.rbv-B .rbcard{padding:3px 8px;border-top-width:4px}body.rbv-C #rbSteps .tl{display:none}body.rbv-C #rbSteps .step{margin:0;font-size:12.5px}}
+
+</style>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/three.module.min.js","three/addons/":"./vendor/three-0.160.0/addons/"}}</script>
 </head>
 <body class="welcome">
@@ -2289,9 +2342,9 @@ function showXS(){oneMenu('xs');$('info').style.display='none';const [a,b]=[XS.a
 function drawXS(){const D=Math.hypot(XS.b[0]-XS.a[0],XS.b[1]-XS.a[1]);XS.drawn={runs:drawProfile($('xsCanvas'),N=>xsSample(XS.a,XS.b,N),D,{}).runs};}
 /* gedeeld door doorsnede en routebriefing (#61): S = kolommen op gelijke afstand; opt.alt = geplande hoogte, opt.segs = conflictstukken [km,km], opt.legs = keerpunten (km), opt.alt2 = omweg */
 function drawProfile(c,S0,D,opt){const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
-  const W=r.width,H=r.height,L=34,B=18,T=6,TOP=Math.min(CAP,10000),S=typeof S0==='function'?S0(Math.max(60,Math.round(W/4))):S0,N=S.length-1;
+  const W=r.width,H=r.height,L=34,B=H<70?2:18,T=H<70?2:6,TOP=Math.min(CAP,10000),S=typeof S0==='function'?S0(Math.max(60,Math.round(W/4))):S0,N=S.length-1;
   const X=i=>L+(W-L-4)*i/N,Y=ft=>T+(H-T-B)*(1-Math.sqrt(Math.max(0,Math.min(ft,TOP))/TOP));// wortelschaal: laag (VFR) krijgt meer ruimte
-  g.clearRect(0,0,W,H);g.fillStyle='#eef3e8';g.fillRect(L,Y(0),W-L-4,B-2);
+  const INK=opt.dark?'#e8edf2':'#1c2024',LBG=opt.dark?'rgba(20,24,28,.8)':'rgba(255,255,255,.85)';g.clearRect(0,0,W,H);g.fillStyle=opt.dark?'#3a4a36':'#eef3e8';g.fillRect(L,Y(0),W-L-4,B-2);
   // luchtruim: per volume aaneengesloten stukken
   const runs=new Map();for(let i=0;i<=N;i++)for(const f of S[i]){if(f.lo>=TOP)continue;const R=runs.get(f)||[];const last=R[R.length-1];if(last&&last[1]===i-1)last[1]=i;else R.push([i,i]);runs.set(f,R);}
   const order=[...runs.keys()].sort((p,q)=>(q.hi-q.lo)-(p.hi-p.lo));// grote eerst, kleine erbovenop
@@ -2299,21 +2352,21 @@ function drawProfile(c,S0,D,opt){const r=c.getBoundingClientRect(),dpr=devicePix
   for(const f of order){g.fillStyle=f.color;g.strokeStyle=f.color;for(const [i0,i1] of runs.get(f)){const x0=X(i0),x1=X(i1),y0=Y(Math.min(f.hi,TOP)),y1=Y(f.lo);g.globalAlpha=f.cls==='E'?.18:.32;g.fillRect(x0,y0,Math.max(2,x1-x0),y1-y0);g.globalAlpha=.9;g.lineWidth=1.5;g.strokeRect(x0,y0,Math.max(2,x1-x0),y1-y0);
     if(['P','R'].includes(f.layer)){g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.globalAlpha=.5;for(let k=-H;k<W;k+=8){g.beginPath();g.moveTo(x0+k,y1);g.lineTo(x0+k+(y1-y0),y0);g.stroke();}g.restore();}
     if(x1-x0>46)labels.push({f,x:(x0+x1)/2,y:(y0+y1)/2,w:x1-x0,h:y1-y0});}}
-  g.globalAlpha=1;g.fillStyle='#1c2024';g.font='11px system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
-  for(const ft of [500,1000,1500,2000,3000,4500,6500,9500].filter(v=>v<=TOP)){g.fillText(ft>=6000?'FL'+String(ft/100).padStart(3,'0'):ft+'',L-4,Y(ft));g.globalAlpha=.25;g.fillRect(L,Y(ft),W-L-4,1);g.globalAlpha=1;}
-  g.fillText('GND',L-4,Y(0)-6);g.textAlign='center';g.textBaseline='top';for(let k=0;k<=D;k+=D>40?10:D>15?5:2)g.fillText(k+' km',X(N*k/D),H-B+3);
+  g.globalAlpha=1;g.fillStyle=INK;g.font='11px system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
+  let lastY=Y(0)-6;for(const ft of [500,1000,1500,2000,3000,4500,6500,9500].filter(v=>v<=TOP)){if(lastY-Y(ft)<12)continue;lastY=Y(ft);g.fillText(ft>=6000?'FL'+String(ft/100).padStart(3,'0'):ft+'',L-4,Y(ft));g.globalAlpha=.25;g.fillRect(L,Y(ft),W-L-4,1);g.globalAlpha=1;}
+  g.fillText('GND',L-4,Y(0)-6);g.textAlign='center';g.textBaseline='top';const kst=(D>40?10:D>15?5:2)*(W<480&&D>15?2:1);if(H>=70)for(let k=0;k<=D;k+=kst)g.fillText(k+' km',X(N*k/D),H-B+3);
   g.font='600 11px system-ui,sans-serif';g.textBaseline='middle';const placed=[];
   for(const l of labels.sort((p,q)=>q.w*q.h-p.w*p.h)){const t=short(l.f);const tw=g.measureText(t).width;if(tw>l.w-6||l.h<14)continue;
     // probeer midden, dan links/rechts, en vlak boven de ondergrens: zo krijgt elk volume een label
     let r0=null;for(const fx of [.5,.25,.75]){if(r0)break;for(const fy of [.5,.85,.2]){const cx=l.x-l.w/2+l.w*fx,cy=l.y-l.h/2+l.h*fy,c=[cx-tw/2-3,cy-8,cx+tw/2+3,cy+8];if(c[0]<l.x-l.w/2||c[2]>l.x+l.w/2)continue;if(!placed.some(q=>c[0]<q[2]&&c[2]>q[0]&&c[1]<q[3]&&c[3]>q[1])){r0=c;break;}}}
-    if(!r0)continue;placed.push(r0);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(r0[0],r0[1],r0[2]-r0[0],16);g.fillStyle='#1c2024';g.fillText(t,(r0[0]+r0[2])/2,r0[1]+8);}
-  g.fillStyle='#1c2024';g.font='700 12px system-ui,sans-serif';
+    if(!r0)continue;placed.push(r0);g.fillStyle=LBG;g.fillRect(r0[0],r0[1],r0[2]-r0[0],16);g.fillStyle=INK;g.fillText(t,(r0[0]+r0[2])/2,r0[1]+8);}
+  g.fillStyle=INK;g.font='700 12px system-ui,sans-serif';
   const XD=d=>L+(W-L-4)*d/(D||1);
   if(opt.legs){g.textAlign='center';g.textBaseline='top';opt.legs.forEach((d,i)=>{const x=Math.min(W-10,Math.max(L+6,XD(d)));g.globalAlpha=.5;g.fillRect(XD(d),T,1,H-T-B);g.globalAlpha=1;g.fillText(String.fromCharCode(65+i),x,T+1);});}
   else{g.textAlign='left';g.fillText('A',L+2,T+8);g.textAlign='right';g.fillText('B',W-6,T+8);}
   if(opt.alt!==undefined){const y=Y(opt.alt);g.globalAlpha=1;g.lineWidth=3;g.setLineDash([]);g.strokeStyle='#009e73';g.beginPath();g.moveTo(L,y);g.lineTo(W-4,y);g.stroke();
     g.strokeStyle='#d55e00';g.lineWidth=4;for(const [a,b] of opt.segs||[]){g.beginPath();g.moveTo(XD(a)-1,y);g.lineTo(XD(b)+1,y);g.stroke();}
-    g.textAlign='left';g.textBaseline='bottom';g.font='700 11px system-ui,sans-serif';const t='✈ '+(opt.alt>=6000?'FL'+String(opt.alt/100).padStart(3,'0'):opt.alt+' ft');const tw=g.measureText(t).width;g.fillStyle='rgba(255,255,255,.9)';g.fillRect(L+2,y-17,tw+6,14);g.fillStyle='#1c2024';g.fillText(t,L+5,y-4);}
+    g.textAlign='left';g.textBaseline='bottom';g.font='700 11px system-ui,sans-serif';const t='✈ '+(opt.alt>=6000?'FL'+String(opt.alt/100).padStart(3,'0'):opt.alt+' ft');const tw=g.measureText(t).width;g.fillStyle=LBG;g.fillRect(L+2,y-17,tw+6,14);g.fillStyle=INK;g.fillText(t,L+5,y-4);}
   if(opt.alt2){g.strokeStyle='#0072b2';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();let d=0;opt.alt2.forEach((p,k)=>{if(k)d+=Math.hypot(p.x-opt.alt2[k-1].x,p.n-opt.alt2[k-1].n);const x=XD(Math.min(D,d*D/opt.alt2.len));k?g.lineTo(x,Y(p.alt)):g.moveTo(x,Y(p.alt));});g.stroke();g.setLineDash([]);}
   return {runs:[...runs.keys()].map(f=>f.ident),L,W};}
 $('xsClose').onclick=xsClose;addEventListener('resize',()=>{if(!$('xs').classList.contains('hidden'))drawXS();});
@@ -2402,9 +2455,44 @@ function rbRender(){const P=RB.P,R=RB.res=rbAnalyze(P,RB.alt,RB.ac),F=RB.F,D=P.D
   $('rbList').innerHTML=R.items.length?R.items.map(it=>{const f=it.f,col=f?f.color:'#999',km=it.segs.map(g=>g[0]===g[1]?'km '+rbKm(g[0]):'km '+rbKm(g[0])+'–'+rbKm(g[1])).join(', ');
       const rl=f&&f.ident?radioLine(f):'';return `<details class="item" data-k="${it.kind}" data-id="${it.key}" style="border-left-color:${col}"><summary><span class="lim">${km}</span> ${RB_KIND[it.kind].i} <b>${f?(f.ident?short(f):f.name):it.what}</b>${f?' · '+it.what:''}${f&&f.ident?' · '+f.loTxt+'–'+f.hiTxt:''}${(()=>{const i=f&&f.ident&&(it.kind==='call'&&f.viaRmz?f.viaRmz:AIPINFO[f.ident]);return i&&i.freq&&(it.kind==='clr'||it.kind==='call')?` · 📻 <b>${unitS(i.unit)} ${i.freq}</b>`:'';})()}</summary><p>${it.txt}</p>${rl?'<p>'+rl+'</p>':''}</details>`;}).join(''):'<p>Op deze hoogte ligt er op de route geen bijzonder luchtruim: klasse G.</p>';
   $('rbList').insertAdjacentHTML('beforeend',`<p class="note">Tijdstip: ${TIMELABEL.replace(/^nu:\s*/,'')}. Bron: eAIP LVNL AIRAC 12-2026. Zelfde regels als de sonde. Vereenvoudigd: controleer altijd de AIP en NOTAMs (militaire gebieden: AUP/UUP). Alleen voor educatie.</p>`);
-  rb3D();rbDraw();}
+  rb3D();rbDraw();if(RBV)rbV();}
 function rbDraw(){const S=RB.P.map(s=>s.col.filter(f=>vis[f.group.id])),segs=[];let cur=null;for(const s of RB.P){if(s.bad){if(cur&&s.d-cur[1]<.6)cur[1]=s.d;else segs.push(cur=[s.d,s.d]);}}
-  RB.geo=drawProfile($('rbCanvas'),S,RB.P.D,{alt:RB.alt,segs,legs:RB.pts.map((p,i)=>i?RB.P.legD.slice(0,i).reduce((a,b)=>a+b,0):0),alt2:RB.alt2});}
+  RB.geo=drawProfile($('rbCanvas'),S,RB.P.D,{dark:RBV==='C',alt:RB.alt,segs,legs:RB.pts.map((p,i)=>i?RB.P.legD.slice(0,i).reduce((a,b)=>a+b,0):0),alt2:RB.alt2});}
+// --- ontwerpvarianten routebriefing-lade (#66 vervolg, Christian 5 dec: lade ≤ ⅓ en visueel aantrekkelijker). Alleen met ?rbv=A|B|C; zonder parameter verandert er niets ---
+const RBV=(()=>{const v=new URLSearchParams(location.search).get('rbv');return ['A','B','C'].includes(v)?v:'';})();
+const RBV_COL={ok:'#009e73',warn:'#f0e442',clr:'#e69f00',bad:'#d55e00'};// Okabe-Ito; tekst blijft het tweede kanaal
+function rbVerdict(){const R=RB.res,F=RB.F,sug=RB.sug,first=k=>R.items.find(i=>i.kind===k),fq=it=>{const f=it&&it.f,i=f&&f.ident&&AIPINFO[f.ident];return i&&i.freq?`📻 ${unitS(i.unit)} ${i.freq}`:'';},nm=it=>it.f&&it.f.ident?short(it.f):it.what;
+  let v;const b=first('bad'),c=first('clr'),w=R.items.find(i=>i.kind==='warn');
+  if(!R.bad.length&&RB.alt>=F.lo)v={k:'ok',i:'✓',t:`Vrij op ${rbFt(RB.alt)}`,s:'geen klaring nodig'};
+  else if(b)v={k:'bad',i:'⛔',t:nm(b),s:b.what};
+  else if(c)v={k:'clr',i:'🔶',t:`Klaring · ${nm(c)}`,s:fq(c)||c.what};
+  else if(w)v={k:'warn',i:'⚠',t:nm(w),s:w.what};
+  else v={k:'warn',i:'⚠',t:`Te laag: min. ${rbFt(F.lo)}`,s:'boven bebouwing (SERA.5005(f))'};
+  if(v.k!=='ok'&&sug!==null&&sug!==RB.alt)v.take=sug;return v;}
+function rbVBuild(){const rb=$('rb');if(rb.dataset.v)return;rb.dataset.v=RBV;document.body.classList.add('rbv','rbv-'+RBV);
+  const top=document.createElement('div');top.className='rbvtop';top.innerHTML='<div id="rbVerdict" role="status"></div>';top.appendChild($('rbClose'));
+  const ttl=document.createElement('div');ttl.className='rbvttl';ttl.appendChild($('rbTitle'));
+  const body=document.createElement('div');body.className='rbvbody';body.innerHTML='<div id="rbCards"></div><div id="rbSteps"></div>';body.appendChild(document.querySelector('#rb .rbwrap'));
+  const lst=document.createElement('div');lst.className='rbvlist';lst.appendChild($('rbSum'));lst.appendChild($('rbList'));body.appendChild(lst);
+  const ctl=document.querySelector('#rb .rbctl');for(const l of ctl.querySelectorAll('label')){const t=l.childNodes[0],sp=document.createElement('span');sp.className='rbll';sp.textContent=t.textContent;l.replaceChild(sp,t);}
+  const tab=document.createElement('button');tab.id='rbTab';tab.className='xsbtn';ctl.appendChild(tab);
+  rb.querySelector('.xshead').remove();rb.prepend(top,ttl,body);rb.appendChild(ctl);rb.appendChild($('rbNow'));
+  tab.onclick=()=>{rb.classList.toggle('rbvopen');rbVTab();if(!rb.classList.contains('rbvopen'))rbDraw();};
+  $('rbVerdict').addEventListener('click',e=>{if(e.target.id==='rbVTake'){RB.alt=+e.target.dataset.a;$('rbAlt').value=RB.alt;RB.alt2=null;rbRender();}});
+  $('rbCards').addEventListener('click',e=>{const c=e.target.closest('.rbcard');if(c)c.classList.toggle('open');});}
+function rbVTab(){const n=RB.res.items.filter(i=>i.kind!=='info').length,o=$('rb').classList.contains('rbvopen');
+  $('rbTab').innerHTML=o?(RBV==='A'?'📈 Profiel':'✕ Lijst'):`≡ <span class="rbvn">${n}</span><span class="rblbl"> ${n===1?'punt':'punten'}</span>`;$('rbTab').setAttribute('aria-expanded',o);$('rbTab').setAttribute('aria-label',o?'Terug':'Alle punten en uitleg');}
+function rbV(){rbVBuild();const v=rbVerdict(),R=RB.res,D=RB.P.D;
+  $('rbVerdict').className='k-'+v.k;$('rb').style.setProperty('--vc',RBV_COL[v.k]);
+  $('rbVerdict').innerHTML=`<span class="vi">${v.i}</span><span class="vt"><b>${v.t}</b><small>${v.s}</small></span>${v.take?`<button class="xsbtn" id="rbVTake" data-a="${v.take}">Neem ${rbFt(v.take)}</button>`:''}`;
+  $('rbTitle').textContent=`${rbTitle()} · ${rbKm(D)} km · ±${Math.round(D/(AC[RB.ac].kt*1.852)*60)} min`;
+  const its=R.items.filter(i=>i.kind!=='info'),km=it=>it.segs.map(g=>g[0]===g[1]?rbKm(g[0]):rbKm(g[0])+'–'+rbKm(g[1])).join(', '),fq=it=>{const f=it.f,i=f&&f.ident&&(it.kind==='call'&&f.viaRmz?f.viaRmz:AIPINFO[f.ident]);return i&&i.freq&&(it.kind==='clr'||it.kind==='call')?`📻 ${unitS(i.unit)} ${i.freq}`:'';};
+  $('rbCards').innerHTML=its.length?its.map(it=>{const f=it.f;return `<div class="rbcard k-${it.kind}" style="--c:${f?f.color:'#999'}" tabindex="0"><div class="ch"><span>${RB_KIND[it.kind].i}</span><b>${f&&f.ident?short(f):(f?f.name:it.what)}</b></div><div class="cw">${it.what}${f&&f.ident?' · '+f.loTxt+'–'+f.hiTxt:''}</div><div class="cf">${fq(it)||'km '+km(it)}</div></div>`;}).join(''):'<div class="rbcard k-ok" style="--c:#009e73"><div class="ch"><span>✓</span><b>Niets op deze hoogte</b></div><div class="cw">geen klaring, geen verboden gebied</div></div>';
+  const st=[...its].sort((p,q)=>p.segs[0][0]-q.segs[0][0]);
+  $('rbSteps').innerHTML=`<div class="tl">${st.map(it=>it.segs.map(g=>`<i class="k-${it.kind}" style="left:${g[0]/D*100}%;width:${Math.max(1.5,(g[1]-g[0])/D*100)}%"></i>`).join('')).join('')}${RB.pts.map((p,i)=>{const d=i?RB.P.legD.slice(0,i).reduce((a,b)=>a+b,0):0;return `<em style="left:${d/D*100}%">${String.fromCharCode(65+i)}</em>`;}).join('')}</div>`+
+    (st.length?st.map(it=>`<div class="step k-${it.kind}"><span class="sk">km ${rbKm(it.segs[0][0])}</span><span>${RB_KIND[it.kind].i} <b>${it.f&&it.f.ident?short(it.f):it.what}</b> · ${it.what}${fq(it)?' · <b>'+fq(it).replace('📻 ','')+'</b>':''}</span></div>`).join(''):'<div class="step k-ok"><span class="sk">✓</span><span>Niets te doen op deze hoogte</span></div>');
+  if($('rbRide').textContent==='▶ Vlieg mee')$('rbRide').innerHTML='▶<span class="rblbl"> Vlieg mee</span>';rbVTab();requestAnimationFrame(()=>{if(RB.open&&!$('rb').classList.contains('rbvopen'))rbDraw();});}
+
 function rbOverview(){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [x,n] of RB.pts){a=Math.min(a,x);b=Math.min(b,n);c=Math.max(c,x);d=Math.max(d,n);}const cx=(a+c)/2,cn=(b+d)/2,s=Math.max(8,c-a,d-b);
   tweenCam(new THREE.Vector3(cx,s*.75+4,-(cn-s*1.05)),new THREE.Vector3(cx,0,-(cn-s*.12)));}
 function rbClose(){rbHintClose();RB.open=false;RB.ride=null;RB.prep=false;$('rb').classList.add('hidden');document.body.classList.remove('rbopen');if($('xs').classList.contains('hidden'))document.body.classList.remove('xsopen');rbClear3D();$('rbCur').style.display='none';}
