@@ -9,14 +9,14 @@
 - **Ronde 13 live zetten** — `claude/chris-check-ronde13` = **867cf48**, testpoort **groen 16/16**. Inhoud: #61 sonde staat zichtbaar op de tikplek ('sonde ▼' op de grond, duwt geen labels weg), #79 stippellijn 3000 ft weg, testfixes (looping/ballon wisselvallig). De sessiebeveiliging weigerde de push naar main/develop/release; nodig: `release/2026-12-06` = 26ab21b, dan develop en main fast-forward naar 867cf48. Daarna #61 op de A55 bevestigen.
 
 ## Half af
-- **`claude/ux-kiss`** (KISS-UI, #22/#77): startscherm Kaart · Vliegen (toestel = 1 tik) · Uitdaging van vandaag + Rondleiding/Quiz, liggend 3 kolommen (Christians keuze), ⌂ Home, ⚙ kort standaard (4/4 testers; `?menu=lang` = oude lijst), bovenbalk past op elke telefoon (d_header_fits), HUD-tekst ≥ 12 px. Na lokaal groen → check-branch `claude/chris-check-ronde14` → testpoort → Christian screenshots → live.
+- **`claude/ux-kiss`** (KISS-UI #22/#77 + #81 deels + #80 deel 1): **ronde 16 testpoort groen 16/16** (3d8789f); ronde 17 (+ rondleiding alleen het besproken label) loopt. Inhoud: startscherm Kaart · Vliegen (toestel = 1 tik) · Uitdaging van vandaag + Rondleiding/Quiz (liggend 3 kolommen), ⌂ Home, ⚙ kort standaard (`?menu=lang` = oude lijst), bovenbalk past op elke telefoon, missievak op telefoon 3 regels (doel, 🎓 leerdoel, ▶), HUD-tekst 12 px, corridor-uitdagingen op 2000 ft. Screenshots voor Christian: zie eindbericht 6 dec. **Live na Christians blik + 'ja'** (UX-TESTEN stap 7; push naar main is voor mij geblokkeerd).
 - `wip/relief` (fps), `wip/test-split`, `wip/vindbaar-28nov` (privacytekst wacht op Christian), `wip/nop-spike` (NOP Office). `wip/bos`, `wip/bos2` kunnen weg.
 - Boyds PR's 35–38 (#69, #47, #49b, #71c): testpoort rood op hetzelfde wisselvallige looping-rood dat ronde 12 repareerde → na de merge van develop opnieuw draaien.
 
 ## Eerstvolgende stappen
-1. Ronde 13 live (na 'ja'); ronde 14 (ux-kiss) door de testpoort en laten zien.
-2. #81 rest van het testpanel (missievak korter, sonde-knoppen 44 px, labels 12 px, quiz compact, afkortingen uitleggen).
-3. #78 scorebord (na #22), #80 corridor-missies (idee Gemini, getoetst), #15 ballon buiten het zuiden, #5 stotter.
+1. Ronde 13 live (na 'ja'), daarna ux-kiss (ronde 17) na Christians blik op de screenshots.
+2. #81 rest: afkortingen uitleggen (UDP, TRA/TSA, drift), twee waarschuwingen in de vliegmodus samenvoegen, labels min. 12 px (bezig).
+3. #80 deel 2 (eigen corridorniveau, dagelijkse uitdaging), #78 scorebord (na #22), #15 ballon buiten het zuiden, #5 stotter.
 4. NOTAM/AUP wacht op EasyVFR, LVNL GIS en NOP Office.
 
 ## Werkwijze
