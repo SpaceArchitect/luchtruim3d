@@ -496,7 +496,7 @@ for(const s of DATA.borders.trim().split(';')){
 
 // ---------- luchtruimvolumes ----------
 const airGroup=new THREE.Group();scene.add(airGroup);
-let CAP=10000, EXAG=6, SLICE=2000;/* SLICE = referentiehoogte kaart (laatste vlieghoogte); de hoogteplaat zelf is weg (#63, 5 dec) */
+let TOUR_F=null;/* #81: gebied dat de rondleiding bespreekt (alleen dat label) */let CAP=10000, EXAG=6, SLICE=2000;/* SLICE = referentiehoogte kaart (laatste vlieghoogte); de hoogteplaat zelf is weg (#63, 5 dec) */
 let BAND=Infinity;/* #56 hoogteband (Boyd 4 dec): 'ik vlieg tot …'; volumes die helemaal boven BAND beginnen worden vaag, zonder label */
 try{const b=+localStorage.getItem('l3d_band');if(b>0)BAND=b;}catch(_){}
 const aboveBand=f=>f.lo>=BAND&&!f.forceShow&&selected!==f&&!(typeof MODE!=='undefined'&&MODE==='fly'&&typeof PLANE!=='undefined'&&PLANE.alt+1000>=f.lo);/* vlieg je toch hoger: wat binnen 1000 ft boven je begint, telt weer volledig (gevaren gaan voor) */
@@ -634,6 +634,7 @@ function placeLabels(){lmMinSize();toerScale();
     if(L.isGoal&&!goalViz.visible)return false;
     if(L.isHg&&(!vis.gld||RELAX||L.pos3().distanceTo(cam)>(MODE==='fly'?15:60)))return false;
     if(RELAX&&(L.isPin||L.isAir))return false;
+    if(TOUR_F&&L.isAir&&L!==TOUR_F.label)return false;/* #81 (instructeur 6 dec): in de rondleiding alleen het label van het besproken gebied */
     if(L.isKnp&&L.pos3().distanceTo(cam)>6)return false;
     if(L.isTown&&(innerWidth<=600&&MODE!=='fly'||L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?14:45)))return false;
     if(L.isLake&&L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?12:LM_NEAR))return false;
@@ -2266,9 +2267,9 @@ let TI_=-1;
 function tourGo(i){TI_=i;const st=TOUR[i];if(!st){tourStop();return;}const f=st.id?LAYERS.find(g=>g.ident===st.id):null;if(st.id&&!f){tourGo(i+1);return;}
   $('tourTxt').innerHTML=st.txt(f)+`<br><small>${i+1}/${TOUR.length} · vereenvoudigd, de AIP is leidend</small>`;$('tourNext').textContent=i===TOUR.length-1?'Klaar ✓':'Volgende ▶';
   let cam=st.cam?st.cam():null;if(f){const [x,n]=f.lp,top=Math.min(f.hi,CAP)*FT*EXAG,d=Math.max(8,Math.sqrt(Math.abs(area(f.rings[0]||[[0,0]])))*1.3);cam=[[x-d*.55,Math.max(top*1.6,d*.75),-(n-d)],[x,top*.35,-n]];}
-  selected=f||null;update();if(cam)tweenCam(new THREE.Vector3(...cam[0]),new THREE.Vector3(...cam[1]),1400);}
+  selected=f||null;TOUR_F=f||null;update();if(cam)tweenCam(new THREE.Vector3(...cam[0]),new THREE.Vector3(...cam[1]),1400);}
 function tourStart(){if(MODE!=='map')setMode('map');oneMenu('tour');$('info').style.display='none';$('tour').classList.remove('hidden');document.body.classList.add('xsopen');tourGo(0);}
-function tourStop(){TI_=-1;$('tour').classList.add('hidden');document.body.classList.remove('xsopen');selected=null;update();}
+function tourStop(){TI_=-1;TOUR_F=null;$('tour').classList.add('hidden');document.body.classList.remove('xsopen');selected=null;update();}
 $('btnTour').onclick=()=>{$('panel').classList.add('hidden');tourStart();};$('tourNext').onclick=()=>tourGo(TI_+1);$('tourStop').onclick=tourStop;
 // ---------- "WAAR BEN IK?"-QUIZ (BACKLOG #29, Christian 23 nov, OPDRACHT-23nov §E) ----------
 // Stilstaan op een plek en hoogte, luchtruim verborgen, alleen landschap en herkenningspunten. Meerkeuze; daarna komt het luchtruim terug met de uitleg.
