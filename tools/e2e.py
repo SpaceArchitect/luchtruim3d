@@ -64,7 +64,7 @@ class App:
         await s.pg.evaluate('n=>new Promise(r=>{let k=0;const f=()=>++k>=n?r():requestAnimationFrame(f);requestAnimationFrame(f)})', n)
     async def hit(s, sel):  # echte klik of tik in het midden van het element
         # 6 dec (KISS ⚙ kort): zeldzame instellingen staan achter 'Meer instellingen'; zoals de gebruiker: eerst openklappen
-        if await s.pg.evaluate("q=>{const e=document.querySelector(q),d=document.getElementById('moreSet'),p=document.getElementById('panel');return !!(e&&d&&!d.open&&d.contains(e)&&e.tagName!=='SUMMARY'&&p&&!p.classList.contains('hidden'))}", sel):
+        if '>>' not in sel and await s.pg.evaluate("q=>{let e=null;try{e=document.querySelector(q)}catch(_){return false}const d=document.getElementById('moreSet'),p=document.getElementById('panel');return !!(e&&d&&!d.open&&d.contains(e)&&e.tagName!=='SUMMARY'&&p&&!p.classList.contains('hidden'))}", sel):
             await s.hit('#moreSet>summary')
         el = s.pg.locator(sel).first
         await el.wait_for(state='visible', timeout=8000)
@@ -1667,6 +1667,7 @@ async def d_progress_code(a):  # #34 (4 dec): voortgang als tekstcode met contro
     async def open_panel():
         if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
         await a.hit('#btnPanel'); ok(await a.menus_open() == ['panel'], f'Weergave niet als enig menu open: {await a.menus_open()}')
+        if not await a.ev('()=>document.getElementById("moreSet").open'): await a.hit('#moreSet>summary')  # 6 dec: voortgang staat achter 'Meer instellingen'
     await a.ev('s=>{for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]));localStorage.setItem("l3d_keys_seen","1")}', st)
     await open_panel()
     code = await a.ev('()=>document.getElementById("pgCode").value')
