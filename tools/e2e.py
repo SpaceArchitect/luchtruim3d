@@ -2070,15 +2070,18 @@ async def fly_mission(a, mid, mode, stats=None, done=None, rtwrong=0, altoff=0, 
 async def d_missions_flown(a, acs=('motor',)):  # 5 dec: per toestel een eigen test (met #15 erbij > 360 s).  Christian 24 nov: Evoluon-missie onmogelijk (geen klaring Eindhoven CTR). Elke missie echt uitvliegen,
     # ook na een geweigerde klaring en na een weggetikte eerste melding; d_missions gaf zichzelf klaring voor alles en miste dit.
     await a.hit('#modal [data-ac=motor]'); await a.frames(3)
-    flown = []
+    flown, stars, why = [], {}, {}
     for ac in acs:
         if (await a.v('v.ACTYPE')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
         for mid in await a.ev('(ac)=>window.__vfr.MISSIONS.filter(m=>m.ac===ac).map(m=>m.id)', ac):
+            best = 0
             for mode in (('around',) if ac == 'balloon' else ('around', 'refuse', 'dismiss')):
-                await a.ev('()=>window.__vfr.RTOUT.clear()')
-                if await fly_mission(a, mid, mode): flown.append(mid)
+                await a.ev('()=>window.__vfr.RTOUT.clear()'); st = {}
+                if await fly_mission(a, mid, mode, st): flown.append(mid); best = max(best, st.get('stars', 0)); why.setdefault(mid, st.get('why'))
+            stars[mid] = best
     allm = await a.ev('(acs)=>window.__vfr.MISSIONS.filter(m=>acs.includes(m.ac)).map(m=>m.id)', list(acs))
     ok(set(allm) <= set(flown), f'niet elke missie uitgevlogen: {sorted(set(allm) - set(flown))}')
+    print(f'STERREN {acs}: ' + ', '.join(f'{m}={n}' + ('' if n >= 4 else f' {why.get(m)}') for m, n in stars.items()), flush=True)
     # opdracht B: elke missie een niveau en één leerdoel; per toestel loopt de reeks op en begint makkelijk
     for ac in acs:
         ser = await a.ev('(ac)=>window.__vfr.misSeries(ac).map(m=>[m.id,m.lvl,m.goal||""])', ac)
