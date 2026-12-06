@@ -1,0 +1,51 @@
+name: branches-archief
+# BACKLOG #87 (Christian 5 dec, akkoord A3 in issue 39): eenmalige opruimronde van oude branches.
+# - werkbranches (wip/, claude/, ccr-) met laatste commit vóór 28 nov 2026 en zonder open PR
+# - release/*: alleen de nieuwste 5 (op commitdatum) blijven
+# Elke branch wordt eerst bewaard als tag archief/<branchnaam>; terughalen = git push origin archief/<naam>:refs/heads/<naam>.
+# Droge run (alleen de lijst) bij een push naar develop; uitvoeren pas als dit bestand op main staat (na de droge run).
+# main, develop, data/*, boyd/* en backup/* worden nooit aangeraakt.
+on:
+  push:
+    branches: [develop, main]
+    paths: ['.github/workflows/branches-archief.yml']
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  archief:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Lijst maken en (op main) archiveren
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UITVOEREN: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
+        run: |
+          set -eu
+          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
+          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[].head.ref')
+          cutoff=$(date -u -d '2026-11-28T00:00:00Z' +%s)
+          lijst=""
+          for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin); do
+            b=${ref#origin/}
+            case "$b" in wip/*|claude/*|ccr-*) ;; *) continue ;; esac
+            if echo "$open" | grep -qx "$b"; then echo "blijft (open PR): $b"; continue; fi
+            [ "$(git log -1 --format=%ct "$ref")" -lt "$cutoff" ] || continue
+            lijst="$lijst $b"
+          done
+          # release/*: nieuwste 5 blijven
+          oud=$(git for-each-ref --sort=-committerdate --format='%(refname:short)' 'refs/remotes/origin/release/' | sed 's#^origin/##' | tail -n +6)
+          lijst="$lijst $oud"
+          n=0
+          for b in $lijst; do
+            n=$((n+1))
+            echo "archief: $b ($(git log -1 --format=%cs "origin/$b"))"
+            if [ "$UITVOEREN" = 1 ]; then
+              git push -q origin "refs/remotes/origin/$b:refs/tags/archief/$b"
+              git push -q origin --delete "$b"
+            fi
+          done
+          echo "totaal: $n branches $( [ "$UITVOEREN" = 1 ] && echo 'gearchiveerd als tag en verwijderd' || echo '(droge run, niets veranderd)')"
