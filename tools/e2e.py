@@ -858,6 +858,9 @@ async def d_udp(a):  # #71b (5 dec, AIP ENR 1.2 §3.1a + GEN 2.7): zweef/MLA/MLH
     night, day = await a.ev(tag, [2, 2]), await a.ev(tag, [2, 12])
     ok('BUITEN UDP' in night.upper() and 'buiten UDP' in night.split(' | ')[1], f'zweef om 02:00 zonder melding buiten de UDP: {night[:120]}')
     ok('BUITEN UDP' not in day.upper(), f'zweef om 12:00 toch BUITEN UDP: {day[:120]}')
+    # #81 (leerling 6 dec: 'buiten UDP snap ik niet'): tik op 'buiten UDP ⓘ' = uitleg met de AIP-bron
+    await a.ev(tag, [2, 2]); await a.ev("()=>document.querySelector('#loc .udpx').click()"); await a.frames(2)
+    n = await a.v('v.NOTICE'); ok('GEN 2.7' in n and 'ENR 1.2' in n and 'daglicht' in n, f'tik op buiten UDP geeft geen uitleg: {n[:100]}')
     await a.ev('()=>window.__vfr.setMode("fly","motor")'); await a.frames(2)
     ok('BUITEN UDP' not in (await a.ev(tag, [2, 2])).upper(), 'motor krijgt de zweef-UDP-melding')
 
