@@ -3,6 +3,13 @@
 Geldt voor elke wijziging die de gebruiker ziet: startscherm, menu's, knoppen, meldingen, flow tussen schermen.
 Doel: Christian ziet alleen **presentabele** opties en een gefundeerde keuze, nooit iets dat schots en scheef staat.
 
+## De UI staat (Christian 6 dec)
+We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee keer nadenken vóór je iets aanpast.
+- Iets nieuws past zich aan de bestaande schermen aan, niet andersom. Bestaande schermen (startscherm, bovenbalk, sonde, HUD) verbouw je niet om een nieuwe functie passend te krijgen; dat is een eigen story met een eigen UX-ronde.
+- Eerst een korte **ontwerpnotitie** (in de story of `docs/`): waar past het in de flow, welke schermen raakt het (liefst geen), wat gebeurt er op alle 4 vormen, wat valt weg. Pas dan code.
+- Christian ziet screenshots vóór er een PR is.
+- Les #88 (6 dec): poort + overzicht + twee varianten + verbouwing van het startscherm in één sessie gestapeld → 'bochten afgesneden'. Geparkeerd en opnieuw.
+
 ## Volgorde (niet overslaan)
 1. **KISS eerst.** Per knop/vinkje: moet dit er zijn? Wat zelden gebruikt wordt, gaat weg of achter één 'Meer'. Geen dubbele wegen naar hetzelfde (bv. Rondleiding op start én in ⚙ → één plek).
 2. **Varianten bouwen** (2–3), echt in de app (tijdelijk achter een URL-parameter, bv. `?menu=kort`), niet als ruwe mock met tekens als ☐/▭▭●. Een mock mag alleen voor een allereerste richting, en moet dan net zo netjes zijn.
