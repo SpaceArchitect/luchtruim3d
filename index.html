@@ -337,6 +337,50 @@
 
   @media (max-width:380px),(max-height:700px) and (max-width:700px){body.rbv #rb,body.rbv-B #rb{height:141px;gap:3px;padding:5px 6px}body.rbv-B .rbcard .cw{display:none}body.rbv-B .rbcard{padding:3px 8px;border-top-width:4px}body.rbv-C #rbSteps .tl{display:none}body.rbv-C #rbSteps .step{margin:0;font-size:12.5px}}
 
+  /* briefingvlucht (?rbv=G) */
+  body.rbg header,body.rbg #timeWhat,body.rbg #rbHint{display:none!important}
+  #rbg{position:absolute;inset:0;pointer-events:none;z-index:9}#rbg>*{pointer-events:auto}
+  #rbgTop{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;max-width:calc(100vw - 16px)}
+  #rbgTop .vchip{background:var(--panel);border-radius:22px;padding:0 14px;min-height:40px;display:flex;align-items:center;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #rbgTop .vchip .ed{color:#8a3c00;font-weight:600}#rbgTop .xsbtn{margin:0;min-width:44px;min-height:44px;border-radius:22px;flex:none}
+  #rbgCard{position:absolute;left:12px;bottom:12px;width:min(420px,calc(100vw - 24px));background:var(--panel);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column;max-height:330px;transition:opacity .2s}
+  #rbgCard.flying{opacity:.55}
+  #rbgCard .gband{display:flex;gap:10px;align-items:center;background:var(--c);color:var(--t);padding:8px 12px;min-height:48px}
+  #rbgCard .gband .gi{font-size:22px;flex:none}#rbgCard .gband b{display:block;font-size:19px;line-height:1.15}#rbgCard .gband small{display:block;font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px}
+  #rbgCard .gband>span:last-child{min-width:0}
+  #rbgCard .gdots{position:relative;height:30px;margin:6px 22px 0;background:linear-gradient(#ccd3da,#ccd3da) center/100% 4px no-repeat}
+  #rbgCard .gdot{position:absolute;top:2px;transform:translateX(-50%);width:26px;height:26px;border-radius:13px;border:2px solid #fff;background:var(--c);font:700 12px system-ui;color:#1c2024;padding:0;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+  #rbgCard .gdot.on{outline:3px solid #1c2024;outline-offset:1px}
+  #rbgCard .gbody{padding:4px 12px;overflow:auto;min-height:0}
+  #rbgCard .gact{margin:2px 0;font-size:17px;font-weight:650}#rbgCard .gact .fq{font-variant-numeric:tabular-nums;font-size:20px}
+  #rbgCard .gwhere{margin:2px 0;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+  #rbgCard .gsrc{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:16px;background:#e8eef7;color:#1c3f8a;font-weight:650;text-decoration:none;font-size:13px}#rbgCard .gsrc:hover{background:#d3e0f5}
+  #rbgCard .gmore{margin:4px 0;padding:0;list-style:none;font-size:13px}#rbgCard .gmore li{padding:1px 0}
+  #rbgCard .gwhy{font-size:13px}#rbgCard .gwhy summary{cursor:pointer;color:#1c3f8a;min-height:24px}#rbgCard .gwhy p{margin:2px 0 4px}
+  #rbgCard .gsum{margin:4px 0;font-size:14px}#rbgCard .kn{display:inline-block;background:#eef1f4;border-radius:6px;padding:1px 6px;margin:1px 0;font-variant-numeric:tabular-nums}
+  #rbgCard .grow{display:flex;gap:6px;margin:4px 0}#rbgCard .grow select{min-height:44px;font-size:14px}#rbgCard .grow .xsbtn{margin:0}
+  #rbgCard .gnav{display:flex;gap:6px;align-items:center;padding:6px 10px 10px}#rbgCard .gnav .xsbtn{margin:0;min-height:44px;min-width:44px}#rbgCard .gmain{flex:1;font-weight:700;background:#1c2024;color:#fff}
+  #rbgCard .gpos{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:34px;text-align:center}
+  @media (max-width:700px){#rbgTop{top:6px}#rbgTop .vchip{font-size:12px;padding:0 10px}#rbgTop .nt{display:none}
+    #rbgCard{left:6px;right:6px;bottom:6px;width:auto;max-height:244px}#rbgCard .gband small{max-width:none}}
+  @media (max-width:380px),(max-height:700px) and (max-width:700px){#rbgTop .vchip{font-size:11.5px;min-height:36px}#rbgTop .xsbtn{min-height:40px;min-width:40px}
+    #rbgCard{max-height:146px}#rbgCard .gband{padding:4px 10px;min-height:40px}#rbgCard .gband b{font-size:16px}#rbgCard .gband small{font-size:12px}#rbgCard .gdots{display:none}#rbgCard .gmore,#rbgCard .gwhy{display:none}
+    #rbgCard .gact{font-size:15px;margin:0}#rbgCard .gact .fq{font-size:17px}#rbgCard .gwhere{font-size:12px}#rbgCard .gsrc{min-height:28px}#rbgCard .gbody{padding:2px 10px}#rbgCard .gnav{padding:4px 8px 6px}#rbgCard .gsum{font-size:13px;margin:2px 0}#rbgCard .gl{display:none}}
+  @media (max-height:500px){#rbgTop{left:6px;transform:none;width:274px}#rbgTop .vchip{font-size:11.5px;flex:1}#rbgTop .nt{display:none}
+    #rbgCard{left:6px;top:54px;bottom:6px;width:274px;max-height:none;right:auto}#rbgCard .gband small{max-width:200px}#rbgCard .gnav{margin-top:auto}#rbgCard .gl{display:none}}
+
+  #rbgTop .vchip{display:block;line-height:40px}#rbgTop .lg{color:inherit}#rbgCard .gdots{margin-bottom:6px}
+  #rbgCard .gwhyb{border:0;background:none;color:#1c3f8a;font:600 13px system-ui;min-height:32px;padding:0 4px;cursor:pointer}#rbgCard .gwhyt{margin:2px 0 4px;font-size:13px;line-height:1.4}#rbgCard.why{max-height:60vh!important}
+  @media (max-width:700px){#rbgTop .lg{display:none}#rbgCard{max-height:218px}}
+  @media (max-width:380px),(max-height:700px) and (max-width:700px){#rbgTop .nt{display:none}#rbgTop .vchip{line-height:36px}#rbgCard{max-height:140px}#rbgCard .gwhyb{min-height:28px}}
+  @media (max-height:500px){#rbgTop .lg,#rbgTop .nt{display:none}}
+
+  #rbgCard .gdot{min-height:0;min-width:0;margin:0;line-height:22px}#rbgCard .gsrc2{display:none}
+  @media (max-width:380px),(max-height:700px) and (max-width:700px){#rbgCard .gwhere{display:none}#rbgCard .gsrc2{display:inline-flex;padding:0 8px;min-height:44px;font-size:12px}#rbgCard .gpos{min-width:26px}#rbgCard .gsum{display:none}#rbgCard .gmain{font-size:14px}}
+  @media (max-height:500px){#rbgCard .gband b{font-size:16px}#rbgCard .gband .gi{font-size:18px}}
+
+  @media (max-width:700px){#rbgCard .gdots{display:none}#rbgCard .gact{margin-top:6px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/three.module.min.js","three/addons/":"./vendor/three-0.160.0/addons/"}}</script>
 </head>
@@ -2526,11 +2570,11 @@ function rbRender(){const P=RB.P,R=RB.res=rbAnalyze(P,RB.alt,RB.ac),F=RB.F,D=P.D
   $('rbList').innerHTML=R.items.length?R.items.map(it=>{const f=it.f,col=f?f.color:'#999',km=it.segs.map(g=>g[0]===g[1]?'km '+rbKm(g[0]):'km '+rbKm(g[0])+'–'+rbKm(g[1])).join(', ');
       const rl=f&&f.ident?radioLine(f):'';return `<details class="item" data-k="${it.kind}" data-id="${it.key}" style="border-left-color:${col}"><summary><span class="lim">${km}</span> ${RB_KIND[it.kind].i} <b>${f?(f.ident?short(f):f.name):it.what}</b>${f?' · '+it.what:''}${f&&f.ident?' · '+f.loTxt+'–'+f.hiTxt:''}${(()=>{const i=f&&f.ident&&(it.kind==='call'&&f.viaRmz?f.viaRmz:AIPINFO[f.ident]);return i&&i.freq&&(it.kind==='clr'||it.kind==='call')?` · 📻 <b>${unitS(i.unit)} ${i.freq}</b>`:'';})()}</summary><p>${it.txt}</p>${rl?'<p>'+rl+'</p>':''}</details>`;}).join(''):'<p>Op deze hoogte ligt er op de route geen bijzonder luchtruim: klasse G.</p>';
   $('rbList').insertAdjacentHTML('beforeend',`<p class="note">Tijdstip: ${TIMELABEL.replace(/^nu:\s*/,'')}. Bron: eAIP LVNL AIRAC 12-2026. Zelfde regels als de sonde. Vereenvoudigd: controleer altijd de AIP en NOTAMs (militaire gebieden: AUP/UUP). Alleen voor educatie.</p>`);
-  rb3D();rbDraw();if(RBV)rbV();}
+  rb3D();rbDraw();if(RBV==='G'){if(!G.on)gStart();else{G.S=gStops();G.i=-1;G.prev=null;gCard();}}else if(RBV)rbV();}
 function rbDraw(){const S=RB.P.map(s=>s.col.filter(f=>vis[f.group.id])),segs=[];let cur=null;for(const s of RB.P){if(s.bad){if(cur&&s.d-cur[1]<.6)cur[1]=s.d;else segs.push(cur=[s.d,s.d]);}}
   RB.geo=drawProfile($('rbCanvas'),S,RB.P.D,{dark:RBV==='C',alt:RB.alt,segs,legs:RB.pts.map((p,i)=>i?RB.P.legD.slice(0,i).reduce((a,b)=>a+b,0):0),alt2:RB.alt2});}
 // --- ontwerpvarianten routebriefing-lade (#66 vervolg, Christian 5 dec: lade ≤ ⅓ en visueel aantrekkelijker). Alleen met ?rbv=A|B|C; zonder parameter verandert er niets ---
-const RBV=(()=>{const v=new URLSearchParams(location.search).get('rbv');return ['A','B','C'].includes(v)?v:'';})();
+const RBV=(()=>{const v=new URLSearchParams(location.search).get('rbv');return ['A','B','C','G'].includes(v)?v:'';})();
 const RBV_COL={ok:'#009e73',warn:'#f0e442',clr:'#e69f00',bad:'#d55e00'};// Okabe-Ito; tekst blijft het tweede kanaal
 function rbVerdict(){const R=RB.res,F=RB.F,sug=RB.sug,first=k=>R.items.find(i=>i.kind===k),fq=it=>{const f=it&&it.f,i=f&&f.ident&&AIPINFO[f.ident];return i&&i.freq?`📻 ${unitS(i.unit)} ${i.freq}`:'';},nm=it=>it.f&&it.f.ident?short(it.f):it.what;
   let v;const b=first('bad'),c=first('clr'),w=R.items.find(i=>i.kind==='warn');
@@ -2564,9 +2608,96 @@ function rbV(){rbVBuild();const v=rbVerdict(),R=RB.res,D=RB.P.D;
     (st.length?st.map(it=>`<div class="step k-${it.kind}"><span class="sk">km ${rbKm(it.segs[0][0])}</span><span>${RB_KIND[it.kind].i} <b>${it.f&&it.f.ident?short(it.f):it.what}</b> · ${it.what}${fq(it)?' · <b>'+fq(it).replace('📻 ','')+'</b>':''}</span></div>`).join(''):'<div class="step k-ok"><span class="sk">✓</span><span>Niets te doen op deze hoogte</span></div>');
   if($('rbRide').textContent==='▶ Vlieg mee')$('rbRide').innerHTML='▶<span class="rblbl"> Vlieg mee</span>';rbVTab();requestAnimationFrame(()=>{if(RB.open&&!$('rb').classList.contains('rbvopen'))rbDraw();});}
 
+// --- briefingvlucht (?rbv=G, Christian 6 dec issue 39): vlieg mee langs de route, stop bij elke verandering, één kaart tegelijk, één tik naar de AIP ---
+const AIRAC={nr:'12-2026',ed:'AIRAC AMDT 12-2026_2026_11_26',from:'26 nov 2026',to:'23 dec 2026',ad:['EHAL','EHAM','EHBD','EHBK','EHDR','EHEH','EHGG','EHHO','EHHV','EHKD','EHLE','EHMM','EHMZ','EHOW','EHRD','EHSE','EHST','EHTE','EHTL','EHTW','EHTX']};/* ad = velden met een AD 2-hoofdstuk in de civiele eAIP (spiegel data/eaip) */
+function aipRef(f){const B='https://eaip.lvnl.nl/'+encodeURIComponent(AIRAC.ed)+'/eAIP/',pg=(p,a,l)=>({lbl:l||p,url:B+encodeURIComponent('EH-'+p+'-en-GB.html')+(a?'#'+a:'')});
+  if(!f||!f.layer)return pg('ENR 5.5');const ic=(f.ident||'').slice(0,4);
+  if((f.layer==='CTR'||f.layer==='ATZ')&&AIRAC.ad.includes(ic))return pg('AD 2 '+ic+' 1','AD2.17_TITLE','AD 2.17 '+ic);
+  return pg({CTR:'ENR 2.1',TMA:'ENR 2.1',CTA:'ENR 2.1',ATZ:'ENR 2.2',RMZ:'ENR 2.2',TMZ:'ENR 2.2',P:'ENR 5.1',R:'ENR 5.1',D:'ENR 5.1',TRA:'ENR 5.2',TSA:'ENR 5.2',UAS:'ENR 5.2',PJA:'ENR 5.5',GLD:'ENR 5.5',CLIMB:'ENR 5.5'}[f.layer]||'ENR 2.1');}
+// zwaarte: gevaar (0) > militair/beperkt/para (1) > klaring (2) > transponder/radio (3) > ter info (4). Kleur Okabe-Ito, het werkwoord is het tweede kanaal
+const GCAT=[{c:'#d55e00',t:'#fff'},{c:'#cc79a7',t:'#1c2024'},{c:'#e69f00',t:'#1c2024'},{c:'#56b4e9',t:'#1c2024'},{c:'#bbb',t:'#1c2024'}];
+function gCat(it){const f=it.f||{},L=f.layer;
+  if(it.key==='NL')return {o:4,v:'Buiten Nederland',i:'🌍'};
+  if(it.key.startsWith('HG')){const h=HG.find(q=>'HG'+q.ident===it.key),T=h&&HGT[h.typ];return h&&(h.typ==='hg'||h.typ==='gld')?{o:0,v:'Lierkabels: niet doorheen',i:'⚠'}:{o:1,v:(T?T.what:'Terrein')+': blijf erboven',i:T?T.icon:'⚠'};}
+  if(L==='P')return {o:0,v:'Verboden gebied',i:'⛔'};if(it.kind==='bad')return {o:0,v:'Geen VFR (klasse A)',i:'⛔'};
+  if(L==='R')return {o:1,v:'Beperkt gebied',i:'⚠'};if(L==='TRA'||L==='TSA'||L==='UAS')return {o:1,v:'Militair: check AUP/NOTAM',i:'⚠'};
+  if(L==='PJA')return {o:1,v:'Parachutisten',i:'🪂'};if(L==='D')return {o:1,v:'Gevaarlijk gebied',i:'⚠'};
+  if(it.kind==='clr')return {o:2,v:'Klaring nodig',i:'🔶'};if(it.kind==='tmz')return {o:3,v:'Transponder aan',i:'📡'};if(it.kind==='call')return {o:3,v:'Oproepen',i:'📻'};
+  return {o:4,v:it.what,i:'ℹ'};}
+function gAction(it){const f=it.f||{},i=f.ident&&(it.kind==='call'&&f.viaRmz?f.viaRmz:AIPINFO[f.ident]);
+  if((it.kind==='clr'||it.kind==='call')&&i&&i.freq)return `${i.unit.replace(/\s*\(.*\)/,'')} <span class="fq">${i.freq}</span>`;
+  if(it.kind==='tmz')return rbSquawk(f,RB.ac).replace(/ \(AIP.*\)$/,'');
+  const c=gCat(it);if(c.o===0)return 'Plan een route eromheen';if(c.o===1)return it.key.startsWith('HG')?'Blijf er hoog genoeg boven':f.layer==='PJA'?'Uitkijken: check NOTAM of er gesprongen wordt':'Actief? Dan verboden. Check AUP/NOTAM vóór vertrek';return '';}
+// stops: één per verandering langs de route (ingang), binnen 2 km samengevoegd; twee gevaren nooit samen
+function gStops(){const R=RB.res,E=[];for(const it of R.items){const c=gCat(it);if(c.o===4&&it.key!=='NL')continue;for(const g of it.segs)E.push({d:g[0],e:g[1],it,c});}
+  E.sort((a,b)=>a.d-b.d||a.c.o-b.c.o);const S=[];
+  for(const e of E){const s=S[S.length-1];if(s&&e.d-s.d<2&&!(e.c.o===0&&s.items.some(x=>x.c.o===0)))s.items.push(e);else S.push({d:e.d,items:[e]});}
+  for(const s of S){s.items.sort((a,b)=>a.c.o-b.c.o);s.head=s.items[0];}return S;}
+var G={on:false,i:-1,S:[]};
+function gMin(d){return Math.round(d/(AC[RB.ac].kt*1.852)*60);}
+function gTop(){return `<div id="rbgTop"><span class="vchip" tabindex="0" title="Alleen voor educatie. Een goede vluchtvoorbereiding is de verantwoordelijkheid van de vlieger zelf. De AIP en NOTAMs van LVNL zijn leidend."><b>AIRAC ${AIRAC.nr}</b>&nbsp;· <span class="lg">${AIRAC.from.replace(/ 2026/,'')}&nbsp;</span>t/m ${AIRAC.to.replace(/ 2026/,'')} · <span class="nt">NOTAMs niet gekoppeld · </span><span class="ed">alleen educatie, AIP LVNL leidend</span></span><button class="xsbtn" id="rbgClose" aria-label="Briefing sluiten">✕</button></div>`;}
+function gDots(){return `<div class="gdots" role="tablist" aria-label="Stops langs de route">${G.S.map((s,k)=>`<button class="gdot${k===G.i?' on':''}" style="--c:${GCAT[s.head.c.o].c};left:${s.d/RB.P.D*100}%" data-k="${k}" aria-label="Stop ${k+1}: ${s.head.c.v}">${k+1}</button>`).join('')}</div>`;}
+function gCard(){const c=$('rbgCard'),S=G.S,v=rbVerdict(),n=o=>S.filter(s=>s.items.some(e=>e.c.o===o)).length;
+  if(G.i<0){// startkaart
+    const parts=[];if(n(0))parts.push(`⛔ ${n(0)}× gevaar`);if(n(1))parts.push(`⚠ ${n(1)}× militair/beperkt`);if(n(2))parts.push(`🔶 ${n(2)}× klaring`);if(n(3))parts.push(`📻 ${n(3)}× radio/transponder`);
+    c.style.setProperty('--c',RBV_COL[v.k]);c.style.setProperty('--t',v.k==='bad'||v.k==='ok'?'#fff':'#1c2024');
+    c.innerHTML=`<div class="gband"><span class="gi">${v.i}</span><span><b>${S.length?S.length+' stops langs je route':'Vrij op '+rbFt(RB.alt)}</b><small>${rbTitle()} · ${rbKm(RB.P.D)} km · ±${gMin(RB.P.D)} min</small></span></div>
+      <div class="gbody"><p class="gsum">${parts.join(' · ')||'✓ geen klaring, geen verboden of militair gebied op deze hoogte'}</p>${v.take?`<p class="gsum">Zonder klaring: <button class="xsbtn" id="rbgTake" data-a="${v.take}">Neem ${rbFt(v.take)}</button></p>`:''}
+      <div class="grow"><select id="rbgAlt" aria-label="Hoogte">${RB_ALTS.map(a=>`<option value="${a}"${a===RB.alt?' selected':''}>${rbFt(a)}</option>`).join('')}</select><select id="rbgAc" aria-label="Toestel"><option value="motor"${RB.ac==='motor'?' selected':''}>Motor</option><option value="glider"${RB.ac==='glider'?' selected':''}>Zweef</option></select><button class="xsbtn" id="rbgDl" aria-label="Briefing downloaden">⬇<span class="gl"> Briefing</span></button></div></div>
+      <div class="gnav"><button class="xsbtn gmain" id="rbgGo">▶ Start de briefingvlucht</button></div>`;return;}
+  if(G.i>=S.length){// eindkaart
+    const fq=[...new Map(S.flatMap(s=>s.items).filter(e=>e.it.kind==='clr'||e.it.kind==='call'||e.it.kind==='tmz').map(e=>[gAction(e.it),e])).keys()];
+    c.style.setProperty('--c','#1c2024');c.style.setProperty('--t','#fff');
+    c.innerHTML=`<div class="gband"><span class="gi">✓</span><span><b>Briefing klaar</b><small>${S.length} stops · ${rbKm(RB.P.D)} km · ±${gMin(RB.P.D)} min op ${rbFt(RB.alt)}</small></span></div>${gDots()}
+      <div class="gbody"><p class="gsum">${fq.length?'Kniebord: '+fq.map(t=>`<span class="kn">${t}</span>`).join(' '):'Geen radio of transponder nodig op deze hoogte.'}</p>${v.take?`<p class="gsum">Zonder klaring kan het op <b>${rbFt(v.take)}</b>.</p>`:''}</div>
+      <div class="gnav"><button class="xsbtn" id="rbgPrev" aria-label="Vorige stop">◀</button><button class="xsbtn" id="rbgAgain">↺ Opnieuw</button><button class="xsbtn gmain" id="rbgDl">⬇ Download briefing</button></div>`;return;}
+  const s=S[G.i],h=s.head,it=h.it,f=it.f||{},col=GCAT[h.c.o],ref=aipRef(it.key.startsWith('HG')?null:f),act=gAction(it),end=Math.max(...s.items.map(e=>e.e));
+  c.style.setProperty('--c',col.c);c.style.setProperty('--t',col.t);
+  const nm=f.ident?short(f):(f.name||it.what),lim=f.ident?`${f.loTxt}–${f.hiTxt}`:'';
+  const more=s.items.slice(1),mr=more.slice(0,2).map(e=>`<li><span>${e.c.i}</span> ${e.c.v} · ${e.it.f&&e.it.f.ident?short(e.it.f):e.it.what}${gAction(e.it)?' · <b>'+gAction(e.it)+'</b>':''}</li>`).join('')+(more.length>2?`<li>+${more.length-2} meer: zie de briefing</li>`:'');
+  c.innerHTML=`<div class="gband"><span class="gi">${h.c.i}</span><span><b>${h.c.v}</b><small>${nm}${lim?' · '+lim:''} · jij ${rbFt(RB.alt)}</small></span></div>${gDots()}
+    <div class="gbody">${act?`<p class="gact">${act}</p>`:''}<p class="gwhere"><span class="gkm">km ${rbKm(s.d)}–${rbKm(end)} · ±${gMin(s.d)} min na vertrek</span> <a class="gsrc" href="${ref.url}" target="_blank" rel="noopener" title="Open ${ref.lbl} in de eAIP (AIRAC ${AIRAC.nr})">📘 ${ref.lbl} ↗</a><button class="gwhyb" aria-expanded="false">ⓘ Waarom?</button></p><p class="gwhyt" hidden>${it.txt}</p>
+    ${mr?`<ul class="gmore">${mr}</ul>`:''}</div>
+    <div class="gnav"><button class="xsbtn" id="rbgPrev" aria-label="Vorige stop">◀</button><span class="gpos">${G.i+1}/${S.length}</span><a class="gsrc gsrc2" href="${ref.url}" target="_blank" rel="noopener">📘 ${ref.lbl} ↗</a><button class="xsbtn gmain" id="rbgNext">Verder ▶</button></div>`;}
+function gStart(){if(!RB.open)return;G.on=true;G.S=gStops();G.i=-1;document.body.classList.add('rbg');$('rb').classList.add('hidden');
+  let w=$('rbg');if(!w){w=document.createElement('div');w.id='rbg';w.setAttribute('role','dialog');w.setAttribute('aria-label','Briefingvlucht');document.body.appendChild(w);
+    w.addEventListener('click',gClick);w.addEventListener('change',e=>{if(e.target.id==='rbgAlt'){RB.alt=+e.target.value;RB.alt2=null;rbRender();}if(e.target.id==='rbgAc'){RB.ac=e.target.value;RB.alt2=null;rbRender();}});}
+  w.innerHTML=gTop()+'<div id="rbgCard" aria-live="polite"></div>';gCard();}
+function gClick(e){const t=e.target.closest('button');if(!t)return;const id=t.id;if(t.classList.contains('gwhyb')){const q=$('rbgCard').querySelector('.gwhyt'),op=q.hidden;q.hidden=!op;t.setAttribute('aria-expanded',op);$('rbgCard').classList.toggle('why',op);return;}
+  if(id==='rbgClose'){gStop();rbClose();return;}if(id==='rbgGo'||id==='rbgNext')gGoto(G.i+1);else if(id==='rbgPrev')gGoto(Math.max(-1,G.i-1),true);else if(id==='rbgAgain')gGoto(0,true);
+  else if(t.dataset.k)gGoto(+t.dataset.k,true);else if(id==='rbgDl')gDownload();else if(id==='rbgTake'){RB.alt=+t.dataset.a;RB.alt2=null;rbRender();}}
+function gStop(){G.on=false;document.body.classList.remove('rbg');const w=$('rbg');if(w)w.remove();RB.ride=null;}
+// camera: vlieg mee tot de volgende stop (rbRideTick stopt daar vanzelf); terug of springen = direct naar het uitzicht op de stop
+function gView(d){const p=rbAt(d),q=rbAt(Math.min(RB.P.D,d+1.5)),y=RB.alt*FT*EXAG;let hx=q.x-p.x,hn=q.n-p.n;const l=Math.hypot(hx,hn)||1;hx/=l;hn/=l;
+  tweenCam(new THREE.Vector3(p.x-hx*5+hn*3,y+4.5,-(p.n-hn*5-hx*3)),new THREE.Vector3(p.x+hx*2.5,y*.4,-(p.n+hn*2.5)));if(RB.mk){RB.mk.visible=true;RB.mk.position.set(p.x,y,-p.n);RB.mk.rotation.y=Math.atan2(hx,hn);}}
+function gGoto(k,jump){const S=G.S;G.i=k;RB.ride=null;
+  if(k<0){gCard();rbOverview();return;}const d=k>=S.length?RB.P.D:Math.max(0,S[k].d-.6);
+  if(jump||REDUCED||!G.prev){G.prev=d;gView(Math.min(RB.P.D,d+.6));gCard();return;}
+  const from=k===0?0:Math.max(0,S[k-1].d-.6);G.prev=d;$('rbgCard').classList.add('flying');
+  RB.ride={d:from,v:Math.max(1.2,RB.P.D/30),lastK:-1,stop:d,onStop:()=>{$('rbgCard').classList.remove('flying');gView(Math.min(RB.P.D,d+.6));gCard();}};}
+// downloadbare briefing: één HTML-bestand (print als PDF), links direct naar de eAIP-paragraaf van deze AIRAC
+function gDownload(){const S=G.S.length?G.S:gStops(),D=RB.P.D,esc=t=>String(t).replace(/<button[^>]*>.*?<\/button>/g,'');
+  const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:-3000px;top:0;width:900px;height:240px';document.body.appendChild(cv);
+  const geo=drawProfile(cv,RB.P.map(s=>s.col.filter(f=>vis[f.group.id])),D,{alt:RB.alt,segs:[],legs:RB.pts.map((p,i)=>i?RB.P.legD.slice(0,i).reduce((a,b)=>a+b,0):0)});const img=cv.toDataURL('image/png');cv.remove();
+  const legs=RB.pts.slice(1).map((p,i)=>{const a=RB.pts[i],L=RB.P.legD[i],tt=(Math.atan2(p[0]-a[0],p[1]-a[1])*180/Math.PI+360)%360;return `<tr><td>${String.fromCharCode(65+i)} → ${String.fromCharCode(66+i)}</td><td>${rbKm(L)} km</td><td>${String(Math.round(tt)).padStart(3,'0')}°</td><td>±${gMin(L)} min</td></tr>`;}).join('');
+  const kn=[...new Map(S.flatMap(s=>s.items).filter(e=>['clr','call','tmz'].includes(e.it.kind)).map(e=>[gAction(e.it).replace(/<[^>]+>/g,''),`<tr><td>km ${rbKm(e.d)}</td><td>${e.it.f&&e.it.f.ident?short(e.it.f):''}</td><td><b>${gAction(e.it)}</b></td></tr>`])).values()].join('');
+  const rows=S.map((s,k)=>s.items.map((e,j)=>{const f=e.it.f||{},r=aipRef(e.it.key.startsWith('HG')?null:f);return `<tr class="o${e.c.o}"><td>${j?'':k+1}</td><td>km ${rbKm(e.d)}–${rbKm(e.e)}</td><td>${e.c.i} <b>${e.c.v}</b><br>${f.ident?short(f):(f.name||e.it.what)}${f.ident?' · '+f.loTxt+'–'+f.hiTxt:''}</td><td>${gAction(e.it)}<br><small>${esc(e.it.txt)}</small></td><td><a href="${r.url}">${r.lbl}</a></td></tr>`;}).join('')).join('');
+  const v=rbVerdict(),now=new Date().toLocaleString('nl-NL',{dateStyle:'long',timeStyle:'short'});
+  const html=`<!DOCTYPE html><html lang="nl"><meta charset="utf-8"><title>Briefing ${rbTitle()}</title><style>body{font:14px/1.45 system-ui,sans-serif;color:#1c2024;max-width:900px;margin:24px auto;padding:0 16px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:22px 0 6px;border-bottom:2px solid #1c2024}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}.o0 td:nth-child(3){border-left:6px solid #d55e00}.o1 td:nth-child(3){border-left:6px solid #cc79a7}.o2 td:nth-child(3){border-left:6px solid #e69f00}.o3 td:nth-child(3){border-left:6px solid #56b4e9}.disc{background:#fff4d6;border:2px solid #e69f00;border-radius:8px;padding:8px 10px;margin:10px 0}small{color:#4a4f55}img{width:100%;border:1px solid #ccc}@media print{a{color:#1c2024}}</style>
+<h1>Vluchtbriefing · ${rbTitle()}</h1><p>${rbKm(D)} km · ±${gMin(D)} min · ${rbFt(RB.alt)} · ${RB.ac==='glider'?'zweefvliegtuig':'motorvliegtuig'} · gemaakt ${now} · tijdstip luchtruim: ${TIMELABEL.replace(/^nu:\s*/,'')}</p>
+<div class="disc"><b>Geldigheid:</b> AIRAC ${AIRAC.nr}, ${AIRAC.from} t/m ${AIRAC.to} (eAIP LVNL). <b>NOTAMs: niet gecontroleerd</b> (nog niet gekoppeld). <b>Alleen voor educatie.</b> Een goede vluchtvoorbereiding is de verantwoordelijkheid van de vlieger zelf. De AIP en NOTAMs van LVNL zijn leidend. Vereenvoudigd: gebieden, tijden en frequenties kunnen afwijken.</div>
+<h2>Oordeel</h2><p>${v.i} <b>${v.t}</b> · ${v.s}${v.take?` · zonder klaring kan het op <b>${rbFt(v.take)}</b>`:''}</p>
+<h2>Kniebord: radio en transponder, in volgorde van de route</h2>${kn?`<table>${kn}</table>`:'<p>Geen radio of transponder nodig op deze hoogte.</p>'}
+<h2>Routedelen</h2><table><tr><th>Deel</th><th>Afstand</th><th>Ware koers</th><th>Tijd</th></tr>${legs}</table><p><small>Ware koers (TT), zonder variatie en wind.</small></p>
+<h2>Langs de route</h2>${rows?`<table><tr><th>#</th><th>Waar</th><th>Wat</th><th>Doen</th><th>Bron</th></tr>${rows}</table>`:'<p>Niets op deze hoogte.</p>'}
+<h2>Hoogteprofiel</h2><img src="${img}" alt="Hoogteprofiel langs de route">
+<h2>Nog zelf doen</h2><ul><li>NOTAMs en AIP SUP's controleren bij LVNL (eAIP: <a href="https://eaip.lvnl.nl/">eaip.lvnl.nl</a>).</li><li>Militaire gebieden: het dagelijkse luchtruimgebruiksplan (AUP/UUP).</li><li>Weer, brandstof/hoogte, massa en zwaartepunt, alternatieven.</li></ul>
+<p><small>Gemaakt met luchtruim3d.nl · luchtruim LVNL Geoportaal (CC BY 4.0) · kaart © OpenStreetMap-bijdragers.</small></p></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='briefing-'+rbTitle().replace(/[^\w]+/g,'-').toLowerCase().slice(0,60)+'.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);window.__lastBriefing=html;}
+
 function rbOverview(){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [x,n] of RB.pts){a=Math.min(a,x);b=Math.min(b,n);c=Math.max(c,x);d=Math.max(d,n);}const cx=(a+c)/2,cn=(b+d)/2,s=Math.max(8,c-a,d-b);
   tweenCam(new THREE.Vector3(cx,s*.75+4,-(cn-s*1.05)),new THREE.Vector3(cx,0,-(cn-s*.12)));}
-function rbClose(){rbHintClose();RB.open=false;RB.ride=null;RB.prep=false;$('rb').classList.add('hidden');document.body.classList.remove('rbopen');if($('xs').classList.contains('hidden'))document.body.classList.remove('xsopen');rbClear3D();$('rbCur').style.display='none';}
+function rbClose(){if(typeof G!=='undefined'&&G.on)gStop();rbHintClose();RB.open=false;RB.ride=null;RB.prep=false;$('rb').classList.add('hidden');document.body.classList.remove('rbopen');if($('xs').classList.contains('hidden'))document.body.classList.remove('xsopen');rbClear3D();$('rbCur').style.display='none';}
 // --- omweg: planner van de generator, alleen op verzoek en onder het laadscherm (zwaar werk) ---
 function rbDetour(){gatePrep('Omweg zoeken…',()=>{const out=[];let from=RB.pts[0],al=RB.sug??RB.alt;for(let i=1;i<RB.pts.length;i++){const r=planRoute(from,RB.pts[i],al,{ac:RB.ac,noClr:true,limit:150000});if(!r){RB.alt2=false;break;}if(out.length)r.shift();out.push(...r);al=r.length?r[r.length-1].alt:al;from=RB.pts[i];}
   if(RB.alt2!==false){out.len=out.reduce((t,p,k)=>k?t+Math.hypot(p.x-out[k-1].x,p.n-out[k-1].n):0,0);out.alts=[...new Set(out.map(p=>p.alt))];RB.alt2=out;}rbRender();});}
@@ -2578,7 +2709,7 @@ function rbRide(){if(RB.ride||RB.prep){RB.ride=null;RB.prep=false;$('rbRide').te
   (function wait(){if(!RB.prep)return;if(Object.values(TILE_ST).some(t=>t.state==='loading')&&performance.now()-t0<10000){setTimeout(wait,150);return;}
     gatePrep('Route klaarzetten…',()=>{for(const t of Object.values(TILE_ST)){if(t.group)t.group.visible=true;}});
     (function go(){if(!RB.prep)return;if(GATE&&GATE.on){setTimeout(go,100);return;}RB.prep=false;const T=Math.max(14,Math.min(40,RB.P.D/2.5));RB.ride={d:0,v:RB.P.D/T,lastK:-1};$('rbRide').textContent='⏸ Stop';})();})();}
-function rbRideTick(dt){const R=RB.ride;if(!R)return;R.d=Math.min(RB.P.D,R.d+R.v*dt);const p=rbAt(R.d),q=rbAt(Math.min(RB.P.D,R.d+2)),y=RB.alt*FT*EXAG;let hx=q.x-p.x,hn=q.n-p.n;const hl=Math.hypot(hx,hn);if(hl<1e-3){hx=0;hn=1;}else{hx/=hl;hn/=hl;}
+function rbRideTick(dt){const R=RB.ride;if(!R)return;R.d=Math.min(RB.P.D,R.d+R.v*dt);if(R.stop!=null&&R.d>=R.stop){R.d=R.stop;RB.ride=null;R.onStop();return;}/* briefingvlucht: stoppen bij de volgende stop */const p=rbAt(R.d),q=rbAt(Math.min(RB.P.D,R.d+2)),y=RB.alt*FT*EXAG;let hx=q.x-p.x,hn=q.n-p.n;const hl=Math.hypot(hx,hn);if(hl<1e-3){hx=0;hn=1;}else{hx/=hl;hn/=hl;}
   const cam=new THREE.Vector3(p.x-hx*6,y+3.2,-(p.n-hn*6)),k=Math.min(1,dt*2.5);camera.position.lerp(cam,k);controls.target.lerp(new THREE.Vector3(p.x+hx*3,y*.6,-(p.n+hn*3)),k);
   if(RB.mk){RB.mk.visible=true;RB.mk.position.set(p.x,y,-p.n);RB.mk.rotation.y=Math.atan2(hx,hn);}
   const g=RB.geo;if(g){const c=$('rbCur');c.style.display='block';c.style.left=(g.L+(g.W-g.L-4)*R.d/RB.P.D)+'px';}
