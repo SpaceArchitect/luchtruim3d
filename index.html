@@ -126,13 +126,19 @@
   #timePop{position:absolute;top:46px;left:0;z-index:9;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 12px;width:300px;display:flex;flex-wrap:wrap;gap:6px}
   #timePop.hidden{display:none}#timePop>button{flex:1 1 45%}#timePop>button.wide{flex:1 1 100%}#timePop>button.on{background:#1f4e8c;color:#fff}#timePop select{font-size:15px;min-height:40px}#timePop .hol{display:flex;align-items:center;gap:5px;font-weight:700}#timePop .hol input{width:20px;height:20px}#tSlide{width:100%;height:32px;accent-color:#1f4e8c}#tSlide::-webkit-slider-thumb{width:26px;height:26px}#timePop .ticks{position:relative;width:100%;height:14px;font-size:11px;color:#555;margin-top:-6px}#timePop .ticks span{position:absolute;transform:translateX(-50%)}#popWhat{width:100%;background:#f3f5f7;border-radius:8px;padding:6px 8px;line-height:1.45}
   #gtoast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:#3d2c00;color:#fff;font-weight:800;font-size:16px;padding:8px 14px;border-radius:10px;pointer-events:none;z-index:4}
-  body:not(.looking) #timeWhat{display:none}
+  #timeWhat{display:none}/* 6 dec KISS: altijd open blok overlapte de titel (desktop); dezelfde uitleg staat in het tijdmenu */
   @media (max-height:500px){#info .note{display:none}}
   @media (max-height:500px){#timeWhat{display:none}}/* Fleur 14 nov: liggend onoverzichtelijk; uitleg staat ook in het tijdmenu */
   @media (max-width:700px){#timeWhat{display:none}header .title{display:none}#timeBtn{font-size:13px}body.looking #tape{top:112px!important;height:28vh!important;transform:none!important}}
   body.big .lbl{font-size:16px}body.big .lbl.city{font-size:15px}body.big .lbl.road{font-size:14px}body.big #panel,body.big #info,body.big .banner,body.big #loc{font-size:17px}body.big .note{font-size:15px!important}
   .val{font-variant-numeric:tabular-nums;font-weight:650;min-width:64px;text-align:right}
-  .views{display:flex;gap:6px;flex-wrap:wrap}
+  /* ⚙ kort (6 dec, optie voor de testers via ?menu=kort): de vaak gebruikte keuzes bovenaan, de rest achter 'Meer instellingen' */
+  #quick,#moreSet>summary{display:none}body.menuKort #quick{display:block}body.menuKort #moreSet>summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer;margin-top:8px;border-top:1px solid #e3e6ea}
+  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1.5px solid #c9ced6;border-radius:10px;overflow:hidden}.seg button{min-height:44px;border:0;border-radius:0;background:#fff;font-size:14px;padding:4px 6px;line-height:1.15}.seg button+button{border-left:1px solid #c9ced6}.seg button.on{background:#0072b2;color:#fff}
+  .qbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.qbtns button{min-height:44px;font-size:14px;border-radius:8px;padding:4px 2px}@media (max-width:380px){.qbtns button,.seg button{font-size:13px}}
+  body.menuKort #moreSet>summary{list-style:none}body.menuKort #moreSet>summary::-webkit-details-marker{display:none}body.menuKort #moreSet>summary::before{content:'▸';display:inline-block;width:1.2em;transition:transform .15s}body.menuKort #moreSet[open]>summary::before{transform:rotate(90deg)}
+  body.menuKort #moreSet .flysec ~ h3:first-of-type{margin-top:6px}
+  .views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.views button{min-height:44px;padding:4px;white-space:normal;line-height:1.15}#panel>.xsbtn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none;color:inherit}/* 6 dec: knoppen in ⚙ even breed en uitgelijnd */
   .clsleg{margin:2px 0 8px 22px;padding:6px 8px;background:#f4f6f8;border-radius:8px}.clsleg .row{margin:3px 0;font-size:12px}.clsleg .sw{width:12px;height:12px}
   #compass{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:300px;height:34px;pointer-events:none}
   .banner{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:min(560px,94vw);background:var(--panel);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:8px 12px;font-size:13px;border-left:6px solid #30a46c;pointer-events:none}
@@ -191,15 +197,30 @@
   #info .item .lim{font-weight:650;font-variant-numeric:tabular-nums}
   #info .item p{margin:4px 0;line-height:1.4}
   #info .close{float:right;padding:2px 8px}
-  .pick{display:grid;gap:8px;margin:10px 0 4px}
-  .tile{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 12px;text-align:left;font-size:16px;line-height:1.25;border:1.5px solid #d6dadf;border-radius:12px;background:#fff}
-  .tile>span:not(.ti){display:flex;flex-direction:column}.tile .ti{font-size:26px;line-height:1}.tile small{color:#4f565e;font-size:12.5px}
-  .tile.fly{flex-wrap:wrap}.tile.fly>span:nth-child(2){flex:1}.acrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
-  .acrow button{min-height:44px;font-size:14.5px;padding:4px;display:flex;align-items:center;justify-content:center;gap:4px}
-  .tile.day{background:#fff8e6;border-color:#e6b800}
-  .more{display:grid;grid-template-columns:1fr 1fr;gap:8px}.more button{min-height:44px;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:4px 6px}
-  #modal.acOnly .wel,#modal.acOnly .disc,#modal.acOnly h2{display:none}#modal.acOnly .tile.fly{border:0;padding:0}
-  @media (orientation:landscape) and (max-height:500px){#modal{padding:8px}#modal .box{max-width:760px;width:100%;padding:10px 14px;max-height:100%;overflow:auto}#modal h2{display:none}#modal .disc{margin:0 0 8px;padding:4px 8px;font-size:13px}.pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}.tile{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:8px;font-size:15.5px}.tile>span:not(.ti){align-items:center}.tile .ti{font-size:24px}.tile small{display:none}.tile.fly{flex-wrap:nowrap}.tile.fly>span:nth-child(2){flex:0}.acrow{grid-template-columns:1fr;gap:6px}.acrow button{min-height:44px}.more{grid-column:1/-1}#modal .note{display:none}}/* 6 dec (Christian: liggend kan beter): drie gelijke kolommen, toestellen onder elkaar */
+  /* startscherm (6 dec, KISS B): elke kaart dezelfde opbouw = kop (icoon + titel) · uitleg · eventueel knoppen; alles op één raster */
+  #modal .pick{display:grid;gap:10px;margin:12px 0 10px}
+  #modal .card{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px 14px;text-align:left;border:1.5px solid #d6dadf;border-radius:12px;background:#fff;font-size:16px;line-height:1.25;min-height:44px}
+  #modal button.card:hover,#modal .acrow button:hover,#modal .more button:hover{border-color:#0072b2}
+  #modal .card .hd{display:flex;align-items:center;gap:10px}#modal .card .hd b{font-size:17px}
+  #modal .ico{width:24px;height:24px;flex:none;color:#0072b2}#modal .card.day .ico{color:#8a6100}
+  #modal .card small{display:block;color:#4f565e;font-size:13px;padding-left:34px}
+  #modal .card.day{background:#fff8e6;border-color:#e6b800}
+  #modal .acrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+  #modal .acrow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 4px;font-size:14.5px;border-radius:10px}
+  #modal .acico{width:34px;height:17px}
+  #modal .more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #modal .more button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-size:15px;border-radius:12px;white-space:nowrap}
+  #modal.acOnly .card:not(.fly),#modal.acOnly .more,#modal.acOnly .disc,#modal.acOnly h2,#modal.acOnly #flySub{display:none}#modal.acOnly .card.fly{border:0;padding:0}#modal.acOnly .box{max-width:380px;width:100%}#modal.acOnly .pick{grid-template-columns:1fr!important}#modal.acOnly .acrow{grid-template-columns:repeat(3,minmax(0,1fr))!important}#modal.acOnly .acrow button{flex-direction:column!important;min-height:56px}#modal.acOnly .card .hd{flex-direction:row!important}#modal.acOnly .card .hd b{min-height:0!important}
+  @media (min-width:700px) and (min-height:560px){#modal .box{max-width:480px;width:100%}}
+  @media (max-width:380px){#modal .box{padding:16px}#modal .more button{font-size:14px;gap:5px;padding:4px}#modal .more .ico{width:20px;height:20px}}
+  /* liggend (telefoon): drie gelijke kolommen, koppen op één lijn, toestellen onder elkaar */
+  @media (orientation:landscape) and (max-height:500px){#modal{padding:8px}#modal .box{max-width:760px;width:100%;padding:12px 16px;max-height:100%;overflow:auto}#modal h2{display:none}
+    #modal .disc{margin:0;padding:5px 10px;font-size:13px}#modal .pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+    #modal .card{justify-content:flex-start;padding:8px 10px;gap:4px}#modal .card .hd{flex-direction:column;gap:2px;text-align:center}#modal .lx{display:none}#modal .card small{margin-top:2px}#modal .ico{width:22px;height:22px}#modal .card .hd b{font-size:15.5px}
+    #modal .card small{padding-left:0;text-align:center;font-size:12.5px}#modal .card.fly #flySub{display:none}
+    #modal .acrow{grid-template-columns:1fr;gap:5px;margin-top:0}#modal .acrow button{flex-direction:row;min-height:44px;gap:8px}
+    #modal .more{gap:8px}#modal .more button{min-height:44px}}
+  @media (max-width:480px){header{gap:6px}#timeBtn .tnu{display:none}#btnRoute{display:none}}@media (max-width:360px){#timeBtn .tdag{display:none}#btnBig{display:none}#panel .row:has(#optBig),#panel .row:has(#optHC){display:flex!important}}/* 6 dec: bovenbalk past op elke telefoon (was op Pixel 7 al 4 px te breed → hele pagina breder dan het scherm) */
   #modal{position:absolute;inset:0;background:rgba(20,24,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
   #modal .box{background:#fff;border-radius:14px;max-width:440px;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.5}
   #modal h2{margin:0 0 8px;font-size:18px}
@@ -278,6 +299,16 @@
   <button id="btnHome" aria-label="Home: terug naar het keuzescherm" title="Home">⌂<span class="bl"> Home</span></button><button id="btnMode" style="visibility:hidden">Vliegen</button><button id="btnRoute" aria-label="Routebriefing: route aantikken">🧭<span class="bl"> Route</span></button><button id="btnBig" aria-label="Grote letters aan of uit" title="Grote letters">Aa</button><button id="btnPanel" aria-label="Weergave">⚙<span class="bl"> Weergave</span></button>
 </header>
 <div id="panel" class="hidden">
+  <div id="quick">
+  <h3>Ik vlieg tot</h3>
+  <div class="seg" id="segBand" role="group" aria-label="Ik vlieg tot"><button data-v="3000">3000 ft</button><button data-v="4500">4500 ft</button><button data-v="6500">FL065</button><button data-v="">Alles</button></div>
+  <p class="note">Luchtruim dat helemaal boven jouw hoogte begint, wordt vaag. Het blijft er wel.</p>
+  <h3>Landschap</h3>
+  <div class="seg" id="segScene" role="group" aria-label="Landschap"><button data-v="rustig">Rustig</button><button data-v="rijk">Rijk</button></div>
+  <p class="note">Rijk = met herkenningspunten en iconische gebouwen.</p>
+  <div class="qbtns"><button data-q="btnTour">Rondleiding</button><button data-q="btnQuiz">Quiz</button><button data-q="btnFeedback">Feedback</button></div>
+  </div>
+  <details id="moreSet" open><summary>Meer instellingen</summary>
   <div class="flysec"><h3>Vliegen</h3>
   <div class="row"><input type="range" id="tempo" min="0" max="6" step="1" value="2"><span class="val" id="tempoVal"></span></div>
   <p class="note">Tempo: ×1 is echte snelheid. Ook met scrollen of + en −.</p>
@@ -322,6 +353,7 @@
   <p class="note" id="pgMsg" role="status" aria-live="polite"></p>
   <h3>Over</h3>
   <p class="note">Bronnen: luchtruim LVNL Geoportaal (CC BY 4.0, AIRAC 26 nov 2026) · kaart © OpenStreetMap-bijdragers (ODbL).</p>
+  </details>
 </div>
 <div id="info"></div>
 <canvas id="compass"></canvas><div id="north" title="Noorden" style="position:absolute;right:14px;bottom:20px;width:44px;height:44px;border-radius:50%;transform:scale(var(--ns,1));transform-origin:bottom right;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(0,0,0,.2);display:none;align-items:center;justify-content:center;pointer-events:none;z-index:6"><div id="northIn" style="font:800 13px system-ui;color:#c62828;text-align:center;line-height:1">▲<br><span style="color:#222">N</span></div></div>
@@ -340,12 +372,12 @@
   <h2>Luchtruim in 3D</h2>
   <p class="disc">⚠ <b>Alleen voor educatie.</b> De AIP van LVNL is leidend.</p>
   <div class="pick">
-    <button class="tile wel" data-ac="map"><span class="ti" aria-hidden="true">🗺️</span><span><b>Kaart</b><small>Tik op de grond: wat hangt erboven?</small></span></button>
-    <div class="tile fly"><span class="ti" aria-hidden="true">✈️</span><span><b>Vliegen</b><small id="flySub">Missies, elk met één leerdoel</small></span>
-      <div class="acrow" role="group" aria-label="Kies je toestel"><button data-ac="glider"><svg viewBox="0 0 40 20" width="30" height="15" aria-hidden="true"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg> Zweef</button><button data-ac="motor"><svg viewBox="0 0 40 20" width="30" height="15" aria-hidden="true"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg> Motor</button><button data-ac="balloon"><svg viewBox="0 0 20 26" width="17" height="22" aria-hidden="true"><ellipse cx="10" cy="9" rx="8" ry="9" fill="currentColor"/><path d="M5 16l3 5h4l3-5" stroke="currentColor" fill="none"/><rect x="7.5" y="21" width="5" height="4" fill="currentColor"/></svg> Ballon</button></div></div>
-    <button class="tile wel day" data-tile="day"><span class="ti" aria-hidden="true">📅</span><span><b>Uitdaging van vandaag</b><small id="dayTxt">Voor iedereen dezelfde</small></span></button>
-    <div class="more wel"><button data-tile="tour">🎬 Rondleiding</button><button data-tile="quiz">❓ Waar ben ik?</button></div>
+    <button class="card" data-ac="map"><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><b>Kaart</b></span><small>Tik op de grond: wat hangt erboven?</small></button>
+    <div class="card fly"><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4 11l8-2 8 2M9 20l3-1 3 1"/></svg><b>Vliegen</b></span><small id="flySub">Missies, elk met één leerdoel</small>
+      <div class="acrow" role="group" aria-label="Vliegen: kies je toestel"><button data-ac="glider"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg><span>Zweef</span></button><button data-ac="motor"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg><span>Motor</span></button><button data-ac="balloon"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><ellipse cx="20" cy="7.5" rx="6.5" ry="7" fill="currentColor"/><path d="M16 13l2.5 3.5h3L24 13" stroke="currentColor" fill="none"/><rect x="18" y="16.5" width="4" height="3" fill="currentColor"/></svg><span>Ballon</span></button></div></div>
+    <button class="card day" data-tile="day"><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Uitdaging<span class="lx"> van vandaag</span></b></span><small id="dayTxt">Voor iedereen dezelfde</small></button>
   </div>
+  <div class="more"><button data-tile="tour"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg><span>Rondleiding</span></button><button data-tile="quiz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/></svg><span>Waar ben ik?</span></button></div>
   <button id="ok" style="display:none">ok</button>
 </div></div>
 
@@ -1160,7 +1192,7 @@ function applyTime(){const t=localTime();const wk=t.dow>=1&&t.dow<=5&&!t.hol;
   {const e=t.min>=18*60&&t.min<22*60,up=sup0322Cls('EHMCC2DU',t);what.push('Lelystad TMA 3–5 en Nieuw Milligen TMA B/C2/E (SUP 03/2022): '+(e?'klasse <b>D</b>, klaring van Lelystad Arrival 134.530':'klasse <b>E</b> (18–22 uur D), FIS Dutch MIL Info 132.350'+(up==='D'?'; Nieuw Milligen C2/E boven FL065 blijft <b>D</b>':'')));}/* 5 dec: het D-deel boven FL065 is op werkdagen buiten 18–22 nog D (SUP noot 3) */
   {const u=udpNow(t);what.push(`Zweef, MLA, MLH: alleen VFR binnen de UDP, vandaag ${hm(u.from)}–${hm(u.to)} (GEN 2.7, ENR 1.2)${u.inUdp?'':' · <b>nu buiten de UDP</b>'}`);}
   what.push('Transponder (TMZ D) vanaf <b>'+(tmzLow?'1200':'2500')+' ft</b>');
-  const el=document.getElementById('timeTxt');if(el){el.innerHTML=t.label+'<span class="utc"> ('+hm(((t.min-utcOffsetMin())%1440+1440)%1440)+' UTC)</span>';document.getElementById('timeWhat').innerHTML=what.join('<br>');const pw=document.getElementById('popWhat');if(pw)pw.innerHTML=what.join('<br>');syncTimeUI(t);}
+  const el=document.getElementById('timeTxt');if(el){el.innerHTML=t.label.replace(/^nu: /,'<span class="tnu">nu: </span>').replace(/^((?:<span class="tnu">nu: <\/span>)?)(ma|di|wo|do|vr|za|zo) /,'$1<span class="tdag">$2 </span>')+'<span class="utc"> ('+hm(((t.min-utcOffsetMin())%1440+1440)%1440)+' UTC)</span>';document.getElementById('timeWhat').innerHTML=what.join('<br>');const pw=document.getElementById('popWhat');if(pw)pw.innerHTML=what.join('<br>');syncTimeUI(t);}
   if(changed&&typeof build==='function'){build();}}
 let TIMELABEL='';
 /* RT per blok (BACKLOG P3, 28 nov): wat je op de radio en met de transponder doet. CTR = klaring, RMZ = tweewegcontact zonder klaring,
@@ -1950,6 +1982,14 @@ const leaveWelcome=()=>{$('modal').style.display='none';document.body.classList.
 document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dataset.tile;
   if(t==='day'){CHOICE='day';document.querySelector(`#modal .acrow [data-ac=${dayAc()}]`).click();return;}
   leaveWelcome();if(t==='tour')tourStart();else if(t==='quiz')qzStart();});
+/* ⚙ kort (6 dec): bedient de bestaande schakelaars, zodat beide menu's hetzelfde doen */
+{if(/[?&]menu=kort\b/.test(location.search)){document.body.classList.add('menuKort');$('moreSet').open=false;}
+ const fire=(el,v)=>{if(el.type==='checkbox'){if(el.checked!==v){el.checked=v;el.dispatchEvent(new Event('change'));}}else{el.value=v;el.dispatchEvent(new Event('change'));el.dispatchEvent(new Event('input'));}};
+ const segSync=()=>{const b=$('band').value;document.querySelectorAll('#segBand button').forEach(x=>x.classList.toggle('on',x.dataset.v===b));const rijk=$('optLm').checked;document.querySelectorAll('#segScene button').forEach(x=>x.classList.toggle('on',(x.dataset.v==='rijk')===rijk));};
+ document.querySelectorAll('#segBand button').forEach(x=>x.onclick=()=>{fire($('band'),x.dataset.v);segSync();});
+ document.querySelectorAll('#segScene button').forEach(x=>x.onclick=()=>{const r=x.dataset.v==='rijk';fire($('optLm'),r);fire($('optTour'),r);segSync();});
+ document.querySelectorAll('#quick [data-q]').forEach(x=>x.onclick=()=>$(x.dataset.q).click());
+ $('btnPanel').addEventListener('click',()=>setTimeout(segSync,0));segSync();}
 $('btnHome').onclick=goHome;
 setTimeout(tilesProgress,0);/* na de hele module: dayStreak e.a. bestaan dan */
 document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(b.dataset.ac!=='map')autoTilt();$('modal').style.display='none';$('modal').classList.remove('acOnly');document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');let a=b.dataset.ac;
