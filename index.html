@@ -26,7 +26,7 @@
   #quiz{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(560px,94vw);max-height:46vh;overflow:auto;background:#0b3a6e;color:#fff;border-radius:12px;padding:10px 12px;z-index:9;font-size:15px;line-height:1.4;box-shadow:0 4px 18px rgba(0,0,0,.25)}#quiz.hidden{display:none}#quiz .qtop{display:flex;justify-content:space-between;align-items:center;font-weight:700}#quiz .xsbtn{margin:0;color:#0b3a6e}#quiz .tourbtns{display:flex;justify-content:space-between;margin-top:8px}
   #quizOpts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#quiz .qopt{min-height:44px;padding:8px 10px;border-radius:8px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:14px;text-align:left;cursor:pointer}#quiz .qopt.good{background:#0b6e3a;border-color:#8fe3b0}#quiz .qopt.bad{background:#8a1c1c;border-color:#ffb3b3}#quiz .qopt:disabled{cursor:default;opacity:1}
   #quizWhy{margin-top:6px;font-size:13.5px}#quizWhy .free{display:block;margin-top:4px;background:#fff;color:#1c2024;border-radius:6px;padding:4px 8px}#quizWhy small{display:block;opacity:.8;margin-top:2px}#quizTxt small{opacity:.8}
-  @media (max-width:340px){#quizOpts{grid-template-columns:1fr}}#quiz .qopt{font-size:13.5px;line-height:1.25}
+  @media (max-width:340px){#quizOpts{gap:4px}#quiz .qopt{font-size:12.5px!important;padding:6px!important}}#quiz .qopt{font-size:13.5px;line-height:1.25}
   body.quiz #tape,body.quiz #info,body.quiz #relaxChip{visibility:hidden}
   #rb{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;width:min(760px,96vw);max-height:46vh;overflow:auto;background:var(--panel);border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.2);padding:8px 10px 6px;z-index:8}#rb.hidden,#rbHint.hidden{display:none}#rb .xshead{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px;position:sticky;top:-8px;background:var(--panel);z-index:1}#rb .close{min-width:44px;min-height:44px}
   #rb .rbctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}#rb .rbctl select{min-height:44px;font-size:14px}#rb .rbctl .xsbtn{margin-top:0}
@@ -45,7 +45,7 @@
   .lbl b{font-weight:650}
   .lbl .lim{color:var(--muted);font-variant-numeric:tabular-nums}
   .lbl.city{background:none;box-shadow:none;border:none;color:#2b2f33;font-size:12px;font-weight:600;text-shadow:0 0 3px #fff,0 0 3px #fff;padding:0}
-  .lbl.af{background:#1c2024;color:#fff;border-left:none;font-size:10.5px;font-weight:600;padding:2px 6px}
+  .lbl.af{background:#1c2024;color:#fff;border-left:none;font-size:12px;font-weight:600;padding:2px 6px}
   .lbl.af.gld{background:#2f7a3c}
   .lbl.tick{background:none;box-shadow:none;border:none;font-size:10.5px;font-weight:650;color:#1c2024;text-shadow:0 0 3px #fff,0 0 3px #fff;padding:0;transform-origin:left}
   .lbl.tick.key{color:#b42318}
@@ -89,9 +89,9 @@
   @media (min-width:701px){#panel{top:104px!important;max-height:calc(100% - 114px)!important}}
   @media (max-width:700px){body.looking #north{bottom:auto!important;top:112px!important;right:auto!important;left:10px!important}#info .note{display:none}#info{max-height:36%!important}}
   body.hc .lbl,body.hc .lbl *{text-shadow:none!important;box-shadow:none!important;filter:none!important}body.hc .lbl{padding:2px 6px!important;border-radius:3px}
-  .lbl.city.town{font-size:11px;font-weight:500;color:#3a3f45}body.big .lbl.city.town{font-size:13px}body.hc .banner,body.hc #loc,body.hc #panel,body.hc button{background:#fff!important;color:#000!important;border:2px solid #000!important}body.hc .banner .notice{background:#000!important;color:#fff!important}.relaxpick{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:15px;padding:6px 2px}.relaxpick input{width:20px;height:20px}.disc{background:#fff4d6;border:2px solid #d6a700;border-radius:8px;padding:8px 10px;font-size:14px;margin:0 0 10px}.banner .task{font-size:12px;font-weight:600;color:#0b3a6e;margin-bottom:3px}.banner .task .q{font-weight:500;color:#3a4a5e}#btnMode,#btnBig,#btnPanel,#timebar{position:relative;z-index:35}@media (max-width:600px){#timeTxt{white-space:nowrap;font-size:13px}#timeTxt .utc{display:none}.note.kb{display:none}}@media (min-width:601px){.note.touch{display:none}}.banner .tap{display:none}@media (max-width:600px){.banner{pointer-events:auto;cursor:pointer}.banner:not(.open):not(.noticeonly) .extra,.banner:not(.open):not(.noticeonly) .above{display:none}.banner:not(.open):not(.noticeonly) .head::after{content:' ▾';opacity:.6}#loc .mh{display:none}}.banner.noticeonly{border-left-color:#0b3a6e!important;padding:4px}.banner.noticeonly .notice{margin:0;font-size:15px;line-height:1.4}.banner .notice small{opacity:.8}.banner .notice a{color:#ffd23f;pointer-events:auto;text-decoration:underline}.banner button{pointer-events:auto}
+  .lbl.city.town{font-size:12px;font-weight:500;color:#3a3f45}body.big .lbl.city.town{font-size:13px}body.hc .banner,body.hc #loc,body.hc #panel,body.hc button{background:#fff!important;color:#000!important;border:2px solid #000!important}body.hc .banner .notice{background:#000!important;color:#fff!important}.relaxpick{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:15px;padding:6px 2px}.relaxpick input{width:20px;height:20px}.disc{background:#fff4d6;border:2px solid #d6a700;border-radius:8px;padding:8px 10px;font-size:14px;margin:0 0 10px}.banner .task{font-size:12px;font-weight:600;color:#0b3a6e;margin-bottom:3px}.banner .task .q{font-weight:500;color:#3a4a5e}#btnMode,#btnBig,#btnPanel,#timebar{position:relative;z-index:35}@media (max-width:600px){#timeTxt{white-space:nowrap;font-size:13px}#timeTxt .utc{display:none}.note.kb{display:none}}@media (min-width:601px){.note.touch{display:none}}.banner .tap{display:none}@media (max-width:600px){.banner{pointer-events:auto;cursor:pointer}.banner:not(.open):not(.noticeonly) .extra,.banner:not(.open):not(.noticeonly) .above{display:none}.banner:not(.open):not(.noticeonly) .head::after{content:' ▾';opacity:.6}#loc .mh{display:none}}.banner.noticeonly{border-left-color:#0b3a6e!important;padding:4px}.banner.noticeonly .notice{margin:0;font-size:15px;line-height:1.4}.banner .notice small{opacity:.8}.banner .notice a{color:#ffd23f;pointer-events:auto;text-decoration:underline}.banner button{pointer-events:auto}
   #info .close{min-width:44px;min-height:44px;font-size:18px}
-  #info.mini>:not(.ptitle):not(.free):not(.close):not(.hgnote){display:none}#info .more{display:inline-block;margin-left:6px;min-height:32px;padding:2px 10px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;font:600 13px system-ui;cursor:pointer}#info.mini .free{cursor:pointer}
+  #info.mini>:not(.ptitle):not(.free):not(.close):not(.hgnote){display:none}#info .more{display:inline-block;margin-left:6px;min-height:44px;min-width:44px;padding:2px 10px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;font:600 13px system-ui;cursor:pointer}#info.mini .free{cursor:pointer}
   #info .ptitle{margin:4px 0 6px;font-size:16px}
   #info details.item{border-left:6px solid #999;padding:6px 0 6px 10px;margin:6px 0;background:#fafbfc;border-radius:4px}
   #info details summary{cursor:pointer;font-weight:650;list-style:none;font-size:14px}
@@ -116,23 +116,29 @@
   .lbl .lim{color:#2b2f33!important;font-weight:650}
   .lbl.water{color:#174f8f!important;font-size:12.5px!important;font-weight:700!important;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff!important}
   #ctrl{grid-template-columns:repeat(3,62px)!important;grid-template-rows:repeat(3,50px)!important}
-  #ctrl button small{display:block;font-size:10.5px;font-weight:700;line-height:1}
-  #ctrl #tSlow::after{content:'trager';display:block;font-size:10px}#ctrl #tFast::after{content:'sneller';display:block;font-size:10px}
+  #ctrl button small{display:block;font-size:12px;font-weight:700;line-height:1}
+  #ctrl #tSlow::after{content:'trager';display:block;font-size:12px}#ctrl #tFast::after{content:'sneller';display:block;font-size:12px}
   #tChip{bottom:178px!important}
-  .lbl .off{background:#1c2024;color:#fff;border-radius:3px;padding:0 4px;font-size:10.5px;font-weight:700}
+  .lbl .off{background:#1c2024;color:#fff;border-radius:3px;padding:0 4px;font-size:11.5px;font-weight:700}
   #timebar{pointer-events:auto;position:relative;max-width:330px;z-index:7}
   #timeBtn{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
   #timeWhat{background:var(--panel);border-radius:8px;padding:5px 9px;margin-top:4px;font-size:12.5px;line-height:1.45;box-shadow:0 2px 8px rgba(0,0,0,.12)}
   #timePop{position:absolute;top:46px;left:0;z-index:9;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 12px;width:300px;display:flex;flex-wrap:wrap;gap:6px}
   #timePop.hidden{display:none}#timePop>button{flex:1 1 45%}#timePop>button.wide{flex:1 1 100%}#timePop>button.on{background:#1f4e8c;color:#fff}#timePop select{font-size:15px;min-height:40px}#timePop .hol{display:flex;align-items:center;gap:5px;font-weight:700}#timePop .hol input{width:20px;height:20px}#tSlide{width:100%;height:32px;accent-color:#1f4e8c}#tSlide::-webkit-slider-thumb{width:26px;height:26px}#timePop .ticks{position:relative;width:100%;height:14px;font-size:11px;color:#555;margin-top:-6px}#timePop .ticks span{position:absolute;transform:translateX(-50%)}#popWhat{width:100%;background:#f3f5f7;border-radius:8px;padding:6px 8px;line-height:1.45}
   #gtoast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:#3d2c00;color:#fff;font-weight:800;font-size:16px;padding:8px 14px;border-radius:10px;pointer-events:none;z-index:4}
-  body:not(.looking) #timeWhat{display:none}
+  #timeWhat{display:none}/* 6 dec KISS: altijd open blok overlapte de titel (desktop); dezelfde uitleg staat in het tijdmenu */
   @media (max-height:500px){#info .note{display:none}}
   @media (max-height:500px){#timeWhat{display:none}}/* Fleur 14 nov: liggend onoverzichtelijk; uitleg staat ook in het tijdmenu */
   @media (max-width:700px){#timeWhat{display:none}header .title{display:none}#timeBtn{font-size:13px}body.looking #tape{top:112px!important;height:28vh!important;transform:none!important}}
   body.big .lbl{font-size:16px}body.big .lbl.city{font-size:15px}body.big .lbl.road{font-size:14px}body.big #panel,body.big #info,body.big .banner,body.big #loc{font-size:17px}body.big .note{font-size:15px!important}
   .val{font-variant-numeric:tabular-nums;font-weight:650;min-width:64px;text-align:right}
-  .views{display:flex;gap:6px;flex-wrap:wrap}
+  /* ⚙ kort (6 dec, optie voor de testers via ?menu=kort): de vaak gebruikte keuzes bovenaan, de rest achter 'Meer instellingen' */
+  #quick,#moreSet>summary{display:none}body.menuKort #quick{display:block}body.menuKort #moreSet>summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer;margin-top:8px;border-top:1px solid #e3e6ea}
+  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1.5px solid #c9ced6;border-radius:10px;overflow:hidden}.seg button{min-height:44px;border:0;border-radius:0;background:#fff;font-size:14px;padding:4px 6px;line-height:1.15}.seg button+button{border-left:1px solid #c9ced6}.seg button.on{background:#0072b2;color:#fff;font-weight:600}.seg button.on::before{content:'✓ '}.qbtns.one{grid-template-columns:1fr}
+  .qbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.qbtns button{min-height:44px;font-size:14px;border-radius:8px;padding:4px 2px}@media (max-width:380px){.qbtns button,.seg button{font-size:13px}}
+  body.menuKort #moreSet>summary{list-style:none}body.menuKort #moreSet>summary::-webkit-details-marker{display:none}body.menuKort #moreSet>summary::before{content:'▸';display:inline-block;width:1.2em;transition:transform .15s}body.menuKort #moreSet[open]>summary::before{transform:rotate(90deg)}
+  body.menuKort #moreSet .flysec ~ h3:first-of-type{margin-top:6px}
+  .views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.views button{min-height:44px;padding:4px;white-space:normal;line-height:1.15}#panel>.xsbtn,#moreSet>.xsbtn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none;color:inherit}/* 6 dec: knoppen in ⚙ even breed en uitgelijnd */
   .clsleg{margin:2px 0 8px 22px;padding:6px 8px;background:#f4f6f8;border-radius:8px}.clsleg .row{margin:3px 0;font-size:12px}.clsleg .sw{width:12px;height:12px}
   #compass{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:300px;height:34px;pointer-events:none}
   .banner{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:min(560px,94vw);background:var(--panel);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:8px 12px;font-size:13px;border-left:6px solid #30a46c;pointer-events:none}
@@ -149,7 +155,7 @@
   #mini{width:200px;height:144px;border-radius:8px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.15)}
   #loc{margin-top:6px;background:var(--panel);border-radius:8px;padding:5px 9px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:min(560px,calc(100vw - 260px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* #7: statusregel altijd één regel; wat niet past valt achteraan weg (tijd staat ook op de tijdknop) */
   @media (max-width:700px),(max-height:500px){#loc .pz,#loc .tl{display:none}}/* #7: pauze zie je aan ▶ Start, tijd op de tijdknop */
-  #ctrl #btnLoop{grid-column:3;grid-row:1;font-size:15px;line-height:1}#ctrl #btnLoop small{display:block;font-size:10px}body.bal #btnLoop{visibility:hidden}
+  #ctrl #btnLoop{grid-column:3;grid-row:1;font-size:15px;line-height:1}#ctrl #btnLoop small{display:block;font-size:12px}body.bal #btnLoop{visibility:hidden}
   body:not(.flying) #btnCam{display:none}@media (pointer:coarse){#btnCam small{display:none}}#btnCam small{display:block;font-size:10px;font-weight:500;color:#60646c}
   #btnCam{position:absolute;right:10px;bottom:200px;z-index:12;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid #c9ced6;background:#fff;font:600 13px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.15)}
   .vario{padding:0 5px;border-radius:4px}.vario.up{background:#d6f5e3;color:#18794e}.vario.dn{background:#fde2e1;color:#b42318}
@@ -161,16 +167,17 @@
   body.looking #north{display:flex!important}
   body{-webkit-user-select:none;user-select:none}
   @media (min-width:701px){#north{--ns:1.4}}
-  body.welcome #btnMode,body.welcome #btnRoute,body.flying #btnRoute,body.onlyfly #btnRoute,body.welcome #btnBig,body.welcome #btnPanel,body.welcome #a11y{visibility:hidden!important}
+  body.welcome #btnHome,body.welcome #btnMode,body.welcome #btnRoute,body.flying #btnRoute,body.onlyfly #btnRoute,body.welcome #btnBig,body.welcome #btnPanel,body.welcome #a11y{visibility:hidden!important}
   body.looking #loc{display:none}
-  #panel .row:has(#optTape),#panel .row:has(#optMini),#panel .row:has(#optBig),#panel .row:has(#optPw),#panel .row:has(#optRelax),#panel .row:has(#optHC){display:none}
+  #panel .row:has(#optTape),#panel .row:has(#optMini),#panel .row:has(#optBig),#panel .row:has(#optPw),#panel .row:has(#optHC){display:none}
   #info{z-index:6}
   .banner{z-index:8}
   @media (min-width:701px){#info{top:108px!important}}
   @media (max-width:700px){#compass{width:200px;top:58px}.banner{top:96px;font-size:12px}.banner .head{font-size:13px}#tape{width:104px;height:38vh;top:46%}#mini{width:120px;height:86px}#miniwrap{bottom:160px}#loc{max-width:200px;font-size:11px}}
-  .lbl.road{background:#c8102e;color:#fff;border:none;font-weight:700;padding:1px 5px;border-radius:3px;font-size:11.5px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
-  .lbl.water{background:none;box-shadow:none;border:none;color:#2a6bb3;font-style:italic;font-weight:600;font-size:11px;text-shadow:0 0 3px #fff,0 0 3px #fff;padding:0}
-  .lbl.vrp{border-left:none;border-radius:4px;background:#1d4f91;color:#fff;font-weight:700;font-size:11.5px;letter-spacing:.04em}
+  .lbl.road{background:#c8102e;color:#fff;border:none;font-weight:700;padding:1px 5px;border-radius:3px;font-size:12px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .lbl.water{background:none;box-shadow:none;border:none;color:#2a6bb3;font-style:italic;font-weight:600;font-size:12px;text-shadow:0 0 3px #fff,0 0 3px #fff;padding:0}
+  .lbl.vrp{border-left:none;border-radius:4px;background:#1d4f91;color:#fff;font-weight:700;font-size:12px;letter-spacing:.04em}
+  .lbl.pin{z-index:2}
   .lbl.lm{border-left:none;border-radius:12px;background:#fff6e6;color:#4a3410;font-style:italic;font-weight:650;font-size:12.5px;box-shadow:0 0 0 1.5px #8a6a3a}
   #tape.off,#mini.off{display:none}
   .banner .chips{display:none}
@@ -190,7 +197,30 @@
   #info .item .lim{font-weight:650;font-variant-numeric:tabular-nums}
   #info .item p{margin:4px 0;line-height:1.4}
   #info .close{float:right;padding:2px 8px}
-  #modal{position:absolute;inset:0;background:rgba(20,24,28,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  /* startscherm (6 dec, KISS B): elke kaart dezelfde opbouw = kop (icoon + titel) · uitleg · eventueel knoppen; alles op één raster */
+  #modal .pick{display:grid;gap:10px;margin:12px 0 10px}
+  #modal .card{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px 14px;text-align:left;border:1.5px solid #d6dadf;border-radius:12px;background:#fff;font-size:16px;line-height:1.25;min-height:44px}
+  #modal button.card:hover,#modal .acrow button:hover,#modal .more button:hover{border-color:#0072b2}
+  #modal .card .hd{display:flex;align-items:center;gap:10px}#modal .card .hd b{font-size:17px}
+  #modal .ico{width:24px;height:24px;flex:none;color:#0072b2}#modal .card.day .ico{color:#8a6100}
+  #modal .card small{display:block;color:#4f565e;font-size:13px;padding-left:34px}
+  #modal .acrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+  #modal .acrow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 4px;font-size:14.5px;border-radius:10px}
+  #modal .acico{width:34px;height:17px}
+  #modal .more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #modal .more button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-size:15px;border-radius:12px;white-space:nowrap}
+  #modal.acOnly .card:not(.fly),#modal.acOnly .more,#modal.acOnly .disc,#modal.acOnly h2,#modal.acOnly #flySub{display:none}#modal .card.fly{position:relative}#acClose{display:none}#modal.acOnly #acClose{display:flex;align-items:center;justify-content:center;position:absolute;top:0;right:0;width:44px;height:44px;padding:0;font-size:18px}#modal.acOnly .card.fly{border:0;padding:0}#modal.acOnly .box{max-width:380px;width:100%}#modal.acOnly .pick{grid-template-columns:1fr!important}#modal.acOnly .acrow{grid-template-columns:repeat(3,minmax(0,1fr))!important}#modal.acOnly .acrow button{flex-direction:column!important;min-height:56px}#modal.acOnly .card .hd{flex-direction:row!important}#modal.acOnly .card .hd b{min-height:0!important}
+  @media (min-width:700px) and (min-height:560px){#modal .box{max-width:480px;width:100%}}
+  @media (max-width:380px){#modal .box{padding:16px}#modal .more button{font-size:14px;gap:5px;padding:4px}#modal .more .ico{width:20px;height:20px}}
+  /* liggend (telefoon): drie gelijke kolommen, koppen op één lijn, toestellen onder elkaar */
+  @media (orientation:landscape) and (max-height:500px){#modal{padding:8px}#modal .box{max-width:760px;width:100%;padding:12px 16px;max-height:100%;overflow:auto}#modal h2{display:none}
+    #modal .disc{margin:0;padding:5px 10px;font-size:13px}#modal .pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+    #modal .card{justify-content:flex-start;padding:8px 10px;gap:4px}#modal .card .hd{flex-direction:column;gap:2px;text-align:center}#modal .lx{display:none}#modal .card small{margin-top:2px}#modal .ico{width:22px;height:22px}#modal .card .hd b{font-size:15.5px}
+    #modal .card small{padding-left:0;text-align:center;font-size:12.5px}#modal .card.fly #flySub{display:none}
+    #modal .acrow{grid-template-columns:1fr;gap:5px;margin-top:0}#modal .acrow button{flex-direction:row;min-height:44px;gap:8px}
+    #modal .more{gap:8px}#modal .more button{min-height:44px}}
+  @media (max-width:480px){header{gap:6px}#timeBtn .tnu{display:none}#btnBig{display:none}#quick .readrow{display:flex!important}}@media (max-width:360px){#timeBtn .tdag{display:none}}/* 6 dec: bovenbalk past op elke telefoon (was op Pixel 7 al 4 px te breed → hele pagina breder dan het scherm) */
+  #modal{position:absolute;inset:0;background:rgba(20,24,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
   #modal .box{background:#fff;border-radius:14px;max-width:440px;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.5}
   #modal h2{margin:0 0 8px;font-size:18px}
   #keycard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;background:rgba(255,255,255,.97);border-radius:14px;padding:16px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.45;max-width:min(420px,92vw)}
@@ -203,7 +233,7 @@
     header .title small{display:none}
   }
   /* S1 panel 11: knoppen bovenaan nooit over twee regels; onderregel niet onder de stuurknoppen */
-  header button{white-space:nowrap}#btnRoute{min-width:44px}@media (max-width:380px){#btnRoute{display:none}}/* iPhone SE (WebKit): bovenbalk te vol → daar alleen via de sonde (🧭 Route vanaf hier) */@media (max-width:480px){#btnPanel .bl,#btnRoute .bl{display:none}#btnPanel{min-width:44px}}
+  header button{white-space:nowrap}#btnRoute,#btnHome{min-width:44px}@media (max-width:380px){#btnRoute{display:none}}/* iPhone SE (WebKit): bovenbalk te vol → daar alleen via de sonde (🧭 Route vanaf hier) */@media (max-width:480px){#btnPanel .bl,#btnRoute .bl,#btnHome .bl{display:none}#btnPanel{min-width:44px}}@media (orientation:landscape) and (max-height:500px){#btnHome .bl{display:none}}
   @media (max-width:700px){#loc{max-width:calc(100vw - 236px)!important}}
   /* S1b (Christian 14 nov, telefoon liggend: 'ik zie niks'): compacte indeling, banner links naast de stuurknoppen */
   @media (max-height:500px) and (orientation:landscape){header .title{display:none!important}
@@ -223,7 +253,7 @@
   .banner .notice [data-rt=close]{position:sticky;bottom:0;box-shadow:0 -4px 8px rgba(11,58,110,.6)}@media (max-height:500px),(max-width:700px){.banner .rtnote{display:none}}
   @media (max-height:500px),(max-width:700px){body.menuopen #compass{visibility:hidden}}
   body.menuopen .banner{visibility:hidden}
-  @media (max-height:500px),(max-width:400px){.banner .mlvl{display:none}}/* klein scherm: niveau/leerdoel-regel weg, anders bedekt de startmelding het midden (knijpen faalde, 25 nov); leerdoel staat ook in de uitleg na afloop *//* één ding tegelijk: menu open = melding even weg (Fatima); 25 nov ook op desktop: melding lag óver het tijdmenu */
+  @media (max-height:500px),(max-width:700px){.banner .mbrief,.banner .mlv{display:none}.banner .mlvl small,.banner small.mlvl{font-size:13px}}/* #81 (testpanel 6 dec, 4/4): op telefoons alleen 'Vlieg naar …' + 🎓 leerdoel + ▶; titel/uitleg/niveau op desktop. Was 25 nov: leerdoel weg op klein scherm (knijpen faalde) */
   /* S1c: kantelmodus (sensor geeft data): stuurknoppen weg, alleen ⏪ ❚❚ ⏩ in één rij */
   body.tiltmode #ctrl [data-k],body.tiltmode #btnLoop,body.kbd #ctrl [data-k],body.kbd #btnLoop{display:none!important}
   body.tiltmode #ctrl,body.kbd #ctrl{grid-template-rows:46px!important}body.tiltmode #ctrl #tSlow,body.kbd #ctrl #tSlow{grid-row:1!important;grid-column:1!important}body.tiltmode #btnPause,body.kbd #btnPause{grid-row:1!important;grid-column:2!important}body.tiltmode #ctrl #tFast,body.kbd #ctrl #tFast{grid-row:1!important;grid-column:3!important}
@@ -262,18 +292,41 @@
 <script>/* review 28 nov: start de app niet (geen WebGL, three.js niet geladen), dan na 12 s een melding i.p.v. eeuwig 'laden…' */setTimeout(()=>{if(!window.__vfr){const t=document.getElementById('loadTxt');if(t)t.textContent='Laden lukt niet. Ververs de pagina, of probeer een andere browser (WebGL nodig).';}},12000);</script>
 <div id="app"><div id="labels"></div></div>
 <header>
-  <div class="title">Luchtruim in 3D · kaart &amp; vliegen<small>Nederland · LVNL, CC BY 4.0 (AIRAC 26 nov 2026) · © OpenStreetMap</small></div>
+  <div class="title">Luchtruim in 3D · alleen voor educatie<small>De AIP van LVNL is leidend · LVNL, CC BY 4.0 (AIRAC 26 nov 2026) · © OpenStreetMap</small></div>
   <div id="timebar"><button id="timeBtn" aria-label="Tijdstip kiezen"><svg viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5v5l3.5 2" stroke="currentColor" stroke-width="2" fill="none"/></svg> <span id="timeTxt"></span> ▾</button><div id="timeWhat"></div><div id="timePop" class="hidden"><div class="note">Luchtruim hangt af van dag en tijd (AIP). Kies:</div><button data-tm="now">Nu</button><button data-tm="wkday">Doordeweeks overdag</button><button data-tm="weekend" class="wide">Avond / weekend / feestdag</button><div class="row" style="margin-top:6px;width:100%;align-items:center;gap:10px"><select id="tDay" aria-label="Dag"><option value="1">ma</option><option value="2">di</option><option value="3">wo</option><option value="4">do</option><option value="5">vr</option><option value="6">za</option><option value="0">zo</option></select><label class="hol"><input type="checkbox" id="tHol"> Feestdag</label><b id="tClock" style="margin-left:auto;font-size:18px"></b></div><input type="range" id="tSlide" min="0" max="95" step="1" list="tTicks" aria-label="Tijd (per kwartier)"><datalist id="tTicks"><option value="28"></option><option value="32"></option><option value="36"></option><option value="67"></option><option value="68"></option></datalist><div class="ticks"><span style="left:33.7%">07–09</span><span style="left:71%">16:45–17</span></div><div id="popWhat" class="note"></div><div class="note">Lokale tijd (Nederland), UTC tussen haakjes.</div></div></div>
 <div class="sp"></div>
-  <button id="btnMode" style="visibility:hidden">Vliegen</button><button id="btnRoute" aria-label="Routebriefing: route aantikken">🧭<span class="bl"> Route</span></button><button id="btnBig" aria-label="Grote letters aan of uit" title="Grote letters">Aa</button><button id="btnPanel" aria-label="Weergave">⚙<span class="bl"> Weergave</span></button>
+  <button id="btnHome" aria-label="Home: terug naar het keuzescherm" title="Home">⌂<span class="bl"> Home</span></button><button id="btnMode" style="visibility:hidden">Vliegen</button><button id="btnRoute" aria-label="Routebriefing: route aantikken">🧭<span class="bl"> Route</span></button><button id="btnBig" aria-label="Grote letters aan of uit" title="Grote letters">Aa</button><button id="btnPanel" aria-label="Weergave">⚙<span class="bl"> Weergave</span></button>
 </header>
 <div id="panel" class="hidden">
+  <div id="quick">
   <div class="flysec"><h3>Vliegen</h3>
   <div class="row"><input type="range" id="tempo" min="0" max="6" step="1" value="2"><span class="val" id="tempoVal"></span></div>
   <p class="note">Tempo: ×1 is echte snelheid. Ook met scrollen of + en −.</p>
   <p class="note">Camera: slepen = rondkijken (loslaten = terug achter het toestel). Shift+scrollen of knijpen = zoomen. <b>C</b> = camera terug (zoom ook). <b>Shift+S</b> of <b>L</b> = looping.</p>
   <div class="row"><input type="checkbox" id="optTilt"><label for="optTilt">📱 Sturen door de telefoon te kantelen</label></div><p class="note" id="tiltNote" style="display:none"></p>
   <button id="btnAc">Ander toestel kiezen</button></div>
+  <div class="row readrow" style="display:none"><input type="checkbox" id="optRead"><label for="optRead">Grote letters en hoog contrast</label></div>
+  <h3>Ik vlieg tot</h3>
+  <div class="seg" id="segBand" role="group" aria-label="Ik vlieg tot"><button data-v="3000">3000 ft</button><button data-v="4500">4500 ft</button><button data-v="6500">FL065</button><button data-v="">Alles</button></div>
+  <p class="note">Luchtruim dat helemaal boven jouw hoogte begint, wordt vaag. Het blijft er wel.</p>
+  <h3>Toon</h3>
+  <div class="seg" id="segShow" role="group" aria-label="Welk luchtruim tonen"><button data-v="alles">Alles</button><button data-v="ctrtma">CTR/TMA</button><button data-v="gevaar">Gevaren</button><button data-v="zones">RMZ/TMZ</button></div>
+  <p class="note" id="showNote">Gevaren = P, R, D, militair (TRA/TSA), paradrop, drones en laagvliegen.</p>
+  <h3>Landschap</h3>
+  <div class="seg" id="segScene" role="group" aria-label="Landschap"><button data-v="rustig">Rustig</button><button data-v="rijk">Rijk</button></div>
+  <p class="note">Rijk = met herkenningspunten en iconische gebouwen.</p>
+  <div class="qbtns one"><button data-q="btnFeedback">💬 Feedback of klopt iets niet?</button></div>
+  </div>
+  <details id="moreSet" open><summary>Meer instellingen</summary>
+  <h3>Bekijk vanuit</h3>
+  <div class="views">
+    <button data-view="schuin">Schuin</button>
+    <button data-view="boven">Boven</button>
+    <button data-view="zij">Zij</button>
+  </div>
+  <h3>Verticale overdrijving</h3>
+  <div class="row"><input type="range" id="exag" min="1" max="15" step="0.5" value="6"><span class="val" id="exagVal"></span></div>
+  <p class="note">3000 ft is maar 0,9 km hoog, terwijl dit gebied 100 km breed is. Op ware schaal zie je de lagen bijna niet. Daarom rekken we de hoogte op.</p>
   <h3>Hulpmiddelen</h3>
   <div class="row"><input type="checkbox" id="optTape"><label for="optTape">Hoogteband (luchtruimstapel)</label></div>
   <div class="row"><input type="checkbox" id="optMini"><label for="optMini">Minikaartje</label></div>
@@ -284,19 +337,10 @@
   <div class="row"><input type="checkbox" id="optHats"><label for="optHats">Hoedjes op je toestel (één per gehaalde missie)</label></div>
   <div class="row"><input type="checkbox" id="optRelax"><label for="optRelax">Relaxmodus: luchtruim en meldingen verbergen</label></div>
   <div class="row"><input type="checkbox" id="optHC"><label for="optHC">Hoog contrast</label></div>
-  <h3>Bekijk vanuit</h3>
-  <div class="views">
-    <button data-view="schuin">Isometrisch</button>
-    <button data-view="boven">Bovenaanzicht</button>
-    <button data-view="zij">Zijaanzicht</button>
-  </div>
   <button id="btnTour" class="xsbtn">🎬 Rondleiding (1 minuut)</button>
   <button id="btnQuiz" class="xsbtn">❓ Waar ben ik? (quiz)</button>
   <a id="btnFeedback" class="xsbtn fb" href="https://github.com/SpaceArchitect/luchtruim3d/issues/new" target="_blank" rel="noopener">💬 Feedback of klopt iets niet?</a>
   <p class="note">Opent een formulier op GitHub (account nodig). Er gaat alleen mee wat je daar zelf ziet: plek, tijd in de app en schermgrootte. Geen ID's.</p>
-  <h3>Verticale overdrijving</h3>
-  <div class="row"><input type="range" id="exag" min="1" max="15" step="0.5" value="6"><span class="val" id="exagVal"></span></div>
-  <p class="note">3000 ft is maar 0,9 km hoog, terwijl dit gebied 100 km breed is. Op ware schaal zie je de lagen bijna niet. Daarom rekken we de hoogte op.</p>
   <h3>Toon tot</h3>
   <div class="row"><select id="cap"><option value="6500">FL065 (laag luchtruim)</option><option value="10000" selected>FL100 (10.000 ft)</option><option value="19500">FL195</option></select></div>
   <h3>Ik vlieg tot</h3>
@@ -312,6 +356,7 @@
   <p class="note" id="pgMsg" role="status" aria-live="polite"></p>
   <h3>Over</h3>
   <p class="note">Bronnen: luchtruim LVNL Geoportaal (CC BY 4.0, AIRAC 26 nov 2026) · kaart © OpenStreetMap-bijdragers (ODbL).</p>
+  </details>
 </div>
 <div id="info"></div>
 <canvas id="compass"></canvas><div id="north" title="Noorden" style="position:absolute;right:14px;bottom:20px;width:44px;height:44px;border-radius:50%;transform:scale(var(--ns,1));transform-origin:bottom right;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(0,0,0,.2);display:none;align-items:center;justify-content:center;pointer-events:none;z-index:6"><div id="northIn" style="font:800 13px system-ui;color:#c62828;text-align:center;line-height:1">▲<br><span style="color:#222">N</span></div></div>
@@ -329,17 +374,13 @@
 <div id="modal"><div class="box">
   <h2>Luchtruim in 3D</h2>
   <p class="disc">⚠ <b>Alleen voor educatie.</b> De AIP van LVNL is leidend.</p>
-  <p>Hoe wil je het luchtruim rond Eindhoven verkennen?</p>
-  <div class="choose">
-    <button data-ac="map"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3v15M15 6v15" stroke="currentColor" stroke-width="2"/></svg> Kaart bekijken<small>Tik op de grond: wat ligt erboven?</small></button>
-    <button data-ac="glider"><svg viewBox="0 0 40 20" width="30" height="15"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg> Zweefvliegtuig<small>Vliegen, 55 kt</small></button>
-    <button data-ac="motor"><svg viewBox="0 0 40 20" width="30" height="15"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg> Motorvliegtuig<small>Vliegen, 100 kt</small></button>
-    <button data-ac="balloon"><svg viewBox="0 0 20 26" width="17" height="22"><ellipse cx="10" cy="9" rx="8" ry="9" fill="currentColor"/><path d="M5 16l3 5h4l3-5" stroke="currentColor" fill="none"/><rect x="7.5" y="21" width="5" height="4" fill="currentColor"/></svg> Ballon<small>Sturen met hoogte (wind)</small></button>
-    <label class="relaxpick"><input type="checkbox" id="relaxBox"> 🌤️ Vliegen zonder luchtruim</label>
+  <div class="pick">
+    <button class="card" data-ac="map"><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><b>Kaart</b></span><small>Tik op de grond: wat hangt erboven?</small></button>
+    <div class="card fly"><button id="acClose" aria-label="Sluiten">✕</button><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4 11l8-2 8 2M9 20l3-1 3 1"/></svg><b>Vliegen</b></span><small id="flySub">Missies, elk met één leerdoel</small>
+      <div class="acrow" role="group" aria-label="Vliegen: kies je toestel"><button data-ac="glider"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg><span>Zweef</span></button><button data-ac="motor"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg><span>Motor</span></button><button data-ac="balloon"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><ellipse cx="20" cy="7.5" rx="6.5" ry="7" fill="currentColor"/><path d="M16 13l2.5 3.5h3L24 13" stroke="currentColor" fill="none"/><rect x="18" y="16.5" width="4" height="3" fill="currentColor"/></svg><span>Ballon</span></button></div></div>
+    <button class="card day" data-tile="day"><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Uitdaging<span class="lx"> van vandaag</span></b></span><small id="dayTxt">Voor iedereen dezelfde</small></button>
   </div>
-  <p class="note touch"><b>Vliegen op de telefoon:</b> ◀ ▶ draaien · ▲ ▼ stijgen/dalen · ⏩ ⏪ tempo · ❚❚ pauze (knoppen rechtsonder).</p>
-  <p class="note kb"><b>Vliegen (zoals MSFS):</b> A D of ← → = draaien · S of ↓ = neus omhoog · W of ↑ = neus omlaag · Shift+S = looping · scrollen of + − = tempo · spatie = pauze/verder · slepen = rondkijken.</p>
-  <p class="note">Je start steeds op een andere plek en krijgt een kleine opdracht.</p>
+  <div class="more"><button data-tile="tour"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg><span>Rondleiding</span></button><button data-tile="quiz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/></svg><span>Waar ben ik?</span></button></div>
   <button id="ok" style="display:none">ok</button>
 </div></div>
 
@@ -413,7 +454,7 @@ const TYPE_TXT={
   /* AIP ENR 5.2 (AIRAC 12-2026): 'Activated by AUP/UUP or NOTAM outside defined period' · 'Prohibited when activated, unless permission from military ATS provider'. Live status: nog geen open primaire bron (spike 26 nov) → nooit 'inactief' tonen */
   TRA:'Tijdelijk gereserveerd gebied (militair). Actief volgens het dagelijkse luchtruimgebruiksplan (AUP/UUP) of, buiten de vaste tijden, per NOTAM (AIP ENR 5.2). Als het actief is: verboden zonder toestemming van de militaire verkeersleiding. Of het nu actief is, weet deze app niet. Vóór je vlucht: NOTAMs en het AUP/UUP (Eurocontrol, openbaar). In de lucht: vraag het aan Dutch MIL Info (MILATCC Schiphol), 132.350, H24 (AIP ENR 1.2 en 2.1).',
   TSA:'Tijdelijk gescheiden gebied (militair). Actief volgens het dagelijkse luchtruimgebruiksplan (AUP/UUP) of, buiten de vaste tijden, per NOTAM (AIP ENR 5.2). Als het actief is: verboden zonder toestemming van de militaire verkeersleiding. Of het nu actief is, weet deze app niet. Vóór je vlucht: NOTAMs en het AUP/UUP (Eurocontrol, openbaar). In de lucht: vraag het aan Dutch MIL Info (MILATCC Schiphol), 132.350, H24 (AIP ENR 1.2 en 2.1).',
-  PJA:'Paradropzone: hier springen parachutisten, tot de bovengrens op het label. Activiteit wordt dagelijks bekendgemaakt (UDP): bel de operator of luister uit.',
+  PJA:'Paradropzone: hier springen parachutisten, tot de bovengrens op het label. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5): bel de operator of luister uit.',
   UAS:'Dronegebied (militair, RPAS). Actief via NOTAM: dan verboden zonder toestemming van MILATCC Schiphol.',
   GLD:'Zweefvlieggebied: reken op intensief zweefvliegverkeer.',
   CLIMB:'Klimgebied voor zweefvliegers. Zie de AIP voor de voorwaarden.',
@@ -458,7 +499,7 @@ for(const s of DATA.borders.trim().split(';')){
 
 // ---------- luchtruimvolumes ----------
 const airGroup=new THREE.Group();scene.add(airGroup);
-let CAP=10000, EXAG=6, SLICE=2000;/* SLICE = referentiehoogte kaart (laatste vlieghoogte); de hoogteplaat zelf is weg (#63, 5 dec) */
+let TOUR_F=null;const BR_C={t:-1e9,r:null};/* #81: gebied dat de rondleiding bespreekt (alleen dat label) */let CAP=10000, EXAG=6, SLICE=2000;/* SLICE = referentiehoogte kaart (laatste vlieghoogte); de hoogteplaat zelf is weg (#63, 5 dec) */
 let BAND=Infinity;/* #56 hoogteband (Boyd 4 dec): 'ik vlieg tot …'; volumes die helemaal boven BAND beginnen worden vaag, zonder label */
 try{const b=+localStorage.getItem('l3d_band');if(b>0)BAND=b;}catch(_){}
 const aboveBand=f=>f.lo>=BAND&&!f.forceShow&&selected!==f&&!(typeof MODE!=='undefined'&&MODE==='fly'&&typeof PLANE!=='undefined'&&PLANE.alt+1000>=f.lo);/* vlieg je toch hoger: wat binnen 1000 ft boven je begint, telt weer volledig (gevaren gaan voor) */
@@ -596,6 +637,7 @@ function placeLabels(){lmMinSize();toerScale();
     if(L.isGoal&&!goalViz.visible)return false;
     if(L.isHg&&(!vis.gld||RELAX||L.pos3().distanceTo(cam)>(MODE==='fly'?15:60)))return false;
     if(RELAX&&(L.isPin||L.isAir))return false;
+    if(TOUR_F&&L.isAir&&L!==TOUR_F.label)return false;/* #81 (instructeur 6 dec): in de rondleiding alleen het label van het besproken gebied */
     if(L.isKnp&&L.pos3().distanceTo(cam)>6)return false;
     if(L.isTown&&(innerWidth<=600&&MODE!=='fly'||L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?14:45)))return false;
     if(L.isLake&&L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?12:LM_NEAR))return false;
@@ -607,17 +649,19 @@ function placeLabels(){lmMinSize();toerScale();
   for(const L of list){const p=L.pos3();L.d=p.distanceTo(cam);v.copy(p).project(camera);L.sx=(v.x+1)/2*W;L.sy=(1-v.y)/2*H;L.ok=v.z<1&&L.sx>-50&&L.sx<W+50&&L.sy>-20&&L.sy<H+20;}
   /* 0j (Christian 1 dec): volgorde = soort + afstand. Alleen 'soort' liet een stad of herkenningspunt op 40 km vóór een CTR op 5 km gaan (prio 1,5–2 vs 1–3).
      Nu telt elke 15 km als één prioriteitsstap: luchtruim dichtbij eerst, dan plaatsen/herkenningspunten van dichtbij naar ver (oriëntatie blijft). */
-  const pr=L=>L.prio+(L.d||0)/15-(L.prev?0.5:0);list.sort((a,b)=>pr(a)-pr(b)||a.idx-b.idx);
+  const pr=L=>L.isPin?-99:L.prio+(L.d||0)/15-(L.prev?0.5:0);/* #61: de sonde gaat altijd voor (anders verdween hij achter een label dichterbij) */list.sort((a,b)=>pr(a)-pr(b)||a.idx-b.idx);
+  const BR=(()=>{const t=performance.now();if(t-BR_C.t<500)return BR_C.r;BR_C.t=t;const b=document.getElementById('banner');let r=null;if(b&&b.style.display!=='none'){const q=b.getBoundingClientRect();if(q.width>0&&q.height>0)r=[q.left,q.top,q.right,q.bottom];}return BR_C.r=r;})();/* hooguit 2×/s meten: geen layout per frame (30 fps) */
   const AR=(()=>{const A=acRect();return A&&((typeof MODE!=='undefined'&&MODE==='fly')||(A[2]-A[0])*(A[3]-A[1])>400)?A:null;})();/* 1 dec (Christian, A55 kaartmodus): toestel staat ook in de kaart in beeld → labels ook daar eromheen (was alleen vliegmodus); een stipje in de verte (< 400 px²) blokkeert niets (d_label_near_air p7l: CTR-label weg door 11×2 px toestel) */
   /* Christian 26 nov: niet te druk. Budget: luchtruim, doel en sonde altijd; de rest (wegen, water, plaatsen, herkenningspunten, terreinen) samen ≤ 15% van het scherm in de kaart, ≤ 10% in vliegmodus. Al getoond = 10% marge (geen knipperen). */
   const FLY=typeof MODE!=='undefined'&&MODE==='fly',BUD=W*H*(FLY?.10:.15);let usedA=0;// Christian 25 nov: labels bedekten het eigen toestel → vrije zone; hysterese (al getoond = kleinere marge) tegen knipperen
   for(const L of list){if(!L.ok)continue;if(!L.w){const e=L.el,hid=e.style.display!=='block';if(hid){e.style.visibility='hidden';e.style.display='block';}L.w=e.offsetWidth||80;L.h=e.offsetHeight||16;if(hid){e.style.display='none';e.style.visibility='';}}/* stotter-a: per label meten (zoals vóór 26 nov 20:58) */
-    const isTick=L.tickFt!==undefined;const x0=isTick?L.sx:L.sx-L.w/2,y0=L.sy-L.h/2;const r=[x0-2,y0-2,x0+L.w+2,y0+L.h+2];
+    const isTick=L.tickFt!==undefined;const x0=isTick?L.sx:L.sx-L.w/2,y0=L.isPin?L.sy-L.h-6:L.sy-L.h/2;/* #61: ▼ wijst naar de tikplek op de grond */const r=[x0-2,y0-2,x0+L.w+2,y0+L.h+2];
     if(placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;
-    if(AR){const m=L.prev?2:14;if(r[0]<AR[2]+m&&r[2]>AR[0]-m&&r[1]<AR[3]+m&&r[3]>AR[1]-m)continue;}
+    if(BR&&r[0]<BR[2]&&r[2]>BR[0]&&r[1]<BR[3]&&r[3]>BR[1])continue;/* #81 (6 dec, kleine iPhone): geen label onder het missievak */
+    if(AR&&!L.isPin){const m=L.prev?2:14;if(r[0]<AR[2]+m&&r[2]>AR[0]-m&&r[1]<AR[3]+m&&r[3]>AR[1]-m)continue;}
     if(L.prio>=9&&L.d>140)continue;
     {const ess=L.isAir||L.isGoal||L.isPin,la=L.w*L.h;if(!ess&&usedA+la>BUD*(L.prev?1.1:1))continue;usedA+=la;}
-    placed.push(r);L.show=true;{const tf=`translate(${Math.round(x0)}px,${Math.round(y0)}px)`;if(L.tf!==tf){L.tf=tf;L.el.style.transform=tf;}}/* 28 nov: alleen bij verandering (minder stijlwerk) */}
+    if(!L.isPin)placed.push(r);/* #61: de sonde ligt bovenop (z-index) en duwt geen luchtruimlabel weg (d_defaults_labels/d_label_near_air 6 dec) */L.show=true;{const tf=`translate(${Math.round(x0)}px,${Math.round(y0)}px)`;if(L.tf!==tf){L.tf=tf;L.el.style.transform=tf;}}/* 28 nov: alleen bij verandering (minder stijlwerk) */}
   for(const L of labels){const disp=L.show?'block':'none';if(L.el.style.display!==disp)L.el.style.display=disp;}
 }
 
@@ -691,14 +735,14 @@ renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerType==='touch')
 function pickHits(){if(RELAX)return [];const ms=airGroup.children.filter(o=>o.isMesh&&o.visible&&o.userData.f);if(hgGroup.visible)ms.push(...hgCyl.children.filter(o=>o.isMesh&&o.userData.h));return ray.intersectObjects(ms,false);}
 /* #72 (Christian 5 dec, desktop): sondelade lag over 'Route' rechtsboven: de lade stond vast op 70 px, de knoppenrij loopt op sommige breedtes lager. Lade begint onder de echte onderkant van de knoppen rechts (alleen als hij daar naast/onder ligt). */
 function infoBelowHeader(){const box=$('info');if(!box||box.style.display==='none')return;box.style.removeProperty('top');const ib=box.getBoundingClientRect();let low=0;
-  for(const b of document.querySelectorAll('header button')){const r=b.getBoundingClientRect(),cs=getComputedStyle(b);if(!r.width||cs.visibility==='hidden'||cs.display==='none')continue;if(r.right>ib.left&&r.left<ib.right&&r.top<ib.top+4)low=Math.max(low,r.bottom);}
+  for(const b of document.querySelectorAll('header button')){const r=b.getBoundingClientRect(),cs=getComputedStyle(b);if(!r.width||cs.visibility==='hidden'||cs.display==='none')continue;if(r.right>ib.left&&r.left<ib.right&&r.top<ib.bottom&&r.bottom>ib.top-4)low=Math.max(low,r.bottom);}/* 6 dec: ook knoppen die lager staan dan de bovenkant van de lade (rij loopt door tot onder de titel) */
   if(low&&low+6>ib.top){box.style.setProperty('top',(low+8)+'px','important');}}/* CSS heeft top:…!important per vorm */
 addEventListener('resize',()=>infoBelowHeader());
 function closeInfo(){$('info').style.display='none';selected=null;update();}
 /* #71c (5 dec): AIP ENR 1.6 (AIRAC 12-2026): 'Gliders starting with the use of a winch are advised to activate the transponder only after the winch is disconnected' (anders ACAS-RA's door de steile klim). Advies, geen plicht. */
 const winchNote=h=>ACTYPE==='glider'&&h.typ==='gld'&&!h.nowinch?' Zelf aan de lier: transponder pas aan na het ontkoppelen (advies, AIP ENR 1.6).':'';
 const WINCH_TIP=' · transponder pas aan na het ontkoppelen (advies, AIP ENR 1.6)';
-const hgItem=h=>{const t=HGT[h.typ];return `<div class="item hgitem" style="border-left-color:#${t.c.toString(16).padStart(6,'0')}"><h4>${t.icon} ${t.what} ${h.nm}</h4><div class="lim">ENR 5.5 · GND – ${h.top} ft ${h.ref}</div><p>${t.txt}${h.nowinch?' (geen lierstarts)':''}.${winchNote(h)} Blijf erbuiten of eroverheen als er activiteit is; activiteit wordt dagelijks bekendgemaakt (UDP).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}</p>${h.shared.length?'<p>'+hgShareTxt(h.typ==='gld'?h.shared[0]:h)+'</p>':''}</div>`;};
+const hgItem=h=>{const t=HGT[h.typ];return `<div class="item hgitem" style="border-left-color:#${t.c.toString(16).padStart(6,'0')}"><h4>${t.icon} ${t.what} ${h.nm}</h4><div class="lim">ENR 5.5 · GND – ${h.top} ft ${h.ref}</div><p>${t.txt}${h.nowinch?' (geen lierstarts)':''}.${winchNote(h)} Blijf erbuiten of eroverheen als er activiteit is; mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}</p>${h.shared.length?'<p>'+hgShareTxt(h.typ==='gld'?h.shared[0]:h)+'</p>':''}</div>`;};
 function showInfo(fs,hs=[]){
   const box=$('info');box.classList.remove('mini');/* Christian 28 nov: sonde-lade 'mini' uit de kaart bleef staan → in de vliegmodus alleen ✕ zichtbaar */box.scrollTop=0;box.innerHTML='<button class="close">✕</button><div class="note">Langs deze kijklijn, van hoog naar laag:</div>'+hs.map(hgItem).join('')+fs.map(f=>`<div class="item" style="border-left-color:${f.color}"><h4>${f.name}</h4>
   <div class="lim">${f.layer}${f.cls?' · klasse '+f.cls:''} · ${f.loTxt} – ${f.hiTxt}</div>
@@ -1080,11 +1124,11 @@ const AIPINFO={
   EHR63:{warn:'Restricted area (R), militair. Volgens de AIP actief ma–do 08:00–24:00 en vr 08:00–17:00 (daarbuiten alleen via NOTAM). Als het actief is: verboden zonder toestemming van MILATCC Schiphol.',sched:'r6x'},
   EHR64:{warn:'Restricted area (R), militair. Wordt alleen via NOTAM actief: check eerst de NOTAMs. Als het actief is: verboden zonder toestemming van MILATCC Schiphol.',notam:true},
   EHTSA57:{warn:'Dronegebied (RPAS), militair, tot 600 ft. Wordt via NOTAM actief: check eerst de NOTAMs. Als het actief is: verboden zonder toestemming van MILATCC Schiphol.',notam:true},
-  EHAAPJA019:{warn:'Paradropzone tot FL060: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt (UDP). Operator: Skydive Hilversum, +31 (0)35 577 1849.'},EHAAPJA020:{warn:'Paradropzone tot FL060: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt (UDP). Operator: Skydive Hilversum, +31 (0)35 577 1849.'},/* AIP ENR 5.5, AIRAC 11-2026 */EHAAPJA013:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt. Operator: Skydive ENPC, 0165 320 955.'},
-  EHAAPJA014:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt. Operator: Skydive ENPC, 0165 320 955.'},
-  EHSEPJA001:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt. Operator: Skydive ENPC, 0165 320 955.'},
-  EHAAPJA003:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt. Operator: Skydive ENPC, 0165 320 955.'},
-  EHAAPJA010:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Activiteit wordt dagelijks bekendgemaakt. Operator: Skydive ENPC, 0165 320 955.'},
+  EHAAPJA019:{warn:'Paradropzone tot FL060: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive Hilversum, +31 (0)35 577 1849.'},EHAAPJA020:{warn:'Paradropzone tot FL060: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive Hilversum, +31 (0)35 577 1849.'},/* AIP ENR 5.5, AIRAC 11-2026 */EHAAPJA013:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive ENPC, 0165 320 955.'},
+  EHAAPJA014:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive ENPC, 0165 320 955.'},
+  EHSEPJA001:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive ENPC, 0165 320 955.'},
+  EHAAPJA003:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive ENPC, 0165 320 955.'},
+  EHAAPJA010:{warn:'Paradropzone tot FL100: parachutisten en het afzettoestel. Mogelijk actief tijdens de UDP (daglichtperiode, AIP ENR 5.5). Operator: Skydive ENPC, 0165 320 955.'},
   EHVKRMZ:{unit:'Dutch MIL Info',freq:'132.350',hrs:'miloff'}/* AIP ENR 2.2 RMZ VOLKEL: SAT SUN HOL H24, Dutch MIL Info 132.350 */,EHGRRMZ:{unit:'Dutch MIL Info',freq:'132.350',hrs:'miloff'},
 };
 AIPINFO.EHMCC2DU={...AIPINFO.EHMCC2D};AIPINFO.EHMCEDU={...AIPINFO.EHMCED};/* #51: bovenste deel FL065–FL095 (SUP 03/2022) */
@@ -1157,7 +1201,7 @@ function applyTime(){const t=localTime();const wk=t.dow>=1&&t.dow<=5&&!t.hol;
   {const e=t.min>=18*60&&t.min<22*60,up=sup0322Cls('EHMCC2DU',t);what.push('Lelystad TMA 3–5 en Nieuw Milligen TMA B/C2/E (SUP 03/2022): '+(e?'klasse <b>D</b>, klaring van Lelystad Arrival 134.530':'klasse <b>E</b> (18–22 uur D), FIS Dutch MIL Info 132.350'+(up==='D'?'; Nieuw Milligen C2/E boven FL065 blijft <b>D</b>':'')));}/* 5 dec: het D-deel boven FL065 is op werkdagen buiten 18–22 nog D (SUP noot 3) */
   {const u=udpNow(t);what.push(`Zweef, MLA, MLH: alleen VFR binnen de UDP, vandaag ${hm(u.from)}–${hm(u.to)} (GEN 2.7, ENR 1.2)${u.inUdp?'':' · <b>nu buiten de UDP</b>'}`);}
   what.push('Transponder (TMZ D) vanaf <b>'+(tmzLow?'1200':'2500')+' ft</b>');
-  const el=document.getElementById('timeTxt');if(el){el.innerHTML=t.label+'<span class="utc"> ('+hm(((t.min-utcOffsetMin())%1440+1440)%1440)+' UTC)</span>';document.getElementById('timeWhat').innerHTML=what.join('<br>');const pw=document.getElementById('popWhat');if(pw)pw.innerHTML=what.join('<br>');syncTimeUI(t);}
+  const el=document.getElementById('timeTxt');if(el){el.innerHTML=t.label.replace(/^nu: /,'<span class="tnu">nu: </span>').replace(/^((?:<span class="tnu">nu: <\/span>)?)(ma|di|wo|do|vr|za|zo) /,'$1<span class="tdag">$2 </span>')+'<span class="utc"> ('+hm(((t.min-utcOffsetMin())%1440+1440)%1440)+' UTC)</span>';document.getElementById('timeWhat').innerHTML=what.join('<br>');const pw=document.getElementById('popWhat');if(pw)pw.innerHTML=what.join('<br>');syncTimeUI(t);}
   if(changed&&typeof build==='function'){build();}}
 let TIMELABEL='';
 /* RT per blok (BACKLOG P3, 28 nov): wat je op de radio en met de transponder doet. CTR = klaring, RMZ = tweewegcontact zonder klaring,
@@ -1485,7 +1529,7 @@ const driftLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THR
 const pin=new THREE.Group();scene.add(pin);
 {const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,1,0)]),new THREE.LineBasicMaterial({color:0x1c2024}));l.name='stick';pin.add(l);
  const c=new THREE.Mesh(new THREE.RingGeometry(.35,.6,32),new THREE.MeshBasicMaterial({color:0x1c2024,side:THREE.DoubleSide,depthWrite:false}));c.rotation.x=-Math.PI/2;c.position.y=.03;pin.add(c);}
-const pinLbl=addLabel('▼ sonde','lm',()=>new THREE.Vector3(PROBE.x,CAP*FT*EXAG+.3,-PROBE.n),0);pinLbl.isPin=true;
+const pinLbl=addLabel('sonde ▼','lm pin',()=>new THREE.Vector3(PROBE.x,0,-PROBE.n),0);/* #61 (Christian 3+5 dec): het label hing bovenaan de stok (CAP × EXAG ≈ 18 km hoog); schuin bekeken stond 'sonde' dan ver boven de tikplek. Nu op de grond, ▼ naar de tikplek */pinLbl.isPin=true;
 
 // landen: elk toestel stopt op de grond, de simulatie loopt gewoon door (geen pauze)
 function nearField(x,n){let best=null,bd=1e9;for(const [ic,nm,lo,la,g] of FIELDS){const [fx,fn]=proj(lo,la),d=Math.hypot(fx-x,fn-n);if(d<bd){bd=d;best={ic,nm,g};}}return bd<=1.5?best:null;}
@@ -1817,8 +1861,8 @@ function genPool(ac,area){const L=MPT(),out=[],nMax=proj(5.5,51.98)[1];for(const
 function lineAreas(a,b,alt){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),on=new Map();for(let s2=0;s2<=d;s2+=.3){const x=a[0]+(b[0]-a[0])*s2/d,n=a[1]+(b[1]-a[1])*s2/d;
   for(const f of applies(featsAt(x,n),alt))if(PLAN_BAD.includes(f.layer)||needsClr(f))on.set(f.ident,f);for(const h of HG)if(Math.hypot(h.x-x,h.n-n)<h.r+.3&&alt<=h.top+700&&Math.hypot(h.x-b[0],h.n-b[1])>1.5)on.set('HG'+h.nm,{ident:'HG'+h.ident,layer:'HG',name:h.nm});}return [...on.values()];}
 function* genSteps(ac,L,seed=0){const key=genKey(ac,L,seed);if(GEN.has(key))return GEN.get(key);const pool=genPool(ac,seed?null:GEN_AREA);yield 0;let best=null,spare=null;
-  for(let att=0;att<3&&!best&&!spare;att++){const r=rng(L*7919+{glider:11,motor:23,balloon:37}[ac]+att*104729+seed*131);
-  const nl=ac==='balloon'?1:L<=2?1:L<=5?2:3,minC=ac==='balloon'?Math.min(1+Math.floor((L-1)/3),2):Math.min(1+Math.floor((L-1)/2),4),wantAlt=L>=3&&L%2===1&&ac!=='balloon',alts=GEN_AREA&&!seed?[2000]/* #50: vanaf de sonde start je op 2000 ft (Christian 5 dec), net als vrij vliegen */:ac==='motor'?[1000,1500,2000,2500]:[1000,1500,2000];
+  const WA=L>=3&&L%2===1&&ac!=='balloon';for(let att0=0;att0<(WA?6:3)&&!best&&!spare;att0++){const corr=WA&&att0<3,att=WA?att0%3:att0,r=rng(L*7919+{glider:11,motor:23,balloon:37}[ac]+att*104729+seed*131+(corr?7:0));
+  const nl=ac==='balloon'?1:L<=2?1:L<=5?2:3,minC=ac==='balloon'?Math.min(1+Math.floor((L-1)/3),2):Math.min(1+Math.floor((L-1)/2),4),wantAlt=WA,alts=(GEN_AREA&&!seed)||corr?[2000]/* #50: vanaf de sonde start je op 2000 ft (Christian 5 dec), net als vrij vliegen. #80 (6 dec, idee Gemini): hoogte-uitdagingen ook op 2000 ft → je moet dalen onder een lage ondergrens (corridor); eerst 3 corridor-pogingen, dan precies de oude 3 (zelfde toeval) zodat geen niveau wegvalt */:ac==='motor'?[1000,1500,2000,2500]:[1000,1500,2000];
   for(let tr=0,planned=0;tr<300&&planned<(ac==='balloon'?30:8)&&!best;tr++){if(tr%3===2)yield 0;const alt=alts[Math.floor(r()*alts.length)],legs=[];let p=pool[Math.floor(r()*pool.length)];legs.push(p);
     for(let k=1;k<nl;k++){const c=pool.filter(q=>!legs.includes(q)&&Math.hypot(q.x-p.x,q.n-p.n)>6&&Math.hypot(q.x-p.x,q.n-p.n)<20);if(!c.length)break;p=c[Math.floor(r()*c.length)];legs.push(p);}
     if(legs.length<nl)continue;{const pv=seed?null:GEN.get(genKey(ac,L-1,0));if(pv&&pv.legs[0]===legs[0].nm)continue;}/* niet twee keer achter elkaar hetzelfde doel */const W0=WIND;const wind=ac==='balloon'&&L>=3?{f0:180+r()*120,f1:240+r()*90,k0:6,k1:24}:null;if(ac==='balloon')WIND=wind;
@@ -1856,7 +1900,7 @@ function misLesson0(m){const fs=[...new Set([...(m.teach||[m.les]),...[...FAILS.
   return fs.map(f=>`<br>📘 <b>${short(f)}</b> · ${f.loTxt}–${f.hiTxt}: ${({P:'nooit in, op geen enkele hoogte binnen de grenzen',R:'beperkt gebied: alleen als het niet actief is',CTR:'klaring nodig'+(f.cls?' (klasse '+f.cls+')':''),TMA:'klaring nodig'+(f.cls?' (klasse '+f.cls+')':''),RMZ:'eerst oproepen op de radio',PJA:'parachutisten: status opvragen',UAS:'drones: blijf weg als het actief is',TRA:'militair, actief per AUP/UUP of NOTAM; dan verboden zonder toestemming (ENR 5.2); status in de lucht: Dutch MIL Info 132.350',TSA:'militair, actief per AUP/UUP of NOTAM; dan verboden zonder toestemming (ENR 5.2); status in de lucht: Dutch MIL Info 132.350'})[f.layer]||'check de AIP'}.`).join('')+(m.tip?`<br>📘 ${m.tip}`:'')+'<br><small>Vereenvoudigd; de AIP is leidend.</small>';}
 function randomStart(ac){FAIL_SHOWN=false;const nm=nextMission(ac);MISSION=null;WIND=null;
   if(nm&&nm.pending){genAsync(nm.ac,nm.L,()=>{if(MODE==='fly'&&ACTYPE===nm.ac&&!MISSION&&NOTICE.includes('wordt gemaakt'))newTask();},nm.seed||0);return {x:PLANE.x,n:PLANE.n,alt:PLANE.alt||1000,hdg:PLANE.hdg,task:null,pending:true};}
-  if(nm){MISSION=nm.m;WIND=nm.m.wind||null;LASTGOAL={...misLegGoal(nm.m,0),mis:nm.m.id,li:0};MREF=misRef(nm.m,nm.st);MDIST=0;MLAST=null;MRT=[];MNEAR=null;MLOW=false;if(!nm.m.day){const d=misDone().filter(i=>i.startsWith('gen-'+ac+'-')).length;/* 28 nov (Christian): geen rekenwerk tijdens het vliegen; de volgende uitdaging wordt onder het laadscherm gemaakt */}const ser=misSeries(nm.m.ac);return {...nm.st,task:misTask(nm.m,0)+`<br><b>${nm.m.title}</b> · ${nm.m.brief}<br class="mlvl"><small class="mlvl">${nm.m.gen?'uitdaging '+nm.m.genL+' (gegenereerd)':LVL[nm.m.lvl]+' · missie '+(ser.indexOf(nm.m)+1)+'/'+ser.length} · 🎓 ${nm.m.goal}</small>`};}
+  if(nm){MISSION=nm.m;WIND=nm.m.wind||null;LASTGOAL={...misLegGoal(nm.m,0),mis:nm.m.id,li:0};MREF=misRef(nm.m,nm.st);MDIST=0;MLAST=null;MRT=[];MNEAR=null;MLOW=false;if(!nm.m.day){const d=misDone().filter(i=>i.startsWith('gen-'+ac+'-')).length;/* 28 nov (Christian): geen rekenwerk tijdens het vliegen; de volgende uitdaging wordt onder het laadscherm gemaakt */}const ser=misSeries(nm.m.ac);return {...nm.st,task:misTask(nm.m,0)+`<span class="mbrief"><br><b>${nm.m.title}</b> · ${nm.m.brief}</span><br class="mlvl"><small class="mlvl"><span class="mlv">${nm.m.gen?'uitdaging '+nm.m.genL+' (gegenereerd)':LVL[nm.m.lvl]+' · missie '+(ser.indexOf(nm.m)+1)+'/'+ser.length} · </span>🎓 ${nm.m.goal}</small>`};}
   const alt=2000;/* (= CRUISE) Christian 5 dec: vrije vlucht start ook op 2000 ft (was 1000, ballon 800) */
   for(let k=0;k<400;k++){const x=gx0+8+Math.random()*(gx1-gx0-16),n=gn0+8+Math.random()*(gn1-gn0-16);if(!inNL(x,n))continue;
     const hdg=ac==='balloon'?Math.round((windAt(alt).from+180)%360):Math.round(Math.random()*360);let ok=true;
@@ -1906,7 +1950,7 @@ function rtClick(k){const [act,arg]=k.split(':');
     CLR.add(RT.f.ident);WARNED.add(RT.f.ident);NOTICE=`✅ Klaring voor <b>${short(RT.f)}</b>. Blijf op ${RT.alt} ft: hoger of lager kan ander luchtruim zijn.<br><small>(vereenvoudigd) · ▶ = verder</small>`;RT=null;hudTick();}}
 let FAIL_SHOWN=false;
 function newTask(){const st=randomStart(ACTYPE);if(st.pending){TASK='';GOAL=null;PAUSED=true;NOTICE=GEN_WAIT;hudTick();return;}if(TILT)TILT.hist=[];/* geen koers/hoogte van de vorige opdracht terugzetten */Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg,bank:0,pitch:0,vs:0,heat:0});WARNED.clear();FAILS.clear();CLR.clear();REFUSED.clear();REFW.clear();
-  TASK=st.task||'';GOAL=st.task?{...LASTGOAL}:null;PAUSED=true;NOTICE=(st.task?`🎯 ${st.task}<br>`:'')+'<small>▶ = start</small>'+(MISSION&&!MISSION.day&&!RELAX?' <button class="nt day mini">📅 Vandaag</button>':'');chase(0,true);hudTick();}
+  TASK=st.task||'';GOAL=st.task?{...LASTGOAL}:null;PAUSED=true;NOTICE=(st.task?`🎯 ${st.task}<br>`:'')+'<small>▶ = start</small>';chase(0,true);hudTick();}
 function setHTML(el,h){if(el.__last!==h){el.__last=h;el.innerHTML=h;}}
 let PROBE_PEND=false;function probeTask(){PROBE_PEND=false;let t=null,hd=PLANE.hdg;const hs=ACTYPE==='balloon'?[(windAt(Math.max(300,PLANE.alt)).from+180)%360]:[0,45,90,135,180,225,270,315];for(const h of hs){t=pickTask(PLANE.x,PLANE.n,h,ACTYPE);if(t){hd=h;break;}}/* S1b panel (Fatima): ook vanaf de sonde een opdracht */
   TASK=t&&!RELAX?t:'';GOAL=TASK?{...LASTGOAL}:null;PLANE.hdg=hd;if(TASK){PAUSED=true;NOTICE=`🎯 ${t}<br><small>▶ = start</small>`;chase(0,true);}}
@@ -1933,15 +1977,42 @@ function setMode(m,ac){
 }
 $('btnMode').onclick=()=>{if(MODE==='fly')setMode('map');else if(CHOSEN){PAUSED=false;setMode('fly');}else openChooser();};
 $('btnAc')&&($('btnAc').onclick=openChooser);
-$('loc').addEventListener('click',e=>{if(e.target.closest('.acsw')){e.stopPropagation();PAUSED=true;openChooser();}});// Fleur 14 nov: toestel wisselen was onvindbaar → tik op het toesteltje
+$('loc').addEventListener('click',e=>{if(e.target.closest('.acsw')){e.stopPropagation();PAUSED=true;openChooser();}});
+$('loc').addEventListener('click',e=>{if(e.target.closest('.udpx')){e.stopPropagation();const u=udpNow(localTime());NOTICE=`🌙 <b>Buiten de UDP</b> (uniforme daglichtperiode, AIP GEN 2.7): vandaag ${hm(u.from)}–${hm(u.to)}. Zweefvliegtuigen, MLA en MLH vliegen alleen VFR binnen de UDP (ENR 1.2). Kies met de klok bovenin een tijd overdag.<br><small>▶ = verder</small>`;PAUSED=true;hudTick();}});/* #81 (leerling 6 dec: 'buiten UDP snap ik niet') */// Fleur 14 nov: toestel wisselen was onvindbaar → tik op het toesteltje
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{setMode('map');setView(b.dataset.view);});
 $('btnPause').onclick=playNext;
-function openChooser(){oneMenu('modal');$('modal').style.display='flex';}
-document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(b.dataset.ac!=='map')autoTilt();$('modal').style.display='none';document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');let a=b.dataset.ac;if(a!=='map'){const want=$('relaxBox').checked;if(want!==RELAX)setTimeout(()=>setRelax(want),0);}
+/* #22 (Christian 5 dec) + KISS (6 dec, variant B gekozen door 3 testers): Kaart · Vliegen (meteen een toestel kiezen = 1 tik) · Uitdaging van vandaag (toestel van de dag, voor iedereen gelijk) + Rondleiding/Quiz. ⌂ Home = terug hierheen. */
+let CHOICE='mis';const DAY_ACS=['glider','motor','balloon'];
+function dayAc(){let h=daySeed();h=Math.imul(h^(h>>>13),2654435761)>>>0;return DAY_ACS[h%3];}
+function tilesProgress(){const n=new Set(misDone()).size;$('flySub').textContent=n?`Missies met één leerdoel · ${Math.min(n,MISSIONS.length)} van ${MISSIONS.length} gehaald`:'Missies, elk met één leerdoel';
+  const st=dayStreak(),nm={glider:'zweefvliegtuig',motor:'motorvliegtuig',balloon:'ballon'}[dayAc()];$('dayTxt').textContent=`Voor iedereen dezelfde · vandaag ${nm}${st?` · reeks ${st}`:''}`;}
+function openChooser(){oneMenu('modal');tilesProgress();$('modal').classList.add('acOnly');$('modal').style.display='flex';}
+function goHome(){PAUSED=true;if(MODE==='fly')hudTick();tilesProgress();oneMenu('modal');$('modal').classList.remove('acOnly');$('modal').style.display='flex';}
+const leaveWelcome=()=>{$('modal').style.display='none';document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');};
+document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dataset.tile;
+  if(t==='day'){CHOICE='day';document.querySelector(`#modal .acrow [data-ac=${dayAc()}]`).click();return;}
+  leaveWelcome();if(t==='tour')tourStart();else if(t==='quiz')qzStart();});
+/* ⚙ kort (6 dec): bedient de bestaande schakelaars, zodat beide menu's hetzelfde doen */
+{if(!/[?&]menu=lang\b/.test(location.search)){document.body.classList.add('menuKort');$('moreSet').open=false;}/* 6 dec: 4 testers kozen het korte menu → standaard (?menu=lang = oude lijst) */
+ const fire=(el,v)=>{if(el.type==='checkbox'){if(el.checked!==v){el.checked=v;el.dispatchEvent(new Event('change'));}}else{el.value=v;el.dispatchEvent(new Event('change'));el.dispatchEvent(new Event('input'));}};
+ const segSync=()=>{const b=$('band').value;document.querySelectorAll('#segBand button').forEach(x=>{const on=x.dataset.v===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});const rijk=$('optLm').checked;document.querySelectorAll('#segScene button').forEach(x=>{const on=(x.dataset.v==='rijk')===rijk;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});$('optRead').checked=$('optBig').checked;const sh=showNow();document.querySelectorAll('#segShow button').forEach(x=>{const on=x.dataset.v===sh;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});};
+ document.querySelectorAll('#segBand button').forEach(x=>x.onclick=()=>{fire($('band'),x.dataset.v);segSync();});
+ const SHOW={alles:null,ctrtma:['ctr','tma','atz'],gevaar:['prd','mil','pja','uas','lfa'],zones:['zone']};/* #77 (instructeur 6 dec): één balk om per soort uit te leggen */
+ const showNow=()=>{for(const [k,ids] of Object.entries(SHOW)){if(GROUPS.every(g=>$('g_'+g.id).checked===(!ids||ids.includes(g.id))))return k;}return '';};
+ document.querySelectorAll('#segShow button').forEach(x=>x.onclick=()=>{const ids=SHOW[x.dataset.v];for(const g of GROUPS)fire($('g_'+g.id),!ids||ids.includes(g.id));segSync();});
+ document.querySelectorAll('#segScene button').forEach(x=>x.onclick=()=>{const r=x.dataset.v==='rijk';fire($('optLm'),r);fire($('optTour'),r);segSync();});
+ $('optRead').onchange=e=>{fire($('optBig'),e.target.checked);fire($('optHC'),e.target.checked);};
+ document.querySelectorAll('#quick [data-q]').forEach(x=>x.onclick=()=>$(x.dataset.q).click());
+ $('btnPanel').addEventListener('click',()=>setTimeout(segSync,0));segSync();}
+$('btnHome').onclick=goHome;$('acClose').onclick=()=>{$('modal').style.display='none';$('modal').classList.remove('acOnly');};
+setTimeout(tilesProgress,0);/* na de hele module: dayStreak e.a. bestaan dan */
+document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(b.dataset.ac!=='map')autoTilt();$('modal').style.display='none';$('modal').classList.remove('acOnly');document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');let a=b.dataset.ac;
   if(a==='map'){setMode('map');setView('schuin');showProbe();return;}
+  if(CHOICE==='day'){CHOICE='mis';PROBE.user=false;gatePrep('Uitdaging klaarzetten…',()=>{setMode('fly',a);startDay();});return;}/* #22: uitdaging van vandaag = toestel van de dag, meteen de dagopdracht */
+  const NOTASK=RELAX;
   gatePrep('Missie klaarzetten…',()=>{
-  let task=null,pend=false;if(a!=='map'&&!PROBE.user){GEN_HERE=false;GEN_AREA=null;/* #50: toestelkeuze = weer de vaste reeks */const st=randomStart(a);task=st.task;pend=!!st.pending;GOAL=task&&!$('relaxBox').checked?{...LASTGOAL}:null;FAILS.clear();CLR.clear();Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg,bank:0,pitch:0});FIRST_WARN_DONE=false;WARNED.clear();}
-  TASK=task&&!$('relaxBox').checked?task:'';PAUSED=true;NOTICE=pend?GEN_WAIT:(task&&!$('relaxBox').checked?`🎯 ${task}<br>`:'')+'<small>▶ = start</small>'+(MISSION&&!MISSION.day&&!$('relaxBox').checked?' <button class="nt day mini">📅 Vandaag</button>':'');setMode('fly',a);});});
+  let task=null,pend=false;if(a!=='map'&&!PROBE.user){GEN_HERE=false;GEN_AREA=null;/* #50: toestelkeuze = weer de vaste reeks */const st=randomStart(a);task=st.task;pend=!!st.pending;GOAL=task&&!RELAX?{...LASTGOAL}:null;FAILS.clear();CLR.clear();Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg,bank:0,pitch:0});FIRST_WARN_DONE=false;WARNED.clear();}
+  if(NOTASK){GOAL=null;pend=false;}TASK=task&&!NOTASK?task:'';PAUSED=true;NOTICE=pend?GEN_WAIT:(task&&!NOTASK?`🎯 ${task}<br>`:'')+'<small>▶ = start</small>';setMode('fly',a);});});
 
 // ---------- sonde ----------
 function probeAt(e){const v=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v,camera);
@@ -2120,7 +2191,7 @@ function hudTick(){if(MISSION&&MODE==='fly'){const p=[PLANE.x,PLANE.n];if(MLAST&
      
      (AT_EDGE?'<div class="ahead">Rand van het kaartgebied: draai om.</div>':'');
     if(b.__html!==b.__last){b.__last=b.__html;b.innerHTML=b.__html;}// alleen herbouwen bij wijziging: anders vallen klikken op knoppen weg (bug 13 nov)
-    setHTML($('loc'),`<button class="acsw" aria-label="Ander toestel kiezen" title="Ander toestel">${SVG[ACTYPE]}</button> <b>${fmtAlt(PLANE.alt)}</b>${ACTYPE==='glider'&&!udpNow(localTime()).inUdp?' <b class="vario dn">buiten UDP</b>':''}${Math.abs(VFPM)>=20&&!PAUSED&&!LOOP?` <b class="vario ${VFPM>0?'up':'dn'}">${VFPM>0?'↑':'↓'} ${Math.round(Math.abs(VFPM)/10)*10} ft/min</b>`:''}${ACTYPE==='balloon'?(()=>{const w=windAt(PLANE.alt);return ` · wind <span style="display:inline-block;transform:rotate(${Math.round(w.from+180)}deg)">⬆</span> ${Math.round(w.kt)} kt`;})():''}<span class="mh"> · ${ACTYPE==='balloon'&&PLANE.alt<1?'<b>geland</b>':(ACTYPE==='balloon'?'drift':'koers')+' '+String(Math.round(PLANE.hdg)%360).padStart(3,'0')+'°'} · tempo ×${TEMPO()}</span> · ${whereText(PLANE.x,PLANE.n)}<span class="mh">${extraWhere(PLANE.x,PLANE.n)}</span>${PAUSED?'<span class="pz"> · <b>PAUZE</b></span>':''}<span class="mh tl"> · ${TIMELABEL}</span>`);
+    setHTML($('loc'),`<button class="acsw" aria-label="Ander toestel kiezen" title="Ander toestel">${SVG[ACTYPE]}</button> <b>${fmtAlt(PLANE.alt)}</b>${ACTYPE==='glider'&&!udpNow(localTime()).inUdp?' <b class="vario dn udpx" role="button" tabindex="0" title="Wat is de UDP?">buiten UDP ⓘ</b>':''}${Math.abs(VFPM)>=20&&!PAUSED&&!LOOP?` <b class="vario ${VFPM>0?'up':'dn'}">${VFPM>0?'↑':'↓'} ${Math.round(Math.abs(VFPM)/10)*10} ft/min</b>`:''}${ACTYPE==='balloon'?(()=>{const w=windAt(PLANE.alt);return ` · wind <span style="display:inline-block;transform:rotate(${Math.round(w.from+180)}deg)">⬆</span> ${Math.round(w.kt)} kt`;})():''}<span class="mh"> · ${ACTYPE==='balloon'&&PLANE.alt<1?'<b>geland</b>':(ACTYPE==='balloon'?'drijft naar':'koers')+' '+String(Math.round(PLANE.hdg)%360).padStart(3,'0')+'°'} · tempo ×${TEMPO()}</span> · ${whereText(PLANE.x,PLANE.n)}<span class="mh">${extraWhere(PLANE.x,PLANE.n)}</span>${PAUSED?'<span class="pz"> · <b>PAUZE</b></span>':''}<span class="mh tl"> · ${TIMELABEL}</span>`);
     $('btnPause').innerHTML=PAUSED?'▶<small>Start</small>':'❚❚<small>Pauze</small>';
     SLICE=Math.floor(PLANE.alt/50)*50;
     {const up=document.querySelector('#ctrl [data-k="arrowup"]');if(up){const lab=PLANE.alt<=0?(ACTYPE==='glider'?'▲<small>lierstart</small>':'▲<small>opstijgen</small>'):'▲';if(up.innerHTML!==lab)up.innerHTML=lab;}}
@@ -2154,7 +2225,7 @@ function drawTape(){if(!csz($('tape'))[0])return;const [g,W,H]=prep($('tape'));c
   g.font='600 10.5px system-ui';g.textAlign='left';g.fillStyle='#3a3f45';g.strokeStyle='#c1c6cd';
   const step=top>12000?2000:top>6000?1000:500;
   for(let a=0;a<=top;a+=step){const yy=y(a);g.beginPath();g.moveTo(40,yy);g.lineTo(W-4,yy);g.lineWidth=.5;g.stroke();g.fillText(a===0?'GND':a>3000?'FL'+String(a/100).padStart(3,'0'):a+'',3,yy+3);}
-  {const yt=y(3000)-.5;g.save();g.setLineDash([4,3]);g.strokeStyle='#1c2024';g.lineWidth=1;g.beginPath();g.moveTo(3,yt);g.lineTo(W-4,yt);g.stroke();g.restore();g.fillStyle='#1c2024';g.font='600 8.5px system-ui';if(W>=130)g.fillText('↑ FL · ft ↓',W-48,yt-3);}
+  /* #79 (Christian 5 dec): geen stippellijn op 3000 ft meer (overgang ft → FL staat al in de schaal); less UI */
   const segs=COLUMN.filter(f=>f.layer!=='LFA'&&effLo(f,COLUMN)!==null&&effLo(f,COLUMN)<top).map(f=>({f,lo:effLo(f,COLUMN),hi:Math.min(f.hi,top)})).sort((a,b)=>a.lo-b.lo||b.hi-a.hi);
   const ends=[];for(const s of segs){let i=ends.findIndex(e=>e<=s.lo);if(i<0){i=ends.length;ends.push(0);}ends[i]=s.hi;s.lane=i;}
   const lw=Math.min(32,(W-48)/Math.max(1,ends.length));
@@ -2208,9 +2279,9 @@ let TI_=-1;
 function tourGo(i){TI_=i;const st=TOUR[i];if(!st){tourStop();return;}const f=st.id?LAYERS.find(g=>g.ident===st.id):null;if(st.id&&!f){tourGo(i+1);return;}
   $('tourTxt').innerHTML=st.txt(f)+`<br><small>${i+1}/${TOUR.length} · vereenvoudigd, de AIP is leidend</small>`;$('tourNext').textContent=i===TOUR.length-1?'Klaar ✓':'Volgende ▶';
   let cam=st.cam?st.cam():null;if(f){const [x,n]=f.lp,top=Math.min(f.hi,CAP)*FT*EXAG,d=Math.max(8,Math.sqrt(Math.abs(area(f.rings[0]||[[0,0]])))*1.3);cam=[[x-d*.55,Math.max(top*1.6,d*.75),-(n-d)],[x,top*.35,-n]];}
-  selected=f||null;update();if(cam)tweenCam(new THREE.Vector3(...cam[0]),new THREE.Vector3(...cam[1]),1400);}
+  selected=f||null;TOUR_F=f||null;update();if(cam)tweenCam(new THREE.Vector3(...cam[0]),new THREE.Vector3(...cam[1]),1400);}
 function tourStart(){if(MODE!=='map')setMode('map');oneMenu('tour');$('info').style.display='none';$('tour').classList.remove('hidden');document.body.classList.add('xsopen');tourGo(0);}
-function tourStop(){TI_=-1;$('tour').classList.add('hidden');document.body.classList.remove('xsopen');selected=null;update();}
+function tourStop(){TI_=-1;TOUR_F=null;$('tour').classList.add('hidden');document.body.classList.remove('xsopen');selected=null;update();}
 $('btnTour').onclick=()=>{$('panel').classList.add('hidden');tourStart();};$('tourNext').onclick=()=>tourGo(TI_+1);$('tourStop').onclick=tourStop;
 // ---------- "WAAR BEN IK?"-QUIZ (BACKLOG #29, Christian 23 nov, OPDRACHT-23nov §E) ----------
 // Stilstaan op een plek en hoogte, luchtruim verborgen, alleen landschap en herkenningspunten. Meerkeuze; daarna komt het luchtruim terug met de uitleg.
@@ -2467,7 +2538,7 @@ const hgShareTxt=h=>{const o=h.shared.find(g=>g.typ==='gld')||h.shared[0];if(!o)
   const t=HGT[h.typ],L=addLabel(t.icon+' '+t.lbl+' · '+h.nm+' · <span class="lim">'+h.lim+'</span>'+(h.shared.length?' · <i>gedeeld terrein</i>':''),'lm hg',()=>new THREE.Vector3(h.x,h.top*FT*EXAG,-h.n),h.typ==='uas'?2:3);L.isHg=true;}
  mergeStatic(hgCyl);/* 4 dec (#5): de bovenranden (lijnen) per materiaal; cilinders blijven los (pickbaar) */}
 function hgWarn(h){const t=HGT[h.typ];const one=g=>`${HGT[g.typ].icon} <b>${HGT[g.typ].what} ${g.nm}</b>: ${HGT[g.typ].txt}, van de grond tot <b>${g.top} ft ${g.ref}</b>${g.nowinch?' (geen lierstarts)':''}.${g.com?' Luister uit op '+g.com+'.':''}`;
-  return `${[h,...h.shared].map(one).join('<br>')}${h.shared.length?'<br>'+hgShareTxt(h.typ==='gld'?h.shared[0]:h):''}<br><small>AIP ENR 5.5 · activiteit dagelijks bekendgemaakt (UDP) · ▶ = verder</small>`;}
+  return `${[h,...h.shared].map(one).join('<br>')}${h.shared.length?'<br>'+hgShareTxt(h.typ==='gld'?h.shared[0]:h):''}<br><small>AIP ENR 5.5 · mogelijk actief tijdens de UDP (daglichtperiode) · ▶ = verder</small>`;}
 function hgNear(x,n,r){return HG.filter(h=>Math.hypot(h.x-x,h.n-n)<r).sort((a,b)=>Math.hypot(a.x-x,a.n-n)-Math.hypot(b.x-x,b.n-n));}
 // ---------- missiedoel in de wereld (Boyd 14 nov: "kon de A67 niet vinden") ----------
 const goalViz=new THREE.Group();goalViz.visible=false;scene.add(goalViz);let GVK=null;

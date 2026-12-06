@@ -1,0 +1,27 @@
+# UI/UX-flow testen — zo doen we het (Christian 6 dec)
+
+Geldt voor elke wijziging die de gebruiker ziet: startscherm, menu's, knoppen, meldingen, flow tussen schermen.
+Doel: Christian ziet alleen **presentabele** opties en een gefundeerde keuze, nooit iets dat schots en scheef staat.
+
+## Volgorde (niet overslaan)
+1. **KISS eerst.** Per knop/vinkje: moet dit er zijn? Wat zelden gebruikt wordt, gaat weg of achter één 'Meer'. Geen dubbele wegen naar hetzelfde (bv. Rondleiding op start én in ⚙ → één plek).
+2. **Varianten bouwen** (2–3), echt in de app (tijdelijk achter een URL-parameter, bv. `?menu=kort`), niet als ruwe mock met tekens als ☐/▭▭●. Een mock mag alleen voor een allereerste richting, en moet dan net zo netjes zijn.
+3. **Zelf eerst presentabel maken, vóór iemand anders kijkt:**
+   - uitlijning: koppen op één lijn, knoppen even breed/hoog, zelfde marges, één icoonstijl (lijn-SVG, geen mix met emoji), geen afgekapte of afbrekende labels;
+   - alle 4 vormen: desk 1280×800, Pixel 7 staand, Pixel 7 liggend, kleine iPhone (320–375 px);
+   - knoppen ≥ 44 px, UI ≤ ⅓ van het scherm in de app, disclaimer zichtbaar, één menu tegelijk;
+   - bovenbalk past (geen horizontale overloop: `innerWidth` = schermbreedte).
+4. **Galerij van de héle app**, niet alleen het gewijzigde scherm: start, missie klaar, vliegen, ⌂ Home, kaart + sonde, ⚙, rondleiding, quiz, uitdaging van vandaag, toestel wisselen — × 4 vormen, per vorm één overzichtsblad. Script: zie `tools/` (galerij) of LOG 6 dec; screenshots voor eigen controle op `deviceScaleFactor` 1.
+5. **Testteam (subagents, Sonnet, parallel, elk een vaste rol, krijgt alleen de screenshots + korte context, niet mijn mening):**
+   - leerling-vlieger 17 jr, alleen telefoon, ongeduldig, leest weinig;
+   - instructeur PPL/zweef, desktop/tablet, let op didactiek en luchtvaarttaal;
+   - toegankelijkheid (WCAG 2.2 AA, mobiel, kleurenblind);
+   - UX/UI-expert, streng op KISS en visuele consistentie.
+   Vraag per tester: wat snap je/niet (met schermnaam), wat kan weg, keuze tussen varianten, cijfer 1–10, max. ±300 woorden.
+6. **Verwerken:** wat ≥ 2 testers noemen = doen; adviezen over AIP/regels eerst checken tegen de AIP (testers verzinnen soms termen, bv. 'UDP' ≠ drone-regeling). Daarna galerij opnieuw en zelf nakijken.
+7. **Christian laten zien** (screenshots via de chat, eerst de uitkomst), dan pas testpoort → live. Hij beslist over smaak; hij vindt iets goed als hij het ziet, niet als hij het leest.
+
+## Wat we betaald hebben
+- 6 dec: eerste previews waren 'schots en scheef' (labels liepen over elkaar, kolommen ongelijk) en de eerste mock gebruikte tekens als knoppen → testers en Christian beoordeelden lelijkheid i.p.v. de flow.
+- 6 dec: een nieuwe knop (⌂) maakte de bovenbalk breder dan een telefoon → hele pagina breder dan het scherm. Altijd de bovenbalk meten op elke vorm.
+- Playwright `page.click` haalt op een trage desktop-render de stabiliteitscheck niet: klik op coördinaten (zoals de e2e-helper `hit`).
