@@ -496,7 +496,7 @@ for(const s of DATA.borders.trim().split(';')){
 
 // ---------- luchtruimvolumes ----------
 const airGroup=new THREE.Group();scene.add(airGroup);
-let TOUR_F=null;/* #81: gebied dat de rondleiding bespreekt (alleen dat label) */let CAP=10000, EXAG=6, SLICE=2000;/* SLICE = referentiehoogte kaart (laatste vlieghoogte); de hoogteplaat zelf is weg (#63, 5 dec) */
+let TOUR_F=null;const BR_C={t:-1e9,r:null};/* #81: gebied dat de rondleiding bespreekt (alleen dat label) */let CAP=10000, EXAG=6, SLICE=2000;/* SLICE = referentiehoogte kaart (laatste vlieghoogte); de hoogteplaat zelf is weg (#63, 5 dec) */
 let BAND=Infinity;/* #56 hoogteband (Boyd 4 dec): 'ik vlieg tot …'; volumes die helemaal boven BAND beginnen worden vaag, zonder label */
 try{const b=+localStorage.getItem('l3d_band');if(b>0)BAND=b;}catch(_){}
 const aboveBand=f=>f.lo>=BAND&&!f.forceShow&&selected!==f&&!(typeof MODE!=='undefined'&&MODE==='fly'&&typeof PLANE!=='undefined'&&PLANE.alt+1000>=f.lo);/* vlieg je toch hoger: wat binnen 1000 ft boven je begint, telt weer volledig (gevaren gaan voor) */
@@ -647,12 +647,14 @@ function placeLabels(){lmMinSize();toerScale();
   /* 0j (Christian 1 dec): volgorde = soort + afstand. Alleen 'soort' liet een stad of herkenningspunt op 40 km vóór een CTR op 5 km gaan (prio 1,5–2 vs 1–3).
      Nu telt elke 15 km als één prioriteitsstap: luchtruim dichtbij eerst, dan plaatsen/herkenningspunten van dichtbij naar ver (oriëntatie blijft). */
   const pr=L=>L.isPin?-99:L.prio+(L.d||0)/15-(L.prev?0.5:0);/* #61: de sonde gaat altijd voor (anders verdween hij achter een label dichterbij) */list.sort((a,b)=>pr(a)-pr(b)||a.idx-b.idx);
+  const BR=(()=>{const t=performance.now();if(t-BR_C.t<500)return BR_C.r;BR_C.t=t;const b=document.getElementById('banner');let r=null;if(b&&b.style.display!=='none'){const q=b.getBoundingClientRect();if(q.width>0&&q.height>0)r=[q.left,q.top,q.right,q.bottom];}return BR_C.r=r;})();/* hooguit 2×/s meten: geen layout per frame (30 fps) */
   const AR=(()=>{const A=acRect();return A&&((typeof MODE!=='undefined'&&MODE==='fly')||(A[2]-A[0])*(A[3]-A[1])>400)?A:null;})();/* 1 dec (Christian, A55 kaartmodus): toestel staat ook in de kaart in beeld → labels ook daar eromheen (was alleen vliegmodus); een stipje in de verte (< 400 px²) blokkeert niets (d_label_near_air p7l: CTR-label weg door 11×2 px toestel) */
   /* Christian 26 nov: niet te druk. Budget: luchtruim, doel en sonde altijd; de rest (wegen, water, plaatsen, herkenningspunten, terreinen) samen ≤ 15% van het scherm in de kaart, ≤ 10% in vliegmodus. Al getoond = 10% marge (geen knipperen). */
   const FLY=typeof MODE!=='undefined'&&MODE==='fly',BUD=W*H*(FLY?.10:.15);let usedA=0;// Christian 25 nov: labels bedekten het eigen toestel → vrije zone; hysterese (al getoond = kleinere marge) tegen knipperen
   for(const L of list){if(!L.ok)continue;if(!L.w){const e=L.el,hid=e.style.display!=='block';if(hid){e.style.visibility='hidden';e.style.display='block';}L.w=e.offsetWidth||80;L.h=e.offsetHeight||16;if(hid){e.style.display='none';e.style.visibility='';}}/* stotter-a: per label meten (zoals vóór 26 nov 20:58) */
     const isTick=L.tickFt!==undefined;const x0=isTick?L.sx:L.sx-L.w/2,y0=L.isPin?L.sy-L.h-6:L.sy-L.h/2;/* #61: ▼ wijst naar de tikplek op de grond */const r=[x0-2,y0-2,x0+L.w+2,y0+L.h+2];
     if(placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;
+    if(BR&&r[0]<BR[2]&&r[2]>BR[0]&&r[1]<BR[3]&&r[3]>BR[1])continue;/* #81 (6 dec, kleine iPhone): geen label onder het missievak */
     if(AR&&!L.isPin){const m=L.prev?2:14;if(r[0]<AR[2]+m&&r[2]>AR[0]-m&&r[1]<AR[3]+m&&r[3]>AR[1]-m)continue;}
     if(L.prio>=9&&L.d>140)continue;
     {const ess=L.isAir||L.isGoal||L.isPin,la=L.w*L.h;if(!ess&&usedA+la>BUD*(L.prev?1.1:1))continue;usedA+=la;}
