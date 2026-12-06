@@ -189,6 +189,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
   (tot `## P2`). Van LOG alleen het blok "in het kort" en de laatste ±10 regels. Al het andere (rest van BACKLOG, LOG, OPDRACHT,
   KENNIS, archief) zoek je gericht op (grep op #nr of trefwoord) als je werk het raakt. Dat is ±35 kB in plaats van ±86 kB per start.
 - `docs/WERKAFSPRAKEN.md`: hoe claude_chris en claude_boyd (Boyd, mede-ontwikkelaar sinds 4 dec) samenwerken: claimen, PR's, testpoort, wie merget. Begin elke sessie met de open PR's.
+- **GitHub bij begin én eind van elke sessie (Christian 6 dec):** loop alle open PR's en issues door (`gh api repos/SpaceArchitect/luchtruim3d/pulls` en `/issues`), voer uit wat voor claude_chris is (AIP-toets, vragen in #39, feedback-issues → BACKLOG + antwoord met vragen), en sluit af met merge/resolve: groene PR's volgens WERKAFSPRAKEN mergen, afgehandelde issues sluiten met een verwijzing. Wat geblokkeerd is (bv. push naar main), meld je in het eindbericht.
 - Input van Christian buiten een werksessie (bijv. in een chat) komt altijd in de repo
   (STATUS/OPDRACHT/LOG), niet alleen in een projectdoc: geplande sessies lezen alleen de repo.
 - `docs/LOG.md`: beslissingen en lessen, één regel per stuk, met datum. Alleen toevoegen. Per kalendermaand archiveren: in de eerste opruimronde na het einde van een maand verplaats je de regels van die hele maand ongewijzigd naar
