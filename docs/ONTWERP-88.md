@@ -49,7 +49,7 @@
 | iPhone SE 320 | idem staand | "★ 3/5", titel nooit afgekapt (2 regels mag) |
 
 ## Stap 0: kan elke missie 4 ⭐ halen?
-Anders loopt de reeks vast. Meting met de planner-route (`d_missions_flown`, beste van around/refuse/dismiss): *uitslag volgt hieronder.*
+Anders loopt de reeks vast. Meting met de planner-route (`d_missions_flown`, beste van around/refuse/dismiss, testpoort 6 dec): **alle 25 vaste missies ≥ 4 ⭐**; zweef 8× 5, motor 10× 5, ballon 6× 5 en bvught 4. Nu een harde eis in `d_missions_flown`.
 
 ## Testplan (bugklassen → vangnet, eerst rood)
 - Poort: 3 ⭐ → zelfde missie, 4 → volgende, geen score → door (d_mission_list).
