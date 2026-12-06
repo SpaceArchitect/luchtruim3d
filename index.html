@@ -171,6 +171,7 @@
   .lbl.road{background:#c8102e;color:#fff;border:none;font-weight:700;padding:1px 5px;border-radius:3px;font-size:11.5px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
   .lbl.water{background:none;box-shadow:none;border:none;color:#2a6bb3;font-style:italic;font-weight:600;font-size:11px;text-shadow:0 0 3px #fff,0 0 3px #fff;padding:0}
   .lbl.vrp{border-left:none;border-radius:4px;background:#1d4f91;color:#fff;font-weight:700;font-size:11.5px;letter-spacing:.04em}
+  .lbl.pin{z-index:2}
   .lbl.lm{border-left:none;border-radius:12px;background:#fff6e6;color:#4a3410;font-style:italic;font-weight:650;font-size:12.5px;box-shadow:0 0 0 1.5px #8a6a3a}
   #tape.off,#mini.off{display:none}
   .banner .chips{display:none}
@@ -617,7 +618,7 @@ function placeLabels(){lmMinSize();toerScale();
     if(AR&&!L.isPin){const m=L.prev?2:14;if(r[0]<AR[2]+m&&r[2]>AR[0]-m&&r[1]<AR[3]+m&&r[3]>AR[1]-m)continue;}
     if(L.prio>=9&&L.d>140)continue;
     {const ess=L.isAir||L.isGoal||L.isPin,la=L.w*L.h;if(!ess&&usedA+la>BUD*(L.prev?1.1:1))continue;usedA+=la;}
-    placed.push(r);L.show=true;{const tf=`translate(${Math.round(x0)}px,${Math.round(y0)}px)`;if(L.tf!==tf){L.tf=tf;L.el.style.transform=tf;}}/* 28 nov: alleen bij verandering (minder stijlwerk) */}
+    if(!L.isPin)placed.push(r);/* #61: de sonde ligt bovenop (z-index) en duwt geen luchtruimlabel weg (d_defaults_labels/d_label_near_air 6 dec) */L.show=true;{const tf=`translate(${Math.round(x0)}px,${Math.round(y0)}px)`;if(L.tf!==tf){L.tf=tf;L.el.style.transform=tf;}}/* 28 nov: alleen bij verandering (minder stijlwerk) */}
   for(const L of labels){const disp=L.show?'block':'none';if(L.el.style.display!==disp)L.el.style.display=disp;}
 }
 
@@ -1482,7 +1483,7 @@ const driftLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THR
 const pin=new THREE.Group();scene.add(pin);
 {const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,1,0)]),new THREE.LineBasicMaterial({color:0x1c2024}));l.name='stick';pin.add(l);
  const c=new THREE.Mesh(new THREE.RingGeometry(.35,.6,32),new THREE.MeshBasicMaterial({color:0x1c2024,side:THREE.DoubleSide,depthWrite:false}));c.rotation.x=-Math.PI/2;c.position.y=.03;pin.add(c);}
-const pinLbl=addLabel('sonde ▼','lm',()=>new THREE.Vector3(PROBE.x,0,-PROBE.n),0);/* #61 (Christian 3+5 dec): het label hing bovenaan de stok (CAP × EXAG ≈ 18 km hoog); schuin bekeken stond 'sonde' dan ver boven de tikplek. Nu op de grond, ▼ naar de tikplek */pinLbl.isPin=true;
+const pinLbl=addLabel('sonde ▼','lm pin',()=>new THREE.Vector3(PROBE.x,0,-PROBE.n),0);/* #61 (Christian 3+5 dec): het label hing bovenaan de stok (CAP × EXAG ≈ 18 km hoog); schuin bekeken stond 'sonde' dan ver boven de tikplek. Nu op de grond, ▼ naar de tikplek */pinLbl.isPin=true;
 
 // landen: elk toestel stopt op de grond, de simulatie loopt gewoon door (geen pauze)
 function nearField(x,n){let best=null,bd=1e9;for(const [ic,nm,lo,la,g] of FIELDS){const [fx,fn]=proj(lo,la),d=Math.hypot(fx-x,fn-n);if(d<bd){bd=d;best={ic,nm,g};}}return bd<=1.5?best:null;}
