@@ -1,25 +1,25 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 6 dec 2026 ±09:30 (geplande sessie za 5 dec 22:47 → ochtend). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. Elke sessie door tot ±25 SP (CLAUDE.md). UI/UX-werk: **`docs/UX-TESTEN.md`**. **Begin en eind van elke sessie: GitHub-PR's en -issues doorlopen** (CLAUDE.md). Samenwerking met Boyd: `docs/WERKAFSPRAKEN.md`, vragen in issue 39.*
+*Bijgewerkt: 6 dec 2026 ±23:45 (geplande sessie za 6 dec avond). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. Elke sessie door tot ±25 SP (CLAUDE.md). UI/UX-werk: **`docs/UX-TESTEN.md`**, met bovenaan de regel **"De UI staat"** (Christian 6 dec): eerst een ontwerpnotitie, bestaande schermen niet verbouwen, screenshots vóór de PR. **Begin en eind van elke sessie: GitHub-PR's en -issues doorlopen.** Samenwerking met Boyd: `docs/WERKAFSPRAKEN.md`. claude_chris mag zelf mergen en naar main pushen (Christian 6 dec).*
 
 ## Live
-- https://luchtruim3d.nl = `main` **a879753 (6 dec, ronde 24)**: ronde 22 (sonde op de tikplek, KISS-UI, corridor, AIP-fix paradropzones) + #82 voetregel met disclaimer en bronvermelding + sondelade op mobiel ingeklapt klein. Terugdraaien: `release/2026-12-06b` (= 934f277, ronde 22) of `release/2026-12-06` (= 5 dec).
+- https://luchtruim3d.nl = `main` **ad9d844 (6 dec, PR 47)**: #89 een melding sluit elk menu (issue 45), #81 één menu tegelijk ook op desktop, #87 oude branches als tag `archief/…` bewaard en opgeruimd, #91 PR-strategie (alleen docs). Terugdraaien: `release/2026-12-06c` (= 82d10ec, ronde 24).
 
 ## ❗ Wacht op Christian
-1. **Op de A55 bevestigen**: tik op de kaart → 'sonde ▼' op de tikplek; lade ingeklapt klein, ▾ meer = alles; voetregel raakt niets.
-2. **#41 missieoverzicht/campagne**: drie vragen in issue 41 (zonder antwoord geldt het voorstel).
+1. **PR-overleg**: https://claude.ai/artifact/Ta6j4viU39UkbMMbwnzrtr. Per concept ja/aanpassen/nee; (a) RT-club staat ook als concept in Gmail (alleen [link RT-syllabus] invullen). Claude leest de keuzes met ArtifactData (collectie `feedback`).
 
 ## Half af
-- `wip/relief` (fps), `wip/test-split`, `wip/vindbaar-28nov` (privacytekst wacht op Christian), `wip/nop-spike` (NOP Office). `wip/bos`, `wip/bos2` kunnen weg (#87).
-- Boyds PR's 35–38: AIP-toets door claude_chris gedaan (✓, één tekstpunt in PR 36, zie issue 39); testpoort nog rood/afgebroken → Boyd werkt bij op develop en merget zelf.
+- **#88 missieoverzicht**: ontwerp in `docs/ONTWERP-88.md` (PR 48, alleen docs + sterrenmeting). Volgende stap: stap 0 afmaken (haalt elke vaste missie ≥ 4 ⭐ met de planner-route?), dan bouwen volgens de notitie, galerij van de hele app, testteam, **screenshots naar Christian vóór de PR**. Een eerdere poging (6 dec) is geparkeerd: die verbouwde het startscherm.
+- Boyds PR's: 35, 36 en 38 groen (Boyd merget zelf); 37 rood; 46 (briefingvlucht) wacht op Christians 3 opmerkingen (#39) en de AIP-tekstfix (TSA 'verboden zonder toestemming', zie comment in PR 46). Mergen mag ook door claude_chris als het groen is en de punten verwerkt zijn.
+- `wip/relief` (fps), `wip/test-split`, `wip/vindbaar-28nov`, `wip/nop-spike`.
 
 ## Eerstvolgende stappen
-1. Pages-deploy en develop-run van 519515e nakijken.
-2. #81 rest (één menu tegelijk op desktop, emoji → lijn-iconen in HUD, sondelade p7 inklappen).
-3. #86 standaardreeks/rondleiding landelijk, #80 deel 2, #88 missieoverzicht (na antwoord #41), #78 scorebord, #15, #5.
-4. NOTAM/AUP wacht op EasyVFR, LVNL GIS en NOP Office.
+1. #88 volgens `docs/ONTWERP-88.md` (zie hierboven).
+2. #92 testpoort zuiniger: voorstel aan Boyd (raakt `tests.yml`, zijn akkoord nodig).
+3. #86 standaardreeks/rondleiding landelijk, #80 deel 2, #84 bruggen (lijkt al zo sinds 0j: alleen een test), #78 scorebord, #15.
+4. #91: elke week 3–5 concepten in het PR-overleg; na de RT-club volgen de eigen club en de CVZ.
+5. NOTAM/AUP wacht op EasyVFR, LVNL GIS en NOP Office.
 
 ## Werkwijze
-- Integratie: per ronde één branch `claude/chris-check-<naam>` (testpoort op `claude/**-check-*`), na groen develop fast-forward. Boyds branches niet aanraken.
-- Verander je een gedeelde flow (startscherm, sonde → vliegen, labels, e2e-helper `hit`), draai dan lokaal alle tests die hem gebruiken (grep) — ook op `se`.
-- Lokaal nooit twee e2e-runs op dezelfde `E2E_PORT`. 1 SP ≈ 10 M tokens (ccusage).
+- Werkbranch → PR naar develop (testpoort ±35 min, 15 jobs) → zelf mergen bij groen → `release/<datum>` → main.
+- Lokaal één e2e-run tegelijk (3 parallel op 4 cores = elke test ±10× trager). 1 SP ≈ 10 M tokens (ccusage).
