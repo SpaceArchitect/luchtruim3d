@@ -211,7 +211,7 @@
   #modal button.card:hover,#modal .acrow button:hover,#modal .more button:hover{border-color:#0072b2}
   #modal .card .hd{display:flex;align-items:center;gap:10px}#modal .card .hd b{font-size:17px}
   #modal .ico{width:24px;height:24px;flex:none;color:#0072b2}#modal .card.day .ico{color:#8a6100}
-  #modal .card small{display:block;color:#4f565e;font-size:13px;padding-left:34px}#modal #flySub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* #88: altijd één regel, met en zonder voortgang (WebKit 320 px brak 'Missies, elk met één leerdoel' af → startvenster verschoof, d_mission_list se) */
+  #modal .card small{display:block;color:#4f565e;font-size:13px;padding-left:34px}@media (max-width:380px){#flySub .mlx{display:none}}#modal #flySub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:calc(100% - 34px)}/* telt niet mee voor de breedte van het venster *//* #88: altijd één regel, met en zonder voortgang (WebKit 320 px brak 'Missies, elk met één leerdoel' af → startvenster verschoof, d_mission_list se) */
   #modal .acrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
   #modal .acrow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 4px;font-size:14.5px;border-radius:10px}
   #modal .acico{width:34px;height:17px}
@@ -247,7 +247,7 @@
   @media (min-width:701px) and (min-height:600px){#mlRows .mg{display:inline}}
   @media (max-width:380px){#mlRows .ms i{display:none}#mlRows .ms .s1{display:inline}#mlRows button{grid-template-columns:20px minmax(0,1fr) auto;gap:6px;padding:6px 8px;font-size:14.5px}}#mlRows .ms .s1{display:none}
   @media (orientation:landscape) and (max-height:500px){#mlDlg{padding:8px}#mlDlg .box{max-width:640px;padding:10px 14px}#mlDlg .mlhd{margin-bottom:6px}#mlDlg .mltabs button{min-height:40px}}
-  .mllink{display:inline;border:0;background:none;padding:12px 2px;margin:-12px -2px;font:inherit;color:#0b4f7a;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:0}
+  .mllink{display:inline;border:0;background:none;padding:12px 8px;margin:-12px -8px;font:inherit;color:#0b4f7a;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:0}
   .banner .notice .mllink{color:inherit;font-weight:600}
   #keycard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;background:rgba(255,255,255,.97);border-radius:14px;padding:16px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.45;max-width:min(420px,92vw)}
   #keycard h3{margin:0 0 8px;font-size:16px}#keycard table{border-collapse:collapse}#keycard td{padding:3px 10px 3px 0;vertical-align:top}#keycard td:first-child{white-space:nowrap}
@@ -2018,7 +2018,7 @@ $('btnPause').onclick=playNext;
 /* #22 (Christian 5 dec) + KISS (6 dec, variant B gekozen door 3 testers): Kaart · Vliegen (meteen een toestel kiezen = 1 tik) · Uitdaging van vandaag (toestel van de dag, voor iedereen gelijk) + Rondleiding/Quiz. ⌂ Home = terug hierheen. */
 let CHOICE='mis';const DAY_ACS=['glider','motor','balloon'];
 function dayAc(){let h=daySeed();h=Math.imul(h^(h>>>13),2654435761)>>>0;return DAY_ACS[h%3];}
-function tilesProgress(){const n=MISSIONS.filter(m=>misPassed(m.id)).length;/* #88: tekst en plek ongewijzigd; met voortgang wordt 'n van 25 gehaald ›' aantikbaar (overzicht) */if(n){$('flySub').innerHTML='<button class="mllink" data-mlopen>Mijn missies: '+n+' van '+MISSIONS.length+' ›</button>';}else $('flySub').textContent='Missies met een leerdoel';/* korter dan 'Missies met een leerdoel · n van 25 gehaald': blijft op één regel, het startvenster verschuift niet (d_mission_list) */
+function tilesProgress(){const n=MISSIONS.filter(m=>misPassed(m.id)).length;/* #88: tekst en plek ongewijzigd; met voortgang wordt 'n van 25 gehaald ›' aantikbaar (overzicht) */if(n){$('flySub').innerHTML='Missies<span class="mlx"> met een leerdoel</span> · <button class="mllink" data-mlopen aria-label="Mijn missies: '+n+' van '+MISSIONS.length+' gehaald">'+n+'/'+MISSIONS.length+'</button>';}/* Christian 7 dec: 'n/25' aantikbaar = ingang naar het overzicht */else $('flySub').textContent='Missies met een leerdoel';/* korter dan 'Missies met een leerdoel · n van 25 gehaald': blijft op één regel, het startvenster verschuift niet (d_mission_list) */
   const st=dayStreak(),nm={glider:'zweefvliegtuig',motor:'motorvliegtuig',balloon:'ballon'}[dayAc()];$('dayTxt').textContent=`Voor iedereen dezelfde · vandaag ${nm}${st?` · reeks ${st}`:''}`;}
 /* #88 missieoverzicht (docs/ONTWERP-88.md). Reeks per toestel; status per regel: door (sterren) · volgende (eerste die nog niet door is) · op slot. */
 let ML_AC='glider',ML_WAS=false;

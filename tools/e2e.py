@@ -1340,6 +1340,8 @@ async def d_mission_list(a):  # #88 (Christian 6 dec, #41; docs/ONTWERP-88.md): 
     await setp([m0, m1], {m0: 5, m1: 3}); await a.ev('()=>window.__vfr.tilesProgress()'); await a.frames(2); r1 = await a.ev(rects)
     ok(r0 == r1, f'startvenster verschoven door de nieuwe ingang (de UI staat): {[(i, x, y) for i, (x, y) in enumerate(zip(r0, r1)) if x != y][:3]}')
     await a.shot('ml_start')
+    clip = await a.ev('()=>{const f=document.getElementById("flySub"),l=f.querySelector("[data-mlopen]");if(!l||!f.offsetWidth)return null;const F=f.getBoundingClientRect(),L=l.getBoundingClientRect();return [Math.round(L.right),Math.round(F.right),f.scrollWidth<=f.clientWidth+1,l.textContent]}')
+    if clip: ok(clip[0] <= clip[1] + 1 and clip[2], f'ingang n/25 onder Vliegen afgekapt of regel loopt over: {clip}')
     # (3a) ingang 1: de regel onder Vliegen (niet zichtbaar liggend: daar ⚙)
     if await a.visible('#flySub [data-mlopen]'):
         await a.hit('#flySub [data-mlopen]')
