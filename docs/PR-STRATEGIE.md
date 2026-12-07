@@ -1,8 +1,16 @@
 # PR-strategie luchtruim3d.nl
 
-*Uitwerking van issue 43 (backlog #91). Status: **voorstel, niets verstuurd**. Opgesteld 6 dec 2026.*
-*Alles hieronder is CONCEPT. Niets gaat weg zonder Christians ja (CLAUDE.md, grens 4).*
+*v2, 7 dec 2026 (na akkoord Christian op een echte strategie i.p.v. losse berichten). Opgesteld met vier rollen: marketingstrateeg, kenner zweefvliegwereld, copywriter, criticus. **Leidend en klikbaar: https://claude.ai/artifact/Ta6j4viU39UkbMMbwnzrtr** (keuzes van Christian in de collectie `feedback`, lezen met ArtifactData). Niets gaat weg zonder zijn ja; hij verstuurt.*
 
+## Kern (v2)
+- **Boodschap:** "Leer het luchtruim begrijpen: tik een punt aan, zie wat erboven hangt." Oefenmiddel naast instructie, gebruikt dóór instructeurs; géén navigatie- of planningsmiddel.
+- **Vaste regels:** nooit 'veilig/actueel' beloven of briefing vervangen; beperkingen (NOTAM, activering) juist noemen; geen 'erkend door' zonder schriftelijk akkoord; eerlijk over AI-hulp; altijd 'privé-initiatief' (Christians CVZ-rol). Kort, je/jij, link + disclaimer + één vraag; geen 'spel'/'game'.
+- **Fasering langs het vliegjaar:** 0 klaarzetten (nu–half jan: meldroute fouten zonder account, pauzeknop, tekst 'wat het niet is', check door 1–2 instructeurs, Frank/vfr3d.nl persoonlijk informeren) → 1 RT-club (jan, demo 10 min) → 2 theorie-instructeurs + CVZ informeel vóór de clubavond (feb–mrt) → 3 seizoensstart: informatieavond, veiligheidsdag, Breukstukje als casus; daarna motor/ballon/ULV/para (mrt–apr) → 4 seizoen: kleine zichtbaarheid, pas dan eventueel LinkedIn.
+- **Door naar de volgende fase** alleen bij de criteria op de artifactpagina; maat = gemelde én verwerkte correcties, geen tracking.
+- **Risico's:** fout in data (AIRAC zichtbaar, meldroute, correctie/uitzetten, wijzigingslog), overbelofte, privacy (alleen eigen groepen met akkoord beheer, clubmail via bestuur in BCC, GitHub-issues zijn openbaar), overbelasting (één actie per week).
+- **Weekritme:** vrijdag zet Claude 1–3 dingen klaar op de pagina, Christian klikt in het weekend, goedgekeurde berichten als Gmail-concept.
+
+## v1 (6 dec, ter archief)
 ## 1. Doel en doelgroepen
 
 **Doel:** dat Nederlandse GA-vliegers het luchtruim beter begrijpen en sneller zien waar het conflict zit. Dus: de juiste mensen laten kennismaken met de site, en hun feedback terugkrijgen. Bereik is geen doel op zich; gebruik en terugmeldingen wel.
