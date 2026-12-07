@@ -3,7 +3,7 @@
 **Volgorde (Christian 25 nov):** AIRAC-wissel → bugs → de rest, op prioriteit. Refinement door Claude, getoetst aan de noordster.
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** twee niveaus. **Epic** = kopje (een doel van meerdere sessies, zonder nummer). **Story** = genummerd punt eronder, één regel: `- **#nr** · SP · **titel** — wat en waarom. Vangnet: … (bron, datum)`. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #95**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #98**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Klaar = schrappen + één regel in `docs/LOG.md`; terugkerende punten: datum doorschuiven.
 Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
@@ -69,6 +69,8 @@ Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binn
 - **#16** · 6 SP · **Herkenningspunten heel NL** — Christian 26 nov: bruggen, knooppunten, vliegvelden, hoge bouwwerken, steden en dorpen. Route: QH-queries (fetch_osm 'herkenning') per tegel in data-osm-nl → compact; zelfde regels als nu (d_bridges/d_landmarks), dichtheid per zoomniveau; ook Nelson Mandelabrug en Maasbrug Venlo.
 - **#17** · *live 5 dec* · 4 SP · **Refactor stap 1: data uit index.html** — Christian 2 dec akkoord. index.html is 425 kB / 2.735 regels (regels tot 9.000 tekens) → veel tokens per wijziging, merge-conflicten, onleesbare diffs. Blijft statisch zonder build-stap. Luchtruim, OSM en missies → `data/*.json`, samen met heel NL. Vangnet: suite groen, zelfde URL, pagina < 2 MB.
 - **#54** · 8 SP · **Refactor stap 2: ES-modules** — `js/`-modules (sim, render, ui, missies, meldingen) met native `<script type="module">`, geen bundler/framework; per module wanneer een story dat deel toch raakt. Vangnet: suite groen per stap.
+
+- **#97** · 4 SP · **Vervaging in vliegen én kaart onderzoeken** — Christian 7 dec. Nu: (1) *afstandsvervaging* (#70, 5 dec) alleen vliegend: per pixel in de shader, luchtruimvulling en -randen van 12 → 35 km tot 25% dekking (`fadePatch`, uniform LF; kaart en hoog contrast: uit); (2) *arcering* (P/R/D, vloeren) dichtbij < 4 km egaal, vanaf ±12 km strepen (`hatchMat`); (3) *mist* (THREE.Fog) vliegend 160–340 km, in de kaart meeschalend met de zoomafstand; (4) WEIGHT per klasse (E 0,35, A 0,5). Vragen: moet de kaart ook vervagen (overprikkeling bij ver uitzoomen), zijn 12/35 km goed op een telefoon, botst vervaging met 'gevaren reiken verder' en 'kleur = betekenis'? Aanpak volgens `docs/UX-TESTEN.md`: varianten achter een vlag, galerij op 4 vormen, testpanel (Sonnet-rollen: leerling, instructeur, toegankelijkheid), dan Christian. Vangnet: d_dist_fade + d_hatch_fade uitbreiden naar de kaart als die mee gaat doen.
 
 ### Epic — Procedureel landschap (Christian 1 dec: volgende grote stap na de bugs)
 - **#18** · 4 SP · **Reliëf zonder fps-verlies** — stap 1 schaduwreliëf op `wip/relief` (`tools/build_relief.py`, Copernicus GLO-30 via AWS; PDOK/AHN geblokkeerd vanuit de cloud; GLO-30 is een DSM → 20e percentiel per 200 m-cel + lichte vervaging) is **niet live**: weinig effect, fps merkbaar lager (Christian 2 dec). Vermoeden: doorzichtige laag = extra vulpass. Volgende: schaduw in de grondkleur zelf bakken en fps meten.
