@@ -5,6 +5,7 @@
 ## Vastgelegde kennis (uit de projectdocs 03–09, 23 nov)
 
 **AIP (AIRAC 11-2026; bij elke AIRAC opnieuw toetsen):**
+- **eAIP-deeplinks (6 dec):** `https://eaip.lvnl.nl/<editie, bv. AIRAC%20AMDT%2012-2026_2026_11_26>/eAIP/EH-<pagina>-en-GB.html`; AD 2.17 staat op pagina 'AD 2 ICAO 1' (#AD2.17_TITLE). Tekstfragment `#:~:text=<zin>` scrolt naar en markeert de zin (getest in Chromium; Safari ≥ 16.1 en Firefox ≥ 131 ondersteunen het ook, oudere browsers openen gewoon de pagina). `tools/build_aiptxt.py` maakt de tabel per AIRAC opnieuw.
 - Eindhoven TMA gaat voor op Nieuw Milligen TMA D (ENR 2.1: overlappende delen uitgesloten). TMA D = E 1500 ft–FL065, B FL065–FL195.
 - TMZ D: ondergrens 1200 ft AMSL alleen op werkdagen 09–17 lokaal, anders 2500 ft. Geldt niet in de CTR's De Peel, Eindhoven,
   Gilze-Rijen, Kleine-Brogel, Niederrhein en Volkel, en niet in EHAAGLD087 Malden (2500 ft–FL045). Hang/paraglider: altijd 2500 ft.

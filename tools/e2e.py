@@ -323,7 +323,7 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
     it = await a.v('v.RB.res.items.map(i=>({k:i.kind,id:i.key,t:i.txt}))')
     eh = [i for i in it if i['id'] == 'EHEH']
     ok(eh and eh[0]['k'] == 'clr', f'CTR Eindhoven niet als klaring in de briefing: {[i["id"] for i in it]}')
-    ok('131.005' in await a.ev("()=>document.getElementById('rbList').innerText"), 'frequentie Eindhoven Tower ontbreekt')
+    ok('131.005' in await a.v('v.rbBriefingHtml()'), 'frequentie Eindhoven Tower ontbreekt in de briefing')
     ok(await a.v("v.RB.res.bad.length>0"), "geen conflictstuk op de hoogtelijn")
     # hele klasse: willekeurige routes, zelfde regels als planner/sonde; voorstel is echt vrij; TRA nooit 'inactief'; squawk alleen bij TMZ
     bad = await a.v('''(()=>{const o=[],[x0,n0,x1,n1]=v.BOUNDS;let rnd=12345;const R=()=>{rnd=(rnd*16807)%2147483647;return rnd/2147483647};
@@ -335,27 +335,58 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
         for(const a of F.free.filter((_,i)=>i%7===0)){const r=v.rbAnalyze(P,a,'motor');if(r.bad.length)o.push('voorstel '+a+' niet vrij ('+r.items.filter(i=>i.kind!=='info').map(i=>i.key).join(',')+')')}}
       return [...new Set(o)].slice(0,6)})()''')
     ok(not bad, f'briefing wijkt af van de regels: {bad}')
-    await a.shot('route_briefing')
-    # hoogte kiezen
+    COV = "()=>{const W=innerWidth,H=innerHeight;let t=0;for(const id of ['rbTop','rb']){const e=document.getElementById(id);if(!e||e.classList.contains('hidden'))continue;const r=e.getBoundingClientRect();t+=Math.max(0,Math.min(r.right,W)-Math.max(r.left,0))*Math.max(0,Math.min(r.bottom,H)-Math.max(r.top,0))}return t/(W*H)}"
+    async def cov(tag):  # UI ≤ ⅓ in elke stand van de briefingvlucht, 4 vormen; niets buiten beeld
+        c = await a.ev(COV); ok(c <= 0.33, f'briefing ({tag}) bedekt {c:.0%} van het scherm (max ⅓)')
+        off = await a.ev("()=>[...document.querySelectorAll('#rb button,#rb a,#rb select,#rbTop button')].filter(e=>e.offsetParent).filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1||r.bottom>innerHeight+1||r.left<-1}).map(e=>e.id||e.className)")
+        ok(not off, f'briefing ({tag}): knoppen buiten beeld {off}')
+    # startkaart (Christian 6 dec, briefingvlucht): geldigheid + disclaimer bovenaan, hoogte/toestel, één startknop
+    vt = await a.ev("()=>document.getElementById('rbValid').innerText+' '+document.getElementById('rbValid').title")
+    ok(re.search(r'AIRAC \d\d-\d{4}', vt) and 'educatie' in vt and 'NOTAM' in vt, f'geldigheid/disclaimer ontbreekt bovenaan: {vt}')
+    ok(await a.visible('#rbGo') and await a.visible('#rbAlt') and await a.visible('#rbAc'), 'startkaart mist start, hoogte of toestel')
+    await cov('start'); await a.shot('route_briefing')
     await a.pg.select_option('#rbAlt', '4500'); await a.frames(2)
     ok(await a.v('v.RB.alt') == 4500, 'hoogtekeuze werkt niet')
-    # camerarit: camera beweegt, geen nieuwe geometrie tijdens de rit
-    if await a.visible('#rbRide'):
-        c0 = await a.v('v.camera.position.toArray()')
-        await a.hit('#rbRide')
-        for _ in range(120):  # landschap langs de route laden (laadscherm), daarna pas de rit
-            if await a.v('!!v.RB.ride'): break
+    n = await a.v('v.G.S.length'); ok(n >= 1, 'geen stops langs de route Eindhoven')
+    # hele klasse: elke AIP-verwijzing wijst naar de eAIP van deze AIRAC, met tekstfragment als we de zin kennen
+    badref = await a.v("(()=>{const o=[],ed=encodeURIComponent(v.AIRAC.ed);for(const f of v.LAYERS){if(!f.ident)continue;const r=v.aipRef(f.ident,f.layer);if(!r)continue;if(!r.url.startsWith('https://eaip.lvnl.nl/'+ed+'/eAIP/'))o.push('url '+f.ident);if(r.text&&!/#[^#]*:~:text=/.test(r.url))o.push('fragment '+f.ident)}return o.slice(0,6)})()")
+    ok(not badref, f'AIP-verwijzing klopt niet: {badref}')
+    # briefingvlucht: Start → (laadscherm) → stop 1; gebied licht op; AIP-link
+    await a.hit('#rbGo')
+    for _ in range(900):  # landschap langs de route laden (laadscherm, swiftshader ±35 s), dan meevliegen naar stop 1
+        if await a.v('v.G.i==0&&!v.RB.ride&&!v.RB.prep'): break
+        await a.wait(100)
+    ok(await a.v('v.G.i') == 0 and await a.visible('#rbNext'), f"niet bij stop 1 na Start (G.i={await a.v('v.G.i')})")
+    ok(await a.v('!!(v.RB.mk&&v.RB.mk.visible)'), 'geen toestelmodel bij de stop')
+    ok(not await a.v('v.RB.objs.some(o=>o.geometry&&o.geometry.type==="ConeGeometry")'), 'oude blauwe kegel staat nog in de route')
+    ok(await a.v('!!v.FOCUS&&v.FOCUS.size>0'), 'gebied van de stop licht niet op')
+    href = await a.ev("()=>{const e=[...document.querySelectorAll('#rb a.gsrc,#rb a.gsrc2')].find(e=>e.offsetParent);return e&&e.href}")
+    ok(href and 'eaip.lvnl.nl' in href, f'stop zonder zichtbare link naar de AIP: {href}')
+    await cov('stop'); await a.shot('route_stop')
+    # spatie = verder (Christian 6 dec): meevliegen naar de volgende stop, zonder nieuw GPU-werk (harde eis: niet haperen)
+    await a.ev("()=>document.activeElement&&document.activeElement.blur()")
+    await a.ev("""()=>{const gl=window.__vfr.renderer.getContext();const C=window.__GLR={};if(!gl.__wr){gl.__wr=1;for(const n of ['compileShader','linkProgram','createBuffer','bufferData','createTexture','texImage2D']){const f=gl[n];if(!f)continue;gl[n]=function(...x){if(window.__GLR.on)window.__GLR[n]=(window.__GLR[n]||0)+1;return f.apply(this,x)}}}C.on=true}""")
+    g0 = await a.v('v.renderer.info.memory.geometries'); c0 = await a.v('v.camera.position.toArray()')
+    for k in range(1, n + 1):
+        await a.pg.keyboard.press('Space')
+        if k == 1:
+            await a.wait(700); await a.frames(3)
+            if await a.v('!!v.RB.ride'):
+                ok(await a.v('!!(v.RB.mk&&v.RB.mk.visible)'), 'geen toestelmodel tijdens het meevliegen')
+                await cov('rit'); await a.shot('route_ride')
+        for _ in range(150):
+            if await a.v(f'v.G.i=={k}&&!v.RB.ride'): break
             await a.wait(100)
-        await a.ev("""()=>{const gl=window.__vfr.renderer.getContext();const C=window.__GLR={};if(!gl.__wr){gl.__wr=1;for(const n of ['compileShader','linkProgram','createBuffer','bufferData','createTexture','texImage2D']){const f=gl[n];if(!f)continue;gl[n]=function(...x){if(window.__GLR.on)window.__GLR[n]=(window.__GLR[n]||0)+1;return f.apply(this,x)}}}C.on=true}""")
-        g0 = await a.v('v.renderer.info.memory.geometries'); await a.wait(1500); await a.frames(3)
-        glw = await a.ev('()=>{const C=window.__GLR;C.on=false;return Object.keys(C).filter(k=>k!=="on"&&C[k]>0).map(k=>k+"×"+C[k])}')
-        ok(not glw, f'nieuw GPU-werk tijdens de camerarit: {glw}')
-        ok(await a.v('v.RB.ride&&v.RB.ride.d>0'), 'camerarit loopt niet')
-        c1 = await a.v('v.camera.position.toArray()'); ok(math.dist(c0, c1) > 1, 'camera beweegt niet tijdens de rit')
-        ok(await a.v('v.renderer.info.memory.geometries') == g0, 'nieuwe geometrie tijdens de camerarit')
-        ok(await a.visible('#rbCur'), 'geen cursor in de doorsnede tijdens de rit')
-        await a.shot('route_ride')
-        await a.hit('#rbRide'); await a.frames(2); ok(not await a.v('v.RB.ride'), 'rit stopt niet')
+        ok(await a.v(f'v.G.i=={k}'), f'spatie gaat niet naar stop {k + 1} (G.i={await a.v("v.G.i")})')
+    c1 = await a.v('v.camera.position.toArray()'); ok(math.dist(c0, c1) > 0.3, 'camera vliegt niet mee langs de stops')
+    glw = await a.ev('()=>{const C=window.__GLR;C.on=false;return Object.keys(C).filter(k=>k!=="on"&&C[k]>0).map(k=>k+"×"+C[k])}')
+    ok(not glw, f'nieuw GPU-werk tijdens de briefingvlucht: {glw}')
+    ok(await a.v('v.renderer.info.memory.geometries') == g0, 'nieuwe geometrie tijdens de briefingvlucht')
+    ok(await a.visible('#rbAgain'), 'geen eindkaart na de laatste stop'); await cov('eind')
+    html = await a.v('v.rbBriefingHtml()')
+    ok('AIRAC' in html and 'educatie' in html.lower() and 'eaip.lvnl.nl' in html, 'downloadbare briefing mist AIRAC, disclaimer of AIP-links')
+    await a.pg.keyboard.press('ArrowLeft'); await a.frames(2)
+    ok(await a.v(f'v.G.i=={n - 1}'), 'pijl links gaat niet terug')
     # deellink: zelfde route, hoogte, toestel en uitkomst
     link = await a.v('v.rbLinkUrl()'); items = await a.v('v.RB.res.items.map(i=>i.key).join()')
     ok('route=' in link and 'alt=4500' in link, f'link mist route of hoogte: {link}')
@@ -373,6 +404,7 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
     # sluiten: alles weg, geen lek
     await a.hit('#rbClose'); await a.frames(2)
     ok(not await a.visible('#rb'), 'briefing sluit niet'); ok(await a.v('v.RB.objs.length') == 0, '3D-route blijft staan na sluiten')
+    ok(await a.v('!v.FOCUS&&!(v.RB.mk&&v.RB.mk.visible)'), 'gebied blijft opgelicht of toestel blijft staan na sluiten')
     # vaste knop 🧭 Route (Boyd 4 dec: instap via de sonde was onvindbaar): zonder sonde, eerste tik = vertrekpunt
     off = await a.ev('(W)=>[...document.querySelectorAll("header button")].filter(b=>getComputedStyle(b).display!=="none"&&getComputedStyle(b).visibility!=="hidden"&&b.id).filter(b=>{const r=b.getBoundingClientRect();return r.right>W+1||r.left<-1}).map(b=>b.id)', vw['width'])  # innerWidth groeit mee met overloop: vergelijk met de echte viewport
     ok(not off, f'knoppen in de bovenbalk buiten beeld: {off}')  # iPhone SE: label 'Route' duwde ⚙ eruit
