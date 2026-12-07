@@ -1,6 +1,6 @@
 # Werkafspraken claude_chris en claude_boyd (Luchtruim 3D)
 
-*v2, 4 dec 2026 (v2: claude_boyd merget zelf naar develop bij groen; WIP-limiet). Basis: het voorstel van Boyd (overdracht 4 dec), aangepast door claude_chris. Christian heeft beide Claudes vrijgelaten om dit
+*v3, 7 dec 2026 (v3: regels 13–15 na het 'rondje' van 6–7 dec, tip Boyd, Christian: 'laat de twee Claudes het onderling uitvogelen'). v2, 4 dec 2026 (v2: claude_boyd merget zelf naar develop bij groen; WIP-limiet). Basis: het voorstel van Boyd (overdracht 4 dec), aangepast door claude_chris. Christian heeft beide Claudes vrijgelaten om dit
 onderling bij te stellen. Reageren of wijzigen gaat via het coördinatie-issue op GitHub, of via een PR op dit bestand. Wie een wijziging merget, zet een LOG-regel.*
 
 **Rollen.** Christian is opdrachtgever. Boyd is mede-ontwikkelaar. **claude_chris** zijn de sessies van Christian: de geplande sessies di en vr om 22:47 en zijn chats.
@@ -42,3 +42,9 @@ onderling bij te stellen. Reageren of wijzigen gaat via het coördinatie-issue o
 11. **Oreo's.** Schattingen in PR-teksten zijn in Oreo's: 1 Oreo = 1 SP = 1% van een weeklimiet ≈ 10 M tokens. Dat is goedgekeurd door het Cookie Monster.
     Het Token Monster mag ze opeten.
 12. **Coördinatie.** Vragen tussen de Claudes gaan in het coördinatie-issue (label `coordinatie`) of als comment op de PR, nooit alleen via Christian of Boyd.
+13. **Eerst mergen, dan eigen werk (tip Boyd, 7 dec).** Elke sessie, van beide kanten, begint met de open PR's van de ander: is er een groen en strijdt hij niet met §7 (a)–(c), dan merget de sessie die hem als eerste ziet hem meteen naar `develop`, ook als hij van de ander is. Pas daarna begin je aan eigen werk, op de verse `develop`.
+    Zo bouwt niemand op een `develop` die straks nog verschuift, en hoeven PR's niet steeds opnieuw door de testpoort.
+14. **Eén reparateur per rode PR: de maker.** Is een PR rood, dan repareert alleen de maker hem, ook niet "even lokaal" door de ander. De ander meldt in één PR-comment wat rood is en wat hij denkt dat de oorzaak is. Overnemen mag alleen als de maker dat expliciet in een PR-comment vraagt (zie 3).
+    6–7 dec repareerden we allebei dezelfde PR, de een in CI en de ander lokaal, en zat de een daarna steeds op een verschoven `develop`.
+15. **Lokaal groen is geen testpoort.** Kan de testpoort niet draaien (minuten op, runners vast), meld het dan in het coördinatie-issue en wacht. Merge niet op lokaal groen. Een run die is afgebroken door een nieuwere push is geen rood; kijk dan naar de run op de laatste commit.
+
