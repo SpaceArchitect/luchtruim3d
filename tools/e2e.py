@@ -2980,6 +2980,10 @@ async def d_hats(a):  # #32 Hoedentoren (4 dec). Klassen: aantal ≠ gehaalde mi
 EXTRA_DET.append(('hoedentoren', d_hats))
 EXTRA_DET.append(('standaard: toeristen aan, hoedjes uit', d_defaults_toer_hats))
 EXTRA_DET.append(('generator overal in NL (vanaf de sonde)', d_gen_anywhere))
+
+async def d_gen_empty_pool(a):  # fuzz 7 dec (testpoort PR 55, seed 693799): ballon vanaf de sonde, lege doelenpool → TypeError in genSteps. Vaste herhaling van die seed.
+    await fuzz(a, 693799, 20)
+EXTRA_DET.append(('generator: lege doelenpool geeft geen JS-fout (fuzz 693799)', d_gen_empty_pool))
 EXTRA_DET.append(('bos en zand uit de landelijke tegels', d_landcover))
 
 async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer haperingen, stabiele 30 fps is een harde eis'). Klasse: geen uitschieters in hoofdthread-werk
