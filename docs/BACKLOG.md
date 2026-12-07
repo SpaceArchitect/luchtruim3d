@@ -3,7 +3,7 @@
 **Volgorde (Christian 25 nov):** AIRAC-wissel → bugs → de rest, op prioriteit. Refinement door Claude, getoetst aan de noordster.
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** twee niveaus. **Epic** = kopje (een doel van meerdere sessies, zonder nummer). **Story** = genummerd punt eronder, één regel: `- **#nr** · SP · **titel** — wat en waarom. Vangnet: … (bron, datum)`. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #94**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #95**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Klaar = schrappen + één regel in `docs/LOG.md`; terugkerende punten: datum doorschuiven.
 Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
@@ -39,6 +39,8 @@ Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binn
 - **#92** · 1 SP · **Testpoort zuiniger (wachtrij)** — Christian 6 dec: 'testpoort doet het niet meer'. Repo is public → standaardrunners kosten niets ('gross' is catalogusprijs, 'billed' $0), maar één run = 15 jobs ≈ 4,4 uur rekentijd en een gratis account draait 20 jobs tegelijk → 4 PR's tegelijk = wachtrij. Voorstel: geen run op draft-PR's (`types: [opened, synchronize, reopened, ready_for_review]` + job-`if: !draft`), docs-only commits overslaan op job-niveau (skipped telt als groen). Raakt de testpoort → akkoord Boyd (WERKAFSPRAKEN 7b).
 
 - **#93** · 2 SP · **Eindmelding past niet op de kleine iPhone en liggend** — ontwerp in `docs/ONTWERP-93.md` (7 dec): knoppen sticky onderaan de banner, sterren op ≤ 380 px/liggend in één regel; desk/p7 ongewijzigd. Wacht op Christians blik op screenshots vóór de PR. Vangnet: d_stars_fit 'alle knoppen in beeld zonder scrollen'.
+
+- **#94** · 2 SP · **Generator niet volledig deterministisch** — 7 dec bij #86: zweef niveau 7 gaf lokaal geen missie (ook op develop zonder #86), in de testpoort wel. Vermoeden: de pool (MPT: TASKF/TOWNXY) hangt af van welke tegels geladen zijn → reeks en dagelijkse uitdaging niet voor iedereen gelijk. Uitzoeken: pool alleen uit ingebakken data (NL_PLACES/CITYXY/FIELDS), los van tegels. Vangnet: genMission zelfde uitkomst met koude en warme tegels.
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status, met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen (25 nov). NM B2B geparkeerd (certificaat + overeenkomst, voor operationele partijen).*
