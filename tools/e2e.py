@@ -1453,6 +1453,13 @@ async def d_mission_list(a):  # #88 (Christian 6 dec, #41; docs/ONTWERP-88.md): 
         if (await a.v('v.MISSION||{}')).get('id') == m0 and await a.v('v.MODE') == 'fly' and not await a.v('v.GATE.on'): break
     ok((await a.v('v.MISSION||{}')).get('id') == m0, f'opnieuw vliegen: missie {(await a.v("v.MISSION||{}")).get("id")} i.p.v. {m0}')
     ok(not await a.visible('#mlDlg'), 'overzicht bleef open na de keuze')
+    # (3b2) bug 7 dec (Christian): mislukt onderweg → ↻ Opnieuw sprong naar de eerstvolgende missie uit de reeks (4 → 7) i.p.v. dezelfde
+    await a.ev('()=>{const v=window.__vfr;v.NOTICE=`❌ <b>Missie mislukt</b>: test.<br><small>▶ = opnieuw</small> <button class="nt">↻ Opnieuw</button>`;v.PAUSED=true;v.hudTick()}'); await a.frames(2)
+    await a.ev('()=>document.querySelector("#banner .nt").click()')
+    for _ in range(150):
+        await a.frames(2)
+        if await a.v('v.MODE') == 'fly' and not await a.v('v.GATE.on') and '↻ Opnieuw' not in (await a.v('v.NOTICE') or ''): break
+    ok((await a.v('v.MISSION||{}')).get('id') == m0, f'↻ Opnieuw na mislukken: missie {(await a.v("v.MISSION||{}")).get("id")} i.p.v. {m0}')
     # (4) tijdens het vliegen (gepauzeerd, zoals een vlieger ⚙ opent) via ⚙: blijft gepauzeerd, spatie vliegt niet door achter het venster, ✕ = terug.
     # Niet doorvliegen met ⚙ open: een nieuwe melding sluit ⚙ (#89), dat is bedoeld.
     await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=true}'); await a.frames(2)
@@ -2973,6 +2980,10 @@ async def d_hats(a):  # #32 Hoedentoren (4 dec). Klassen: aantal ≠ gehaalde mi
 EXTRA_DET.append(('hoedentoren', d_hats))
 EXTRA_DET.append(('standaard: toeristen aan, hoedjes uit', d_defaults_toer_hats))
 EXTRA_DET.append(('generator overal in NL (vanaf de sonde)', d_gen_anywhere))
+
+async def d_gen_empty_pool(a):  # fuzz 7 dec (testpoort PR 55, seed 693799): ballon vanaf de sonde, lege doelenpool → TypeError in genSteps. Vaste herhaling van die seed.
+    await fuzz(a, 693799, 20)
+EXTRA_DET.append(('generator: lege doelenpool geeft geen JS-fout (fuzz 693799)', d_gen_empty_pool))
 EXTRA_DET.append(('bos en zand uit de landelijke tegels', d_landcover))
 
 async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer haperingen, stabiele 30 fps is een harde eis'). Klasse: geen uitschieters in hoofdthread-werk

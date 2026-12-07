@@ -16,6 +16,7 @@
 - `wip/relief` (fps), `wip/test-split`, `wip/vindbaar-28nov`, `wip/nop-spike`.
 
 ## Eerstvolgende stappen
+0. **Volgende sessie (Christian 7 dec): heel NL, epic Procedureel landschap (#18 reliëf, #19 terrein als geometrie, #20 bodemsoorten).** Hij wil glooiende landschappen, bossen, heide en duinen zien. Eerst PR 55 (live 7 dec) afronden als die nog open staat.
 1. Sessiestart: eerst open PR's van de ander mergen als ze groen zijn (WERKAFSPRAKEN 13): nu 37, 38, 46 (wachten op develop-merge door Boyd).
 2. Zo 13 dec na het PR-overleg: `feedback` uitlezen (ArtifactData), fase 0 bouwen bij akkoord.
 3. #93 screenshots naar Christian (ontwerp staat), #92 testpoort zuiniger (akkoord Boyd), #88b campagne (eerst ontwerpnotitie), #80 deel 2, #78 scorebord, #15.
