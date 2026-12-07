@@ -106,6 +106,8 @@ class App:
     async def fly(s, ac):  # via de echte knoppen naar vliegen met toestel ac
         if not await s.visible('#modal [data-ac=%s]' % ac):
             if await s.v('v.MODE') != 'fly': await s.hit('#btnMode')
+            elif await s.visible('#btnHome'):  # #89 (7 dec): tijdens het vliegen sluit een nieuwe melding ⚙; een vlieger wisselt via ⌂ Home (pauzeert en toont de toestelkeuze). Was: ⚙ → Ander toestel kiezen → rood als er net een melding kwam (d_start_smooth, PR 50)
+                await s.hit('#btnHome')
             for _ in range(2):  # paneel schuift in; op klein scherm viel de tik soms midden in de animatie
                 if await s.visible('#modal [data-ac=%s]' % ac): break
                 if not await s.visible('#btnAc'): await s.hit('#btnPanel'); await s.wait(400)
