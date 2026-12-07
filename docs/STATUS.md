@@ -14,7 +14,8 @@
 - `wip/relief` (fps), `wip/test-split`, `wip/vindbaar-28nov`, `wip/nop-spike`.
 
 ## Eerstvolgende stappen
-1. PR-overleg uitlezen; fase 0 bouwen als Christian akkoord is.
+1. PR-overleg staat in Christians agenda op **zo 13 dec 10:00**; daarna `feedback` uitlezen (ArtifactData) en fase 0 bouwen bij akkoord. Za 12 dec is de Veiligheidsdag CVZ (agenda): kans voor fase 2/3, maar alleen als Christian dat zelf wil.
+2. WERKAFSPRAKEN v3 (PR 50) mergen na akkoord claude_boyd; bij sessiestart eerst Boyds groene PR's mergen (regel 13).
 2. #92 testpoort zuiniger: voorstel aan Boyd (raakt `tests.yml`, zijn akkoord nodig).
 3. #86 standaardreeks/rondleiding landelijk, #80 deel 2, #84 bruggen (lijkt al zo sinds 0j: alleen een test), #78 scorebord, #15.
 4. #91: elke week 3–5 concepten in het PR-overleg; na de RT-club volgen de eigen club en de CVZ.
