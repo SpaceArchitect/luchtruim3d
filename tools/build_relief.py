@@ -8,7 +8,7 @@ Licentie: vrij te gebruiken met bronvermelding ("Copernicus DEM GLO-30 © DLR e.
     pip install numpy tifffile imagecodecs
     python tools/build_relief.py              # schrijft data/relief.png + data/relief.json
 
-Uitvoer: 8-bit grijswaarden-PNG op het lon/lat-raster van de app (BBOX in index.html; de app projecteert lineair,
+Uitvoer: 8-bit RGB-PNG: R = hoogte, G = 255 duin, B = 255 strand (#20). Was grijswaarden op het lon/lat-raster van de app (BBOX in index.html; de app projecteert lineair,
 dus de PNG ligt 1-op-1 op de grond), noord boven. Waarde = hoogte / STEP meter (0 = zeeniveau of lager).
 Een DSM bevat bomen en gebouwen: per blok van ±240 m nemen we het 20e percentiel (benadert het maaiveld) en daarna
 een lichte vervaging, zodat bosranden en steden geen 'kliffen' worden. Zee en polders onder NAP worden 0 (vereenvoudigd).
@@ -34,10 +34,35 @@ def load_tile(lat, lon, cache):
 
 
 def write_png(path, a):
-    h, w = a.shape; raw = b''.join(b'\x00' + a[y].tobytes() for y in range(h))
+    h, w = a.shape[:2]; ct = 2 if a.ndim == 3 else 0; raw = b''.join(b'\x00' + a[y].tobytes() for y in range(h))
     def chunk(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
     with open(path, 'wb') as f:
-        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 0, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
+        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, ct, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
+
+
+def coast_class(hm, W, H):
+    """#20 duinen (Christian 7 dec): kustduinen = hoger dan 4 m binnen 6 km van zee; strand = lager dan 4 m binnen 500 m van zee.
+    Zee = data/zee.txt (Natural Earth 10m, tools/build_sea.py). Vereenvoudigd: geen OSM-klasse, alleen hoogte + afstand tot zee."""
+    from PIL import Image, ImageDraw
+    x0, y0, x1, y1 = BBOX; im = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(im)
+    px = lambda lo, la: ((lo - x0) / (x1 - x0) * W, (y1 - la) / (y1 - y0) * H)
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for l in open(os.path.join(root, 'data', 'zee.txt'), encoding='utf-8'):
+        if not l.strip() or l[0] == '#': continue
+        rings = [[px(*map(float, p.split(','))) for p in r.strip().split(' ')] for r in l.split(';')]
+        dr.polygon(rings[0], fill=1)
+        for r in rings[1:]: dr.polygon(r, fill=0)
+    sea = np.array(im, bool); near = sea.copy(); d = np.full(sea.shape, 99, np.int16); d[sea] = 0
+    for k in range(1, 25):  # 24 × 250 m = 6 km
+        n2 = near.copy(); n2[1:] |= near[:-1]; n2[:-1] |= near[1:]; n2[:, 1:] |= near[:, :-1]; n2[:, :-1] |= near[:, 1:]
+        d[n2 & ~near] = k; near = n2
+    c = np.zeros(sea.shape, np.uint8)
+    c[(~sea) & (d <= 24) & (hm >= 4)] = 255
+    dune = c == 255; dn = dune.copy()
+    for _ in range(4):  # strand alleen vóór de duinen (niet langs dijken en kwelders van Wadden en Delta)
+        n2 = dn.copy(); n2[1:] |= dn[:-1]; n2[:-1] |= dn[1:]; n2[:, 1:] |= dn[:, :-1]; n2[:, :-1] |= dn[:, 1:]; dn = n2
+    st = np.zeros(sea.shape, np.uint8); st[(~sea) & (d <= 2) & (hm < 4) & dn] = 255
+    return c, st
 
 
 def main():
@@ -64,7 +89,8 @@ def main():
     k = np.array([1, 4, 6, 4, 1], np.float32); k /= k.sum()  # lichte vervaging (binomiaal 5)
     for ax in (0, 1): out = np.apply_along_axis(lambda m: np.convolve(np.pad(m, 2, mode='edge'), k, 'valid'), ax, out)
     a = np.clip(np.round(out / STEP), 0, 255).astype(np.uint8)
-    os.makedirs(os.path.dirname(o.out) or '.', exist_ok=True); write_png(o.out, a)
+    coast, strand = coast_class(out, W, H)
+    os.makedirs(os.path.dirname(o.out) or '.', exist_ok=True); write_png(o.out, np.dstack([a, coast, strand]))
     meta = {'bbox': [x0, y0, x1, y1], 'w': W, 'h': H, 'cell_m': o.cell, 'step_m': STEP, 'max_m': round(float(a.max()) * STEP),
             'bron': 'Copernicus DEM GLO-30 (DSM), 20e percentiel per ±240 m + vervaging; onder NAP = 0'}
     json.dump(meta, open(os.path.splitext(o.out)[0] + '.json', 'w'), indent=1); print(meta, os.path.getsize(o.out), 'bytes')
