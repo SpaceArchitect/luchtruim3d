@@ -552,7 +552,7 @@ ground.rotation.x=-Math.PI/2;ground.position.y=-0.2;ground.renderOrder=-3;scene.
    geen extra pass, geen werk tijdens het vliegen. Zelfde raster op de CPU (terrM) voor 'grond raken' en labels. Uit in ⚙ Weergave → uTS = 0 (alles plat, zoals voorheen). */
 const TERR=await (async()=>{try{const r=await fetch('data/relief.png');if(!r.ok)return null;const bm=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
   const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);const px=x.getImageData(0,0,c.width,c.height).data;
-  const W=c.width,H=c.height,h=new Uint8Array(W*H);for(let i=0;i<W*H;i++)h[i]=px[4*i];const tex=new THREE.DataTexture(h,W,H,THREE.RedFormat,THREE.UnsignedByteType);
+  const W=c.width,H=c.height,h=new Uint8Array(W*H),rgba=new Uint8Array(W*H*4);for(let i=0;i<W*H;i++){h[i]=px[4*i];rgba[4*i]=px[4*i];rgba[4*i+1]=px[4*i+1];rgba[4*i+2]=px[4*i+2];rgba[4*i+3]=255;}/* R = hoogte, G = duin, B = strand (#20) */const tex=new THREE.DataTexture(rgba,W,H,THREE.RGBAFormat,THREE.UnsignedByteType);
   tex.magFilter=tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;tex.unpackAlignment=1;tex.needsUpdate=true;return {W,H,h,tex,step:1.25};}catch(e){console.warn('reliëf niet geladen',e);return null;}})();
 let RELIEF=!!TERR;
 const TU={uTH:{value:TERR?TERR.tex:null},uTB:{value:new THREE.Vector4(gx0,gn0,gx1,gn1)},uTS:{value:0},uTK:{value:0},uTI:{value:new THREE.Vector2(TERR?1/TERR.W:1,TERR?1/TERR.H:1)}};
@@ -586,6 +586,9 @@ vec3 lcDetail(vec3 c,vec2 xz,float d){float near=1.0-smoothstep(4.0,22.0,d),fine
 #elif LC==3
   float r=sin(dot(p,vec2(0.6,0.8))*42.0+lcN(p*5.0)*7.0);c*=mix(1.0,1.0+0.075*r,near);c*=mix(1.0,0.94+0.12*lcN(p*30.0),near*fine);
 #elif LC==4
+  vec4 tx=texture(uTH,terrUV(xz));float du=smoothstep(0.35,0.8,tx.g),sb=smoothstep(0.35,0.8,tx.b)*(1.0-du);
+  if(du>0.0){float hb=lcN(p*14.0),gr=lcN(p*48.0);vec3 dc=mix(vec3(0.84,0.82,0.62),vec3(0.66,0.72,0.5),smoothstep(0.35,0.75,gr*0.6+hb*0.4));dc*=mix(1.0,0.86+0.24*hb,near);c=mix(c,dc,du);}
+  c=mix(c,vec3(0.95,0.9,0.76),sb);if(du+sb>0.6)return c;
   vec2 q=vec2(p.x*0.94+p.y*0.34,-p.x*0.34+p.y*0.94);vec2 id=floor(q*vec2(2.6,4.4));float h=lcH(id);
   c*=mix(1.0,0.93+0.14*h,near);c=mix(c,c*vec3(1.06,1.03,0.86),near*step(0.82,h)*0.8);c=mix(c,c*vec3(0.9,1.0,0.9),near*step(h,0.12)*0.8);
   vec2 f=abs(fract(q*vec2(2.6,4.4))-0.5);c*=mix(1.0,1.0-0.05*step(0.47,max(f.x,f.y)),near*fine);
@@ -1007,17 +1010,19 @@ vTr=h3;vec4 mvPosition=viewMatrix*vec4(tp,1.0);gl_Position=projectionMatrix*mvPo
 treeMat.customProgramCacheKey=()=>'trees';
 const trees=new THREE.Mesh(treeGeo,treeMat);trees.frustumCulled=false;trees.name='trees';scene.add(trees);
 /* boskaart opnieuw tekenen als het middelpunt > 2 km verschoven is of er een tegel met bos bij kwam */
-function forestTick(force){if(!TERR){trees.visible=false;return;}const fly=typeof MODE!=='undefined'&&MODE==='fly';const hr=fly?PLANE.hdg*Math.PI/180:0,c=fly?[PLANE.x+4.4*Math.sin(hr),PLANE.n+4.4*Math.cos(hr)]:[controls.target.x,-controls.target.z];/* vliegend: veld vóór het toestel, daar kijk je */
-  const near=fly||camera.position.distanceTo(controls.target)<22;trees.visible=FOREST.on&&RELIEF&&near;if(!trees.visible&&!force)return;
+function forestTick(force,again){if(!TERR){trees.visible=false;return;}const fly=typeof MODE!=='undefined'&&MODE==='fly';const hr=fly?PLANE.hdg*Math.PI/180:0,c=fly?[PLANE.x+4.4*Math.sin(hr),PLANE.n+4.4*Math.cos(hr)]:[controls.target.x,-controls.target.z];/* vliegend: veld vóór het toestel, daar kijk je */
+  const near=fly||camera.position.distanceTo(controls.target)<22;trees.visible=FOREST.on&&RELIEF&&near;if(!trees.visible&&!force&&!again)return;
   FU.uTC.value.set(c[0],c[1]);FU.uTSc.value.set(.045,.015*EXAG);
   if(!force&&!FOREST.dirty&&Math.hypot(c[0]-FOREST.c.x,c[1]-FOREST.c.y)<2)return;FOREST.dirty=false;FOREST.c.set(c[0],c[1]);
-  const h=FOREST.size/2,oc=FOREST.cam;oc.left=-h;oc.right=h;oc.top=h;oc.bottom=-h;oc.updateProjectionMatrix();oc.position.set(c[0],20,-c[1]);oc.lookAt(c[0],0,-c[1]);oc.updateMatrixWorld();
+  /* onder het laadscherm (force) eerst één keer alles wat geladen is tekenen (±400 km): dan bestaan de GPU-objecten (VAO) van elke bos-/heidetegel al en
+     maakt een latere boskaart tijdens het vliegen niets nieuws (d_no_new_gpu) */
+  const h=force?400:FOREST.size/2,oc=FOREST.cam;oc.left=-h;oc.right=h;oc.top=h;oc.bottom=-h;oc.updateProjectionMatrix();oc.position.set(c[0],20,-c[1]);oc.lookAt(c[0],0,-c[1]);oc.updateMatrixWorld();
   FU.uFB.value.set(c[0]-h,c[1]-h,FOREST.size);
   const rt0=renderer.getRenderTarget(),ov=scene.overrideMaterial,fog=scene.fog,cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha();
   scene.overrideMaterial=FOREST.white;scene.fog=null;renderer.setRenderTarget(FOREST.rt);renderer.setClearColor(0x000000,1);renderer.clear(true,false,false);const ac=renderer.autoClear;renderer.autoClear=false;oc.layers.set(1);renderer.render(scene,oc);
   /* heide, zand, water, bebouwing en wegen liggen in OSM vaak bínnen een bospolygoon: die gummen we weer uit (open plekken, wegen door het bos) */
   scene.overrideMaterial=FOREST.black;oc.layers.set(2);renderer.render(scene,oc);oc.layers.set(1);renderer.autoClear=ac;
-  renderer.setRenderTarget(rt0);scene.overrideMaterial=ov;scene.fog=fog;renderer.setClearColor(cc,ca);}
+  renderer.setRenderTarget(rt0);scene.overrideMaterial=ov;scene.fog=fog;renderer.setClearColor(cc,ca);if(force){FOREST.dirty=true;forestTick(false,true);}}
 /* #74 (Christian 5 dec: 'ik mis de Noordzee en Waddenzee'): zee als water, één mesh onder het binnenwater (data/zee.txt, Natural Earth 10m, tools/build_sea.py) */
 const seaGroup=new THREE.Group();scene.add(seaGroup);
 {const geos=[];for(const l of (DATA.zee||'').split('\n')){if(!l||l[0]==='#')continue;const rings=l.split(';').map(r=>r.trim().split(' ').map(p=>proj(...p.split(',').map(Number))));
