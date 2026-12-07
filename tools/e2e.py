@@ -359,6 +359,10 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
     ok(await a.v('v.G.i') == 0 and await a.visible('#rbNext'), f"niet bij stop 1 na Start (G.i={await a.v('v.G.i')})")
     ok(await a.v('!!(v.RB.mk&&v.RB.mk.visible)'), 'geen toestelmodel bij de stop')
     ok(not await a.v('v.RB.objs.some(o=>o.geometry&&o.geometry.type==="ConeGeometry")'), 'oude blauwe kegel staat nog in de route')
+    nose = await a.v("(()=>{const m=v.RB.mk,ry=m.rotation.y,fx=-Math.sin(ry),fn=Math.cos(ry),P=v.RB.P;let best=1e9,dx=0,dn=0;for(let k=0;k<P.length-1;k++){const p=P[k],q=P[k+1],d=Math.hypot((p.x+q.x)/2-m.position.x,(p.n+q.n)/2+m.position.z);if(d<best&&Math.hypot(q.x-p.x,q.n-p.n)>1e-3){best=d;dx=q.x-p.x;dn=q.n-p.n}}return (fx*dx+fn*dn)/(Math.hypot(dx,dn)||1)})()")
+    ok(nose > 0.9, f'neus van het toestel wijst niet langs de route (cos {nose:.2f})')  # Christian 6 dec
+    sc = await a.ev("()=>[...document.querySelectorAll('#rb,#rb *')].filter(e=>e.scrollHeight>e.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(e).overflowY)).map(e=>e.className||e.id)")
+    ok(not sc, f'mini-scroll in de briefingkaart: {sc}')  # Christian 6 dec: alleen scrollen na Waarom?
     ok(await a.v('!!v.FOCUS&&v.FOCUS.size>0'), 'gebied van de stop licht niet op')
     href = await a.ev("()=>{const e=[...document.querySelectorAll('#rb a.gsrc,#rb a.gsrc2')].find(e=>e.offsetParent);return e&&e.href}")
     ok(href and 'eaip.lvnl.nl' in href, f'stop zonder zichtbare link naar de AIP: {href}')
