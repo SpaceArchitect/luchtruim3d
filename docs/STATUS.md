@@ -6,6 +6,7 @@
 - https://luchtruim3d.nl = `main` **dbd3ebb (7 dec ±13:15)**: #88 missieoverzicht + 4/5-poort, #89, #81, #84-vangnet, Boyds #69 (uitvliegtests) en #49b (ballonregels AIP), WERKAFSPRAKEN v3. Terugdraaien: `release/2026-12-07c` (= 43e72d6).
 
 ## ❗ Wacht op Christian
+0. **Landschap in 3D (#18–#20, proef)**: reliëf heel NL, autogen-bos, heide, duinen + strand. Preview (telefoon): https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/sessie-7dec-avond/index.html?fps=1 → kies Zweef, vlieg over de Veluwe of Zuid-Limburg. Vraag: (a) blijft het ≥ 30 fps op de A55 (vergelijk ⚙ 'Landschap in 3D' aan/uit), (b) oogt het herkenbaar heuvelachtig en als bos/heide/duin? Pas na zijn ja: PR naar develop → live.
 1. **PR-overleg**: https://claude.ai/artifact/Ta6j4viU39UkbMMbwnzrtr. Per concept ja/aanpassen/nee; (a) RT-club staat ook als concept in Gmail (alleen [link RT-syllabus] invullen). Claude leest de keuzes met ArtifactData (collectie `feedback`).
 
 ## Half af
