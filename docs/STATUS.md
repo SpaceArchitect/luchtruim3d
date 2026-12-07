@@ -9,7 +9,7 @@
 1. **PR-overleg**: https://claude.ai/artifact/Ta6j4viU39UkbMMbwnzrtr. Per concept ja/aanpassen/nee; (a) RT-club staat ook als concept in Gmail (alleen [link RT-syllabus] invullen). Claude leest de keuzes met ArtifactData (collectie `feedback`).
 
 ## Half af
-- **PR 51** (#86 reeks landelijk, #84 vangnet bruggen, LOG chronologisch): testpoort loopt; na groen mergen (regel 13) en live.
+- **PR 51** (#84 vangnet bruggen, LOG chronologisch, docs): testpoort loopt; na groen mergen en live. **#86 geparkeerd** tot #94 (generator niet deterministisch); code + test in `docs/wip/`.
 - **Boyds PR's 37, 38, 46**: wachten op develop-merge door Boyd (conflicten / #btnAc-fout uit #89, opgelost in PR 50). Na groen mergen (regel 13). Bij 46 eerst Christians 3 opmerkingen + TSA-tekst checken.
 - **#93**: ontwerp in `docs/ONTWERP-93.md`, nog geen code; eerst screenshots naar Christian.
 - **#91 PR-strategie**: overleg in Christians agenda zo 13 dec 10:00; daarna `feedback` uitlezen en fase 0 bouwen bij akkoord.
