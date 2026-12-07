@@ -1379,7 +1379,13 @@ async def d_disclaimer(a):  # #82 (grens 1, Christian 6 dec optie c): 'alleen vo
         ok(not r.get('bad'), f'voetregel overlapt UI ({where}): {r["bad"]}')
     await check('start')
     await a.hit('#modal [data-ac=map]'); await a.wait(800); await check('kaart + sonde')
-    await a.hit('#btnPanel'); await check('⚙ open'); await a.hit('#btnPanel')
+    await a.hit('#btnPanel'); await check('⚙ open')
+    # issue #40 (Christian 6 dec): makers bij 'Over' in ⚙, ook als author-meta; tekst, dus ook voor schermlezers
+    cr = await a.ev('''()=>{const c=document.getElementById('credits'),m=document.querySelector('meta[name=author]');
+      return {txt:c?c.textContent:'',inPanel:!!(c&&c.closest('#panel')),meta:m?m.content:''}}''')
+    ok(cr['inPanel'] and all(n in cr['txt'] for n in ('Christian', 'Boyd')), f'makersregel ontbreekt bij Over in ⚙: {cr}')
+    ok(all(n in cr['meta'] for n in ('Christian', 'Boyd')), f'meta author ontbreekt: {cr}')
+    await a.hit('#btnPanel')
     await a.hit('#btnMode'); await a.wait(800); await check('vliegen (missie klaar)')
     await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false;v.hudTick()}'); await check('vliegen')
     await a.ev('()=>window.__vfr.qzStart()'); await check('quiz'); await a.ev('()=>document.getElementById("quizStop").click()')
