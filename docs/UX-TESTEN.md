@@ -8,6 +8,7 @@ We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee kee
 - Iets nieuws past zich aan de bestaande schermen aan, niet andersom. Bestaande schermen (startscherm, bovenbalk, sonde, HUD) verbouw je niet om een nieuwe functie passend te krijgen; dat is een eigen story met een eigen UX-ronde.
 - Eerst een korte **ontwerpnotitie** (in de story of `docs/`): waar past het in de flow, welke schermen raakt het (liefst geen), wat gebeurt er op alle 4 vormen, wat valt weg. Pas dan code.
 - Christian ziet screenshots vóór er een PR is.
+- **Less is more (Christian 7 dec).** Elke ronde telt de knoppen op de geraakte schermen en vraagt: welke kan weg, samen, of achter een bestaand element? Een knop minder is winst, ook als niemand erom vroeg. Een nieuwe knop kost er liefst één elders. Testers krijgen de vraag 'wat kan weg?' altijd mee.
 - Les #88 (6 dec): poort + overzicht + twee varianten + verbouwing van het startscherm in één sessie gestapeld → 'bochten afgesneden'. Geparkeerd en opnieuw.
 
 ## Volgorde (niet overslaan)
