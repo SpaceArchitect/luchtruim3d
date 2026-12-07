@@ -2079,11 +2079,13 @@ async def d_winch_sites(a):  # backlog 15 nov: schermvlieg-/lierterreinen ontbra
     await a.ev('(h)=>{const v=window.__vfr;v.PROBE.x=h.x;v.PROBE.n=h.n;v.showProbe()}', h); await a.frames(2)
     ok('Lierterrein Sterksel' in await a.pg.inner_text('#info'), 'sonde noemt het lierterrein niet')
 
-FLY_STEP = '''(noClr)=>{const v=window.__vfr,g=v.GOAL;if(!g)return {end:v.NOTICE||''};
+FLY_STEP = '''(noClr)=>{const v=window.__vfr;
+  {const L=window.__last;window.__drift=L?Math.max(Math.hypot(v.PLANE.x-L[0],v.PLANE.n-L[1])*1000,Math.abs(v.PLANE.alt-L[2])):0;}/* #69: tussen twee aanroepen mag de app het toestel niet verplaatsen (de test is de enige klok) */
+  const one=(noClr)=>{const v=window.__vfr,g=v.GOAL;if(!g)return {end:v.NOTICE||''};
   if(v.ACTYPE==='balloon'){const gk=g.name+g.li;if(window.__wpk!==gk){window.__wpk=gk;const d=Math.hypot(g.x-v.PLANE.x,g.n-v.PLANE.n);window.__bp={pl:v.balloonPlan(v.PLANE.x,v.PLANE.n,[g.x,g.n],d,v.PLANE.alt),d,s:0};window.__alts=new Set();}
     const B=window.__bp;if(!B.pl)return {n:'GEEN HOOGTEPLAN',p:false,fails:['geen hoogteplan'],alt:v.PLANE.alt};
     if(!v.PAUSED){const [a1,a2,fr]=B.pl,lowT=window.__lowtown&&!window.__lowdone&&v.nearBuilt(v.PLANE.x,v.PLANE.n)&&v.PLANE.alt>50;if(lowT&&v.PLANE.alt<950)window.__lowdone=true;const t=lowT?900:B.s<B.d*fr?a1:a2;/* #49a: zelfde traagheidsmodel als de app en de planner; #31: lowtown = boven de stad onder 1000 ft zakken */[v.PLANE.x,v.PLANE.n,v.PLANE.alt]=v.balloonStep(v.PLANE.x,v.PLANE.n,v.PLANE.alt,v.PLANE,t,.2);B.s+=.2;window.__alts.add(t);}
-    v.hudTick();return {n:v.NOTICE||'',p:v.PAUSED,open:null,fails:[...v.FAILS.values()],alt:v.PLANE.alt};}
+    v.hudTick();window.__last=[v.PLANE.x,v.PLANE.n,v.PLANE.alt];return {n:v.NOTICE||'',p:v.PAUSED,open:null,fails:[...v.FAILS.values()],alt:v.PLANE.alt};}
   const gk=g.name+g.li;if(window.__wpk!==gk){window.__wpk=gk;const from=[v.PLANE.x,v.PLANE.n],to=[g.x,g.n],o={ac:v.ACTYPE};
     const M=v.MISSION,land=M&&M.land&&g.li===M.legs.length-1?M.land:0;/* landdoel: een route die te hoog boven het veld eindigt is geen oplossing */
     let r=noClr?v.planRoute(from,to,v.PLANE.alt,{...o,noClr:true}):null;if(r&&land&&r[r.length-1].alt>land)r=null;window.__needClr=window.__needClr||(noClr&&!r);if(!r)r=v.planRoute(from,to,v.PLANE.alt,o);if(window.__straight)r=null;/* #31: vlieger die gewoon de rechte lijn neemt */
@@ -2093,17 +2095,24 @@ FLY_STEP = '''(noClr)=>{const v=window.__vfr,g=v.GOAL;if(!g)return {end:v.NOTICE
   const wp=window.__wp;while(wp.length>1&&Math.hypot(wp[0].x-v.PLANE.x,wp[0].n-v.PLANE.n)<.12&&Math.abs(wp[0].alt-v.PLANE.alt)<1)wp.shift();const t=wp[0]||{x:g.x,n:g.n,alt:v.PLANE.alt};
   if(!v.PAUSED){if(Math.abs(t.alt-v.PLANE.alt)>=1&&Math.hypot(t.x-v.PLANE.x,t.n-v.PLANE.n)<.12){v.PLANE.alt+=Math.sign(t.alt-v.PLANE.alt)*Math.min(50,Math.abs(t.alt-v.PLANE.alt));}// cirkelend stijgen/dalen
     else{const d=Math.hypot(t.x-v.PLANE.x,t.n-v.PLANE.n)||1e-9,s=Math.min(.1,d);v.PLANE.hdg=(Math.atan2(t.x-v.PLANE.x,t.n-v.PLANE.n)*180/Math.PI+360)%360;v.PLANE.x+=(t.x-v.PLANE.x)/d*s;v.PLANE.n+=(t.n-v.PLANE.n)/d*s;}}
-  v.hudTick();const b=document.getElementById("banner"),o=b.querySelector("[data-rt^=open]");
-  return {n:v.NOTICE||'',p:v.PAUSED,open:o&&o.dataset.rt,fails:[...v.FAILS.values()],alt:v.PLANE.alt}}'''
+  v.hudTick();window.__last=[v.PLANE.x,v.PLANE.n,v.PLANE.alt];const b=document.getElementById("banner"),o=b.querySelector("[data-rt^=open]");
+  return {n:v.NOTICE||'',p:v.PAUSED,open:o&&o.dataset.rt,fails:[...v.FAILS.values()],alt:v.PLANE.alt}};
+  /* #69: de app-simulatie staat stil (SIM_HOLD), dus meerdere stapjes per aanroep; stoppen zodra er iets te doen is (einde, pauze, knop, overtreding, nieuwe melding) */
+  const n0=v.NOTICE||'';let r;for(let i=0;i<8;i++){r=one(noClr);if('end' in r||r.p||r.open||r.fails.length||r.n!==n0)break;}r.drift=window.__drift;return r}'''
 
 RT_PICK = '''(wrong)=>{const B=[...document.querySelectorAll("#banner [data-rt^=pick],#banner [data-rt^=rb]")];if(!B.length)return null;
   const sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent),info=B.find(e=>sp(e).length===3&&e.dataset.rt.startsWith('pick'));
   const good=B.find(e=>e.dataset.rt.startsWith('pick')?(sp(e).length>=6&&info&&sp(e)[0]===sp(info)[0]):/maintain altitude/.test(e.textContent));
   if(wrong){const w=B.find(e=>e!==good);if(w)return 'wrong'+w.dataset.rt;}return good?good.dataset.rt:B[0].dataset.rt}'''  # #31: kies zoals een vlieger die de volgorde kent (station · roepnaam · toestel · positie · hoogte · verzoek; readback mét hoogte)
 
-async def fly_mission(a, mid, mode, stats=None, done=None, rtwrong=0, altoff=0, lowtown=False, detour=0):  # één missie écht uitvliegen met de 3D-routeplanner, alleen knoppen die de app laat zien
+async def fly_mission(a, mid, mode, stats=None, **kw):  # #69: de app-simulatie staat stil zolang de test zelf vliegt (de test is de enige klok)
+    await a.ev('()=>{window.__vfr.SIM_HOLD=true}')
+    try: return await _fly_mission(a, mid, mode, stats, **kw)
+    finally: await a.ev('()=>{window.__vfr.SIM_HOLD=false}')
+
+async def _fly_mission(a, mid, mode, stats=None, done=None, rtwrong=0, altoff=0, lowtown=False, detour=0):  # één missie écht uitvliegen met de 3D-routeplanner, alleen knoppen die de app laat zien
     # mode 'around': route zónder klaring (omvliegen/stijgen/dalen) waar die bestaat; 'refuse'/'dismiss': met klaring, eerst geweigerd / eerste melding weggetikt
-    await a.ev('([id,done])=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(done||v.MISSIONS.filter(x=>x.ac===v.ACTYPE&&x.id!==id).map(x=>x.id)));v.newTask();window.__wpk=null;window.__needClr=false;window.__alts=null;window.__altoff=0;window.__lowtown=false;window.__lowdone=false;window.__straight=false;window.__detour=0}', [mid, done])
+    await a.ev('([id,done])=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(done||v.MISSIONS.filter(x=>x.ac===v.ACTYPE&&x.id!==id).map(x=>x.id)));v.newTask();window.__wpk=null;window.__last=null;window.__needClr=false;window.__alts=null;window.__altoff=0;window.__lowtown=false;window.__lowdone=false;window.__straight=false;window.__detour=0}', [mid, done])
     await a.ev('([o,l,d])=>{window.__altoff=o;window.__lowtown=l;window.__detour=d}', [altoff, lowtown, detour])
     await a.frames(2)
     ok((await a.v('v.MISSION||{}')).get('id') == mid, f'{mid}: missie niet gekozen')
@@ -2116,6 +2125,7 @@ async def fly_mission(a, mid, mode, stats=None, done=None, rtwrong=0, altoff=0, 
             ok('🎓' in r['end'] and re.search(r'[345]/5 ⭐', r['end']), f'{mid} ({mode}): goed gevlogen maar < 3 sterren of geen leerdoel: {r["end"][:220]}')
             if stats is not None: stats.update(stars=int((re.search(r'(\d)/5 ⭐', r['end']) or [0, 0])[1]), why=[t for t in re.findall(r'☆ ([^<]*)', r['end'])], warns=len(warns), opens=sorted(opens), flown=round(await a.v('v.MDIST'), 1), ref=round(await a.v('v.MREF'), 1), needclr=await a.ev('()=>window.__needClr'), alts=sorted(await a.ev('()=>[...(window.__alts||[])]')))
             return True
+        ok(r.get('drift', 0) < 1, f'{mid} ({mode}): app verplaatste het toestel tussen twee teststappen ({r.get("drift", 0):.0f} m/ft): uitkomst hangt dan af van de machinesnelheid (#69)')
         if r['fails']: ok(False, f'{mid} ({mode}): overtreding {r["fails"]} · {log[-4:]}')
         if r['p'] and r['n'] and 'Keerpunt' not in r['n'] and r['n'][:40] not in [w[:40] for w in warns[-1:]]: warns.append(r['n'])
         if r['open'] and mode == 'around' and not await a.ev('()=>window.__needClr'): r['open'] = None  # route zonder klaring: knop negeren
