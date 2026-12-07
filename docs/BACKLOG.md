@@ -3,7 +3,7 @@
 **Volgorde (Christian 25 nov):** AIRAC-wissel → bugs → de rest, op prioriteit. Refinement door Claude, getoetst aan de noordster.
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** twee niveaus. **Epic** = kopje (een doel van meerdere sessies, zonder nummer). **Story** = genummerd punt eronder, één regel: `- **#nr** · SP · **titel** — wat en waarom. Vangnet: … (bron, datum)`. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #93**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #94**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Klaar = schrappen + één regel in `docs/LOG.md`; terugkerende punten: datum doorschuiven.
 Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
@@ -37,6 +37,8 @@ Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binn
 
 
 - **#92** · 1 SP · **Testpoort zuiniger (wachtrij)** — Christian 6 dec: 'testpoort doet het niet meer'. Repo is public → standaardrunners kosten niets ('gross' is catalogusprijs, 'billed' $0), maar één run = 15 jobs ≈ 4,4 uur rekentijd en een gratis account draait 20 jobs tegelijk → 4 PR's tegelijk = wachtrij. Voorstel: geen run op draft-PR's (`types: [opened, synchronize, reopened, ready_for_review]` + job-`if: !draft`), docs-only commits overslaan op job-niveau (skipped telt als groen). Raakt de testpoort → akkoord Boyd (WERKAFSPRAKEN 7b).
+
+- **#93** · 2 SP · **Eindmelding past niet op de kleine iPhone en liggend** — testpanel 6 dec (#88, 3/4): de melding na een missie (sterren + leerdoel + AIP-regel + teller + knoppen) moet scrollen; knoppen half in beeld. Bestond al vóór #88. Richting: knoppen vast onderaan de melding, sterrenregel korter. Eerst ontwerpnotitie (de UI staat). Vangnet: d_stars_fit uitbreiden met 'knoppen zonder scrollen in beeld'.
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status, met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen (25 nov). NM B2B geparkeerd (certificaat + overeenkomst, voor operationele partijen).*
