@@ -898,7 +898,7 @@ const vrpGroup=new THREE.Group();scene.add(vrpGroup);const vrpM=new THREE.MeshBa
 // ---------- hoogspanning (≥150 kV) en windmolens: eigen laag, standaard uit ----------
 const pwGroup=new THREE.Group();pwGroup.visible=true;scene.add(pwGroup);const windGroup=new THREE.Group();pwGroup.add(windGroup);
 {const raw=DATA.pwdata.trim().split('\n');const dec=s=>{let x=0,y=0;return s.split(' ').map(p=>{const v=p.split(',').map(Number);x+=v[0];y+=v[1];return [x/1e4,y/1e4,v[2]||0];});};
- const m380=new THREE.LineBasicMaterial({color:0x6b7076}),m150=m380/* Christian 7 dec: één kleur voor alle hoogspanning (380/220 en 150 kV verschilden in grijs en dekking; voor een vlieger telt alleen 'kabel') */,post=new THREE.LineBasicMaterial({color:0x7a7f86,transparent:true,opacity:.6});
+ const m380=new THREE.LineBasicMaterial({color:0x6b7076}),m150=m380/* Christian 7 dec: één kleur voor alle hoogspanning (380/220 en 150 kV verschilden in grijs en dekking; voor een vlieger telt alleen 'kabel') */,post=m380;/* masten ook dezelfde kleur (Christian 7 dec) */
  const wm=new THREE.MeshBasicMaterial({color:0xf2f3f5}),edge=new THREE.LineBasicMaterial({color:0x8b8d98});
  for(const l of raw){const [k,body]=l.split('|');const P=dec(body).filter(([lo,la])=>lo>=BBOX.x0&&lo<=BBOX.x1&&la>=BBOX.y0&&la<=BBOX.y1);if(P.length<2&&k[0]==='P')continue;
   if(k[0]==='P'){const H=k==='P3'?.055:.045;const v=P.map(([lo,la])=>{const [x,n]=proj(lo,la);return new THREE.Vector3(x,H,-n);});
