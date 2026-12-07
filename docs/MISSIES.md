@@ -20,7 +20,7 @@ Score = keerpunten + meldingen + 1,5 × klaring nodig + 1 × hoogtewissel nodig 
 | 2 makkelijk | Onder de TMA door (dalen < 1500 ft) | 3,6 | Laag naar Reusel (dalen onder TMA) | 4,6 | Oostenwind | 2,6 |
 | 3 medium | Naar de Veluwe (Terlet, klaring Deelen) | 4,2 | Kerktoren van Breda (Gilze CTR) | 5,9 | Ballon over Vught | 3,6 |
 | 4 medium | Langs de vliegbasis (Volkel) | 4,6 | Rondje Lichtstad (klaring + teruglezen) | 6,8 | Naar de Maas | 3,7 |
-| 5 pittig | Naar Malden (2 keerpunten, TRA) | 5,7 | Over de Rijn (Deelen CTR) | 7,1 | Langs Gilze-Rijen | 4,0 |
+| 5 pittig | Naar zweefvliegveld Malden (2 keerpunten, TRA) | 5,7 | Over de Rijn (Deelen CTR) | 7,1 | Langs Gilze-Rijen | 4,0 |
 | 6 pittig | Drie torens (3 keerpunten) | 7,5 | Langs de Peel (3 keerpunten, 3 CTR's) | 11,7 | Tussen de oefengebieden (TRA) | 4,2 |
 
 ## Generator (`genMission(ac, L)`)
