@@ -1459,6 +1459,13 @@ async def d_mission_list(a):  # #88 (Christian 6 dec, #41; docs/ONTWERP-88.md): 
         if (await a.v('v.MISSION||{}')).get('id') == m0 and await a.v('v.MODE') == 'fly' and not await a.v('v.GATE.on'): break
     ok((await a.v('v.MISSION||{}')).get('id') == m0, f'opnieuw vliegen: missie {(await a.v("v.MISSION||{}")).get("id")} i.p.v. {m0}')
     ok(not await a.visible('#mlDlg'), 'overzicht bleef open na de keuze')
+    # (3b2) bug 7 dec (Christian): mislukt onderweg → ↻ Opnieuw sprong naar de eerstvolgende missie uit de reeks (4 → 7) i.p.v. dezelfde
+    await a.ev('()=>{const v=window.__vfr;v.NOTICE=`❌ <b>Missie mislukt</b>: test.<br><small>▶ = opnieuw</small> <button class="nt">↻ Opnieuw</button>`;v.PAUSED=true;v.hudTick()}'); await a.frames(2)
+    await a.ev('()=>document.querySelector("#banner .nt").click()')
+    for _ in range(150):
+        await a.frames(2)
+        if await a.v('v.MODE') == 'fly' and not await a.v('v.GATE.on') and '↻ Opnieuw' not in (await a.v('v.NOTICE') or ''): break
+    ok((await a.v('v.MISSION||{}')).get('id') == m0, f'↻ Opnieuw na mislukken: missie {(await a.v("v.MISSION||{}")).get("id")} i.p.v. {m0}')
     # (4) tijdens het vliegen (gepauzeerd, zoals een vlieger ⚙ opent) via ⚙: blijft gepauzeerd, spatie vliegt niet door achter het venster, ✕ = terug.
     # Niet doorvliegen met ⚙ open: een nieuwe melding sluit ⚙ (#89), dat is bedoeld.
     await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=true}'); await a.frames(2)
