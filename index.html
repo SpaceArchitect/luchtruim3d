@@ -587,7 +587,7 @@ vec4 tw4=modelMatrix*mvPosition;vTW=tw4.xz;tw4.y+=terrH(tw4.xz);mvPosition=viewM
     if(shade)s.fragmentShader=TGLSL+'\nvarying vec2 vTW;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=terrShade(vTW);\n#include <opaque_fragment>');};
   mat.customProgramCacheKey=()=>'terr'+(shade?1:0);mat.needsUpdate=true;return mat;}
 function terrTree(root){if(!TERR||!root)return;root.traverse(o=>{if(!(o.isMesh||o.isLine))return;for(const m of [].concat(o.material))terr(m,!o.isLine);});}
-const region=new THREE.Mesh(new THREE.PlaneGeometry(gx1-gx0,gn1-gn0,TERR?Math.round((gx1-gx0)/1.2):1,TERR?Math.round((gn1-gn0)/1.2):1),terr(new THREE.MeshBasicMaterial({color:0xd6e3c0})));
+const region=new THREE.Mesh(new THREE.PlaneGeometry(gx1-gx0,gn1-gn0,TERR?Math.round((gx1-gx0)/1.6):1,TERR?Math.round((gn1-gn0)/1.6):1),terr(new THREE.MeshBasicMaterial({color:0xd6e3c0})));
 region.rotation.x=-Math.PI/2;region.position.set((gx0+gx1)/2,-0.1,-(gn0+gn1)/2);region.renderOrder=-2;scene.add(region);
 const grid=new THREE.GridHelper(600,60,0xcfd5cc,0xdbe0d6);grid.visible=false;grid.position.y=-0.05;grid.renderOrder=-1;grid.material.depthWrite=false;scene.add(grid);
 // regiorand
