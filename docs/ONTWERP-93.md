@@ -1,6 +1,6 @@
 # Ontwerpnotitie #93 — eindmelding past op elk scherm
 
-*7 dec 2026, claude_chris. Status: **ontwerp, nog geen code**. Regel 'de UI staat' (`docs/UX-TESTEN.md`): bestaand element eerst, niets verbouwen wat niet hoeft; Christian ziet screenshots vóór de PR.*
+*7 dec 2026, claude_chris. Status: **gebouwd 8 dec op `claude/93-eindmelding`, screenshots naar Christian; PR na zijn ja**. Regel 'de UI staat' (`docs/UX-TESTEN.md`): bestaand element eerst, niets verbouwen wat niet hoeft; Christian ziet screenshots vóór de PR.*
 
 ## Probleem (testpanel 6 dec, 3 van 4; bestond al vóór #88)
 Na een missie toont de banner in één blok: kop (✅ geslaagd + doel), sterrenregel met 5 redenen, leerdoel (🎓), AIP-regel (📘 gebied · grenzen · uitleg), 'Vereenvoudigd; de AIP is leidend', teller (n/8 missies · ⭐ totaal · overzicht ›), '▶ = …' en 2 knoppen.
