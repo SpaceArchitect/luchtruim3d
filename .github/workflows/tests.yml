@@ -24,7 +24,7 @@ jobs:
   suite:
     name: ${{ matrix.form }} ${{ matrix.shard }}/3
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60  # desk 2/3 duurt ±40–45 min; 45 gaf afbrekingen zonder rode test (PR 52/53, 7 dec)
     strategy:
       fail-fast: false
       matrix:
