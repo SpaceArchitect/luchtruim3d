@@ -23,7 +23,7 @@
 
 ## Chat Christian 8 dec 22:25 (verwerkt in BACKLOG/LOG)
 - **#106 bug, eerstvolgende sessie:** bomen door het landingskruis van Malden; ook Terlet en alle velden in REGION (oorzaak in BACKLOG, fix ±1 regel + vangnet).
-- **#107 nieuwe epic 'Nederland moet op Nederland lijken'** (huizen, bruggen; MSFS 2004-stijl): stijgende lijn, steeds getoetst aan de A55-fps. Na #101.
+- **#107 nieuwe epic 'Nederland moet op Nederland lijken'** (huizen, bruggen; MSFS 2004-stijl): stijgende lijn, steeds getoetst aan de A55-fps. Na #101. Erbij (22:30): #108 zweefvelden één look, #109 taxibanen/platformen, #110 heide. NL2000 overnemen pas na toestemming van het team (geen open-sourcelicentie gevonden).
 
 ## Half af
 - Landschap: open in BACKLOG #19/#20 (luchtruim-GND bij hoge terreinen), #100 OSM-percelen (P3). SwiftShader in CI is met het landschap ±25% trager: klokgevoelige tests zijn omgezet naar sim-tijd; motor-uitvliegen en motor-tempo in 2 delen.
