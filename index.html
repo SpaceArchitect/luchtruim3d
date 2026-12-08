@@ -716,7 +716,7 @@ function buildRuler(){rulerGroup.clear();
 // ---------- labels ----------
 const labelBox=document.getElementById('labels');
 const labels=[];
-function addLabel(html,cls,pos3,prio,ref){const el=document.createElement('div');el.className='lbl '+cls;el.innerHTML=html;labelBox.appendChild(el);const L={el,pos3,prio,ref,w:0,h:0,idx:labels.length};labels.push(L);return L;}
+function addLabel(html,cls,pos0,prio,ref){/* #19: labels op de grond (plaatsen, bruggen, herkenningspunten, sonde) staan op het reliëf */const gnd=/\b(lm|city|vrp|knp|pin)\b/.test(cls)&&!/\bhg\b/.test(cls),pos3=gnd?()=>{const v=pos0();v.y+=terrY(v.x,-v.z);return v;}:pos0;const el=document.createElement('div');el.className='lbl '+cls;el.innerHTML=html;labelBox.appendChild(el);const L={el,pos3,prio,ref,w:0,h:0,idx:labels.length};labels.push(L);return L;}
 for(const f of LAYERS){
   const el=addLabel(`<b>${f.name}</b> <span class="lim">${f.cls?f.cls+' · ':''}${f.loTxt} – ${f.hiTxt}</span>`,'',()=>{const top=Math.min(f.hi,CAP);return new THREE.Vector3(f.lp[0],((f.lo+top)/2)*FT*EXAG,-f.lp[1]);},f.prio,f);
   el.el.style.borderLeftColor=f.color;f.label=el;el.isAir=true;

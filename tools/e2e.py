@@ -1881,6 +1881,9 @@ async def d_relief(a):  # #18/#19 (Christian 7 dec: 'glooiende landschappen'): r
       return {n:seen.size,bad:bad.slice(0,8)}}""")
     ok(bad['n'] >= 10, f'te weinig grondmaterialen gevonden: {bad}')
     ok(not bad['bad'], f'grondmateriaal volgt het reliëf niet: {bad["bad"]}')
+    # labels op de grond (plaatsen) staan op het reliëf, niet eronder (#19)
+    lb = await a.ev("()=>{const v=window.__vfr;let n=0,bad=[];for(const L of v.labels){if(!L.isTown)continue;const p=L.pos3(),t=v.terrY(p.x,-p.z);if(t>0.1){n++;if(p.y<t-1e-3)bad.push(L.el.textContent);}}return {n,bad:bad.slice(0,5)}}")
+    ok(lb['n'] >= 5 and not lb['bad'], f'plaatslabels onder het reliëf: {lb}')
     # vliegsim: zweef laag boven de Posbank → komt niet onder het maaiveld, landt erop
     await a.fly('glider'); await a.frames(3)
     g = await a.ev("""async()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false;const [x,n]=v.proj(6.02,52.03);v.PLANE.x=x;v.PLANE.n=n;v.PLANE.alt=v.terrM(x,n)*3.281+30;
