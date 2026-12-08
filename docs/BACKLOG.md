@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `backlog-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #105**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #106**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
@@ -31,7 +31,7 @@
 *Christian 28 nov: live status met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen.*
 - **#11** · 2 SP · **Spike publieke NOP** — EAUP/EUUP via het Eurocontrol Public Portal (GWT-RPC, geen open API). Franks route bekend (8 dec): hij schraapt de publieke NOP, draait al ±1 maand zonder onderhoud, defensiecollega's gebruiken het → spike mag nu, NOP Office (mail 28 nov) niet meer afwachten. Let op stil breken bij een portal-update: vangnet = melding als een dag geen nieuwe EAUP binnenkomt. Uitkomst: go/no-go in LOG.
 - **#12** · 4 SP · **Action data-aup** — alleen bij go uit #11: EAUP dagelijks na ±16 UTC, EUUP's hooguit 1×/uur, alleen EH. Vangnet: elke AUP-naam gekoppeld aan een volume.
-- **#13** · 5 SP · **Status in de app** — alleen bij go: positieve info met bron en tijd + disclaimer; ontbreekt of > 24 u oud → 'of het nu actief is weet deze app niet'. Planner blijft TRA's als actief rekenen. Vangnet: nooit-inactief, verouderde data, 4 vormen.
+- **#13** · 5 SP · **Status in de app** — alleen bij go: bron, wanneer het geldt en wanneer het laatst opgehaald + disclaimer 'LVNL is leidend'; nooit 'inactief', altijd 'kan actief zijn, check NOTAMs vóór vertrek' (Christian 8 dec); ontbreekt of > 24 u oud → dat zeggen. Planner blijft TRA's als actief rekenen. Vangnet: nooit-inactief, verouderde data, 4 vormen.
 
 ## P2 — daarna
 ### Epic — Procedureel landschap
@@ -91,13 +91,14 @@
 - **#43** · 5 SP · **Tijdsgebonden missies** — CTR open/dicht met de missietijd: zelfde route, ander antwoord.
 - **#44** · 10 SP · **Wind voor zweef/motor** — windvector per missie, planner rekent ermee. Na #40–#43.
 
-### Epic — NOTAMs live in 3D via "Inloggen met EasyVFR" (besluit Christian 28 nov)
+### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
 - **#45** · 2 SP · **Spike CORS/OAuth** — werkt de public API vanuit de browser, welke redirect-URI? **Wacht op EasyVFR** (Tim Peter).
-- **#46** · 8 SP · **NOTAM-laag bouwen** — NOTAM-gebieden als 3D-volumes met bron, tijd, attributie, disclaimer; series A, B, M en Z. Vangnet: zonder login identiek; token nooit in storage; nooit 'inactief'.
+- **#105** · 3 SP · **Vergelijking FAA ↔ officiële NOTAMs (EH)** — Action haalt een week lang dagelijks de FAA-NOTAMs voor EHAA en de EH-velden op (na toegang via notams@faa.gov, mail Christian 8 dec); Christian legt er een paar keer EasyVFR/Homebriefing naast (handmatig kijken, nooit automatisch ophalen). Uitkomst in LOG: welke series/soorten ontbreken → go/no-go FAA als bron voor #46. (Christian 8 dec)
+- **#46** · 8 SP · **NOTAM-laag bouwen** — NOTAM-gebieden als 3D-volumes met bron, tijd, attributie, disclaimer; series A, B, M en Z. Vangnet: zonder bron/login identiek; token nooit in storage; nooit 'inactief'; geldig-tijd en opgehaald-tijd zichtbaar.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
-- NOP Office (#11) · EasyVFR (#45) · EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
+- FAA NMS-API-toegang (#105) · EasyVFR (#45) · EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
 - Afgevallen (28 nov): Homebriefing, EAD Basic, EasyVFR4-desktopapp.
 
 ## Ideeën (niet gepland, geen SP)
