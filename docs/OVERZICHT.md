@@ -1,6 +1,6 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 8 dec 2026, 18:35.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 8 dec 2026, 21:00.*
 
 ## Live (luchtruim3d.nl)
 - Landschap in 3D (8 dec): reliëf, bos en heide, daken, duinen en strand.
@@ -11,6 +11,7 @@
 3. **#102** Loonse en Drunense Duinen
 4. **#15** missies voor heel NL (vóór Mexico, 15 dec)
 5. **#103** volgorde en soorten missies
+6. als er ruimte is: **#11** proef met militaire activeringen (EAUP/EUUP) van Eurocontrol
 
 ## Klaar voor de volgende live-gang (nog niet op luchtruim3d.nl; preview: raw.githack.com/SpaceArchitect/luchtruim3d/develop/index.html)
 - **#93** eindmelding past op kleine iPhone en liggend: akkoord Christian 8 dec, PR 74
@@ -19,10 +20,15 @@
 
 ## Wacht op jou
 - **PR-overleg** zo 13 dec 10:00
+- **Mail aan de FAA** (notams@faa.gov) voor toegang tot hun NOTAM-API; concept staat in de chat van 8 dec. Daarna start #105: een week vergelijken met EasyVFR/Homebriefing
 
 ## Open PR's
 - **72** docs-check: bewaakt dat de backlog opgeruimd blijft
 - **74** #93 eindmelding
+
+## Besloten 8 dec (live data)
+- NOTAMs via de FAA of EasyVFR, militaire activeringen via Eurocontrol, altijd met bron en tijden.
+- Een gebied is nooit 'vrij': hooguit 'niet in EAUP 06:00 · check zelf'.
 
 ## Daarna
 - AIRAC-wissel 24 dec, direct daarna opruimronde
