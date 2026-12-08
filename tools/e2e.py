@@ -1360,8 +1360,14 @@ async def d_corridor(a):  # #80 (idee Gemini via Christian 6 dec): hoogte-uitdag
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,out=[];for(const ac of ['glider','motor'])for(let L=1;L<=7;L++){const m=v.genMission(ac,L);if(L%2&&L>=3)out.push(m?{ac,L,alt:m.alt,goal:m.goal}:{ac,L,miss:1});}return out}/* op volgorde, zoals de app (het vorige niveau bepaalt mee) */""")
     ok(not [x for x in r if x.get('miss')], f'generator gaf geen missie: {[x for x in r if x.get("miss")]}')
-    hi = [x for x in r if not x.get('miss') and x['alt'] == 2000 and 'Hoogte als uitweg' in x['goal']]
+    hi = [x for x in r if not x.get('miss') and x['alt'] == 2000 and ('Hoogte als uitweg' in x['goal'] or x['goal'].startswith('Onder de '))]
     ok(len(hi) >= 3, f'te weinig corridor-uitdagingen op 2000 ft: {r}')
+    # #80 deel 2: een deel van de corridor-uitdagingen heeft een doel bewust ónder een laag A/C/D-plafond (1000–1500 ft) met dat leerdoel; ook de dagelijkse uitdaging (elke 3e dag)
+    co = [x for x in r if not x.get('miss') and x['goal'].startswith('Onder de ')]
+    print('CORRIDOR', [(x['ac'], x['L'], x['goal'][:60]) for x in co], flush=True)
+    ok(len(co) >= 2, f'te weinig corridor-doelen onder een laag plafond: {[(x["ac"], x["L"], x.get("goal", "")[:40]) for x in r]}')
+    d = await a.ev("()=>{const v=window.__vfr,o=[];for(const s of [20261209,20261210,20261211,20261212])for(const ac of ['glider','motor']){const m=v.genDay(ac,s);o.push(m?m.goal.slice(0,40):null)}return o}")
+    ok(any(g and g.startswith('Onder de ') for g in d), f'dagelijkse uitdaging kiest nooit een corridor: {d}')
 
 async def d_label_minsize(a):  # #81 (toegankelijkheidstester 6 dec): kaartlabels ±9–11 px. Klasse: elk zichtbaar label (kaart en vliegen) ≥ 11,5 px (hoogteschaal-tikjes uitgezonderd).
     for sel in ('#modal [data-ac=map]', '#btnMode'):
