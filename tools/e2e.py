@@ -1928,7 +1928,7 @@ async def d_relief(a):  # #18/#19 (Christian 7 dec: 'glooiende landschappen'): r
 
 async def d_menu_schoon(a):  # #99 (Christian 8 dec: 'een hoop nutteloze knoppen', elke instelling één keer). Klassen: (1) dubbel: elke instelling hooguit één
     # zichtbare bediening (Feedback, Rustig/Rijk, Toon tot, Ik vlieg tot-lijst weg); (2) vindbaar: 'Les maken' zichtbaar zonder 'Meer' open; (3) lagen per soort bereikbaar;
-    # (4) lezen: op smalle schermen (geen Aa) staan Grote letters/Hoog contrast in ⚙, op brede niet (daar is Aa); (5) niet meer bediening dan het huidige menu.
+    # (4) lezen: Aa blijft zoals het is (Christian 9 dec): breed Aa, smal de leesrij in ⚙; (5) niet meer bediening dan het huidige menu.
     base = a.pg.url.split('#')[0]; sep = '&' if '?' in base else '?'
     COUNT = "()=>[...document.querySelectorAll('#panel button,#panel input,#panel select,#panel a,#panel summary')].filter(e=>e.offsetParent&&e.getBoundingClientRect().width>0).length"
     async def open_panel(q):
@@ -1946,9 +1946,9 @@ async def d_menu_schoon(a):  # #99 (Christian 8 dec: 'een hoop nutteloze knoppen
       return {fb:[...document.querySelectorAll('#panel [data-q=btnFeedback],#panel #btnFeedback')].filter(vis).length,scene:vis($('segScene')),cap:vis($('cap')),band:vis($('band')),
         les:vis($('btnLesMk')),lagen:document.querySelectorAll('#toggles input').length,lagenVis:[...document.querySelectorAll('#toggles input')].filter(vis).length,
         big:vis($('optBig')),aa:vis($('btnBig')),read:vis($('optRead')),small:[...document.querySelectorAll('#panel button')].filter(vis).filter(b=>b.getBoundingClientRect().height<43.5).map(b=>b.textContent.trim()).slice(0,4)}}""")
-    ok(r['fb'] == 1 and not r['scene'] and not r['cap'] and not r['band'] and not r['read'], f'nog dubbele bediening: {r}')
+    ok(r['fb'] == 1 and not r['scene'] and not r['cap'] and not r['band'], f'nog dubbele bediening: {r}')
     ok(r['lagen'] >= 8 and r['lagenVis'] == r['lagen'], f'lagen per soort niet bereikbaar: {r}')
-    ok(r['big'] != r['aa'], f'Grote letters: precies één weg per scherm (Aa of ⚙): {r}')
+    ok(r['aa'] != r['read'], f'lezen: precies één weg per scherm (Aa breed, leesrij smal; Aa blijft, Christian 9 dec): {r}')
     ok(not r['small'], f'knoppen < 44 px: {r["small"]}')
     await a.ev("()=>{document.getElementById('moreSet').open=false}"); await a.frames(2)
     ok(await a.ev("()=>{const e=document.getElementById('btnLesMk');return !!e.offsetParent}"), "'Les maken' niet zichtbaar zonder Meer open")

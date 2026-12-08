@@ -190,7 +190,7 @@
   .qbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.qbtns button{min-height:44px;font-size:14px;border-radius:8px;padding:4px 2px}@media (max-width:380px){.qbtns button,.seg button{font-size:13px}}
   body.menuKort #moreSet>summary{list-style:none}body.menuKort #moreSet>summary::-webkit-details-marker{display:none}body.menuKort #moreSet>summary::before{content:'▸';display:inline-block;width:1.2em;transition:transform .15s}body.menuKort #moreSet[open]>summary::before{transform:rotate(90deg)}
   body.menuKort #moreSet .flysec ~ h3:first-of-type{margin-top:6px}
-  body.menuSchoon .schoonWeg{display:none!important}body.menuSchoon .leesSec{display:none}@media (max-width:480px){body.menuSchoon .leesSec{display:block}}body.menuSchoon details.lagen>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:13px;list-style:none}body.menuSchoon details.lagen>summary::-webkit-details-marker{display:none}body.menuSchoon details.lagen>summary::before{content:'▸';display:inline-block;width:1.2em;transition:transform .15s}body.menuSchoon details.lagen[open]>summary::before{transform:rotate(90deg)}#segShow button{padding:4px 2px;font-size:13px;letter-spacing:-.01em}body.menuSchoon .leren{grid-template-columns:repeat(3,minmax(0,1fr))}body.menuSchoon .leren button{font-size:13px;line-height:1.15;white-space:normal}body.menuSchoon .msec h3{margin-top:12px}
+  body.menuSchoon .schoonWeg{display:none!important}body.menuSchoon details.lagen>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:13px;list-style:none}body.menuSchoon details.lagen>summary::-webkit-details-marker{display:none}body.menuSchoon details.lagen>summary::before{content:'▸';display:inline-block;width:1.2em;transition:transform .15s}body.menuSchoon details.lagen[open]>summary::before{transform:rotate(90deg)}#segShow button{padding:4px 2px;font-size:13px;letter-spacing:-.01em}body.menuSchoon .leren{grid-template-columns:repeat(3,minmax(0,1fr))}body.menuSchoon .leren button{font-size:13px;line-height:1.15;white-space:normal}body.menuSchoon .msec h3{margin-top:12px}
   .views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.views button{min-height:44px;padding:4px;white-space:normal;line-height:1.15}#panel>.xsbtn,#moreSet>.xsbtn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none;color:inherit}/* 6 dec: knoppen in ⚙ even breed en uitgelijnd */
   .clsleg{margin:2px 0 8px 22px;padding:6px 8px;background:#f4f6f8;border-radius:8px}.clsleg .row{margin:3px 0;font-size:12px}.clsleg .sw{width:12px;height:12px}
   #compass{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:300px;height:34px;pointer-events:none}
@@ -2328,17 +2328,16 @@ document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dat
   const hideWithHead=el=>{if(!el)return;let h=el.previousElementSibling;if(h&&h.tagName==='H3')h.style.display='none';el.style.display='none';const n=el.nextElementSibling;if(n&&n.classList.contains('note')&&!n.id?.startsWith('pg'))n.style.display='none';};
   /* weg uit beeld (blijven bestaan als bron van de toestand): Rustig/Rijk, 'Toon tot', 'Ik vlieg tot'-keuzelijst, 2e Feedback, Ander toestel (⌂ Home en het toesteltje doen dit), gecombineerde leesrij */
   hideWithHead($('segScene'));hideWithHead(row('cap'));hideWithHead(row('band'));$('bandNote').style.display='none';
-  q.querySelector('.qbtns').style.display='none';$('btnAc').style.display='none';q.querySelector('.readrow').classList.add('schoonWeg');
+  q.querySelector('.qbtns').style.display='none';$('btnAc').style.display='none';
   /* luchtruim: de snelle keuze én de lagen per soort op één plek */
   const tg=$('toggles');tg.previousElementSibling.style.display='none';const lagen=document.createElement('details');lagen.className='lagen';const sm=document.createElement('summary');sm.textContent='Per soort aan/uit';lagen.append(sm,tg);
   $('showNote').after(lagen);$('segShow').previousElementSibling.textContent='Luchtruim';
   /* landschap: vier vinkjes, geen Rustig/Rijk ernaast */
   $('optTour').nextElementSibling.textContent='Iconische gebouwen';const lands=sec('Landschap',row('optRelief'),row('optLm'),row('optTour'),row('optPw'));
-  /* lezen: alleen op smalle schermen (daar is geen Aa-knop in de bovenbalk) */
-  const lees=sec('Lezen',row('optBig'),row('optHC'));lees.classList.add('leesSec');
+  /* lezen: ongewijzigd (Christian 9 dec: Aa blijft zoals het is; op smalle schermen de leesrij bovenin) */
   /* leren: drie knoppen naast elkaar, 'Les maken' nu vindbaar */
   const lr=document.createElement('div');lr.className='qbtns leren';for(const [id,t] of [['btnTour','🎬 Rondleiding'],['btnQuiz','❓ Waar ben ik?'],['btnLesMk','🎓 Les maken']]){$(id).textContent=t;$(id).classList.remove('xsbtn');lr.append($(id));}
-  q.append(lands,lees,sec('Leren',lr));
+  q.append(lands,sec('Leren',lr));
   /* meer: camera, overdrijving, hulpmiddelen, voortgang, over (+ één keer Feedback) */
   const fb=$('btnFeedback'),fbn=fb.nextElementSibling;$('credits').before(fb,fbn);}
  $('btnPanel').addEventListener('click',()=>setTimeout(segSync,0));segSync();}
