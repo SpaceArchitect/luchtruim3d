@@ -198,6 +198,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - **Eindcontrole elke sessie (Christian 25 nov):** vraag jezelf vóór het eindbericht af: *zijn BACKLOG, STATUS en LOG up to date?*
   Loop BACKLOG regel voor regel na tegen wat er deze sessie gebouwd, getest of gemeld is (klaar = schrappen + LOG-regel; nieuwe
   feedback erin; volgorde klopt), herschrijf STATUS (live, half af, eerstvolgende stappen) en zet beslissingen/lessen in LOG.
+  Werk ook **`docs/OVERZICHT.md`** bij (één scherm voor Christian: live, vanavond/volgende sessie, wacht op hem, open PR's) en zet hem ook op `main`, want GitHub toont Christian `main` (Christian 8 dec).
 
 ## 💬 Met Christian
 

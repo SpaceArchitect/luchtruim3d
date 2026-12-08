@@ -6,7 +6,7 @@
 - https://luchtruim3d.nl = `main` **df20d18 (8 dec ±09:15, PR 66)**: **landschap in 3D** (#18–#20: reliëf heel NL, autogen-bos/heide/daken, duinen + strand, AGL op het maaiveld), eerder die ochtend #80 corridor-missies (PR 65), #94/#86/#92 (PR 59), #96 (PR 57). Terugdraaien: `release/2026-12-08d` (vóór landschap), `-08c`, `-08b`, `-08`.
 
 ## ❗ Wacht op Christian (gebundeld)
-1. **#93 eindmelding** op `claude/93-eindmelding`: screenshots gestuurd (se + liggend voor/na); na zijn ja PR.
+1. ~~#93~~ akkoord 8 dec 18:03 (screenshots nu echt gestuurd; eerder stond hier ten onrechte 'gestuurd') → PR 74, mergen bij groen.
 2. **PR-overleg** (zo 13 dec 10:00 in zijn agenda): https://claude.ai/artifact/Ta6j4viU39UkbMMbwnzrtr; daarna `feedback` uitlezen (ArtifactData), fase 0 bij akkoord.
 
 ## Half af
