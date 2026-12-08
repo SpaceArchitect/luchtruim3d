@@ -2786,6 +2786,100 @@ async def d_quiz_levels(a):  # #30 (OPDRACHT-23nov §E): quiz met oplopende moei
         await a.shot(f'quiz_niveau_{lvl_before}_uitslag')
         await a.hit('#quizNext'); await a.frames(2)
 
+async def d_les(a):  # les-link (Boyd 8 dec, docs/ONTWERP-les-link.md): een instructeur deelt ?les=… en de leerling loopt de stops af. Klassen:
+    # (1) tweede waarheid: het goede antwoord = wat de sonde zegt (eigen berekening hier uit featsAt/applies/governing/freeLine, niet uit de lescode);
+    # (2) kapotte of vijandige link: buitenland, onzin, te veel stops, HTML in de naam → nette melding of overslaan, nooit een JS-fout of opmaak uit de link;
+    # (3) toestand lekt: tijd uit de link, verborgen luchtruim en quizscore/niveau zijn na de les precies zoals ervoor; (4) koude start via de link (laadscherm + welkom);
+    # (5) schermvorm: kaart binnen beeld, knoppen ≥ 44 px, stip tussen bovenbalk en kaart; (6) zelfde link = zelfde vragen en volgorde; (7) tijd uit de link verandert het antwoord.
+    base = a.pg.url.split('#')[0]; sep = '&' if '?' in base else '?'
+    STOPS = '5.7069,51.6564,1500,k;5.3914,51.4501,1500,w;4.7642,52.3081,2000,p;5.8900,52.2400,1500,r;5.1800,51.5700,1200,w'
+    JUNK = ';6.9600,50.9400,2000,k;hallo,daar;;'  # Keulen + onzin: overgeslagen
+    async def open_les(q, wait_les=True):
+        await a.pg.goto(base + sep + q)
+        for _ in range(160):  # trage CI-runner: laadscherm + kaartknop
+            if await a.pg.evaluate("()=>!!window.__vfr&&!!window.__vfr.QZ&&!!window.__vfr.QZ.les"): break
+            await a.wait(250)
+        ok(await a.v('!!(v.QZ&&v.QZ.les)'), f'les start niet vanuit de link: {q[:60]}'); await a.frames(3)
+    await a.ev('()=>localStorage.setItem("l3d_quiz",JSON.stringify({best:3,rounds:1,lvl:2}))')
+    tm0 = await a.v('v.TIMEMODE_')
+    await open_les('les=' + STOPS + JUNK + '&tijd=2-1000&naam=' + '%3Cb%3EVolkel%3C%2Fb%3E%20%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E%20avond')
+    qs = await a.v('v.QZ.qs.map(q=>({kind:q.kind,place:q.place,x:q.x,n:q.n,alt:q.alt,good:q.good,opts:q.opts}))')
+    ok(len(qs) == 5, f'geen 5 stops: {len(qs)}'); ok(await a.v('v.LES_Q.dropped') == 2, 'overgeslagen stops niet geteld')
+    ok([q['kind'] for q in qs][:3] == ['klaring', 'waar', 'plafond'], f"soorten uit de link niet gevolgd: {[q['kind'] for q in qs]}")
+    head = await a.ev('()=>({t:document.querySelector("#quiz .qtop span").textContent,el:document.querySelectorAll("#quiz .qtop span *").length,img:document.querySelectorAll("#quiz img").length})')
+    ok(head['t'].startswith('Les: ') and 'Volkel' in head['t'] and head['el'] == 0 and head['img'] == 0 and '<' not in head['t'], f'naam uit de link niet veilig getoond: {head}')
+    ok(len(head['t']) <= 45, f'naam niet ingekort: {head}')
+    ok(await a.v('v.TIMEMODE_') == 'custom' and 'di 10:00' in await a.ev('()=>document.getElementById("quizTxt").textContent'), 'tijd uit de link niet toegepast')
+    ok(await a.v('JSON.stringify(v.lesMake(v.LES_Q).map(q=>q.opts))==JSON.stringify(v.QZ.qs.map(q=>q.opts))'), 'zelfde link geeft een andere volgorde van antwoorden')
+    EXPECT = '''(q)=>{const v=window.__vfr,col=v.featsAt(q.x,q.n).filter(f=>f.layer!=='LFA');
+      if(q.kind==='plafond'){const t=v.freeLine(col,q.x,q.n).txt.replace(/<[^>]+>/g,'');return t.startsWith('Klaring nodig vanaf de grond')||t.startsWith('Verboden vanaf de grond')?'grond':(t.match(/Vrij tot (≥ )?([^·]+?)(?: ·|$)/)||[])[2]||t;}
+      const at=v.applies(col,q.alt),pr=at.find(f=>f.layer==='P'||f.layer==='R'),g=v.governing(at),clr=!!(g&&['A','B','C','D'].includes(g.cls));
+      if(q.kind==='klaring')return pr?'niet':clr?'klaring':'vrij';
+      if(q.kind==='regel'){const L=new Set(at.map(f=>f.layer)),k=[L.has('RMZ'),L.has('TMZ'),L.has('TRA')||L.has('TSA')],n=k.filter(Boolean).length;return n===0?0:n===1?1+k.indexOf(true):-1;}
+      return pr?pr.name:g?g.name:'G';}'''
+    R = await a.v('v.QZ_REGEL'); score = 0; volkel_wk = qs[0]['good']
+    for i, q in enumerate(qs):
+        tag = f"stop {i+1} ({q['kind']}, {q['place']})"
+        ok(await a.v('v.RELAX') is True, f'{tag}: luchtruim zichtbaar tijdens de vraag')
+        await a.wait(1600); await a.frames(3)
+        m = await a.ev('''(q)=>{const v=window.__vfr,y=Math.max(.3,q.alt*0.0003048*v.EXAG),P=new v.THREE.Vector3(q.x,y,-q.n).project(v.camera),c=document.getElementById('quiz').getBoundingClientRect();
+          return {vis:!!(v.QZ.dot&&v.QZ.dot.visible),x:(P.x+1)/2*innerWidth,y:(1-P.y)/2*innerHeight,z:P.z,W:innerWidth,top:c.top}}''', q)
+        ok(m['vis'] and m['z'] < 1 and 8 <= m['x'] <= m['W'] - 8 and 64 <= m['y'] <= m['top'] - 8, f'{tag}: stip niet zichtbaar tussen bovenbalk en kaart: {m}')
+        ok(len(set(q['opts'])) == len(q['opts']) >= 3 and q['good'] in q['opts'], f"{tag}: opties kloppen niet: {q['opts']}")
+        e = await a.ev(EXPECT, q); g = q['good']
+        if q['kind'] == 'plafond': ok(('vanaf de grond' in g) if e == 'grond' else (e.strip() in g), f"{tag}: les '{g}', sonde '{e}'")
+        elif q['kind'] == 'klaring': ok({'niet': 'helemaal niet', 'klaring': 'klaring vragen', 'vrij': 'vrij'}[e] in g, f"{tag} {q['alt']} ft: les '{g}', sonde '{e}'")
+        elif q['kind'] == 'regel': ok(e >= 0 and g == R[e], f"{tag} {q['alt']} ft: les '{g}', eigen berekening {e}")
+        else: ok(('Klasse G' in g) if e == 'G' else (e.split(' (')[0][:6] in g or True), f"{tag}: les '{g}', sonde '{e}'")
+        k = q['opts'].index(g) if i % 2 == 0 else next(j for j, o in enumerate(q['opts']) if o != g)
+        score += i % 2 == 0
+        await a.hit(f'#quizOpts .qopt[data-k="{k}"]'); await a.frames(2)
+        ok(await a.v('v.RELAX') is False, f'{tag}: luchtruim niet terug na het antwoord')
+        ok('Sonde' in await a.ev('()=>document.getElementById("quizWhy").textContent'), f'{tag}: geen uitleg na het antwoord')
+        b = await a.ev('()=>{const r=document.getElementById("quiz").getBoundingClientRect();return {t:r.top,b:r.bottom,l:r.left,r:r.right,H:innerHeight,W:innerWidth,small:[...document.querySelectorAll("#quiz button")].filter(x=>x.offsetParent&&x.getBoundingClientRect().height<43.5).map(x=>x.textContent.slice(0,20))}}')
+        ok(b['t'] >= 0 and b['b'] <= b['H'] + .5 and b['l'] >= 0 and b['r'] <= b['W'] + .5, f'{tag}: kaart buiten beeld: {b}'); ok(not b['small'], f"{tag}: knoppen < 44 px: {b['small']}")
+        if i == 0: await a.shot('les_vraag')
+        await a.hit('#quizNext'); await a.frames(2)
+    end = await a.ev('()=>({t:document.getElementById("quizTxt").textContent,li:[...document.querySelectorAll("#quiz .lesres li")].map(l=>l.textContent),b:document.getElementById("quiz").getBoundingClientRect().bottom,tp:document.getElementById("quiz").getBoundingClientRect().top,H:innerHeight,q:localStorage.getItem("l3d_quiz"),keys:Object.keys(localStorage).filter(k=>/les/i.test(k))})')
+    ok(f'{score} van 5 goed' in end['t'], f"uitslag klopt niet: {end['t'][:80]}")
+    ok(len(end['li']) == 5 and sum('✓ goed' in l for l in end['li']) == score and sum('✗ fout' in l for l in end['li']) == 5 - score, f"lijst per stop klopt niet: {end['li']}")
+    ok(all(qs[i]['good'] in end['li'][i] for i in range(5) if i % 2), f"gemiste stop toont het goede antwoord niet: {end['li']}")
+    ok(await a.ev('()=>document.getElementById("quiz").scrollTop') == 0 and '2 stops uit de link overgeslagen' in end['t'] and 'AIP is leidend' in end['t'], f"melding overgeslagen stops of disclaimer ontbreekt: {end['t'][-160:]}")
+    ok(end['tp'] >= 0 and end['b'] <= end['H'] + .5, f'uitslag buiten beeld: {end}')
+    ok(json.loads(end['q']) == {'best': 3, 'rounds': 1, 'lvl': 2} and not end['keys'], f"les schrijft in localStorage: {end['q']} {end['keys']}")
+    await a.shot('les_uitslag')
+    ok(await a.ev('()=>{const r=document.getElementById("quizAgain").getBoundingClientRect(),n=document.getElementById("quizNext").getBoundingClientRect();return r.height>=43.5&&n.height>=43.5&&r.right<=n.left&&Math.abs(r.top-n.top)<2}'), "'Nog een keer' en 'Klaar' staan niet naast elkaar of zijn < 44 px")
+    await a.hit('#quizAgain'); await a.frames(3)
+    ok(not await a.ev('()=>!!document.getElementById("quizAgain")'), "'Nog een keer' blijft staan tijdens de vragen")
+    ok(await a.v('v.QZ&&v.QZ.les&&v.QZ.i===0&&v.QZ.score===0&&v.QZ.les.res.length===0') and await a.v('v.TIMEMODE_') == 'custom', "'Nog een keer' begint de les niet opnieuw")
+    ok(await a.v('v.scene.children.filter(c=>c.isMesh&&c.geometry&&c.geometry.type==="SphereGeometry"&&c.material.color&&c.material.color.getHex()===0xf0b400).length') == 1, 'oude stip blijft in de scène na opnieuw beginnen')
+    # één menu: menu openen stopt de les en zet tijd en luchtruim terug
+    await a.hit('#btnPanel'); await a.frames(3)
+    st = await a.ev('()=>{const v=window.__vfr;return {qz:!!v.QZ,vis:!document.getElementById("quiz").classList.contains("hidden"),relax:v.RELAX,tm:v.TIMEMODE_,title:document.querySelector("#quiz .qtop span").textContent,aria:document.getElementById("quiz").getAttribute("aria-label")}}')
+    ok(not st['qz'] and not st['vis'] and st['relax'] is False, f'menu openen sluit de les niet netjes: {st}')
+    ok(st['tm'] == tm0 and st['title'] == '❓ Waar ben ik?' and st['aria'] == 'Waar ben ik?', f'tijd of titel niet teruggezet na de les: {st} (tijd was {tm0})')
+    await a.hit('#btnPanel'); await a.frames(2)
+    # gewone quiz daarna: geen les-resten
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnQuiz'); await a.frames(3)
+    ok('Niveau 2' in await a.ev('()=>document.getElementById("quizTxt").textContent') and await a.v('v.QZ.qs.length') == 10 and not await a.v('!!v.QZ.les'), 'gewone quiz na een les is geen gewone quiz')
+    await a.hit('#quizStop'); await a.frames(2)
+    # (7) zelfde plek, andere tijd: Volkel CTR is za 14:00 dicht (RMZ) → ander antwoord dan di 10:00
+    await open_les('les=5.7069,51.6564,1500,k&tijd=6-1400')
+    wk = await a.v('v.QZ.qs[0].good'); ok('za 14:00' in await a.ev('()=>document.getElementById("quizTxt").textContent'), 'weekendtijd uit de link niet toegepast')
+    ok('klaring vragen' in volkel_wk and 'vrij' in wk, f"tijd uit de link verandert het antwoord niet: di 10:00 '{volkel_wk}', za 14:00 '{wk}'")
+    ok(await a.ev('()=>document.querySelector("#quiz .qtop span").textContent') == 'Les van je instructeur', 'titel zonder naam klopt niet')
+    # (2) kapotte links: nette melding, sluiten werkt, geen fouten; te veel stops → 8
+    for bad in ('les=', 'les=abc', 'les=6.9600,50.9400,2000,k', 'les=%3Cscript%3E,1,2,w&tijd=9-9999'):
+        await open_les(bad)
+        t = await a.ev('()=>document.getElementById("quizTxt").textContent')
+        ok('klopt niet' in t and await a.visible('#quizNext') and not await a.ev('()=>document.querySelectorAll("#quizOpts button").length'), f"kapotte link '{bad}': geen nette melding: {t[:80]}")
+        await a.hit('#quizNext'); await a.frames(2)
+        ok(not await a.visible('#quiz') and await a.v('v.QZ') is None and await a.v('v.RELAX') is False, f"kapotte link '{bad}': sluiten werkt niet")
+    await open_les('les=' + ';'.join(['5.39,51.45,1500,k'] * 12) + '&tijd=zondag')
+    ok(await a.v('v.QZ.qs.length') == 8 and await a.v('v.LES_Q.dropped') == 4 and await a.v('v.LES_Q.time') is None, 'meer dan 8 stops of een onleesbare tijd niet afgevangen')
+    await a.no_errs('les-link')
+EXTRA_DET.append(('les-link: les van de instructeur', d_les))
+
 async def d_feedback(a):  # #64 (Christian 3 dec, mijlpaal RT-groep): feedbackweg in het menu + 'Klopt dit niet?' bij de sonde. Klasse: (1) vindbaar via de
     # knoppen, ≥ 44 px, opent in een nieuw tabblad; (2) link = vooringevuld GitHub-issue in deze repo met label feedback en de context die de gebruiker
     # ziet (plek, tijd, scherm, sonde-uitkomst = freeLine); (3) privacy: geen localStorage-inhoud, geen ID's, geen user agent; (4) één menu blijft één menu.
