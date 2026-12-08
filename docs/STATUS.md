@@ -3,7 +3,7 @@
 *Bijgewerkt: 8 dec 2026 ±09:15 (geplande sessie ma 7 dec avond). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. Elke sessie door tot ±25 SP (CLAUDE.md). UI/UX-werk: **`docs/UX-TESTEN.md`** ("De UI staat", WCAG-toets per ronde, testers met een beperking, less is more). **Begin en eind van elke sessie: GitHub-PR's en -issues doorlopen.** Samenwerking met Boyd: `docs/WERKAFSPRAKEN.md`. claude_chris mag zelf mergen en naar main pushen (Christian 6 dec).*
 
 ## Live
-- https://luchtruim3d.nl = `main` **(8 dec ±09:00, PR 66)**: **landschap in 3D** (#18–#20: reliëf heel NL, autogen-bos/heide/daken, duinen + strand, AGL op het maaiveld), eerder die ochtend #80 corridor-missies (PR 65), #94/#86/#92 (PR 59), #96 (PR 57). Terugdraaien: `release/2026-12-08d` (vóór landschap), `-08c`, `-08b`, `-08`.
+- https://luchtruim3d.nl = `main` **df20d18 (8 dec ±09:15, PR 66)**: **landschap in 3D** (#18–#20: reliëf heel NL, autogen-bos/heide/daken, duinen + strand, AGL op het maaiveld), eerder die ochtend #80 corridor-missies (PR 65), #94/#86/#92 (PR 59), #96 (PR 57). Terugdraaien: `release/2026-12-08d` (vóór landschap), `-08c`, `-08b`, `-08`.
 
 ## ❗ Wacht op Christian (gebundeld)
 1. **#93 eindmelding** op `claude/93-eindmelding`: screenshots gestuurd (se + liggend voor/na); na zijn ja PR.
