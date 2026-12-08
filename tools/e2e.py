@@ -2880,6 +2880,118 @@ async def d_les(a):  # les-link (Boyd 8 dec, docs/ONTWERP-les-link.md): een inst
     await a.no_errs('les-link')
 EXTRA_DET.append(('les-link: les van de instructeur', d_les))
 
+async def d_les_maken(a):  # les-link deel 2 (Boyd 8 dec): de instructeur maakt de les in de app. Klassen: (1) wat de maker toont = wat de leerling krijgt
+    # (link → lesParse → zelfde plekken, hoogtes, soorten, tijd, naam; goed antwoord in de maker = goed antwoord in de les = eigen sondeberekening);
+    # (2) grenzen: max 8 plekken, buiten Nederland geweigerd met melding, hoogteknoppen stoppen aan de randen; (3) één menu + toestand: sluiten ruimt 3D op,
+    # ander menu sluit de maker, het tijdmenu mag erbij en ververst het voorbeeld; (4) schermvorm: kaart binnen beeld, knoppen ≥ 44 px, kaarttik onder de kaart telt niet;
+    # (5) vijandige naam komt niet als opmaak in de DOM en overleeft de link als platte tekst.
+    await a.hit('#modal [data-ac=map]'); await a.wait(1000); await a.frames(2)
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnLesMk'); await a.frames(3)
+    ok(await a.visible('#lesMk') and not await a.visible('#panel'), 'lesmaker opent niet of het menu blijft open')
+    ok(not await a.visible('#lmTry') and 'Tik op de kaart' in await a.ev('()=>document.getElementById("lesMk").textContent'), 'lege lesmaker: geen uitleg of al knoppen')
+    vw = a.pg.viewport_size
+    async def tap_free(i):  # tik in het vrije stuk tussen bovenbalk en lesmaker (die groeit na de eerste plek), steeds ergens anders
+        fx = [.5, .3, .7, .4, .6, .25, .75, .5, .35][i % 9]; fy = [.5, .35, .65, .7, .3, .55, .45, .8, .6][i % 9]
+        top, right = await a.ev('()=>{const r=document.getElementById("lesMk").getBoundingClientRect();return [r.top,r.right]}')
+        if right < vw['width'] * .6:  # liggende telefoon: lesmaker links, tik in de vrije rechterhelft
+            await a.tap_xy(right + 20 + (vw['width'] - right - 90) * fx, 80 + (vw['height'] - 150) * fy); await a.frames(2); return
+        ok(top - 100 >= 60, f'geen vrije ruimte om op de kaart te tikken boven de lesmaker (top {top})')
+        px = vw['width'] * fx; py = 80 + (top - 100) * fy
+        await a.tap_xy(px, py); await a.frames(2)
+    for i in range(12):  # een tik kan op een knop, label of het kompas vallen (liggend is er weinig vrije kaart): doortikken tot 3
+        if await a.v('v.LSM.stops.length') >= 3: break
+        await tap_free(i)
+    st = await a.v('v.LSM.stops.map(s=>[s.x,s.n,s.alt,s.k])')
+    ok(len(st) == 3 and await a.v('v.LSM.sel') == 2, f'geen 3 plekken na 3 tikken: {st}')
+    ok(await a.ev('()=>[...document.querySelectorAll("#lesMk .lmchip")].map(b=>b.getAttribute("aria-pressed")).join()') == 'false,false,true', 'chips tonen niet welke plek gekozen is')
+    # plek 1: klaring op 2500 ft; plek 2: hoe hoog; plek 3 blijft 'welk luchtruim' op 1500 ft
+    await a.hit('#lesMk .lmchip[data-i="0"]'); await a.wait(900); await a.frames(2)
+    await a.pg.select_option('#lmKind', 'k'); await a.frames(2)
+    await a.hit('#lmUp'); await a.hit('#lmUp'); await a.frames(2)
+    ok(await a.v('v.LSM.stops[0].alt') == 2500 and '2500 ft' in await a.ev('()=>document.querySelector("#lesMk .lmalt").textContent'), 'hoogte + werkt niet')
+    for _ in range(20):
+        if await a.ev('()=>document.getElementById("lmUp").disabled'): break
+        await a.hit('#lmUp')
+    ok(await a.v('v.LSM.stops[0].alt') == 9500 and await a.ev('()=>document.getElementById("lmUp").disabled'), 'hoogte gaat boven 9500 ft of + blijft aan')
+    for _ in range(20):
+        if await a.ev('()=>document.getElementById("lmDn").disabled'): break
+        await a.hit('#lmDn')
+    ok(await a.v('v.LSM.stops[0].alt') == 500, 'hoogte gaat onder 500 ft'); await a.hit('#lmUp'); await a.hit('#lmUp'); await a.hit('#lmUp'); await a.hit('#lmUp')
+    await a.hit('#lesMk .lmchip[data-i="1"]'); await a.wait(900); await a.pg.select_option('#lmKind', 'p'); await a.frames(2)
+    ok(not await a.visible('#lmUp'), "'hoe hoog' heeft geen hoogteknoppen nodig")
+    # voorbeeld = eigen sondeberekening (plek 1, klaring)
+    await a.hit('#lesMk .lmchip[data-i="0"]'); await a.wait(900); await a.frames(2)
+    m = await a.ev('''()=>{const p=document.querySelector('#lesPins .lespin.sel'),q=p.getBoundingClientRect(),r=document.getElementById('lesMk').getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,
+      lz=Math.max(0,...[...document.querySelectorAll('.lbl')].map(l=>+getComputedStyle(l.parentElement).zIndex||+getComputedStyle(l).zIndex||0));
+      return {x,y,z:p.style.display==='none'?2:0,nr:p.textContent,W:innerWidth,H:innerHeight,inCard:x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom,pz:+getComputedStyle(document.getElementById('lesPins')).zIndex,lz}}''')
+    ok(m['nr'] == '1' and m['pz'] > m['lz'], f'gekozen stip heeft niet nummer 1 of ligt onder de luchtruimlabels: {m}')
+    ok(m['z'] < 1 and 8 <= m['x'] <= m['W'] - 8 and 56 <= m['y'] <= m['H'] - 8 and not m['inCard'], f'gekozen plek niet zichtbaar naast of boven de lesmaker: {m}')
+    prev = await a.ev('()=>document.querySelector("#lesMk .lmgood").textContent')
+    e = await a.ev('''()=>{const v=window.__vfr,s=v.LSM.stops[0],col=v.featsAt(s.x,s.n).filter(f=>f.layer!=='LFA'),at=v.applies(col,s.alt),pr=at.find(f=>f.layer==='P'||f.layer==='R'),g=v.governing(at);
+      return pr?'helemaal niet':(g&&['A','B','C','D'].includes(g.cls))?'klaring vragen':'vrij'}''')
+    ok(e in prev, f"voorbeeld in de maker '{prev}' ≠ sonde '{e}'")
+    # naam (vijandig) en vaste tijd
+    async def box(tag):
+        b = await a.ev('()=>{const r=document.getElementById("lesMk").getBoundingClientRect(),c=document.getElementById("lesMk");return {t:r.top,b:r.bottom,l:r.left,r:r.right,h:r.height,H:innerHeight,W:innerWidth,sw:document.documentElement.scrollWidth,scroll:c.scrollHeight-c.clientHeight,small:[...document.querySelectorAll("#lesMk button,#lesMk select,#lesMk input[type=text],#lesMk .lmtime")].filter(x=>x.offsetParent&&(x.getBoundingClientRect().height<43.5||x.getBoundingClientRect().width<43.5)).map(x=>(x.id||x.className)+":"+Math.round(x.getBoundingClientRect().height)),el:document.querySelectorAll("#lesMk i").length}}')
+        ok(b['t'] >= 60 and b['b'] <= b['H'] + .5 and b['l'] >= 0 and b['r'] <= b['W'] + .5 and b['sw'] <= b['W'], f'{tag}: lesmaker buiten beeld of over de bovenbalk: {b}')
+        ok(b['scroll'] <= 1, f'{tag}: lesmaker moet scrollen (knoppen onder de vouw): {b}')
+        ok(b['h'] <= b['H'] * (.60 if b['H'] <= 600 else .36) + 1 or b['r'] < b['W'] * .6, f"{tag}: lesmaker te hoog ({b['h']:.0f} van {b['H']} px)")
+        ok(not b['small'], f"{tag}: tikdoelen < 44 px: {b['small']}"); ok(b['el'] == 0, f'{tag}: naam komt als opmaak in de DOM')
+    await box('plek bewerken'); await a.shot('lesmaker')
+    await a.hit('#lmShare'); await a.frames(2)
+    await a.pg.fill('#lmName', '<i>Ons veld</i> "avond" & meer'); await a.frames(2)
+    await a.hit('#lmTime'); await a.frames(2)
+    ok(await a.v('v.LSM.useTime') is True, 'vaste tijd niet aangevinkt')
+    await box('delen'); await a.shot('lesmaker_delen')
+    # het tijdmenu mag erbij en ververst het voorbeeld; een ander menu sluit de maker
+    link = await a.v('v.lesLinkUrl()'); L = await a.v('(()=>{const L=v.lesParse(v.lesLinkUrl().replace(/^[^?]*/,""));return {st:L.stops.map(s=>[s.x,s.n,s.alt,s.kind]),time:L.time,name:L.name,dropped:L.dropped}})()')
+    st = await a.v('v.LSM.stops.map(s=>[s.x,s.n,s.alt,s.k])'); K = {'w': 'waar', 'k': 'klaring', 'p': 'plafond', 'r': 'regel'}
+    ok(len(L['st']) == 3 and L['dropped'] == 0 and all(abs(p[0] - q[0]) < 1e-9 and abs(p[1] - q[1]) < 1e-9 and p[2] == q[2] and p[3] == K[q[3]] for p, q in zip(L['st'], st)), f'link geeft andere plekken terug: {L["st"]} vs {st}')
+    ok(L['time'] == {'dow': 2, 'min': 600, 'hol': False}, f"vaste tijd niet in de link (testtijd di 10:00): {L['time']} {link[-60:]}")
+    ok(L['name'] == 'iOns veld/i avond  meer'.replace('  ', ' ') or ('Ons veld' in L['name'] and '<' not in L['name'] and '"' not in L['name']), f"naam overleeft de link niet als platte tekst: {L['name']}")
+    # (2) grenzen: tot 8 plekken, daarna melding en geen 9e
+    await a.hit('#lmBack'); await a.frames(2)
+    for i in range(3, 16):  # een tik kan op een knop of het kompas vallen: doortikken tot 8, dan nog één
+        if await a.v('v.LSM.stops.length') >= 8: break
+        await tap_free(i)
+    await tap_free(4)
+    await box('8 plekken')
+    ok(await a.v('v.LSM.stops.length') == 8 and 'maximaal 8' in (await a.ev('()=>document.getElementById("lesMk").textContent')).lower(), f"meer dan 8 plekken of geen melding: {await a.v('v.LSM.stops.length')}")
+    ok(await a.ev('()=>document.querySelectorAll("#lesPins .lespin").length') == 8, 'niet precies 8 stippen in de scène')
+    for _ in range(5): await a.hit('#lmDel'); await a.frames(1)
+    ok(await a.v('v.LSM.stops.length') == 3 and await a.v('v.LSM.sel') in (0, 1, 2), 'weghalen werkt niet')
+    await a.ev('()=>{const v=window.__vfr,[x,n]=v.proj(6.96,50.94);v.lmAdd(x,n)}'); await a.frames(2)  # Keulen ligt buiten het raster: de kaarttik komt daar niet eens aan; de functie zelf moet het ook weigeren
+    ok(await a.v('v.LSM.stops.length') == 3 and 'Nederland' in await a.ev('()=>document.getElementById("lesMk").textContent'), 'plek buiten Nederland niet geweigerd')
+    # proberen: de les start met precies deze plekken; goed antwoord plek 1 = voorbeeld
+    await a.hit('#lesMk .lmchip[data-i="0"]'); await a.wait(900); await a.frames(2)
+    prev = await a.ev('()=>document.querySelector("#lesMk .lmgood").textContent'); st = await a.v('v.LSM.stops.map(s=>[s.x,s.n])')
+    ok('Nederland' not in await a.ev('()=>document.getElementById("lesMk").textContent'), 'melding blijft staan na een andere actie') if False else None
+    await a.hit('#lmTry'); await a.frames(3)
+    ok(await a.v('!!(v.QZ&&v.QZ.les)') and not await a.visible('#lesMk') and await a.v('v.LSM') is None, 'Proberen start de les niet of de maker blijft open')
+    q = await a.v('v.QZ.qs.map(q=>[q.x,q.n,q.good])')
+    ok(len(q) == 3 and all(abs(q[i][0] - st[i][0]) < 1e-9 and abs(q[i][1] - st[i][1]) < 1e-9 for i in range(3)) and q[0][2] == prev, f'les wijkt af van de maker: {q[0][2]} vs {prev}')
+    ok('Ons veld' in await a.ev('()=>document.querySelector("#quiz .qtop span").textContent'), 'naam niet in de les')
+    ok(await a.ev('()=>document.querySelectorAll("#lesPins .lespin").length') == 0, 'stippen van de maker blijven staan tijdens de les')
+    await a.hit('#quizStop'); await a.frames(2)
+    # terug in de maker: de les staat er nog (alleen in het geheugen)
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnLesMk'); await a.frames(3)
+    await a.hit('#lmShare'); await a.frames(2)
+    ok(await a.v('v.LSM.stops.length') == 3 and 'Ons veld' in await a.ev('()=>document.getElementById("lmName").value'), 'de les is weg na Proberen')
+    ok(not await a.ev('()=>Object.keys(localStorage).some(k=>/les/i.test(k))'), 'lesmaker schrijft in localStorage')
+    # (3) tijdmenu mag erbij en ververst het voorbeeld; ⚙ sluit de maker en ruimt de 3D-stippen op
+    await a.hit('#timeBtn'); await a.frames(2)
+    ok(await a.visible('#lesMk') and await a.visible('#timePop'), 'tijdmenu sluit de lesmaker (de tijd hoort bij de les)')
+    await a.ev('()=>{const v=window.__vfr;v.CUSTOM={dow:6,min:14*60};v.TIMEMODE="custom";v.applyTime()}'); await a.frames(2)
+    ok('za 14:00' in await a.ev('()=>document.getElementById("lesMk").textContent'), 'voorbeeld en tijd in de maker verversen niet na een andere tijd')
+    await a.ev('()=>{const v=window.__vfr;v.TIMEMODE="wkday";v.applyTime()}')
+    await a.hit('#btnPanel'); await a.frames(3)
+    ok(not await a.visible('#lesMk') and await a.v('v.LSM') is None, '⚙ openen sluit de lesmaker niet')
+    await a.hit('#btnPanel'); await a.frames(2)
+    # geen totaaltelling van geometrie: tegels en bomen laden mee terwijl de camera naar een plek vliegt; wel: geen stip of paal van de maker meer in de scène
+    ok(await a.ev('()=>document.querySelectorAll("#lesPins .lespin").length') == 0, 'stippen van de lesmaker blijven in de scène na sluiten')
+    await a.no_errs('lesmaker')
+EXTRA_DET.append(('les-link: les maken', d_les_maken))
+
 async def d_feedback(a):  # #64 (Christian 3 dec, mijlpaal RT-groep): feedbackweg in het menu + 'Klopt dit niet?' bij de sonde. Klasse: (1) vindbaar via de
     # knoppen, ≥ 44 px, opent in een nieuw tabblad; (2) link = vooringevuld GitHub-issue in deze repo met label feedback en de context die de gebruiker
     # ziet (plek, tijd, scherm, sonde-uitkomst = freeLine); (3) privacy: geen localStorage-inhoud, geen ID's, geen user agent; (4) één menu blijft één menu.

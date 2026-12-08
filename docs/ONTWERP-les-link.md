@@ -1,6 +1,6 @@
 # Ontwerp: les-link (les van de instructeur)
 
-*Boyd 8 dec 2026. Nog geen backlognummer: claude_chris zet het punt in BACKLOG (WERKAFSPRAKEN §1). Deel 1 = afspelen (deze PR), deel 2 = samenstellen (volgende PR).*
+*Boyd 8 dec 2026. Nog geen backlognummer: claude_chris zet het punt in BACKLOG (WERKAFSPRAKEN §1). Deel 1 = afspelen, deel 2 = les maken in de app.*
 
 ## Waarom
 De app heeft kaart, vliegen, quiz en routebriefing, maar alle inhoud komt van ons. Een leerling moet vooral het luchtruim rond zijn **eigen veld** snappen,
@@ -48,12 +48,44 @@ Voorbeeld: `?les=5.7069,51.6564,1500,k;5.3914,51.4501,1500,w&tijd=6-1400&naam=Vo
 | Niet reproduceerbaar tussen leerlingen | zelfde link → zelfde antwoordvolgorde |
 | Tijd uit de link werkt niet | Volkel CTR 1500 ft: di 10:00 'klaring', za 14:00 'vrij' |
 
-## Deel 2 (volgende PR): samenstellen
-De instructeur tikt plekken aan en maakt de link in de app. Voorstel: vanuit de bestaande routebriefing (punten aantikken bestaat al) één actie
-'Deel als les', met per punt hoogte en soort; de kaart toont per stop welke vraag de leerling krijgt. UX-ronde volgens `docs/UX-TESTEN.md`.
+## Deel 2: les maken in de app
+De instructeur maakt de les zonder zelf een link te typen.
+
+- **Ingang:** ⚙ → Meer instellingen → "Les maken (voor instructeurs)", onder de quiz. Geen knop op start, bovenbalk of sonde. Eén knop erbij in een
+  zelden geopend deel van het menu; een leerling komt er niet langs.
+- **Stap 1, plekken:** tik op de kaart (max 8). Elke plek krijgt een genummerde stip. Per plek: soort vraag (keuzelijst) en hoogte (− / +, 500–9500 ft;
+  niet bij 'hoe hoog'). Een nieuwe plek neemt hoogte en soort van de vorige over.
+- **Voorbeeld:** de lesmaker toont per plek wat de leerling te zien krijgt en wat het goede antwoord is op het gekozen tijdstip, uit dezelfde `qzAsk`.
+  De instructeur ziet dus vooraf wat de sonde zegt, en ook wanneer een vraag op die plek niet kan (dan staat erbij welke vraag de leerling krijgt).
+- **Stap 2, delen:** naam (mag leeg), vinkje 'vaste tijd' (de tijd van de klok linksboven; het tijdmenu mag open naast de lesmaker), 'Link kopiëren'.
+  'Proberen' start de les zoals de leerling hem krijgt.
+- **Niets opgeslagen:** de les staat alleen in het geheugen tot de pagina sluit; opnieuw 'Les maken' openen toont hem weer.
+
+### Schermvormen
+- Desktop en staande telefoon: kaart onderaan, ≤ 36% van de hoogte; twee stappen (plekken / delen) in plaats van één lange kaart.
+- Kleine iPhone (568 px hoog): tot 60% van de hoogte; alle knoppen zonder scrollen bereikbaar.
+- Liggende telefoon: lesmaker links (≤ 47% breed), de rechterhelft van de kaart blijft vrij om te tikken; de camera zet de gekozen plek in dat vrije deel.
+- Stippen zijn DOM-chips boven de luchtruimlabels: een stip in WebGL verdween achter de labels, juist op de drukke plekken waar een les over gaat.
+
+### WCAG 2.2 AA (geraakte criteria)
+1.4.1 gekozen plek = kleur + groter + witte rand + cijfer, chips met `aria-pressed` · 1.4.3 wit op #0b3a6e (11,4:1), #1c2024 op #f0b400 (8,8:1),
+wit op #d55e00 (3,9:1; cijfer 19 px vet = grote tekst, eis 3:1) · 2.5.8 alle tikdoelen ≥ 44 px (test) · 3.3.2 velden hebben een label
+(`aria-label`) · 4.1.2 dialoog 'Les maken', meldingen `role=status` · 2.1.1 alles behalve het aantikken van de kaart werkt met het toetsenbord
+(**bekende beperking:** een plek kiezen kan alleen met muis of vinger, zoals bij de sonde en de routebriefing).
+
+### Testplan deel 2 (`d_les_maken`)
+| Klasse | Vangnet |
+|---|---|
+| Maker toont iets anders dan de leerling krijgt | link → `lesParse` geeft dezelfde plekken, hoogtes, soorten, tijd en naam; voorbeeld = eigen sondeberekening = antwoord in de les |
+| Grenzen | max 8 plekken met melding, buiten Nederland geweigerd, hoogteknoppen stoppen op 500 en 9500 ft |
+| Eén menu en toestand | ⚙ sluit de maker en haalt stippen en palen weg; tijdmenu mag erbij en ververst het voorbeeld; geen localStorage |
+| Schermvorm | binnen beeld, geen scroll, hoogte per vorm, tikdoelen ≥ 44 px, gekozen stip zichtbaar naast of boven de maker en boven de labels |
+| Vijandige naam | geen opmaak in de DOM, platte tekst in de link |
 
 ## Beslissingen voor Chris
 1. *Standaard genomen:* parameters `les`, `tijd`, `naam` (Nederlands, zoals `route`). `t=` is al van het testharnas.
 2. *Standaard genomen:* max 8 stops, hoogte 500–9500 ft.
 3. *Standaard genomen:* de les telt niet mee voor quizniveau, sterren of hoedjes (beloning alleen voor eigen werk, en geen opslag).
 4. Open: wil je de vrije `naam` uit de link houden? Hij wordt als platte tekst getoond (max 40 tekens), maar iemand kan er elke tekst in zetten.
+5. *Standaard genomen (deel 2):* ingang onder ⚙ → Meer instellingen. Liever alleen via een link (bv. `?les=maak`) en geen knop? Zeg het.
+6. **Open (deel 2):** UX-ronde volgens `docs/UX-TESTEN.md` met testpanel is nog niet gedaan; screenshots op 4 vormen staan in de PR-thread bij Boyd.
