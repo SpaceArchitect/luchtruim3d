@@ -6,6 +6,9 @@
     ],
     "kantel-bug (P1-6)": [
       "d_tilt*"
+    ],
+    "bug #111 sonde bij Vught onleesbaar": [
+      "d_contrast"
     ]
   },
   "gaten": {
