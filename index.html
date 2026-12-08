@@ -558,7 +558,9 @@ let RELIEF=!!TERR;
 const TU={uTH:{value:TERR?TERR.tex:null},uTB:{value:new THREE.Vector4(gx0,gn0,gx1,gn1)},uTS:{value:0},uTK:{value:0},uTI:{value:new THREE.Vector2(TERR?1/TERR.W:1,TERR?1/TERR.H:1)}};
 function terrSet(){const on=RELIEF&&!!TERR;TU.uTS.value=on?TERR.step/1000*EXAG:0;TU.uTK.value=on?1:0;}
 /* hoogte in meters (CPU, bilineair; buiten het raster 0) en in scène-eenheden */
-function terrM(x,n){if(!TERR||!RELIEF)return 0;const u=(x-gx0)/(gx1-gx0),v=1-(n-gn0)/(gn1-gn0);if(u<=0||u>=1||v<=0||v>=1)return 0;
+function terrM(x,n){return RELIEF?terrM0(x,n):0;}
+/* hoogte van het echte maaiveld (m), ook als het reliëf in ⚙ uit staat: voor AGL-grenzen uit de AIP (#19) */
+function terrM0(x,n){if(!TERR)return 0;const u=(x-gx0)/(gx1-gx0),v=1-(n-gn0)/(gn1-gn0);if(u<=0||u>=1||v<=0||v>=1)return 0;
   const fx=u*TERR.W-.5,fy=v*TERR.H-.5,i=Math.max(0,Math.min(TERR.W-2,Math.floor(fx))),j=Math.max(0,Math.min(TERR.H-2,Math.floor(fy))),a=fx-i,b=fy-j,H=TERR.h,W=TERR.W;
   const e=Math.min(1,Math.min(u,1-u,v,1-v)*40);/* rand van het raster zacht naar 0 (geen klif) */
   return ((H[j*W+i]*(1-a)+H[j*W+i+1]*a)*(1-b)+(H[(j+1)*W+i]*(1-a)+H[(j+1)*W+i+1]*a)*b)*TERR.step*e;}
@@ -796,7 +798,7 @@ function placeLabels(){lmMinSize();toerScale();
 function farAway(f){if(typeof MODE==='undefined'||MODE!=='fly'||typeof PLANE==='undefined')return false;if(!f.bb){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const r of f.rings)for(const [x,n] of r){a=Math.min(a,x);b=Math.min(b,n);c=Math.max(c,x);d=Math.max(d,n);}f.bb=[a,b,c,d];}
   const dx=Math.max(f.bb[0]-PLANE.x,0,PLANE.x-f.bb[2]),dn=Math.max(f.bb[1]-PLANE.n,0,PLANE.n-f.bb[3]);return Math.hypot(dx,dn)>80;}
 let FAR_AT=null;function farTick(){if(MODE!=='fly')return;if(!FAR_AT||Math.hypot(PLANE.x-FAR_AT[0],PLANE.n-FAR_AT[1])>5){FAR_AT=[PLANE.x,PLANE.n];update();}}
-function update(){try{hgGroup.visible=vis.gld&&!RELAX;hgCyl.scale.y=EXAG;}catch(_){/* nog niet gemaakt */}
+function update(){try{hgGroup.visible=vis.gld&&!RELAX;hgCyl.scale.y=EXAG;for(const o of hgGroup.children)if(o.userData.hgR)o.position.y=HG_FOOT+terrY(o.position.x,-o.position.z);/* #19: voet op het reliëf, ook na de EXAG-schuif of reliëf uit */}catch(_){/* nog niet gemaakt */}
   airGroup.scale.y=EXAG;rulerGroup.scale.y=EXAG;terrSet();
   for(const f of LAYERS){if(f.hidden)continue;
     const on=(vis[f.group.id]||!!f.forceShow)&&!farAway(f);const dim=aboveBand(f);
@@ -1876,7 +1878,7 @@ async function dayShare(){const m=LAST_DAY;if(!m)return;const t=dayShareText(m.m
   try{await navigator.clipboard.writeText(t);NOTICE=NOTICE.replace(/📋 Delen/,'✓ Gekopieerd');hudTick();}catch(_){prompt('Kopieer:',t);}}
 let LAST_DAY=null;
 function misMark(id){try{const d=misDone();if(!d.includes(id)){d.push(id);localStorage.setItem('l3d_missies',JSON.stringify(d));hatsBuild();/* #32: nieuw hoedje bij missie-einde (buffer hervullen, geen nieuw GPU-object) */}}catch(_){}}
-function misFree(x,n,alt){if(x<gx0+4||x>gx1-4||n<gn0+4||n>gn1-4||!inNL(x,n))return false;if(hgNear(x,n,2.6).some(h=>alt<=h.top+700))return false;/* niet starten naast een ENR 5.5-terrein: anders eerst een waarschuwing i.p.v. de opdracht (full suite 21 nov) */const fs=applies(featsAt(x,n),alt);return !needsClr(governing(fs))&&!fs.some(f=>['P','R','UAS','PJA','TRA','TSA'].includes(f.layer)||rmzLive(f));}
+function misFree(x,n,alt){if(x<gx0+4||x>gx1-4||n<gn0+4||n>gn1-4||!inNL(x,n))return false;if(hgNear(x,n,2.6).some(h=>alt<=h.topA+700))return false;/* niet starten naast een ENR 5.5-terrein: anders eerst een waarschuwing i.p.v. de opdracht (full suite 21 nov) */const fs=applies(featsAt(x,n),alt);return !needsClr(governing(fs))&&!fs.some(f=>['P','R','UAS','PJA','TRA','TSA'].includes(f.layer)||rmzLive(f));}
 const MIS_ST=new Map();function misStart(m){if(MIS_ST.has(m.id))return MIS_ST.get(m.id);const W0=WIND;WIND=m.wind||null;try{const r=misStart0(m);MIS_ST.set(m.id,r);return r;}finally{WIND=W0;}}
 /* 5 dec: met #8 (omkeerruimte) kwam 'tmam' 16 km van Reusel te liggen; de rechte lijn liep over België, de planner blijft in NL → geen route zonder klaring, leerdoel weg (d_stars). Startlijn moet binnen NL blijven. */
 const lineInNL=(x,n,g)=>{const d=Math.hypot(g[0]-x,g[1]-n);for(let s=0;s<=d;s+=.5)if(!inNL(x+(g[0]-x)*s/d,n+(g[1]-n)*s/d))return false;return true;};
@@ -1915,7 +1917,7 @@ const PLAN_BAD=['P','R','UAS','PJA','TRA','TSA'];
 function planBlocked(x,n,alt,noClr,m,goal){for(const [dx,dn] of [[0,0],[m,0],[-m,0],[0,m],[0,-m]]){const px=x+dx,pn=n+dn;
   if(px<gx0+1||px>gx1-1||pn<gn0+1||pn>gn1-1||!inNL(px,pn))return true;const col=featsAt(px,pn);
   for(const a of [alt-150,alt,alt+150]){const fs=applies(col,a);if(fs.some(f=>PLAN_BAD.includes(f.layer)||f.cls==='A'))return true;if(noClr&&needsClr(governing(fs)))return true;}// ±150 ft marge: niet op de grens vliegen
-  if(HG.some(h=>Math.hypot(h.x-px,h.n-pn)<h.r+.4&&alt<=h.top+700&&!(goal&&Math.hypot(h.x-goal[0],h.n-goal[1])<1.5)))return true;}return false;}// terrein bij het doel telt niet: daar wil je juist heen
+  if(HG.some(h=>Math.hypot(h.x-px,h.n-pn)<h.r+.4&&alt<=h.topA+700&&!(goal&&Math.hypot(h.x-goal[0],h.n-goal[1])<1.5)))return true;}return false;}// terrein bij het doel telt niet: daar wil je juist heen
 function planRoute(from,to,alt0,opt={}){const S=.4,A=PLAN_ALTS(opt.ac||ACTYPE),K=A.length,pad=opt.pad||10,GL_CAP=(opt.ac||ACTYPE)==='glider'&&!opt.thermal;/* BACKLOG P2 (25 nov): zweefkist zonder thermiek hooguit ±1000 ft boven de starthoogte (was 1000 → 3500 ft over Volkel). Na de wijziging: mission_report --fly, vaste zweefmissies moeten haalbaar blijven */
   const bx0=Math.min(from[0],to[0])-pad,bn0=Math.min(from[1],to[1])-pad,W=Math.ceil((Math.max(from[0],to[0])+pad-bx0)/S)+1,H=Math.ceil((Math.max(from[1],to[1])+pad-bn0)/S)+1;
   const pos=(i,j)=>[bx0+i*S,bn0+j*S],ci=x=>Math.round((x-bx0)/S),cj=n=>Math.round((n-bn0)/S);
@@ -2047,7 +2049,7 @@ let GEN_AREA=null,GEN_HERE=false;/* #50 (Christian 5 dec: 'de generator verzint 
 function genPool(ac,area){const L=MPT0(),out=[],nMax=proj(5.5,51.98)[1];for(const [nm,p] of Object.entries(L)){const [x,n]=p;if(/^(Lommel|Turnhout|Arendonk|Neerpelt|Hamont|Bimmen)$/.test(nm)/* buitenland: geen luchtruimdata */||(area?Math.hypot(x-area[0],n-area[1])>40:(n>nMax||!inRegion(x/KX+LON0,n/KY+LAT0)))/* kerngebied: Brabant, Rivierenland, Arnhem–Nijmegen. 4 dec: alleen de ingebakken regio, niet wat er toevallig aan tegels geladen is (anders hangt de reeks, en de dagelijkse uitdaging, af van waar je eerder was) */||!inNL(x,n)||x<gx0+5||x>gx1-5||n<gn0+5||n>gn1-5)continue;
   if(planBlocked(x,n,1000,true,.3,[x,n])&&planBlocked(x,n,500,true,.3,[x,n]))continue;out.push({nm,x,n});}return out;}// doelen buiten CTR's en verboden gebieden
 function lineAreas(a,b,alt){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),on=new Map();for(let s2=0;s2<=d;s2+=.3){const x=a[0]+(b[0]-a[0])*s2/d,n=a[1]+(b[1]-a[1])*s2/d;
-  for(const f of applies(featsAt(x,n),alt))if(PLAN_BAD.includes(f.layer)||needsClr(f))on.set(f.ident,f);for(const h of HG)if(Math.hypot(h.x-x,h.n-n)<h.r+.3&&alt<=h.top+700&&Math.hypot(h.x-b[0],h.n-b[1])>1.5)on.set('HG'+h.nm,{ident:'HG'+h.ident,layer:'HG',name:h.nm});}return [...on.values()];}
+  for(const f of applies(featsAt(x,n),alt))if(PLAN_BAD.includes(f.layer)||needsClr(f))on.set(f.ident,f);for(const h of HG)if(Math.hypot(h.x-x,h.n-n)<h.r+.3&&alt<=h.topA+700&&Math.hypot(h.x-b[0],h.n-b[1])>1.5)on.set('HG'+h.nm,{ident:'HG'+h.ident,layer:'HG',name:h.nm});}return [...on.values()];}
 /* #86 (Christian 5 dec, #39 punt 7): reeks en dagelijkse uitdaging ook buiten Brabant. Niveau 1–2 in het kerngebied (beginners); vanaf 3 per niveau een andere streek, de dagelijkse uitdaging per dag (voor iedereen gelijk). Lukt een streek niet, dan slaat de app het niveau over (nextGen). */
 const GEN_REG=[null,[4.80,52.62],[5.80,53.08],[6.60,52.95],[6.45,52.25],[3.85,51.50],[5.95,51.20]].map(c=>c&&proj(c[0],c[1]));
 const genReg=(L,seed)=>seed?GEN_REG[seed%GEN_REG.length]:L<=2?null:GEN_REG[(L-3)%GEN_REG.length];
@@ -2100,7 +2102,7 @@ function randomStart(ac){FAIL_SHOWN=false;const nm=nextMission(ac);MISSION=null;
     for(let d=0;d<=12&&ok;d+=1){const h=hdg*Math.PI/180,ax=x+Math.sin(h)*d,an=n+Math.cos(h)*d;
       if(ax<gx0+3||ax>gx1-3||an<gn0+3||an>gn1-3){ok=false;break;}
       const fs=applies(featsAt(ax,an),alt);if(needsClr(governing(fs))||fs.some(f=>['P','R','UAS','PJA'].includes(f.layer)||(d<=4&&rmzLive(f))))ok=false;}
-    if(!ok||hgNear(x,n,2.6).some(h=>alt<=h.top+700))continue;const task=pickTask(x,n,hdg,ac);if(!task)continue;return {x,n,alt,hdg,task};}
+    if(!ok||hgNear(x,n,2.6).some(h=>alt<=h.topA+700))continue;const task=pickTask(x,n,hdg,ac);if(!task)continue;return {x,n,alt,hdg,task};}
   return {...START,task:null};}
 // ---------- RT-blok: klaring aanvragen (suggestie Dinant, VCZ; Christian: ATC weigert vaak) ----------
 const CALLSIGN='PH-ABC',ACNAME={glider:'glider',motor:'Cessna 172',balloon:'balloon'};
@@ -2371,7 +2373,7 @@ let NOTICE_PREV='';function hudTick(){if(MISSION&&MODE==='fly'){const p=[PLANE.x
     if(lowB&&!PAUSED&&!RELAX&&!WARNED.has('BUILT')){WARNED.add('BUILT');PAUSED=true;NOTICE='🏘 <b>Boven bebouwing</b>: minstens 1000 ft boven het hoogste obstakel binnen 600 m (SERA.5005(f), behalve bij opstijgen en landen). Stijg, of drijf eerst voorbij de bebouwde kom.<br><small>▶ = verder · vereenvoudigd</small>';}
     // D2: na een geweigerde klaring opnieuw waarschuwen vlak vóór de grens (anders kwam de eerste melding pas als je er al in zat)
     if(ahead&&ahead.clr&&REFUSED.has(ahead.f.ident)&&!cleared(ahead.f)&&ahead.d<=Math.max(1,TURN_NEED)&&!REFW.has(ahead.f.ident)&&!PAUSED&&!RELAX){REFW.add(ahead.f.ident);PAUSED=true;NOTICE=`🚫 <b>Geen klaring</b> voor ${short(ahead.f)} · nog ${ahead.d.toFixed(1).replace('.',',')} km<br>Draai weg${ahead.f.lo>0?` of daal onder ${fmtAlt(ahead.f.lo)}`:''}, of cirkel en vraag het straks opnieuw.<br><small>▶ = verder</small>${rtButton(ahead.f)}`;}
-    if(!PAUSED&&!RELAX&&vis.gld&&PLANE.alt>0){for(const h of hgNear(PLANE.x,PLANE.n,2.2)){if(PLANE.alt>h.top+500||Math.hypot(h.x-PLANE.x,h.n-PLANE.n)>h.r+1.2)continue;if(WARNED.has('HG'+h.ident))continue;WARNED.add('HG'+h.ident);for(const g of h.shared)WARNED.add('HG'+g.ident);PAUSED=true;NOTICE=hgWarn(h);break;}}
+    if(!PAUSED&&!RELAX&&vis.gld&&PLANE.alt>0){for(const h of hgNear(PLANE.x,PLANE.n,2.2)){if(PLANE.alt>h.topA+500||Math.hypot(h.x-PLANE.x,h.n-PLANE.n)>h.r+1.2)continue;if(WARNED.has('HG'+h.ident))continue;WARNED.add('HG'+h.ident);for(const g of h.shared)WARNED.add('HG'+g.ident);PAUSED=true;NOTICE=hgWarn(h);break;}}
     // opdracht: geslaagd of gefaald (Christian 11 nov): fout = verboden gebied, gecontroleerd luchtruim zonder klaring, para- of dronegebied
     if(GOAL&&!RELAX&&PLANE.alt>0){const gg=governing(INSIDE);for(const f of INSIDE){if(rmzLive(f)&&!rmzOk(f,INSIDE))FAILS.set(f.ident,short(f)+' zonder oproep');if(f.layer==='P'||f.layer==='PJA'||f.layer==='UAS')FAILS.set(f.ident,{P:'verboden gebied ',PJA:'paradropzone ',UAS:'dronegebied '}[f.layer]+nm(f).replace(/^(verboden|para|drones?)\s+/i,''));/* niet 'verboden gebied Verboden Vught' (Christian) */}
       if(needsClr(gg)&&!cleared(gg))FAILS.set(gg.ident,short(gg)+' zonder klaring');
@@ -2398,7 +2400,7 @@ let NOTICE_PREV='';function hudTick(){if(MISSION&&MODE==='fly'){const p=[PLANE.x
         NOTICE=`${vf.f.layer==='P'?'⛔':vf.clr?'🔶':vf.f.layer==='TMZ'?'📡':'⚠'} ${cl>0?'Boven':'Onder'} je ${cl>0?'vanaf':'tot'} ${fmtAlt(b)}: <b>${short(vf.f)}</b>${vf.clr?' · klaring nodig':vf.f.layer==='P'?' · verboden':vf.f.layer==='TMZ'?' · transponder':''}${vf.f.layer==='TMZ'||vf.clr?rtNote(vf.f):rtLine(ii)}<br><small>▶ = verder</small>${vf.clr&&ii&&ii.freq&&!RELAX?rtButton(vf.f):''}`;}}}}
     // opnieuw waarschuwen na verlaten: wat ~4 s niet meer binnen of vóór je ligt, mag weer
     for(const f of INSIDE)SEEN.set(f.ident,NOW);if(ahead)SEEN.set(ahead.f.ident,NOW);
-    for(const h of hgNear(PLANE.x,PLANE.n,2.6))if(PLANE.alt<=h.top+700)SEEN.set('HG'+h.ident,NOW);/* terrein blijft 'gezien' zolang je in de buurt bent: één melding per nadering (Christian 21 nov) */
+    for(const h of hgNear(PLANE.x,PLANE.n,2.6))if(PLANE.alt<=h.topA+700)SEEN.set('HG'+h.ident,NOW);/* terrein blijft 'gezien' zolang je in de buurt bent: één melding per nadering (Christian 21 nov) */
     for(const id of [...WARNED])if(!PAUSED&&NOW-(SEEN.get(id)||0)>4000)WARNED.delete(id);for(const id of [...REFW])if(!PAUSED&&NOW-(SEEN.get(id)||0)>4000)REFW.delete(id);
     if(ACTYPE==='balloon'){const w=windAt(PLANE.alt),dh=((w.from+180)%360)*Math.PI/180,L=w.kt*1.852/60*10;let hit=null;
       for(let d=.5;d<=L&&!hit;d+=.5){const fs=applies(featsAt(PLANE.x+Math.sin(dh)*d,PLANE.n+Math.cos(dh)*d),PLANE.alt);const g=governing(fs);const p=fs.find(f=>f.layer==='P'||f.layer==='R');
@@ -2645,7 +2647,7 @@ function rbAnalyze(P,alt,ac){const items=new Map(),add=(key,f,kind,s,what,txt)=>
       else if(f.layer==='RMZ')add(f.ident,f,'call',s,'oproepen',rtAdvice(f)+(i.freq?'':' Frequentie: nog te verifiëren in de AIP.'));
       else if(f.layer==='TMZ')add(f.ident,f,'tmz',s,'transponder aan',rbSquawk(f,ac)+'. '+rtAdvice(f));
       else if(['D','ATZ','GLD','CLIMB'].includes(f.layer))add(f.ident,f,f.layer==='D'?'warn':'info',s,{D:'gevaarlijk gebied',ATZ:'verkeerszone',GLD:'zweefvliegen',CLIMB:'zweefvliegen'}[f.layer],TYPE_TXT[f.layer]||'');}
-    for(const h of hgNear(s.x,s.n,4))if(Math.hypot(h.x-s.x,h.n-s.n)<h.r+.3&&alt<=h.top+500){const T=HGT[h.typ];add('HG'+h.ident,{name:h.nm,color:'#'+T.c.toString(16).padStart(6,'0')},'warn',s,T.what.toLowerCase()+' '+h.lim,`${T.txt}, ${h.lim} (AIP ENR 5.5).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}`);}
+    for(const h of hgNear(s.x,s.n,4))if(Math.hypot(h.x-s.x,h.n-s.n)<h.r+.3&&alt<=h.topA+500){const T=HGT[h.typ];add('HG'+h.ident,{name:h.nm,color:'#'+T.c.toString(16).padStart(6,'0')},'warn',s,T.what.toLowerCase()+' '+h.lim,`${T.txt}, ${h.lim} (AIP ENR 5.5).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}`);}
     if(s.bad)bad.push(s.d);}
   return {items:[...items.values()].sort((p,q)=>RB_KIND[p.kind].o-RB_KIND[q.kind].o||p.segs[0][0]-q.segs[0][0]),bad};}
 // vrije hoogtes langs de hele route: geen klaring, geen P/R/TRA/TSA/PJA/UAS (planner-regel). SERA.5005(f) vereenvoudigd: 1000 ft boven bebouwing, anders 500 ft
@@ -2831,7 +2833,7 @@ const HGT={hg:{c:0x7a3ea8,icon:'🪁',lbl:'Lier',what:'Lierterrein',txt:'scherm-
   uas:{c:0xd55e00,icon:'🛸',lbl:'Modelvliegen',what:'Modelvliegterrein',txt:'modelvliegtuigen en drones'},
   ulm:{c:0xe69f00,icon:'🛺',lbl:'ULV',what:'ULV-terrein',txt:'ultralichte vliegtuigen starten en landen'}};
 const HG=DATA.enr55.trim().split('\n').map(l=>{const [typ,nm,ident,lo,la,r,top,ref,op,com,nw]=l.split('|');const [x,n]=proj(+lo,+la);
-  return {typ,nm,ident,x,n,r:+r,top:+top,ref,op,com,nowinch:nw==='nowinch',lim:'GND–'+top+' ft '+ref};}).filter(h=>HGT[h.typ]);
+  const g=terrM0(x,n)*3.281;return {typ,nm,ident,x,n,r:+r,top:+top,ref,gft:g,topA:+top+(ref==='AGL'?g:0)/* #19: bovengrens in ft AMSL (AGL + maaiveld ter plaatse); top blijft de AIP-waarde voor de tekst */,op,com,nowinch:nw==='nowinch',lim:'GND–'+top+' ft '+ref};}).filter(h=>HGT[h.typ]);
 // Gedeelde terreinen (A3, Christian 23 nov): twee ENR 5.5-cirkels die overlappen = één terrein, één melding. De AIP zegt niets over
 // gelijktijdig gebruik; alleen voor Malden weten we (Christian, lid) dat model- en zweefvliegen nooit tegelijk gebeuren → lokale afspraak.
 const HG_LOCAL={EHAAUAV047:'nooit tegelijk met zweefvliegen (lokale afspraak, nog te verifiëren)'};
@@ -2842,11 +2844,11 @@ const hgShareTxt=h=>{const o=h.shared.find(g=>g.typ==='gld')||h.shared[0];if(!o)
 /* Christian 25 nov: ring zweefde (y=.05 = 50 m) boven de cilindervoet (y=0); nu beide op de grond, net boven de bodemlagen (zand .004) */const HG_FOOT=.006;const hgGroup=new THREE.Group();scene.add(hgGroup);const hgCyl=new THREE.Group();hgCyl.position.y=HG_FOOT;hgGroup.add(hgCyl);
 {const M={};for(const [k,t] of Object.entries(HGT))M[k]={ring:new THREE.MeshBasicMaterial({color:t.c,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide}),
    cyl:new THREE.MeshBasicMaterial({color:t.c,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}),ring2:new THREE.MeshBasicMaterial({color:t.c,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide}),cyl2:new THREE.MeshBasicMaterial({color:t.c,transparent:true,opacity:.06,depthWrite:false,side:THREE.DoubleSide}),dash:new THREE.LineDashedMaterial({color:t.c,dashSize:.12,gapSize:.09}),edge:new THREE.LineBasicMaterial({color:t.c,transparent:true,opacity:.9})};
- for(const h of HG){const m=M[h.typ];const r=new THREE.Mesh(new THREE.RingGeometry(h.r*.8,h.r,40).rotateX(-Math.PI/2),hgSecondary(h)?m.ring2:m.ring);r.userData.hgR=h.r;/* Christian 23 nov: één cilinder met de AIP-straal; de ring is alleen de voet (was min. 850 m → leek een tweede, grotere cirkel) */r.position.set(h.x,HG_FOOT,-h.n);hgGroup.add(r);
-  const H=h.top*FT,c=new THREE.Mesh(new THREE.CylinderGeometry(h.r,h.r,H,32,1,true),hgSecondary(h)?m.cyl2:m.cyl);c.position.set(h.x,H/2,-h.n);c.userData.hg=h.nm;c.userData.typ=h.typ;c.userData.h=h;hgCyl.add(c);
-  const top=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([...Array(32)].map((_,i)=>new THREE.Vector3(Math.cos(i/32*2*Math.PI)*h.r,0,Math.sin(i/32*2*Math.PI)*h.r))),m.edge);top.position.set(h.x,H,-h.n);if(hgSecondary(h)){top.material=m.dash;top.computeLineDistances();}hgCyl.add(top);
+ for(const h of HG){const m=M[h.typ];const r=new THREE.Mesh(new THREE.RingGeometry(h.r*.8,h.r,40).rotateX(-Math.PI/2),hgSecondary(h)?m.ring2:m.ring);r.userData.hgR=h.r;/* Christian 23 nov: één cilinder met de AIP-straal; de ring is alleen de voet (was min. 850 m → leek een tweede, grotere cirkel) */r.position.set(h.x,HG_FOOT+h.gft*FT*EXAG,-h.n);hgGroup.add(r);
+  const G0=h.gft*FT,H=Math.max(.01,h.topA*FT-G0),c=new THREE.Mesh(new THREE.CylinderGeometry(h.r,h.r,H,32,1,true),hgSecondary(h)?m.cyl2:m.cyl);c.position.set(h.x,G0+H/2,-h.n);/* #19: voet op het maaiveld */c.userData.hg=h.nm;c.userData.typ=h.typ;c.userData.h=h;hgCyl.add(c);
+  const top=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([...Array(32)].map((_,i)=>new THREE.Vector3(Math.cos(i/32*2*Math.PI)*h.r,0,Math.sin(i/32*2*Math.PI)*h.r))),m.edge);top.position.set(h.x,G0+H,-h.n);if(hgSecondary(h)){top.material=m.dash;top.computeLineDistances();}hgCyl.add(top);
   if(h.typ==='gld')continue;/* zweefvliegvelden hebben al een veldlabel */
-  const t=HGT[h.typ],L=addLabel(t.icon+' '+t.lbl+' · '+h.nm+' · <span class="lim">'+h.lim+'</span>'+(h.shared.length?' · <i>gedeeld terrein</i>':''),'lm hg',()=>new THREE.Vector3(h.x,h.top*FT*EXAG,-h.n),h.typ==='uas'?2:3);L.isHg=true;}
+  const t=HGT[h.typ],L=addLabel(t.icon+' '+t.lbl+' · '+h.nm+' · <span class="lim">'+h.lim+'</span>'+(h.shared.length?' · <i>gedeeld terrein</i>':''),'lm hg',()=>new THREE.Vector3(h.x,h.topA*FT*EXAG,-h.n),h.typ==='uas'?2:3);L.isHg=true;}
  mergeStatic(hgCyl);/* 4 dec (#5): de bovenranden (lijnen) per materiaal; cilinders blijven los (pickbaar) */}
 function hgWarn(h){const t=HGT[h.typ];const one=g=>`${HGT[g.typ].icon} <b>${HGT[g.typ].what} ${g.nm}</b>: ${HGT[g.typ].txt}, van de grond tot <b>${g.top} ft ${g.ref}</b>${g.nowinch?' (geen lierstarts)':''}.${g.com?' Luister uit op '+g.com+'.':''}`;
   return `${[h,...h.shared].map(one).join('<br>')}${h.shared.length?'<br>'+hgShareTxt(h.typ==='gld'?h.shared[0]:h):''}<br><small>AIP ENR 5.5 · mogelijk actief tijdens de UDP (daglichtperiode) · ▶ = verder</small>`;}
