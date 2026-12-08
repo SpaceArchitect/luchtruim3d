@@ -19,6 +19,7 @@
 - Je ja op het menu (zie boven) · een A55-meting (zie boven)
 - Antwoord van Stichting Aviosim (NL2000): plak het in de chat of zet het in een issue; ik kan je mail niet lezen
 - FAA: niets meer van jou nodig; ik start de vergelijkingsweek (#105)
+- Mail aan Eurocontrol NOP Office (militaire activeringen, #11): concept staat klaar in `docs/concept-mail-nop.md`, jij verstuurt
 - PR-overleg zo 13 dec 10:00
 
 ## Op de lijst (epic 'Nederland moet op Nederland lijken')
