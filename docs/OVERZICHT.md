@@ -6,7 +6,7 @@
 - Landschap in 3D (8 dec). Nog niets nieuws live gezet deze nacht.
 
 ## Om te bekijken (preview, op je telefoon)
-- **⚙-menu nieuw** (#99): https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/99-menu/index.html?menu=schoon. Lezen bovenaan, geen Aa-knop, Landschap = Rustig/Rijk, hoedjes = typ 'sombrero'. Testers: 7–7,5. **Jouw ja = standaard maken.**
+- **⚙-menu nieuw** (#99): https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/99-menu/index.html (nu standaard). Lezen bovenaan, Luchtruim Alles · CTR/TMA · Uit, Landschap Rustig/Rijk, alles knoppen, sombrero (typ 'sombrero' of 5× op je toestel tikken). **Jouw ja = live.**
 - **fps meten** (#101): https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/101-fps-meetstand/index.html?fps=lab. Start een vlucht (▶), ±35 s laten vliegen, screenshot van de tabel linksonder.
 
 ## Klaar voor de volgende live-gang (na groene tests)
@@ -24,7 +24,7 @@
 - PR-overleg zo 13 dec 10:00
 
 ## Op de lijst (epic 'Nederland moet op Nederland lijken')
-- Duinen opnieuw, maar eerst één bodemlaag per plek (#112, #102) · bos ook onder en naast je (#113) · ASML en PSV-stadion als bijzondere gebouwen (#114)
+- Duinen opnieuw, maar eerst één bodemlaag per plek (#112, #102) · bos ook onder en naast je (#113)
 
 ## Daarna
 - AIRAC-wissel 24 dec, direct daarna opruimronde

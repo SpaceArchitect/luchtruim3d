@@ -8,11 +8,11 @@
 
 ## Open PR's naar develop (testpoort loopt)
 - 74 #93 eindmelding · 75 #106 bomen op banen · 76 #15 drie missies · 77 #111 sonde leesbaar (verboden = rood) + d_contrast · 78 #101 meetstand `?fps=lab`.
-- `claude/99-menu`: ⚙-menu `?menu=schoon` (Christian: 'ziet er goed uit'); PR zodra standaard gemaakt.
+- `claude/99-menu`: nieuw ⚙-menu standaard (één stijl, Luchtruim Alles · CTR/TMA · Uit, sombrero); PR na Christians ja op de preview.
 - `claude/102-stuifzand`: afgekeurd, niet mergen (wacht op #112).
 
 ## ❗ Wacht op Christian
-1. **#99** ja op `?menu=schoon` als standaard (preview: raw.githack.com/SpaceArchitect/luchtruim3d/claude/99-menu/index.html?menu=schoon).
+1. **#99** ja op het nieuwe menu (preview: raw.githack.com/SpaceArchitect/luchtruim3d/claude/99-menu/index.html).
 2. **#101** meten op de A55: preview `claude/101-fps-meetstand/index.html?fps=lab`, één vlucht, screenshot van de tabel.
 3. Antwoord Stichting Aviosim (NL2000) in de chat of als issue; PR-overleg zo 13 dec 10:00.
 

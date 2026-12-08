@@ -48,7 +48,6 @@
 - **#110** · 3 SP · **Heide moet op heide lijken** — Christian 8 dec. Paars-bruine plekkerige ondergrond met graspollen, losse berkjes/jeneverbes, overgang naar bos; Veluwe/Strabrechtse Heide/Malden als ijkpunt. Samen met #102 (stuifzand). Varianten naar Christian. Vangnet: d_relief, fps A55. (Christian 8 dec)
 - **#112** · 3 SP · **Laag en horizontaal kijken oogt onecht** — Christian 9 dec (camera op 0°, 150 ft bij Terlet): bomen 6× overdreven hoog, platte bodemlagen op elkaar. Bomen dichtbij minder overdrijven; één bodemlaag per plek. Vangnet: screenshot laag + d_no_zfight.
 - **#113** · 3 SP · **Bomen alleen in een vak vóór het toestel** — Christian 9 dec: bos rond Deelen kaal onder en naast het toestel en in de verte. Veld (±12 km, 4,4 km vóór) groter of goedkope verre bomen (stippels). Grens: fps A55 (#101).
-- **#114** · 2 SP · **ASML en PSV-stadion als bijzondere gebouwen** — Christian 9 dec: 'hoezo zijn ASML en het PSV-stadion geen bijzondere gebouwen?' Toeristenmodus uitbreiden met herkenbare gebouwen per regio. Vangnet d_toerist.
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
 - **#97** · 4 SP · **Vervaging in vliegen én kaart** — ontwerp `docs/ONTWERP-97.md` (4 varianten). Vragen: ook in de kaart, 12/35 km goed op een telefoon, botst het met 'gevaren reiken verder'? Volgens `docs/UX-TESTEN.md`, samen met #98/#99. Vangnet: d_dist_fade, d_hatch_fade. (Christian 7 dec)
@@ -56,7 +55,7 @@
 - **#71** · 2 SP · **Vrijstellingen per toestel uit de AIP: rest** — open: lierstart-tip (transponder pas aan na loskoppelen, ENR 1.6), paraglider/paramotor-vrijstelling TMZ (ENR 1.2 §4) zodra die toestellen komen. Vangnet: per regel een test zoals d_tmz_glider_free.
 
 ### Epic — UI: less is more
-- **#99** · 2 SP · **⚙-menu opschonen** — variant `?menu=schoon` (PR volgt, `docs/ONTWERP-99.md`): Lezen bovenaan (Aa weg), Luchtruim + lagen op één plek, Landschap alleen Rustig/Rijk, hoedjes = easter egg 'sombrero', Leren zichtbaar. Christian 9 dec: 'ziet er goed uit'; testronde 7–7,5. Open: standaard maken na zijn ja, oude code opruimen. Vangnet d_menu_schoon.
+- **#99** · 2 SP · **⚙-menu opschonen** — op `claude/99-menu` standaard (`?menu=kort` = vorige): Lezen bovenaan (Aa weg), Luchtruim Alles · CTR/TMA · Uit (Uit = was Relaxmodus) + per soort, Landschap Rustig/Rijk, alles als knoppen (één stijl), Leren zichtbaar, sombrero-easter egg i.p.v. hoedjes. Open: Christians ja op de preview, dan PR + live. Vangnet d_menu_schoon, d_sombrero.
 - **#98** · 1 SP · **Grote letters en hoog contrast** — besluit 9 dec: in ⚙ bovenaan op elk toestel, Aa weg (#99). Meting d_contrast (PR 77): alle UI-tekst ≥ 4,5:1. Open: randen vinkjes/segmenten ≥ 3:1 (1.4.11) meten.
 - **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, ✕ bij toestel wisselen op 320 px, labels aan de schermrand afgekapt, jargon in de sonde; daarna testpanel opnieuw.
 - **#77** · 2 SP · **Minder knoppen: rest** — lagen per soort als één balk, hoedjes/relax heroverwegen. Gaat op in #99.
