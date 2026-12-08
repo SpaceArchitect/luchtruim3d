@@ -3017,6 +3017,34 @@ async def d_gen_empty_pool(a):  # fuzz 7 dec (testpoort PR 55, seed 693799): bal
 EXTRA_DET.append(('generator: lege doelenpool geeft geen JS-fout (fuzz 693799)', d_gen_empty_pool))
 EXTRA_DET.append(('bos en zand uit de landelijke tegels', d_landcover))
 
+async def d_gen_regions(a):  # #86 (Christian 5 dec, #39 punt 7): de gegenereerde reeks en de dagelijkse uitdaging niet alleen in Brabant. Klasse: over niveau 3–10
+    # en over 7 dagen ligt een flink deel van de doelen buiten het kerngebied (Brabant/Rivierenland, 4,75–6,15° O, 51,2–52,15° N); niveau 1–2 blijft daarbinnen (beginners).
+    await a.hit('#modal [data-ac=motor]'); await a.frames(2)
+    js = """(arr)=>{const v=window.__vfr,[x0,n0]=v.proj(4.75,51.2),[x1,n1]=v.proj(6.15,52.15),out=[];for(const [ac,L,seed] of arr){const m=seed?v.genDay(ac,seed):v.genMission(ac,L);if(!m){out.push([ac,L,seed,null,null]);continue}const nm=m.legs[m.legs.length-1],g=v.MPT()[nm];out.push([ac,L,seed,nm,!(g[0]>=x0&&g[0]<=x1&&g[1]>=n0&&g[1]<=n1)])}return out}"""
+    r = await a.ev(js, [[ac, L, 0] for ac in ('glider', 'motor') for L in range(1, 11)])
+    got = [x for x in r if x[3]]
+    ok(len(got) == len(r), f'niveau zonder missie (de reeks mist een stap; testpoort 7 dec: zweef niveau 7): {[x[:2] for x in r if not x[3]]}')
+    ok(not [x for x in got if x[1] <= 2 and x[4]], f'niveau 1–2 buiten het kerngebied (beginners): {[x for x in got if x[1] <= 2 and x[4]]}')
+    out = [x for x in got if x[4]]
+    ok(len(out) >= 6, f'reeks blijft in Brabant: maar {len(out)} van {len(got)} doelen buiten het kerngebied: {[(x[1], x[3]) for x in got]}')
+    d = await a.ev(js, [['glider', 4, s] for s in range(20261207, 20261214)])
+    dg = [x for x in d if x[3]]
+    ok(len(dg) >= 5 and sum(1 for x in dg if x[4]) >= 3, f'dagelijkse uitdaging blijft in Brabant: {[(x[2], x[3], x[4]) for x in d]}')
+EXTRA_DET.append(('reeks landelijk (#86)', d_gen_regions))
+
+async def d_gen_deterministic(a):  # #94 (7 dec): zweef niveau 7 gaf lokaal geen missie, in de testpoort wel. Oorzaak: de doelenpool las ook plaatsen uit
+    # geladen tegels (CITYXY/TOWNXY/TASKF groeien mee) → reeks en dagelijkse uitdaging hingen af van waar je eerder was. Klasse: pool koud = pool warm.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    POOL = "()=>{const v=window.__vfr,A=v.proj(5.9,52.1);return JSON.stringify([v.genPool('glider',null),v.genPool('glider',A),v.genPool('balloon',v.proj(6.6,52.3))].map(p=>p.map(o=>o.nm+'@'+o.x.toFixed(3)+','+o.n.toFixed(3))))}"
+    cold = await a.ev(POOL)
+    await a.ev("""async()=>{const v=window.__vfr;for(const [lo,la] of [[5.9,52.1],[6.6,52.3],[5.3,51.6]]){const [x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.controls.update();v.tileTick();
+      for(let i=0;i<300;i++){await new Promise(r=>setTimeout(r,100));if(!(window.GATE_WAIT&&window.GATE_WAIT()))break;}}}""")
+    nt = await a.ev("()=>Object.values(window.__vfr.TILE_ST).filter(t=>t.group).length")
+    warm = await a.ev(POOL)
+    ok(nt >= 3, f'te weinig tegels geladen voor de test: {nt}')
+    ok(cold == warm, f'doelenpool hangt af van geladen tegels ({nt} tegels): koud {len(cold)} tekens, warm {len(warm)}')
+EXTRA_DET.append(('generator: doelenpool los van geladen tegels (#94)', d_gen_deterministic))
+
 async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer haperingen, stabiele 30 fps is een harde eis'). Klasse: geen uitschieters in hoofdthread-werk
     # in 10 s vliegen na het laadscherm, per toestel. Timers (achtergrondwerk zoals de generator): > 25 ms = fout. Animatieframes: > max(40 ms, 4× de mediaan) = fout
     # (28 nov: los gemeten max 9–12 ms bij mediaan 4–7; uitschieters tot 39 ms kwamen alleen van twee browsers tegelijk op deze machine)

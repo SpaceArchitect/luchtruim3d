@@ -8,6 +8,7 @@ We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee kee
 - Iets nieuws past zich aan de bestaande schermen aan, niet andersom. Bestaande schermen (startscherm, bovenbalk, sonde, HUD) verbouw je niet om een nieuwe functie passend te krijgen; dat is een eigen story met een eigen UX-ronde.
 - Eerst een korte **ontwerpnotitie** (in de story of `docs/`): waar past het in de flow, welke schermen raakt het (liefst geen), wat gebeurt er op alle 4 vormen, wat valt weg. Pas dan code.
 - Christian ziet screenshots vóór er een PR is.
+- **Less is more (Christian 7 dec).** Elke ronde telt de knoppen op de geraakte schermen en vraagt: welke kan weg, samen, of achter een bestaand element? Een knop minder is winst, ook als niemand erom vroeg. Een nieuwe knop kost er liefst één elders. Testers krijgen de vraag 'wat kan weg?' altijd mee.
 - Les #88 (6 dec): poort + overzicht + twee varianten + verbouwing van het startscherm in één sessie gestapeld → 'bochten afgesneden'. Geparkeerd en opnieuw.
 
 ## Volgorde (niet overslaan)
@@ -23,7 +24,9 @@ We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee kee
    - leerling-vlieger 17 jr, alleen telefoon, ongeduldig, leest weinig;
    - instructeur PPL/zweef, desktop/tablet, let op didactiek en luchtvaarttaal;
    - toegankelijkheid (WCAG 2.2 AA, mobiel, kleurenblind);
-   - UX/UI-expert, streng op KISS en visuele consistentie.
+   - UX/UI-expert, streng op KISS en visuele consistentie;
+   - **testers met een beperking (Christian 7 dec)**, elk als eigen rol: slechtziend (60+, leesbril, vergroting nodig), kleurenblind (deuteranopie), motorische beperking (trillende hand, grote tikdoelen nodig), dyslexie/leesmoeite.
+   **WCAG-toets (Christian 7 dec):** elke UX-ronde loopt de geraakte WCAG 2.2 AA-criteria na en noemt ze per stuk in de ontwerpnotitie (bv. 1.4.3 contrast, 1.4.4 tekst vergroten, 1.4.11 contrast niet-tekst, 2.5.8 doelgrootte), met meting waar het kan (contrastverhouding, px). Een toegankelijkheidsfunctie (Aa, hoog contrast) gaat nooit weg of verhuist zonder deze toets en zonder de testers met een beperking.
    Vraag per tester: wat snap je/niet (met schermnaam), wat kan weg, keuze tussen varianten, cijfer 1–10, max. ±300 woorden.
 6. **Verwerken:** wat ≥ 2 testers noemen = doen; adviezen over AIP/regels eerst checken tegen de AIP (testers verzinnen soms termen, bv. 'UDP' ≠ drone-regeling). Daarna galerij opnieuw en zelf nakijken.
 7. **Christian laten zien** (screenshots via de chat, eerst de uitkomst), dan pas testpoort → live. Hij beslist over smaak; hij vindt iets goed als hij het ziet, niet als hij het leest.
