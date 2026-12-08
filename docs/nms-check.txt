@@ -1,0 +1,9 @@
+nms-check 2026-12-08T21:37:04Z
+secret ID gezet: ja · SECRET gezet: ja
+token: HTTP 200
+  status: approved · verloopt in 1799 s · producten: [FAA Notam Auth APIs, FAA Notam Distribution APIs] · token aanwezig: True
+ping: HTTP 200 · Healthy 200 OK
+notams EHAM: HTTP 429 · 220 bytes
+notams rond NL (100 NM): HTTP 429 · 220 bytes
+n.json keys: ['fault'] · aantal "id"-velden: 0
+n2.json keys: ['fault'] · aantal "id"-velden: 0
