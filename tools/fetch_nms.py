@@ -42,7 +42,7 @@ def notams_in(d, out):
     return out
 
 def main():
-    t = token(); hdr = {'Authorization': 'Bearer ' + t, 'Accept': 'application/json'}
+    t = token(); hdr = {'Authorization': 'Bearer ' + t, 'Accept': 'application/json', 'nmsResponseFormat': 'GEOJSON'}
     pages, page = [], 1
     while True:
         q = urllib.parse.urlencode({'latitude': CENTER[0], 'longitude': CENTER[1], 'radius': RADIUS_NM, 'pageSize': 1000, 'pageNum': page})
