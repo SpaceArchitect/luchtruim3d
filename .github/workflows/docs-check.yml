@@ -1,0 +1,22 @@
+name: docs-check
+# Vaste afspraken over de docs bewaken (Christian 8 dec): BACKLOG (klaar = schrappen, één korte regel per story),
+# LOG (datum, volgorde, maandarchief, één regel per stuk), omvang van CLAUDE/STATUS e.a., bugregister (#35).
+# Los van de testpoort, want docs-PR's slaan die over (#92); zo werd develop op 8 dec ongemerkt rood.
+on:
+  pull_request:
+    branches: [develop, main]
+    paths: ['docs/**', '*.md', 'tools/check_*.py', 'tools/test_check_*.py', 'tools/bugregister.*', '.github/workflows/docs-check.yml']
+  push:
+    branches: [develop, main]
+    paths: ['docs/**', '*.md', 'tools/check_*.py', 'tools/test_check_*.py', 'tools/bugregister.*', '.github/workflows/docs-check.yml']
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/test_check_backlog.py   # de checks zelf: elke regel wordt rood op een kapot voorbeeld
+      - run: python3 tools/test_check_docs.py
+      - run: python3 tools/check_docs.py           # de echte docs (incl. BACKLOG)
+      - run: python3 tools/bugregister.py          # elke bug-regel in LOG heeft een test of een bekend gat
