@@ -17,5 +17,5 @@ We would like to show, for Dutch military areas (EHTRA/EHTSA/EHR) only, whether 
 I also sent a related question on 28 November. Thank you for your help.
 
 Kind regards,
-Christian Niemeijer
+Christian
 luchtruim3d.nl
