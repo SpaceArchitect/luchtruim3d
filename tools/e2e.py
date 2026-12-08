@@ -2970,6 +2970,7 @@ async def d_les_maken(a):  # les-link deel 2 (Boyd 8 dec): de instructeur maakt 
     before = await a.v('JSON.stringify(v.LSM.stops.map(s=>[s.x,s.n,s.alt,s.k]))')
     await a.hit('#lmDel'); await a.frames(2)
     ok(await a.v('v.LSM.stops.length') == 7 and 'gewist' in await a.ev('()=>document.getElementById("lesMk").textContent'), 'wissen meldt niets')
+    await box('na wissen')  # melding met Terugzetten-knop is de hoogste toestand (testpoort 8 dec: 308 van 839 px op p7)
     await a.hit('#lmUndo'); await a.frames(2)
     ok(await a.v('JSON.stringify(v.LSM.stops.map(s=>[s.x,s.n,s.alt,s.k]))') == before and not await a.visible('#lmUndo'), 'terugzetten na wissen geeft niet dezelfde les terug')
     await box('8 plekken na terugzetten')
