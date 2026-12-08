@@ -7,7 +7,8 @@
 | Nu | Schoon | Waarom |
 |---|---|---|
 | 'Toon' (Alles · CTR/TMA · Gevaren · RMZ/TMZ) bovenin **en** 10 Lagen-vinkjes onderaan Meer | één kop **Luchtruim**: de snelle keuze, met daaronder 'Per soort aan/uit' (uitklap) | zelfde instelling op één plek; CLAUDE.md: elke groep kan uit |
-| Landschap Rustig/Rijk **en** vinkjes Landschap 3D, Herkenningspunten, Toeristenmodus, Hoogspanning | kop **Landschap** met alleen de 4 vinkjes | Rustig/Rijk zette 2 van die vinkjes: dubbel |
+| Landschap Rustig/Rijk **en** vinkjes Landschap 3D, Herkenningspunten, Toeristenmodus | alleen **Rustig/Rijk**; reliëf altijd aan; Rijk = herkenningspunten + iconische gebouwen (standaard) | Christian 9 dec: 'rustig/rijk hanteren en de andere knoppen weghalen; reliëf standaard aan, ook bij rustig' |
+| Vinkje 'Hoedjes op je toestel' | weg; easter egg: typ 'sombrero' of 'hoedjes' | Christian 9 dec |
 | 'Ik vlieg tot' als knoppen bovenin **en** als keuzelijst onderin | alleen de knoppen | besluit Christian 8 dec |
 | 'Toon tot' (FL065/FL100/FL195) | weg, vaste standaard FL100 | besluit Christian 8 dec |
 | 💬 Feedback bovenin **en** onderin | één keer, onder 'Over' | dubbel |

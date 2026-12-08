@@ -2327,18 +2327,21 @@ document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dat
   const sec=(t,...els)=>{const h=document.createElement('h3');h.textContent=t;const d=document.createElement('div');d.className='msec';d.append(h,...els.filter(Boolean));return d;};
   const hideWithHead=el=>{if(!el)return;let h=el.previousElementSibling;if(h&&h.tagName==='H3')h.style.display='none';el.style.display='none';const n=el.nextElementSibling;if(n&&n.classList.contains('note')&&!n.id?.startsWith('pg'))n.style.display='none';};
   /* weg uit beeld (blijven bestaan als bron van de toestand): Rustig/Rijk, 'Toon tot', 'Ik vlieg tot'-keuzelijst, 2e Feedback, Ander toestel (⌂ Home en het toesteltje doen dit), gecombineerde leesrij */
-  hideWithHead($('segScene'));hideWithHead(row('cap'));hideWithHead(row('band'));$('bandNote').style.display='none';
+  hideWithHead(row('cap'));hideWithHead(row('band'));$('bandNote').style.display='none';
   q.querySelector('.qbtns').style.display='none';$('btnAc').style.display='none';
   /* luchtruim: de snelle keuze én de lagen per soort op één plek */
   const tg=$('toggles');tg.previousElementSibling.style.display='none';const lagen=document.createElement('details');lagen.className='lagen';const sm=document.createElement('summary');sm.textContent='Per soort aan/uit';lagen.append(sm,tg);
   $('showNote').after(lagen);$('segShow').previousElementSibling.textContent='Luchtruim';
   /* landschap: vier vinkjes, geen Rustig/Rijk ernaast */
-  $('optTour').nextElementSibling.textContent='Iconische gebouwen';const lands=sec('Landschap',row('optRelief'),row('optLm'),row('optTour'),row('optPw'));
+  /* Landschap (Christian 9 dec): alleen Rustig/Rijk; reliëf altijd aan (ook bij Rustig); Rijk = herkenningspunten + iconische gebouwen */
+  for(const id of ['optRelief','optLm','optTour','optPw','optHats'])row(id).classList.add('schoonWeg');if($('optLm').checked&&!$('optTour').checked)fire($('optTour'),true);
+  /* hoedjes (Christian 9 dec): geen vinkje meer, easter egg: typ 'sombrero' of 'hoedjes' */
+  {let buf='';addEventListener('keydown',e=>{if(e.key.length!==1||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;buf=(buf+e.key.toLowerCase()).slice(-8);if(/sombrero$|hoedjes$/.test(buf)){buf='';fire($('optHats'),!$('optHats').checked);}});}
   /* lezen (Christian 9 dec): op elk toestel bovenaan in ⚙, geen Aa-knop in de bovenbalk meer */
   const lees=sec('Lezen',row('optBig'),row('optHC'));lees.classList.add('leesSec');q.prepend(lees);
   /* leren: drie knoppen naast elkaar, 'Les maken' nu vindbaar */
   const lr=document.createElement('div');lr.className='qbtns leren';for(const [id,t] of [['btnTour','🎬 Rondleiding'],['btnQuiz','❓ Waar ben ik?'],['btnLesMk','🎓 Les maken']]){$(id).textContent=t;$(id).classList.remove('xsbtn');lr.append($(id));}
-  q.append(lands,sec('Leren',lr));
+  q.append(sec('Leren',lr));
   /* meer: camera, overdrijving, hulpmiddelen, voortgang, over (+ één keer Feedback) */
   const fb=$('btnFeedback'),fbn=fb.nextElementSibling;$('credits').before(fb,fbn);}
  $('btnPanel').addEventListener('click',()=>setTimeout(segSync,0));segSync();}

@@ -1943,16 +1943,30 @@ async def d_menu_schoon(a):  # #99 (Christian 8 dec: 'een hoop nutteloze knoppen
     await open_panel('menu=schoon'); n1 = await a.ev(COUNT)
     ok(n1 < n0, f'schoon heeft niet minder bediening: {n1} vs {n0}')
     r = await a.ev("""()=>{const vis=e=>!!e&&!!e.offsetParent&&e.getBoundingClientRect().width>0;const $=id=>document.getElementById(id);
-      return {fb:[...document.querySelectorAll('#panel [data-q=btnFeedback],#panel #btnFeedback')].filter(vis).length,scene:vis($('segScene')),cap:vis($('cap')),band:vis($('band')),
+      return {fb:[...document.querySelectorAll('#panel [data-q=btnFeedback],#panel #btnFeedback')].filter(vis).length,scene:vis($('segScene')),lsv:['optRelief','optLm','optTour','optHats'].filter(id=>vis($(id))),cap:vis($('cap')),band:vis($('band')),
         les:vis($('btnLesMk')),lagen:document.querySelectorAll('#toggles input').length,lagenVis:[...document.querySelectorAll('#toggles input')].filter(vis).length,
         big:vis($('optBig'))&&vis($('optHC')),aa:vis($('btnBig')),read:vis($('optRead')),small:[...document.querySelectorAll('#panel button')].filter(vis).filter(b=>b.getBoundingClientRect().height<43.5).map(b=>b.textContent.trim()).slice(0,4)}}""")
-    ok(r['fb'] == 1 and not r['scene'] and not r['cap'] and not r['band'], f'nog dubbele bediening: {r}')
+    ok(r['fb'] == 1 and r['scene'] and not r['lsv'] and not r['cap'] and not r['band'], f'nog dubbele bediening: {r}')
     ok(r['lagen'] >= 8 and r['lagenVis'] == r['lagen'], f'lagen per soort niet bereikbaar: {r}')
     ok(r['big'] and not r['aa'] and not r['read'], f'lezen: Grote letters + Hoog contrast in ⚙, geen Aa en geen leesrij (Christian 9 dec): {r}')
     ok(await a.ev("()=>{const f=document.getElementById('quick').firstElementChild;return f.classList.contains('leesSec')&&!!f.offsetParent}"), 'Lezen staat niet bovenaan in ⚙')
     ok(not r['small'], f'knoppen < 44 px: {r["small"]}')
     await a.ev("()=>{document.getElementById('moreSet').open=false}"); await a.frames(2)
     ok(await a.ev("()=>{const e=document.getElementById('btnLesMk');return !!e.offsetParent}"), "'Les maken' niet zichtbaar zonder Meer open")
+    # Landschap = alleen Rustig/Rijk (Christian 9 dec): reliëf blijft aan bij Rustig; Rijk = herkenningspunten + iconische gebouwen
+    await a.hit('#segScene [data-v=rustig]'); await a.frames(2)
+    st = await a.ev("()=>({r:window.__vfr.RELIEF,lm:document.getElementById('optLm').checked,t:document.getElementById('optTour').checked})")
+    ok(st['r'] and not st['lm'] and not st['t'], f'Rustig: reliëf hoort aan te blijven, herkenningspunten/gebouwen uit: {st}')
+    await a.hit('#segScene [data-v=rijk]'); await a.frames(2)
+    st = await a.ev("()=>({r:window.__vfr.RELIEF,lm:document.getElementById('optLm').checked,t:document.getElementById('optTour').checked})")
+    ok(st['r'] and st['lm'] and st['t'], f'Rijk: alles aan: {st}')
+    # hoedjes als easter egg: 'sombrero' typen zet ze aan, nog eens = uit
+    if not a.touch:
+        h0 = await a.ev("()=>document.getElementById('optHats').checked")
+        await a.hit('#btnPanel'); await a.frames(2); await a.pg.keyboard.type('sombrero'); await a.frames(2)
+        h1 = await a.ev("()=>document.getElementById('optHats').checked")
+        ok(h1 != h0, f"easter egg 'sombrero' zet de hoedjes niet om: {h0} → {h1}")
+        await a.pg.keyboard.type('sombrero'); await a.frames(2)
 
 async def d_dist_fade(a):  # #70 (Christian 5 dec, 'overprikkeld'; randen en wanden van verre volumes aan de horizon). Klasse: elk luchtruimmateriaal (vulling,
     # rand, vloerlijn) vervaagt vliegend met de afstand (distFade); een nieuw luchtruimmateriaal zonder fade faalt hier. In de kaart staat de fade uit.
