@@ -9,12 +9,14 @@
     ]
   },
   "gaten": {
+    "BACKLOG opgeruimd": "procesbug (backlog), geen app-bug; vangnet = tools/check_backlog.py + tools/test_check_backlog.py in de Action backlog-check",
     "kapotte data-actie data-osm-nl": "geen app-bug; vangnet zit in de workflow (missing-lagen, betere tegel nooit vervangen)",
     "les (Christian):** sessie 27 nov stopte": "procesles, geen bug",
     "volledige suite develop (6a9b5ad) rood": "testomgeving (4 processen tegelijk); vangnet = werkwijze in STATUS (nooit 4 tegelijk)",
     "README noemde nog AIRAC 29 okt": "doc-bug; vangnet = stap in AIRAC-checklist (#1)",
     "wisselvallig (t_one_menu p7, Mac 1 op 4 runs)": "niet te reproduceren; vangnet is de smoke-test t_one_menu (geen d_-test) met diagnose bij falen",
     "bug (eigen) #92**: concept-PR 64": "CI-workflow, geen app-bug; vangnet = de testpoort zelf op elke concept-PR (PR 64)",
-    "**BACKLOG opgeruimd** (43 → 16 kB": "backlog-hygiëne, geen app-bug; vangnet = tools/check_backlog.py + Action backlog-check"
+    "**BACKLOG opgeruimd** (43 → 16 kB": "backlog-hygiëne, geen app-bug; vangnet = tools/check_backlog.py + Action backlog-check",
+    "bug #106 bomen door het kruis van Malden": "melding; fix + vangnet d_no_tree_runway op claude/106-bomen-baan (koppeling komt mee met die PR)"
   }
 }
