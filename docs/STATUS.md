@@ -18,7 +18,7 @@
 ## Eerstvolgende stappen
 1. Sessiestart: open PR's (58; die van Boyd) mergen als ze groen zijn (WERKAFSPRAKEN 13).
 2. Na Christians oordeel landschap: bijsturen of live.
-3. #98/#99 (knoppen, WCAG) als één UX-ronde; #97 vervaging; #93 screenshots; #92 testpoort zuiniger; #88b campagne (ontwerpnotitie); #80 deel 2; #15.
+3. #98/#99 (knoppen, WCAG) als één UX-ronde; #97 vervaging; #93 screenshots; #88b campagne (ontwerpnotitie); #80 deel 2; #15.
 4. AIRAC-wissel 24 dec (#1), daarna opruimronde (#2).
 
 ## Werkwijze

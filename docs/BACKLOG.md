@@ -36,7 +36,6 @@ Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binn
 - **#66** · *live 5 dec* · 5 SP · **Routebriefing in 3D** — route aantikken, doorsnede langs de route, conflicten, hoogtevoorstel, camerarit en deellink (was het idee "doorsnede A→B"). In PR 11 heette dit #61; hernummerd omdat #61 al de sonde-klik-bug is. Let op #63 (YAGNI: sonde altijd vanaf GND): de routebriefing moet daarmee kloppen.
 
 
-- **#92** · 1 SP · **Testpoort zuiniger (wachtrij)** — Christian 6 dec: 'testpoort doet het niet meer'. Repo is public → standaardrunners kosten niets ('gross' is catalogusprijs, 'billed' $0), maar één run = 15 jobs ≈ 4,4 uur rekentijd en een gratis account draait 20 jobs tegelijk → 4 PR's tegelijk = wachtrij. Voorstel: geen run op draft-PR's (`types: [opened, synchronize, reopened, ready_for_review]` + job-`if: !draft`), docs-only commits overslaan op job-niveau (skipped telt als groen). Raakt de testpoort → akkoord Boyd (WERKAFSPRAKEN 7b).
 
 - **#93** · 2 SP · **Eindmelding past niet op de kleine iPhone en liggend** — ontwerp in `docs/ONTWERP-93.md` (7 dec): knoppen sticky onderaan de banner, sterren op ≤ 380 px/liggend in één regel; desk/p7 ongewijzigd. Wacht op Christians blik op screenshots vóór de PR. Vangnet: d_stars_fit 'alle knoppen in beeld zonder scrollen'.
 
