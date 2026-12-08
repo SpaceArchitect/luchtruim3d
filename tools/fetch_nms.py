@@ -7,7 +7,7 @@ ToS: de data mag door, maar niet 'FAA-data' noemen (KENNIS)."""
 import base64, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
 H = os.environ.get('NMS_HOST', 'https://api-staging.cgifederal-aim.com')
 ID, SECRET = os.environ.get('NMS_CLIENT_ID', ''), os.environ.get('NMS_CLIENT_SECRET', '')
-CENTER, RADIUS_NM = (52.2, 5.3), 130  # cirkel over heel NL (±240 km), ook de randen bij Maastricht en Groningen
+CENTER, RADIUS_NM = (52.25, 5.3), 100  # API: straal ≤ 100 NM; dekt heel NL (Vaals ±93 NM, Delfzijl ±88 NM, Cadzand ±89 NM)
 
 def call(url, data=None, headers=None, tries=4):
     for k in range(tries):
