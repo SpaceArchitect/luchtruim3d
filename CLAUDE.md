@@ -35,7 +35,8 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
    **Live lagen (Christian 8 dec):** NOTAMs mogen uit de FAA NMS-API (na toegangsverzoek; niet de zoekpagina schrapen)
    of via EasyVFR/EAD; EAUP/EUUP uit de publieke Eurocontrol-NOP (eerst de gebruiksvoorwaarden checken). Altijd tonen:
    bron, de NOTAM-tekst, **wanneer het geldt** en **wanneer het voor het laatst is opgehaald**. Een gebied is nooit
-   "inactief", altijd "kan actief zijn, check NOTAMs vóór vertrek". De FAA pas live nadat een vergelijking met de
+   "inactief" of "vrij". Wel mag (Christian 8 dec): "niet gepland volgens EAUP van <tijd> (opgehaald <tijd>), lijkt vrij,
+   maar kan alsnog actief worden via EUUP/NOTAM: check zelf vóór vertrek". Volume blijft zichtbaar (gedimd mag), nooit groen. De FAA pas live nadat een vergelijking met de
    officiële NOTAMs geen gaten liet zien (#105). Homebriefing nooit automatisch ophalen (voorwaarden).
    Disclaimer altijd zichtbaar: *alleen voor educatie*.
 2. **Live is heilig.** `main` = https://luchtruim3d.nl (GitHub Pages). Liever een dag
