@@ -4,11 +4,11 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #111**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #116**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-0. **#106** bomen door het landingskruis (bug, eerst) · 1. **#101** fps-daling sinds landschap · 2. **#99** ⚙-menu opschonen: dubbele en nutteloze knoppen weg (Christian 8 dec) · 3. **#102** Loonse en Drunense Duinen · 4. **#15** missies heel NL (vóór Mexico 15 dec) · 5. **#103** volgorde/soorten missies · daarna #97/#98
+1. **#99** ⚙-menu: standaard maken (na Christians ja) · 2. **#101** fps meten op de A55 · 3. **#15** missies heel NL (vóór 15 dec) · 4. **#103** soorten missies · 5. **#112** één bodemlaag, dan #102
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl die dag echt ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov, 2 dec)
@@ -17,15 +17,15 @@
 
 ## P1 — nu
 ### Bugs
-- **#106** · 1 SP · **Bomen door het landingskruis (alle velden in REGION)** — oorzaak: `rwGroup`-materialen `paved`/`grass` missen `userData.noTree`, dus `terrTree(rwGroup)` gumt banen niet uit de boskaart (tegelbanen buiten REGION wel). Fix: noTree erop. Vangnet: geen boom binnen een baan (Malden, Terlet, tegelveld). (Christian 8 dec)
-- **#101** · 3 SP · **Kleine fps-daling sinds live-gang landschap** — 'merkbaar, niet heel storend' (PR 66). Meten op de A55 met ?fps=1, landschap aan/uit en per onderdeel (reliëf, boom-instanties, boskaart-render target, bodemshader); grootste post goedkoper. Doel: niveau van vóór 8 dec, stabiel 30 fps. Vangnet: d_smooth_flight, d_no_new_gpu, evt. frametijd-budget per onderdeel. (Christian 8 dec)
+- **#101** · 2 SP · **Kleine fps-daling sinds live-gang landschap** — meetstand `?fps=lab` (PR 78): Christian meet op de A55 per onderdeel (bomen, reliëf, DPR); daarna het zwaarste onderdeel lichter. Doel: stabiel 30 fps. Vangnet: d_fps_lab, d_smooth_flight, d_no_new_gpu. (Christian 8 dec)
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±400 draw calls per frame → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (`compileAsync` met echte scène en mist, `initTexture()` voor elke textuur, één render met `frustumCulled=false`); (3) geen materiaalwissels tijdens het vliegen; evt. DPR ≤ 2. Samen met #101. (Christian 28 nov, 8 dec)
+- **#115** · 2 SP · **Ballonplanner kent de RMZ niet** — 9 dec (#15): ballon naar Twello dreef de RMZ Teuge in (app: 'zonder oproep'), planner keurde het plan goed. Planner moet RMZ meenemen (of de ballon roept op). Vangnet: mission_report --fly --ac balloon.
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — vaste, gegenereerde ('Uitdaging 1, 2' als nr 9, 10) en 'Uitdaging van vandaag' lopen door elkaar in 'Mijn missies' (`docs/screens/103-mijn-missies-8dec.jpg`); 'Uitdaging' betekent twee dingen; wat 'Volgende' opent is niet te volgen. Eerst ontwerpnotitie (één naam per soort, één zichtbare volgorde, bestaand element eerst), dan UX-ronde. Samen met #88b. (Christian 8 dec)
 - **#93** · 2 SP · **Eindmelding past niet op de kleine iPhone en liggend** — gebouwd op `claude/93-eindmelding` (ontwerp `docs/ONTWERP-93.md`, d_stars_fit); PR na Christians ja.
 
 ### Epic — Heel NL (vóór Mexico 15 dec: 11–14 dec test Christian)
-- **#15** · 8 SP · **Missies heel NL** — open: ballon buiten het zuiden, Texel/De Kooy (CTR > 18 km → langere aanloop of tussenpunt), Teuge (doel net buiten de PJA), Eelde (valt af zolang PJA's altijd verboden zijn → wacht op #13). Eén leerdoel per missie. Vangnet: mission_report --fly.
+- **#15** · 5 SP · **Missies heel NL** — open: Texel (CTR > 18 km), Zuid-Limburg (TMA laag + hoog terrein + bebouwing: nog geen startpunt), Twente (ATZ-regel eerst uit de AIP), Eelde/PJA (wacht op #13). Eén leerdoel per missie. Vangnet: mission_report --fly --ids.
 - **#16** · 6 SP · **Herkenningspunten heel NL** — bruggen, knooppunten, velden, hoge bouwwerken, steden/dorpen per tegel (data-osm-nl), dichtheid per zoomniveau; ook Nelson Mandelabrug en Maasbrug Venlo. Vangnet: d_bridges/d_landmarks. (Christian 26 nov)
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
@@ -36,7 +36,7 @@
 
 ## P2 — daarna
 ### Epic — Procedureel landschap
-- **#102** · 3 SP · **Loonse en Drunense Duinen zien er lelijk uit** — duinen-klasse is nu alleen kust (relief.png), het binnenland krijgt OSM-zand met zandribbels en uitgegumde bomen. Eerst screenshot ter plekke (vliegen + kaart), dan stuifzand als eigen rustige look (licht zand, zachte bosrand, geen herhalend patroon), evt. OSM natural=sand/dune; ook Veluwe/Kootwijkerzand. Varianten naar Christian. Vangnet: d_relief. (Christian 8 dec)
+- **#102** · 3 SP · **Loonse en Drunense Duinen** — poging 1 (duinveld in de shader, bolletjes weg; branch `claude/102-stuifzand`) afgekeurd 9 dec: 'lagen op lagen, nét niet'. Oorzaak: zand, heide en bos zijn losse platte lagen over elkaar. Eerst één bodemlaag per plek (#112), dan opnieuw. Varianten naar Christian. (Christian 8 + 9 dec)
 - **#19** · 4 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, ballonplanner 1000 ft boven bebouwing t.o.v. maaiveld, hoge randen buiten het raster. Vangnet: d_relief.
 - **#20** · 3 SP · **Bodemsoorten: rest** — open: kustduinen als eigen OSM-klasse (natural=dune) i.p.v. alleen uit het hoogteraster. Vangnet: d_relief, d_smooth_flight.
 
@@ -46,6 +46,9 @@
 - **#108** · 3 SP · **Zweefvliegvelden zien er hetzelfde uit** — Christian 8 dec: Terlet en Malden zien er heel anders uit. Eén vaste 'zweefveld-look' voor alle velden (graskleur, kruis/strip, lierbaan, open plek in het bos, icoon/label), los van waar de data vandaan komt (REGION of tegel). Samen met #106. Vangnet: screenshot-vergelijking Malden/Terlet/een tegelveld. (Christian 8 dec)
 - **#109** · 4 SP · **Taxibanen en platformen** — Christian 8 dec. OSM aeroway=taxiway/apron per tegel, gedempt grijs, onder de baan; ook helipads? Eerst grootte meten (A55). Vangnet: d_relief, d_no_new_gpu. (Christian 8 dec)
 - **#110** · 3 SP · **Heide moet op heide lijken** — Christian 8 dec. Paars-bruine plekkerige ondergrond met graspollen, losse berkjes/jeneverbes, overgang naar bos; Veluwe/Strabrechtse Heide/Malden als ijkpunt. Samen met #102 (stuifzand). Varianten naar Christian. Vangnet: d_relief, fps A55. (Christian 8 dec)
+- **#112** · 3 SP · **Laag en horizontaal kijken oogt onecht** — Christian 9 dec (camera op 0°, 150 ft bij Terlet): bomen 6× overdreven hoog, platte bodemlagen op elkaar. Bomen dichtbij minder overdrijven; één bodemlaag per plek. Vangnet: screenshot laag + d_no_zfight.
+- **#113** · 3 SP · **Bomen alleen in een vak vóór het toestel** — Christian 9 dec: bos rond Deelen kaal onder en naast het toestel en in de verte. Veld (±12 km, 4,4 km vóór) groter of goedkope verre bomen (stippels). Grens: fps A55 (#101).
+- **#114** · 2 SP · **ASML en PSV-stadion als bijzondere gebouwen** — Christian 9 dec: 'hoezo zijn ASML en het PSV-stadion geen bijzondere gebouwen?' Toeristenmodus uitbreiden met herkenbare gebouwen per regio. Vangnet d_toerist.
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
 - **#97** · 4 SP · **Vervaging in vliegen én kaart** — ontwerp `docs/ONTWERP-97.md` (4 varianten). Vragen: ook in de kaart, 12/35 km goed op een telefoon, botst het met 'gevaren reiken verder'? Volgens `docs/UX-TESTEN.md`, samen met #98/#99. Vangnet: d_dist_fade, d_hatch_fade. (Christian 7 dec)
@@ -53,8 +56,8 @@
 - **#71** · 2 SP · **Vrijstellingen per toestel uit de AIP: rest** — open: lierstart-tip (transponder pas aan na loskoppelen, ENR 1.6), paraglider/paramotor-vrijstelling TMZ (ENR 1.2 §4) zodra die toestellen komen. Vangnet: per regel een test zoals d_tmz_glider_free.
 
 ### Epic — UI: less is more
-- **#99** · 3 SP · **⚙-menu opschonen** — inventaris `docs/KNOPPEN-99.md`. Elke instelling één keer, de rest vaste standaard. Weg (besluit): keuzelijsten 'Toon tot'/'Ik vlieg tot'. Dubbel: 💬 Feedback 2×, Landschap Rustig/Rijk ↔ vinkjes, Toon ↔ Lagen-vinkjes, 'Grote letters en hoog contrast' ↔ losse vinkjes. 'Les maken' vindbaar maken. UX-ronde, dan vóór/na-screenshots aan Christian. Vangnet: knoppen per scherm mogen dalen, niet stijgen. (Christian 7 + 8 dec)
-- **#98** · 3 SP · **Grote letters en hoog contrast: nog nodig?** — eerst meten of de standaard WCAG 2.2 AA haalt (contrast 4,5:1, niet-tekst 3:1, tekst 200%, doelgrootte); zo ja → Aa wordt één knop (alleen vergroten). Varianten + UX-ronde met #99; Christian beslist. Vervangt #26. Vangnet: contrastmeting in de suite. (Christian 1 + 7 dec)
+- **#99** · 2 SP · **⚙-menu opschonen** — variant `?menu=schoon` (PR volgt, `docs/ONTWERP-99.md`): Lezen bovenaan (Aa weg), Luchtruim + lagen op één plek, Landschap alleen Rustig/Rijk, hoedjes = easter egg 'sombrero', Leren zichtbaar. Christian 9 dec: 'ziet er goed uit'; testronde 7–7,5. Open: standaard maken na zijn ja, oude code opruimen. Vangnet d_menu_schoon.
+- **#98** · 1 SP · **Grote letters en hoog contrast** — besluit 9 dec: in ⚙ bovenaan op elk toestel, Aa weg (#99). Meting d_contrast (PR 77): alle UI-tekst ≥ 4,5:1. Open: randen vinkjes/segmenten ≥ 3:1 (1.4.11) meten.
 - **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, ✕ bij toestel wisselen op 320 px, labels aan de schermrand afgekapt, jargon in de sonde; daarna testpanel opnieuw.
 - **#77** · 2 SP · **Minder knoppen: rest** — lagen per soort als één balk, hoedjes/relax heroverwegen. Gaat op in #99.
 - **#75** · 4 SP · **UI ≤ 33% ook op klein staand** — uitzondering 38% (< 360 px) vervalt (Christian 5 dec). Eerst meten wat op de SE het meest kost, dan kleiner, dan grens in t_overlap/d_ui_states naar 0.33 in dezelfde PR.
@@ -112,9 +115,9 @@
 - Hapering na draaien staand↔liggend (A55 ±219 ms): alleen als het storend wordt.
 - BE/DE: grensstrook zonder landschap → extracten van BE/DE; labels eerst, DFS-AIP.
 - LVNL-obstakellaag · hoog contrast in de 3D-scène · IFR-naderingsgebieden · legenda/afkortingen.
-- Missievoortgang op meerdere apparaten zonder account (was #90, geparkeerd 6 dec: overzetlink werkt goed genoeg).
-- Anonieme terugkeer-gebeurtenissen (na juridische check) · IGC-import als lokale tool voor alleen Christian.
-- Gebruikerstest met zweefvliegers van Christians club, papieren kaart vs. app, als de site 'af' is (#64).
+- Voortgang op meerdere apparaten zonder account (was #90; overzetcode volstaat).
+- Anonieme terugkeer-gebeurtenissen (na juridische check) · IGC-import lokaal.
+- Gebruikerstest met Christians zweefclub: papieren kaart vs. app (#64).
 
 ## Nog te verifiëren (AIP)
 - TRA/TSA-activering: nu altijd actief gerekend (#11–#13).
