@@ -35,6 +35,20 @@
   #quiz{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(560px,94vw);max-height:46vh;overflow:auto;background:#0b3a6e;color:#fff;border-radius:12px;padding:10px 12px;z-index:9;font-size:15px;line-height:1.4;box-shadow:0 4px 18px rgba(0,0,0,.25)}#quiz.hidden{display:none}#quiz .qtop{display:flex;justify-content:space-between;align-items:center;font-weight:700}#quiz .xsbtn{margin:0;color:#0b3a6e}#quiz .tourbtns{display:flex;justify-content:space-between;margin-top:8px}
   #quizOpts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#quiz .qopt{min-height:44px;padding:8px 10px;border-radius:8px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:14px;text-align:left;cursor:pointer}#quiz .qopt.good{background:#0b6e3a;border-color:#8fe3b0}#quiz .qopt.bad{background:#8a1c1c;border-color:#ffb3b3}#quiz .qopt:disabled{cursor:default;opacity:1}
   #quizWhy{margin-top:6px;font-size:13.5px}#quizWhy .free{display:block;margin-top:4px;background:#fff;color:#1c2024;border-radius:6px;padding:4px 8px}#quizWhy small{display:block;opacity:.8;margin-top:2px}#quizTxt small{opacity:.8}
+  #quiz .lesres{margin:6px 0 4px;padding-left:22px;font-size:13.5px}#quiz .lesres li{margin:2px 0}#quiz.lesend{max-height:70vh}#quiz.lesend .tourbtns{align-items:center;gap:6px}#quiz.lesend .tourbtns>span{display:flex;gap:6px}#quiz.lesend .tourbtns .xsbtn{white-space:nowrap;flex:none}@media (max-height:600px){#quiz.les{max-height:calc(100vh - 84px)}}#quiz .qverdict{font-size:16px}#quiz .qopt.good::before{content:"✓ "}#quiz .qopt.bad::before{content:"✗ "}#quiz .lesres small{display:block;opacity:.85}
+  #quiz.les .tourbtns,#quiz.lesend .tourbtns{position:sticky;bottom:-10px;background:#0b3a6e;padding:6px 0 10px;margin-bottom:-10px}@media (max-height:600px) and (orientation:landscape){#quiz.les{width:min(720px,94vw)}#quiz.les #quizOpts{grid-template-columns:repeat(3,1fr)}#quiz.les .qopt:disabled:not(.good):not(.bad){display:none}#quiz.les:not(.lesend) #quizWhy:not(:empty){padding-right:132px;min-height:50px}#quiz.les:not(.lesend) .tourbtns{position:static;margin:-50px 0 0;padding:0;background:none;pointer-events:none}#quiz.les:not(.lesend) .tourbtns .xsbtn{pointer-events:auto}}
+  #lesMk{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(560px,94vw);max-height:46vh;overflow:auto;background:#0b3a6e;color:#fff;border-radius:12px;padding:8px 10px 8px;z-index:9;font-size:14.5px;line-height:1.35;box-shadow:0 4px 18px rgba(0,0,0,.25)}#lesMk.hidden{display:none}
+  #lesMk .qtop{display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:8px}#lesMk .xsbtn{margin:0;color:#0b3a6e;min-height:44px;min-width:44px;flex:none}#lesMk .xsbtn:disabled{opacity:.5}#lesMk .xsbtn.sec{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.75)}#lesMk .lmadd{flex:1;min-width:0;font-weight:400;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lesMk .lmsub{font-size:13px}#lesMk .lmhint .xsbtn{margin-left:6px}body.lesmk .lbl.pin{visibility:hidden}@media (max-width:360px){#lesMk .lmw,#lesMk .lmadd{display:none}#lesMk .tourbtns .xsbtn{padding-left:10px;padding-right:10px}}#lesMk .xsbtn .ic{width:18px;height:18px;vertical-align:middle}
+  #lesMk .lmchips{display:flex;gap:8px;flex:none;max-width:calc(100% - 96px);overflow-x:auto;min-width:0;padding:1px}#lesMk .lmchip{flex:none;width:44px;height:44px;border-radius:22px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-weight:700;cursor:pointer}#lesMk .lmchip[aria-pressed=true]{background:#fff;color:#0b3a6e;border-color:#fff}
+  #lesMk .lmrow{display:flex;gap:6px;align-items:center;margin-top:6px}#lesMk select,#lesMk input[type=text]{min-height:44px;border-radius:8px;border:0;padding:0 8px;font:inherit;font-size:16px;background:#fff;color:#1c2024;min-width:0;flex:1}
+  #lesMk .lmstep{display:flex;align-items:center;gap:8px;flex:none}#lesMk .lmalt{min-width:58px;text-align:center;font-weight:700;white-space:nowrap}#lesMk .lmprev{margin-top:6px;background:#fff;color:#1c2024;border-radius:6px;padding:5px 8px;font-size:13.5px}
+  #lesMk .lmtime{display:flex;align-items:flex-start;gap:8px;min-height:44px;margin-top:6px}#lesMk .lmtime input{width:22px;height:22px;flex:none;margin:2px 0 0}
+  #lesMk .tourbtns{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}#lesMk .lmend{display:flex;gap:6px;flex:none}#lesMk .lmhint{margin:6px 0 0}#lesMk small{opacity:.9}
+  @media (max-width:420px){#lesMk .lmrow{flex-wrap:wrap}#lesMk select{flex:1 1 100%}#lesMk .lmstep{flex:1;justify-content:space-between}}
+  @media (max-height:600px){#lesMk{max-height:60vh;font-size:13.5px}#lesMk .lmprev{font-size:13px;padding:4px 8px}}
+  @media (max-height:500px) and (orientation:landscape){#lesMk{left:8px;bottom:22px;transform:none;width:min(400px,47vw);max-height:calc(100vh - 96px)}}/* liggende telefoon: lesmaker links, de rechterhelft van de kaart blijft vrij om te tikken */
+  body.lesmk #tape,body.lesmk #info{visibility:hidden}
+  #lesPins{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}#lesPins .lespin{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 system-ui,sans-serif;background:#f0b400;color:#1c2024;border:2px solid #1c2024;box-shadow:0 1px 4px rgba(0,0,0,.4);will-change:transform}#lesPins .lespin.sel{width:36px;height:36px;font-size:19px;background:#d55e00;color:#fff;border:3px solid #fff;box-shadow:0 0 0 2px #1c2024,0 1px 6px rgba(0,0,0,.5)}
   @media (max-width:340px){#quizOpts{gap:4px}#quiz .qopt{font-size:12.5px!important;padding:6px!important}}#quiz .qopt{font-size:13.5px;line-height:1.25}
   body.quiz #tape,body.quiz #info,body.quiz #relaxChip{visibility:hidden}
   #rbHint.hidden,#rb.hidden,#rbTop.hidden{display:none}
@@ -398,6 +412,7 @@
   <div class="row"><input type="checkbox" id="optHC"><label for="optHC">Hoog contrast</label></div>
   <button id="btnTour" class="xsbtn">🎬 Rondleiding (1 minuut)</button>
   <button id="btnQuiz" class="xsbtn">❓ Waar ben ik? (quiz)</button>
+  <button id="btnLesMk" class="xsbtn">🎓 Les maken (voor instructeurs)</button>
   <a id="btnFeedback" class="xsbtn fb" href="https://github.com/SpaceArchitect/luchtruim3d/issues/new" target="_blank" rel="noopener">💬 Feedback of klopt iets niet?</a>
   <p class="note">Opent een formulier op GitHub (account nodig). Er gaat alleen mee wat je daar zelf ziet: plek, tijd in de app en schermgrootte. Geen ID's.</p>
   <h3>Toon tot</h3>
@@ -837,6 +852,7 @@ function oneMenu(keep){// leidraad: er is altijd maar één menu tegelijk open (
   if(keep!=='rb'&&keep!=='rbHint'&&typeof RB!=='undefined'&&(RB.open||RB.pick))rbClose();
   if(keep!=='tour'&&$('tour')&&!$('tour').classList.contains('hidden'))tourStop();
   if(keep!=='quiz'&&QZ)qzStop();
+  if(keep!=='lesMk'&&keep!=='timePop'&&LSM)lmClose();
   if(keep!=='modal'&&!document.body.classList.contains('welcome'))$('modal').style.display='none';
   if(keep&&keep!=='info')$('info').style.display='none';}/* #81 (testpanel 6 dec): ook op desktop: een ander menu sluit de sonde (was alleen ≤ 700 px) */
 $('btnPanel').onclick=()=>{if($('panel').classList.contains('hidden'))oneMenu('panel');$('panel').classList.toggle('hidden');if(innerWidth<=700)$('info').style.display='none';};
@@ -1379,7 +1395,8 @@ function applyTime(){const t=localTime();const wk=t.dow>=1&&t.dow<=5&&!t.hol;
   {const u=udpNow(t);what.push(`Zweef, MLA, MLH en ballon: alleen VFR binnen de UDP, vandaag ${hm(u.from)}–${hm(u.to)} (GEN 2.7, ENR 1.2)${u.inUdp?'':' · <b>nu buiten de UDP</b>'}`);}
   what.push('Transponder (TMZ D) vanaf <b>'+(tmzLow?'1200':'2500')+' ft</b>');
   const el=document.getElementById('timeTxt');if(el){el.innerHTML=t.label.replace(/^nu: /,'<span class="tnu">nu: </span>').replace(/^((?:<span class="tnu">nu: <\/span>)?)(ma|di|wo|do|vr|za|zo) /,'$1<span class="tdag">$2 </span>')+'<span class="utc"> ('+hm(((t.min-utcOffsetMin())%1440+1440)%1440)+' UTC)</span>';document.getElementById('timeWhat').innerHTML=what.join('<br>');const pw=document.getElementById('popWhat');if(pw)pw.innerHTML=what.join('<br>');syncTimeUI(t);}
-  if(changed&&typeof build==='function'){build();}}
+  if(changed&&typeof build==='function'){build();}
+  if(LSM)lmRender();}
 let TIMELABEL='';
 /* RT per blok (BACKLOG P3, 28 nov): wat je op de radio en met de transponder doet. CTR = klaring, RMZ = tweewegcontact zonder klaring,
    TMZ = transponder (SERA.6005); eenheden/frequenties uit AIPINFO (eAIP); EHEH: CTR = eerst Tower, TMA oversteken = Arrival (AD 2.17/2.18, geverifieerd 28 nov). Vereenvoudigd. */
@@ -2323,6 +2340,7 @@ function probeAt(e){const v=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clien
    else if(t<0){if(!ph[0])return;x=ph[0].point.x;n=-ph[0].point.z;}}if(x<gx0||x>gx1||n<gn0||n>gn1)return;
   if(XS.pick){XS.pick=false;$('xsHint').style.display='none';XS.b=[x,n];showXS();return;}
   if(RB.pick){rbAdd(x,n);return;}/* #61 routebriefing: punten aantikken */
+  if(LSM){lmAdd(x,n);return;}/* les-link deel 2: plekken voor de les aantikken */
   PROBE.user=true;PROBE.x=x;PROBE.n=n;PROBE.name=whereText(x,n);hudTick();showProbe();}
 // exacte regel: tot welke hoogte zonder klaring, plus voorwaarden
 // eerste hoogte (vanaf de grond) waar je niet zonder klaring in mag: P, R of klasse A–D; ook de quiz (#29) rekent hiermee
@@ -2598,6 +2616,19 @@ function qzRegel(col,alt){const at=applies(col,alt);if(needsClr(governing(at))||
 const qzWhere=(col,alt)=>{const at=applies(col,alt);return at.find(f=>f.layer==='P')||at.find(f=>f.layer==='R')||governing(at)||null;};
 const qzName=f=>f?`${short(f).replace(/ \(([A-G])\)$/,'')}${f.cls?' · klasse '+f.cls:''}`:'Klasse G (geen gecontroleerd luchtruim)';
 const qzCeil=a=>a===null?`Hoger dan ${fmtAlt(CAP)}`:a<=0?'Nergens: al vanaf de grond':`Tot ${fmtAlt(a)}`;
+/* les-link (Boyd 8 dec): één vraag voor één plek, hoogte en soort; ook de les uit een link bouwt hiermee (geen tweede waarheid). null = hier niet te stellen. */
+function qzAsk(kind,x,n,col,alt,shuf,strict){
+    if(kind==='waar'){const ok=qzWhere(col,alt),near=[];for(let k=0;k<8;k++){const b=k*Math.PI/4;for(const f of featsAt(x+Math.sin(b)*9,n+Math.cos(b)*9))if(['CTR','TMA','CTA','P','R'].includes(f.layer))near.push(f);}
+      const alts=[...new Set([...col.filter(f=>['CTR','TMA','CTA','P','R'].includes(f.layer)),...near].filter(f=>f!==ok).map(qzName))].filter(s=>s!==qzName(ok));
+      if(ok)alts.push(qzName(null));if(alts.length<2)return null;return {kind,ask:`Je hangt hier op <b>${fmtAlt(alt)}</b>. In welk luchtruim zit je?`,good:qzName(ok),opts:shuf([qzName(ok),...shuf(alts).slice(0,3)])};}
+    else if(kind==='klaring'){const f=qzWhere(col,alt),O=['Nee, vrij (klasse G of E)','Ja, eerst klaring vragen','Nee: hier mag je helemaal niet in'];
+      const g=f&&['P','R'].includes(f.layer)?O[2]:needsClr(f)?O[1]:O[0];return {kind,ask:`Je hangt hier op <b>${fmtAlt(alt)}</b>. Heb je klaring nodig?`,good:g,opts:O.slice()};}
+    else if(kind==='regel'){const g=qzRegel(col,alt);if(!g||(strict&&g===QZ_REGEL[0]))return null;
+      return {kind,ask:`Je vliegt hier op <b>${fmtAlt(alt)}</b>, zonder klaring. Wat moet je regelen?`,good:g,opts:QZ_REGEL.slice()};}
+    else{const st=freeStop(col),a=st?st.a:null,good=qzCeil(a),cand=new Set();for(const f of col){for(const h of [f.lo,f.hi])if(h>0&&h<CAP&&h!==a)cand.add(qzCeil(h));}
+      for(const h of [1500,2500,3500,6500])if(h!==a)cand.add(qzCeil(h));if(a!==null&&a>0)cand.add(qzCeil(0));cand.delete(good);if(cand.size<2)return null;
+      return {kind,ask:'Hoe hoog mag je hier vliegen zonder klaring?',good,opts:shuf([good,...shuf([...cand]).slice(0,3)])};}
+}
 function qzMake(rnd,lvl=1){const pool=[...CITYXY,...TOWNXY].filter(c=>inNL(c.x,c.n)&&c.x>gx0+3&&c.x<gx1-3&&c.n>gn0+3&&c.n<gn1-3),qs=[],used=new Set();
   const pick=a=>a[Math.floor(rnd()*a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const kinds=lvl>=3?['waar','regel','klaring','regel','plafond']:['waar','klaring','plafond'];
@@ -2606,17 +2637,7 @@ function qzMake(rnd,lvl=1){const pool=[...CITYXY,...TOWNXY].filter(c=>inNL(c.x,c
     if(strict&&kind!=='regel'){const st=kind==='plafond'?freeStop(col):null,f=kind==='plafond'?(st?qzDecider(col,st.a):null):qzDecider(col,alt),L=f?f.layer:null;
       if(lvl===1&&L&&!['CTR','P','R'].includes(L))continue;
       if(lvl===2&&!['TMA','CTA'].includes(L))continue;}
-    let q=null;
-    if(kind==='waar'){const ok=qzWhere(col,alt),near=[];for(let k=0;k<8;k++){const b=k*Math.PI/4;for(const f of featsAt(c.x+Math.sin(b)*9,c.n+Math.cos(b)*9))if(['CTR','TMA','CTA','P','R'].includes(f.layer))near.push(f);}
-      const alts=[...new Set([...col.filter(f=>['CTR','TMA','CTA','P','R'].includes(f.layer)),...near].filter(f=>f!==ok).map(qzName))].filter(s=>s!==qzName(ok));
-      if(ok)alts.push(qzName(null));if(alts.length<2)continue;q={kind,ask:`Je hangt hier op <b>${fmtAlt(alt)}</b>. In welk luchtruim zit je?`,good:qzName(ok),opts:shuf([qzName(ok),...shuf(alts).slice(0,3)])};}
-    else if(kind==='klaring'){const f=qzWhere(col,alt),O=['Nee, vrij (klasse G of E)','Ja, eerst klaring vragen','Nee: hier mag je helemaal niet in'];
-      const g=f&&['P','R'].includes(f.layer)?O[2]:needsClr(f)?O[1]:O[0];q={kind,ask:`Je hangt hier op <b>${fmtAlt(alt)}</b>. Heb je klaring nodig?`,good:g,opts:O.slice()};}
-    else if(kind==='regel'){const g=qzRegel(col,alt);if(!g||(strict&&g===QZ_REGEL[0]))continue;
-      q={kind,ask:`Je vliegt hier op <b>${fmtAlt(alt)}</b>, zonder klaring. Wat moet je regelen?`,good:g,opts:QZ_REGEL.slice()};}
-    else{const st=freeStop(col),a=st?st.a:null,good=qzCeil(a),cand=new Set();for(const f of col){for(const h of [f.lo,f.hi])if(h>0&&h<CAP&&h!==a)cand.add(qzCeil(h));}
-      for(const h of [1500,2500,3500,6500])if(h!==a)cand.add(qzCeil(h));if(a!==null&&a>0)cand.add(qzCeil(0));cand.delete(good);if(cand.size<2)continue;
-      q={kind,ask:'Hoe hoog mag je hier vliegen zonder klaring?',good,opts:shuf([good,...shuf([...cand]).slice(0,3)])};}
+    const q=qzAsk(kind,c.x,c.n,col,alt,shuf,strict);if(!q)continue;
     used.add(c.nm);qs.push({...q,x:c.x,n:c.n,alt:kind==='plafond'?0:alt,place:c.nm});}
   return qs;}
 function qzStart(){if(MODE!=='map')setMode('map');oneMenu('quiz');$('panel').classList.add('hidden');$('info').style.display='none';
@@ -2628,7 +2649,7 @@ function qzDot(q){if(!QZ.dot){QZ.dot=new THREE.Mesh(new THREE.SphereGeometry(.3,
      staat hij op de grond met een paal tot de bovenkant van de kaart, zoals de sonde in kaartmodus (de vraag gaat over de hele kolom). */
   const y=Math.max(.3,q.alt*FT*EXAG),top=q.alt>0?y:CAP*FT*EXAG;QZ.dot.position.set(q.x,y,-q.n);QZ.dot.visible=true;QZ.stick.scale.y=top;QZ.stick.position.set(q.x,top/2,-q.n);QZ.stick.visible=true;}
 function qzShow(){const q=QZ.qs[QZ.i];QZ.answered=false;setRelax(true);$('relaxChip').style.display='none';qzDot(q);
-  $('quizTxt').innerHTML=`<small>Niveau ${QZ.lvl} · vraag ${QZ.i+1}/${QZ.qs.length} · ${q.place} · ${TIMELABEL.replace(/^nu:\s*/,'')}</small><br>${q.ask}`;
+  $('quizTxt').innerHTML=`<small>${QZ.les?'Vraag':'Niveau '+QZ.lvl+' · vraag'} ${QZ.i+1}/${QZ.qs.length} · ${q.place} · ${TIMELABEL.replace(/^nu:\s*/,'')}</small><br>${q.ask}`;
   $('quizOpts').innerHTML=q.opts.map((o,k)=>`<button class="qopt" data-k="${k}">${o}</button>`).join('');$('quizNext').hidden=true;$('quizWhy').innerHTML='';
   /* Christian 4 dec ('sonde kwijt'): de stip moet in het vrije stuk tussen de knoppen bovenin en de quizkaart staan. Camera schuift evenwijdig aan het beeld
      (zelfde kijkrichting) zodat de stip daar midden in valt, op elke schermvorm. */
@@ -2636,19 +2657,108 @@ function qzShow(){const q=QZ.qs[QZ.i];QZ.answered=false;setRelax(true);$('relaxC
     dir=P.clone().sub(p1),D=dir.length();dir.normalize();const right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0)).normalize(),up=new THREE.Vector3().crossVectors(right,dir);
   const cTop=$('quiz').getBoundingClientRect().top||innerHeight*.7,yc=1-2*((64+cTop)/2)/innerHeight,h=D*Math.tan(camera.fov*Math.PI/360),sh=up.multiplyScalar(-yc*h);
   tweenCam(p1.add(sh),P.clone().add(sh),1200);}
-function qzAnswer(k){if(!QZ||QZ.answered)return;const q=QZ.qs[QZ.i],pick=q.opts[k],good=pick===q.good;QZ.answered=true;if(good)QZ.score++;
+function qzAnswer(k){if(!QZ||QZ.answered)return;const q=QZ.qs[QZ.i],pick=q.opts[k],good=pick===q.good;QZ.answered=true;if(good)QZ.score++;if(QZ.les){QZ.les.res.push(good);(QZ.les.pick=QZ.les.pick||[]).push(pick);}
   for(const b of $('quizOpts').querySelectorAll('.qopt')){const o=q.opts[+b.dataset.k];b.disabled=true;if(o===q.good)b.classList.add('good');else if(o===pick)b.classList.add('bad');}
   setRelax(QZ.relax0);if(!QZ.relax0)$('relaxChip').style.display='none';const col=featsAt(q.x,q.n).filter(f=>f.layer!=='LFA'),fl=freeLine(col,q.x,q.n);
-  $('quizWhy').innerHTML=`${good?'✓ Goed.':'✗ Niet goed: het is <b>'+q.good+'</b>.'} <span class="free ${fl.cls}">Sonde ${q.place}: ${fl.txt}</span><small>Vereenvoudigd; de AIP is leidend.</small>`;
+  $('quizWhy').innerHTML=`${good?'<b class="qverdict">✓ Goed.</b>':'<b class="qverdict">✗ Niet goed:</b> het is <b>'+q.good+'</b>.'} <span class="free ${fl.cls}">Sonde ${q.place}: ${fl.txt}</span><small>Vereenvoudigd; de AIP is leidend.</small>`;
   $('quizNext').hidden=false;$('quizNext').textContent=QZ.i===QZ.qs.length-1?'Uitslag ▶':'Volgende ▶';}
-function qzNext(){if(!QZ)return;if(!QZ.answered)return;QZ.i++;if(QZ.i<QZ.qs.length){qzShow();return;}
+function qzNext(){if(!QZ)return;if(!QZ.answered)return;QZ.i++;if(QZ.i<QZ.qs.length){qzShow();return;}if(QZ.les){lesEnd();return;}
   let m={};try{m=JSON.parse(localStorage.getItem('l3d_quiz'))||{};}catch(_){}m.best=Math.max(m.best||0,QZ.score);m.rounds=(m.rounds||0)+1;const up=QZ.score>=QZ_PASS&&QZ.lvl<3;m.lvl=up?QZ.lvl+1:QZ.lvl;try{localStorage.setItem('l3d_quiz',JSON.stringify(m));}catch(_){}
   QZ.done=true;if(QZ.dot){QZ.dot.visible=QZ.stick.visible=false;}$('quizTxt').innerHTML=`<b>${QZ.score} van ${QZ.qs.length} goed.</b> Beste score: ${m.best}.<br>${up?`🎉 ${QZ_LV[QZ.lvl]} vrijgespeeld.`:QZ.lvl<3?`Haal ${QZ_PASS} goed voor het volgende niveau.`:'Hoogste niveau.'}`;$('quizOpts').innerHTML='<button class="qopt" id="quizAgain">Nog een ronde</button>';$('quizWhy').innerHTML='';$('quizNext').hidden=false;$('quizNext').textContent='Klaar ✓';
   $('quizAgain').onclick=qzStart;}
-function qzStop(){if(!QZ)return;const r=QZ.relax0;if(QZ.dot){scene.remove(QZ.dot,QZ.stick);QZ.dot.geometry.dispose();QZ.stick.geometry.dispose();QZ.dot.material.dispose();QZ.stick.material.dispose();}
-  QZ=null;$('quiz').classList.add('hidden');document.body.classList.remove('quiz');setRelax(r);}
+function qzStop(){if(!QZ)return;const r=QZ.relax0,les=QZ.les;if(QZ.dot){scene.remove(QZ.dot,QZ.stick);QZ.dot.geometry.dispose();QZ.stick.geometry.dispose();QZ.dot.material.dispose();QZ.stick.material.dispose();}
+  QZ=null;$('quiz').classList.add('hidden');document.body.classList.remove('quiz');setRelax(r);if(les)lesRestore(les);}
 $('btnQuiz').onclick=qzStart;$('quizStop').onclick=qzStop;$('quizNext').onclick=()=>{if(QZ&&QZ.done)qzStop();else qzNext();};
 $('quizOpts').onclick=e=>{const b=e.target.closest('.qopt[data-k]');if(b)qzAnswer(+b.dataset.k);};
+// ---------- LES-LINK (Boyd 8 dec; ontwerp en testplan: docs/ONTWERP-les-link.md) ----------
+// Een instructeur deelt een link met 1–8 stops (plek, hoogte, soort vraag) rond zijn eigen veld; de leerling loopt ze af in de quizkaart.
+// ?les=lon,lat,hoogte_ft,soort;…  soort: w = welk luchtruim, k = klaring nodig, p = hoe hoog zonder klaring, r = wat regelen · &tijd=<dag 0–6>-<uumm>[h] · &naam=<titel>
+// De link bevat alleen plekken en soorten, nooit antwoorden: die komen uit qzAsk, dus uit dezelfde functies als de sonde. Geen server, niets opgeslagen (ook geen score).
+const LES_MAX=8,LES_K={w:'waar',k:'klaring',p:'plafond',r:'regel'},LES_KTXT={waar:'welk luchtruim',klaring:'klaring nodig',plafond:'hoe hoog zonder klaring',regel:'wat regelen'};
+function lesParse(s){const u=new URLSearchParams(s),r=u.get('les');if(r===null)return null;const parts=r.split(';').filter(p=>p.trim()!=='');
+  const all=parts.map(p=>{const c=p.split(','),lo=parseFloat(c[0]),la=parseFloat(c[1]);if(c.length<2||!isFinite(lo)||!isFinite(la)||Math.abs(lo)>180||Math.abs(la)>90)return null;
+    const [x,n]=proj(lo,la);if(!inNL(x,n)||x<=gx0+3||x>=gx1-3||n<=gn0+3||n>=gn1-3)return null;const a=parseFloat(c[2]);
+    return {x,n,alt:isFinite(a)?Math.min(9500,Math.max(500,Math.round(a/100)*100)):2000,kind:LES_K[(c[3]||'').trim()]||'waar'};});
+  const stops=all.filter(Boolean).slice(0,LES_MAX),m=/^([0-6])-?(\d\d)(\d\d)(h?)$/.exec(u.get('tijd')||'');
+  return {raw:r,stops,dropped:parts.length-stops.length,time:m&&+m[2]<24&&+m[3]<60?{dow:+m[1],min:+m[2]*60+ +m[3],hol:!!m[4]}:null,name:(u.get('naam')||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,40)};}
+function lesPlace(x,n){let b=null,d=1e9;for(const k of CITYXY){const e=Math.hypot(k.x-x,k.n-n);if(e<d){d=e;b=k;}}for(const k of TOWNXY){const e=Math.hypot(k.x-x,k.n-n);if(e<d){d=e;b=k;}}return b?(d>2?'bij ':'')+b.nm:'deze plek';}
+function lesMake(L){let s=2166136261;for(let i=0;i<L.raw.length;i++)s=Math.imul(s^L.raw.charCodeAt(i),16777619)>>>0;/* zelfde link = zelfde volgorde van de antwoorden, voor elke leerling */
+  const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;},shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  return L.stops.map(p=>{const col=featsAt(p.x,p.n).filter(f=>f.layer!=='LFA'),q=qzAsk(p.kind,p.x,p.n,col,p.alt,shuf,false)||qzAsk('klaring',p.x,p.n,col,p.alt,shuf,false);/* soort hier niet te stellen (bv. te weinig afleiders) → 'klaring nodig?' kan altijd */
+    return {...q,x:p.x,n:p.n,alt:q.kind==='plafond'?0:p.alt,place:lesPlace(p.x,p.n)};});}
+function lesStart(L=LES_Q){if(!L)return;if(QZ)qzStop();if(MODE!=='map')setMode('map');oneMenu('quiz');$('panel').classList.add('hidden');$('info').style.display='none';
+  const time0={m:TIMEMODE,c:CUSTOM};if(L.time&&L.stops.length){CUSTOM={...L.time};TIMEMODE='custom';applyTime();}
+  QZ={qs:L.stops.length?lesMake(L):[],lvl:0,i:0,score:0,relax0:RELAX,answered:false,les:{L,res:[],time0}};
+  document.body.classList.add('quiz');$('quiz').classList.remove('hidden');$('quiz').setAttribute('aria-label','Les');$('quiz').classList.add('les');$('quiz').querySelector('.qtop span').textContent=L.name?'Les: '+L.name:'Les van je instructeur';
+  if(!QZ.qs.length){QZ.done=true;$('quizTxt').innerHTML='<b>Deze les-link klopt niet.</b> Er staat geen geldige plek in Nederland in. Vraag je instructeur om een nieuwe link.';$('quizOpts').innerHTML='';$('quizWhy').innerHTML='';$('quizNext').hidden=false;$('quizNext').textContent='Sluiten';return;}
+  qzShow();}
+function lesEnd(){QZ.done=true;if(QZ.dot)QZ.dot.visible=QZ.stick.visible=false;const n=QZ.qs.length,R=QZ.les.res,d=QZ.les.L.dropped;
+  $('quizTxt').innerHTML=`<b>${QZ.score} van ${n} goed.</b><ol class="lesres">${QZ.qs.map((q,i)=>`<li>${R[i]?'✓ goed':'✗ fout'} · ${q.place} · ${LES_KTXT[q.kind]}${R[i]?'':': <b>'+q.good+'</b>'+(QZ.les.pick&&QZ.les.pick[i]?' <small>(jij koos: '+QZ.les.pick[i]+')</small>':'')}</li>`).join('')}</ol><small>${d>0?`Let op: ${d} ${d===1?'plek':'plekken'} uit de link ${d===1?'is':'zijn'} overgeslagen. `:''}Vereenvoudigd; de AIP is leidend.</small>`;$('quiz').classList.add('lesend');$('quiz').scrollTop=0;
+  /* 'Nog een keer' naast 'Klaar' in de bestaande knoppenrij: de uitslag blijft zo ook liggend en op de kleine iPhone in beeld */
+  $('quizOpts').innerHTML='';$('quizWhy').innerHTML='';$('quizNext').hidden=false;$('quizNext').textContent='Klaar ✓';$('quiz').querySelector('.tourbtns span').innerHTML='<button class="xsbtn" id="quizAgain">Opnieuw</button><button class="xsbtn" id="lesShare">Deel uitslag</button>';$('quizAgain').onclick=()=>lesStart(QZ.les.L);$('lesShare').onclick=e=>lesShare(e.currentTarget);}
+/* de leerling deelt zelf zijn uitslag (deelmenu van de telefoon of klembord): geen server, geen naam, alleen tekst die hij zelf verstuurt */
+function lesResultText(){const L=QZ.les.L,R=QZ.les.res;return `Les${L.name?' "'+L.name+'"':''} op luchtruim3d.nl: ${QZ.score} van ${QZ.qs.length} goed\n`+QZ.qs.map((q,i)=>`${i+1}. ${R[i]?'goed':'fout'} · ${q.place} · ${LES_KTXT[q.kind]}`).join('\n');}
+function lesShare(b){const t=lesResultText(),done=()=>{b.textContent='Gekopieerd ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Deel uitslag';},2000);},copy=()=>{try{navigator.clipboard.writeText(t).then(done,()=>prompt('Uitslag',t));}catch(_){prompt('Uitslag',t);}};
+  if(navigator.share&&!E2E)navigator.share({text:t}).catch(e=>{if(e&&e.name!=='AbortError')copy();});else copy();}
+function lesRestore(les){$('quiz').classList.remove('lesend','les');$('quiz').querySelector('.tourbtns span').innerHTML='';$('quiz').setAttribute('aria-label','Waar ben ik?');$('quiz').querySelector('.qtop span').textContent='❓ Waar ben ik?';if(TIMEMODE!==les.time0.m||CUSTOM!==les.time0.c){CUSTOM=les.time0.c;TIMEMODE=les.time0.m;applyTime();}}
+// ---------- LES-LINK deel 2: les maken (Boyd 8 dec; docs/ONTWERP-les-link.md) ----------
+// De instructeur tikt plekken aan op de kaart en kiest per plek een hoogte en een soort vraag. De kaart toont wat de leerling te zien krijgt en wat de sonde
+// als goed antwoord geeft (zelfde qzAsk). Alles blijft in het geheugen tot hij de link kopieert; er wordt niets opgeslagen of verstuurd.
+var LSM=null,LSM_LAST=null;const LSM_ALTS=[500,1000,1500,2000,2500,3000,3500,4500,5500,6500,7500,8500,9500],LSM_MAT={stick:new THREE.MeshBasicMaterial({color:0x1c2024,transparent:true,depthWrite:false})},LSM_KOPT=[['w','Welk luchtruim?'],['k','Klaring nodig?'],['p','Hoe hoog zonder klaring?'],['r','Wat moet je regelen?']];
+const lmSnap=(x,n)=>proj(+(x/KX+LON0).toFixed(4),+(n/KY+LAT0).toFixed(4));/* op linkprecisie: wat de instructeur ziet = wat de leerling krijgt */
+function lesLinkUrl(M=LSM){const t=localTime(),q=M.stops.map(p=>(p.x/KX+LON0).toFixed(4)+','+(p.n/KY+LAT0).toFixed(4)+','+p.alt+','+p.k).join(';');
+  return location.origin+location.pathname+'?les='+q+(M.useTime?'&tijd='+t.dow+'-'+hm(t.min).replace(':','')+(t.hol?'h':''):'')+(M.name.trim()?'&naam='+encodeURIComponent(M.name.trim().slice(0,40)):'');}
+function lmEl(){let e=$('lesMk');if(!e){e=document.createElement('div');e.id='lesMk';e.className='hidden';e.setAttribute('role','dialog');e.setAttribute('aria-label','Les maken');document.body.appendChild(e);
+    e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!LSM)return;const s=LSM.stops[LSM.sel];if(b.id!=='lmDel'&&b.id!=='lmUndo'){LSM.undo=null;if(LSM.msg){LSM.msg='';}}
+      if(b.id==='lmClose')lmClose();else if(b.dataset.i!==undefined){LSM.sel=+b.dataset.i;lmFly();lmRender();}
+      else if(b.id==='lmDel'&&s){LSM.undo={s,i:LSM.sel};LSM.msg=`Plek ${LSM.sel+1} gewist.`;LSM.stops.splice(LSM.sel,1);LSM.sel=Math.min(LSM.sel,LSM.stops.length-1);lmRender();if($('lmUndo'))$('lmUndo').focus();return;}
+      else if(b.id==='lmUndo'&&LSM.undo){LSM.stops.splice(LSM.undo.i,0,LSM.undo.s);LSM.sel=LSM.undo.i;LSM.undo=null;LSM.msg='';lmRender();return;}
+      else if((b.id==='lmUp'||b.id==='lmDn')&&s){const i=LSM_ALTS.indexOf(s.alt)+(b.id==='lmUp'?1:-1);if(LSM_ALTS[i]){s.alt=LSM_ALTS[i];lmRender();$(b.id).focus();}}
+      else if(b.id==='lmTry'&&LSM.stops.length){const L=lesParse(lesLinkUrl().replace(/^[^?]*/,''));lmClose();lesStart(L);}
+      else if(b.id==='lmShare'||b.id==='lmBack'){LSM.share=b.id==='lmShare';LSM.msg='';lmRender();$(LSM.share?'lmCopy':'lmShare').focus();}
+      else if(b.id==='lmCopy'&&LSM.stops.length)lmCopy(b);});
+    e.addEventListener('change',ev=>{if(!LSM)return;const t=ev.target,s=LSM.stops[LSM.sel];if(t.id==='lmKind'&&s){s.k=t.value;lmRender();$('lmKind').focus();}else if(t.id==='lmTime'){LSM.useTime=t.checked;}});
+    e.addEventListener('input',ev=>{if(LSM&&ev.target.id==='lmName')LSM.name=ev.target.value;});}
+  return e;}
+function lmOpen(){if(MODE!=='map')setMode('map');oneMenu('lesMk');$('panel').classList.add('hidden');$('info').style.display='none';LSM=LSM_LAST||{stops:[],sel:-1,name:'',useTime:false,objs:[],msg:'',share:false};LSM.objs=[];LSM.msg='';LSM.share=false;
+  document.body.classList.add('lesmk');lmEl().classList.remove('hidden');lmRender();lmLoop();}
+function lmClose(){if(!LSM)return;lm3D(true);LSM_LAST=LSM;LSM=null;$('lesMk').classList.add('hidden');document.body.classList.remove('lesmk');}
+function lmAdd(x,n){[x,n]=lmSnap(x,n);LSM.msg='';LSM.undo=null;LSM.share=false;if(LSM.stops.length>=LES_MAX)LSM.msg=`Een les heeft maximaal ${LES_MAX} plekken.`;else if(!inNL(x,n)||x<=gx0+3||x>=gx1-3||n<=gn0+3||n>=gn1-3)LSM.msg='Kies een plek in Nederland.';
+  else{const prev=LSM.stops[LSM.stops.length-1];LSM.stops.push({x,n,alt:prev?prev.alt:1500,k:prev?prev.k:'w'});LSM.sel=LSM.stops.length-1;}lmRender();}
+function lmFly(){const s=LSM.stops[LSM.sel];if(!s)return;const d=controls.target.clone().sub(camera.position),D=d.length(),dir=d.clone().normalize(),T=new THREE.Vector3(s.x,0,-s.n),r=$('lesMk').getBoundingClientRect(),side=r.right<innerWidth*.6;
+  /* schuif evenwijdig aan het beeld zodat de plek midden in het vrije stuk valt: naast de lesmaker (liggend) of erboven */
+  const cx=side?(r.right+innerWidth)/2:innerWidth/2,cy=side?innerHeight/2:(64+r.top)/2,h=D*Math.tan(camera.fov*Math.PI/360),right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0)).normalize(),up=new THREE.Vector3().crossVectors(right,dir),
+    sh=right.multiplyScalar(-(2*cx/innerWidth-1)*h*camera.aspect).add(up.multiplyScalar((2*cy/innerHeight-1)*h));tweenCam(T.clone().sub(d).add(sh),T.clone().add(sh),700);}
+/* genummerde stippen als DOM-chips bóven de labels (een stip in WebGL verdwijnt achter de luchtruimlabels, juist waar het interessant is); cijfer + kleur + rand voor de gekozen plek.
+   Eigen lus van hooguit 8 projecties per frame, alleen zolang de lesmaker open is (nooit tijdens het vliegen). Palen in 3D alleen opnieuw gemaakt bij een wijziging. */
+function lm3D(clear){for(const m of LSM.objs){scene.remove(m);m.geometry.dispose();}LSM.objs=[];let c=$('lesPins');if(clear){if(c)c.remove();return;}
+  if(!c){c=document.createElement('div');c.id='lesPins';c.setAttribute('aria-hidden','true');document.body.appendChild(c);}
+  c.innerHTML=LSM.stops.map((s,i)=>`<span class="lespin${i===LSM.sel?' sel':''}">${i+1}</span>`).join('');
+  LSM.stops.forEach(s=>{const top=s.k==='p'?CAP*FT*EXAG:Math.max(.3,s.alt*FT*EXAG),st=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,1,6),LSM_MAT.stick);s.top=top;st.renderOrder=49;st.scale.y=top;st.position.set(s.x,top/2,-s.n);scene.add(st);LSM.objs.push(st);});lmPins();}
+const LSM_V=new THREE.Vector3();
+function lmPins(){const c=$('lesPins');if(!LSM||!c)return;LSM.stops.forEach((s,i)=>{const e=c.children[i];if(!e)return;LSM_V.set(s.x,s.top,-s.n).project(camera);e.style.display=LSM_V.z<1&&Math.abs(LSM_V.x)<1&&LSM_V.y>-1&&(1-LSM_V.y)/2*innerHeight>72?'':'none';/* niet over de bovenbalk */e.style.transform=`translate(${((LSM_V.x+1)/2*innerWidth).toFixed(1)}px,${((1-LSM_V.y)/2*innerHeight).toFixed(1)}px) translate(-50%,-50%)`;});}
+function lmLoop(){if(!LSM)return;lmPins();requestAnimationFrame(lmLoop);}
+function lmPreview(s){const col=featsAt(s.x,s.n).filter(f=>f.layer!=='LFA'),id=a=>a,kind=LES_K[s.k],q=qzAsk(kind,s.x,s.n,col,s.alt,id,false),q2=q||qzAsk('klaring',s.x,s.n,col,s.alt,id,false);return {q:q2,fallback:!q};}
+function lmRender(){const e=lmEl(),n=LSM.stops.length,s=LSM.stops[LSM.sel],t=localTime(),tl=t.label.replace(/^nu:\s*/,'');lm3D();
+  const chips=n?`<div class="lmchips" role="group" aria-label="Plekken in deze les">${LSM.stops.map((p,i)=>`<button class="lmchip" data-i="${i}" aria-pressed="${i===LSM.sel}" aria-label="Plek ${i+1}: ${lesPlace(p.x,p.n)}">${i+1}</button>`).join('')}</div>${n<LES_MAX?'<span class="lmadd">+ tik op de kaart</span>':''}`:'<span>Les maken</span>';
+  let h=`<div class="qtop">${LSM.share?'<span>Les delen</span>':chips+'<button id="lmClose" class="xsbtn sec">Sluiten</button>'}</div>`;
+  if(LSM.msg)h+=`<p class="lmhint" role="status"><b>${LSM.msg}</b>${LSM.undo?' <button id="lmUndo" class="xsbtn sec">Terugzetten</button>':''}</p>`;
+  if(!n)h+=`<p class="lmhint">Tik op de kaart waar je leerling moet nadenken, bijvoorbeeld bij je eigen veld. Per plek kies je een hoogte en een vraag. Het antwoord komt uit de sonde.</p>`;
+  else if(LSM.share)h+=`<div class="lmrow"><input type="text" id="lmName" maxlength="40" placeholder="Naam van de les (mag leeg)" aria-label="Naam van de les" value="${LSM.name.replace(/[<>&"']/g,'')}"></div>`+
+      `<label class="lmtime"><input type="checkbox" id="lmTime"${LSM.useTime?' checked':''}><span>Vast op <b>${tl}</b> <span class="lmsub">· andere tijd: klok linksboven</span></span></label>`+
+      `<div class="tourbtns"><button id="lmBack" class="xsbtn sec" aria-label="Terug naar de plekken">◀<span class="lmw"> Terug</span></button><span class="lmend"><button id="lmTry" class="xsbtn sec">Test de les</button><button id="lmCopy" class="xsbtn">Link kopiëren</button></span></div>`;
+  else{if(s){const P=lmPreview(s),ai=LSM_ALTS.indexOf(s.alt),isP=s.k==='p';
+      h+=`<div class="lmrow"><select id="lmKind" aria-label="Soort vraag bij plek ${LSM.sel+1}">${LSM_KOPT.map(([k,tx])=>`<option value="${k}"${k===s.k?' selected':''}>${tx}</option>`).join('')}</select>`+
+        (isP?'':`<span class="lmstep"><button id="lmDn" class="xsbtn" aria-label="Lager"${ai<=0?' disabled':''}>−</button><span class="lmalt" aria-live="polite">${fmtAlt(s.alt)}</span><button id="lmUp" class="xsbtn" aria-label="Hoger"${ai>=LSM_ALTS.length-1?' disabled':''}>+</button></span>`)+
+        `</div>`+
+        (LSM.msg?'':`<div class="lmprev"><b>${LSM.sel+1} · ${lesPlace(s.x,s.n)}</b>${P.fallback?` · deze vraag kan hier niet. De leerling krijgt: ${P.q.ask.replace(/<[^>]+>/g,'')}`:''}<br>Goed antwoord op ${tl}: <b class="lmgood">${P.q.good}</b></div>`);}
+    h+=`<div class="tourbtns">${s?`<button id="lmDel" class="xsbtn sec" aria-label="Plek ${LSM.sel+1} wissen">Wis plek</button>`:'<span></span>'}<button id="lmShare" class="xsbtn">Delen ▶</button></div>`;}
+  const foc=document.activeElement&&document.activeElement.id==='lmName',pos=foc?document.activeElement.selectionStart:0;e.innerHTML=h;if(foc&&$('lmName')){$('lmName').focus();$('lmName').setSelectionRange(pos,pos);}}
+function lmCopy(b){const u=lesLinkUrl(),done=()=>{b.textContent='Gekopieerd ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Link kopiëren';},2000);},fb=()=>{prompt('Link naar deze les',u);};try{navigator.clipboard.writeText(u).then(done,fb);}catch(_){fb();}}
+$('btnLesMk').onclick=lmOpen;
+const LES_Q=lesParse(location.search);
+function lesFromUrl(){if(!LES_Q)return;if(GATE&&GATE.on){setTimeout(lesFromUrl,200);return;}const b=document.querySelector('#modal [data-ac=map]');if(b&&document.body.classList.contains('welcome')){b.click();setTimeout(()=>lesStart(),1000);}else lesStart();}/* zoals rbFromUrl: na de kaartknop draait setView nog 0,9 s */
+if(LES_Q)setTimeout(lesFromUrl,300);
 // ---------- DOORSNEDE langs een lijn (backlog M4: 'Terlet → Texel'): verticaal profiel van alle luchtruimen ----------
 const XS={a:null,b:null,pick:false};let xsLine=null;
 function xsClose(){document.body.classList.remove('xsopen');$('xs').classList.add('hidden');XS.pick=false;$('xsHint').style.display='none';if(xsLine){scene.remove(xsLine);xsLine.geometry.dispose();xsLine=null;}}
@@ -2991,6 +3101,7 @@ let SIM_HOLD=false;/* #69: alleen voor de tests: de test vliegt zelf en is de en
   placePlane();acc+=dt;if(acc>.15){acc=0;hudTick();}
   const tA=performance.now();farTick();tileTick();goalVizTick(now);forestTick();renderer.render(scene,camera);const tB=performance.now();placeLabels();const tC=performance.now();drawCompass();drawTape();drawMini();if(FPS)FPS.seg=[Math.round(tA-now),Math.round(tB-tA),Math.round(tC-tB),Math.round(performance.now()-tC)];})();
 window.__vfr={genDay,FOREST,FU,trees,forestTick,terrM,terrY,get TERR(){return TERR},get RELIEF(){return RELIEF},TU,TERR_MATS,fmtAlt,vfrLvl,seaGroup,LF,udpUTC,DATA,hrsSched,hrsActive,applyTime,set CUSTOM(c){CUSTOM=c},set TIMEMODE(m){TIMEMODE=m},TILE_ST,TILES,tileTick,chaseK,balloonSim,nearBuilt,MPT,get WIND(){return WIND},set WIND(w){WIND=w},turnNeed,scanAhead,userTempo,TEMPOS,misFree,fitView,renderer,TYPE_TXT,showInfo,setTempo,REFUSED,get GEN_STEPS(){return GEN_STEPS},get GEN_RUN(){return GEN_RUN},genAsync,rtAdvice,placeLabels,extraGroups:()=>[pwGroup,windGroup,vrpGroup,rwGroup].filter(Boolean),scene,get FAIL_SHOWN(){return FAIL_SHOWN},acRect,chase,model:()=>models[ACTYPE],pickHits,ray,goalDist,decode,get INSIDE(){return INSIDE},THREE,get EXAG(){return EXAG},TOUR,tourStart,get TI_(){return TI_},scr:(x,n)=>{const v=new THREE.Vector3(x,0,-n).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];},XS,showXS,xsStart,xsClose,warnText,HG,hgNear,hgGroup,hgCyl,balloonPlan,MISSIONS,misStart,nextMission,misDone,get MISSION(){return MISSION},windAt,TAX,CLR,labels,vis,landText,builtUp,proj,goalViz,get GVPOS(){return goalViz.visible?[beacon.position.x,-beacon.position.z]:null},get LOOP(){return LOOP},tiltAngles,resetTilt(){TILT=null},get LASTGOAL(){return LASTGOAL},balloonReach,windAt,get AHEAD(){return LASTAHEAD},get TILT(){return TILT},tiltAng,set PAUSED(v){PAUSED=v},set TASK(t){TASK=t},set NOTICE(v){NOTICE=v},rtClick,RTOUT,REFUSED,FAILS,pickTask,distPoly,TASKF,newTask,BRIDGES,keyCard,keyCardClose,kbText,AIPINFO,AC,oneMenu,get CAMT(){return CT},get dbg(){const m=models[ACTYPE];return {MODE,ct:camTarget.toArray().map(a=>+a.toFixed(2)),mv:m.visible,mp:m.position.toArray().map(a=>+a.toFixed(2)),ms:m.scale.x,rot:[m.rotation.x,m.rotation.y],CHOSEN,ACTYPE,camYaw,dragging,CAM,VZ_S,hdg:PLANE.hdg,ptr:PTR.size}},camera,controls,WARNED,get NOTICE(){return NOTICE},get GOAL(){return GOAL},set GOAL(g){GOAL=g},get VRP(){return VRP},get TASK(){return TASK},lmGroup,MPT_EXTRA,genAsync,GEN_RUN,misVerify,MIS_OK,balloonSim,driftStep,genMission,genPool,GEN,planRoute,planBlocked,applies,needsClr,rmzLive,MPT,BOUNDS:[gx0,gn0,gx1,gn1],misSeries,misStars,get MDIST(){return MDIST},get MREF(){return MREF},lmScale:()=>lmGroup.children.slice(0,3).map(g=>g.scale.x.toFixed(2)).join('/'),PLANE,PROBE,get MODE(){return MODE},get ACTYPE(){return ACTYPE},get TEMPO(){return TEMPO()},get PAUSED(){return PAUSED},setMode,setTempo,keys,hudTick,showProbe,LAYERS,featsAt,governing,inNL,freeLine,startDay,daySeed,dayLog,dayStreak,dayShareText,get DAY_REQ(){return DAY_REQ},gateShow,gateTick,get GATE(){return GATE},update,get QZ(){return QZ},get RELAX(){return RELAX},qzStart,qzWhere,freeStop,get MRT(){return MRT},get MNEAR(){return MNEAR},set MNEAR(v){MNEAR=v},get MLOW(){return MLOW},misScore,balloonStep,balLag,BAL_TAU,rtNote,HAT,hatsBuild,pgEncode,pgDecode,pgImport,RB,rbSnap,rbStart,rbAdd,rbShow,rbClose,rbAnalyze,rbPath,rbFree,rbParse,rbLinkUrl,rbSquawk,toerGroup,TOER,setToer,get TOER_ON(){return TOER_ON},qzMake,qzRegel,qzLvl,QZ_REGEL,fbUrl,TILE_BR,get LMS(){return LMS},tilesProgress,misPassed,set SIM_HOLD(b){SIM_HOLD=b},rbNext,gGoto,G,gStops,aipRef,AIRAC,AIPREF,rbBriefingHtml,get FOCUS(){return FOCUS}};
+Object.defineProperties(window.__vfr,Object.getOwnPropertyDescriptors({lesResultText,lesParse,lesMake,lesStart,qzAsk,LES_Q,lesLinkUrl,lmOpen,lmAdd,lmClose,get LSM(){return LSM},get TIMEMODE_(){return TIMEMODE},get CUSTOM_(){return CUSTOM}}));/* les-link: eigen regel, getters blijven getters */
 
 </script>
 </body>
