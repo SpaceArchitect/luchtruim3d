@@ -4,11 +4,11 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `backlog-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #106**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #108**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#101** fps-daling sinds landschap · 2. **#99** ⚙-menu opschonen: dubbele en nutteloze knoppen weg (Christian 8 dec) · 3. **#102** Loonse en Drunense Duinen · 4. **#15** missies heel NL (vóór Mexico 15 dec) · 5. **#103** volgorde/soorten missies · daarna #97/#98
+0. **#106** bomen door het landingskruis (bug, eerst) · 1. **#101** fps-daling sinds landschap · 2. **#99** ⚙-menu opschonen: dubbele en nutteloze knoppen weg (Christian 8 dec) · 3. **#102** Loonse en Drunense Duinen · 4. **#15** missies heel NL (vóór Mexico 15 dec) · 5. **#103** volgorde/soorten missies · daarna #97/#98
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl die dag echt ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov, 2 dec)
@@ -17,6 +17,7 @@
 
 ## P1 — nu
 ### Bugs
+- **#106** · 1 SP · **Bomen door het landingskruis (Malden, Terlet, alle velden in REGION)** — oorzaak: `rwGroup`-materialen `paved`/`grass` missen `userData.noTree`, dus `terrTree(rwGroup)` gumt banen niet uit de boskaart (tegelbanen buiten REGION wel). Fix: noTree erop; baan is 2,5× breed getekend, open plek dus ook. Vangnet: geen boom binnen een baan (Malden, Terlet, tegelveld). (Christian 8 dec)
 - **#101** · 3 SP · **Kleine fps-daling sinds live-gang landschap** — Christian 8 dec: 'merkbaar, niet heel storend' (PR 66: reliëf, autogen-bomen/daken, duinen). Meten op de A55 met ?fps=1, landschap aan/uit en per onderdeel (reliëf, boom-instanties, boskaart-render target, bodemshader); grootste post goedkoper. Doel: niveau van vóór 8 dec, stabiel 30 fps. Vangnet: d_smooth_flight, d_no_new_gpu, evt. frametijd-budget per onderdeel. (Christian 8 dec)
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±400 draw calls per frame → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (`compileAsync` met echte scène en mist, `initTexture()` voor elke textuur, één render met `frustumCulled=false`); (3) geen materiaalwissels tijdens het vliegen; evt. DPR ≤ 2. Samen met #101. (Christian 28 nov, 8 dec)
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
@@ -39,6 +40,9 @@
 - **#19** · 4 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, ballonplanner 1000 ft boven bebouwing t.o.v. maaiveld, hoge randen buiten het raster. Vangnet: d_relief.
 - **#20** · 3 SP · **Bodemsoorten: rest** — open: kustduinen als eigen OSM-klasse (natural=dune) i.p.v. alleen uit het hoogteraster. Vangnet: d_relief, d_smooth_flight.
 
+### Epic — Nederland moet op Nederland lijken ('MSFS 2004-stijl', Christian 8 dec)
+*Stijgende lijn, niet alles tegelijk. Grens = de Samsung A55: elke stap meten met ?fps=1 en alleen houden als het binnen het fps-budget past (#101). Doel blijft begrip: herkenbare landmarks helpen de vlieger zich te oriënteren.*
+- **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — 'huizen lijken niet op huizen, bruggen niet op bruggen'. Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na-screenshot: huizen met zadeldak/rijtjes, echte rivierbruggen (Waalbrug), torens als herkenningspunt, kassen/dijken. Elke stap eigen story. Inspiratie NL2000/FS2004 (alleen idee). Samen met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
 - **#97** · 4 SP · **Vervaging in vliegen én kaart** — ontwerp `docs/ONTWERP-97.md` (4 varianten). Vragen: ook in de kaart, 12/35 km goed op een telefoon, botst het met 'gevaren reiken verder'? Volgens `docs/UX-TESTEN.md`, samen met #98/#99. Vangnet: d_dist_fade, d_hatch_fade. (Christian 7 dec)

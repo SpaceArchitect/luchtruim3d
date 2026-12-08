@@ -21,6 +21,10 @@
 - Franks methode (FAA client-credentials, headless browser op de NOP, stoplicht + Action die een issue opent): `docs/KENNIS.md`. Zijn repo heeft geen licentie → alleen ideeën (grens 3).
 - Geen prioriteitswijziging: de top 5 hieronder blijft; #11 (spike NOP, 2 SP) mag erbij als er ruimte over is.
 
+## Chat Christian 8 dec 22:25 (verwerkt in BACKLOG/LOG)
+- **#106 bug, eerstvolgende sessie:** bomen door het landingskruis van Malden; ook Terlet en alle velden in REGION (oorzaak in BACKLOG, fix ±1 regel + vangnet).
+- **#107 nieuwe epic 'Nederland moet op Nederland lijken'** (huizen, bruggen; MSFS 2004-stijl): stijgende lijn, steeds getoetst aan de A55-fps. Na #101.
+
 ## Half af
 - Landschap: open in BACKLOG #19/#20 (luchtruim-GND bij hoge terreinen), #100 OSM-percelen (P3). SwiftShader in CI is met het landschap ±25% trager: klokgevoelige tests zijn omgezet naar sim-tijd; motor-uitvliegen en motor-tempo in 2 delen.
 - #99 knoppen-inventaris: `docs/KNOPPEN-99.md` (komt mee met PR 74).
@@ -28,7 +32,7 @@
 
 ## Eerstvolgende stappen
 1. Sessiestart: open PR's mergen als ze groen zijn (74, 72; WERKAFSPRAKEN 13).
-2. Top 5 uit BACKLOG: #101 fps · #99 ⚙-menu · #102 duinen · #15 missies heel NL · #103.
+2. Top 5 uit BACKLOG: **#106 (bug)** · #101 fps · #99 ⚙-menu · #102 duinen · #15 missies heel NL · #103.
 3. Live-gang (volledige suite groen): Token Monster + les-link + #93; daarna #99 pas na Christians ja op screenshots.
 4. AIRAC-wissel 24 dec (#1), daarna opruimronde (#2).
 
