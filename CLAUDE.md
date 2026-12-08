@@ -31,9 +31,12 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
 1. **De AIP van LVNL is leidend.** Grenzen, klassen, frequenties en regels haal je uit de
    eAIP of de LVNL-MapServer, met de AIRAC erbij. Weet je het niet zeker, dan schrijf je
    "vereenvoudigd" of "nog te verifiëren", nooit een verzonnen regel.
-   Gebruik **primaire bronnen** (LVNL, Eurocontrol); kopieën zoals de FAA NOTAM Search alleen ter vergelijking.
-   Uitzondering (Christian 28 nov): NOTAMs via EasyVFR/NOTAMbriefing (afgeleid van EAD) mogen als laag, met bron
-   "EAD via EasyVFR", de NOTAM-tekst erbij en de disclaimer dat de AIP en NOTAMs van LVNL leidend zijn.
+   Gebruik **primaire bronnen** (LVNL, Eurocontrol) voor de vaste luchtruimdata.
+   **Live lagen (Christian 8 dec):** NOTAMs mogen uit de FAA NMS-API (na toegangsverzoek; niet de zoekpagina schrapen)
+   of via EasyVFR/EAD; EAUP/EUUP uit de publieke Eurocontrol-NOP (eerst de gebruiksvoorwaarden checken). Altijd tonen:
+   bron, de NOTAM-tekst, **wanneer het geldt** en **wanneer het voor het laatst is opgehaald**. Een gebied is nooit
+   "inactief", altijd "kan actief zijn, check NOTAMs vóór vertrek". De FAA pas live nadat een vergelijking met de
+   officiële NOTAMs geen gaten liet zien (#105). Homebriefing nooit automatisch ophalen (voorwaarden).
    Disclaimer altijd zichtbaar: *alleen voor educatie*.
 2. **Live is heilig.** `main` = https://luchtruim3d.nl (GitHub Pages). Liever een dag
    niets publiceren dan iets dat op een telefoon stuk gaat. Bewaar vóór elke publicatie
@@ -198,6 +201,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - **Eindcontrole elke sessie (Christian 25 nov):** vraag jezelf vóór het eindbericht af: *zijn BACKLOG, STATUS en LOG up to date?*
   Loop BACKLOG regel voor regel na tegen wat er deze sessie gebouwd, getest of gemeld is (klaar = schrappen + LOG-regel; nieuwe
   feedback erin; volgorde klopt), herschrijf STATUS (live, half af, eerstvolgende stappen) en zet beslissingen/lessen in LOG.
+  Werk ook **`docs/OVERZICHT.md`** bij (één scherm voor Christian: live, vanavond/volgende sessie, wacht op hem, open PR's) en zet hem ook op `main`, want GitHub toont Christian `main` (Christian 8 dec).
 
 ## 💬 Met Christian
 
