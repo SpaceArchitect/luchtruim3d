@@ -45,3 +45,9 @@ vinden; liggend minder overzichtelijk. Boyd: kon het doel van zijn opdracht niet
 - **Archief:** elke ophaalronde een jaar bewaard per kalenderdag (`?datum=`).
 - **Buurlanden:** vormen van TRA/TSA/D/R in BE/LU/DE uit openAIP (CC BY-NC).
 - **Verschil met ons:** hij toont 'vrijgegeven luchtruim' (groen) als Q-code én regel E zeggen dat het dicht/gedeactiveerd is. Wij tonen nooit 'inactief' (Christian 8 dec).
+
+## FAA NMS-API: toegang en voorwaarden (8 dec 2026, ticket INC0037604)
+- Toegang = eerst **testomgeving** `https://api-staging.cgifederal-aim.com/nmsapi/v1` (OAuth2 client-credentials). Productie pas na eigen validatie: mail 7-AWA-NAIMES@faa.gov.
+- Sleutels zitten in een beveiligde xlsx in Christians mail; wachtwoord in een aparte mail. Alleen Christian opent dat en zet `NMS_CLIENT_ID`/`NMS_CLIENT_SECRET` als GitHub-secrets. Nooit in chat, repo of logs.
+- Meegestuurd (geen geheimen, bruikbaar): nms-api.yaml (OpenAPI), curl-voorbeelden, SoapUI-project, voorbeeld-JSON/XML, FAQ-pdf.
+- **Terms of Service (versie 7 okt 2026):** doorgeven van de data mag, maar **je mag het niet 'FAA-data' noemen**. In de app dus niet 'bron: FAA'; wel bv. 'NOTAMs uit de internationale NOTAM-uitwisseling, opgehaald <tijd> · LVNL/AIP is leidend'. Geen garantie op volledigheid of juistheid; de FAA kan de dienst zonder bericht stoppen → app moet zonder NOTAM-laag blijven werken. Opzeggen/geschillen via 7-AWA-NAIMES@faa.gov.
