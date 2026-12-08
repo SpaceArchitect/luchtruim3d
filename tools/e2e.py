@@ -110,8 +110,8 @@ class App:
                 await s.hit('#btnHome')
             for _ in range(2):  # paneel schuift in; op klein scherm viel de tik soms midden in de animatie
                 if await s.visible('#modal [data-ac=%s]' % ac): break
-                if not await s.visible('#btnAc'): await s.hit('#btnPanel'); await s.wait(400)
-                await s.hit('#btnAc'); await s.wait(300)
+                if await s.visible('#btnAc'): await s.hit('#btnAc'); await s.wait(300)  # alleen ?menu=kort/lang; standaard (#99) via ⌂ Home
+                elif await s.visible('#btnHome'): await s.hit('#btnHome'); await s.wait(300)
         await s.hit('#modal [data-ac=%s]' % ac)
         await s.frames(3)
         ok(await s.v('v.MODE') == 'fly' and await s.v('v.ACTYPE') == ac, f'niet in vliegmodus met {ac}')
@@ -216,13 +216,16 @@ async def t_one_menu(a):
         await a.hit('#timeBtn'); ok(await a.menus_open() == ['timePop'], f'twee menu\'s open: {await a.menus_open()}')
         await a.hit('#timeBtn')
     await a.hit('#btnPanel')
-    # 4 dec (Mac, p7, 1 op 4 runs): tik op 'Ander toestel kiezen' opende soms niets. Diagnose bij falen: wat lag er op het tikpunt, en kwam de tik aan
-    await a.ev("()=>{window.__AC=[];const b=document.getElementById('btnAc');for(const t of ['pointerdown','pointerup','click'])addEventListener(t,e=>window.__AC.push(t+':'+(e.target.id||e.target.tagName)),true)}")
-    await a.hit('#btnAc')
-    m = await a.menus_open()
-    if m != ['modal']:
-        d = await a.ev("()=>{const b=document.getElementById('btnAc').getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {at:e?(e.id||e.tagName):'-',box:[b.x,b.y,b.width,b.height].map(Math.round),ev:window.__AC,gate:!!(window.__vfr.GATE&&window.__vfr.GATE.on)}}")
-        ok(False, f'weergavemenu blijft over toestelkeuze: {m} {d}')
+    if not await a.visible('#btnAc'):  # #99 (9 dec): 'Ander toestel kiezen' weg uit ⚙; ⌂ Home opent de toestelkeuze
+        await a.hit('#btnHome'); await a.frames(2); ok(await a.menus_open() == ['modal'], f'Home opent de toestelkeuze niet: {await a.menus_open()}')
+    else:
+        # 4 dec (Mac, p7, 1 op 4 runs): tik op 'Ander toestel kiezen' opende soms niets. Diagnose bij falen: wat lag er op het tikpunt, en kwam de tik aan
+        await a.ev("()=>{window.__AC=[];const b=document.getElementById('btnAc');for(const t of ['pointerdown','pointerup','click'])addEventListener(t,e=>window.__AC.push(t+':'+(e.target.id||e.target.tagName)),true)}")
+        await a.hit('#btnAc')
+        m = await a.menus_open()
+        if m != ['modal']:
+            d = await a.ev("()=>{const b=document.getElementById('btnAc').getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {at:e?(e.id||e.tagName):'-',box:[b.x,b.y,b.width,b.height].map(Math.round),ev:window.__AC,gate:!!(window.__vfr.GATE&&window.__vfr.GATE.on)}}")
+            ok(False, f'weergavemenu blijft over toestelkeuze: {m} {d}')
     await a.hit('#modal [data-ac=motor]'); ok(await a.menus_open() == [], 'menu blijft open na toestelkeuze')
 
 OVERLAP_JS = '''()=>{const sels=["header .title","#timeBtn","#btnMode","#btnBig","#btnPanel","#compass","#banner","#ctrl","#loc","#btnCam","#tChip"];const R=[];
@@ -1389,9 +1392,13 @@ async def d_show_segment(a):  # #77 (instructeur 6 dec): 'eerst alleen CTR's, da
     await a.hit('#segShow [data-v=ctrtma]'); s1 = await st()
     ok(s1['ctr'] and s1['tma'] and not s1['prd'] and not s1['zone'], f'CTR · TMA zet de verkeerde groepen: {s1}')
     ok(await a.ev("()=>document.querySelector('#segShow [data-v=ctrtma]').getAttribute('aria-pressed')") == 'true', 'gekozen knop niet als gekozen gemarkeerd')
-    await a.hit('#segShow [data-v=gevaar]'); s2 = await st()
-    ok(s2['prd'] and s2['mil'] and s2['pja'] and not s2['ctr'], f'Gevaren zet de verkeerde groepen: {s2}')
+    if await a.visible('#segShow [data-v=gevaar]'):  # alleen ?menu=kort; standaard (#99, Christian 9 dec): Alles · CTR/TMA · Uit
+        await a.hit('#segShow [data-v=gevaar]'); s2 = await st()
+        ok(s2['prd'] and s2['mil'] and s2['pja'] and not s2['ctr'], f'Gevaren zet de verkeerde groepen: {s2}')
+    else:
+        await a.hit('#segShow [data-v=uit]'); ok(await a.v('v.RELAX') is True, 'Uit verbergt het luchtruim niet')
     await a.hit('#segShow [data-v=alles]'); s3 = await st()
+    ok(await a.v('v.RELAX') is False, 'Alles zet het luchtruim niet terug')
     ok(all(s3.values()), f'Alles zet niet alles aan: {s3}')
 
 async def d_disclaimer(a):  # #82 (grens 1, Christian 6 dec optie c): 'alleen voor educatie' + bronvermelding altijd zichtbaar, ook op telefoons, en de voetregel
@@ -1601,7 +1608,7 @@ async def d_menu_notice(a):  # #89 (issue 45, Christian 6 dec): met ⚙ open ver
 async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodus: luchtruim verborgen' bleef staan zolang relax aan was, over labels en horizon.
     # Alleen via de knoppen: toestel kiezen, dan ⚙ → Relaxmodus (6 dec KISS: het vinkje op het keuzescherm is weg). Melding eerst zichtbaar, na ±4 s weg; relax blijft aan.
     await a.hit('#modal [data-ac=glider]'); await a.frames(3)
-    await a.hit('#btnPanel'); await a.wait(300); await a.hit('label[for=optRelax]'); await a.hit('#btnPanel'); await a.frames(3); await a.wait(800)
+    await a.hit('#btnPanel'); await a.wait(300); await a.hit('#segShow [data-v=uit]' if await a.visible('#segShow [data-v=uit]') else 'label[for=optRelax]'); await a.hit('#btnPanel'); await a.frames(3); await a.wait(800)  # #99: Luchtruim → Uit
     vis = lambda: a.ev('()=>{const c=document.getElementById("relaxChip"),r=c.getBoundingClientRect();return getComputedStyle(c).display!=="none"&&+getComputedStyle(c).opacity>.05&&r.width>0}')
     ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"')
     ok(await vis(), 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
@@ -1940,7 +1947,7 @@ async def d_menu_schoon(a):  # #99 (Christian 8 dec: 'een hoop nutteloze knoppen
         await a.hit('#btnPanel'); await a.frames(3)
         await a.ev("()=>{document.getElementById('moreSet').open=true;document.querySelectorAll('#panel details').forEach(d=>d.open=true)}"); await a.frames(2)
     await open_panel('menu=kort'); n0 = await a.ev(COUNT)
-    await open_panel('menu=schoon'); n1 = await a.ev(COUNT)
+    await open_panel('menu=standaard'); n1 = await a.ev(COUNT)  # schoon = standaard sinds 9 dec
     ok(n1 < n0, f'schoon heeft niet minder bediening: {n1} vs {n0}')
     r = await a.ev("""()=>{const vis=e=>!!e&&!!e.offsetParent&&e.getBoundingClientRect().width>0;const $=id=>document.getElementById(id);
       return {fb:[...document.querySelectorAll('#panel [data-q=btnFeedback],#panel #btnFeedback')].filter(vis).length,scene:vis($('segScene')),lsv:['optRelief','optLm','optTour','optHats'].filter(id=>vis($(id))),cap:vis($('cap')),band:vis($('band')),
@@ -1960,13 +1967,17 @@ async def d_menu_schoon(a):  # #99 (Christian 8 dec: 'een hoop nutteloze knoppen
     await a.hit('#segScene [data-v=rijk]'); await a.frames(2)
     st = await a.ev("()=>({r:window.__vfr.RELIEF,lm:document.getElementById('optLm').checked,t:document.getElementById('optTour').checked})")
     ok(st['r'] and st['lm'] and st['t'], f'Rijk: alles aan: {st}')
-    # hoedjes als easter egg: 'sombrero' typen zet ze aan, nog eens = uit
-    if not a.touch:
-        h0 = await a.ev("()=>document.getElementById('optHats').checked")
-        await a.hit('#btnPanel'); await a.frames(2); await a.pg.keyboard.type('sombrero'); await a.frames(2)
-        h1 = await a.ev("()=>document.getElementById('optHats').checked")
-        ok(h1 != h0, f"easter egg 'sombrero' zet de hoedjes niet om: {h0} → {h1}")
-        await a.pg.keyboard.type('sombrero'); await a.frames(2)
+    # één stijl (Christian 9 dec): geen zichtbare vinkjes in ⚙, alles knoppen ≥ 44 px
+    await a.ev("()=>{document.querySelectorAll('#panel details').forEach(d=>d.open=true)}"); await a.frames(2)
+    st = await a.ev("()=>({box:[...document.querySelectorAll('#panel input[type=checkbox]')].filter(e=>e.offsetParent&&+getComputedStyle(e).opacity>0.1&&e.getBoundingClientRect().width>2).map(e=>e.id).slice(0,5),lab:[...document.querySelectorAll('#panel input[type=checkbox]+label')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<43.5).map(e=>e.textContent.trim()).slice(0,5)})")
+    ok(not st['box'] and not st['lab'], f'nog zichtbare vinkjes of te kleine aan/uit-knoppen: {st}')
+    # Luchtruim = Alles · CTR/TMA · Uit; Uit = luchtruim en meldingen weg, Alles = terug
+    await a.hit('#segShow [data-v=uit]'); await a.frames(2)
+    ok(await a.v('v.RELAX') is True, 'Luchtruim → Uit verbergt het luchtruim niet')
+    await a.hit('#segShow [data-v=ctrtma]'); await a.frames(2)
+    st = await a.ev("()=>({r:window.__vfr.RELAX,ctr:document.getElementById('g_ctr').checked,prd:document.getElementById('g_prd').checked,on:document.querySelector('#segShow .on')?.dataset.v})")
+    ok(not st['r'] and st['ctr'] and not st['prd'] and st['on'] == 'ctrtma', f'CTR/TMA werkt niet: {st}')
+    await a.hit('#segShow [data-v=alles]'); await a.frames(2)
 
 async def d_dist_fade(a):  # #70 (Christian 5 dec, 'overprikkeld'; randen en wanden van verre volumes aan de horizon). Klasse: elk luchtruimmateriaal (vulling,
     # rand, vloerlijn) vervaagt vliegend met de afstand (distFade); een nieuw luchtruimmateriaal zonder fade faalt hier. In de kaart staat de fade uit.
@@ -2719,7 +2730,7 @@ async def d_no_new_gpu(a):  # 1 dec (BACKLOG 0h, A55: 140 + 62 ms render ±2 s n
     # createBuffer/bufferData/createTexture/texImage2D. (Vond 1 dec: ballon-driftlijn maakte elk frame een nieuwe buffer = GPU-geheugenlek.)
     await a.ev("""()=>{const gl=window.__vfr.renderer.getContext();if(gl.__w)return;gl.__w=1;const C=window.__GL={};
       for(const n of ['compileShader','linkProgram','createBuffer','bufferData','createTexture','texImage2D','texStorage2D','createVertexArray']){const f=gl[n];if(!f)continue;gl[n]=function(...x){if(C.on)C[n]=(C[n]||0)+1;return f.apply(this,x)}}}""")
-    bad = []; await a.ev(HATS_SEED)  # #32: toren wordt onder het laadscherm gebouwd, niet tijdens het vliegen
+    bad = []; await a.ev(HATS_SEED)  # sombrero (9 dec) staat al aan het toestel; zichtbaar maken mag niets nieuws naar de GPU sturen
     for ac in ('glider', 'motor', 'balloon'):
         await a.fly(ac)
         await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident)}')
@@ -3237,7 +3248,7 @@ async def d_draw_calls(a):  # #5 (4 dec): ±1800 draw calls per frame op een A55
     ok(all(v <= DRAW_MAX['kaart' if k == 'kaart' else 'vlieg'] for k, v in res.items()), f'te veel draw calls per frame (grens {DRAW_MAX}): {res}')
 EXTRA_DET.append(('draw calls per frame begrensd', d_draw_calls))
 
-HATS_SEED = '()=>{localStorage.setItem("l3d_missies",JSON.stringify(Array.from({length:30},(_,i)=>"hoed-"+i)))}'  # #32: 30 gehaalde missies (verzonnen ids: kiest geen echte missie af)
+HATS_SEED = '()=>{const v=window.__vfr;if(v&&v.sombrero)v.sombrero(3600)}'  # #32: 30 gehaalde missies (verzonnen ids: kiest geen echte missie af)
 
 async def d_ac_models(a):  # #28 (Christian 5 dec: variant A voor zweef, motor en ballon, geen accenten). Klassen: te veel draw calls/driehoeken (telefoon 30 fps),
     # ander formaat dan voorheen (spanwijdte/camera, d_chase_landscape), NaN-geometrie, accentkleur (oranje/blauw) terug, model leeg of zonder vertexkleuren
@@ -3247,13 +3258,13 @@ async def d_ac_models(a):  # #28 (Christian 5 dec: variant A voor zweef, motor e
     for ac in ('glider', 'motor', 'balloon'):
         await a.fly(ac)
         r = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,m=v.model(),r=v.renderer;let tri=0,nan=0,vc=0,mesh=0,acc=0;
-          m.traverse(o=>{if(!o.geometry||o.name==='hoedentoren')return;const g=o.geometry,P=g.attributes.position;
+          m.traverse(o=>{if(!o.geometry||o.name==='sombrero')return;const g=o.geometry,P=g.attributes.position;
             for(let i=0;i<P.array.length;i++)if(!isFinite(P.array[i]))nan++;
             if(o.isMesh){mesh++;tri+=(g.index?g.index.count:P.count)/3;if(g.attributes.color){vc++;const C=g.attributes.color.array;
               for(let i=0;i<C.length;i+=3){const R=C[i],G=C[i+1],B=C[i+2];if(R>.2&&B<.03*R&&G>.12*R&&G<.6*R)acc++;/* lineaire kleuren: dagglo-oranje (B≈0), niet het rode navigatielicht (B≈G) */}}}});
-          const H=v.HAT.mesh;const hv=H.visible;H.visible=false;m.visible=true;r.render(v.scene,v.camera);const c1=r.info.render.calls;m.visible=false;r.render(v.scene,v.camera);const c0=r.info.render.calls;m.visible=true;H.visible=hv;
+          const H=m.getObjectByName('sombrero'),hv=H&&H.visible;if(H)H.visible=false;m.visible=true;r.render(v.scene,v.camera);const c1=r.info.render.calls;m.visible=false;r.render(v.scene,v.camera);const c0=r.info.render.calls;m.visible=true;if(H)H.visible=hv;
           m.updateMatrixWorld(true);const q=m.quaternion.clone(),p=m.position.clone();m.quaternion.identity();m.position.set(0,0,0);m.updateMatrixWorld(true);
-          const b=new T.Box3();m.traverse(o=>{if(o.isMesh&&o.name!=='hoedentoren'){o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
+          const b=new T.Box3();m.traverse(o=>{if(o.isMesh&&o.name!=='sombrero'){o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
           m.quaternion.copy(q);m.position.copy(p);m.updateMatrixWorld(true);
           return {tri:Math.round(tri),nan,vc,mesh,acc,dc:c1-c0,w:b.max.x-b.min.x}}""")
         lo, hi = SIZE[ac]
@@ -3270,9 +3281,9 @@ async def d_ac_models(a):  # #28 (Christian 5 dec: variant A voor zweef, motor e
 
 async def d_defaults_toer_hats(a):  # Christian 5 dec: toeristenmodus standaard aan, hoedjes standaard uit ('misschien terug op 1 april'). Nieuw toestel, lege opslag.
     await a.fly('glider'); await a.frames(3)
-    r = await a.v('{toer:v.TOER_ON,hat:v.HAT.on,hatN:v.HAT.n,cb:document.getElementById("optHats").checked,tcb:document.getElementById("optTour").checked}')
+    r = await a.v('{toer:v.TOER_ON,somb:!!(v.model().getObjectByName("sombrero")||{}).visible,apr:new Date().getMonth()===3&&new Date().getDate()===1,tcb:document.getElementById("optTour").checked}')
     ok(r['toer'] and r['tcb'], f'toeristenmodus niet standaard aan: {r}')
-    ok(not r['hat'] and not r['cb'] and not r['hatN'], f'hoedjes niet standaard uit: {r}')
+    ok(r['apr'] or not r['somb'], f'sombrero staat zonder easter egg op het toestel: {r}')
 
 async def d_gen_anywhere(a):  # #50 (Christian 5 dec: '6 km rechtuit vliegen is saai; de generator verzint voor iedere willekeurige locatie in NL een opdracht').
     # Klasse: vanaf de sonde op verspreide plekken in heel NL → een gegenereerde uitdaging (niveau, leerdoel, ≥ 1 conflictgebied) rond die plek; alleen via de knoppen.
@@ -3294,52 +3305,25 @@ async def d_gen_anywhere(a):  # #50 (Christian 5 dec: '6 km rechtuit vliegen is 
             await a.hit('#btnMode'); await a.frames(2)
     ok(not bad, f'generator niet overal in NL: {bad}')
 
-async def d_hats(a):  # #32 Hoedentoren (4 dec). Klassen: aantal ≠ gehaalde missies of > 30; meer dan één mesh/draw call; uit = toch iets (of vrije zone blijft groot);
-    # labels over de toren; nieuw GPU-object bij missie-einde; toestelschaal verandert; toren hangt aan het verkeerde toestel na wisselen
-    await a.ev('()=>{localStorage.setItem("l3d_missies",JSON.stringify(["hoed-a","hoed-b","hoed-c"]));localStorage.setItem("l3d_hoeden","1");document.getElementById("optHats").checked=true;window.__vfr.hatsBuild()}')  # 5 dec: standaard uit → gebruiker heeft ze aangezet
-    bad = []
-    for ac in ('glider', 'motor', 'balloon'):
-        await a.fly(ac)
-        r = await a.ev("""()=>{const v=window.__vfr,H=v.HAT,m=v.model();let k=0;v.scene.traverse(o=>{if(o.name==='hoedentoren')k++});
-          const r=v.renderer;H.mesh.visible=true;r.render(v.scene,v.camera);const c1=r.info.render.calls;H.mesh.visible=false;r.render(v.scene,v.camera);const c0=r.info.render.calls;H.mesh.visible=H.n>0;
-          return {n:H.n,k,par:H.mesh.parent===m,dc:c1-c0,sc:m.scale.x}}""")
-        if r['n'] != 3: bad.append(f"{ac}: {r['n']} hoedjes bij 3 gehaalde missies")
-        if r['k'] != 1 or r['dc'] != 1: bad.append(f"{ac}: {r['k']} meshes, {r['dc']} draw calls (moet 1/1)")
-        if not r['par']: bad.append(f'{ac}: toren hangt niet aan het actieve toestel')
-        if r['sc'] != 1: bad.append(f"{ac}: toestelschaal {r['sc']}")
-    # missie-einde: één hoedje erbij, zonder nieuwe GL-buffer/shader
-    r = await a.ev("""()=>{const v=window.__vfr,gl=v.renderer.getContext(),C={};const W=['createBuffer','bufferData','compileShader','linkProgram'],O={};
-      for(const n of W){O[n]=gl[n];gl[n]=function(...x){C[n]=(C[n]||0)+1;return O[n].apply(this,x)}}
-      const n0=v.HAT.n;localStorage.setItem("l3d_missies",JSON.stringify(["hoed-a","hoed-b"]));v.hatsBuild();const n1=v.HAT.n;
-      v.renderer.render(v.scene,v.camera);for(const n of W)gl[n]=O[n];return {n0,n1,C}}""")
-    if r['n1'] != 2: bad.append(f"herbouw na wijziging voortgang: {r['n1']} hoedjes (verwacht 2)")
-    if r['C']: bad.append(f"nieuw GPU-werk bij herbouwen: {r['C']}")
-    await a.ev('()=>{localStorage.setItem("l3d_missies",JSON.stringify(Array.from({length:45},(_,i)=>"hoed-"+i)))}')
-    await a.fly('glider')
-    n = await a.v('v.HAT.n'); ok(n == 30, f'45 gehaalde missies → {n} hoedjes (max 30)')
-    # labels niet over de toren: vrije zone (acRect) omvat de toren, en geen getoond label overlapt de toren op het scherm
-    await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident)}')
-    await a.hit('#btnPause'); over = []
-    for _ in range(12):
-        await a.frames(6)
-        q = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,H=v.HAT.mesh,b=H.geometry.boundingBox,p=new T.Vector3();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;H.updateMatrixWorld(true);
-          for(let i=0;i<8;i++){p.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).applyMatrix4(H.matrixWorld).project(v.camera);const sx=(p.x+1)/2*innerWidth,sy=(1-p.y)/2*innerHeight;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy);}
-          const A=v.acRect(),lab=v.labels.filter(L=>L.el&&L.el.style.display==='block').map(L=>{const r=L.el.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,L.el.textContent.slice(0,30)]});
-          const hit=lab.filter(r=>r[0]<x1&&r[2]>x0&&r[1]<y1&&r[3]>y0).map(r=>r[4]);return {t:[x0,y0,x1,y1],A,hit,nl:lab.length}}""")
-        t, A = q['t'], q['A']
-        ok(A and A[0] <= t[0] + 1 and A[1] <= t[1] + 1 and A[2] >= t[2] - 1 and A[3] >= t[3] - 1, f'vrije zone {A} omvat de toren {t} niet')
-        ok((t[3] - t[1]) > 20, f'toren nauwelijks zichtbaar op het scherm: {t}')
-        over += q['hit']
-    if over: bad.append(f'labels over de hoedentoren: {sorted(set(over))[:5]}')
-    # uit in ⚙ Weergave: niets meer en de vrije zone is weer die van het kale toestel
-    if not await a.visible('#optHats'): await a.hit('#btnPanel'); await a.wait(400)
-    await a.hit('#optHats')
-    r = await a.ev('()=>{const v=window.__vfr,H=v.HAT;return {n:H.n,vis:H.mesh.visible,dr:H.mesh.geometry.drawRange.count,e:H.mesh.geometry.boundingBox.isEmpty(),ls:localStorage.getItem("l3d_hoeden")}}')
-    if r['n'] or r['vis'] or r['dr'] or not r['e'] or r['ls'] != '0': bad.append(f'uit = toch hoedjes: {r}')
-    await a.hit('#optHats'); n = await a.v('v.HAT.n')
-    if n != 30: bad.append(f'weer aan: {n} hoedjes')
-    ok(not bad, '; '.join(bad))
-EXTRA_DET.append(('hoedentoren', d_hats))
+async def d_sombrero(a):  # easter egg (Christian 9 dec, vervangt de hoedentoren #32): 'sombrero' typen (of op een telefoon 5× snel op je toestel tikken) = 10 s één sombrero.
+    # Klassen: (1) standaard geen hoed; (2) trigger toetsenbord én tikken werkt, op elk toestel; (3) na 10 s weer weg; (4) één mesh per toestel, al bij het laden aanwezig
+    # (niets nieuws naar de GPU, d_no_new_gpu); (5) geen knop of vinkje meer voor hoedjes.
+    S = "()=>{const v=window.__vfr,m=v.model(),h=m.getObjectByName('sombrero');return {n:v.scene.getObjectsByProperty('name','sombrero').length,vis:!!(h&&h.visible),hats:!!document.getElementById('optHats')}}"
+    await a.fly('glider'); await a.frames(3)
+    await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=true}")
+    r = await a.ev(S); ok(r['n'] == 3 and not r['vis'] and not r['hats'], f'sombrero vooraf: {r} (verwacht 3 verborgen meshes, geen hoedjes-vinkje)')
+    if a.touch:
+        rc = await a.v('v.acRect()'); ok(rc, 'toestel niet in beeld om op te tikken')
+        for _ in range(5): await a.tap_xy((rc[0] + rc[2]) / 2, (rc[1] + rc[3]) / 2); await a.wait(120)
+    else:
+        await a.pg.mouse.click(5, 300); await a.pg.keyboard.type('sombrero')
+    await a.frames(3); r = await a.ev(S); ok(r['vis'], f'sombrero verschijnt niet ({"5× tikken" if a.touch else "typen"}): {r}')
+    for ac in ('motor', 'balloon'):
+        await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(3)
+        ok((await a.ev(S))['vis'], f'sombrero niet op {ac} binnen de 10 s')
+    await a.ev("()=>{window.__vfr.SOMB.until=performance.now()-1}"); await a.frames(3)
+    ok(not (await a.ev(S))['vis'], 'sombrero blijft na 10 s staan')
+EXTRA_DET.append(('sombrero (easter egg)', d_sombrero))
 EXTRA_DET.append(('standaard: toeristen aan, hoedjes uit', d_defaults_toer_hats))
 EXTRA_DET.append(('generator overal in NL (vanaf de sonde)', d_gen_anywhere))
 
@@ -3382,7 +3366,7 @@ async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer ha
     # (de mediaan vangt de drukte van de testmachine; een A55 is ±5× trager, dus 25 ms hier ≈ een 30 fps-frame daar)
     await a.ev("""()=>{if(window.__TW)return;window.__TW={on:false,F:[],tm:0,tw:''};const T=window.__TW,wrap=(f,kind)=>function(...x){const t=performance.now();try{return f.apply(this,x)}finally{const d=performance.now()-t;if(T.on){if(kind==='frame')T.F.push(d);else if(d>T.tm){T.tm=d;T.tw=f.name||'anoniem'}}}};
       const st=window.setTimeout;window.setTimeout=(f,ms,...x)=>st(typeof f==='function'?wrap(f,'timer'):f,ms,...x);const ra=window.requestAnimationFrame;window.requestAnimationFrame=f=>ra(wrap(f,'frame'));}""")
-    bad = []; await a.ev(HATS_SEED)  # #32: met de volle hoedentoren (30) = zwaarste geval
+    bad = []; await a.ev(HATS_SEED)  # met sombrero = zwaarste geval
     for ac in ('glider', 'motor', 'balloon'):
         await a.fly(ac)
         await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident)}')  # meldingen pauzeren: hier gaat het om haperen tijdens het vliegen
