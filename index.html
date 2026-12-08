@@ -584,6 +584,7 @@ vec3 lcDetail(vec3 c,vec2 xz,float d){float near=1.0-smoothstep(4.0,22.0,d),fine
 #if LC==1
   float n=lcN(p*22.0)*0.55+lcN(p*65.0)*0.45*fine+0.45*(1.0-fine);c*=vec3(0.74,0.8,0.74);c*=mix(1.0,mix(0.72,1.1,n),near);
 #elif LC==2
+  c=mix(c,vec3(0.3,0.15,0.26),0.7);/* lineair (≈ sRGB 0,58·0,42·0,55) *//* Christian 8 dec: heide goed zichtbaar, ook in de verte (rijker paars-bruin, niet alleen dichtbij) */
   float n=lcN(p*9.0),m=lcN(p*55.0);c=mix(c,mix(c,vec3(0.66,0.64,0.47),smoothstep(0.5,0.78,n)*0.75),near);c*=mix(1.0,0.9+0.18*m,near*fine);
 #elif LC==3
   float r=sin(dot(p,vec2(0.6,0.8))*42.0+lcN(p*5.0)*7.0);c*=mix(1.0,1.0+0.075*r,near);c*=mix(1.0,0.94+0.12*lcN(p*30.0),near*fine);
@@ -1009,7 +1010,7 @@ float h1=lcH(cell),h2=lcH(cell+17.31),h3=lcH(cell+3.17);vec2 pn=(cell+0.5+vec2(h
 vec2 muv=(pn-uFB.xy)/uFB.z;vec3 mk=(muv.x>0.0&&muv.x<1.0&&muv.y>0.0&&muv.y<1.0)?texture(uFM,muv).rgb:vec3(0.0);float m=max(max(mk.r,mk.g),mk.b);float hz=step(0.5,mk.g)*step(mk.r,0.5);float ub=step(0.5,mk.b)*step(mk.r,0.5)*step(mk.g,0.5);
 float dd=length(pn-uTC)/(uTN*0.5*uTSp);float s=step(0.5,m)*(1.0-smoothstep(0.35,1.0,dd));/* Christian 8 dec: bomen groeien geleidelijk vanaf de rand, geen 'opploppen' */
 float dec=step(0.55,lcH(cell+9.7))*(1.0-hz)*(1.0-ub);/* #20: ±45% loofbomen: breder, lager, lichter groen (zelfde kegel, geen extra geometrie) */
-vec3 sc=mix(vec3(0.75+0.5*h3,0.7+0.6*h1,0.75+0.5*h3),vec3(1.25+0.6*h3,0.45+0.3*h1,1.25+0.6*h3),dec);sc=mix(sc,vec3(0.75+0.35*h3,0.17+0.08*h1,0.75+0.35*h3),hz)*mix(1.0,step(0.35,h2),hz);/* heide: lage, verspreide struikjes (± 2/3 van de cellen) */sc=mix(sc,vec3(0.6+0.5*h3,0.11+0.12*h1,0.45+0.35*h1),ub);/* bebouwing: brede, lage daken (piramide = schilddak van boven) */
+vec3 sc=mix(vec3(0.75+0.5*h3,0.7+0.6*h1,0.75+0.5*h3),vec3(1.25+0.6*h3,0.45+0.3*h1,1.25+0.6*h3),dec);sc=mix(sc,vec3(0.75+0.35*h3,0.17+0.08*h1,0.75+0.35*h3),hz);/* heide: lage struikjes in elke heidecel (Christian 8 dec: lekker veel heide) */sc=mix(sc,vec3(0.6+0.5*h3,0.11+0.12*h1,0.45+0.35*h1),ub);/* bebouwing: brede, lage daken (piramide = schilddak van boven) */
 vec3 tp=vec3(pn.x,terrH(vec2(pn.x,-pn.y)),-pn.y)+transformed*vec3(uTSc.x,uTSc.y,uTSc.x)*sc*s;
 vTr=h3+dec*2.0+hz*4.0+ub*8.0;vec4 mvPosition=viewMatrix*vec4(tp,1.0);gl_Position=projectionMatrix*mvPosition;`);
   sh.fragmentShader='varying float vTr;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','float ubf=step(7.5,vTr),v0=vTr-8.0*ubf,hb=step(3.5,v0),v2=v0-4.0*hb,dc=step(1.5,v2),hv=v2-2.0*dc;outgoingLight*=0.8+0.4*hv;outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.18,1.12,0.9),dc);outgoingLight=mix(outgoingLight,vec3(0.47,0.35,0.44)*(0.75+0.4*hv),hb);vec3 dak=mix(vec3(0.62,0.36,0.3),vec3(0.52,0.53,0.56),step(0.6,hv));outgoingLight=mix(outgoingLight,dak*(0.8+0.35*fract(hv*7.0)),ubf);\n#include <opaque_fragment>');};
