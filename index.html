@@ -1454,12 +1454,12 @@ addEventListener('keyup',e=>{const k0=e.key.toLowerCase();keys[k0]=false;if(KMAP
 (function(){let buf='',taps=[],busy=null;const T=11000,L0=3300,L1=5900,R=72,P0=[672,76],TAIL=[-76,-2],MOUTH=[-6,-34],CK0=[40,94];
   function egg(){if(busy)return busy;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(!$('eggCss')){const s=document.createElement('style');s.id='eggCss';s.textContent=
-      '#egg{position:fixed;left:0;top:22vh;width:clamp(420px,62vw,760px);z-index:250;pointer-events:none;animation:eggFly 11s linear forwards}'+
+      '#egg{position:fixed;left:0;top:22vh;transform:translateX(-100%);width:clamp(420px,62vw,760px);z-index:250;pointer-events:none;animation:eggFly 11s linear forwards}'+
       '#egg svg{display:block;width:100%;height:auto;overflow:visible;animation:eggBob 1.6s ease-in-out infinite}'+
       '#egg .ck{animation:eggCk 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}#egg .pr{animation:eggPr .12s linear infinite;transform-box:fill-box;transform-origin:50% 50%}'+
       '#egg .wb{animation:eggWb .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}#egg .bl{animation:eggBl 2.7s linear infinite;transform-box:fill-box;transform-origin:50% 50%}'+
       '#egg .bb{opacity:0;animation:eggBb 11s linear forwards}'+
-      '@keyframes eggFly{from{transform:translateX(-100%)}28%{transform:translateX(calc(50vw - 85%))}60%{transform:translateX(calc(50vw - 75%))}to{transform:translateX(100vw)}}@keyframes eggBob{50%{transform:translateY(7px)}}'+
+      '@keyframes eggFly{from{opacity:1}to{opacity:1}}@keyframes eggBob{50%{transform:translateY(7px)}}'+
       '@keyframes eggCk{0%,100%{transform:rotate(-9deg)}50%{transform:translateY(4px) rotate(9deg)}}@keyframes eggPr{50%{transform:scaleY(.15)}}'+
       '@keyframes eggWb{from{transform:rotate(-5deg) translateY(-2px)}to{transform:rotate(4deg) translateY(3px)}}@keyframes eggBl{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}}'+
       '@keyframes eggBb{0%,55%{opacity:0}57%,72%{opacity:1}75%,100%{opacity:0}}'+
@@ -1505,7 +1505,9 @@ addEventListener('keyup',e=>{const k0=e.key.toLowerCase();keys[k0]=false;if(KMAP
     const rot=([x,y],a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
     function pose(t){const k=Math.max(0,Math.min(1,(t-L0)/(L1-L0))),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,f=e*2*Math.PI;
       return {x:P0[0]+R*Math.sin(f),y:P0[1]-R+R*Math.cos(f),a:-f,k};}
-    function frame(t){const p=pose(t),at=(v)=>{const r=rot(v,p.a);return [p.x+r[0],p.y+r[1]];};
+    /* Baan over het scherm: u(s)=s−A/2π·[sin 2π(s−c) − sin(−2πc)], snelheid 1−A·cos 2π(s−c): overal vloeiend, het traagst (25%) midden in de looping (c). */
+    const C=(L0+L1)/2/T,A=.75,u=s=>s-A/(2*Math.PI)*(Math.sin(2*Math.PI*(s-C))-Math.sin(-2*Math.PI*C));let W=0;
+    function frame(t){if(!rm){W=W||d.offsetWidth;d.style.transform=`translateX(${(-W+(innerWidth+W)*u(Math.min(1,t/T))).toFixed(1)}px)`;}const p=pose(t),at=(v)=>{const r=rot(v,p.a);return [p.x+r[0],p.y+r[1]];};
       pl.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${(p.a*180/Math.PI).toFixed(1)})`);
       const m=at(MOUTH),q=Math.max(0,Math.min(1,(p.k-.3)/.32)),eaten=q>=1,tl=at(TAIL);
       if(q>0&&!eaten){const s=q*q*(3-2*q),x=CK0[0]+(m[0]-CK0[0])*s,y=CK0[1]+(m[1]-CK0[1])*s-140*Math.sin(Math.PI*q);
@@ -1513,7 +1515,7 @@ addEventListener('keyup',e=>{const k0=e.key.toLowerCase();keys[k0]=false;if(KMAP
       c0.style.display=eaten?'none':'';
       const nt=eaten?(t-(L0+(L1-L0)*.62))/700:-1;nom.setAttribute('opacity',nt>=0&&nt<1?(1-nt).toFixed(2):'0');
       if(nt>=0&&nt<1){nom.setAttribute('x',m[0].toFixed(0));nom.setAttribute('y',(m[1]-20-20*nt).toFixed(0));}
-      rope.setAttribute('d',`M${q>0?95:40} 70 Q 260 82 480 70 T ${tl[0].toFixed(1)} ${tl[1].toFixed(1)}`);}
+      rope.setAttribute('d',`M${(40+55*Math.min(1,q*3)).toFixed(1)} 70 Q 260 82 480 70 T ${tl[0].toFixed(1)} ${tl[1].toFixed(1)}`);}
     frame(rm?L1+800:0);
     if(!rm&&fly){const tick=()=>{if(!d.isConnected)return;frame(+fly.currentTime||0);requestAnimationFrame(tick);};requestAnimationFrame(tick);}
     busy=new Promise(res=>{d.addEventListener('animationend',e=>{if(e.target===d){d.remove();busy=null;res();}});});
