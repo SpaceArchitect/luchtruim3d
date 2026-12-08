@@ -4,6 +4,7 @@
 Faalt als:
 - een story als klaar gemarkeerd is (*live …*, *klaar …*, *gemerged …*, *opgelost …*, *gebouwd … live*) → schrappen + LOG-regel;
 - een story-regel langer is dan MAX tekens → geschiedenis naar LOG, alleen het open deel laten staan;
+- een story meer dan één regel heeft (ingesprongen vervolgregel) → alles op één regel, rest naar LOG;
 - een nummer dubbel voorkomt;
 - 'nu #N' in de kop niet groter is dan het hoogste gebruikte nummer.
 Gebruik: python tools/check_backlog.py [pad]
@@ -18,15 +19,20 @@ STORY = re.compile(r"^\s*-\s*\*\*#(\d+)[a-z]?\*\*")
 
 def main(path="docs/BACKLOG.md"):
     lines = open(path, encoding="utf-8").read().splitlines()
-    errs, seen = [], {}
+    errs, seen, prev = [], {}, None
     for i, line in enumerate(lines, 1):
         m = STORY.match(line)
         if not m:
+            if prev and line.strip() and line[:1] in (" ", "\t"):
+                errs.append(f"r{i}: #{prev} loopt door op een volgende regel → één regel per story, rest naar LOG")
+            elif not line.strip() or line.startswith("#"):
+                prev = None
             continue
         nr = m.group(0).split("#")[1].rstrip("*")
         if nr in seen:
             errs.append(f"r{i}: #{nr} komt dubbel voor (ook r{seen[nr]})")
         seen[nr] = i
+        prev = nr
         if DONE.match(line):
             errs.append(f"r{i}: #{nr} is als klaar gemarkeerd → schrappen + regel in docs/LOG.md")
         if len(line) > MAX:

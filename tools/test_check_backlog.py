@@ -29,6 +29,7 @@ GEVALLEN = [
     ("klaar-markering (opgelost", KOP + GOED + "- **#3** · *(opgelost door #2)* · 1 SP · **X** — y\n", 1),
     ("open-markering mag", KOP + GOED + "- **#3** · *in behandeling: Boyd* · 1 SP · **X** — y\n", 0),
     ("te lange regel", KOP + GOED + "- **#3** · 1 SP · **X** — " + "a" * 520 + "\n", 1),
+    ("vervolgregel onder story", KOP + GOED + "  Acceptatie: nog meer tekst\n", 1),
     ("dubbel nummer", KOP + GOED + "- **#2** · 1 SP · **Nog eens** — y\n", 1),
     ("nu #N te laag", KOP.replace("nu #4", "nu #2") + GOED, 1),
     ("nu #N ontbreekt", "# Backlog\n\n" + GOED, 1),

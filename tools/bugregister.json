@@ -9,6 +9,7 @@
     ]
   },
   "gaten": {
+    "BACKLOG opgeruimd": "procesbug (backlog), geen app-bug; vangnet = tools/check_backlog.py + tools/test_check_backlog.py in de Action backlog-check",
     "kapotte data-actie data-osm-nl": "geen app-bug; vangnet zit in de workflow (missing-lagen, betere tegel nooit vervangen)",
     "les (Christian):** sessie 27 nov stopte": "procesles, geen bug",
     "volledige suite develop (6a9b5ad) rood": "testomgeving (4 processen tegelijk); vangnet = werkwijze in STATUS (nooit 4 tegelijk)",
