@@ -609,7 +609,7 @@ mvPosition=instanceMatrix*mvPosition;
 vec4 tw4=modelMatrix*mvPosition;vTW=tw4.xz;tw4.y+=terrH(tw4.xz);mvPosition=viewMatrix*tw4;gl_Position=projectionMatrix*mvPosition;`);
     if(shade)s.fragmentShader=TGLSL+(lc?'\n#define LC '+lc+'\n'+LCGLSL:'')+'\nvarying vec2 vTW;\n'+s.fragmentShader.replace('#include <opaque_fragment>',(lc?'outgoingLight=lcDetail(outgoingLight,vTW,1.0/gl_FragCoord.w);\n':'')+'outgoingLight*=terrShade(vTW);\n#include <opaque_fragment>');};
   mat.customProgramCacheKey=()=>'terr'+(shade?1:0)+'lc'+lc;mat.needsUpdate=true;return mat;}
-function terrTree(root){if(!TERR||!root)return;root.traverse(o=>{if(!(o.isMesh||o.isLine))return;if(o.isMesh&&[].concat(o.material).some(m=>m.userData.noTree))o.layers.enable(2);for(const m of [].concat(o.material))terr(m,!o.isLine);});}
+function terrTree(root){if(!TERR||!root)return;root.traverse(o=>{if(!(o.isMesh||o.isLine))return;if(o.isMesh&&[].concat(o.material).some(m=>m.userData.noTree))maskAdd(o,false);for(const m of [].concat(o.material))terr(m,!o.isLine);});}
 const region=new THREE.Mesh(new THREE.PlaneGeometry(gx1-gx0,gn1-gn0,TERR?Math.round((gx1-gx0)/1.6):1,TERR?Math.round((gn1-gn0)/1.6):1),terr(new THREE.MeshBasicMaterial({color:0xd6e3c0}),true,4));
 region.rotation.x=-Math.PI/2;region.position.set((gx0+gx1)/2,-0.1,-(gn0+gn1)/2);region.renderOrder=-2;scene.add(region);
 const grid=new THREE.GridHelper(600,60,0xcfd5cc,0xdbe0d6);grid.visible=false;grid.position.y=-0.05;grid.renderOrder=-1;grid.material.depthWrite=false;scene.add(grid);
@@ -989,11 +989,15 @@ for(const m of Object.values(TM))terr(m,!m.isLineBasicMaterial);/* #19: alle teg
    de camera mee; de vertex shader kiest per rastercel een vaste plek (hash, dus bomen 'zwemmen' niet), zoekt in de boskaart of daar bos is (anders grootte 0)
    en zet de boom op het reliëf. De boskaart = de bospolygonen van bovenaf in een render target van 1024² over 12×12 km; die wordt alleen opnieuw getekend
    als je > 2 km verplaatst of er een tegel bij komt (één kleine render, geen nieuwe buffers). Geen werk op de CPU per boom. Hoogte × EXAG zoals al het andere. */
-const FOREST={on:true,dirty:true,N:120,sp:.08,size:12,c:new THREE.Vector2(1e9,1e9),rt:new THREE.WebGLRenderTarget(1024,1024,{depthBuffer:false,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),
+const FOREST={on:true,dirty:true,N:100,sp:.095,size:16,c:new THREE.Vector2(1e9,1e9),rt:new THREE.WebGLRenderTarget(1024,1024,{depthBuffer:false,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),
   cam:new THREE.OrthographicCamera(-6,6,6,-6,.1,40),white:new THREE.MeshBasicMaterial({color:0xffffff,fog:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false}),black:new THREE.MeshBasicMaterial({color:0x000000,fog:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false})};
-FOREST.cam.layers.set(1);FOREST.cam.up.set(0,0,-1);
+FOREST.cam.up.set(0,0,-1);FOREST.scene=new THREE.Scene();FOREST.seen=new WeakSet();FOREST.black.userData.k=1;
+/* boskaart in een eigen mini-scène: per bos-/heide-/watervlak een tweede Mesh met dezelfde geometrie (geen nieuwe buffer), wit = bos, zwart (erna) = uitgummen.
+   Zo loopt een boskaart alleen deze vlakken langs, niet de hele scène (8 dec: d_missions_flown werd te traag op hoog tempo) */
+function maskAdd(o,forest){if(!o.geometry||FOREST.seen.has(o))return;FOREST.seen.add(o);o.updateWorldMatrix(true,false);const m=new THREE.Mesh(o.geometry,forest?FOREST.white:FOREST.black);
+  m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorld.copy(o.matrixWorld);m.renderOrder=forest?0:1;m.frustumCulled=false;FOREST.scene.add(m);FOREST.dirty=true;}
 const FU={uTC:{value:new THREE.Vector2()},uTN:{value:FOREST.N},uTSp:{value:FOREST.sp},uTSc:{value:new THREE.Vector2(.045,.09)},uFM:{value:FOREST.rt.texture},uFB:{value:new THREE.Vector3(0,0,FOREST.size)}};
-const treeGeo=(()=>{const g=new THREE.ConeGeometry(.5,1,6,1,true);g.translate(0,.5,0);const nrm=g.attributes.normal,col=[];const L=new THREE.Vector3(-.55,.6,.58).normalize();
+const treeGeo=(()=>{const g=new THREE.ConeGeometry(.5,1,4,1,true);g.translate(0,.5,0);const nrm=g.attributes.normal,col=[];const L=new THREE.Vector3(-.55,.6,.58).normalize();
   for(let i=0;i<nrm.count;i++){const d=Math.max(0,nrm.getX(i)*L.x+nrm.getY(i)*L.y-nrm.getZ(i)*L.z);const k=.55+.55*d;col.push(.2*k,.36*k,.2*k);}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   const ig=new THREE.InstancedBufferGeometry().copy(g);ig.instanceCount=FOREST.N*FOREST.N;const cell=new Float32Array(2*ig.instanceCount);for(let j=0,k=0;j<FOREST.N;j++)for(let i=0;i<FOREST.N;i++){cell[k++]=i;cell[k++]=j;}
   ig.setAttribute('aCell',new THREE.InstancedBufferAttribute(cell,2));return ig;})();
@@ -1013,16 +1017,13 @@ const trees=new THREE.Mesh(treeGeo,treeMat);trees.frustumCulled=false;trees.name
 function forestTick(force,again){if(!TERR){trees.visible=false;return;}const fly=typeof MODE!=='undefined'&&MODE==='fly';const hr=fly?PLANE.hdg*Math.PI/180:0,c=fly?[PLANE.x+4.4*Math.sin(hr),PLANE.n+4.4*Math.cos(hr)]:[controls.target.x,-controls.target.z];/* vliegend: veld vóór het toestel, daar kijk je */
   const near=fly||camera.position.distanceTo(controls.target)<22;trees.visible=FOREST.on&&RELIEF&&near;if(!trees.visible&&!force&&!again)return;
   FU.uTC.value.set(c[0],c[1]);FU.uTSc.value.set(.045,.015*EXAG);
-  if(!force&&!FOREST.dirty&&Math.hypot(c[0]-FOREST.c.x,c[1]-FOREST.c.y)<2)return;FOREST.dirty=false;FOREST.c.set(c[0],c[1]);
+  if(!force&&!FOREST.dirty&&Math.hypot(c[0]-FOREST.c.x,c[1]-FOREST.c.y)<3)return;FOREST.dirty=false;FOREST.c.set(c[0],c[1]);
   /* onder het laadscherm (force) eerst één keer alles wat geladen is tekenen (±400 km): dan bestaan de GPU-objecten (VAO) van elke bos-/heidetegel al en
      maakt een latere boskaart tijdens het vliegen niets nieuws (d_no_new_gpu) */
   const h=force?400:FOREST.size/2,oc=FOREST.cam;oc.left=-h;oc.right=h;oc.top=h;oc.bottom=-h;oc.updateProjectionMatrix();oc.position.set(c[0],20,-c[1]);oc.lookAt(c[0],0,-c[1]);oc.updateMatrixWorld();
   FU.uFB.value.set(c[0]-h,c[1]-h,FOREST.size);
-  const rt0=renderer.getRenderTarget(),ov=scene.overrideMaterial,fog=scene.fog,cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha();
-  scene.overrideMaterial=FOREST.white;scene.fog=null;renderer.setRenderTarget(FOREST.rt);renderer.setClearColor(0x000000,1);renderer.clear(true,false,false);const ac=renderer.autoClear;renderer.autoClear=false;oc.layers.set(1);renderer.render(scene,oc);
-  /* heide, zand, water, bebouwing en wegen liggen in OSM vaak bínnen een bospolygoon: die gummen we weer uit (open plekken, wegen door het bos) */
-  scene.overrideMaterial=FOREST.black;oc.layers.set(2);renderer.render(scene,oc);oc.layers.set(1);renderer.autoClear=ac;
-  renderer.setRenderTarget(rt0);scene.overrideMaterial=ov;scene.fog=fog;renderer.setClearColor(cc,ca);if(force){FOREST.dirty=true;forestTick(false,true);}}
+  const rt0=renderer.getRenderTarget(),cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha();
+  renderer.setRenderTarget(FOREST.rt);renderer.setClearColor(0x000000,1);renderer.render(FOREST.scene,oc);renderer.setRenderTarget(rt0);renderer.setClearColor(cc,ca);if(force){FOREST.dirty=true;forestTick(false,true);}}
 /* #74 (Christian 5 dec: 'ik mis de Noordzee en Waddenzee'): zee als water, één mesh onder het binnenwater (data/zee.txt, Natural Earth 10m, tools/build_sea.py) */
 const seaGroup=new THREE.Group();scene.add(seaGroup);
 {const geos=[];for(const l of (DATA.zee||'').split('\n')){if(!l||l[0]==='#')continue;const rings=l.split(';').map(r=>r.trim().split(' ').map(p=>proj(...p.split(',').map(Number))));
@@ -1053,7 +1054,7 @@ function flattenGroup(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone
     if(!o.visible||o.isInstancedMesh||Object.keys(o.userData).length||Array.isArray(o.material)||o.material.map){ok=false;return;}
     const k=(o.isMesh?'M':'L')+'|'+o.material.uuid+'|'+o.renderOrder;if(!B.has(k))B.set(k,[]);B.get(k).push([o,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)]);});
   if(!ok)return;const out=[...B.values()].map(mergedObj);g.clear();for(const o of out)g.add(o);}
-function tileMesh(geos,mat,y,order,grp){if(!geos.length)return;const g=mergeGeometries(geos.map(x=>x.index?x.toNonIndexed():x));geos.forEach(x=>x.dispose());const m=new THREE.Mesh(g,mat);if(mat===TM.forest){m.layers.enable(1);FOREST.dirty=true;}m.position.y=y;m.renderOrder=order;grp.add(m);}
+function tileMesh(geos,mat,y,order,grp){if(!geos.length)return;const g=mergeGeometries(geos.map(x=>x.index?x.toNonIndexed():x));geos.forEach(x=>x.dispose());const m=new THREE.Mesh(g,mat);m.position.y=y;if(mat===TM.forest)maskAdd(m,true);else if(mat.userData.noTree)maskAdd(m,false);m.position.y=y;m.renderOrder=order;grp.add(m);}
 async function buildTile(id,d){/* in plakjes van ±6 ms (telefoon ±4× trager): een tegel bouwen mag zelf geen stotter geven */let tY=performance.now(),busy=0;const Y=async()=>{if(performance.now()-tY>6){const dt=performance.now()-tY;busy+=dt;TILE_ST[id].max=Math.max(TILE_ST[id].max||0,Math.round(dt));await new Promise(r=>setTimeout(r));tY=performance.now();}};const AL=(...a)=>{const L=addLabel(...a);L.tile=id;st.nlab=(st.nlab||0)+1;return L;};const T0=performance.now(),st=TILE_ST[id],grp=new THREE.Group(),lab=[];grp.visible=false;scene.add(grp);
   const G={U:[],H:[],F:[],Z:[],Q:[],road:[],river:[]},rail=[],P3=[],P1=[],rw={paved:[],grass:[]};
   const pl=d.places||{},cities=(pl.cities||[]).filter(([,lo,la])=>!inRegion(lo,la)),towns=(pl.towns||[]).filter(([,lo,la])=>!inRegion(lo,la));
