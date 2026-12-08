@@ -27,7 +27,7 @@ Voorbeeld: `?les=5.7069,51.6564,1500,k;5.3914,51.4501,1500,w&tijd=6-1400&naam=Vo
 - **Tijd is leerstof.** Dezelfde plek geeft di 10:00 een ander antwoord dan za 14:00 (CTR dicht → RMZ). De tijd uit de link geldt alleen tijdens de les.
 - **Geen server, niets opgeslagen.** Alles zit in de URL; de les schrijft niets in localStorage en raakt quizniveau en -score niet.
 - **Soort hier niet te stellen** (bv. te weinig afleiders, of 'wat regelen' waar klaring nodig is) → 'klaring nodig?', dat kan overal.
-- **Uitslag:** `x van n goed` plus per stop goed/fout met plek en soort; bij fout het goede antwoord. 'Nog een keer' en 'Klaar'.
+- **Uitslag:** `x van n goed` plus per stop goed/fout met plek en soort; bij fout het goede antwoord. 'Opnieuw', 'Deel uitslag' en 'Klaar'.
 
 ## Waar past het in de flow, welke schermen raakt het
 - Ingang = de link. **Geen nieuwe knop** op start, bovenbalk, ⚙ of sonde (less is more, #99). Koude start loopt zoals de routebriefing-link:
@@ -58,7 +58,7 @@ De instructeur maakt de les zonder zelf een link te typen.
 - **Voorbeeld:** de lesmaker toont per plek wat de leerling te zien krijgt en wat het goede antwoord is op het gekozen tijdstip, uit dezelfde `qzAsk`.
   De instructeur ziet dus vooraf wat de sonde zegt, en ook wanneer een vraag op die plek niet kan (dan staat erbij welke vraag de leerling krijgt).
 - **Stap 2, delen:** naam (mag leeg), vinkje 'vaste tijd' (de tijd van de klok linksboven; het tijdmenu mag open naast de lesmaker), 'Link kopiëren'.
-  'Proberen' start de les zoals de leerling hem krijgt.
+  'Test de les' start de les zoals de leerling hem krijgt.
 - **Niets opgeslagen:** de les staat alleen in het geheugen tot de pagina sluit; opnieuw 'Les maken' openen toont hem weer.
 
 ### Schermvormen
@@ -88,4 +88,53 @@ wit op #d55e00 (3,9:1; cijfer 19 px vet = grote tekst, eis 3:1) · 2.5.8 alle ti
 3. *Standaard genomen:* de les telt niet mee voor quizniveau, sterren of hoedjes (beloning alleen voor eigen werk, en geen opslag).
 4. Open: wil je de vrije `naam` uit de link houden? Hij wordt als platte tekst getoond (max 40 tekens), maar iemand kan er elke tekst in zetten.
 5. *Standaard genomen (deel 2):* ingang onder ⚙ → Meer instellingen. Liever alleen via een link (bv. `?les=maak`) en geen knop? Zeg het.
-6. **Open (deel 2):** UX-ronde volgens `docs/UX-TESTEN.md` met testpanel is nog niet gedaan; screenshots op 4 vormen staan in de PR-thread bij Boyd.
+6. **Open (deel 2):** jouw blik op de screenshots (UX-TESTEN stap 7). Het testpanel is gedaan, zie hieronder.
+
+## Testpanel 8 dec (4 rollen, Sonnet, alleen screenshots)
+Cijfers: leerling 6 · instructeur 6,5 · toegankelijkheid 6,5 · UX 6,5.
+
+**Verwerkt (door ≥ 2 testers genoemd):** '✕' naast '+' was onduidelijk en riskant → knop 'Plek wissen' met tekst, linksonder, weg van de hoogteknoppen ·
+hulpteksten te klein → ≥ 13 px en korter ('+ tik op de kaart' naast de chips) · voorbeeld herhaalde plek, hoogte en vraag → alleen plek en goed antwoord ·
+tekst bij 'vaste tijd' te lang en te abstract → 'Vaste dag en tijd: di 10:00' met één regel uitleg · alle knoppen even zwaar → één hoofdknop per stap
+(Delen, Link kopiëren), de rest omlijnd · leerling: 'tik de gemiste plekken aan' en 'stops overgeslagen' onduidelijk → eerste zin weg, tweede herschreven
+en alleen bij een kapotte link.
+
+**Niet verwerkt, voor Chris:**
+- Instructeur over termen in de bestaande quizvragen: 'klaring nodig' → 'klaring vereist', 'je hangt hier' → 'je vliegt hier', 'Nee, vrij' → 'geen klaring
+  nodig', 'sonde' is geen luchtvaartterm. Dit zijn teksten van de quiz (#29), niet van de les; eerst toetsen aan AIP en eerdere keuzes.
+- Leerling en UX: de kopregel 'Les · vraag 1/5 · plek · tijd' en 'Vereenvoudigd; de AIP is leidend' bij elke vraag mogen korter. De disclaimer blijft (grens 1);
+  de kopregel is die van de quiz.
+- Leerling: de gewone quizkaart scrolt op liggend na het antwoord (knop 'Volgende' onder de vouw, max 46% hoog). Voor de les is dit opgelost (zie ronde 3);
+  de gewone quiz is niet aangeraakt en is een punt voor de UX-ronde #97–#99.
+- Instructeur mist: een eigen toelichting per plek, de uitslag van de leerling terugzien (kan zonder server alleen als code of screenshot), AIP-verwijzing
+  bij een fout antwoord, terug naar een vorige vraag. Ideeën voor een vervolg, niet gebouwd.
+- Toegankelijkheid: plekken kiezen kan alleen door op de kaart te tikken (geen toetsenbord, lastig met een trillende hand), zoals bij sonde en routebriefing.
+
+## Testpanel ronde 2 en 3 (8 dec, zelfde 4 rollen)
+Cijfers ronde 2: leerling 7 · instructeur 7 · toegankelijkheid 7 · UX 6,5. Ronde 3: leerling 7 · instructeur 6,5 · toegankelijkheid 7 · UX 6,5.
+Ronde 4 (na de wijzigingen hieronder): leerling 7,5 · instructeur 6,5 · toegankelijkheid 7 · UX 7. Daarna gestopt: de resterende punten vragen een keuze van Chris.
+
+**Verwerkt na ronde 2:** wissen is terug te zetten ('Plek 3 gewist. Terugzetten') · stippen op de kaart als DOM-pin boven de labels, de gekozen plek groter ·
+het voorbeeld zegt 'Goed antwoord op di 10:00' zodat duidelijk is dat het een uitkomst is en geen invoer · de leerling kan zijn uitslag delen
+('Deel uitslag': deelmenu van de telefoon of klembord, alleen tekst, geen server) · uitslagknoppen op één rij.
+
+**Verwerkt na ronde 3:**
+- **Echte fout (leerling):** op een liggende telefoon viel 'Volgende' in de les na het antwoord onder de vouw. Oorzaak: de kaart is daar maar 276 px hoog en
+  antwoorden, uitleg en knop stonden onder elkaar. Nu staan de antwoorden liggend naast elkaar, verdwijnen na het antwoord de niet gekozen foute opties en
+  staat 'Volgende' naast de uitleg. Vangnet in `d_les`: na elk antwoord moeten 'Volgende' én de sonde-uitleg volledig in beeld staan (faalde eerst op p7l).
+- Uitslag toont bij een fout ook wat de leerling koos ('jij koos: …').
+- Kleur alleen (WCAG 1.4.1): het goede en het gekozen foute antwoord krijgen een ✓ of ✗ in de knop; '✓ Goed.' / '✗ Niet goed:' staat vet en groter.
+  Dit raakt ook de gewone quiz (alleen opmaak, geen tekst).
+- Lesmaker: 'Test de les' staat nu bij Delen, zodat stap 1 één hoofdknop heeft en op de kleine iPhone niets meer wordt afgekort ('Wis plek' voluit) ·
+  de tijdregel is één regel ('Vast op di 10:00 · andere tijd: klok linksboven').
+
+**Niet verwerkt, voor Chris (komt in elke ronde terug en houdt het cijfer rond de 7):**
+- Instructeur wil zien welke leerling wat deed. Zonder server en zonder accounts (privacyprincipe) kan dat alleen via 'Deel uitslag' van de leerling zelf.
+- Instructeur wil een les bewaren en later aanpassen. Nu: de link opnieuw openen is afspelen, niet bewerken. Vervolgidee: `?les=…&bewerk=1`.
+- Termen en lengte van de bestaande quizteksten en de disclaimer per vraag (zie boven).
+- Toegankelijkheid: kleine tekst van 13 tot 13,5 px in de bestaande quizkaart en 6 px tussen knoppen (huisstijl van `.xsbtn` en `.tourbtns`); bij 200% zoom
+  niet apart getest.
+- UX: 'Sluiten', 'Terug', 'Stop' en 'Klaar' zijn vier woorden voor weggaan; 'Stop' en 'Klaar' komen van de quiz.
+- Ronde 4, nieuw: zichtbaar label bij de keuzelijst 'soort vraag' en bij het naamveld (nu alleen aria-label) · de niet gekozen plekchips onderscheiden zich
+  vooral door vulling · 'tik op de kaart' mag opvallender · de leerling ziet bij een fout wel het goede antwoord en de sonde-uitleg, maar geen reden per fout antwoord ·
+  de instructeur mist een overzicht van alle plekken met vraag en antwoord vóór het delen ('Test de les' doet dat nu).
