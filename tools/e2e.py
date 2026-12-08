@@ -2216,7 +2216,7 @@ async def d_winch_sites(a):  # backlog 15 nov: schermvlieg-/lierterreinen ontbra
     hg = await a.v('v.HG'); ok(len(hg) >= 8, f'te weinig lierterreinen: {len(hg)}')
     h = next(x for x in hg if x['nm'] == 'Sterksel')
     await a.place(h['x'] - 3, h['n'], 1200, 90, paused=False)
-    for _ in range(150):
+    for _ in range(450):  # 8 dec: wachten op de melding (sim-tijd), niet op de klok; CI met landschap ±7 fps
         await a.wait(100)
         n = await a.v('v.NOTICE') or ''
         if n: break
@@ -2822,14 +2822,15 @@ async def d_feedback(a):  # #64 (Christian 3 dec, mijlpaal RT-groep): feedbackwe
         ok('5.390' in body and '51.450' in body, 'sonde: coördinaten ontbreken')
     await a.shot('feedback_sonde')
 
-async def d_tempo_start(a, acs=('glider',)):  # #8 (4 dec): geen tempoverlaging meer bij de start → toets op het standaardtempo (×10, ballon ×30); daarboven geeft de app direct de gewone waarschuwing. 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóór EHP29 → omkeren onmogelijk → direct mislukt). Klasse: elke vaste missie,
+async def d_tempo_start(a, acs=('glider',), part=None):  # part=(i,n): elke n-de missie (8 dec: met het 3D-landschap tekent SwiftShader in CI trager, motor > 360 s → gesplitst).  # #8 (4 dec): geen tempoverlaging meer bij de start → toets op het standaardtempo (×10, ballon ×30); daarboven geeft de app direct de gewone waarschuwing. 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóór EHP29 → omkeren onmogelijk → direct mislukt). Klasse: elke vaste missie,
     # elk toestel, op het hoogste tempo starten → (1) de omkeerafstand past vóór het eerste gebied op de koers; (2) zweef/motor: écht vliegen, bij de
     # eerste melding ▶, 2 s reactie, dan vol omdraaien → geen overtreding (een TRA als leerdoel mag je in). Alleen wat de gebruiker kan (▶, stuurknop), geen teleport.
     await a.hit('#modal [data-ac=motor]'); await a.frames(3)
     bad, n = [], 0
     for ac in acs:  # 4 dec: per toestel een eigen test (alle drie samen ±330 s, testpoort-grens 360 s)
         if (await a.v('v.ACTYPE')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
-        for mid in await a.ev('(ac)=>window.__vfr.MISSIONS.filter(m=>m.ac===ac).map(m=>m.id)', ac):
+        mids = await a.ev('(ac)=>window.__vfr.MISSIONS.filter(m=>m.ac===ac).map(m=>m.id)', ac)
+        for mid in (mids[part[0]::part[1]] if part else mids):
             await a.ev('(id)=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(v.MISSIONS.filter(x=>x.ac===v.ACTYPE&&x.id!==id).map(x=>x.id)));v.setTempo(v.TEMPOS.indexOf(v.ACTYPE==="balloon"?30:10));v.newTask()}', mid)
             await a.frames(2)
             r = await a.ev('()=>{const v=window.__vfr,P=v.PLANE,h=v.scanAhead(P.hdg*Math.PI/180,30);return {id:(v.MISSION||{}).id,ti:v.TEMPOS?null:null,t:+document.getElementById("tChip").textContent.replace(/[^0-9]/g,""),need:v.turnNeed(+document.getElementById("tempo").value),d:h&&h.d,f:h&&h.f.ident}}')
@@ -2860,9 +2861,10 @@ async def d_tempo_start(a, acs=('glider',)):  # #8 (4 dec): geen tempoverlaging 
     ok(not bad, f'tempo bij missiestart: niet op tijd om te keren: {bad}')
 
 
-async def d_tempo_start_motor(a): await d_tempo_start(a, ('motor',))
+async def d_tempo_start_motor(a): await d_tempo_start(a, ('motor',), (0, 2))
+async def d_tempo_start_motor2(a): await d_tempo_start(a, ('motor',), (1, 2))
 async def d_tempo_start_balloon(a): await d_tempo_start(a, ('balloon',))
-TEMPO_EXTRA = [('tempo bij missiestart: omkeren past (motor)', d_tempo_start_motor), ('tempo bij missiestart: omkeren past (ballon)', d_tempo_start_balloon)]
+TEMPO_EXTRA = [('tempo bij missiestart: omkeren past (motor)', d_tempo_start_motor), ('tempo bij missiestart: omkeren past (motor, deel 2)', d_tempo_start_motor2), ('tempo bij missiestart: omkeren past (ballon)', d_tempo_start_balloon)]
 async def d_label_near_air(a):  # 0j (Christian 1 dec, A55): 'ik moet er bovenop zitten voor een luchtruimlabel, dorpen op 50 km zie ik wel'.
     # Klasse: luchtruim dichtbij gaat vóór plaatsen ver weg. (1) vliegen: 3 km buiten de rand van een CTR (wegvliegend, dus niet 'vooruit') = dichtbij;
     # (2) kaart, ingezoomd: een luchtruimlabel op 30 km in beeld staat er (plaatsen/herkenningspunten blijven: Christian 1 dec, oriëntatie).
@@ -3267,6 +3269,9 @@ async def d_tilt_notice_bend(a):  # Christian 25 nov: melding midden in een boch
         ok(not await a.v('v.PAUSED'), f'{cause}: ▶ hervat niet')
         h0 = await a.v('v.PLANE.hdg'); await hold(25, 0, 1500)
         dh = (((await a.v('v.PLANE.hdg')) - h0 + 540) % 360 - 180)
+        for _ in range(6):  # 8 dec (CI, landschap): bij > 100 ms per frame loopt de sim trager dan de klok (dt ≤ 0,1 s); de test bewaakt 'de bocht gaat door', niet de snelheid
+            if dh > 8: break
+            await hold(25, 0, 500); dh = (((await a.v('v.PLANE.hdg')) - h0 + 540) % 360 - 180)
         ok(dh > 8 and await a.v('v.TAX.r') > .2, f'{cause}: na ▶ midden in de bocht gaat de bocht niet verder (Δkoers {dh:.0f}°, TAX.r {await a.v("v.TAX.r")})')
         await hold(0, 0, 900); ok(abs(await a.v('v.TAX.r')) < .01, f'{cause}: rechtop houden = niet meer rechtuit (nulstand verschoven)')
     # Christian 26 nov: hetzelfde voor stijgen en dalen (telefoon naar je toe/van je af) midden in een klim of daling
