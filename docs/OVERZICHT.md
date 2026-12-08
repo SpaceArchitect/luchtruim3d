@@ -16,6 +16,7 @@
 - Eindmelding past op kleine iPhone (#93), Token Monster, les-link
 
 ## Wacht op jou
+- Namen voor de soorten missies (#103): **Missies · Oefenvluchten · Dagopdracht**? (ja/nee; uitleg `docs/ONTWERP-103.md`)
 - Je ja op het menu (zie boven) · een A55-meting (zie boven)
 - Antwoord van Stichting Aviosim (NL2000): plak het in de chat of zet het in een issue; ik kan je mail niet lezen
 - FAA: niets meer van jou nodig; ik start de vergelijkingsweek (#105)
