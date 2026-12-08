@@ -1223,7 +1223,7 @@ async def d_hg_ring_ground(a):  # Christian 25 nov: grondring van lier-/zweef-/m
       for(const rg of rings){const p=rg.getWorldPosition(new T.Vector3());let best=null,bd=1e9;
         for(const c of cyl){const q=c.getWorldPosition(new T.Vector3()),d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){bd=d;best=c;}}
         const bb=new T.Box3().setFromObject(best),foot=bb.min.y;
-        if(Math.abs(foot-p.y)>.003||p.y<.004||p.y>.02)bad.push([best.userData.hg,+p.y.toFixed(3),+foot.toFixed(3)]);}
+        const g=v.terrY(p.x,-p.z);/* #19: 'op de grond' = op het reliëf */if(Math.abs(foot-p.y)>.003||p.y-g<.004||p.y-g>.02)bad.push([best.userData.hg,+p.y.toFixed(3),+foot.toFixed(3)]);}
       return {n:rings.length,bad:bad.slice(0,5)};}''')
     ok(r['n'] > 10, f'te weinig grondringen: {r["n"]}')
     ok(not r['bad'], f'ring niet op de cilindervoet/grond (naam, ring-y, voet-y in km): {r["bad"]}')
