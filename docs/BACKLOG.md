@@ -46,7 +46,7 @@
 - **#71** · 2 SP · **Vrijstellingen per toestel uit de AIP: rest** — open: lierstart-tip (transponder pas aan na loskoppelen, ENR 1.6), paraglider/paramotor-vrijstelling TMZ (ENR 1.2 §4) zodra die toestellen komen. Vangnet: per regel een test zoals d_tmz_glider_free.
 
 ### Epic — UI: less is more
-- **#99** · 3 SP · **Knoppen-inventaris** — telling per scherm × 4 vormen + 8 kandidaten in `docs/KNOPPEN-99.md` (op `claude/93-eindmelding`). Open: één UX-ronde (UX-expert, testers met een beperking, WCAG), dan Christian. Vangnet: aantal knoppen per scherm mag dalen, niet stijgen. (Christian 7 dec)
+- **#99** · 3 SP · **Knoppen-inventaris** — telling per scherm × 4 vormen + 8 kandidaten in `docs/KNOPPEN-99.md` (op `claude/93-eindmelding`). Open: één UX-ronde (UX-expert, testers met een beperking, WCAG), dan Christian. Neem mee: 'Les maken' (PR 69) staat onderaan ⚙ › Meer instellingen en is niet te vinden (Christian 8 dec). Vangnet: aantal knoppen per scherm mag dalen, niet stijgen. (Christian 7 + 8 dec)
 - **#98** · 3 SP · **Grote letters en hoog contrast: nog nodig?** — eerst meten of de standaard WCAG 2.2 AA haalt (contrast 4,5:1, niet-tekst 3:1, tekst 200%, doelgrootte); zo ja → Aa wordt één knop (alleen vergroten). Varianten + UX-ronde met #99; Christian beslist. Vervangt #26. Vangnet: contrastmeting in de suite. (Christian 1 + 7 dec)
 - **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, ✕ bij toestel wisselen op 320 px, labels aan de schermrand afgekapt, jargon in de sonde; daarna testpanel opnieuw.
 - **#77** · 2 SP · **Minder knoppen: rest** — lagen per soort als één balk, hoedjes/relax heroverwegen. Gaat op in #99.
