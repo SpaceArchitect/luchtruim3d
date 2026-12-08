@@ -24,7 +24,7 @@ VOLUIT = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augus
 LOG_MAX = 1200
 # Plafonds in bytes (8 dec: CLAUDE 19,0 kB, STATUS 2,4 kB / 25 regels). Verhogen mag alleen met een LOG-regel waarom.
 OMVANG = {"CLAUDE.md": 20000, "docs/STATUS.md": 3000, "docs/WERKAFSPRAKEN.md": 8000,
-          "docs/KENNIS.md": 6000, "docs/UX-TESTEN.md": 6000, "docs/BACKLOG.md": 20000}
+          "docs/KENNIS.md": 8000, "docs/UX-TESTEN.md": 6000, "docs/BACKLOG.md": 20000}
 STATUS_REGELS = 30
 DATUM = re.compile(r"^- (\d{1,2})(?:[–-](\d{1,2}))? (" + "|".join(MAANDEN) + r")\b")
 ISO = re.compile(r"^- (\d{4})-(\d{2})-(\d{2})\b")

@@ -35,3 +35,20 @@ vinden; liggend minder overzichtelijk. Boyd: kon het doel van zijn opdracht niet
 - **Toestelmodellen: alleen gladde modellen** (variant A, geen accenten of zwarte randlijnen), ook later in de hangaar (Christian 5 dec, #39 punt 5).
 - **UDP in de AIP** = *uniform daylight period* (GEN 2.7: 15 min vóór zon op tot 15 min na zon onder op 52°N 005°E). In ENR 5.5 'Time of ACT: UDP' = mogelijk actief overdag; het betekent niet 'dagelijks bekendgemaakt' (fout gecorrigeerd 6 dec).
 - **VFR-transitiehoogte 3500 ft** in de hele Amsterdam FIR (IFR 3000 ft); boven 3500 ft VFR op een FL bij de magnetische koers (ENR 1.7 §1.1, §3.2, §3.4) — gecontroleerd 6 dec bij de AIP-toets van PR 38.
+
+## Hoe vfr3d.nl live data ophaalt (gelezen 8 dec, repo Fuchur777/vfr3d-nl, op uitnodiging van Frank)
+*Geen licentiebestand in zijn repo → alles voorbehouden: alleen ideeën, geen code overnemen (grens 3).*
+- **NOTAMs:** FAA NMS-API (`api-nms.aim.faa.gov`), OAuth client-credentials (client-id/secret na toegangsverzoek), opvragen per cirkel van max. 100 NM (NL = één cirkel rond 52,2N 5,3E), antwoord direct als GeoJSON. Limiet ±1 verzoek per 3 min → hij haalt 4× per dag op (00, 06, 18, 22 LT), via een Cloudflare Worker met KV-cache; bezoekers raken de FAA nooit direct.
+- **Indeling NOTAMs:** op Q-code (QR/QA = TRA/TSA/luchtruim, QW* = activiteiten, QOB/QOL = obstakels) plus trefwoorden in regel E (UAS, CRANE, WIND TURBINE, PARACHUTE…). Trigger-NOTAMs (Q..TT) weglaten: die kondigen alleen een AIP-wijziging aan. Vorm uit regel E ("WI 45M RADIUS CENTRED ON …") gaat voor de Q-regel-straal; landelijke NOTAMs met grote straal niet tekenen. Tijdschema's (regel D) omgezet naar vensters.
+- **FUA/EAUP:** de publieke NOP is een GWT-app zonder API; hij opent hem met een headless browser (Cloudflare Browser Rendering) en klikt de actieve EAUP/EUUP aan, ±11× per dag (elk uur 06–10 LT, verder elke 3 u). Bewaart ook het EAUP van morgen. `?debug` toont de ruwe tekst om de parser bij te werken als Eurocontrol het portaal wijzigt.
+- **Versheid als stoplicht:** groen/oranje/rood per bron, met reden en ophaaltijd; een GitHub Action draait elk uur en opent een issue zodra iets rood is (= ons vangnet tegen stil breken).
+- **Archief:** elke ophaalronde een jaar bewaard per kalenderdag (`?datum=`).
+- **Buurlanden:** vormen van TRA/TSA/D/R in BE/LU/DE uit openAIP (CC BY-NC).
+- **Verschil met ons:** hij toont 'vrijgegeven luchtruim' (groen) als Q-code én regel E zeggen dat het dicht/gedeactiveerd is. Wij tonen nooit 'inactief' (Christian 8 dec).
+
+## FAA NMS-API: toegang en voorwaarden (8 dec 2026, ticket INC0037604)
+- Toegang = eerst **testomgeving** `https://api-staging.cgifederal-aim.com/nmsapi/v1` (OAuth2 client-credentials). Productie pas na eigen validatie: mail 7-AWA-NAIMES@faa.gov.
+- **Limiet: 1 request per 3 minuten** (FAQ; daarboven HTTP 429). Dus: één brede vraag per run (cirkel rond NL of initial load), geen lus per veld; token 30 min geldig.
+- Sleutels zitten in een beveiligde xlsx in Christians mail; wachtwoord in een aparte mail. Alleen Christian opent dat en zet `NMS_CLIENT_ID`/`NMS_CLIENT_SECRET` als GitHub-secrets. Nooit in chat, repo of logs.
+- Meegestuurd (geen geheimen, bruikbaar): nms-api.yaml (OpenAPI), curl-voorbeelden, SoapUI-project, voorbeeld-JSON/XML, FAQ-pdf.
+- **Terms of Service (versie 7 okt 2026):** doorgeven van de data mag, maar **je mag het niet 'FAA-data' noemen**. In de app dus niet 'bron: FAA'; wel bv. 'NOTAMs uit de internationale NOTAM-uitwisseling, opgehaald <tijd> · LVNL/AIP is leidend'. Geen garantie op volledigheid of juistheid; de FAA kan de dienst zonder bericht stoppen → app moet zonder NOTAM-laag blijven werken. Opzeggen/geschillen via 7-AWA-NAIMES@faa.gov.
