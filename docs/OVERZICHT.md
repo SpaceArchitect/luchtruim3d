@@ -1,16 +1,16 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 8 dec 2026, 18:20.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 8 dec 2026, 18:35.*
 
 ## Live (luchtruim3d.nl)
 - Landschap in 3D (8 dec): reliëf, bos en heide, daken, duinen en strand.
 
 ## Vanavond (sessie 22:47), op volgorde
 1. **#101** fps-daling sinds het landschap: meten, dan het zwaarste onderdeel lichter
-2. **#102** Loonse en Drunense Duinen
-3. **#15** missies voor heel NL (vóór Mexico, 15 dec)
-4. **#103** volgorde en soorten missies
-5. UX-ronde: knoppen, contrast, vervaging (#97/#98/#99)
+2. **#99** ⚙-menu opschonen: elke instelling één keer, dubbele en nutteloze knoppen weg (jij ziet vóór/na)
+3. **#102** Loonse en Drunense Duinen
+4. **#15** missies voor heel NL (vóór Mexico, 15 dec)
+5. **#103** volgorde en soorten missies
 
 ## Klaar voor de volgende live-gang (nog niet op luchtruim3d.nl; preview: raw.githack.com/SpaceArchitect/luchtruim3d/develop/index.html)
 - **#93** eindmelding past op kleine iPhone en liggend: akkoord Christian 8 dec, PR 74
