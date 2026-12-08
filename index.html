@@ -902,7 +902,7 @@ const OSM=DATA.osm.trim().split('\n').map(l=>l.split('|'));
 const lmGroup=new THREE.Group();scene.add(lmGroup);
 // ---------- landingsbanen (OSM aeroway=runway): verhard donkergrijs, gras lichtgroen ----------
 const rwGroup=new THREE.Group();scene.add(rwGroup);
-{const paved=new THREE.MeshBasicMaterial({color:0x50565d}),grass=new THREE.MeshBasicMaterial({color:0x6fae3f});
+{const paved=new THREE.MeshBasicMaterial({color:0x50565d}),grass=new THREE.MeshBasicMaterial({color:0x6fae3f});paved.userData.noTree=grass.userData.noTree=2;/* #106: baan gumt bos, heide én daken uit (2 = na heide/bebouwing in de boskaart) */
  for(const l of DATA.rwdata.trim().split('\n')){const a=l.split('|');if(a.length<7)continue;
   const pts=a[6].split(' ').map(s=>proj(...s.split(',').map(Number)));const isGrass=a[2]==='grass',W=Math.max(.09,(+a[3]||(isGrass?30:45))/1000*2.5);
   for(let i=1;i<pts.length;i++){const [x0,n0]=pts[i-1],[x1,n1]=pts[i],L=Math.hypot(x1-x0,n1-n0);if(L<.005)continue;
@@ -1000,7 +1000,7 @@ const TM={urb:new THREE.MeshBasicMaterial({color:0xcdcac6,side:THREE.DoubleSide,
   river:new THREE.MeshBasicMaterial({color:0x6fa8dc,side:THREE.DoubleSide,depthWrite:false}),paved:new THREE.MeshBasicMaterial({color:0x50565d}),grass:new THREE.MeshBasicMaterial({color:0x6fae3f}),
   rail:new THREE.LineBasicMaterial({color:0x2d2f33,depthWrite:false}),railW:new THREE.LineDashedMaterial({color:0xffffff,dashSize:.25,gapSize:.25,depthWrite:false}),
   pw3:new THREE.LineBasicMaterial({color:0x8f949b})/* Christian 8 dec: lichter */,pw1:null};TM.pw1=TM.pw3;/* één kleur hoogspanning (Christian 7 dec) */
-TM.forest.userData.lc=1;for(const k of ['heath','sand','urb','lake','road','river','paved','grass'])TM[k].userData.noTree=true;TM.heath.userData.lc=2;TM.sand.userData.lc=3;TM.urb.userData.lc=5;
+TM.forest.userData.lc=1;for(const k of ['heath','sand','urb','lake','road','river','paved','grass'])TM[k].userData.noTree=true;TM.paved.userData.noTree=TM.grass.userData.noTree=2;TM.heath.userData.lc=2;TM.sand.userData.lc=3;TM.urb.userData.lc=5;
 for(const m of Object.values(TM))terr(m,!m.isLineBasicMaterial);/* #19: alle tegelmaterialen volgen het reliëf, ook wat pas later in een tegel komt (d_relief) */
 /* #20 bomen (Christian 7 dec, 'MSFS 2004'): autogen-bos rond het toestel. Eén vaste InstancedMesh (N×N kegelboompjes op een raster van 70 m) schuift met
    de camera mee; de vertex shader kiest per rastercel een vaste plek (hash, dus bomen 'zwemmen' niet), zoekt in de boskaart of daar bos is (anders grootte 0)
@@ -1012,7 +1012,7 @@ FOREST.cam.up.set(0,0,-1);FOREST.scene=new THREE.Scene();FOREST.seen=new WeakSet
 /* boskaart in een eigen mini-scène: per bos-/heide-/watervlak een tweede Mesh met dezelfde geometrie (geen nieuwe buffer), wit = bos, zwart (erna) = uitgummen.
    Zo loopt een boskaart alleen deze vlakken langs, niet de hele scène (8 dec: d_missions_flown werd te traag op hoog tempo) */
 function maskAdd(o,forest){if(!o.geometry||FOREST.seen.has(o))return;FOREST.seen.add(o);o.updateWorldMatrix(true,false);const hz=!forest&&[].concat(o.material).some(x=>x.userData.lc===2),ub=!forest&&[].concat(o.material).some(x=>x.userData.lc===5);/* #20: heide = groen kanaal (struikjes), bebouwing = blauw (daken) */const m=new THREE.Mesh(o.geometry,forest?FOREST.white:hz?FOREST.heath:ub?FOREST.urb:FOREST.black);
-  m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorld.copy(o.matrixWorld);m.renderOrder=forest?0:hz?2:ub?3:1;m.frustumCulled=false;FOREST.scene.add(m);FOREST.dirty=true;}
+  m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorld.copy(o.matrixWorld);m.renderOrder=forest?0:hz?2:ub?3:[].concat(o.material).some(x=>x.userData.noTree===2)?4:1;m.frustumCulled=false;FOREST.scene.add(m);FOREST.dirty=true;}
 const FU={uTC:{value:new THREE.Vector2()},uTN:{value:FOREST.N},uTSp:{value:FOREST.sp},uTSc:{value:new THREE.Vector2(.045,.09)},uFM:{value:FOREST.rt.texture},uFB:{value:new THREE.Vector3(0,0,FOREST.size)}};
 const treeGeo=(()=>{const g=new THREE.ConeGeometry(.5,1,4,1,true);g.translate(0,.5,0);const nrm=g.attributes.normal,col=[];const L=new THREE.Vector3(-.55,.6,.58).normalize();
   for(let i=0;i<nrm.count;i++){const d=Math.max(0,nrm.getX(i)*L.x+nrm.getY(i)*L.y-nrm.getZ(i)*L.z);const k=.55+.55*d;col.push(.2*k,.36*k,.2*k);}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));

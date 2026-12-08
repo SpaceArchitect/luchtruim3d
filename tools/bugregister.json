@@ -6,6 +6,9 @@
     ],
     "kantel-bug (P1-6)": [
       "d_tilt*"
+    ],
+    "bug #106 bomen door het kruis van Malden": [
+      "d_no_tree_runway"
     ]
   },
   "gaten": {
