@@ -1,6 +1,6 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 8 dec 2026 18:40 (chat Christian). Backlog: **`docs/BACKLOG.md`** (enige lijst). Overzicht voor Christian: **`docs/OVERZICHT.md`**. Volgorde: **AIRAC → bugs → rest**. Elke sessie door tot ±25 SP (CLAUDE.md). UI/UX-werk: **`docs/UX-TESTEN.md`**.*
+*Bijgewerkt: 8 dec 2026 21:00 (chat Christian). Backlog: **`docs/BACKLOG.md`** (enige lijst). Overzicht voor Christian: **`docs/OVERZICHT.md`**. Volgorde: **AIRAC → bugs → rest**. Elke sessie door tot ±25 SP (CLAUDE.md). UI/UX-werk: **`docs/UX-TESTEN.md`**.*
 
 ## Live
 - https://luchtruim3d.nl = `main` **df20d18 (8 dec ±09:15, PR 66)**: **landschap in 3D** (#18–#20: reliëf heel NL, autogen-bos/heide/daken, duinen + strand, AGL op het maaiveld), eerder die ochtend #80 corridor-missies (PR 65), #94/#86/#92 (PR 59), #96 (PR 57). Terugdraaien: `release/2026-12-08d` (vóór landschap), `-08c`, `-08b`, `-08`.
@@ -13,6 +13,13 @@
 - **#99 ⚙-menu opschonen** naar top 5 plek 2: elke instelling één keer, dubbele/nutteloze knoppen weg, 'Toon tot' en 'Ik vlieg tot'-keuzelijsten weg (besluit), 'Les maken' vindbaar. Christian ziet vóór/na-screenshots vóór live.
 - **#104** eigen lessen terugzien/aanpassen (link blijft de drager; aanpassen = nieuwe link, geen server: akkoord Christian).
 - Starthoogte: geen wijziging (LOG 8 dec). Nieuw: `docs/OVERZICHT.md`, elke sessie bijwerken en ook naar main.
+
+## Chat Christian 8 dec 20:35–21:00: live data (verwerkt in CLAUDE.md grens 1, BACKLOG, LOG, KENNIS)
+- **Grens 1 verbreed:** NOTAMs mogen uit de FAA NMS-API (Christian mailt notams@faa.gov om toegang) of EasyVFR; EAUP/EUUP uit de publieke NOP (eerst gebruiksvoorwaarden checken). Altijd bron, geldig-tijd en opgehaald-tijd.
+- **Nooit 'inactief'/'vrij'.** Wel: kort 'niet in EAUP 06:00 · check zelf', aantikken = volledige zin; volume gedimd, nooit groen (#13).
+- **#105 nieuw:** een week FAA ↔ EasyVFR/Homebriefing vergelijken, start zodra FAA-toegang er is. #65 klaar, #11 wacht niet meer op Frank/NOP Office.
+- Franks methode (FAA client-credentials, headless browser op de NOP, stoplicht + Action die een issue opent): `docs/KENNIS.md`. Zijn repo heeft geen licentie → alleen ideeën (grens 3).
+- Geen prioriteitswijziging: de top 5 hieronder blijft; #11 (spike NOP, 2 SP) mag erbij als er ruimte over is.
 
 ## Half af
 - Landschap: open in BACKLOG #19/#20 (luchtruim-GND bij hoge terreinen), #100 OSM-percelen (P3). SwiftShader in CI is met het landschap ±25% trager: klokgevoelige tests zijn omgezet naar sim-tijd; motor-uitvliegen en motor-tempo in 2 delen.
