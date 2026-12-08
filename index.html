@@ -1008,9 +1008,11 @@ treeMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,TU,FU);
 float h1=lcH(cell),h2=lcH(cell+17.31),h3=lcH(cell+3.17);vec2 pn=(cell+0.5+vec2(h1-0.5,h2-0.5)*0.85)*uTSp;
 vec2 muv=(pn-uFB.xy)/uFB.z;float m=(muv.x>0.0&&muv.x<1.0&&muv.y>0.0&&muv.y<1.0)?texture(uFM,muv).r:0.0;
 float dd=length(pn-uTC)/(uTN*0.5*uTSp);float s=step(0.5,m)*(1.0-smoothstep(0.7,1.0,dd));
-vec3 tp=vec3(pn.x,terrH(vec2(pn.x,-pn.y)),-pn.y)+transformed*vec3(uTSc.x*(0.75+0.5*h3),uTSc.y*(0.7+0.6*h1),uTSc.x*(0.75+0.5*h3))*s;
-vTr=h3;vec4 mvPosition=viewMatrix*vec4(tp,1.0);gl_Position=projectionMatrix*mvPosition;`);
-  sh.fragmentShader='varying float vTr;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=0.8+0.4*vTr;\n#include <opaque_fragment>');};
+float dec=step(0.55,lcH(cell+9.7));/* #20: ±45% loofbomen: breder, lager, lichter groen (zelfde kegel, geen extra geometrie) */
+vec3 sc=mix(vec3(0.75+0.5*h3,0.7+0.6*h1,0.75+0.5*h3),vec3(1.25+0.6*h3,0.45+0.3*h1,1.25+0.6*h3),dec);
+vec3 tp=vec3(pn.x,terrH(vec2(pn.x,-pn.y)),-pn.y)+transformed*vec3(uTSc.x,uTSc.y,uTSc.x)*sc*s;
+vTr=h3+dec*2.0;vec4 mvPosition=viewMatrix*vec4(tp,1.0);gl_Position=projectionMatrix*mvPosition;`);
+  sh.fragmentShader='varying float vTr;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','float dc=step(1.5,vTr),hv=vTr-2.0*dc;outgoingLight*=0.8+0.4*hv;outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.18,1.12,0.9),dc);\n#include <opaque_fragment>');};
 treeMat.customProgramCacheKey=()=>'trees';
 const trees=new THREE.Mesh(treeGeo,treeMat);trees.frustumCulled=false;trees.name='trees';scene.add(trees);
 /* boskaart opnieuw tekenen als het middelpunt > 2 km verschoven is of er een tegel met bos bij kwam */
