@@ -1416,6 +1416,24 @@ async def d_disclaimer(a):  # #82 (grens 1, Christian 6 dec optie c): 'alleen vo
       return {txt:c?c.textContent:'',inPanel:!!(c&&c.closest('#panel')),meta:m?m.content:''}}''')
     ok(cr['inPanel'] and all(n in cr['txt'] for n in ('Christian', 'Boyd')), f'makersregel ontbreekt bij Over in ⚙: {cr}')
     ok(all(n in cr['meta'] for n in ('Christian', 'Boyd')), f'meta author ontbreekt: {cr}')
+    # easter egg (Boyd 8 dec): 5× snel tikken op de makersregel → Token Monster vliegt over; vangt niets af (pointer-events) en ruimt zich op
+    await a.ev("()=>{const m=document.getElementById('moreSet');if(m&&m.contains(document.getElementById('credits')))m.open=true}")
+    loc = a.pg.locator('#credits'); await loc.scroll_into_view_if_needed(timeout=3000); await a.wait(200)
+    b = await loc.bounding_box(); ok(b, 'makersregel heeft geen box')
+    ok(await a.ev("([x,y])=>document.elementFromPoint(x,y)?.id", [b['x'] + b['width'] / 2, b['y'] + b['height'] / 2]) == 'credits', 'makersregel niet aantikbaar')
+    for _ in range(5):
+        x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+        if a.touch: await a.pg.touchscreen.tap(x, y)
+        else: await a.pg.mouse.click(x, y)
+        await a.wait(60)
+    eg = await a.ev("()=>{const d=document.getElementById('egg');return d?{pe:getComputedStyle(d).pointerEvents,cookies:d.querySelectorAll('.ck').length}:null}")
+    ok(eg and eg['pe'] == 'none' and eg['cookies'] >= 5, f'5× tikken op de makersregel: geen Token Monster met koekjessleep: {eg}')
+    await a.ev("()=>{const d=document.getElementById('egg');d.getAnimations().forEach(x=>x.finish())}"); await a.frames(3); await a.wait(200)
+    ok(await a.ev("()=>!document.getElementById('egg')"), 'Token Monster blijft na de overvlucht in beeld')
+    if not a.touch:  # en op desktop 'oreo' typen
+        await a.pg.keyboard.type('oreo'); await a.frames(2)
+        ok(await a.ev("()=>!!document.getElementById('egg')"), "'oreo' typen laat het Token Monster niet overvliegen")
+        await a.ev("()=>{const d=document.getElementById('egg');d&&d.getAnimations().forEach(x=>x.finish())}"); await a.frames(3)
     await a.hit('#btnPanel')
     await a.hit('#btnMode'); await a.wait(800); await check('vliegen (missie klaar)')
     await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false;v.hudTick()}'); await check('vliegen')
