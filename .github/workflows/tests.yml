@@ -100,7 +100,7 @@ jobs:
         run: python -u tools/e2e.py --forms desk -k ${{ matrix.test }}
 
   testpoort:
-    if: always()
+    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)  # concept-PR: geen testpoort (anders rood op overgeslagen jobs; 8 dec PR 64)
     needs: [changes, suite, uitvliegen]
     runs-on: ubuntu-latest
     steps:
