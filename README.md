@@ -1,6 +1,6 @@
 # Luchtruim in 3D
 
-Educatieve webtool die het Nederlandse VFR-luchtruim (regio Eindhoven) in 3D laat zien, met een kaartmodus en een vliegmodus.
+Educatieve webtool die het Nederlandse VFR-luchtruim in 3D laat zien, met een kaartmodus en een vliegmodus.
 
 Gemaakt door Christian (SpaceArchitect) en Boyd (Blender IT).
 

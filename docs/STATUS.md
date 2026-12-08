@@ -1,27 +1,41 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 7 dec 2026 ±12:30 (geplande sessie za 6 dec avond). Backlog: **`docs/BACKLOG.md`** (enige lijst). Volgorde: **AIRAC → bugs → rest**. Elke sessie door tot ±25 SP (CLAUDE.md). UI/UX-werk: **`docs/UX-TESTEN.md`**, met bovenaan de regel **"De UI staat"** (Christian 6 dec): eerst een ontwerpnotitie, bestaande schermen niet verbouwen, screenshots vóór de PR. **Begin en eind van elke sessie: GitHub-PR's en -issues doorlopen.** Samenwerking met Boyd: `docs/WERKAFSPRAKEN.md`. claude_chris mag zelf mergen en naar main pushen (Christian 6 dec).*
+*Bijgewerkt: 8 dec 2026 21:00 (chat Christian). Backlog: **`docs/BACKLOG.md`** (enige lijst). Overzicht voor Christian: **`docs/OVERZICHT.md`**. Volgorde: **AIRAC → bugs → rest**. Elke sessie door tot ±25 SP (CLAUDE.md). UI/UX-werk: **`docs/UX-TESTEN.md`**.*
 
 ## Live
-- https://luchtruim3d.nl = `main` **dbd3ebb (7 dec ±13:15)**: #88 missieoverzicht + 4/5-poort, #89, #81, #84-vangnet, Boyds #69 (uitvliegtests) en #49b (ballonregels AIP), WERKAFSPRAKEN v3. Terugdraaien: `release/2026-12-07c` (= 43e72d6).
+- https://luchtruim3d.nl = `main` **df20d18 (8 dec ±09:15, PR 66)**: **landschap in 3D** (#18–#20: reliëf heel NL, autogen-bos/heide/daken, duinen + strand, AGL op het maaiveld), eerder die ochtend #80 corridor-missies (PR 65), #94/#86/#92 (PR 59), #96 (PR 57). Terugdraaien: `release/2026-12-08d` (vóór landschap), `-08c`, `-08b`, `-08`.
 
-## ❗ Wacht op Christian
-1. **PR-overleg**: https://claude.ai/artifact/Ta6j4viU39UkbMMbwnzrtr. Per concept ja/aanpassen/nee; (a) RT-club staat ook als concept in Gmail (alleen [link RT-syllabus] invullen). Claude leest de keuzes met ArtifactData (collectie `feedback`).
+## ❗ Wacht op Christian (gebundeld)
+1. **PR-overleg** (zo 13 dec 10:00 in zijn agenda): https://claude.ai/artifact/Ta6j4viU39UkbMMbwnzrtr; daarna `feedback` uitlezen (ArtifactData), fase 0 bij akkoord.
+
+## Chat Christian 8 dec 18:00–18:35 (verwerkt in BACKLOG/LOG/OVERZICHT)
+- Gemerged naar develop, **nog niet live**: Token Monster (PR 73), les-link (PR 69). #93 akkoord → PR 74, mergen bij groen.
+- **#99 ⚙-menu opschonen** naar top 5 plek 2: elke instelling één keer, dubbele/nutteloze knoppen weg, 'Toon tot' en 'Ik vlieg tot'-keuzelijsten weg (besluit), 'Les maken' vindbaar. Christian ziet vóór/na-screenshots vóór live.
+- **#104** eigen lessen terugzien/aanpassen (link blijft de drager; aanpassen = nieuwe link, geen server: akkoord Christian).
+- Starthoogte: geen wijziging (LOG 8 dec). Nieuw: `docs/OVERZICHT.md`, elke sessie bijwerken en ook naar main.
+
+## Chat Christian 8 dec 20:35–21:00: live data (verwerkt in CLAUDE.md grens 1, BACKLOG, LOG, KENNIS)
+- **Grens 1 verbreed:** NOTAMs mogen uit de FAA NMS-API (mail verstuurd; FAA antwoordde 8 dec 21:50: test-API-key onderweg → Christian zet secrets `NMS_CLIENT_ID`/`NMS_CLIENT_SECRET`) of EasyVFR; EAUP/EUUP uit de publieke NOP (eerst gebruiksvoorwaarden checken). Altijd bron, geldig-tijd en opgehaald-tijd.
+- **Nooit 'inactief'/'vrij'.** Wel: kort 'niet in EAUP 06:00 · check zelf', aantikken = volledige zin; volume gedimd, nooit groen (#13).
+- **#105 nieuw:** een week FAA ↔ EasyVFR/Homebriefing vergelijken, start zodra FAA-toegang er is. #65 klaar, #11 wacht niet meer op Frank/NOP Office.
+- Franks methode (FAA client-credentials, headless browser op de NOP, stoplicht + Action die een issue opent): `docs/KENNIS.md`. Zijn repo heeft geen licentie → alleen ideeën (grens 3).
+- Geen prioriteitswijziging: de top 5 hieronder blijft; #11 (spike NOP, 2 SP) mag erbij als er ruimte over is.
+
+## Chat Christian 8 dec 22:25 (verwerkt in BACKLOG/LOG)
+- **#106 bug, eerstvolgende sessie:** bomen door het landingskruis van Malden; ook Terlet en alle velden in REGION (oorzaak in BACKLOG, fix ±1 regel + vangnet).
+- **#107 nieuwe epic 'Nederland moet op Nederland lijken'** (huizen, bruggen; MSFS 2004-stijl): stijgende lijn, steeds getoetst aan de A55-fps. Na #101. Erbij (22:30): #108 zweefvelden één look, #109 taxibanen/platformen, #110 heide. NL2000 overnemen pas na toestemming van het team (geen open-sourcelicentie gevonden).
 
 ## Half af
-- **#86 geparkeerd** tot #94 (generator niet deterministisch); code + test in `docs/wip/`.
-- **Boyds PR's 37, 38, 46**: wachten op develop-merge door Boyd (conflicten / #btnAc-fout uit #89, opgelost in PR 50). Na groen mergen (regel 13). Bij 46 eerst Christians 3 opmerkingen + TSA-tekst checken.
-- **#93**: ontwerp in `docs/ONTWERP-93.md`, nog geen code; eerst screenshots naar Christian.
-- **#91 PR-strategie**: overleg in Christians agenda zo 13 dec 10:00; daarna `feedback` uitlezen en fase 0 bouwen bij akkoord.
-- `wip/relief` (fps), `wip/test-split`, `wip/vindbaar-28nov`, `wip/nop-spike`.
+- Landschap: open in BACKLOG #19/#20 (luchtruim-GND bij hoge terreinen), #100 OSM-percelen (P3). SwiftShader in CI is met het landschap ±25% trager: klokgevoelige tests zijn omgezet naar sim-tijd; motor-uitvliegen en motor-tempo in 2 delen.
+- #99 knoppen-inventaris: `docs/KNOPPEN-99.md` (komt mee met PR 74).
+- `wip/relief` (oude proef, vervangen; mag weg bij opruimronde #2), `wip/test-split`, `wip/vindbaar-28nov`, `wip/nop-spike`.
 
 ## Eerstvolgende stappen
-0. **Volgende sessie (Christian 7 dec): heel NL, epic Procedureel landschap (#18 reliëf, #19 terrein als geometrie, #20 bodemsoorten).** Hij wil glooiende landschappen, bossen, heide en duinen zien. Eerst PR 55 (live 7 dec) afronden als die nog open staat.
-1. Sessiestart: eerst open PR's van de ander mergen als ze groen zijn (WERKAFSPRAKEN 13): nu 37, 38, 46 (wachten op develop-merge door Boyd).
-2. Zo 13 dec na het PR-overleg: `feedback` uitlezen (ArtifactData), fase 0 bouwen bij akkoord.
-3. #93 screenshots naar Christian (ontwerp staat), #92 testpoort zuiniger (akkoord Boyd), #88b campagne (eerst ontwerpnotitie), #80 deel 2, #78 scorebord, #15.
+1. Sessiestart: open PR's mergen als ze groen zijn (74, 72; WERKAFSPRAKEN 13).
+2. Top 5 uit BACKLOG: **#106 (bug)** · #101 fps · #99 ⚙-menu · #102 duinen · #15 missies heel NL · #103.
+3. Live-gang (volledige suite groen): Token Monster + les-link + #93; daarna #99 pas na Christians ja op screenshots.
 4. AIRAC-wissel 24 dec (#1), daarna opruimronde (#2).
 
 ## Werkwijze
-- Werkbranch → PR naar develop (testpoort ±35 min, 15 jobs) → zelf mergen bij groen → `release/<datum>` → main.
-- Lokaal één e2e-run tegelijk (3 parallel op 4 cores = elke test ±10× trager). 1 SP ≈ 10 M tokens (ccusage).
+- Werkbranch → PR naar develop (testpoort ±40 min; alleen docs = overgeslagen, #92) → zelf mergen bij groen → `release/<datum>` → PR develop→main.
+- Lokaal één e2e-run tegelijk; **e2e gebruikt poort 8766** (eigen screenshot-server op een andere poort, bv. 8767). 1 SP ≈ 10 M tokens (ccusage).
