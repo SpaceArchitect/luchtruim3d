@@ -1887,6 +1887,9 @@ async def d_relief(a):  # #18/#19 (Christian 7 dec: 'glooiende landschappen'): r
       return {n:seen.size,bad:bad.slice(0,8)}}""")
     ok(bad['n'] >= 10, f'te weinig grondmaterialen gevonden: {bad}')
     ok(not bad['bad'], f'grondmateriaal volgt het reliëf niet: {bad["bad"]}')
+    # Christian 8 dec (A55): de cirkel van zweefveld Malden lag over het toestel. Klasse: alleen landbedekking (lc/noTree) tekent zonder dieptetest
+    nd = await a.ev("()=>{const v=window.__vfr,o=new Set();v.scene.traverse(x=>{if(!(x.isMesh||x.isLine))return;for(const m of [].concat(x.material))if(m.userData.terr&&m.depthTest===false&&!m.userData.lc&&!m.userData.noTree)o.add((x.name||x.type)+':#'+(m.color?m.color.getHexString():''))});return [...o].slice(0,6)}")
+    ok(not nd, f'grondobject zonder dieptetest dat geen landbedekking is (tekent over het toestel): {nd}')
     # AGL-grenzen (ENR 5.5, bv. lierstart Malden 2300 ft AGL) liggen boven het echte maaiveld: AMSL = AGL + grond (#19)
     hg = await a.ev("()=>{const v=window.__vfr,h=v.HG.find(x=>x.ident==='EHAAGLD020');return h&&{top:h.top,ref:h.ref,gft:Math.round(h.gft),topA:Math.round(h.topA)}}")
     ok(hg and hg['ref'] == 'AGL' and hg['gft'] > 20 and abs(hg['topA'] - hg['top'] - hg['gft']) <= 1, f'AGL-grens Malden niet boven het maaiveld: {hg}')
