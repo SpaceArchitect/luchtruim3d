@@ -15,7 +15,7 @@
 - Starthoogte: geen wijziging (LOG 8 dec). Nieuw: `docs/OVERZICHT.md`, elke sessie bijwerken en ook naar main.
 
 ## Chat Christian 8 dec 20:35–21:00: live data (verwerkt in CLAUDE.md grens 1, BACKLOG, LOG, KENNIS)
-- **Grens 1 verbreed:** NOTAMs mogen uit de FAA NMS-API (Christian mailt notams@faa.gov om toegang) of EasyVFR; EAUP/EUUP uit de publieke NOP (eerst gebruiksvoorwaarden checken). Altijd bron, geldig-tijd en opgehaald-tijd.
+- **Grens 1 verbreed:** NOTAMs mogen uit de FAA NMS-API (mail verstuurd; FAA antwoordde 8 dec 21:50: test-API-key onderweg → Christian zet secrets `NMS_CLIENT_ID`/`NMS_CLIENT_SECRET`) of EasyVFR; EAUP/EUUP uit de publieke NOP (eerst gebruiksvoorwaarden checken). Altijd bron, geldig-tijd en opgehaald-tijd.
 - **Nooit 'inactief'/'vrij'.** Wel: kort 'niet in EAUP 06:00 · check zelf', aantikken = volledige zin; volume gedimd, nooit groen (#13).
 - **#105 nieuw:** een week FAA ↔ EasyVFR/Homebriefing vergelijken, start zodra FAA-toegang er is. #65 klaar, #11 wacht niet meer op Frank/NOP Office.
 - Franks methode (FAA client-credentials, headless browser op de NOP, stoplicht + Action die een issue opent): `docs/KENNIS.md`. Zijn repo heeft geen licentie → alleen ideeën (grens 3).

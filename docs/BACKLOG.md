@@ -94,11 +94,11 @@
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
 - **#45** · 2 SP · **Spike CORS/OAuth** — werkt de public API vanuit de browser, welke redirect-URI? **Wacht op EasyVFR** (Tim Peter).
-- **#105** · 3 SP · **Vergelijking FAA ↔ officiële NOTAMs (EH)** — Action haalt een week lang dagelijks de FAA-NOTAMs voor EHAA en de EH-velden op (na toegang via notams@faa.gov, mail Christian 8 dec); Christian legt er een paar keer EasyVFR/Homebriefing naast (handmatig kijken, nooit automatisch ophalen). Uitkomst in LOG: welke series/soorten ontbreken → go/no-go FAA als bron voor #46. (Christian 8 dec)
+- **#105** · 3 SP · **Vergelijking FAA ↔ officiële NOTAMs (EH)** — Action haalt een week lang dagelijks de FAA-NOTAMs voor EHAA en de EH-velden op (FAA antwoordde 8 dec: test-API-key onderweg; Christian zet hem als GitHub-secrets `NMS_CLIENT_ID`/`NMS_CLIENT_SECRET`, nooit in de chat of repo); Christian legt er een paar keer EasyVFR/Homebriefing naast (handmatig kijken, nooit automatisch ophalen). Uitkomst in LOG: welke series/soorten ontbreken → go/no-go FAA als bron voor #46. (Christian 8 dec)
 - **#46** · 8 SP · **NOTAM-laag bouwen** — NOTAM-gebieden als 3D-volumes met bron, tijd, attributie, disclaimer; series A, B, M en Z. Vangnet: zonder bron/login identiek; token nooit in storage; nooit 'inactief'; geldig-tijd en opgehaald-tijd zichtbaar.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
-- FAA NMS-API-toegang (#105) · EasyVFR (#45) · EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
+- FAA test-key (#105, toegezegd 8 dec) · EasyVFR (#45) · EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
 - Afgevallen (28 nov): Homebriefing, EAD Basic, EasyVFR4-desktopapp.
 
 ## Ideeën (niet gepland, geen SP)

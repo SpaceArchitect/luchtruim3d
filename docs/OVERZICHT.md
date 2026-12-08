@@ -20,7 +20,7 @@
 
 ## Wacht op jou
 - **PR-overleg** zo 13 dec 10:00
-- **Mail aan de FAA** (notams@faa.gov) voor toegang tot hun NOTAM-API; concept staat in de chat van 8 dec. Daarna start #105: een week vergelijken met EasyVFR/Homebriefing
+- **FAA-testsleutel** (toegezegd 8 dec): zodra hij binnen is, zet jij hem in GitHub › Settings › Secrets › Actions als `NMS_CLIENT_ID` en `NMS_CLIENT_SECRET` (niet in de chat plakken). Dan start #105: een week vergelijken met EasyVFR/Homebriefing
 
 ## Open PR's
 - **72** docs-check: bewaakt dat de backlog opgeruimd blijft
