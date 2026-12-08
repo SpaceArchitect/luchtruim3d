@@ -1,0 +1,14 @@
+{
+ "bbox": [
+  3.3,
+  50.7,
+  7.3,
+  53.6
+ ],
+ "w": 1097,
+ "h": 1290,
+ "cell_m": 250,
+ "step_m": 1.25,
+ "max_m": 319,
+ "bron": "Copernicus DEM GLO-30 (DSM), 20e percentiel per \u00b1240 m + vervaging; onder NAP = 0"
+}

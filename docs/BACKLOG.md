@@ -3,7 +3,7 @@
 **Volgorde (Christian 25 nov):** AIRAC-wissel → bugs → de rest, op prioriteit. Refinement door Claude, getoetst aan de noordster.
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** twee niveaus. **Epic** = kopje (een doel van meerdere sessies, zonder nummer). **Story** = genummerd punt eronder, één regel: `- **#nr** · SP · **titel** — wat en waarom. Vangnet: … (bron, datum)`. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #100**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #101**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Klaar = schrappen + één regel in `docs/LOG.md`; terugkerende punten: datum doorschuiven.
 Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
@@ -122,6 +122,7 @@ Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binn
 - **#61** · 100 SP · **Routebriefing in 3D** (Boyd 4 dec; was idee 'doorsnede A→B') — route aantikken via de sonde (🧭), hoogte + toestel kiezen → doorsnede langs de route, conflictlijst (klaring, oproepen, transponder/squawk, TRA = check NOTAM/AUP), voorstel voor een hoogte zonder klaring, omweg via de planner, camerarit en deellink (`?route=lon,lat;…&alt=&ac=`). Zelfde regels als sonde en planner. **Preview gebouwd (PR, Boyd 4 dec), wacht op Christians review**; daarna: Christian test op telefoon (camerarit), dan live. Vangnet: d_route_briefing (40 willekeurige routes tegen de regels, geen GPU-werk tijdens de rit, link = zelfde uitkomst).
 
 ## P3 — koers en groter werk
+- **#100** · 4 SP · **Akkers en grasland uit OSM** — Christian 8 dec: lage prio, 'voor nu is een biljardbord prima' (lappendeken van gelijke vierkantjes weg, grasland één kleur). Als het mag: echte percelen uit OSM (landuse=farmland/meadow/orchard, onregelmatige vormen) per tegel, licht gevarieerd, gedempt. Eerst grootte meten (tegels < 2 MB totaal). Vangnet: d_landcover uitbreiden.
 ### Epic — generator v2 (v1: docs/MISSIES.md)
 *Elke stap: alleen missies die de vlucht-check halen; nooit generatorwerk tijdens het vliegen (d_gen_bg_idle, d_smooth_flight).*
 - **#40** · 3 SP · **Leerdoel uit geraakte gebieden** — sonde langs de geplande route i.p.v. het doelgebied + plafond aan het aantal conflicten per niveau. Eerst: #41–#44 leunen erop.
