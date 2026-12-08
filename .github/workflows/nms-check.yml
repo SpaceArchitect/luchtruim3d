@@ -1,0 +1,48 @@
+name: nms-check
+# #105: werken de FAA NMS-API-secrets? Print alleen HTTP-codes en tellingen, nooit sleutels of token. Resultaat → docs/nms-check.txt op deze branch.
+on:
+  push:
+    branches: ['wip/nms-check']
+    paths: ['.github/workflows/nms-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Token + ping + EHAM
+        env:
+          ID: ${{ secrets.NMS_CLIENT_ID }}
+          SECRET: ${{ secrets.NMS_CLIENT_SECRET }}
+        run: |
+          H=https://api-staging.cgifederal-aim.com
+          {
+          echo "nms-check $(date -u +%FT%TZ)"
+          echo "secret ID gezet: $([ -n "$ID" ] && echo ja || echo NEE) · SECRET gezet: $([ -n "$SECRET" ] && echo ja || echo NEE)"
+          code=$(curl -s -o tok.json -w '%{http_code}' -X POST "$H/v1/auth/token" -d grant_type=client_credentials -u "$ID:$SECRET")
+          echo "token: HTTP $code"
+          python3 -c "import json;d=json.load(open('tok.json'));print('  status:',d.get('status'),'· verloopt in',d.get('expires_in'),'s · producten:',d.get('api_product_list'),'· token aanwezig:',bool(d.get('access_token')))" 2>/dev/null || echo "  (geen JSON)"
+          T=$(python3 -c "import json;print(json.load(open('tok.json')).get('access_token',''))" 2>/dev/null)
+          echo "ping: HTTP $(curl -s -o ping.txt -w '%{http_code}' "$H/nmsapi/v1/ping" -H "Authorization: Bearer $T") · $(head -c 200 ping.txt)"
+          c=$(curl -s -o n.json -w '%{http_code}' "$H/nmsapi/v1/notams?location=EHAM" -H "Authorization: Bearer $T")
+          echo "notams EHAM: HTTP $c · $(wc -c < n.json) bytes"
+          c=$(curl -s -o n2.json -w '%{http_code}' "$H/nmsapi/v1/notams?latitude=52.1&longitude=5.3&radius=100" -H "Authorization: Bearer $T")
+          echo "notams rond NL (100 NM): HTTP $c · $(wc -c < n2.json) bytes"
+          python3 - <<'P'
+          import json,re
+          for f in ['n.json','n2.json']:
+              t=open(f).read()
+              try: d=json.loads(t); print(f, 'keys:', list(d)[:8] if isinstance(d,dict) else type(d).__name__, '· aantal "id"-velden:', len(re.findall(r'"id"\s*:',t)))
+              except Exception: print(f,'geen JSON:',t[:150])
+          P
+          } > result.txt 2>&1
+          cat result.txt
+          rm -f tok.json
+      - name: Resultaat terugzetten
+        run: |
+          git config user.name "luchtruim3d-bot"; git config user.email "bot@luchtruim3d.nl"
+          mkdir -p docs; cp result.txt docs/nms-check.txt; git add docs/nms-check.txt
+          git commit -qm "nms-check resultaat" && git push origin HEAD:wip/nms-check
