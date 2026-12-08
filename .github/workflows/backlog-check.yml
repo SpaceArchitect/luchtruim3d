@@ -1,0 +1,19 @@
+name: backlog-check
+# BACKLOG-vorm bewaken (Christian 8 dec): klaar = schrappen, korte regels, unieke nummers. Zie tools/check_backlog.py.
+# Los van de testpoort, want docs-only PR's slaan die over (#92).
+on:
+  pull_request:
+    branches: [develop, main]
+    paths: ['docs/BACKLOG.md', 'tools/check_backlog.py', 'tools/test_check_backlog.py', '.github/workflows/backlog-check.yml']
+  push:
+    branches: [develop, main]
+    paths: ['docs/BACKLOG.md', 'tools/check_backlog.py', 'tools/test_check_backlog.py', '.github/workflows/backlog-check.yml']
+permissions:
+  contents: read
+jobs:
+  backlog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/test_check_backlog.py   # de check zelf: elke foutsoort valt
+      - run: python3 tools/check_backlog.py        # de echte backlog
