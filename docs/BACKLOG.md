@@ -29,7 +29,7 @@
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen.*
-- **#11** · 2 SP · **Spike publieke NOP** — EAUP/EUUP via het Eurocontrol Public Portal (GWT-RPC, geen open API). **Wacht op NOP Office** (mail Christian 28 nov) en op Franks route (#65). Uitkomst: go/no-go in LOG.
+- **#11** · 2 SP · **Spike publieke NOP** — EAUP/EUUP via het Eurocontrol Public Portal (GWT-RPC, geen open API). Franks route bekend (8 dec): hij schraapt de publieke NOP, draait al ±1 maand zonder onderhoud, defensiecollega's gebruiken het → spike mag nu, NOP Office (mail 28 nov) niet meer afwachten. Let op stil breken bij een portal-update: vangnet = melding als een dag geen nieuwe EAUP binnenkomt. Uitkomst: go/no-go in LOG.
 - **#12** · 4 SP · **Action data-aup** — alleen bij go uit #11: EAUP dagelijks na ±16 UTC, EUUP's hooguit 1×/uur, alleen EH. Vangnet: elke AUP-naam gekoppeld aan een volume.
 - **#13** · 5 SP · **Status in de app** — alleen bij go: positieve info met bron en tijd + disclaimer; ontbreekt of > 24 u oud → 'of het nu actief is weet deze app niet'. Planner blijft TRA's als actief rekenen. Vangnet: nooit-inactief, verouderde data, 4 vormen.
 
@@ -73,7 +73,6 @@
 - **#39** · 2 SP · **Cookieloze teller** — opties naast elkaar, Christian kiest; + privacytekst. (OPDRACHT-23nov §F)
 - **#60** · 0,5 SP · **Oude branches eenmalig opruimen** — voorstel ligt bij Christian (sessiebranches eerst als tag `archief/…`); na zijn ja een eenmalige workflow, daarna houdt #2 het bij.
 - **#91** · 3 SP · **PR-strategie en concepten (outreach)** — concepten klaar voor zijn akkoord; overleg zo 13 dec (`docs/PR-STRATEGIE.md`). Niets gaat weg zonder zijn ja. (issue 43)
-- **#65** · 1 SP · **Ideeën uit vfr3d.nl** — Christian vraagt Frank hoe hij de AUP/UUP binnenhaalt → input voor #11/#12. Geen code kopiëren.
 - **#68** · 1 SP · **Bron standaard-kruishoogte 2000 ft** — verifiëren (zweefvliegopleiding.nl via pc, KNVvL/AOPA-lesstof); bij afwijking alleen CRUISE aanpassen. (Christian 5 dec)
 - **#69** · 2 SP · **d_missions_flown ballon lokaal rood (bvught)** — in CI groen, lokaal rood; test mag niet van machinesnelheid afhangen. (5 dec)
 - **#38** · 1 SP · **UX-review door een losse subagent** — na elk zichtbaar blok. (OPDRACHT-23nov §G)
