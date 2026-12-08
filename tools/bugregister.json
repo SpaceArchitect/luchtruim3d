@@ -6,6 +6,9 @@
     ],
     "kantel-bug (P1-6)": [
       "d_tilt*"
+    ],
+    "bug #115 ballonplanner kent de RMZ niet": [
+      "d_balloon_rmz"
     ]
   },
   "gaten": {

@@ -1999,7 +1999,7 @@ function balloonStep(x,n,a,B,t,ds){const secs=ds/(Math.max(1,windAt(a).kt)*1.852
   [x,n]=driftStep(x,n,a,ds);return [x,n,a];}
 function balloonSim(x0,n0,g,d,a0,a1,a2,fr,cb){let x=x0,n=n0,a=a0;const D=d*1.4,B={vs:0,heat:0};
   for(let s2=0;s2<D;s2+=.2){const t=s2<d*fr?a1:a2;[x,n,a]=balloonStep(x,n,a,B,t,.2);if(cb)cb(x,n,a);const near=Math.hypot(g[0]-x,g[1]-n)<1.2;if(!near&&a<1000&&!cb&&nearBuilt(x,n))return false;/* 0c: SERA.5005(f)(1) — niet onder 1000 ft boven bebouwing (cb = alleen naspelen) */
-    const col=featsAt(x,n);if([a-150,a,a+150].some(b=>col.some(f=>f.lo<=b&&f.hi>b&&f.layer!=='LFA'&&(PLAN_BAD.includes(f.layer)||needsClr(f)))))return false;/* #49a: ook de laatste stap bij het doel toetsen (boost eindigde in CTR Gilze-Rijen; misVerify ving het, de planner niet) */
+    const col=featsAt(x,n);if([a-150,a,a+150].some(b=>col.some(f=>f.lo<=b&&f.hi>b&&f.layer!=='LFA'&&(PLAN_BAD.includes(f.layer)||needsClr(f)||(f.layer==='RMZ'&&rmzLive(f))))))return false;/* #115: de app eist in een actieve RMZ een oproep; de ballonplanner rekent er nu ook mee (bteuge dreef de RMZ Teuge in) *//* #49a: ook de laatste stap bij het doel toetsen (boost eindigde in CTR Gilze-Rijen; misVerify ving het, de planner niet) */
     if(near)return true;}
   return false;}
 // ---------- routeplanner (3D): bestaat er een route? Basis voor 'elke missie 100% haalbaar' en de missiegenerator ----------
