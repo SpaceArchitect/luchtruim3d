@@ -77,7 +77,10 @@ def main():
     for l in open(os.path.join(ROOT, 'data', 'enr55.txt'), encoding='utf-8').read().strip().split('\n'):
         f = l.split('|')
         nm, ident = f[1], f[2]
-        parts = [nm] + [p.strip() for p in reversed(nm.split('/'))] + [ident]
+        parts = [nm] + [p.strip() for p in reversed(nm.split('/'))]
+        # #96: dezelfde naam staat vaak meerdere keren op ENR 5.5 (Malden lier én modelvliegen) en het tekstfragment pakt
+        # de eerste treffer → eerst 'NAAM (IDENT)', zoals de eAIP elk terrein kopt; daarna pas de kale naam of de ident.
+        parts = [f'{p} ({ident})' for p in parts] + [ident] + parts
         ph = next((c for c in parts if c and len(c) > 3 and found(t, c)), '')
         if not ph:
             miss.append(ident)
