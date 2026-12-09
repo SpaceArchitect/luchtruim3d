@@ -2050,6 +2050,10 @@ async def d_stars_fit(a):  # #31: eindmelding met 5 sterren + redenen past, ook 
     ok(m and m['b'][1] <= m['vh'] + 1, f'eindmelding valt buiten beeld: {m}')
     ok(m and m['s'][0] >= m['b'][0] - 1 and m['s'][1] <= m['b'][1] + 1, f'sterren pas zichtbaar na scrollen: {m}')
     ok(m and m['lines'] <= (4 if a.form == 'se' else 3), f'sterrenregel te lang: {m}')  # se (320 px): slechtste geval (alles gemist, met uitleg) hooguit 4 regels
+    # #93 (testpanel 6 dec): alle knoppen van de eindmelding volledig in beeld zonder te scrollen (de knop is wat je op zijn midden aantikt), op elke vorm
+    bt = await a.ev("""()=>{const b=document.getElementById('banner');return [...b.querySelectorAll('button')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      return {t:e.textContent.trim().slice(0,24),ok:!!h&&(h===e||e.contains(h)),top:Math.round(r.top),bot:Math.round(r.bottom),vh:innerHeight}})}""")
+    ok(bt and all(x['ok'] for x in bt), f'knop van de eindmelding niet (volledig) in beeld zonder scrollen: {[x for x in bt if not x["ok"]]}')
 
 EXTRA_DET.append(('5 sterren: eindmelding past', d_stars_fit))
 
