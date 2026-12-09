@@ -1771,8 +1771,8 @@ const april1=()=>{const d=new Date();return d.getMonth()===3&&d.getDate()===1;};
 function sombAttach(){for(const k of Object.keys(HAT_AT)){const m=models[k],a=HAT_AT[k];if(!m||SOMB.meshes[k])continue;const h=new THREE.Mesh(SOMB.geo,SOMB.mat);h.name='sombrero';h.position.set(a[0],a[1],a[2]);h.scale.setScalar(a[3]);h.visible=false;m.add(h);SOMB.meshes[k]=h;}}
 function sombrero(sec=10){SOMB.until=performance.now()+sec*1000;}
 function sombTick(){const on=april1()||performance.now()<SOMB.until;for(const k in SOMB.meshes)SOMB.meshes[k].visible=on;}
-renderer.domElement.addEventListener('pointerdown',e=>{const r=typeof acRect==='function'&&acRect();if(!r||e.clientX<r[0]-12||e.clientX>r[2]+12||e.clientY<r[1]-12||e.clientY>r[3]+12)return;/* telefoon: 5× snel op je toestel tikken */
-  const t=performance.now();SOMB.taps=SOMB.taps.filter(x=>t-x<2500);SOMB.taps.push(t);if(SOMB.taps.length>=5){SOMB.taps=[];sombrero();}});
+addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,a,input,select,label,#panel,#info,#modal'))return;/* ook als een doorzichtige balk (#ctrl) over het toestel ligt (kleine iPhone) */const r=typeof acRect==='function'&&acRect();if(!r||e.clientX<r[0]-12||e.clientX>r[2]+12||e.clientY<r[1]-12||e.clientY>r[3]+12)return;/* telefoon: 5× snel op je toestel tikken */
+  const t=performance.now();SOMB.taps=SOMB.taps.filter(x=>t-x<4000);SOMB.taps.push(t);if(SOMB.taps.length>=5){SOMB.taps=[];sombrero();}},true);
 addEventListener('keydown',e=>{if(e.key.length!==1||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;SOMB.buf=((SOMB.buf||'')+e.key.toLowerCase()).slice(-8);if(SOMB.buf==='sombrero'){SOMB.buf='';sombrero();}});
 /* 1 dec (BACKLOG 0h): computeLineDistances() maakt elke keer een nieuw attribuut → per frame een nieuwe GL-buffer die nooit vrijkomt (GPU-lek, ballon). Tweepuntslijn: afstand in de bestaande buffer zetten. Vangnet d_no_new_gpu */
 function lineDist2(l){const g=l.geometry,p=g.attributes.position,d=g.attributes.lineDistance;if(!d){l.computeLineDistances();return;}d.setX(0,0);d.setX(1,Math.hypot(p.getX(1)-p.getX(0),p.getY(1)-p.getY(0),p.getZ(1)-p.getZ(0)));d.needsUpdate=true;}
