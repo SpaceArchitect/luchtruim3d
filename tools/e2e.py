@@ -1990,6 +1990,13 @@ async def d_menu_schoon(a):  # #99 (Christian 8 dec: 'een hoop nutteloze knoppen
       return {fb:[...document.querySelectorAll('#panel [data-q=btnFeedback],#panel #btnFeedback')].filter(vis).length,scene:vis($('segScene')),lsv:['optRelief','optLm','optTour','optHats'].filter(id=>vis($(id))),cap:vis($('cap')),band:vis($('band')),
         les:vis($('btnLesMk')),lagen:document.querySelectorAll('#toggles input').length,lagenVis:[...document.querySelectorAll('#toggles input')].filter(vis).length,
         big:vis($('optBig'))&&vis($('optHC')),aa:vis($('btnBig')),read:vis($('optRead')),small:[...document.querySelectorAll('#panel button')].filter(vis).filter(b=>b.getBoundingClientRect().height<43.5).map(b=>b.textContent.trim()).slice(0,4)}}""")
+    ok(not await a.ev("()=>!!document.getElementById('exag').offsetParent") and await a.v('v.EXAG') == 6, 'overdrijvingsschuif nog zichtbaar of niet 6× (Christian 9 dec: weg, vast 6×)')
+    # schoonheidsfoutjes (Christian 9 dec, A55): Lezen-knoppen op één regel, kop Leren niet tegen de knoppen erboven, Feedback helemaal onderaan
+    await a.ev("()=>{document.getElementById('moreSet').open=true}"); await a.frames(2)
+    sf = await a.ev("""()=>{const lb=[...document.querySelectorAll('.leesSec label')].map(l=>{const r=document.createRange();r.selectNodeContents(l);return r.getClientRects().length});
+      const h=[...document.querySelectorAll('#panel h3')].find(x=>x.textContent.trim().toLowerCase()==='leren'),prev=(()=>{let e=h&&h.parentElement.previousElementSibling;while(e&&!(e.offsetParent&&e.getBoundingClientRect().height>0))e=e.previousElementSibling;return e})(),gap=h&&prev?Math.round(h.getBoundingClientRect().top-prev.getBoundingClientRect().bottom):-1;
+      const vis=[...document.querySelectorAll('#panel button,#panel a')].filter(e=>e.offsetParent&&e.getBoundingClientRect().width>0);return {lb,gap,last:vis.length?vis[vis.length-1].id:''}}""")
+    ok(all(n == 1 for n in sf['lb']) and sf['gap'] >= 8 and sf['last'] == 'btnFeedback', f'schoonheidsfoutjes: {sf} (Lezen 1 regel, ruimte boven Leren ≥ 8 px, Feedback onderaan)')
     ok(r['fb'] == 1 and r['scene'] and not r['lsv'] and not r['cap'] and not r['band'], f'nog dubbele bediening: {r}')
     ok(r['lagen'] >= 8 and r['lagenVis'] == r['lagen'], f'lagen per soort niet bereikbaar: {r}')
     ok(r['big'] and not r['aa'] and not r['read'], f'lezen: Grote letters + Hoog contrast in ⚙, geen Aa en geen leesrij (Christian 9 dec): {r}')
