@@ -1783,7 +1783,7 @@ async def d_no_zfight(a):  # Christian 26 nov: treinspoor knippert (z-fighting).
 async def d_lm_size(a):  # Christian 26 nov: niet alleen bruggen; geen enkel 3D-herkenningspunt mag ineens het halve beeld vullen (overdreven schaal mag)
     big = []
     js = '''()=>{const v=window.__vfr,T=v.THREE,W=innerWidth,H=innerHeight,out=[],b=new T.Box3(),p=new T.Vector3();
-      for(const G of [v.lmGroup,...v.extraGroups()])for(const g of G.children){if(!g.visible||!G.visible)continue;let m=false;g.traverse(o=>{if(o.isMesh)m=true});if(!m)continue;b.setFromObject(g);if(b.isEmpty())continue;
+      const GS=[v.lmGroup,...v.extraGroups()];for(const G of GS)for(const g of G.children){if(!g.visible||!G.visible||GS.includes(g))continue;/* 9 dec: windGroup is kind van pwGroup = verzameling, geen object (CI rood: 'Group 863x199') */let m=false;g.traverse(o=>{if(o.isMesh)m=true});if(!m)continue;b.setFromObject(g);if(b.isEmpty())continue;
         let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,beh=false;for(let i=0;i<8;i++){p.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(v.camera);if(p.z>1){beh=true;break;}const sx=(p.x+1)/2*W,sy=(1-p.y)/2*H;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy);}
         if(beh||x1<0||x0>W||y1<0||y0>H)continue;const cw=Math.min(x1,W)-Math.max(x0,0),ch=Math.min(y1,H)-Math.max(y0,0);
         if(cw*ch>.04*W*H||cw>.35*W||ch>.35*H)out.push((g.userData.bridge||g.userData.nm||g.type)+' '+Math.round(cw)+'x'+Math.round(ch));}return out.slice(0,4);}'''
