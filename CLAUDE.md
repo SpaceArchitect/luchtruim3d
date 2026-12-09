@@ -234,7 +234,7 @@ gebruikers staan in **`docs/KENNIS.md`**. Lees die bij AIRAC-werk en bij alles w
 - Christian is opdrachtgever, geen bugjager. Vindt hij een open-deur-bug, dan is ons proces stuk.
 - Verwijderen pas nadat je per item hebt aangetoond waar de inhoud bewaard blijft (23 nov: projectdocs te snel gewist).
 - Christian vindt een idee goed als hij het ziet, niet als hij het leest: laat het hem zien (screenshot of preview).
-- Een verstuurde mail is pas af als je het verzonden bericht hebt teruggelezen (9 dec: kale URL werd een Google-doorstuurlink).
+- Mail verstuurd? Lees het verzonden bericht terug (9 dec: URL herschreven).
 - CI-tijd is schaars (9 dec): één werkbranch per sessie, geen twee PR's van dezelfde branch (annuleren elkaar), PR zonder inhoudsverschil = geen suite (#116).
 
 *Vliegen is: de juiste beslissing op tijd nemen. Bouwen ook. Veel plezier!* ✈️
