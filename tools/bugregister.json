@@ -9,6 +9,9 @@
     ],
     "bug #106 bomen door het kruis van Malden": [
       "d_no_tree_runway"
+    ],
+    "bug #111 sonde bij Vught onleesbaar": [
+      "d_contrast"
     ]
   },
   "gaten": {
