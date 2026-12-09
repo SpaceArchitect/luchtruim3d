@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#99** ⚙-menu: standaard maken (na Christians ja) · 2. **#101** fps meten op de A55 · 3. **#15** missies heel NL (vóór 15 dec) · 4. **#103** soorten missies · 5. **#112** één bodemlaag, dan #102
+1. **#99** ⚙-menu: standaard maken (na Christians ja) · 2. **#101** fps meten op de A55 · 3. **#15** missies heel NL (vóór 15 dec) · 4. **#103** soorten missies · 5. **#102** duinen (oordeel Christian)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl die dag echt ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov, 2 dec)
@@ -37,7 +37,7 @@
 
 ## P2 — daarna
 ### Epic — Procedureel landschap
-- **#102** · 3 SP · **Loonse en Drunense Duinen** — poging 1 (duinveld in de shader, bolletjes weg; branch `claude/102-stuifzand`) afgekeurd 9 dec: 'lagen op lagen, nét niet'. Oorzaak: zand, heide en bos zijn losse platte lagen over elkaar. Eerst één bodemlaag per plek (#112), dan opnieuw. Varianten naar Christian. (Christian 8 + 9 dec)
+- **#102** · 2 SP · **Loonse en Drunense Duinen** — #112 (één laag, zand boven heide, rustig duinveld) staat in PR; open: Christians oordeel op de screenshots, daarna eventueel duinreliëf (G-kanaal relief.png ook voor binnenlandse duinen). (Christian 8 + 9 dec)
 - **#19** · 4 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, ballonplanner 1000 ft boven bebouwing t.o.v. maaiveld, hoge randen buiten het raster. Vangnet: d_relief.
 - **#20** · 3 SP · **Bodemsoorten: rest** — open: kustduinen als eigen OSM-klasse (natural=dune) i.p.v. alleen uit het hoogteraster. Vangnet: d_relief, d_smooth_flight.
 
@@ -47,7 +47,6 @@
 - **#108** · 3 SP · **Zweefvliegvelden zien er hetzelfde uit** — Terlet en Malden zien er heel anders uit: één 'zweefveld-look' (gras, kruis/strip, lierbaan, open plek, label), los van REGION of tegel. Vangnet: screenshot Malden/Terlet/tegelveld. (Christian 8 dec)
 - **#109** · 4 SP · **Taxibanen en platformen** — OSM aeroway=taxiway/apron per tegel, gedempt grijs, onder de baan. Vangnet: d_relief, d_no_new_gpu. (Christian 8 dec)
 - **#110** · 3 SP · **Heide moet op heide lijken** — Christian 8 dec. Paars-bruine plekkerige ondergrond met graspollen, losse berkjes/jeneverbes, overgang naar bos; Veluwe/Strabrechtse Heide/Malden als ijkpunt. Samen met #102 (stuifzand). Varianten naar Christian. Vangnet: d_relief, fps A55. (Christian 8 dec)
-- **#112** · 3 SP · **Laag en horizontaal kijken oogt onecht** — Christian 9 dec (camera op 0°, 150 ft bij Terlet): bomen 6× overdreven hoog, platte bodemlagen op elkaar. Bomen dichtbij minder overdrijven; één bodemlaag per plek. Vangnet: screenshot laag + d_no_zfight.
 - **#113** · 1 SP · **Bomen in de verte** — onder/naast het toestel opgelost (PR 83, d_trees_around). Open: goedkope verre bomen (stippels) voorbij ±8 km. Grens: fps A55 (#101). (Christian 9 dec)
 - **#114** · 3 SP · **ASML en PSV-stadion herkenbaar als bijzonder gebouw** — Christian 9 dec: 'hoezo zijn ASML en het PSV-stadion geen bijzondere gebouwen?' Ze staan er als 3D-herkenningspunt, maar zijn niet herkenbaar. Model verbeteren (stadion met dak, ASML-campus en -toren), daarna per regio meer. Vangnet d_lm_size, d_no_new_gpu.
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
