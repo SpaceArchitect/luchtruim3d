@@ -19,7 +19,7 @@
 ### Bugs
 - **#101** · 2 SP · **Kleine fps-daling sinds live-gang landschap** — meetstand `?fps=lab` (PR 78): Christian meet op de A55 per onderdeel (bomen, reliëf, DPR); daarna het zwaarste onderdeel lichter. Doel: stabiel 30 fps. Vangnet: d_fps_lab, d_smooth_flight, d_no_new_gpu. (Christian 8 dec)
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±400 draw calls per frame → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (`compileAsync` met echte scène en mist, `initTexture()` voor elke textuur, één render met `frustumCulled=false`); (3) geen materiaalwissels tijdens het vliegen; evt. DPR ≤ 2. Samen met #101. (Christian 28 nov, 8 dec)
-- **#116** · 1 SP · **Testpoort: shards tegen de 60 min** — 4 shards per vorm klaar op `claude/sessie-9dec-eind`; PR na de live-gang. (9 dec)
+- **#116** · 1 SP · **CI sneller** — (1) 4 shards per vorm (klaar op `claude/116-shards`); (2) bug: `changes` behandelt een lege diff (PR met alleen merge-commits, bv. main → develop) als 'code gewijzigd' → onnodig 60 min testpoort (PR 91, 9 dec). Lege diff = niets te testen. (9 dec)
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md`: Missies · Oefenvluchten (eigen kopje, eigen nummers) · Dagopdracht (alleen startscherm); 'Uitdaging' verdwijnt. Wacht op Christians ja op de namen, dan varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 

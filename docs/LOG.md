@@ -277,3 +277,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 9 dec (Christian, A55): Efteling lijkt niet op de Efteling → #117.
 - 9 dec (Christian): herkenningspunten in heel NL op één niveau ('Brabant heeft nog de oorspronkelijke') → #118 (één systeem: datalijst + vormenbibliotheek, REGION-LM en TOER erin) en #119 (landelijk uit OSM); #117 Efteling valt daaronder.
 - 9 dec (Christian): ook de kunstmatige schijven (Efteling, Zweefveld Malden) weg, 'niet realistisch' → in #118.
+- 9 dec (Christian: 'waarom moest de hele testpoort opnieuw?'): PR 91 (main → develop, 0 gewijzigde bestanden) draaide de volledige suite omdat 'changes' een lege diff als code telt (if [ -z "$F" ] → code=true) → #116.
