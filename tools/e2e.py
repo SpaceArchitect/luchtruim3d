@@ -3383,6 +3383,9 @@ async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer ha
     for ac in ('glider', 'motor', 'balloon'):
         await a.fly(ac)
         await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident)}')  # meldingen pauzeren: hier gaat het om haperen tijdens het vliegen
+        for _ in range(120):  # 9 dec (PR 76, p7l op een trage runner): tellen pas als het laadscherm dicht is; daar worden de labels gemeten (premeasureLabels)
+            if not await a.v('v.GATE&&v.GATE.on'): break
+            await a.wait(250)
         un = await a.v('v.labels.filter(L=>L.el&&!L.w).length')  # 28 nov: labels voor het eerst meten tijdens het vliegen = geforceerde layout = hapering
         if un > 3: bad.append(f'{ac}: {un} labels nog niet gemeten na het laadscherm')
         await a.ev('()=>{const T=window.__TW;T.F=[];T.tm=0;T.tw="";T.on=true}')
