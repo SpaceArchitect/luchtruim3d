@@ -9,10 +9,10 @@
 - Geen. `develop` = `main`. #116 (4 shards) op `claude/116-shards`, PR nog te maken. Oude branches `claude/102-stuifzand`, `claude/112-een-laag`, `claude/integratie-9dec`, `claude/live-9dec`, `claude/99-menu`: mogen weg.
 
 ## ❗ Wacht op Christian
-1. #105: keuze opzet NOTAM-vergelijking (voorstel in BACKLOG #105). 2. #101: op de A55 `…/index.html?fps=lab`, één vlucht, screenshot van de tabel. 3. Namen #103: Missies · Oefenvluchten · Dagopdracht? 4. Mail NOP Office (`docs/concept-mail-nop.md`). 5. Antwoord Aviosim (NL2000).
+1. #101: op de A55 `…/index.html?fps=lab`, één vlucht, screenshot van de tabel. 3. Namen #103: Missies · Oefenvluchten · Dagopdracht? 4. Mail NOP Office (`docs/concept-mail-nop.md`). 5. Antwoord Aviosim (NL2000).
 
 ## Eerstvolgende stappen
-1. #105: data-nms draait dagelijks 05:23 UTC vanaf main (eerste geplande run 10 dec); vergelijkingsscript + map `validatie/` na Christians keuze.
+1. #105: vergelijking FAA ↔ EasyVFR loopt automatisch 10–16 dec (geplande taak 07:13, branch `easyvfr-check`); rapport + go/no-go #46 op 16 dec.
 2. #118 herkenningspunten heel NL; #103 na de namen; #104 les-link UI; #15 rest (Texel, Twente).
 3. AIRAC-wissel 24 dec (#1), daarna opruimronde (#2).
 
