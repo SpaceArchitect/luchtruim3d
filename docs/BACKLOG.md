@@ -20,7 +20,7 @@
 - **#101** · 2 SP · **Kleine fps-daling sinds live-gang landschap** — meetstand `?fps=lab` (PR 78): Christian meet op de A55 per onderdeel (bomen, reliëf, DPR); daarna het zwaarste onderdeel lichter. Doel: stabiel 30 fps. Vangnet: d_fps_lab, d_smooth_flight, d_no_new_gpu. (Christian 8 dec)
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±400 draw calls per frame → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (`compileAsync` met echte scène en mist, `initTexture()` voor elke textuur, één render met `frustumCulled=false`); (3) geen materiaalwissels tijdens het vliegen; evt. DPR ≤ 2. Samen met #101. (Christian 28 nov, 8 dec)
 - **#116** · 1 SP · **CI sneller** — (1) 4 shards per vorm (klaar op `claude/116-shards`); (2) bug: `changes` behandelt een lege diff (PR met alleen merge-commits, bv. main → develop) als 'code gewijzigd' → onnodig 60 min testpoort (PR 91, 9 dec). Lege diff = niets te testen. (9 dec)
-- **#121** · 3 SP · **Sonde-lade: muur tekst** — per gebied kop + `klasse · onder–boven` + één zin (≤ ±100 tekens) + link `AIP ENR x.y ↗` via `aipRef()` (zoals de routeplanner, met tekstfragment). Herhaalde uitleg (TRA/TSA: AUP/UUP, MIL Info 132.350) één keer onderaan, niet per gebied. Vangnet: max tekstlengte per item, elk item heeft een AIP-link, geen dubbele zinnen in de lade; 4 vormen. UX-TESTEN volgen. (Christian 9 dec, screenshot Nieuw Milligen/Wamel/Maas-Waal)
+- **#121** · 3 SP · **Sonde-lade: muur tekst** — per gebied kop + `klasse · onder–boven` + één zin + link `AIP ENR x.y ↗` via `aipRef()` (zoals de routeplanner; 'NAAM (IDENT)'-fragment uit #96, dus Malden GLD ≠ UAV). TRA/TSA-uitleg één keer onderaan. Vangnet: lengte per item, elk item een AIP-link, geen dubbele zinnen, fragment uniek per ident (zoals d_route_briefing). (Christian 9 dec)
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md`: Missies · Oefenvluchten (eigen kopje, eigen nummers) · Uitdaging van vandaag (alleen startscherm). Namen + ontwerp akkoord (Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 
@@ -35,7 +35,7 @@
 - **#13** · 5 SP · **Status in de app** — alleen bij go: bron, geldig-tijd, opgehaald-tijd + disclaimer 'LVNL is leidend'. Nooit 'inactief'/'vrij'; kort op label/chip ('niet in EAUP 06:00 · check zelf'), aantikken = volledige zin ('lijkt vrij, kan alsnog actief worden: check zelf vóór vertrek'); volume gedimd, nooit groen; ontbreekt of > 24 u oud → zeggen. Planner rekent TRA's als actief. Vangnet: nooit-inactief, oude data, 4 vormen. (Christian 8 dec)
 
 ## P2 — daarna
-- **#122** · 1 SP · **Esc = terug naar home (desktop)** — Esc sluit eerst wat bovenop ligt (missielijst, routeplanner, sonde-lade, ⚙-menu), en gaat pas als er niets open is naar het startscherm via `goHome()` (pauzeert de vlucht, dus niets gaat verloren). Niet in invoervelden. Vangnet: test per open venster 'Esc sluit alleen dat', en 'Esc zonder iets open → startscherm, gepauzeerd'. (Christian 9 dec)
+- **#122** · 1 SP · **Esc = terug naar home** — Esc sluit eerst het bovenste venster/lade, pas daarna `goHome()` (pauzeert). Niet in invoervelden. Vangnet: per venster 'Esc sluit alleen dat'; niets open → startscherm. (Christian 9 dec)
 ### Epic — Procedureel landschap
 - **#19** · 4 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, ballonplanner 1000 ft boven bebouwing t.o.v. maaiveld, hoge randen buiten het raster. Vangnet: d_relief.
 - **#20** · 3 SP · **Bodemsoorten: rest** — open: kustduinen als eigen OSM-klasse (natural=dune) i.p.v. alleen uit het hoogteraster. Vangnet: d_relief, d_smooth_flight.
@@ -103,7 +103,7 @@
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
 - **#45** · 2 SP · **Spike CORS/OAuth** — werkt de public API vanuit de browser, welke redirect-URI? **Wacht op EasyVFR** (Tim Peter).
-- **#105** · 2 SP · **Vergelijking FAA ↔ EasyVFR (EH)** — EasyVFR = referentie (Christian 9 dec). Loopt automatisch 10–16 dec: geplande taak 07:13 → workflow `easyvfr-check` (branch `easyvfr-check`) → `data/easyvfr/easyvfr/<dag>.json` (tellingen, nummers, Q-codes). Go voor #46 = geen gat met Q-code R/W/A in de week; rapport 16 dec. Token verlopen → Christian logt opnieuw in via `tools/easyvfr-check.html`.
+- **#105** · 2 SP · **Vergelijking FAA ↔ EasyVFR (EH)** — EasyVFR = referentie. Loopt automatisch 10–16 dec (geplande taak 07:13 → workflow `easyvfr-check` → `data/easyvfr`). Go voor #46 = geen gat met Q-code R/W/A; rapport 16 dec. Opzet: LOG 9 dec.
 - **#46** · 8 SP · **NOTAM-laag bouwen** — NOTAM-gebieden als 3D-volumes met bron, tijd, attributie, disclaimer; series A, B, M en Z. Vangnet: zonder bron/login identiek; token nooit in storage; nooit 'inactief'; geldig-tijd en opgehaald-tijd zichtbaar.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
