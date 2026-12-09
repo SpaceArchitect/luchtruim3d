@@ -8,7 +8,6 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#101** fps-daling sinds landschap · 2. **#99** ⚙-menu opschonen: dubbele en nutteloze knoppen weg (Christian 8 dec) · 3. **#102** Loonse en Drunense Duinen · 4. **#15** missies heel NL (vóór Mexico 15 dec) · 5. **#103** volgorde/soorten missies · daarna #97/#98
 1. **#99** ⚙-menu: standaard maken (na Christians ja) · 2. **#101** fps meten op de A55 · 3. **#15** missies heel NL (vóór 15 dec) · 4. **#103** soorten missies · 5. **#112** één bodemlaag, dan #102
 
 ## P0 — gaat altijd voor
@@ -18,7 +17,6 @@
 
 ## P1 — nu
 ### Bugs
-- **#101** · 3 SP · **Kleine fps-daling sinds live-gang landschap** — 'merkbaar, niet heel storend' (PR 66). Meten op de A55 met ?fps=1, landschap aan/uit en per onderdeel (reliëf, boom-instanties, boskaart-render target, bodemshader); grootste post goedkoper. Doel: niveau van vóór 8 dec, stabiel 30 fps. Vangnet: d_smooth_flight, d_no_new_gpu, evt. frametijd-budget per onderdeel. (Christian 8 dec)
 - **#101** · 2 SP · **Kleine fps-daling sinds live-gang landschap** — meetstand `?fps=lab` (PR 78): Christian meet op de A55 per onderdeel (bomen, reliëf, DPR); daarna het zwaarste onderdeel lichter. Doel: stabiel 30 fps. Vangnet: d_fps_lab, d_smooth_flight, d_no_new_gpu. (Christian 8 dec)
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±400 draw calls per frame → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (`compileAsync` met echte scène en mist, `initTexture()` voor elke textuur, één render met `frustumCulled=false`); (3) geen materiaalwissels tijdens het vliegen; evt. DPR ≤ 2. Samen met #101. (Christian 28 nov, 8 dec)
 - **#115** · 2 SP · **Ballonplanner kent de RMZ niet** — 9 dec (#15): ballon naar Twello dreef de RMZ Teuge in (app: 'zonder oproep'), planner keurde het plan goed. Planner moet RMZ meenemen (of de ballon roept op). Vangnet: mission_report --fly --ac balloon.
