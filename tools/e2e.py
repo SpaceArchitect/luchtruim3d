@@ -512,7 +512,10 @@ async def d_refused(a):
     await a.hit('#banner [data-rt^=open]')
     good = await a.ev('()=>[...document.querySelectorAll("#banner .rt")].findIndex(b=>b.querySelectorAll("span").length===6&&!/PH-/.test(b.querySelector("span").textContent))')
     await a.hit(f'#banner .rt >> nth={good}')
-    ok('Geweigerd' in (await a.v('v.NOTICE') or ''), 'weigering niet getoond')
+    for _ in range(30):  # 9 dec (PR 74/85, p7l op een trage runner): de melding volgt een frame later; wachten i.p.v. direct kijken
+        if 'Geweigerd' in (await a.v('v.NOTICE') or ''): break
+        await a.frames(2)
+    ok('Geweigerd' in (await a.v('v.NOTICE') or ''), f"weigering niet getoond (melding: {(await a.v('v.NOTICE') or '')[:100]!r}, goed antwoord nr {good})")
     await a.hit('#banner [data-rt=close]')
     if await a.v('v.PAUSED'): await a.hit('#btnPause')
     for _ in range(200):
