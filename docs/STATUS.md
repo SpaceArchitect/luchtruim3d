@@ -1,20 +1,19 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 9 dec 2026 ±17:45 (chat: PR 84 live). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Docs-check: `python tools/check_docs.py`.*
+*Bijgewerkt: 9 dec 2026 ±21:35 (chat: alleen afspraken/backlog, code MIT). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Docs-check: `python tools/check_docs.py`.*
 
 ## Live
 - `main` **9880a92 (9 dec ±16:30, PR 94 = develop)**: #99 ⚙-menu (Lezen + Nacht, Luchtruim Alles/CTR-TMA/Uit, Rustig/Rijk, sombrero) bovenop PR 88 (#106 #111 #93 #15 #115 #114 #113 #112, Token Monster, les-link, #101-meetstand, #105 data-nms). Terugdraaien: `release/2026-12-09b` (= PR 88, 3c5191d).
 
 ## Open PR's
-- Geen. `develop` = `main`. #116 (4 shards) op `claude/116-shards`, PR nog te maken. Oude branches `claude/102-stuifzand`, `claude/112-een-laag`, `claude/integratie-9dec`, `claude/live-9dec`, `claude/99-menu`: mogen weg.
+- Geen. `develop` = `main` (ook de docs). Branch `easyvfr-check` + `data/easyvfr` = #105 (laten staan tot 16 dec).
 
 ## ❗ Wacht op Christian
-1. #101: op de A55 `…/index.html?fps=lab`, één vlucht, screenshot van de tabel. 3. Antwoord Aviosim (NL2000).
+1. Correctiemail NOP Office (concept in Gmail) nakijken/versturen. 2. Antwoord Aviosim (NL2000). 3. BrowserStack-secrets zodra het open-source plan rond is.
 
-## Eerstvolgende stappen
-1. #105: vergelijking FAA ↔ EasyVFR loopt automatisch 10–16 dec (geplande taak 07:13, branch `easyvfr-check`); rapport + go/no-go #46 op 16 dec.
-2. #118 herkenningspunten heel NL; #103 bouwen (namen akkoord); #104 les-link UI; #15 rest (Texel, Twente).
-3. AIRAC-wissel 24 dec (#1), daarna opruimronde (#2).
+## Eerstvolgende stappen (sessie vr 22:47)
+1. #123 nachtmodus startscherm (bug) → 2. #124 terrein laag + horizon-zicht + LOD → 3. #121 sonde-lade, #122 Esc → 4. #101/#5 fps (melding-piek, calls ≤ 300, stand-in-tests) → 5. #118 schijven weg, #103 bouwen.
+- #105 loopt automatisch 10–16 dec; #11/#12 EAUP vanaf 23 dec; AIRAC-wissel 24 dec (#1).
 
 ## Werkwijze
 - Werkbranch → PR naar develop (testpoort ±40–60 min) → zelf mergen bij groen → `release/<datum>` → PR develop→main.
