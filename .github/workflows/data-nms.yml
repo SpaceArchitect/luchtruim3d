@@ -1,0 +1,30 @@
+name: data-nms
+# #105 (Christian 8 dec): NOTAMs rond NL via de FAA NMS-API (testomgeving), dagelijks → branch data/nms (per dag een bestand, voor de vergelijkingsweek).
+# Eén token + één vraag per run (limiet 1 request / 3 min). Raakt main/live niet. Nooit sleutels in de uitvoer.
+on:
+  schedule: [{cron: '23 5 * * *'}]
+  push:
+    branches: ['claude/105-nms']
+    paths: ['tools/fetch_nms.py', '.github/workflows/data-nms.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: {group: data-nms, cancel-in-progress: false}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: NOTAMs ophalen
+        env:
+          NMS_CLIENT_ID: ${{ secrets.NMS_CLIENT_ID }}
+          NMS_CLIENT_SECRET: ${{ secrets.NMS_CLIENT_SECRET }}
+        run: python3 tools/fetch_nms.py
+      - name: Naar branch data/nms (geschiedenis blijft)
+        run: |
+          git config user.name "luchtruim3d-bot"; git config user.email "bot@luchtruim3d.nl"
+          mkdir -p /tmp/n && cp notam/* /tmp/n/
+          if git ls-remote --exit-code origin data/nms >/dev/null; then git fetch -q origin data/nms && git checkout -q -B data/nms FETCH_HEAD; else git checkout -q --orphan data/nms && git rm -rq --cached . ; fi
+          mkdir -p notam && cp /tmp/n/* notam/ && git add -f notam
+          git commit -qm "NMS $(date -u +%FT%H%MZ)" && git push origin HEAD:refs/heads/data/nms
