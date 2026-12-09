@@ -1942,6 +1942,7 @@ NIGHT_CONTRAST_JS = r"""()=>{const lum=c=>{const m=c.match(/[\d.]+/g).map(Number
 async def d_night(a):  # nachtmodus (Christian 9 dec: 'derde knop voor lezen, nachtmodus?'). Klassen: (1) knop in Lezen, aan = body.night, onthouden na herladen;
     # (2) WCAG: elke UI-tekst ≥ 4,5:1 in nachtmodus (⚙ open, sonde op een verboden gebied en een CTR, vliegen); (3) uit = alles terug.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    LBL_JS = "()=>{const L=[...document.querySelectorAll('.lbl')].filter(e=>e.offsetParent&&e.textContent.trim()).slice(0,40);const lum=c=>{const m=c.match(/[\\d.]+/g).map(Number);const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};return L.filter(e=>{const c=getComputedStyle(e),b=c.backgroundColor;if(!/rgb/.test(b)||(b.match(/[\\d.]+/g)[3]!==undefined&&+b.match(/[\\d.]+/g)[3]<0.5))return false;const l1=lum(c.color),l2=lum(b);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)<3}).map(e=>e.textContent.trim().slice(0,20)+' ['+getComputedStyle(e).color+' op '+getComputedStyle(e).backgroundColor+']').slice(0,5)}"
     await a.hit('#btnPanel'); await a.frames(2)
     ok(await a.visible('label[for=optNight]'), 'geen Nacht-knop in Lezen')
     await a.hit('label[for=optNight]'); await a.frames(2)
@@ -1958,6 +1959,11 @@ async def d_night(a):  # nachtmodus (Christian 9 dec: 'derde knop voor lezen, na
     await a.fly('glider'); await a.frames(4)
     r = await a.ev(NIGHT_CONTRAST_JS)
     if r: bad['vliegen'] = r
+    NT = "(on)=>{const o=document.getElementById('optNight');o.checked=on;o.dispatchEvent(new Event('change'))}"
+    await a.ev("()=>{window.__vfr.PAUSED=true}"); await a.frames(3); ln = await a.ev(LBL_JS)  # zelfde beeld, nacht aan en uit
+    await a.ev(NT, False); await a.frames(3); ld = await a.ev(LBL_JS); await a.ev(NT, True); await a.frames(2)
+    lb = [x for x in ln if x not in ld]
+    if lb: bad['3D-labels'] = lb  # labels houden hun eigen kleuren (9 dec: lichte tekst op witte labels); alleen wat 's nachts slechter is dan overdag
     ok(not bad, f'nachtmodus: tekst onder 4,5:1: {bad}')
     await a.pg.reload(); await a.wait(1800); await a.frames(3)
     ok(await a.ev("()=>document.body.classList.contains('night')"), 'nachtmodus niet onthouden na herladen')
