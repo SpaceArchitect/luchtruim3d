@@ -11,7 +11,6 @@
 - **fps meten** (#101): https://luchtruim3d.nl/?fps=lab. Start een vlucht (▶), ±35 s vliegen, screenshot van de tabel linksonder.
 
 ## Wacht op jou
-- **NOTAM-vergelijking (#105):** kies de opzet (zie chat 9 dec / BACKLOG #105)
 - Een A55-meting (boven)
 - Namen voor soorten missies (#103): **Missies · Oefenvluchten · Dagopdracht**? (`docs/ONTWERP-103.md`)
 - Mail aan Eurocontrol NOP Office (#11): concept in `docs/concept-mail-nop.md`, jij verstuurt
@@ -19,7 +18,7 @@
 - PR-overleg zo 13 dec 10:00
 
 ## NOTAMs
-- Nog niet in de app. De FAA-NOTAMs worden vanaf 10 dec elke ochtend opgehaald (branch `data/nms`); de laag (#46) komt pas na een vergelijking zonder gaten.
+- Nog niet in de app. Van 10 t/m 16 dec vergelijkt een geplande taak elke ochtend de FAA-NOTAMs met EasyVFR (de referentie). Je krijgt alleen een bericht als de FAA een luchtruim-NOTAM mist, en op 16 dec het eindoordeel. Geen gaten in het luchtruim → de NOTAM-laag (#46) gaat live.
 
 ## Op de lijst
 - herkenningspunten heel NL (#118) · AIRAC-wissel 24 dec
