@@ -19,7 +19,6 @@
 ### Bugs
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen afmaken (compileAsync scène+mist, initTexture, render zonder culling); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
-- **#116** · 1 SP · **CI sneller** — 4 shards per vorm (klaar op `claude/116-shards`, nog niet in develop). (9 dec)
 - **#124** · 4 SP · **Terrein laag bij de grond onecht** — (1) bos/zand-vlakken schijnen door heuvels; (2) bomen zweven (niet op het 6×-reliëf); (3) zicht = horizon, geen vaste grens: mist/labels op 3,83·√h[m] km (echte hoogte), LOD terrein + objecten. Vangnet: boom op grondhoogte, niets achter een heuvel, mistgrens = f(hoogte). (Christian 9 dec)
 - **#121** · 3 SP · **Sonde-lade: muur tekst** — per gebied kop + `klasse · onder–boven` + één zin + link `AIP ENR x.y ↗` via `aipRef()` (fragment 'NAAM (IDENT)', #96: GLD ≠ UAV). TRA/TSA-uitleg één keer onderaan. Vangnet: lengte per item, elk item een AIP-link, geen dubbele zinnen, fragment uniek per ident. (Christian 9 dec)
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
