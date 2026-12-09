@@ -12,7 +12,6 @@
 
 ## Wacht op jou
 - Een A55-meting (boven)
-- Namen voor soorten missies (#103): **Missies · Oefenvluchten · Dagopdracht**? (`docs/ONTWERP-103.md`)
 - Antwoord Stichting Aviosim (NL2000): plak het in de chat of zet het in een issue
 - PR-overleg zo 13 dec 10:00
 
