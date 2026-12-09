@@ -2,7 +2,7 @@
 
 *Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 9 dec 2026, ±04:00.*
 
-## Live (luchtruim3d.nl) — na PR 86
+## Live (luchtruim3d.nl) — na PR 88 (testpoort loopt)
 - Geen bomen meer op landingsbanen · sonde bij Vught leesbaar (verboden = rood) · eindmelding past op kleine iPhone
 - Drie nieuwe missies: Langs Teuge (zweef), Naar Kinderdijk (motor), Langs de springers (ballon)
 - PSV-stadion en ASML herkenbaar · bomen ook onder en naast je toestel
@@ -21,4 +21,4 @@
 - PR-overleg zo 13 dec 10:00
 
 ## Op de lijst
-- Eén bodemlaag per plek (#112), dan de duinen opnieuw (#102) · bomen in de verte (#113) · AIRAC-wissel 24 dec
+- Loonse Duinen opnieuw: één bodemlaag, open stuifzand in het midden, heide aan de rand (#112, branch klaar; preview https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/112-een-laag/index.html) · bomen in de verte (#113) · AIRAC-wissel 24 dec
