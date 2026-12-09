@@ -68,7 +68,7 @@
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
 ### Epic — UX-flow en spel
-- **#128** · 4 SP · **Alle instellingen bewaren** — in localStorage, net als de voortgang: ⚙-weergave, grote letters, contrast, nacht, sombrero (tot weer 5× tikken; Raquel); én in de voortgangscode (#34, kopiëren/plakken). Vangnet: herladen en code → ander apparaat = zelfde. (9 dec)
+- **#128** · 4 SP · **Alle instellingen bewaren** — in localStorage, net als de voortgang: ⚙-weergave, grote letters, contrast, nacht, sombrero (tot weer 5× tik; Raquel); én in de voortgangscode (#34, kopiëren/plakken). Vangnet: herladen en code → ander apparaat = zelfde. (9 dec)
 - **#104** · 3 SP · **Les-link: eigen lessen terugzien en aanpassen** — 'Mijn lessen' in de lesmaker (localStorage); op elke les-link 'Aanpassen' = lesmaker met die plekken. Vangnet: maken → herladen → aanpassen → nieuwe link klopt. (Christian 8 dec)
 - **#88b** · 3 SP · **Campagne** — rondleiding → sneltoetsen → oplopend moeilijk per toestel; overzicht en 4/5-poort zijn live. Eerst ontwerpnotitie (bestaand element eerst). (Christian 6 dec)
 - **#23** · 2 SP · **Rondleiding bij het eerste bezoek** — de rondleiding staat als tegel; open: nieuw bezoek → automatisch, 'Sla over' altijd zichtbaar, gezien in localStorage. Vangnet: nieuw → rondleiding, terugkerend → keuzescherm.
