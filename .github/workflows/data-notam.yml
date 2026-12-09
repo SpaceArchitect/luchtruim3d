@@ -1,7 +1,7 @@
 name: data-notam
-# NOTAMs EHAA + velden via openbare FAA NOTAM Search → branch data/notam. Raakt main/live niet.
+# UIT (9 dec): CLAUDE.md grens 1 (Christian 8 dec): NOTAMs via de FAA NMS-API, niet de zoekpagina schrapen → data-nms.yml (#105).
+# Alleen nog handmatig te starten; weg bij de opruimronde (#2).
 on:
-  schedule: [{cron: '17 4 * * *'}]
   push:
     branches: ['wip/**']
     paths: ['tools/fetch_notam.py', '.github/workflows/data-notam.yml']
