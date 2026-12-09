@@ -21,6 +21,7 @@
   ATS-eenheid = Eindhoven Tower 131.005 → **de CTR in = eerst Tower**; Eindhoven Arrival 132.530 alleen voor 'VFR traffic crossing Eindhoven TMA';
   Tower: 'Outside OPR HR contact Dutch MIL Info 132.350'. ENR 2.2: RMZ Eindhoven en RMZ De Peel GND–3000 ft AMSL, 2300–0600 UTC (zomer 2200–0500),
   Dutch MIL Info 132.350 → buiten de openingstijden is de CTR niet actief en geldt de RMZ.
+- **Nog te verifiëren (uit BACKLOG 9 dec):** TRA/TSA-activering (nu altijd actief gerekend, #11–#13) · Malden: model- en zweefvliegen nooit tegelijk (lokale afspraak) · Nistelrode: zweef + lier, gelijktijdigheid onbekend · ballon boven bebouwing: SERA.5005(f), NL-uitwerking na te gaan.
 - **Nog te verifiëren:** Niederrhein TMZ (squawk 6101 + Langen Radar 119.110? bron was een AI-overzicht → DFS-AIP, niet in de LVNL-spiegel).
 
 **Licenties:** LVNL Geoportaal CC BY 4.0 · OSM ODbL ("© OpenStreetMap-bijdragers") · three.js MIT · Natural Earth publiek domein · Copernicus DEM GLO-30 (vrij met bronvermelding © DLR/Airbus, COPERNICUS EU/ESA; reliëf, 2 dec).

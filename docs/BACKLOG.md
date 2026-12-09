@@ -4,11 +4,11 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #120**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #125**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#118** herkenningspunten één niveau in heel NL (incl. #117 Efteling) · 2. **#101** fps meten op de A55 · 3. **#15** missies heel NL (vóór 15 dec) · 4. **#103** soorten missies · 5. **#105** NOTAM-vergelijking (opzet: keuze Christian)
+1. **#123** nachtmodus · 2. **#124** terrein laag · 3. **#121** sonde-lade korter + AIP-links · 4. **#118** herkenningspunten · 5. **#15** missies heel NL (vóór 15 dec)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl die dag echt ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov, 2 dec)
@@ -17,11 +17,14 @@
 
 ## P1 — nu
 ### Bugs
-- **#101** · 2 SP · **Kleine fps-daling sinds live-gang landschap** — meetstand `?fps=lab` (PR 78): Christian meet op de A55 per onderdeel (bomen, reliëf, DPR); daarna het zwaarste onderdeel lichter. Doel: stabiel 30 fps. Vangnet: d_fps_lab, d_smooth_flight, d_no_new_gpu. (Christian 8 dec)
-- **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±400 draw calls per frame → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (`compileAsync` met echte scène en mist, `initTexture()` voor elke textuur, één render met `frustumCulled=false`); (3) geen materiaalwissels tijdens het vliegen; evt. DPR ≤ 2. Samen met #101. (Christian 28 nov, 8 dec)
+- **#123** · 2 SP · **Nachtmodus: startscherm onleesbaar** — gele disclaimer met lichte tekst; opengeklapte 'Vliegen'-tegel wit met witte titel. Klasse: nacht = losse `body.night`-uitzonderingen. Fix: kleurvariabelen. Vangnet: contrast ≥ 4,5:1, alle tekst, dag + nacht, 4 vormen. (Christian 9 dec)
+- **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
+- **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls per frame (A55 9 dec; doel ≤ 300, test 'calls ≤ 300' in CI) → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (`compileAsync` met echte scène en mist, `initTexture()` voor elke textuur, één render met `frustumCulled=false`); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov, 8 dec)
 - **#116** · 1 SP · **CI sneller** — (1) 4 shards per vorm (klaar op `claude/116-shards`); (2) bug: `changes` behandelt een lege diff (PR met alleen merge-commits, bv. main → develop) als 'code gewijzigd' → onnodig 60 min testpoort (PR 91, 9 dec). Lege diff = niets te testen. (9 dec)
+- **#124** · 4 SP · **Terrein laag bij de grond onecht** — (1) bos/zand-vlakken schijnen door heuvels; (2) bomen zweven (niet op het 6×-reliëf); (3) zicht = horizon, geen vaste grens: mist/labels op 3,83·√h[m] km (echte hoogte), nevel als zachte vervaging, LOD voor terrein én objecten (zoals MSFS). Vangnet: boom op grondhoogte, niets achter een heuvel, mistgrens = f(hoogte). (Christian 9 dec)
+- **#121** · 3 SP · **Sonde-lade: muur tekst** — per gebied kop + `klasse · onder–boven` + één zin + link `AIP ENR x.y ↗` via `aipRef()` (fragment 'NAAM (IDENT)', #96: GLD ≠ UAV). TRA/TSA-uitleg één keer onderaan. Vangnet: lengte per item, elk item een AIP-link, geen dubbele zinnen, fragment uniek per ident (zoals d_route_briefing). (Christian 9 dec)
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
-- **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md`: Missies · Oefenvluchten (eigen kopje, eigen nummers) · Dagopdracht (alleen startscherm); 'Uitdaging' verdwijnt. Wacht op Christians ja op de namen, dan varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
+- **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md`: Missies · Oefenvluchten (eigen kopje, eigen nummers) · Uitdaging van vandaag (alleen startscherm). Namen + ontwerp akkoord (Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 
 ### Epic — Heel NL (vóór Mexico 15 dec: 11–14 dec test Christian)
 - **#15** · 4 SP · **Missies heel NL** — open: Texel (elk startpunt rond PJA/CTR ligt boven water → regel voor starten boven water), Zuid-Limburg (TMA laag + hoog terrein + bebouwing), Twente (ATZ-regel eerst uit de AIP), Eelde/PJA (wacht op #13). Vangnet: mission_report --fly --ids.
@@ -29,24 +32,25 @@
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen.*
-- **#11** · 1 SP · **Spike publieke NOP** — stap 1 (9 dec): voorwaarden verbieden verspreiden zonder schriftelijke toestemming → no-go tot toestemming. Wacht op Christian: mail `docs/concept-mail-nop.md` versturen. Daarna: techniek (GWT-RPC of NM B2B) en vangnet tegen stil breken.
-- **#12** · 4 SP · **Action data-aup** — alleen bij go uit #11: EAUP dagelijks na ±16 UTC, EUUP's hooguit 1×/uur, alleen EH. Vangnet: elke AUP-naam gekoppeld aan een volume.
+- **#11** · 1 SP · **Spike publieke NOP** — stap 1 (9 dec): voorwaarden verbieden verspreiden zonder schriftelijke toestemming → no-go tot toestemming. Mail aan NOP Office verstuurd 9 dec (Gmail); Christian 9 dec: vanaf 23 dec tonen, ook zonder antwoord; expliciete weigering → eerst naar hem. Daarna: techniek (GWT-RPC of NM B2B) en vangnet tegen stil breken.
+- **#12** · 4 SP · **Action data-aup** — mag nu (zie #11): EAUP dagelijks na ±16 UTC, EUUP's hooguit 1×/uur, alleen EH. Vangnet: elke AUP-naam gekoppeld aan een volume.
 - **#13** · 5 SP · **Status in de app** — alleen bij go: bron, geldig-tijd, opgehaald-tijd + disclaimer 'LVNL is leidend'. Nooit 'inactief'/'vrij'; kort op label/chip ('niet in EAUP 06:00 · check zelf'), aantikken = volledige zin ('lijkt vrij, kan alsnog actief worden: check zelf vóór vertrek'); volume gedimd, nooit groen; ontbreekt of > 24 u oud → zeggen. Planner rekent TRA's als actief. Vangnet: nooit-inactief, oude data, 4 vormen. (Christian 8 dec)
 
 ## P2 — daarna
+- **#122** · 1 SP · **Esc = terug naar home** — Esc sluit eerst het bovenste venster/lade, pas daarna `goHome()` (pauzeert). Niet in invoervelden. Vangnet: per venster 'Esc sluit alleen dat'; niets open → startscherm. (Christian 9 dec)
 ### Epic — Procedureel landschap
 - **#19** · 4 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, ballonplanner 1000 ft boven bebouwing t.o.v. maaiveld, hoge randen buiten het raster. Vangnet: d_relief.
 - **#20** · 3 SP · **Bodemsoorten: rest** — open: kustduinen als eigen OSM-klasse (natural=dune) i.p.v. alleen uit het hoogteraster. Vangnet: d_relief, d_smooth_flight.
 
 ### Epic — Nederland moet op Nederland lijken ('MSFS 2004-stijl', Christian 8 dec)
 *Stijgende lijn, niet alles tegelijk. Grens = de Samsung A55: elke stap meten met ?fps=1 en alleen houden als het binnen het fps-budget past (#101). Doel blijft begrip: herkenbare landmarks helpen de vlieger zich te oriënteren.*
-- **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — 'huizen lijken niet op huizen, bruggen niet op bruggen'. Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na-screenshot: huizen met zadeldak/rijtjes, echte rivierbruggen (Waalbrug), torens als herkenningspunt, kassen/dijken. NL2000 alleen na schriftelijke toestemming (mail 8 dec). Samen met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
+- **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na-screenshot: huizen met zadeldak/rijtjes, echte rivierbruggen (Waalbrug), torens als herkenningspunt, kassen/dijken. NL2000 alleen na schriftelijke toestemming Samen met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
 - **#108** · 3 SP · **Zweefvliegvelden zien er hetzelfde uit** — Terlet en Malden zien er heel anders uit: één 'zweefveld-look' (gras, kruis/strip, lierbaan, open plek, label), los van REGION of tegel. Vangnet: screenshot Malden/Terlet/tegelveld. (Christian 8 dec)
 - **#109** · 4 SP · **Taxibanen en platformen** — OSM aeroway=taxiway/apron per tegel, gedempt grijs, onder de baan. Vangnet: d_relief, d_no_new_gpu. (Christian 8 dec)
-- **#110** · 3 SP · **Heide moet op heide lijken** — Christian 8 dec. Paars-bruine plekkerige ondergrond met graspollen, losse berkjes/jeneverbes, overgang naar bos; Veluwe/Strabrechtse Heide/Malden als ijkpunt. Samen met #102 (stuifzand). Varianten naar Christian. Vangnet: d_relief, fps A55. (Christian 8 dec)
+- **#110** · 3 SP · **Heide moet op heide lijken** — Paars-bruine plekkerige ondergrond met graspollen, losse berkjes/jeneverbes, overgang naar bos; Veluwe/Strabrechtse Heide/Malden als ijkpunt. Samen met #102 (stuifzand). Varianten naar Christian. Vangnet: d_relief, fps A55. (Christian 8 dec)
 - **#113** · 1 SP · **Bomen in de verte** — onder/naast het toestel opgelost (PR 83, d_trees_around). Open: goedkope verre bomen (stippels) voorbij ±8 km. Grens: fps A55 (#101). (Christian 9 dec)
-- **#117** · 3 SP · **Efteling herkenbaar** — Christian 9 dec (A55): nu een generiek kasteeltje op een donkergroene schijf met bomen erop. Vanuit de lucht: Vonderplas + Pagode, achtbaanbanen (Python, Baron 1898), Symbolica-paleis, grote parkeerterreinen; parkvlak uit OSM i.p.v. schijf, geen bomen op de paden. Lowpoly. Vangnet d_lm_size, d_no_new_gpu.
-- **#118** · 4 SP · **Herkenningspunten: één systeem voor heel NL** — Christian 9 dec: Brabant heeft nog de oude handgemaakte set (11 modellen in `LM`), de rest alleen bruggen (één vorm), knooppunten, masten en 13 toeristen-iconen. Eén datalijst (`data/herkenningspunten.txt`) + één vormenbibliotheek; REGION-LM en TOER daarheen; kunstmatige schijven weg (Efteling, Malden: echte vorm uit OSM). Daarna kwaliteit per vorm omhoog. Vangnet: d_landmarks, d_lm_size, d_no_new_gpu, fps A55.
+- **#117** · 3 SP · **Efteling herkenbaar** — nu generiek kasteeltje op een schijf. Vanuit de lucht: Vonderplas + Pagode, achtbaanbanen (Python, Baron 1898), Symbolica-paleis, grote parkeerterreinen; parkvlak uit OSM i.p.v. schijf, geen bomen op de paden. Lowpoly. Vangnet d_lm_size, d_no_new_gpu.
+- **#118** · 4 SP · **Herkenningspunten: één systeem voor heel NL** — Eén datalijst (`data/herkenningspunten.txt`) + één vormenbibliotheek; REGION-LM en TOER daarheen; alle kunstmatige schijven weg (donker rond velden, groen; Christian 9 dec); Efteling/Malden: OSM-vorm. Daarna kwaliteit per vorm omhoog. Vangnet: d_landmarks, d_lm_size, d_no_new_gpu, fps A55.
 - **#119** · 5 SP · **Herkenningspunten landelijk uit OSM** — na #118: per tegel stadions, kerktorens/hoge gebouwen (> 60 m), watertorens, molens, centrales, hoogbouw uit data-osm-nl, met een passende vorm; dichtheid per zoomniveau. Samen met #16. Vangnet: d_tiles_landmarks, d_label_budget.
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
@@ -61,7 +65,7 @@
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
 ### Epic — UX-flow en spel
-- **#104** · 3 SP · **Les-link: eigen lessen terugzien en aanpassen** — Christian 9 dec: 'mooi concept, vooral de deelbare link; UI kan beter'. 'Mijn lessen' in de lesmaker (localStorage, alleen dit toestel, geen ID's, geen server); op elke les-link 'Aanpassen' = lesmaker met die plekken (ook voor een collega-instructeur). De link blijft de enige drager. Samen met #99. Vangnet: maken → herladen → terugzien → aanpassen → nieuwe link = zelfde les + wijziging. (Christian 8 dec)
+- **#104** · 3 SP · **Les-link: eigen lessen terugzien en aanpassen** — 'Mijn lessen' in de lesmaker (localStorage, alleen dit toestel, geen ID's, geen server); op elke les-link 'Aanpassen' = lesmaker met die plekken. De link blijft de enige drager. Samen met #99. Vangnet: maken → herladen → terugzien → aanpassen → nieuwe link = zelfde les + wijziging. (Christian 8 dec)
 - **#88b** · 3 SP · **Campagne** — rondleiding → sneltoetsen → oplopend moeilijk per toestel; overzicht en 4/5-poort zijn live. Eerst ontwerpnotitie (bestaand element eerst). (Christian 6 dec)
 - **#23** · 2 SP · **Rondleiding bij het eerste bezoek** — de rondleiding staat als tegel; open: nieuw bezoek → automatisch, 'Sla over' altijd zichtbaar, gezien in localStorage. Vangnet: nieuw → rondleiding, terugkerend → keuzescherm.
 - **#24** · 5 SP · **"Wat is er veranderd?"** — `build_airspace.py` schrijft per AIRAC de gewijzigde gebieden; eerste bezoek na een nieuwe AIRAC: camera langs elk gebied met één zin. Wordt een stap in #1. Vangnet: nep-diff + lege diff.
@@ -101,7 +105,7 @@
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
 - **#45** · 2 SP · **Spike CORS/OAuth** — werkt de public API vanuit de browser, welke redirect-URI? **Wacht op EasyVFR** (Tim Peter).
-- **#105** · 2 SP · **Vergelijking FAA ↔ officiële NOTAMs (EH)** — data-nms loopt dagelijks (branch `data/nms`, 05:23 UTC vanaf main). Open: opzet kiezen (voorstel 9 dec in LOG: vergelijken op nummer + getekende velden, `validatie/` op data/nms, rapport per check, go-criterium vooraf), dan ≥ 3 checks naast EasyVFR/Homebriefing → go/no-go voor #46. (Christian 8 dec)
+- **#105** · 2 SP · **Vergelijking FAA ↔ EasyVFR (EH)** — EasyVFR = referentie. Loopt automatisch 10–16 dec (geplande taak 07:13 → workflow `easyvfr-check` → `data/easyvfr`). Go voor #46 = geen gat met Q-code R/W/A; rapport 16 dec. Opzet: LOG 9 dec.
 - **#46** · 8 SP · **NOTAM-laag bouwen** — NOTAM-gebieden als 3D-volumes met bron, tijd, attributie, disclaimer; series A, B, M en Z. Vangnet: zonder bron/login identiek; token nooit in storage; nooit 'inactief'; geldig-tijd en opgehaald-tijd zichtbaar.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
@@ -117,10 +121,7 @@
 - Gebruikerstest met Christians zweefclub: papieren kaart vs. app (#64).
 
 ## Nog te verifiëren (AIP)
-- TRA/TSA-activering: nu altijd actief gerekend (#11–#13).
-- Malden: model- en zweefvliegen nooit tegelijk (lokale afspraak) · Nistelrode: zweef + lier, gelijktijdigheid onbekend.
-- Ballon boven bebouwing: SERA.5005(f); Nederlandse uitwerking nog na te gaan.
-- Niederrhein TMZ squawk/frequentie (DFS-AIP).
+Zie `docs/KENNIS.md` (regel 'Nog te verifiëren').
 
 ## Open vragen aan Christian
 - Vught 's avonds onzichtbaar: niet te reproduceren. Zie je het nog, stuur een screenshot met tijd en modus.

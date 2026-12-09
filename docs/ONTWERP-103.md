@@ -13,7 +13,7 @@
 ## Voorstel (één naam per soort, één zichtbare volgorde)
 1. **Missies** = de vaste reeks met leerdoel (blijft zoals hij is, genummerd 1–9).
 2. **Oefenvluchten** = de gegenereerde: eigen kopje ónder de missies in 'Mijn missies' ('Daarna: oefenvluchten, steeds moeilijker'), eigen nummering ('Oefenvlucht 1, 2, …'), pas zichtbaar als alle missies van dat toestel ≥ 4 ⭐ hebben. Geen doorlopend nummer 9, 10 meer.
-3. **Dagopdracht** = de dagelijkse; alleen op het startscherm, niet in 'Mijn missies'. Het woord 'Uitdaging' verdwijnt helemaal.
+3. **Uitdaging van vandaag** = de dagelijkse; alleen op het startscherm, niet in 'Mijn missies'.
 4. **'Volgende'** opent altijd de eerste regel in de lijst die nog geen 4 ⭐ heeft; die regel heeft het blauwe kader (zoals nu) en dezelfde tekst staat op de knop in de eindmelding ('Volgende: <titel>').
 
 ## Wat er kan misgaan (testplan)
@@ -22,4 +22,4 @@
 - Schermvorm: kopje 'Oefenvluchten' past op 320 px; lijst ≤ ⅓ blijft (venster).
 
 ## Vragen voor Christian (één keer, ja/nee)
-- Namen **Missies · Oefenvluchten · Dagopdracht** goed?
+- Namen **Missies · Oefenvluchten · Uitdaging van vandaag**: akkoord Christian 9 dec.
