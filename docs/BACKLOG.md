@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#99** ⚙-menu live na Christians ja (PR 84) · 2. **#118** herkenningspunten één niveau in heel NL (incl. #117 Efteling) · 3. **#101** fps meten op de A55 · 4. **#15** missies heel NL (vóór 15 dec) · 5. **#103** soorten missies
+1. **#118** herkenningspunten één niveau in heel NL (incl. #117 Efteling) · 2. **#101** fps meten op de A55 · 3. **#15** missies heel NL (vóór 15 dec) · 4. **#103** soorten missies · 5. **#105** NOTAM-vergelijking (opzet: keuze Christian)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl die dag echt ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov, 2 dec)
@@ -55,10 +55,8 @@
 - **#71** · 2 SP · **Vrijstellingen per toestel uit de AIP: rest** — open: lierstart-tip (transponder pas aan na loskoppelen, ENR 1.6), paraglider/paramotor-vrijstelling TMZ (ENR 1.2 §4) zodra die toestellen komen. Vangnet: per regel een test zoals d_tmz_glider_free.
 
 ### Epic — UI: less is more
-- **#99** · 2 SP · **⚙-menu opschonen** — op `claude/99-menu` standaard (`?menu=kort` = vorige): Lezen bovenaan (Aa weg), Luchtruim Alles · CTR/TMA · Uit (Uit = was Relaxmodus) + per soort, Landschap Rustig/Rijk, alles als knoppen (één stijl), Leren zichtbaar, sombrero-easter egg i.p.v. hoedjes. Open: Christians ja op de preview, dan PR + live. Vangnet d_menu_schoon, d_sombrero.
 - **#98** · 1 SP · **Grote letters en hoog contrast** — besluit 9 dec: in ⚙ bovenaan op elk toestel, Aa weg (#99). Meting d_contrast (PR 77): alle UI-tekst ≥ 4,5:1. Open: randen vinkjes/segmenten ≥ 3:1 (1.4.11) meten.
 - **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, ✕ bij toestel wisselen op 320 px, labels aan de schermrand afgekapt, jargon in de sonde; daarna testpanel opnieuw.
-- **#77** · 2 SP · **Minder knoppen: rest** — lagen per soort als één balk, hoedjes/relax heroverwegen. Gaat op in #99.
 - **#75** · 4 SP · **UI ≤ 33% ook op klein staand** — uitzondering 38% (< 360 px) vervalt (Christian 5 dec). Eerst meten wat op de SE het meest kost, dan kleiner, dan grens in t_overlap/d_ui_states naar 0.33 in dezelfde PR.
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
@@ -103,7 +101,7 @@
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
 - **#45** · 2 SP · **Spike CORS/OAuth** — werkt de public API vanuit de browser, welke redirect-URI? **Wacht op EasyVFR** (Tim Peter).
-- **#105** · 2 SP · **Vergelijking FAA ↔ officiële NOTAMs (EH)** — data-nms loopt dagelijks (branch `data/nms`, eerste run 408 EH-NOTAMs; draait pas dagelijks vanaf `main`). Open: na een week per dag tellen per serie/locatie naast EasyVFR/Homebriefing (Christian kijkt een paar keer handmatig) → go/no-go voor #46. (Christian 8 dec)
+- **#105** · 2 SP · **Vergelijking FAA ↔ officiële NOTAMs (EH)** — data-nms loopt dagelijks (branch `data/nms`, 05:23 UTC vanaf main). Open: opzet kiezen (voorstel 9 dec in LOG: vergelijken op nummer + getekende velden, `validatie/` op data/nms, rapport per check, go-criterium vooraf), dan ≥ 3 checks naast EasyVFR/Homebriefing → go/no-go voor #46. (Christian 8 dec)
 - **#46** · 8 SP · **NOTAM-laag bouwen** — NOTAM-gebieden als 3D-volumes met bron, tijd, attributie, disclaimer; series A, B, M en Z. Vangnet: zonder bron/login identiek; token nooit in storage; nooit 'inactief'; geldig-tijd en opgehaald-tijd zichtbaar.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
