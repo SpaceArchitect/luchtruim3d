@@ -234,6 +234,6 @@ gebruikers staan in **`docs/KENNIS.md`**. Lees die bij AIRAC-werk en bij alles w
 - Christian is opdrachtgever, geen bugjager. Vindt hij een open-deur-bug, dan is ons proces stuk.
 - Verwijderen pas nadat je per item hebt aangetoond waar de inhoud bewaard blijft (23 nov: projectdocs te snel gewist).
 - Christian vindt een idee goed als hij het ziet, niet als hij het leest: laat het hem zien (screenshot of preview).
-- CI-tijd is schaars (9 dec: uren verloren). Eén werkbranch per sessie i.p.v. tien PR's die allemaal LOG raken; nooit twee PR's vanaf dezelfde branch (ze annuleren elkaars run); een PR zonder inhoudsverschil (main → develop) hoort de suite over te slaan (#116).
+- CI-tijd is schaars (9 dec): één werkbranch per sessie, geen twee PR's van dezelfde branch (annuleren elkaar), PR zonder inhoudsverschil = geen suite (#116).
 
 *Vliegen is: de juiste beslissing op tijd nemen. Bouwen ook. Veel plezier!* ✈️
