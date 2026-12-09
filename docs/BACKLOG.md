@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #117**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #118**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
@@ -45,6 +45,7 @@
 - **#109** · 4 SP · **Taxibanen en platformen** — OSM aeroway=taxiway/apron per tegel, gedempt grijs, onder de baan. Vangnet: d_relief, d_no_new_gpu. (Christian 8 dec)
 - **#110** · 3 SP · **Heide moet op heide lijken** — Christian 8 dec. Paars-bruine plekkerige ondergrond met graspollen, losse berkjes/jeneverbes, overgang naar bos; Veluwe/Strabrechtse Heide/Malden als ijkpunt. Samen met #102 (stuifzand). Varianten naar Christian. Vangnet: d_relief, fps A55. (Christian 8 dec)
 - **#113** · 1 SP · **Bomen in de verte** — onder/naast het toestel opgelost (PR 83, d_trees_around). Open: goedkope verre bomen (stippels) voorbij ±8 km. Grens: fps A55 (#101). (Christian 9 dec)
+- **#117** · 3 SP · **Efteling herkenbaar** — Christian 9 dec (A55): nu een generiek kasteeltje op een donkergroene schijf met bomen erop. Vanuit de lucht: Vonderplas + Pagode, achtbaanbanen (Python, Baron 1898), Symbolica-paleis, grote parkeerterreinen; parkvlak uit OSM i.p.v. schijf, geen bomen op de paden. Lowpoly. Vangnet d_lm_size, d_no_new_gpu.
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
 - **#97** · 4 SP · **Vervaging in vliegen én kaart** — ontwerp `docs/ONTWERP-97.md` (4 varianten). Vragen: ook in de kaart, 12/35 km goed op een telefoon, botst het met 'gevaren reiken verder'? Volgens `docs/UX-TESTEN.md`, samen met #98/#99. Vangnet: d_dist_fade, d_hatch_fade. (Christian 7 dec)
