@@ -1953,6 +1953,7 @@ async def d_contrast(a):  # #111 (Christian 9 dec, screenshot: sonde bij Vught '
         r = await a.ev(CONTRAST_JS)
         if r: bad[where] = r
     await scan('start')
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
     for nm, (lon, lat) in [('Vught P', (5.29, 51.665)), ('Eindhoven CTR', (5.39, 51.45)), ('TMZ/RMZ', (5.62, 51.62)), ('vrij', (6.6, 52.8)), ('TRA', (5.75, 52.05))]:
         await a.ev(f'()=>{{const v=window.__vfr;const [x,n]=v.proj({lon},{lat});v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}}'); await a.frames(2)
         await scan('sonde ' + nm)
@@ -1960,6 +1961,7 @@ async def d_contrast(a):  # #111 (Christian 9 dec, screenshot: sonde bij Vught '
     await scan('⚙'); await a.hit('#btnPanel'); await a.frames(2)
     await a.fly('glider'); await a.frames(4); await scan('vliegen')
     ok(not bad, f'tekst onder WCAG-contrast (4,5:1): {bad}')
+
 async def d_balloon_rmz(a):  # #115 (9 dec): de ballonplanner keurde een plan goed dat de RMZ Teuge in dreef; de app zegt dan 'zonder oproep' (mislukt).
     # Klasse: planner en app gebruiken dezelfde regels: voor elke vaste ballonmissie loopt het geplande pad nergens door een actieve RMZ (of P/R/CTR/...).
     await a.fly('balloon'); await a.frames(2)
@@ -1990,6 +1992,7 @@ async def d_fps_lab(a):  # #101 (Christian 8 dec: fps-daling sinds het landschap
 async def d_trees_around(a):  # #113 (Christian 9 dec, screenshot Deelen: 'ik zie alleen bomen in dit stukje van het beeld'): het bomenveld lag 4,4 km vóór het toestel
     # en bomen groeiden pas vanaf 35% van de straal → onder en naast het toestel klein of weg. Klasse: vliegend staan bomen onder het toestel en tot 2 km opzij
     # op ≥ 90% grootte, en vóór je tot 5 km (zelfde vorm als de shader: 1 − smoothstep(fade, 1, afstand/straal)).
+    await a.fly('glider'); await a.frames(3)
     r = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(5.90,52.06);v.NOTICE='';v.PAUSED=true;v.PLANE.x=x;v.PLANE.n=n;v.PLANE.alt=1500;v.PLANE.hdg=75;v.forestTick(true);
       const c=v.FU.uTC.value,R=v.FU.uTN.value*0.5*v.FU.uTSp.value,f=v.FU.uTF?v.FU.uTF.value:0.35,h=75*Math.PI/180,sm=(e0,e1,t)=>{t=Math.min(1,Math.max(0,(t-e0)/(e1-e0)));return t*t*(3-2*t)};
       const S=(dx,dn)=>{const d=Math.hypot(x+dx-c.x,n+dn-c.y)/R;return +(1-sm(f,1,d)).toFixed(2)};
