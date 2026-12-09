@@ -274,3 +274,8 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 9 dec (Christian): bomen bij laag kijken 6× overdreven 'geen probleem' → #112 klaar (bodemlagen opgelost), rest geschrapt.
 - 9 dec: les CI: twee PR's vanaf dezelfde branch (87 → develop, 88 → main) delen de concurrency-groep 'tests-<branch>' en annuleerden elkaars testrun (twee keer ±10 min verloren). Eén PR per branch; develop krijgt main daarna via een eigen PR.
 - 9 dec ±09:00: **live** main bb78ffa (PR 88; testpoort 4 vormen × 3 shards + zware tests groen). Vorige live: release/2026-12-09.
+- 9 dec (Christian, A55): Efteling lijkt niet op de Efteling → #117.
+- 9 dec (Christian): herkenningspunten in heel NL op één niveau ('Brabant heeft nog de oorspronkelijke') → #118 (één systeem: datalijst + vormenbibliotheek, REGION-LM en TOER erin) en #119 (landelijk uit OSM); #117 Efteling valt daaronder.
+- 9 dec (Christian): ook de kunstmatige schijven (Efteling, Zweefveld Malden) weg, 'niet realistisch' → in #118.
+- 9 dec (Christian: 'waarom moest de hele testpoort opnieuw?'): PR 91 (main → develop, 0 gewijzigde bestanden) draaide de volledige suite omdat 'changes' een lege diff als code telt (if [ -z "$F" ] → code=true) → #116.
+- 9 dec (Christian: 'als les documenteren'): CI-lessen van deze sessie (één werkbranch per sessie, geen twee PR's van dezelfde branch, lege diff = geen suite) als vaste les in CLAUDE.md.

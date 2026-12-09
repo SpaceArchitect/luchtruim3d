@@ -4,11 +4,11 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #117**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #120**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#99** ⚙-menu live na Christians ja (PR 84) · 2. **#101** fps meten op de A55 (`?fps=lab`) · 3. **#15** missies heel NL (vóór 15 dec) · 4. **#103** soorten missies · 5. **#104** les-link UI
+1. **#99** ⚙-menu live na Christians ja (PR 84) · 2. **#118** herkenningspunten één niveau in heel NL (incl. #117 Efteling) · 3. **#101** fps meten op de A55 · 4. **#15** missies heel NL (vóór 15 dec) · 5. **#103** soorten missies
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl die dag echt ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov, 2 dec)
@@ -19,7 +19,7 @@
 ### Bugs
 - **#101** · 2 SP · **Kleine fps-daling sinds live-gang landschap** — meetstand `?fps=lab` (PR 78): Christian meet op de A55 per onderdeel (bomen, reliëf, DPR); daarna het zwaarste onderdeel lichter. Doel: stabiel 30 fps. Vangnet: d_fps_lab, d_smooth_flight, d_no_new_gpu. (Christian 8 dec)
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±400 draw calls per frame → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (`compileAsync` met echte scène en mist, `initTexture()` voor elke textuur, één render met `frustumCulled=false`); (3) geen materiaalwissels tijdens het vliegen; evt. DPR ≤ 2. Samen met #101. (Christian 28 nov, 8 dec)
-- **#116** · 1 SP · **Testpoort: shards tegen de 60 min** — 4 shards per vorm klaar op `claude/sessie-9dec-eind`; PR na de live-gang. (9 dec)
+- **#116** · 1 SP · **CI sneller** — (1) 4 shards per vorm (klaar op `claude/116-shards`); (2) bug: `changes` behandelt een lege diff (PR met alleen merge-commits, bv. main → develop) als 'code gewijzigd' → onnodig 60 min testpoort (PR 91, 9 dec). Lege diff = niets te testen. (9 dec)
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md`: Missies · Oefenvluchten (eigen kopje, eigen nummers) · Dagopdracht (alleen startscherm); 'Uitdaging' verdwijnt. Wacht op Christians ja op de namen, dan varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 
@@ -45,6 +45,9 @@
 - **#109** · 4 SP · **Taxibanen en platformen** — OSM aeroway=taxiway/apron per tegel, gedempt grijs, onder de baan. Vangnet: d_relief, d_no_new_gpu. (Christian 8 dec)
 - **#110** · 3 SP · **Heide moet op heide lijken** — Christian 8 dec. Paars-bruine plekkerige ondergrond met graspollen, losse berkjes/jeneverbes, overgang naar bos; Veluwe/Strabrechtse Heide/Malden als ijkpunt. Samen met #102 (stuifzand). Varianten naar Christian. Vangnet: d_relief, fps A55. (Christian 8 dec)
 - **#113** · 1 SP · **Bomen in de verte** — onder/naast het toestel opgelost (PR 83, d_trees_around). Open: goedkope verre bomen (stippels) voorbij ±8 km. Grens: fps A55 (#101). (Christian 9 dec)
+- **#117** · 3 SP · **Efteling herkenbaar** — Christian 9 dec (A55): nu een generiek kasteeltje op een donkergroene schijf met bomen erop. Vanuit de lucht: Vonderplas + Pagode, achtbaanbanen (Python, Baron 1898), Symbolica-paleis, grote parkeerterreinen; parkvlak uit OSM i.p.v. schijf, geen bomen op de paden. Lowpoly. Vangnet d_lm_size, d_no_new_gpu.
+- **#118** · 4 SP · **Herkenningspunten: één systeem voor heel NL** — Christian 9 dec: Brabant heeft nog de oude handgemaakte set (11 modellen in `LM`), de rest alleen bruggen (één vorm), knooppunten, masten en 13 toeristen-iconen. Eén datalijst (`data/herkenningspunten.txt`) + één vormenbibliotheek; REGION-LM en TOER daarheen; kunstmatige schijven weg (Efteling, Malden: echte vorm uit OSM). Daarna kwaliteit per vorm omhoog. Vangnet: d_landmarks, d_lm_size, d_no_new_gpu, fps A55.
+- **#119** · 5 SP · **Herkenningspunten landelijk uit OSM** — na #118: per tegel stadions, kerktorens/hoge gebouwen (> 60 m), watertorens, molens, centrales, hoogbouw uit data-osm-nl, met een passende vorm; dichtheid per zoomniveau. Samen met #16. Vangnet: d_tiles_landmarks, d_label_budget.
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
 - **#97** · 4 SP · **Vervaging in vliegen én kaart** — ontwerp `docs/ONTWERP-97.md` (4 varianten). Vragen: ook in de kaart, 12/35 km goed op een telefoon, botst het met 'gevaren reiken verder'? Volgens `docs/UX-TESTEN.md`, samen met #98/#99. Vangnet: d_dist_fade, d_hatch_fade. (Christian 7 dec)
