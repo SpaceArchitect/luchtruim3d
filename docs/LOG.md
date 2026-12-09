@@ -291,3 +291,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 9 dec ±18:35 (Christian, idee): 'Esc-toets is terug naar home' → #122 (Esc sluit eerst het bovenste venster, pas daarna startscherm via goHome, dat pauzeert).
 - 9 dec ±18:40 (Christian): bij #121 letten op dubbele namen (GLD ↔ UAV). Dat is bug #96 (7 dec, opgelost in build_aiptxt met 'NAAM (IDENT)', vangnet d_route_briefing); #121 gebruikt dezelfde `aipRef()` en krijgt dezelfde uniciteitstest voor de sonde.
 - 9 dec ±20:45 (Christian): **EAUP/EUUP (#11/#12): vanaf 23 dec bouwen en tonen, ook als het NOP Office niet antwoordt.** Weigeren ze expliciet, dan eerst terug naar Christian. Het ophalen (#12, Action → databranch, niet tonen) mag nu al.
+- 9 dec ±20:45 (Christian, pc, meetstand-101): frame 9 ms; pieken na ▶ 16–17 ms (JS 0–2 ms, rest render), 858–930 draw calls. Op de pc prima; de A55-meting (#101) blijft nodig. Let op: ±900 calls is meer dan de ±400 uit #5.
