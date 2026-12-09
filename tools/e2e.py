@@ -510,6 +510,9 @@ async def d_refused(a):
         if n: break
     ok('Klaring aanvragen' in n, f'eerste klaringsmelding ontbreekt: {n[:80]!r}')
     await a.hit('#banner [data-rt^=open]')
+    await a.frames(2)  # 9 dec (CI p7l): de plakkende knoppenrij (#93) lag over het onderste antwoord → tik kwam niet aan. Klasse: elk antwoord is op zijn midden zelf aanraakbaar
+    cov = await a.ev("()=>[...document.querySelectorAll('#banner .rt')].filter(b=>{b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect();return r.height>0&&r.y+r.height*.85<innerHeight&&[.5,.85].some(f=>{const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height*f);return !(e&&b.contains(e))})}).map(b=>b.textContent.slice(0,30))")
+    ok(not cov, f'antwoordknop bedekt (niet aan te tikken): {cov}')
     good = await a.ev('()=>[...document.querySelectorAll("#banner .rt")].findIndex(b=>b.querySelectorAll("span").length===6&&!/PH-/.test(b.querySelector("span").textContent))')
     await a.hit(f'#banner .rt >> nth={good}')
     for _ in range(30):  # 9 dec (PR 74/85, p7l op een trage runner): de melding volgt een frame later; wachten i.p.v. direct kijken

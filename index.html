@@ -133,7 +133,7 @@
   .banner .head{font-size:14.5px;font-weight:700;margin-top:2px}
   .banner .ahead{color:#1c2024!important;font-weight:700;border:2px solid #1c2024;border-radius:6px;padding:3px 7px;margin-top:6px;background:#fff8d6}
   .banner .above{color:#1c2024!important}
-  .banner .ntrow{display:flex;flex-wrap:wrap;gap:6px;position:sticky;bottom:-8px;background:#0b3a6e;padding:6px 0 2px;margin-top:4px}
+  .banner .ntrow{display:flex;flex-wrap:wrap;gap:6px;position:sticky;bottom:-8px;background:#0b3a6e;padding:6px 0 2px;margin-top:4px}.banner:has(.rt) .ntrow{position:static}/* 9 dec: plakkende rij lag over het onderste radio-antwoord (liggend) */
 /* #93: op smalle (≤ 380 px) en lage (liggend) schermen alleen de gemiste sterren met reden; het aantal (n/5 ⭐) staat er al voor */
 .stars>span+span::before{content:' · '}
 @media (max-width:380px),(max-height:500px){.banner .stars .son{display:none}.banner .stars>span::before{content:''}.banner .stars .soff~.soff::before{content:' · '}}
