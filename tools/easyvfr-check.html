@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>EasyVFR ↔ FAA-check</title>
+<style>body{font:14px system-ui;margin:2em;max-width:60em}pre{white-space:pre-wrap}</style></head>
+<body>
+<h1>EasyVFR ↔ FAA-check (#105)</h1>
+<p>Alleen voor Christian. Vergelijkt de NOTAM-nummers van de FAA-run van vandaag (<code>data/nms</code>) met EasyVFR (de referentie).
+Token alleen in het geheugen; er wordt niets opgeslagen of verstuurd.</p>
+<pre id="out">bezig…</pre>
+<p id="attr"></p>
+<script>
+// App 'luchtruim3d-validatie' (notambriefing.com/account/developers), public client met PKCE, scope static.
+const CLIENT = 'oauth_client_556deb3b861242868eaf94ed59772dd4';
+const AUTH = 'https://auth.easyvfr.app/oauth', API = 'https://dynam.easyvfr.stream/api/public/v1';
+const FAA = 'https://raw.githubusercontent.com/SpaceArchitect/luchtruim3d/data/nms/notam/';
+const REDIRECT = location.origin + location.pathname;
+const out = document.getElementById('out');
+const show = (o, done) => { out.textContent = typeof o === 'string' ? o : JSON.stringify(o, null, 1); if (done) document.body.dataset.klaar = done; };
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const rnd = n => b64u(crypto.getRandomValues(new Uint8Array(n)));
+// 'A0123/26' → 'A123/26'
+const nr = n => { n = String(n || '').trim().toUpperCase(); const m = n.match(/^([A-Z])0*(\d+)\/(\d+)$/); return m ? `${m[1]}${m[2]}/${m[3]}` : n; };
+
+async function login() {
+  const verifier = rnd(48), state = rnd(16);
+  const challenge = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  sessionStorage.setItem('pkce', JSON.stringify({ verifier, state, faa: new URLSearchParams(location.search).get('faa') || '' }));
+  location.href = AUTH + '/authorize?' + new URLSearchParams({ response_type: 'code', client_id: CLIENT, redirect_uri: REDIRECT,
+    scope: 'static', state, code_challenge: challenge, code_challenge_method: 'S256' });
+}
+
+async function run(q) {
+  const st = JSON.parse(sessionStorage.getItem('pkce') || '{}'); sessionStorage.removeItem('pkce');
+  history.replaceState(null, '', REDIRECT + (st.faa ? '?faa=' + st.faa : ''));  // code uit de adresbalk
+  if (!st.state || q.get('state') !== st.state) return show('FOUT: state klopt niet; laad de pagina opnieuw', 'fout');
+  const tr = await fetch(AUTH + '/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'authorization_code', client_id: CLIENT, redirect_uri: REDIRECT, code: q.get('code'), code_verifier: st.verifier }) });
+  const tj = await tr.json().catch(() => ({}));
+  if (!tj.access_token) return show(`FOUT: token HTTP ${tr.status} ${tj.error || ''}`, 'fout');
+  const tok = tj.access_token;  // alleen in deze variabele
+
+  const day = st.faa || new Date().toISOString().slice(0, 10);
+  const fr = await fetch(FAA + day + '-samenvatting.json', { cache: 'no-store' });
+  if (!fr.ok) return show(`FOUT: geen FAA-run voor ${day} op data/nms (HTTP ${fr.status})`, 'fout');
+  const faa = await fr.json();
+  const today0 = new Date().toISOString().slice(0, 10) + 'T00:00:00Z';
+  const t0 = faa.fetched > today0 ? faa.fetched : today0;  // Essential: alleen vandaag UTC
+  const t1 = new Date(Date.now() + 60e3).toISOString().replace(/\.\d+Z$/, 'Z');
+
+  const body = { area: { type: 'circle', center: { lat: 52.25, lon: 5.3 }, radiusNm: 100 }, time: { from: t0, to: t1 }, limit: 100 };
+  let recs = [], meta = {};
+  for (let i = 0; i < 60; i++) {
+    const r = await fetch(API + '/features/query', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.status === 429) { await new Promise(s => setTimeout(s, 30e3)); continue; }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return show(`FOUT: features/query HTTP ${r.status} ${d.error || ''}`, 'fout');
+    meta = d.meta || meta; recs.push(...(d.data || []));
+    const next = (d.page || {}).nextCursor || d.nextCursor; if (!next) break; body.cursor = next;
+  }
+  const ev = new Map();
+  for (const r of recs) {
+    const e = r.easyvfr || {}, n = e.notam || {};
+    if (e.kind !== 'notam') continue;
+    if (e.fir === 'EHAA' || String(n.nof || '').startsWith('EH') || r.country === 'NL') ev.set(nr(n.number || r._id), e.publishedAt || '');
+  }
+  const fa = new Set(faa.eh.filter(x => (x.start || '') < t1 && (!x.end || x.end > t0)).map(x => nr(x.nr)));
+  const onlyEv = [...ev.keys()].filter(k => !fa.has(k)).sort();
+  const gaten = onlyEv.filter(k => ev.get(k) && ev.get(k) < t0);
+  const res = { dag: day, faa_run: faa.fetched, venster: [t0, t1], easyvfr_eh: ev.size, faa_eh_geldig: fa.size,
+    gemeenschappelijk: [...ev.keys()].filter(k => fa.has(k)).length,
+    gaten_faa_mist: gaten, alleen_easyvfr_na_faa_run: onlyEv.filter(k => !gaten.includes(k)),
+    alleen_faa: [...fa].filter(k => !ev.has(k)).sort(), easyvfr_records_totaal: recs.length,
+    licentie: { scope: meta.scope, unavailable: meta.unavailable },
+    oordeel: gaten.length ? 'GATEN' : 'GEEN GATEN' };
+  if (meta.attribution) { const a = document.getElementById('attr'); a.innerHTML = ''; const l = document.createElement('a'); l.href = meta.attribution.url; l.textContent = meta.attribution.text; a.append(l); }
+  show(res, res.oordeel);
+}
+
+const q = new URLSearchParams(location.search);
+(q.get('code') ? run(q) : q.get('error') ? Promise.resolve(show('FOUT: ' + q.get('error'), 'fout')) : login()).catch(e => show('FOUT: ' + e, 'fout'));
+</script>
+</body></html>
