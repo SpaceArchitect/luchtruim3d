@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The MIT license above covers the code in this repository. Data has its own license:
-- Airspace data: LVNL, CC BY 4.0 (geoservices.lvnl.nl, eAIP).
-- Map data: © OpenStreetMap contributors, ODbL 1.0.
-- three.js (vendor/): MIT, © three.js authors.
