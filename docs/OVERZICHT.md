@@ -6,10 +6,12 @@
 - Landschap in 3D (8 dec). Nog niets nieuws live gezet deze nacht.
 
 ## Om te bekijken (preview, op je telefoon)
-- **⚙-menu nieuw** (#99): https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/99-menu/index.html (nu standaard). Lezen bovenaan, Luchtruim Alles · CTR/TMA · Uit, Landschap Rustig/Rijk, alles knoppen, sombrero (typ 'sombrero' of 5× op je toestel tikken). **Jouw ja = live.**
+- **⚙-menu nieuw** (#99): https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/99-menu/index.html (nu standaard). Lezen bovenaan (Grote letters · Hoog contrast · Nacht), Luchtruim Alles · CTR/TMA · Verberg, Landschap Rustig/Rijk, alles knoppen, sombrero (typ 'sombrero' of 5× op je toestel tikken). **Jouw ja = live.**
 - **fps meten** (#101): https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/101-fps-meetstand/index.html?fps=lab. Start een vlucht (▶), ±35 s laten vliegen, screenshot van de tabel linksonder.
 
 ## Klaar voor de volgende live-gang (na groene tests)
+- PSV-stadion en ASML herkenbaar als gebouw (#114, PR 82)
+- NOTAMs rond NL worden dagelijks opgehaald via de FAA-API voor de vergelijkingsweek (#105, PR 81; eerste run: 408 NOTAMs voor EH)
 - Sonde bij Vught leesbaar: verboden = rode balk met witte tekst (#111)
 - Geen bomen meer op landingsbanen (#106)
 - Drie nieuwe missies: Langs Teuge (zweef), Naar Kinderdijk (motor), Langs de springers (ballon)
