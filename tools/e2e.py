@@ -3717,13 +3717,14 @@ async def d_para_text(a):  # AIP ENR 5.5: elke paradropzone zijn eigen bovengren
     ops = {t.split('Operator:')[-1].split(',')[0].strip() for _, _, t in r if 'Operator:' in t}
     ok(len(r) < 2 or len(ops) > 1 or all(i in ENPC for i, _, _ in r), f'alle paradropzones dezelfde operator: {ops}')
 
+TOUR_OFF, TOUR_ON = '#segScene [data-v=rustig]', '#segScene [data-v=rijk]'  # #99: toeristenmodus zit in Landschap Rustig/Rijk
 async def d_toerist(a):  # Boyd 4 dec: toeristenmodus. Standaard uit; aan via ⚙ Weergave (echte tik) → iconische gebouwen op de juiste plek, zichtbaar, niet te groot, licht (≤ 4 draw calls per gebouw); uit = weg
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     st = await a.v('{on:v.TOER_ON,vis:v.toerGroup.visible,lbl:v.labels.filter(L=>L.isToer&&L.el.style.display==="block").length}')
     ok(st['on'] and st['vis'], f'toeristenmodus staat standaard uit (Christian 5 dec: standaard aan): {st}')
-    await a.hit('#btnPanel'); await a.wait(400); await a.hit('label[for=optTour]'); await a.frames(3)  # uit
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit(TOUR_OFF if await a.visible(TOUR_OFF) else 'label[for=optTour]'); await a.frames(3)  # uit (#99: Landschap → Rustig)
     st = await a.v('{on:v.TOER_ON,vis:v.toerGroup.visible}'); ok(not st['on'] and not st['vis'], f'toeristenmodus gaat niet uit: {st}')
-    await a.hit('label[for=optTour]'); await a.frames(3)  # weer aan
+    await a.hit(TOUR_ON if await a.visible(TOUR_ON) else 'label[for=optTour]'); await a.frames(3)  # weer aan (#99: Rijk)
     m = await a.menus_open(); ok(len(m) <= 1, f'meerdere menu\'s open: {m}')
     r = await a.ev('''()=>{const v=window.__vfr,out=[];let dc=0;for(const g of v.toerGroup.children){const t=g.userData.toer,[x,n]=v.proj(t.lo,t.la);g.traverse(o=>{if(o.isMesh||o.isLine)dc++});
       if(Math.hypot(g.position.x-x,-g.position.z-n)>.01)out.push(t.nm+' verkeerd geplaatst');}return {on:v.TOER_ON,vis:v.toerGroup.visible,n:v.toerGroup.children.length,dc,out,
@@ -3757,7 +3758,7 @@ async def d_toerist(a):  # Boyd 4 dec: toeristenmodus. Standaard uit; aan via �
     ok(any('Domtoren' in t for t in seen), f'Domtoren-label nooit zichtbaar in de vliegmodus rond Utrecht: {sorted(seen)}')
     await a.shot('toerist_utrecht_vlieg')
     # uit via dezelfde knop
-    await a.hit('#btnPanel'); await a.wait(400); await a.hit('label[for=optTour]'); await a.frames(3)
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit(TOUR_OFF if await a.visible(TOUR_OFF) else 'label[for=optTour]'); await a.frames(3)
     st = await a.v('{on:v.TOER_ON,vis:v.toerGroup.visible,lbl:v.labels.filter(L=>L.isToer&&L.el.style.display==="block").length}')
     ok(not st['on'] and not st['vis'] and st['lbl'] == 0, f'toeristenmodus gaat niet uit: {st}')
 
