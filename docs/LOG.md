@@ -276,3 +276,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 9 dec ±09:00: **live** main bb78ffa (PR 88; testpoort 4 vormen × 3 shards + zware tests groen). Vorige live: release/2026-12-09.
 - 9 dec (Christian, A55): Efteling lijkt niet op de Efteling → #117.
 - 9 dec (Christian): herkenningspunten in heel NL op één niveau ('Brabant heeft nog de oorspronkelijke') → #118 (één systeem: datalijst + vormenbibliotheek, REGION-LM en TOER erin) en #119 (landelijk uit OSM); #117 Efteling valt daaronder.
+- 9 dec (Christian): ook de kunstmatige schijven (Efteling, Zweefveld Malden) weg, 'niet realistisch' → in #118.
