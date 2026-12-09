@@ -1,14 +1,13 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 9 dec 2026 ±04:00 (geplande sessie 8 dec 22:47). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Docs-check: `python tools/check_docs.py`.*
+*Bijgewerkt: 9 dec 2026 ±07:00 (geplande sessie 8 dec 22:47). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Docs-check: `python tools/check_docs.py`.*
 
 ## Live
-- PR 88 → main (9 dec, vervangt 86): #106, #111, #93, #15, #115, #114, #113, #101-meetstand, #105-data, Token Monster, les-link. Terugdraaien: `release/2026-12-09` (= live tot 9 dec). Nog open: mergen bij groene testpoort; daarna PR 87 (main in develop, alleen docs) mergen.
+- PR 88 → main (branch `claude/live-9dec`): #106, #111, #93, #15, #115, #114, #113, #112 (Loonse Duinen, akkoord Christian), radio-antwoord niet bedekt, #101-meetstand, #105-data, Token Monster, les-link. Terugdraaien: `release/2026-12-09`. Mergen bij groene testpoort; daarna PR 87 (zelfde branch → develop).
 
 ## Open PR's
-- **84 #99 ⚙-menu** (één stijl, Lezen + Nacht, Luchtruim Alles · CTR/TMA · Verberg, sombrero): mergen pas na Christians ja op de preview raw.githack.com/SpaceArchitect/luchtruim3d/claude/99-menu/index.html. Daarna develop mergen in de branch (LOG-conflict).
+- **84 #99 ⚙-menu**: Christian 9 dec 'opzet een stuk beter'; zijn punten verwerkt (schuif weg, Contrast, ruimte Leren, Feedback zichtbaar). Wacht op zijn laatste ja (preview met commitcode, githack slikt de schuine streep in de branchnaam niet). Daarna develop erin mergen (LOG) en live.
 - Deze docs + #116 (4 shards per vorm) op `claude/sessie-9dec-eind`.
-- `claude/112-een-laag` (#112 + duinveld #102): één bodemlaag, zand boven heide. PR na PR 88; oordeel Christian op de screenshots.
 - `claude/102-stuifzand`: opgegaan in #112, mag weg.
 
 ## ❗ Wacht op Christian
