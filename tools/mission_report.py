@@ -1,5 +1,5 @@
 """Missierapport: vliegt (plant) elke missie en meet hoe moeilijk hij echt is.
-Gebruik: python tools/mission_report.py [--json pad] [--fly] [--gen N] [--ac balloon]
+Gebruik: python tools/mission_report.py [--json pad] [--fly] [--gen N] [--ac balloon] [--ids a,b]
 --fly: elke vaste missie uitvliegen; meldt per missie de sterren (5 = haalbaar, #31) en waarom een ster mist.
 Per poot: rechte lijn, route met klaring, route zonder klaring (omvliegen/stijgen/dalen), hoogtes, conflictgebieden op de rechte lijn."""
 import asyncio, json, os, sys
@@ -23,7 +23,8 @@ async def main():
         a = await e2e.new_app(p, b, 'desk', url)
         await a.hit('#modal [data-ac=glider]'); await a.frames(2)
         out = []
-        for mid in await a.ev('()=>window.__vfr.MISSIONS.map(m=>m.id)'):
+        IDS0 = sys.argv[sys.argv.index('--ids') + 1].split(',') if '--ids' in sys.argv else None
+        for mid in [x for x in await a.ev('()=>window.__vfr.MISSIONS.map(m=>m.id)') if not IDS0 or x in IDS0]:
             r = await a.ev(MEASURE, mid); out.append(r)
             print(f"{r['id']:10} {r.get('ac',''):7} lvl{r.get('lvl')} ", r.get('err', ''))
             for l in r.get('legs', []):
@@ -34,7 +35,9 @@ async def main():
             short = []  # #31: per vaste missie moeten 5 sterren haalbaar zijn
             for ac in ACS:
                 await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
+                IDS = sys.argv[sys.argv.index('--ids') + 1].split(',') if '--ids' in sys.argv else None  # bv. --ids teuge,bteuge (alleen nieuwe missies)
                 for mid in await a.ev('(ac)=>window.__vfr.MISSIONS.filter(m=>m.ac===ac).map(m=>m.id)', ac):
+                    if IDS and mid not in IDS: continue
                     best = None
                     for mode in (('around',) if ac == 'balloon' else ('around', 'clr')):
                         st = {'mode': mode}
