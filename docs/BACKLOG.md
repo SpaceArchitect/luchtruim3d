@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #129**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #130**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
@@ -17,9 +17,10 @@
 
 ## P1 — nu
 ### Bugs
+- **#129** · 3 SP · **Te veel meldingen** — verticaal max. stijgen × tempo × 6 s vooruit: ballon ×60 op 3500 ft → TMA FL065. Regel: melden als je met huidige koers/stijgsnelheid binnen 2 s + uitwijktijd erin vliegt. Vangnet: d_warn_lead verticaal, per tempo. (9 dec)
 - **#125** · 2 SP · **Militaire-CTR-missies 's avonds weg** — CTR dicht → ▶ slaat stil over, lijst zegt 'Volgende'. Fix (akkoord): missie krijgt eigen tijd (werkdag). Vangnet: 23:00/weekend ▶ = 'Volgende'. (9 dec)
-- **#126** · 1 SP · **'Moetje' is geen woord** — ballontekst. (9 dec)
-- **#127** · 2 SP · **Oplichten niet bij TMA Nieuw Milligen en TSA** — Maastricht wel. Vangnet: elke soort licht op. (9 dec)
+- **#126** · 1 SP · **'Moetje' is geen woord** (ballon, 9 dec)
+- **#127** · 2 SP · **Oplichten mist TMA Nieuw Milligen, TSA** — Maastricht wel. Vangnet: elke soort licht op. (9 dec)
 - **#123** · 2 SP · **Nachtmodus: startscherm onleesbaar** — gele disclaimer met lichte tekst; open 'Vliegen'-tegel wit op wit. Fix: kleurvariabelen. Vangnet: contrast ≥ 4,5:1, alle tekst, dag + nacht, 4 vormen. (Christian 9 dec)
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (compileAsync met scène+mist, initTexture per textuur, één render zonder frustumCulled); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
@@ -68,7 +69,7 @@
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
 ### Epic — UX-flow en spel
-- **#128** · 4 SP · **Alle instellingen bewaren** — in localStorage, net als de voortgang: ⚙-weergave, grote letters, contrast, nacht, sombrero (tot weer 5× tik; Raquel); én in de voortgangscode (#34) als nieuwe tag: oude codes blijven geldig (Christian). Vangnet: herladen/code = zelfde; oude code → voortgang heel. (9 dec)
+- **#128** · 4 SP · **Alle instellingen bewaren** — lokaal: ⚙-weergave, grote letters, contrast, nacht, sombrero (tot weer 5× tik; Raquel); én in de voortgangscode (#34) als nieuwe tag; oude codes blijven geldig. Vangnet: herladen/code = zelfde; oude code → voortgang heel. (9 dec)
 - **#104** · 3 SP · **Les-link: eigen lessen terugzien en aanpassen** — 'Mijn lessen' in de lesmaker (localStorage); op elke les-link 'Aanpassen' = lesmaker met die plekken. Vangnet: maken → herladen → aanpassen → nieuwe link klopt. (Christian 8 dec)
 - **#88b** · 3 SP · **Campagne** — rondleiding → sneltoetsen → oplopend moeilijk per toestel; overzicht en 4/5-poort zijn live. Eerst ontwerpnotitie (bestaand element eerst). (Christian 6 dec)
 - **#23** · 2 SP · **Rondleiding bij het eerste bezoek** — de rondleiding staat als tegel; open: nieuw bezoek → automatisch, 'Sla over' altijd zichtbaar, gezien in localStorage. Vangnet: nieuw → rondleiding, terugkerend → keuzescherm.
@@ -114,13 +115,11 @@
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
 - FAA test-key (#105, toegezegd 8 dec) · EasyVFR (#45) · EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
-- Afgevallen (28 nov): Homebriefing, EAD Basic, EasyVFR4-desktopapp.
 
 ## Ideeën (niet gepland, geen SP)
-- Hapering na draaien staand↔liggend (A55 ±219 ms): alleen als het storend wordt.
+- Hapering na draaien (A55 ±219 ms): alleen als het stoort.
 - BE/DE: grensstrook zonder landschap → extracten van BE/DE; labels eerst, DFS-AIP.
 - LVNL-obstakellaag · hoog contrast in de 3D-scène · IFR-naderingsgebieden · legenda/afkortingen.
-- Voortgang op meerdere apparaten zonder account (was #90; overzetcode volstaat).
 - Anonieme terugkeer-gebeurtenissen (na juridische check) · IGC-import lokaal.
 - Test met Christians zweefclub: papieren kaart vs. app (#64).
 - Dag/nachtcyclus met zon, maan en sterren, op de klok (Christian 9 dec).
@@ -129,9 +128,9 @@
 Zie `docs/KENNIS.md` (regel 'Nog te verifiëren').
 
 ## Open vragen aan Christian
-- Vught 's avonds onzichtbaar: niet te reproduceren. Zie je het nog, stuur een screenshot met tijd en modus.
+- Vught 's avonds onzichtbaar: niet te reproduceren. Nog gezien? Screenshot met tijd en modus.
 - Verduidelijkingsmails bij feedback: per stuk goedkeuren of een vaste standaardvraag? (#36)
-- GitHub Issues als backlog-werkvorm (23 nov): nog nodig nu BACKLOG.md de enige lijst is? Zo niet: schrappen.
+- GitHub Issues als werkvorm nog nodig naast BACKLOG.md? Zo niet: schrappen. (23 nov)
 
 ## Niet doen (besluit Christian)
 - 'Les van de week' uit de AIP · betaalde device-testdienst.
