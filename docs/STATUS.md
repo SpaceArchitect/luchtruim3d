@@ -7,15 +7,14 @@
 
 ## Open PR's
 - **84 #99 ⚙-menu**: Christian 9 dec 'opzet een stuk beter'; zijn punten verwerkt (schuif weg, Contrast, ruimte Leren, Feedback zichtbaar). Wacht op zijn laatste ja (preview met commitcode, githack slikt de schuine streep in de branchnaam niet). Daarna develop erin mergen (LOG) en live.
-- Deze docs + #116 (4 shards per vorm) op `claude/sessie-9dec-eind`.
-- `claude/102-stuifzand`: opgegaan in #112, mag weg.
+- Develop loopt achter op main (fixes van de live-branch): PR `claude/docs-live-9dec` → develop. #116 (4 shards) op `claude/116-shards`, PR daarna. `claude/102-stuifzand`, `claude/112-een-laag`, `claude/integratie-9dec`, `claude/live-9dec`: mogen weg.
 
 ## ❗ Wacht op Christian
 1. Ja op #99 (preview hierboven). 2. #101: op de A55 `…/index.html?fps=lab`, één vlucht, screenshot van de tabel. 3. Namen #103: Missies · Oefenvluchten · Dagopdracht? 4. Mail NOP Office (`docs/concept-mail-nop.md`). 5. Antwoord Aviosim (NL2000) in de chat of als issue.
 
 ## Eerstvolgende stappen
-1. #99 live na ja; #105 vergelijkingsweek loopt zodra data-nms op main staat.
-2. #112 één bodemlaag per plek, dan #102 duinen opnieuw; #103 na de namen.
+1. #99 live na ja; #105: data-nms staat op main, draait nu dagelijks → na een week vergelijken.
+2. #103 na de namen; #104 les-link UI; #15 rest (Texel, Twente).
 3. AIRAC-wissel 24 dec (#1), daarna opruimronde (#2).
 
 ## Werkwijze
