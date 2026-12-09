@@ -199,7 +199,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - `docs/LOG.md`: beslissingen en lessen, één regel per stuk, met datum. Alleen toevoegen. Per kalendermaand archiveren: in de eerste opruimronde na het einde van een maand verplaats je de regels van die hele maand ongewijzigd naar
   `docs/archief/LOG-<jjjj-mm>.md` en zet je bovenaan LOG een korte samenvatting van wat nog geldt (Christian 2 dec).
 - De claude.ai-projectdocs (`claude/0x-…`) zijn **archief**: achtergrond, geen opdracht.
-- **Eindcontrole elke sessie, ook een korte klus (Christian 25 nov, 9 dec):** vraag jezelf vóór het eindbericht af: *zijn BACKLOG, STATUS en LOG up to date?*
+- **Eindcontrole elke sessie (Christian 25 nov):** vraag jezelf vóór het eindbericht af: *zijn BACKLOG, STATUS en LOG up to date?*
   Loop BACKLOG regel voor regel na tegen wat er deze sessie gebouwd, getest of gemeld is (klaar = schrappen + LOG-regel; nieuwe
   feedback erin; volgorde klopt; `python tools/check_docs.py` groen: BACKLOG, LOG-volgorde/-archief en omvang CLAUDE ≤ 20 kB / STATUS ≤ 3 kB, 30 regels), herschrijf STATUS (live, half af, eerstvolgende stappen) en zet beslissingen/lessen in LOG.
   Werk ook **`docs/OVERZICHT.md`** bij (één scherm voor Christian: live, vanavond/volgende sessie, wacht op hem, open PR's) en zet hem ook op `main`, want GitHub toont Christian `main` (Christian 8 dec).
