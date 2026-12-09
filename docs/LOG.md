@@ -289,3 +289,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 9 dec ±18:30 (Christian): #103 ontwerp akkoord ('prima ontwerp'); namen: **Missies · Oefenvluchten · Uitdaging van vandaag** (liever dan 'Dagopdracht'). ONTWERP-103 aangepast; volgende stap varianten + UX-ronde.
 - 9 dec ±18:35 (Christian, screenshot sonde-lade): 'een hele muur tekst, moet korter; graag directe links naar de AIP zoals bij de routeplanner' → #121 bovenaan P1 (één zin per gebied + `aipRef`-link, herhaalde TRA/TSA-uitleg één keer onderaan).
 - 9 dec ±18:35 (Christian, idee): 'Esc-toets is terug naar home' → #122 (Esc sluit eerst het bovenste venster, pas daarna startscherm via goHome, dat pauzeert).
+- 9 dec ±18:40 (Christian): bij #121 letten op dubbele namen (GLD ↔ UAV). Dat is bug #96 (7 dec, opgelost in build_aiptxt met 'NAAM (IDENT)', vangnet d_route_briefing); #121 gebruikt dezelfde `aipRef()` en krijgt dezelfde uniciteitstest voor de sonde.
