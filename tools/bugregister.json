@@ -15,6 +15,9 @@
     ],
     "bug #115 ballonplanner kent de RMZ niet": [
       "d_balloon_rmz"
+    ],
+    "bug radio-antwoord bedekt (liggend)": [
+      "d_refused"
     ]
   },
   "gaten": {
