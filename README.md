@@ -19,7 +19,7 @@ python tools/e2e.py --quick  # snelle check; zonder --quick de volledige suite
 - `CLAUDE.md`: werkafspraken; `docs/STATUS.md`: stand van zaken.
 
 ## Licentie
-De code valt onder de [MIT-licentie](LICENSE.md). Data heeft een eigen licentie: luchtruim LVNL (CC BY 4.0), kaart © OpenStreetMap-bijdragers (ODbL).
+De code valt onder de [MIT-licentie](LICENSE.md). Data heeft een eigen licentie: luchtruim LVNL (CC BY 4.0), kaart © OpenStreetMap-bijdragers (ODbL), three.js (MIT).
 
 ## Getest met
 [![BrowserStack](https://www.browserstack.com/images/layout/browserstack-logo-600x315.png)](https://www.browserstack.com/)
