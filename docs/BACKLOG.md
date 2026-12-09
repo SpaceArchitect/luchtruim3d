@@ -17,7 +17,7 @@
 
 ## P1 — nu
 ### Bugs
-- **#129** · 3 SP · **Te veel meldingen** — verticaal max. stijgen × tempo × 6 s vooruit: ballon ×60 op 3500 ft → TMA FL065. Regel: melden als je met huidige koers/stijgsnelheid binnen 2 s + uitwijktijd erin vliegt. Vangnet: d_warn_lead verticaal, per tempo. (9 dec)
+- **#129** · 3 SP · **Te veel meldingen** — verticaal max. stijgen×tempo×6 s: ballon ×60, 3500 ft → TMA FL065. Pauze pas bij 2 s + uitwijktijd (echte koers/stijgen); klaring vooraf (±6 s) als chip zonder pauze. Vangnet: d_warn_lead verticaal, per tempo, 2 trappen. (9 dec)
 - **#125** · 2 SP · **Militaire-CTR-missies 's avonds weg** — CTR dicht → ▶ slaat stil over, lijst zegt 'Volgende'. Fix (akkoord): missie krijgt eigen tijd (werkdag). Vangnet: 23:00/weekend ▶ = 'Volgende'. (9 dec)
 - **#126** · 1 SP · **'Moetje' is geen woord** (ballon, 9 dec)
 - **#127** · 2 SP · **Oplichten mist TMA Nieuw Milligen, TSA** — Maastricht wel. Vangnet: elke soort licht op. (9 dec)
