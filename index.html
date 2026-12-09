@@ -1013,18 +1013,18 @@ FOREST.cam.up.set(0,0,-1);FOREST.scene=new THREE.Scene();FOREST.seen=new WeakSet
    Zo loopt een boskaart alleen deze vlakken langs, niet de hele scène (8 dec: d_missions_flown werd te traag op hoog tempo) */
 function maskAdd(o,forest){if(!o.geometry||FOREST.seen.has(o))return;FOREST.seen.add(o);o.updateWorldMatrix(true,false);const hz=!forest&&[].concat(o.material).some(x=>x.userData.lc===2),ub=!forest&&[].concat(o.material).some(x=>x.userData.lc===5);/* #20: heide = groen kanaal (struikjes), bebouwing = blauw (daken) */const m=new THREE.Mesh(o.geometry,forest?FOREST.white:hz?FOREST.heath:ub?FOREST.urb:FOREST.black);
   m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorld.copy(o.matrixWorld);m.renderOrder=forest?0:hz?2:ub?3:1;m.frustumCulled=false;FOREST.scene.add(m);FOREST.dirty=true;}
-const FU={uTC:{value:new THREE.Vector2()},uTN:{value:FOREST.N},uTSp:{value:FOREST.sp},uTSc:{value:new THREE.Vector2(.045,.09)},uFM:{value:FOREST.rt.texture},uFB:{value:new THREE.Vector3(0,0,FOREST.size)}};
+const FU={uTC:{value:new THREE.Vector2()},uTN:{value:FOREST.N},uTSp:{value:FOREST.sp},uTSc:{value:new THREE.Vector2(.045,.09)},uFM:{value:FOREST.rt.texture},uFB:{value:new THREE.Vector3(0,0,FOREST.size)},uTF:{value:.6}};/* #113: bomen op volle grootte tot 60% van de straal (was 35%) */
 const treeGeo=(()=>{const g=new THREE.ConeGeometry(.5,1,4,1,true);g.translate(0,.5,0);const nrm=g.attributes.normal,col=[];const L=new THREE.Vector3(-.55,.6,.58).normalize();
   for(let i=0;i<nrm.count;i++){const d=Math.max(0,nrm.getX(i)*L.x+nrm.getY(i)*L.y-nrm.getZ(i)*L.z);const k=.55+.55*d;col.push(.2*k,.36*k,.2*k);}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   const ig=new THREE.InstancedBufferGeometry().copy(g);ig.instanceCount=FOREST.N*FOREST.N;const cell=new Float32Array(2*ig.instanceCount);for(let j=0,k=0;j<FOREST.N;j++)for(let i=0;i<FOREST.N;i++){cell[k++]=i;cell[k++]=j;}
   ig.setAttribute('aCell',new THREE.InstancedBufferAttribute(cell,2));return ig;})();
 const treeMat=new THREE.MeshBasicMaterial({vertexColors:true});treeMat.userData.terr=1;
 treeMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,TU,FU);
-  sh.vertexShader=TGLSL+'\n'+LCGLSL.replace(/\nvec3 lcDetail[\s\S]*$/,'')+`\nattribute vec2 aCell;uniform vec2 uTC;uniform float uTN;uniform float uTSp;uniform vec2 uTSc;uniform sampler2D uFM;uniform vec3 uFB;varying float vTr;\n`+
+  sh.vertexShader=TGLSL+'\n'+LCGLSL.replace(/\nvec3 lcDetail[\s\S]*$/,'')+`\nattribute vec2 aCell;uniform float uTF;uniform vec2 uTC;uniform float uTN;uniform float uTSp;uniform vec2 uTSc;uniform sampler2D uFM;uniform vec3 uFB;varying float vTr;\n`+
    sh.vertexShader.replace('#include <project_vertex>',`vec2 base=floor(uTC/uTSp)-floor(uTN*0.5);vec2 cell=base+mod(aCell-mod(base,uTN)+uTN,uTN);
 float h1=lcH(cell),h2=lcH(cell+17.31),h3=lcH(cell+3.17);vec2 pn=(cell+0.5+vec2(h1-0.5,h2-0.5)*0.85)*uTSp;
 vec2 muv=(pn-uFB.xy)/uFB.z;vec3 mk=(muv.x>0.0&&muv.x<1.0&&muv.y>0.0&&muv.y<1.0)?texture(uFM,muv).rgb:vec3(0.0);float m=max(max(mk.r,mk.g),mk.b);float hz=step(0.5,mk.g)*step(mk.r,0.5);float ub=step(0.5,mk.b)*step(mk.r,0.5)*step(mk.g,0.5);
-float dd=length(pn-uTC)/(uTN*0.5*uTSp);float s=step(0.5,m)*(1.0-smoothstep(0.35,1.0,dd));/* Christian 8 dec: bomen groeien geleidelijk vanaf de rand, geen 'opploppen' */
+float dd=length(pn-uTC)/(uTN*0.5*uTSp);float s=step(0.5,m)*(1.0-smoothstep(uTF,1.0,dd));/* Christian 8 dec: bomen groeien geleidelijk vanaf de rand, geen 'opploppen' */
 float dec=step(0.55,lcH(cell+9.7))*(1.0-hz)*(1.0-ub);/* #20: ±45% loofbomen: breder, lager, lichter groen (zelfde kegel, geen extra geometrie) */
 vec3 sc=mix(vec3(0.75+0.5*h3,0.7+0.6*h1,0.75+0.5*h3),vec3(1.25+0.6*h3,0.45+0.3*h1,1.25+0.6*h3),dec);sc=mix(sc,vec3(0.75+0.35*h3,0.17+0.08*h1,0.75+0.35*h3),hz);/* heide: lage struikjes in elke heidecel (Christian 8 dec: lekker veel heide) */sc=mix(sc,vec3(0.6+0.5*h3,0.11+0.12*h1,0.45+0.35*h1),ub);/* bebouwing: brede, lage daken (piramide = schilddak van boven) */
 vec3 tp=vec3(pn.x,terrH(vec2(pn.x,-pn.y)),-pn.y)+transformed*vec3(uTSc.x,uTSc.y,uTSc.x)*sc*s;
@@ -1033,7 +1033,7 @@ vTr=h3+dec*2.0+hz*4.0+ub*8.0;vec4 mvPosition=viewMatrix*vec4(tp,1.0);gl_Position
 treeMat.customProgramCacheKey=()=>'trees';
 const trees=new THREE.Mesh(treeGeo,treeMat);trees.frustumCulled=false;trees.name='trees';scene.add(trees);
 /* boskaart opnieuw tekenen als het middelpunt > 2 km verschoven is of er een tegel met bos bij kwam */
-function forestTick(force,again){if(!TERR){trees.visible=false;return;}const fly=typeof MODE!=='undefined'&&MODE==='fly';const hr=fly?PLANE.hdg*Math.PI/180:0,c=fly?[PLANE.x+4.4*Math.sin(hr),PLANE.n+4.4*Math.cos(hr)]:[controls.target.x,-controls.target.z];/* vliegend: veld vóór het toestel, daar kijk je */
+function forestTick(force,again){if(!TERR){trees.visible=false;return;}const fly=typeof MODE!=='undefined'&&MODE==='fly';const hr=fly?PLANE.hdg*Math.PI/180:0,c=fly?[PLANE.x+2.0*Math.sin(hr),PLANE.n+2.0*Math.cos(hr)]:/* #113: was 4,4 km vóór het toestel → onder en naast je geen bomen */[controls.target.x,-controls.target.z];/* vliegend: veld vóór het toestel, daar kijk je */
   const near=fly||camera.position.distanceTo(controls.target)<22;trees.visible=FOREST.on&&RELIEF&&near;if(!trees.visible&&!force&&!again)return;
   FU.uTC.value.set(c[0],c[1]);FU.uTSc.value.set(.045,.015*EXAG);
   if(!force&&!FOREST.dirty&&Math.hypot(c[0]-FOREST.c.x,c[1]-FOREST.c.y)<3)return;FOREST.dirty=false;FOREST.c.set(c[0],c[1]);
