@@ -1147,9 +1147,14 @@ const LM={
     const t=new THREE.Mesh(new THREE.BoxGeometry(.016,.058,.016),w);t.position.set(0,.029,.06);g.add(t);
     const sp=new THREE.Mesh(new THREE.ConeGeometry(.011,.015,4),r);sp.rotation.y=Math.PI/4;sp.position.set(0,.0655,.06);g.add(sp);
     const ct=new THREE.Mesh(new THREE.ConeGeometry(.005,.02,6),r);ct.position.set(0,.04,-.01);g.add(ct);}},
-  'Philips Stadion':{icon:'🏟️',build:g=>{// ±210 × 160 m, tribunes rondom
-    const m=new THREE.MeshBasicMaterial({color:0xd8343c,side:THREE.DoubleSide});const r=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.028,32,1,true),m);r.scale.z=.75;r.position.y=.014;g.add(r);
-    const f=new THREE.Mesh(new THREE.PlaneGeometry(.105,.068),new THREE.MeshBasicMaterial({color:0x4caf50}));f.rotation.x=-Math.PI/2;f.position.y=.002;g.add(f);}},
+  'Philips Stadion':{icon:'🏟️',build:g=>{// #114 (Christian 9 dec: 'herkenbaar als bijzonder gebouw'): ±210 × 160 m, gesloten rechthoekige kom, vier tribunes met rode stoelen,
+    // licht overkapping rondom, grijze buitengevel, groen veld met witte lijnen; ±30 m hoog. Lowpoly, MeshBasic (geen licht nodig)
+    const R=new THREE.MeshBasicMaterial({color:0xc8102e}),G=new THREE.MeshBasicMaterial({color:0x8d949b}),W=new THREE.MeshBasicMaterial({color:0xd5d9de}),F=new THREE.MeshBasicMaterial({color:0x3f9b46}),L=new THREE.MeshBasicMaterial({color:0xffffff});
+    const B=(m,sx,sy,sz,x,y,z,rx=0,rz=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);g.add(o);return o;};
+    B(F,.105,.002,.068,0,.001,0);for(const z of [-.033,.033])B(L,.105,.0025,.0015,0,.0015,z);for(const x of [-.052,0,.052])B(L,.0015,.0025,.068,x,.0015,0);
+    // tribunes: schuin oplopend (rood) + buitengevel (grijs) + dak (licht)
+    for(const s of [-1,1]){B(R,.2,.003,.05,0,.014,s*.06,s*.55);B(G,.21,.03,.006,0,.015,s*.082);B(W,.21,.003,.022,0,.031,s*.074);
+      B(R,.05,.003,.13,s*.083,.014,0,0,-s*.55);B(G,.006,.03,.17,s*.106,.015,0);B(W,.022,.003,.17,s*.098,.031,0);}}},
   'Efteling':{icon:'🏰',build:g=>{const wall=new THREE.MeshBasicMaterial({color:0xe9dcc0}),roof=new THREE.MeshBasicMaterial({color:0xb8372f}),park=new THREE.MeshBasicMaterial({color:0x3f6b3a});
     const p=new THREE.Mesh(new THREE.CircleGeometry(.17,32),park);p.rotation.x=-Math.PI/2;p.position.y=.002;g.add(p);
     const k=new THREE.Mesh(new THREE.BoxGeometry(.08,.016,.08),wall);k.position.y=.008;g.add(k);
@@ -1170,11 +1175,11 @@ const LM={
     const t=new THREE.Mesh(new THREE.BoxGeometry(.022,.065,.022),m);t.position.y=.0325;g.add(t);
     const sp=new THREE.Mesh(new THREE.ConeGeometry(.014,.032,8),r);sp.position.y=.081;g.add(sp);}},
   'ASML Veldhoven':{icon:'🔬',build:g=>{// campus De Run: grote witte/blauwe hallen ±400×300 m, ±30 m hoog
-    const w=new THREE.MeshBasicMaterial({color:0xf1f3f6}),b=new THREE.MeshBasicMaterial({color:0x2b5fa8}),gl=new THREE.MeshBasicMaterial({color:0x8fb3d9});
+    const w=new THREE.MeshBasicMaterial({color:0xf1f3f6}),b=new THREE.MeshBasicMaterial({color:0x2b5fa8}),gl=new THREE.MeshBasicMaterial({color:0x8fb3d9}),dg=new THREE.MeshBasicMaterial({color:0x1d3f73})/* #114: toren donkerblauw glas */;
     for(const [x,z,sx,sz,h,m] of [[-.12,-.06,.16,.1,.028,w],[.06,-.08,.18,.09,.032,w],[-.1,.08,.12,.12,.024,w],[.08,.07,.14,.11,.03,w],[0,0,.05,.05,.045,gl]]){const k=new THREE.Mesh(new THREE.BoxGeometry(sx,h,sz),m);k.position.set(x,h/2,z);g.add(k);}
     const band=new THREE.Mesh(new THREE.BoxGeometry(.181,.006,.091),b);band.position.set(.06,.026,-.08);g.add(band);
     // ASML-toren (gebouw 8), 82,6 m, 20 verdiepingen (Skyscraper Center), ±70 m O / 55 m Z van het campusmidden
-    const tw=new THREE.Mesh(new THREE.BoxGeometry(.03,.0826,.03),gl);tw.position.set(.069,.0413,.056);g.add(tw);const tb=new THREE.Mesh(new THREE.BoxGeometry(.031,.006,.031),b);tb.position.set(.069,.078,.056);g.add(tb);}},
+    const tw=new THREE.Mesh(new THREE.BoxGeometry(.03,.0826,.03),dg);tw.position.set(.069,.0413,.056);g.add(tw);for(const [x,z,sx,sz] of [[-.12,-.06,.161,.101],[-.1,.08,.121,.121],[.08,.07,.141,.111]]){const bb=new THREE.Mesh(new THREE.BoxGeometry(sx,.005,sz),b);bb.position.set(x,.02,z);g.add(bb);}/* #114: blauwe band op elke hal (huisstijl) */const tb=new THREE.Mesh(new THREE.BoxGeometry(.031,.006,.031),b);tb.position.set(.069,.078,.056);g.add(tb);}},
 
   'Zweefveld Malden':{icon:'✚',build:g=>{
     // terreinvorm uit OSM (aeroway=aerodrome, Zweefvliegveld Malden): lichte grasbanen als X in donker bos
