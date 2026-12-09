@@ -9,7 +9,7 @@
 - Geen. `develop` = `main`. #116 (4 shards) op `claude/116-shards`, PR nog te maken. Oude branches `claude/102-stuifzand`, `claude/112-een-laag`, `claude/integratie-9dec`, `claude/live-9dec`, `claude/99-menu`: mogen weg.
 
 ## ❗ Wacht op Christian
-1. #101: op de A55 `…/index.html?fps=lab`, één vlucht, screenshot van de tabel. 3. Namen #103: Missies · Oefenvluchten · Dagopdracht? 4. Mail NOP Office (`docs/concept-mail-nop.md`). 5. Antwoord Aviosim (NL2000).
+1. #101: op de A55 `…/index.html?fps=lab`, één vlucht, screenshot van de tabel. 3. Namen #103: Missies · Oefenvluchten · Dagopdracht? 4. Antwoord Aviosim (NL2000).
 
 ## Eerstvolgende stappen
 1. #105: vergelijking FAA ↔ EasyVFR loopt automatisch 10–16 dec (geplande taak 07:13, branch `easyvfr-check`); rapport + go/no-go #46 op 16 dec.
