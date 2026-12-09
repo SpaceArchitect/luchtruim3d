@@ -4,11 +4,11 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #120**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #122**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#118** herkenningspunten één niveau in heel NL (incl. #117 Efteling) · 2. **#101** fps meten op de A55 · 3. **#15** missies heel NL (vóór 15 dec) · 4. **#103** soorten missies · 5. **#105** NOTAM-vergelijking (loopt 10–16 dec, automatisch)
+1. **#121** sonde-lade korter + AIP-links · 2. **#118** herkenningspunten één niveau in heel NL (incl. #117 Efteling) · 3. **#101** fps meten op de A55 · 4. **#15** missies heel NL (vóór 15 dec) · 5. **#103** soorten missies · (#105 NOTAM-vergelijking loopt 10–16 dec, automatisch)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl die dag echt ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov, 2 dec)
@@ -20,6 +20,7 @@
 - **#101** · 2 SP · **Kleine fps-daling sinds live-gang landschap** — meetstand `?fps=lab` (PR 78): Christian meet op de A55 per onderdeel (bomen, reliëf, DPR); daarna het zwaarste onderdeel lichter. Doel: stabiel 30 fps. Vangnet: d_fps_lab, d_smooth_flight, d_no_new_gpu. (Christian 8 dec)
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±400 draw calls per frame → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (`compileAsync` met echte scène en mist, `initTexture()` voor elke textuur, één render met `frustumCulled=false`); (3) geen materiaalwissels tijdens het vliegen; evt. DPR ≤ 2. Samen met #101. (Christian 28 nov, 8 dec)
 - **#116** · 1 SP · **CI sneller** — (1) 4 shards per vorm (klaar op `claude/116-shards`); (2) bug: `changes` behandelt een lege diff (PR met alleen merge-commits, bv. main → develop) als 'code gewijzigd' → onnodig 60 min testpoort (PR 91, 9 dec). Lege diff = niets te testen. (9 dec)
+- **#121** · 3 SP · **Sonde-lade: muur tekst** — per gebied kop + `klasse · onder–boven` + één zin (≤ ±100 tekens) + link `AIP ENR x.y ↗` via `aipRef()` (zoals de routeplanner, met tekstfragment). Herhaalde uitleg (TRA/TSA: AUP/UUP, MIL Info 132.350) één keer onderaan, niet per gebied. Vangnet: max tekstlengte per item, elk item heeft een AIP-link, geen dubbele zinnen in de lade; 4 vormen. UX-TESTEN volgen. (Christian 9 dec, screenshot Nieuw Milligen/Wamel/Maas-Waal)
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md`: Missies · Oefenvluchten (eigen kopje, eigen nummers) · Uitdaging van vandaag (alleen startscherm). Namen + ontwerp akkoord (Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 
