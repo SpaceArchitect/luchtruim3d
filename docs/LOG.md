@@ -273,3 +273,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 9 dec (Christian, chat met Boyd): les-link 'mooi concept, vooral de deelbare link; de UI kan iets beter' → #104. Boyd zit op 75% van zijn weeklimiet en rantsoeneert de rest van de week: minder PR's van claude_boyd tot zondag. #102 Loonse Duinen klaar (Christian: 'goed genoeg om live te gaan').
 - 9 dec (Christian): bomen bij laag kijken 6× overdreven 'geen probleem' → #112 klaar (bodemlagen opgelost), rest geschrapt.
 - 9 dec: les CI: twee PR's vanaf dezelfde branch (87 → develop, 88 → main) delen de concurrency-groep 'tests-<branch>' en annuleerden elkaars testrun (twee keer ±10 min verloren). Eén PR per branch; develop krijgt main daarna via een eigen PR.
+- 9 dec ±09:00: **live** main bb78ffa (PR 88; testpoort 4 vormen × 3 shards + zware tests groen). Vorige live: release/2026-12-09.

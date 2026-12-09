@@ -3,7 +3,7 @@
 *Bijgewerkt: 9 dec 2026 ±07:00 (geplande sessie 8 dec 22:47). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Docs-check: `python tools/check_docs.py`.*
 
 ## Live
-- PR 88 → main (branch `claude/live-9dec`): #106, #111, #93, #15, #115, #114, #113, #112 (Loonse Duinen, akkoord Christian), radio-antwoord niet bedekt, #101-meetstand, #105-data, Token Monster, les-link. Terugdraaien: `release/2026-12-09`. Mergen bij groene testpoort; daarna PR 87 (zelfde branch → develop).
+- `main` **bb78ffa (9 dec ±09:00, PR 88)**: #106 bomen op banen, #111 sonde leesbaar, #93 eindmelding, #15 drie missies, #115, #114 PSV/ASML, #113 bomen rond je, #112 Loonse Duinen, radio-antwoord niet bedekt, Token Monster, les-link, #101-meetstand, #105 data-nms. Terugdraaien: `release/2026-12-09`.
 
 ## Open PR's
 - **84 #99 ⚙-menu**: Christian 9 dec 'opzet een stuk beter'; zijn punten verwerkt (schuif weg, Contrast, ruimte Leren, Feedback zichtbaar). Wacht op zijn laatste ja (preview met commitcode, githack slikt de schuine streep in de branchnaam niet). Daarna develop erin mergen (LOG) en live.

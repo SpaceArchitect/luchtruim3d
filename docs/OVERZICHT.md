@@ -2,7 +2,7 @@
 
 *Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 9 dec 2026, ±04:00.*
 
-## Live (luchtruim3d.nl) — zodra PR 88 groen is
+## Live (luchtruim3d.nl) — sinds 9 dec ±09:00
 - Geen bomen meer op landingsbanen · sonde bij Vught leesbaar (verboden = rood) · eindmelding past op kleine iPhone
 - Drie nieuwe missies: Langs Teuge (zweef), Naar Kinderdijk (motor), Langs de springers (ballon)
 - PSV-stadion en ASML herkenbaar · bomen ook onder en naast je toestel · Loonse Duinen: één bodemlaag, open stuifzand
