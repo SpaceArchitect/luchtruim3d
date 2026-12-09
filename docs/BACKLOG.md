@@ -29,7 +29,7 @@
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen.*
-- **#11** · 1 SP · **Spike publieke NOP** — stap 1 (9 dec): voorwaarden verbieden verspreiden zonder schriftelijke toestemming → no-go tot toestemming. Wacht op Christian: mail `docs/concept-mail-nop.md` versturen. Daarna: techniek (GWT-RPC of NM B2B) en vangnet tegen stil breken.
+- **#11** · 1 SP · **Spike publieke NOP** — stap 1 (9 dec): voorwaarden verbieden verspreiden zonder schriftelijke toestemming → no-go tot toestemming. Mail aan NOP Office verstuurd 9 dec (Gmail); wacht op antwoord, geen antwoord vóór 23 dec → Christian beslist. Daarna: techniek (GWT-RPC of NM B2B) en vangnet tegen stil breken.
 - **#12** · 4 SP · **Action data-aup** — alleen bij go uit #11: EAUP dagelijks na ±16 UTC, EUUP's hooguit 1×/uur, alleen EH. Vangnet: elke AUP-naam gekoppeld aan een volume.
 - **#13** · 5 SP · **Status in de app** — alleen bij go: bron, geldig-tijd, opgehaald-tijd + disclaimer 'LVNL is leidend'. Nooit 'inactief'/'vrij'; kort op label/chip ('niet in EAUP 06:00 · check zelf'), aantikken = volledige zin ('lijkt vrij, kan alsnog actief worden: check zelf vóór vertrek'); volume gedimd, nooit groen; ontbreekt of > 24 u oud → zeggen. Planner rekent TRA's als actief. Vangnet: nooit-inactief, oude data, 4 vormen. (Christian 8 dec)
 
