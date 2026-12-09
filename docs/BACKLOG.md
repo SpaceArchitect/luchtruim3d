@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#118** herkenningspunten één niveau in heel NL (incl. #117 Efteling) · 2. **#101** fps meten op de A55 · 3. **#15** missies heel NL (vóór 15 dec) · 4. **#103** soorten missies · 5. **#105** NOTAM-vergelijking (opzet: keuze Christian)
+1. **#118** herkenningspunten één niveau in heel NL (incl. #117 Efteling) · 2. **#101** fps meten op de A55 · 3. **#15** missies heel NL (vóór 15 dec) · 4. **#103** soorten missies · 5. **#105** NOTAM-vergelijking (loopt 10–16 dec, automatisch)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl die dag echt ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov, 2 dec)
@@ -101,7 +101,7 @@
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
 - **#45** · 2 SP · **Spike CORS/OAuth** — werkt de public API vanuit de browser, welke redirect-URI? **Wacht op EasyVFR** (Tim Peter).
-- **#105** · 2 SP · **Vergelijking FAA ↔ officiële NOTAMs (EH)** — data-nms loopt dagelijks (branch `data/nms`, 05:23 UTC vanaf main). Open: opzet kiezen (voorstel 9 dec in LOG: vergelijken op nummer + getekende velden, `validatie/` op data/nms, rapport per check, go-criterium vooraf), dan ≥ 3 checks naast EasyVFR/Homebriefing → go/no-go voor #46. (Christian 8 dec)
+- **#105** · 2 SP · **Vergelijking FAA ↔ EasyVFR (EH)** — EasyVFR = referentie (Christian 9 dec). Loopt automatisch 10–16 dec: geplande taak 07:13 → workflow `easyvfr-check` (branch `easyvfr-check`) → `data/easyvfr/easyvfr/<dag>.json` (tellingen, nummers, Q-codes). Go voor #46 = geen gat met Q-code R/W/A in de week; rapport 16 dec. Token verlopen → Christian logt opnieuw in via `tools/easyvfr-check.html`.
 - **#46** · 8 SP · **NOTAM-laag bouwen** — NOTAM-gebieden als 3D-volumes met bron, tijd, attributie, disclaimer; series A, B, M en Z. Vangnet: zonder bron/login identiek; token nooit in storage; nooit 'inactief'; geldig-tijd en opgehaald-tijd zichtbaar.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
