@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #122**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #123**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
@@ -35,6 +35,7 @@
 - **#13** · 5 SP · **Status in de app** — alleen bij go: bron, geldig-tijd, opgehaald-tijd + disclaimer 'LVNL is leidend'. Nooit 'inactief'/'vrij'; kort op label/chip ('niet in EAUP 06:00 · check zelf'), aantikken = volledige zin ('lijkt vrij, kan alsnog actief worden: check zelf vóór vertrek'); volume gedimd, nooit groen; ontbreekt of > 24 u oud → zeggen. Planner rekent TRA's als actief. Vangnet: nooit-inactief, oude data, 4 vormen. (Christian 8 dec)
 
 ## P2 — daarna
+- **#122** · 1 SP · **Esc = terug naar home (desktop)** — Esc sluit eerst wat bovenop ligt (missielijst, routeplanner, sonde-lade, ⚙-menu), en gaat pas als er niets open is naar het startscherm via `goHome()` (pauzeert de vlucht, dus niets gaat verloren). Niet in invoervelden. Vangnet: test per open venster 'Esc sluit alleen dat', en 'Esc zonder iets open → startscherm, gepauzeerd'. (Christian 9 dec)
 ### Epic — Procedureel landschap
 - **#19** · 4 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, ballonplanner 1000 ft boven bebouwing t.o.v. maaiveld, hoge randen buiten het raster. Vangnet: d_relief.
 - **#20** · 3 SP · **Bodemsoorten: rest** — open: kustduinen als eigen OSM-klasse (natural=dune) i.p.v. alleen uit het hoogteraster. Vangnet: d_relief, d_smooth_flight.
