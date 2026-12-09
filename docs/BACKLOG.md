@@ -17,7 +17,7 @@
 
 ## P1 — nu
 ### Bugs
-- **#123** · 2 SP · **Nachtmodus: startscherm onleesbaar** — gele disclaimer met lichte tekst; opengeklapte 'Vliegen'-tegel wit met bijna witte titel; ondertitels zwak. Oorzaak-klasse: nacht = losse `body.night`-uitzonderingen. Fix via kleurvariabelen. Vangnet: contrasttest ≥ 4,5:1, alle zichtbare tekst, dag + nacht, 4 vormen. (Christian 9 dec)
+- **#123** · 2 SP · **Nachtmodus: startscherm onleesbaar** — gele disclaimer met lichte tekst; opengeklapte 'Vliegen'-tegel wit met bijna witte titel; ondertitels zwak. Klasse: nacht = losse `body.night`-uitzonderingen. Fix: kleurvariabelen. Vangnet: contrasttest ≥ 4,5:1, alle zichtbare tekst, dag + nacht, 4 vormen. (Christian 9 dec)
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls per frame (A55 9 dec; doel ≤ 300, test 'calls ≤ 300' in CI) → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (`compileAsync` met echte scène en mist, `initTexture()` voor elke textuur, één render met `frustumCulled=false`); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov, 8 dec)
 - **#116** · 1 SP · **CI sneller** — (1) 4 shards per vorm (klaar op `claude/116-shards`); (2) bug: `changes` behandelt een lege diff (PR met alleen merge-commits, bv. main → develop) als 'code gewijzigd' → onnodig 60 min testpoort (PR 91, 9 dec). Lege diff = niets te testen. (9 dec)
