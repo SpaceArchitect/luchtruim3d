@@ -2344,7 +2344,7 @@ document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dat
   /* één stijl (Christian 9 dec: 'hokjes en knoppen door elkaar is lelijk; liever knoppen, makkelijker klikken'): elk vinkje is een aan/uit-knop (blauw + ✓ = aan); de checkbox blijft voor schermlezers */
   for(const r of $('toggles').querySelectorAll('.row')){const sw=r.querySelector('.sw'),lb=r.querySelector('label');if(sw&&lb)lb.prepend(sw);}
   /* meer: camera, overdrijving, hulpmiddelen, voortgang, over (+ één keer Feedback) */
-  /* Christian 9 dec: Feedback helemaal onderaan in het menu (na de bronnen) */const fb=$('btnFeedback'),fbn=fb.nextElementSibling,last=more.lastElementChild;last.after(fb,fbn);
+  /* Christian 9 dec: Feedback zat te ver weggestopt → zichtbaar onder Leren (zonder 'Meer' open), één plek */const fb=$('btnFeedback'),fbn=fb.nextElementSibling;fbn.textContent='Opent een formulier op GitHub. Alleen plek, tijd en schermgrootte gaan mee, geen ID\'s.';q.append(fb,fbn);
   $('optHC').nextElementSibling.textContent='Contrast';/* Christian 9 dec: 'Hoog contrast' op twee regels */}
  $('btnPanel').addEventListener('click',()=>setTimeout(segSync,0));segSync();}
 $('btnHome').onclick=goHome;$('acClose').onclick=()=>{$('modal').style.display='none';$('modal').classList.remove('acOnly');};
