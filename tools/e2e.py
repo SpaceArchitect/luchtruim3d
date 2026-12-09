@@ -110,8 +110,8 @@ class App:
                 await s.hit('#btnHome')
             for _ in range(2):  # paneel schuift in; op klein scherm viel de tik soms midden in de animatie
                 if await s.visible('#modal [data-ac=%s]' % ac): break
-                if not await s.visible('#btnAc'): await s.hit('#btnPanel'); await s.wait(400)
-                await s.hit('#btnAc'); await s.wait(300)
+                if await s.visible('#btnAc'): await s.hit('#btnAc'); await s.wait(300)  # alleen ?menu=kort/lang; standaard (#99) via ⌂ Home
+                elif await s.visible('#btnHome'): await s.hit('#btnHome'); await s.wait(300)
         await s.hit('#modal [data-ac=%s]' % ac)
         await s.frames(3)
         ok(await s.v('v.MODE') == 'fly' and await s.v('v.ACTYPE') == ac, f'niet in vliegmodus met {ac}')
@@ -216,13 +216,16 @@ async def t_one_menu(a):
         await a.hit('#timeBtn'); ok(await a.menus_open() == ['timePop'], f'twee menu\'s open: {await a.menus_open()}')
         await a.hit('#timeBtn')
     await a.hit('#btnPanel')
-    # 4 dec (Mac, p7, 1 op 4 runs): tik op 'Ander toestel kiezen' opende soms niets. Diagnose bij falen: wat lag er op het tikpunt, en kwam de tik aan
-    await a.ev("()=>{window.__AC=[];const b=document.getElementById('btnAc');for(const t of ['pointerdown','pointerup','click'])addEventListener(t,e=>window.__AC.push(t+':'+(e.target.id||e.target.tagName)),true)}")
-    await a.hit('#btnAc')
-    m = await a.menus_open()
-    if m != ['modal']:
-        d = await a.ev("()=>{const b=document.getElementById('btnAc').getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {at:e?(e.id||e.tagName):'-',box:[b.x,b.y,b.width,b.height].map(Math.round),ev:window.__AC,gate:!!(window.__vfr.GATE&&window.__vfr.GATE.on)}}")
-        ok(False, f'weergavemenu blijft over toestelkeuze: {m} {d}')
+    if not await a.visible('#btnAc'):  # #99 (9 dec): 'Ander toestel kiezen' weg uit ⚙; ⌂ Home opent de toestelkeuze
+        await a.hit('#btnHome'); await a.frames(2); ok(await a.menus_open() == ['modal'], f'Home opent de toestelkeuze niet: {await a.menus_open()}')
+    else:
+        # 4 dec (Mac, p7, 1 op 4 runs): tik op 'Ander toestel kiezen' opende soms niets. Diagnose bij falen: wat lag er op het tikpunt, en kwam de tik aan
+        await a.ev("()=>{window.__AC=[];const b=document.getElementById('btnAc');for(const t of ['pointerdown','pointerup','click'])addEventListener(t,e=>window.__AC.push(t+':'+(e.target.id||e.target.tagName)),true)}")
+        await a.hit('#btnAc')
+        m = await a.menus_open()
+        if m != ['modal']:
+            d = await a.ev("()=>{const b=document.getElementById('btnAc').getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {at:e?(e.id||e.tagName):'-',box:[b.x,b.y,b.width,b.height].map(Math.round),ev:window.__AC,gate:!!(window.__vfr.GATE&&window.__vfr.GATE.on)}}")
+            ok(False, f'weergavemenu blijft over toestelkeuze: {m} {d}')
     await a.hit('#modal [data-ac=motor]'); ok(await a.menus_open() == [], 'menu blijft open na toestelkeuze')
 
 OVERLAP_JS = '''()=>{const sels=["header .title","#timeBtn","#btnMode","#btnBig","#btnPanel","#compass","#banner","#ctrl","#loc","#btnCam","#tChip"];const R=[];
@@ -1395,9 +1398,13 @@ async def d_show_segment(a):  # #77 (instructeur 6 dec): 'eerst alleen CTR's, da
     await a.hit('#segShow [data-v=ctrtma]'); s1 = await st()
     ok(s1['ctr'] and s1['tma'] and not s1['prd'] and not s1['zone'], f'CTR · TMA zet de verkeerde groepen: {s1}')
     ok(await a.ev("()=>document.querySelector('#segShow [data-v=ctrtma]').getAttribute('aria-pressed')") == 'true', 'gekozen knop niet als gekozen gemarkeerd')
-    await a.hit('#segShow [data-v=gevaar]'); s2 = await st()
-    ok(s2['prd'] and s2['mil'] and s2['pja'] and not s2['ctr'], f'Gevaren zet de verkeerde groepen: {s2}')
+    if await a.visible('#segShow [data-v=gevaar]'):  # alleen ?menu=kort; standaard (#99, Christian 9 dec): Alles · CTR/TMA · Uit
+        await a.hit('#segShow [data-v=gevaar]'); s2 = await st()
+        ok(s2['prd'] and s2['mil'] and s2['pja'] and not s2['ctr'], f'Gevaren zet de verkeerde groepen: {s2}')
+    else:
+        await a.hit('#segShow [data-v=uit]'); ok(await a.v('v.RELAX') is True, 'Uit verbergt het luchtruim niet')
     await a.hit('#segShow [data-v=alles]'); s3 = await st()
+    ok(await a.v('v.RELAX') is False, 'Alles zet het luchtruim niet terug')
     ok(all(s3.values()), f'Alles zet niet alles aan: {s3}')
 
 async def d_disclaimer(a):  # #82 (grens 1, Christian 6 dec optie c): 'alleen voor educatie' + bronvermelding altijd zichtbaar, ook op telefoons, en de voetregel
@@ -1607,7 +1614,7 @@ async def d_menu_notice(a):  # #89 (issue 45, Christian 6 dec): met ⚙ open ver
 async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodus: luchtruim verborgen' bleef staan zolang relax aan was, over labels en horizon.
     # Alleen via de knoppen: toestel kiezen, dan ⚙ → Relaxmodus (6 dec KISS: het vinkje op het keuzescherm is weg). Melding eerst zichtbaar, na ±4 s weg; relax blijft aan.
     await a.hit('#modal [data-ac=glider]'); await a.frames(3)
-    await a.hit('#btnPanel'); await a.wait(300); await a.hit('label[for=optRelax]'); await a.hit('#btnPanel'); await a.frames(3); await a.wait(800)
+    await a.hit('#btnPanel'); await a.wait(300); await a.hit('#segShow [data-v=uit]' if await a.visible('#segShow [data-v=uit]') else 'label[for=optRelax]'); await a.hit('#btnPanel'); await a.frames(3); await a.wait(800)  # #99: Luchtruim → Uit
     vis = lambda: a.ev('()=>{const c=document.getElementById("relaxChip"),r=c.getBoundingClientRect();return getComputedStyle(c).display!=="none"&&+getComputedStyle(c).opacity>.05&&r.width>0}')
     ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"')
     ok(await vis(), 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
@@ -1951,6 +1958,92 @@ CONTRAST_JS = r"""()=>{const lum=c=>{const m=c.match(/[\d.]+/g).map(Number);cons
  for(const e of document.querySelectorAll('body *')){if(!e.offsetParent||e.closest('canvas,.lbl'))continue;const t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join('');if(!t)continue;
   const cs=getComputedStyle(e);if(+cs.opacity<0.5)continue;const l1=lum(cs.color),l2=lum(bgOf(e)),r=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05),fs=parseFloat(cs.fontSize),large=fs>=24||(+cs.fontWeight>=700&&fs>=18.66);
   if(r<(large?3:4.5))out.push((e.id||e.className||e.tagName).toString().slice(0,24)+': "'+t.slice(0,28)+'" '+r.toFixed(2)+':1');}return [...new Set(out)].slice(0,8)}"""
+NIGHT_CONTRAST_JS = CONTRAST_JS
+
+async def d_night(a):  # nachtmodus (Christian 9 dec: 'derde knop voor lezen, nachtmodus?'). Klassen: (1) knop in Lezen, aan = body.night, onthouden na herladen;
+    # (2) WCAG: elke UI-tekst ≥ 4,5:1 in nachtmodus (⚙ open, sonde op een verboden gebied en een CTR, vliegen); (3) uit = alles terug.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    LBL_JS = "()=>{const L=[...document.querySelectorAll('.lbl')].filter(e=>e.offsetParent&&e.textContent.trim()).slice(0,40);const lum=c=>{const m=c.match(/[\\d.]+/g).map(Number);const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};return L.filter(e=>{const c=getComputedStyle(e),b=c.backgroundColor;if(!/rgb/.test(b)||(b.match(/[\\d.]+/g)[3]!==undefined&&+b.match(/[\\d.]+/g)[3]<0.5))return false;const l1=lum(c.color),l2=lum(b);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)<3}).map(e=>e.textContent.trim().slice(0,20)+' ['+getComputedStyle(e).color+' op '+getComputedStyle(e).backgroundColor+']').slice(0,5)}"
+    await a.hit('#btnPanel'); await a.frames(2)
+    ok(await a.visible('label[for=optNight]'), 'geen Nacht-knop in Lezen')
+    await a.hit('label[for=optNight]'); await a.frames(2)
+    ok(await a.ev("()=>document.body.classList.contains('night')"), 'Nacht zet de nachtmodus niet aan')
+    bad = {}
+    await a.ev("()=>{document.querySelectorAll('#panel details').forEach(d=>d.open=true)}"); await a.frames(2)
+    r = await a.ev(NIGHT_CONTRAST_JS)
+    if r: bad['⚙'] = r
+    await a.hit('#btnPanel'); await a.frames(2)
+    for nm, (lon, lat) in [('Vught P', (5.29, 51.665)), ('Eindhoven CTR', (5.39, 51.45)), ('vrij', (6.6, 52.8))]:
+        await a.ev(f'()=>{{const v=window.__vfr;const [x,n]=v.proj({lon},{lat});v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}}'); await a.frames(2)
+        r = await a.ev(NIGHT_CONTRAST_JS)
+        if r: bad['sonde ' + nm] = r
+    await a.fly('glider'); await a.frames(4)
+    r = await a.ev(NIGHT_CONTRAST_JS)
+    if r: bad['vliegen'] = r
+    NT = "(on)=>{const o=document.getElementById('optNight');o.checked=on;o.dispatchEvent(new Event('change'))}"
+    await a.ev("()=>{window.__vfr.PAUSED=true}"); await a.frames(3); ln = await a.ev(LBL_JS)  # zelfde beeld, nacht aan en uit
+    await a.ev(NT, False); await a.frames(3); ld = await a.ev(LBL_JS); await a.ev(NT, True); await a.frames(2)
+    lb = [x for x in ln if x not in ld]
+    if lb: bad['3D-labels'] = lb  # labels houden hun eigen kleuren (9 dec: lichte tekst op witte labels); alleen wat 's nachts slechter is dan overdag
+    ok(not bad, f'nachtmodus: tekst onder 4,5:1: {bad}')
+    await a.pg.reload(); await a.wait(1800); await a.frames(3)
+    ok(await a.ev("()=>document.body.classList.contains('night')"), 'nachtmodus niet onthouden na herladen')
+    await a.ev("()=>{const o=document.getElementById('optNight');o.checked=false;o.dispatchEvent(new Event('change'))}")
+    ok(not await a.ev("()=>document.body.classList.contains('night')"), 'nachtmodus gaat niet uit')
+
+async def d_menu_schoon(a):  # #99 (Christian 8 dec: 'een hoop nutteloze knoppen', elke instelling één keer). Klassen: (1) dubbel: elke instelling hooguit één
+    # zichtbare bediening (Feedback, Rustig/Rijk, Toon tot, Ik vlieg tot-lijst weg); (2) vindbaar: 'Les maken' zichtbaar zonder 'Meer' open; (3) lagen per soort bereikbaar;
+    # (4) lezen (Christian 9 dec): Grote letters en Hoog contrast bovenaan in ⚙ op elk toestel, geen Aa-knop; (5) niet meer bediening dan het huidige menu.
+    base = a.pg.url.split('#')[0]; sep = '&' if '?' in base else '?'
+    COUNT = "()=>[...document.querySelectorAll('#panel button,#panel input,#panel select,#panel a,#panel summary')].filter(e=>e.offsetParent&&e.getBoundingClientRect().width>0).length"
+    async def open_panel(q):
+        await a.pg.goto(base + sep + q)
+        for _ in range(160):
+            if await a.pg.evaluate("()=>!!window.__vfr&&!!window.__vfr.GATE&&!window.__vfr.GATE.on"): break
+            await a.wait(250)
+        await a.hit('#modal [data-ac=map]'); await a.frames(3)
+        await a.hit('#btnPanel'); await a.frames(3)
+        await a.ev("()=>{document.getElementById('moreSet').open=true;document.querySelectorAll('#panel details').forEach(d=>d.open=true)}"); await a.frames(2)
+    await open_panel('menu=kort'); n0 = await a.ev(COUNT)
+    await open_panel('menu=standaard'); n1 = await a.ev(COUNT)  # schoon = standaard sinds 9 dec
+    ok(n1 < n0, f'schoon heeft niet minder bediening: {n1} vs {n0}')
+    r = await a.ev("""()=>{const vis=e=>!!e&&!!e.offsetParent&&e.getBoundingClientRect().width>0;const $=id=>document.getElementById(id);
+      return {fb:[...document.querySelectorAll('#panel [data-q=btnFeedback],#panel #btnFeedback')].filter(vis).length,scene:vis($('segScene')),lsv:['optRelief','optLm','optTour','optHats'].filter(id=>vis($(id))),cap:vis($('cap')),band:vis($('band')),
+        les:vis($('btnLesMk')),lagen:document.querySelectorAll('#toggles input').length,lagenVis:[...document.querySelectorAll('#toggles input')].filter(vis).length,
+        big:vis($('optBig'))&&vis($('optHC')),aa:vis($('btnBig')),read:vis($('optRead')),small:[...document.querySelectorAll('#panel button')].filter(vis).filter(b=>b.getBoundingClientRect().height<43.5).map(b=>b.textContent.trim()).slice(0,4)}}""")
+    ok(not await a.ev("()=>!!document.getElementById('exag').offsetParent") and await a.v('v.EXAG') == 6, 'overdrijvingsschuif nog zichtbaar of niet 6× (Christian 9 dec: weg, vast 6×)')
+    # schoonheidsfoutjes (Christian 9 dec, A55): Lezen-knoppen op één regel, kop Leren niet tegen de knoppen erboven, Feedback niet weggestopt (zichtbaar zonder Meer)
+    await a.ev("()=>{document.getElementById('moreSet').open=true}"); await a.frames(2)
+    sf = await a.ev("""()=>{const lb=[...document.querySelectorAll('.leesSec label')].map(l=>{const r=document.createRange();r.selectNodeContents(l);return r.getClientRects().length});
+      const h=[...document.querySelectorAll('#panel h3')].find(x=>x.textContent.trim().toLowerCase()==='leren'),prev=(()=>{let e=h&&h.parentElement.previousElementSibling;while(e&&!(e.offsetParent&&e.getBoundingClientRect().height>0))e=e.previousElementSibling;return e})(),gap=h&&prev?Math.round(h.getBoundingClientRect().top-prev.getBoundingClientRect().bottom):-1;
+      const vis=[...document.querySelectorAll('#panel button,#panel a')].filter(e=>e.offsetParent&&e.getBoundingClientRect().width>0);document.getElementById('moreSet').open=false;const f=document.getElementById('btnFeedback');return {lb,gap,fbVis:!!(f&&f.offsetParent),fbN:[...document.querySelectorAll('#panel [data-q=btnFeedback],#panel #btnFeedback')].filter(e=>e.offsetParent).length}}""")
+    ok(all(n == 1 for n in sf['lb']) and sf['gap'] >= 8 and sf['fbVis'] and sf['fbN'] == 1, f'schoonheidsfoutjes: {sf} (Lezen 1 regel, ruimte boven Leren ≥ 8 px, Feedback zichtbaar zonder Meer, één keer)')
+    ok(r['fb'] == 1 and r['scene'] and not r['lsv'] and not r['cap'] and not r['band'], f'nog dubbele bediening: {r}')
+    ok(r['lagen'] >= 8 and r['lagenVis'] == r['lagen'], f'lagen per soort niet bereikbaar: {r}')
+    ok(r['big'] and not r['aa'] and not r['read'], f'lezen: Grote letters + Hoog contrast in ⚙, geen Aa en geen leesrij (Christian 9 dec): {r}')
+    ok(await a.ev("()=>{const f=document.getElementById('quick').firstElementChild;return f.classList.contains('leesSec')&&!!f.offsetParent}"), 'Lezen staat niet bovenaan in ⚙')
+    ok(not r['small'], f'knoppen < 44 px: {r["small"]}')
+    await a.ev("()=>{document.getElementById('moreSet').open=false}"); await a.frames(2)
+    ok(await a.ev("()=>{const e=document.getElementById('btnLesMk');return !!e.offsetParent}"), "'Les maken' niet zichtbaar zonder Meer open")
+    # Landschap = alleen Rustig/Rijk (Christian 9 dec): reliëf blijft aan bij Rustig; Rijk = herkenningspunten + iconische gebouwen
+    await a.hit('#segScene [data-v=rustig]'); await a.frames(2)
+    st = await a.ev("()=>({r:window.__vfr.RELIEF,lm:document.getElementById('optLm').checked,t:document.getElementById('optTour').checked})")
+    ok(st['r'] and not st['lm'] and not st['t'], f'Rustig: reliëf hoort aan te blijven, herkenningspunten/gebouwen uit: {st}')
+    await a.hit('#segScene [data-v=rijk]'); await a.frames(2)
+    st = await a.ev("()=>({r:window.__vfr.RELIEF,lm:document.getElementById('optLm').checked,t:document.getElementById('optTour').checked})")
+    ok(st['r'] and st['lm'] and st['t'], f'Rijk: alles aan: {st}')
+    # één stijl (Christian 9 dec): geen zichtbare vinkjes in ⚙, alles knoppen ≥ 44 px
+    await a.ev("()=>{document.querySelectorAll('#panel details').forEach(d=>d.open=true)}"); await a.frames(2)
+    st = await a.ev("()=>({box:[...document.querySelectorAll('#panel input[type=checkbox]')].filter(e=>e.offsetParent&&+getComputedStyle(e).opacity>0.1&&e.getBoundingClientRect().width>2).map(e=>e.id).slice(0,5),lab:[...document.querySelectorAll('#panel input[type=checkbox]+label')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<43.5).map(e=>e.textContent.trim()).slice(0,5)})")
+    ok(not st['box'] and not st['lab'], f'nog zichtbare vinkjes of te kleine aan/uit-knoppen: {st}')
+    # Luchtruim = Alles · CTR/TMA · Uit; Uit = luchtruim en meldingen weg, Alles = terug
+    await a.hit('#segShow [data-v=uit]'); await a.frames(2)
+    ok(await a.v('v.RELAX') is True, 'Luchtruim → Uit verbergt het luchtruim niet')
+    await a.hit('#segShow [data-v=ctrtma]'); await a.frames(2)
+    st = await a.ev("()=>({r:window.__vfr.RELAX,ctr:document.getElementById('g_ctr').checked,prd:document.getElementById('g_prd').checked,on:document.querySelector('#segShow .on')?.dataset.v})")
+    ok(not st['r'] and st['ctr'] and not st['prd'] and st['on'] == 'ctrtma', f'CTR/TMA werkt niet: {st}')
+    await a.hit('#segShow [data-v=alles]'); await a.frames(2)
+
 async def d_contrast(a):  # #111 (Christian 9 dec, screenshot: sonde bij Vught 'onleesbaar', witte tekst op lichtroze) + #98 (meten of de standaard WCAG 2.2 AA haalt).
     # Klasse: elke tekst in de UI (niet de 3D-labels) haalt 4,5:1 (groot 3:1) tegen zijn eigen achtergrond: start, kaart met de sonde op elk soort plek
     # (verboden, klaring, voorwaarden, vrij), ⚙ open, vliegen. Oorzaak 9 dec: twee CSS-regels voor dezelfde sondebalk, de oudere zette de achtergrond terug.
@@ -2768,7 +2861,7 @@ async def d_no_new_gpu(a):  # 1 dec (BACKLOG 0h, A55: 140 + 62 ms render ±2 s n
     # createBuffer/bufferData/createTexture/texImage2D. (Vond 1 dec: ballon-driftlijn maakte elk frame een nieuwe buffer = GPU-geheugenlek.)
     await a.ev("""()=>{const gl=window.__vfr.renderer.getContext();if(gl.__w)return;gl.__w=1;const C=window.__GL={};
       for(const n of ['compileShader','linkProgram','createBuffer','bufferData','createTexture','texImage2D','texStorage2D','createVertexArray']){const f=gl[n];if(!f)continue;gl[n]=function(...x){if(C.on)C[n]=(C[n]||0)+1;return f.apply(this,x)}}}""")
-    bad = []; await a.ev(HATS_SEED)  # #32: toren wordt onder het laadscherm gebouwd, niet tijdens het vliegen
+    bad = []; await a.ev(HATS_SEED)  # sombrero (9 dec) staat al aan het toestel; zichtbaar maken mag niets nieuws naar de GPU sturen
     for ac in ('glider', 'motor', 'balloon'):
         await a.fly(ac)
         await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident)}')
@@ -3286,7 +3379,7 @@ async def d_draw_calls(a):  # #5 (4 dec): ±1800 draw calls per frame op een A55
     ok(all(v <= DRAW_MAX['kaart' if k == 'kaart' else 'vlieg'] for k, v in res.items()), f'te veel draw calls per frame (grens {DRAW_MAX}): {res}')
 EXTRA_DET.append(('draw calls per frame begrensd', d_draw_calls))
 
-HATS_SEED = '()=>{localStorage.setItem("l3d_missies",JSON.stringify(Array.from({length:30},(_,i)=>"hoed-"+i)))}'  # #32: 30 gehaalde missies (verzonnen ids: kiest geen echte missie af)
+HATS_SEED = '()=>{const v=window.__vfr;if(v&&v.sombrero)v.sombrero(3600)}'  # #32: 30 gehaalde missies (verzonnen ids: kiest geen echte missie af)
 
 async def d_ac_models(a):  # #28 (Christian 5 dec: variant A voor zweef, motor en ballon, geen accenten). Klassen: te veel draw calls/driehoeken (telefoon 30 fps),
     # ander formaat dan voorheen (spanwijdte/camera, d_chase_landscape), NaN-geometrie, accentkleur (oranje/blauw) terug, model leeg of zonder vertexkleuren
@@ -3296,13 +3389,13 @@ async def d_ac_models(a):  # #28 (Christian 5 dec: variant A voor zweef, motor e
     for ac in ('glider', 'motor', 'balloon'):
         await a.fly(ac)
         r = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,m=v.model(),r=v.renderer;let tri=0,nan=0,vc=0,mesh=0,acc=0;
-          m.traverse(o=>{if(!o.geometry||o.name==='hoedentoren')return;const g=o.geometry,P=g.attributes.position;
+          m.traverse(o=>{if(!o.geometry||o.name==='sombrero')return;const g=o.geometry,P=g.attributes.position;
             for(let i=0;i<P.array.length;i++)if(!isFinite(P.array[i]))nan++;
             if(o.isMesh){mesh++;tri+=(g.index?g.index.count:P.count)/3;if(g.attributes.color){vc++;const C=g.attributes.color.array;
               for(let i=0;i<C.length;i+=3){const R=C[i],G=C[i+1],B=C[i+2];if(R>.2&&B<.03*R&&G>.12*R&&G<.6*R)acc++;/* lineaire kleuren: dagglo-oranje (B≈0), niet het rode navigatielicht (B≈G) */}}}});
-          const H=v.HAT.mesh;const hv=H.visible;H.visible=false;m.visible=true;r.render(v.scene,v.camera);const c1=r.info.render.calls;m.visible=false;r.render(v.scene,v.camera);const c0=r.info.render.calls;m.visible=true;H.visible=hv;
+          const H=m.getObjectByName('sombrero'),hv=H&&H.visible;if(H)H.visible=false;m.visible=true;r.render(v.scene,v.camera);const c1=r.info.render.calls;m.visible=false;r.render(v.scene,v.camera);const c0=r.info.render.calls;m.visible=true;if(H)H.visible=hv;
           m.updateMatrixWorld(true);const q=m.quaternion.clone(),p=m.position.clone();m.quaternion.identity();m.position.set(0,0,0);m.updateMatrixWorld(true);
-          const b=new T.Box3();m.traverse(o=>{if(o.isMesh&&o.name!=='hoedentoren'){o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
+          const b=new T.Box3();m.traverse(o=>{if(o.isMesh&&o.name!=='sombrero'){o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
           m.quaternion.copy(q);m.position.copy(p);m.updateMatrixWorld(true);
           return {tri:Math.round(tri),nan,vc,mesh,acc,dc:c1-c0,w:b.max.x-b.min.x}}""")
         lo, hi = SIZE[ac]
@@ -3319,9 +3412,9 @@ async def d_ac_models(a):  # #28 (Christian 5 dec: variant A voor zweef, motor e
 
 async def d_defaults_toer_hats(a):  # Christian 5 dec: toeristenmodus standaard aan, hoedjes standaard uit ('misschien terug op 1 april'). Nieuw toestel, lege opslag.
     await a.fly('glider'); await a.frames(3)
-    r = await a.v('{toer:v.TOER_ON,hat:v.HAT.on,hatN:v.HAT.n,cb:document.getElementById("optHats").checked,tcb:document.getElementById("optTour").checked}')
+    r = await a.v('{toer:v.TOER_ON,somb:!!(v.model().getObjectByName("sombrero")||{}).visible,apr:new Date().getMonth()===3&&new Date().getDate()===1,tcb:document.getElementById("optTour").checked}')
     ok(r['toer'] and r['tcb'], f'toeristenmodus niet standaard aan: {r}')
-    ok(not r['hat'] and not r['cb'] and not r['hatN'], f'hoedjes niet standaard uit: {r}')
+    ok(r['apr'] or not r['somb'], f'sombrero staat zonder easter egg op het toestel: {r}')
 
 async def d_gen_anywhere(a):  # #50 (Christian 5 dec: '6 km rechtuit vliegen is saai; de generator verzint voor iedere willekeurige locatie in NL een opdracht').
     # Klasse: vanaf de sonde op verspreide plekken in heel NL → een gegenereerde uitdaging (niveau, leerdoel, ≥ 1 conflictgebied) rond die plek; alleen via de knoppen.
@@ -3343,52 +3436,25 @@ async def d_gen_anywhere(a):  # #50 (Christian 5 dec: '6 km rechtuit vliegen is 
             await a.hit('#btnMode'); await a.frames(2)
     ok(not bad, f'generator niet overal in NL: {bad}')
 
-async def d_hats(a):  # #32 Hoedentoren (4 dec). Klassen: aantal ≠ gehaalde missies of > 30; meer dan één mesh/draw call; uit = toch iets (of vrije zone blijft groot);
-    # labels over de toren; nieuw GPU-object bij missie-einde; toestelschaal verandert; toren hangt aan het verkeerde toestel na wisselen
-    await a.ev('()=>{localStorage.setItem("l3d_missies",JSON.stringify(["hoed-a","hoed-b","hoed-c"]));localStorage.setItem("l3d_hoeden","1");document.getElementById("optHats").checked=true;window.__vfr.hatsBuild()}')  # 5 dec: standaard uit → gebruiker heeft ze aangezet
-    bad = []
-    for ac in ('glider', 'motor', 'balloon'):
-        await a.fly(ac)
-        r = await a.ev("""()=>{const v=window.__vfr,H=v.HAT,m=v.model();let k=0;v.scene.traverse(o=>{if(o.name==='hoedentoren')k++});
-          const r=v.renderer;H.mesh.visible=true;r.render(v.scene,v.camera);const c1=r.info.render.calls;H.mesh.visible=false;r.render(v.scene,v.camera);const c0=r.info.render.calls;H.mesh.visible=H.n>0;
-          return {n:H.n,k,par:H.mesh.parent===m,dc:c1-c0,sc:m.scale.x}}""")
-        if r['n'] != 3: bad.append(f"{ac}: {r['n']} hoedjes bij 3 gehaalde missies")
-        if r['k'] != 1 or r['dc'] != 1: bad.append(f"{ac}: {r['k']} meshes, {r['dc']} draw calls (moet 1/1)")
-        if not r['par']: bad.append(f'{ac}: toren hangt niet aan het actieve toestel')
-        if r['sc'] != 1: bad.append(f"{ac}: toestelschaal {r['sc']}")
-    # missie-einde: één hoedje erbij, zonder nieuwe GL-buffer/shader
-    r = await a.ev("""()=>{const v=window.__vfr,gl=v.renderer.getContext(),C={};const W=['createBuffer','bufferData','compileShader','linkProgram'],O={};
-      for(const n of W){O[n]=gl[n];gl[n]=function(...x){C[n]=(C[n]||0)+1;return O[n].apply(this,x)}}
-      const n0=v.HAT.n;localStorage.setItem("l3d_missies",JSON.stringify(["hoed-a","hoed-b"]));v.hatsBuild();const n1=v.HAT.n;
-      v.renderer.render(v.scene,v.camera);for(const n of W)gl[n]=O[n];return {n0,n1,C}}""")
-    if r['n1'] != 2: bad.append(f"herbouw na wijziging voortgang: {r['n1']} hoedjes (verwacht 2)")
-    if r['C']: bad.append(f"nieuw GPU-werk bij herbouwen: {r['C']}")
-    await a.ev('()=>{localStorage.setItem("l3d_missies",JSON.stringify(Array.from({length:45},(_,i)=>"hoed-"+i)))}')
-    await a.fly('glider')
-    n = await a.v('v.HAT.n'); ok(n == 30, f'45 gehaalde missies → {n} hoedjes (max 30)')
-    # labels niet over de toren: vrije zone (acRect) omvat de toren, en geen getoond label overlapt de toren op het scherm
-    await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident)}')
-    await a.hit('#btnPause'); over = []
-    for _ in range(12):
-        await a.frames(6)
-        q = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,H=v.HAT.mesh,b=H.geometry.boundingBox,p=new T.Vector3();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;H.updateMatrixWorld(true);
-          for(let i=0;i<8;i++){p.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).applyMatrix4(H.matrixWorld).project(v.camera);const sx=(p.x+1)/2*innerWidth,sy=(1-p.y)/2*innerHeight;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy);}
-          const A=v.acRect(),lab=v.labels.filter(L=>L.el&&L.el.style.display==='block').map(L=>{const r=L.el.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,L.el.textContent.slice(0,30)]});
-          const hit=lab.filter(r=>r[0]<x1&&r[2]>x0&&r[1]<y1&&r[3]>y0).map(r=>r[4]);return {t:[x0,y0,x1,y1],A,hit,nl:lab.length}}""")
-        t, A = q['t'], q['A']
-        ok(A and A[0] <= t[0] + 1 and A[1] <= t[1] + 1 and A[2] >= t[2] - 1 and A[3] >= t[3] - 1, f'vrije zone {A} omvat de toren {t} niet')
-        ok((t[3] - t[1]) > 20, f'toren nauwelijks zichtbaar op het scherm: {t}')
-        over += q['hit']
-    if over: bad.append(f'labels over de hoedentoren: {sorted(set(over))[:5]}')
-    # uit in ⚙ Weergave: niets meer en de vrije zone is weer die van het kale toestel
-    if not await a.visible('#optHats'): await a.hit('#btnPanel'); await a.wait(400)
-    await a.hit('#optHats')
-    r = await a.ev('()=>{const v=window.__vfr,H=v.HAT;return {n:H.n,vis:H.mesh.visible,dr:H.mesh.geometry.drawRange.count,e:H.mesh.geometry.boundingBox.isEmpty(),ls:localStorage.getItem("l3d_hoeden")}}')
-    if r['n'] or r['vis'] or r['dr'] or not r['e'] or r['ls'] != '0': bad.append(f'uit = toch hoedjes: {r}')
-    await a.hit('#optHats'); n = await a.v('v.HAT.n')
-    if n != 30: bad.append(f'weer aan: {n} hoedjes')
-    ok(not bad, '; '.join(bad))
-EXTRA_DET.append(('hoedentoren', d_hats))
+async def d_sombrero(a):  # easter egg (Christian 9 dec, vervangt de hoedentoren #32): 'sombrero' typen (of op een telefoon 5× snel op je toestel tikken) = 10 s één sombrero.
+    # Klassen: (1) standaard geen hoed; (2) trigger toetsenbord én tikken werkt, op elk toestel; (3) na 10 s weer weg; (4) één mesh per toestel, al bij het laden aanwezig
+    # (niets nieuws naar de GPU, d_no_new_gpu); (5) geen knop of vinkje meer voor hoedjes.
+    S = "()=>{const v=window.__vfr,m=v.model(),h=m.getObjectByName('sombrero');return {n:v.scene.getObjectsByProperty('name','sombrero').length,vis:!!(h&&h.visible),hats:!!document.getElementById('optHats')}}"
+    await a.fly('glider'); await a.frames(3)
+    await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=true}")
+    r = await a.ev(S); ok(r['n'] == 3 and not r['vis'] and not r['hats'], f'sombrero vooraf: {r} (verwacht 3 verborgen meshes, geen hoedjes-vinkje)')
+    if a.touch:
+        rc = await a.v('v.acRect()'); ok(rc, 'toestel niet in beeld om op te tikken')
+        for _ in range(5): await a.tap_xy((rc[0] + rc[2]) / 2, (rc[1] + rc[3]) / 2); await a.wait(120)
+    else:
+        await a.pg.mouse.click(5, 300); await a.pg.keyboard.type('sombrero')
+    await a.frames(3); r = await a.ev(S); ok(r['vis'], f'sombrero verschijnt niet ({"5× tikken" if a.touch else "typen"}): {r}')
+    for ac in ('motor', 'balloon'):
+        await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(3)
+        ok((await a.ev(S))['vis'], f'sombrero niet op {ac} binnen de 10 s')
+    await a.ev("()=>{window.__vfr.SOMB.until=performance.now()-1}"); await a.frames(3)
+    ok(not (await a.ev(S))['vis'], 'sombrero blijft na 10 s staan')
+EXTRA_DET.append(('sombrero (easter egg)', d_sombrero))
 EXTRA_DET.append(('standaard: toeristen aan, hoedjes uit', d_defaults_toer_hats))
 EXTRA_DET.append(('generator overal in NL (vanaf de sonde)', d_gen_anywhere))
 
@@ -3431,7 +3497,7 @@ async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer ha
     # (de mediaan vangt de drukte van de testmachine; een A55 is ±5× trager, dus 25 ms hier ≈ een 30 fps-frame daar)
     await a.ev("""()=>{if(window.__TW)return;window.__TW={on:false,F:[],tm:0,tw:''};const T=window.__TW,wrap=(f,kind)=>function(...x){const t=performance.now();try{return f.apply(this,x)}finally{const d=performance.now()-t;if(T.on){if(kind==='frame')T.F.push(d);else if(d>T.tm){T.tm=d;T.tw=f.name||'anoniem'}}}};
       const st=window.setTimeout;window.setTimeout=(f,ms,...x)=>st(typeof f==='function'?wrap(f,'timer'):f,ms,...x);const ra=window.requestAnimationFrame;window.requestAnimationFrame=f=>ra(wrap(f,'frame'));}""")
-    bad = []; await a.ev(HATS_SEED)  # #32: met de volle hoedentoren (30) = zwaarste geval
+    bad = []; await a.ev(HATS_SEED)  # met sombrero = zwaarste geval
     for ac in ('glider', 'motor', 'balloon'):
         await a.fly(ac)
         await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident)}')  # meldingen pauzeren: hier gaat het om haperen tijdens het vliegen
@@ -3748,13 +3814,14 @@ async def d_para_text(a):  # AIP ENR 5.5: elke paradropzone zijn eigen bovengren
     ops = {t.split('Operator:')[-1].split(',')[0].strip() for _, _, t in r if 'Operator:' in t}
     ok(len(r) < 2 or len(ops) > 1 or all(i in ENPC for i, _, _ in r), f'alle paradropzones dezelfde operator: {ops}')
 
+TOUR_OFF, TOUR_ON = '#segScene [data-v=rustig]', '#segScene [data-v=rijk]'  # #99: toeristenmodus zit in Landschap Rustig/Rijk
 async def d_toerist(a):  # Boyd 4 dec: toeristenmodus. Standaard uit; aan via ⚙ Weergave (echte tik) → iconische gebouwen op de juiste plek, zichtbaar, niet te groot, licht (≤ 4 draw calls per gebouw); uit = weg
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     st = await a.v('{on:v.TOER_ON,vis:v.toerGroup.visible,lbl:v.labels.filter(L=>L.isToer&&L.el.style.display==="block").length}')
     ok(st['on'] and st['vis'], f'toeristenmodus staat standaard uit (Christian 5 dec: standaard aan): {st}')
-    await a.hit('#btnPanel'); await a.wait(400); await a.hit('label[for=optTour]'); await a.frames(3)  # uit
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit(TOUR_OFF if await a.visible(TOUR_OFF) else 'label[for=optTour]'); await a.frames(3)  # uit (#99: Landschap → Rustig)
     st = await a.v('{on:v.TOER_ON,vis:v.toerGroup.visible}'); ok(not st['on'] and not st['vis'], f'toeristenmodus gaat niet uit: {st}')
-    await a.hit('label[for=optTour]'); await a.frames(3)  # weer aan
+    await a.hit(TOUR_ON if await a.visible(TOUR_ON) else 'label[for=optTour]'); await a.frames(3)  # weer aan (#99: Rijk)
     m = await a.menus_open(); ok(len(m) <= 1, f'meerdere menu\'s open: {m}')
     r = await a.ev('''()=>{const v=window.__vfr,out=[];let dc=0;for(const g of v.toerGroup.children){const t=g.userData.toer,[x,n]=v.proj(t.lo,t.la);g.traverse(o=>{if(o.isMesh||o.isLine)dc++});
       if(Math.hypot(g.position.x-x,-g.position.z-n)>.01)out.push(t.nm+' verkeerd geplaatst');}return {on:v.TOER_ON,vis:v.toerGroup.visible,n:v.toerGroup.children.length,dc,out,
@@ -3788,7 +3855,7 @@ async def d_toerist(a):  # Boyd 4 dec: toeristenmodus. Standaard uit; aan via �
     ok(any('Domtoren' in t for t in seen), f'Domtoren-label nooit zichtbaar in de vliegmodus rond Utrecht: {sorted(seen)}')
     await a.shot('toerist_utrecht_vlieg')
     # uit via dezelfde knop
-    await a.hit('#btnPanel'); await a.wait(400); await a.hit('label[for=optTour]'); await a.frames(3)
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit(TOUR_OFF if await a.visible(TOUR_OFF) else 'label[for=optTour]'); await a.frames(3)
     st = await a.v('{on:v.TOER_ON,vis:v.toerGroup.visible,lbl:v.labels.filter(L=>L.isToer&&L.el.style.display==="block").length}')
     ok(not st['on'] and not st['vis'] and st['lbl'] == 0, f'toeristenmodus gaat niet uit: {st}')
 
@@ -3957,7 +4024,7 @@ async def main():
     seed = o.seed if o.seed is not None else random.randrange(10**6)
     url = serve()
     smoke = [('laden', t_load), ('kaart+sonde', t_map_probe), ('3 toestellen', t_aircraft), ('modusknop 1 regel', t_modebtn), ('één menu', t_one_menu), ('overlap', t_overlap), ('draaien', t_rotate)]
-    det = [('opdracht "vlieg naar"', d_task_text), ('ballondoel bereikbaar met de wind', d_balloon_reachable), ('buitenlandse CTR: radio-info', d_foreign_ctr), ('banner RMZ 1 regel', d_banner_rmz), ('geweigerde klaring op tijd', d_refused), ('klaring aangrenzend gebied', d_adjacent_clearance), ('waarschuwing 2–20 s vooraf', d_warn_lead), ('RMZ Volkel: eerst oproepen', d_rmz_call), ('doel als lijn', d_goal_line), ('ballon voorbij doel', d_balloon_past), ('geslaagd met klaring', d_clearance_success), ('geen klasse G buiten NL', d_outside_nl), ('camera slepen/knijpen zonder schokken', d_touch_smooth), ('kantelen', d_tilt), ('camera: geen sprong, niet direct terugveren', d_cam_no_jump), ('panelpunten 14 nov', d_panel_fixes), ('waarschuwing niet afgekapt', d_ahead_full), ('opdracht vanaf de sonde', d_probe_task), ('vliegen vanaf de sonde op kruishoogte', d_fly_start_alt), ('geen hoogtelijn in de sondekolom', d_probe_no_altline), ('kantelen na draaien staand↔liggend', d_tilt_rotate), ('kantelen: ijken niet op trage sensormetingen', d_tilt_slow_events), ('zweef: UDP (ENR 1.2, GEN 2.7)', d_udp), ('kantelen standaard + knoppen weg', d_tilt_default), ('toetsen zoals MSFS', d_msfs_keys), ('ballon: ↑ = branden', d_balloon_keys), ('sneltoetskaart', d_keycard), ('spatie bij keerpunten', d_space_waypoints), ('kantelen: terugval naar knoppen', d_tilt_fallback), ('kantelen blijft aan na laadscherm', d_tilt_long_task), ('kantel-looping + ballon', d_tilt_loop_balloon), ('RMZ: oproepen vanuit de RMZ', d_rmz_inside_call), ('zoomen desktop', d_zoom_desktop), ('opstijgen met kantelen', d_tilt_takeoff), ('alles aan + labels aan/uit', d_defaults_labels), ('doelbaken', d_goal_marker), ('tik op melding = verder', d_tap_notice), ('geen z-fighting grondlijnen', d_no_zfight), ('bruggen niet te groot', d_bridge_size), ('3D-herkenningspunten niet te groot', d_lm_size), ('labels: budget en geen overlap', d_label_budget), ('fout in missie: opnieuw of door', d_fail_restart), ('Start na missie = volgende', d_start_next), ('grondring op de grond', d_hg_ring_ground), ('vario = echte stijgsnelheid', d_vario_real), ('rivier-/wegdoel = hele rivier', d_line_goal_whole), ('alles aanklikbaar (ook ENR 5.5)', d_click_all), ('sonde op de grond, niet op het bovenvlak', d_probe_ground), ('relaxmelding verdwijnt vanzelf', d_relax_chip), ('camera liggend dichtbij', d_chase_landscape), ('labels niet over het toestel', d_labels_off_aircraft), ('toestel wisselen via toesteltje', d_ac_switch), ('landen in de stad', d_land_city), ('kantelen geleidelijk', d_tilt_analog), ('missies', d_missions), ('open menu ligt bovenop', d_menu_on_top), ('niet haperen bij missies', d_no_freeze), ('▶ start zonder vastlopen', d_start_smooth), ('laadscherm', d_loading), ('canvas dekt het scherm', d_view_fills), ('geen code in zichtbare tekst', d_no_code_in_text), ('infovak na kaart → vliegen', d_info_after_map), ('TRA/TSA: hoe weet je of het actief is', d_tra_status), ('na weigering zelf omkeren', d_refuse_turn), ('30 fps tijdens het vliegen', d_smooth_flight), ('geen nieuw GPU-werk na het laadscherm', d_no_new_gpu), ('tempo bij missiestart: omkeren past', d_tempo_start), ('tempo per toestel, vaste schaal', d_tempo_per_ac), ('luchtruimlabels dichtbij', d_label_near_air), ('ballon niet laag boven bebouwing', d_balloon_builtup), ('generator niet tijdens het vliegen', d_gen_bg_idle), ('RT per blok', d_rt_advice), ('missiegenerator', d_generator), ('gedeelde ENR 5.5-terreinen (Malden)', d_shared_sites), ('geen voorbeeldcircuit', d_no_circuit), ('P-gebieden H24 zichtbaar', d_h24_always), ('labels knipperen niet', d_labels_steady), ('missies echt uitvliegen (motor, deel 1)', d_missions_flown_motor1), ('leerdoel zonder klaring: route zonder klaring', d_lesson_free_route), ('elke missie in de vaste volgorde', d_mission_order), ('klasse A: geen klaring voor VFR', d_class_a), ('TMZ Schiphol Area: zweef vrijgesteld', d_tmz_glider_free), ('arcering vervaagt van dichtbij', d_hatch_fade), ('luchtruim vervaagt vliegend met de afstand', d_dist_fade), ('labels niet verder dan je ziet', d_label_range), ('knoppen bovenbalk vrij met de sonde open', d_buttons_free), ('Noordzee en Waddenzee als water', d_sea), ('reliëf: grond volgt de hoogte', d_relief), ('één bodemlaag per plek (#112)', d_one_ground_layer), ('bomen rond het toestel (#113)', d_trees_around), ('meetstand fps per onderdeel (#101)', d_fps_lab), ('ballonplan niet door een actieve RMZ (#115)', d_balloon_rmz), ('contrast WCAG: sonde, menu, vliegen (#111)', d_contrast), ('geen bomen op landingsbanen', d_no_tree_runway), ('draaien staand↔liggend (echt)', d_tilt_rotate_real), ('lierterreinen', d_winch_sites), ('ENR 5.5-terreinen', d_enr55_sites), ('sonde liggend als lade', d_landscape_probe), ('paradropzones: eigen grens en operator', d_para_text), ('klaring CTR dekt RMZ (Deelen)', d_ctr_covers_rmz), ('kantelen na pauze/missie', d_tilt_pause_edges), ('kantelen: melding in de bocht', d_tilt_notice_bend), ('bruggen Maas/Waal', d_bridges), ('doorsnede', d_cross_section), ('rondleiding', d_tour), ('herkenningspunten', d_landmarks), ('dagelijkse uitdaging', d_daily), ('heel NL: landschap per tegel', d_tiles), ('heel NL: sonde koud', d_tiles_probe_cold), ('CTR-tijden uit de AIP', d_ctr_hours), ('landdoel', d_land_goal), ('idents uniek per luchtruimsoort', d_unique_idents), ('datablokken uit data/', d_data_files), ('alle plaatsen van NL in de missiepool', d_places_nl), ('quiz: waar ben ik?', d_quiz), ('AIP SUP 03/2022 tijdafhankelijke klasse', d_sup0322), ('heel NL: drukte en fps landelijk', d_nl_density), ('hoogteband', d_band), ('routebriefing', d_route_briefing), ('toeristenmodus', d_toerist), ('quiz: oplopende moeilijkheid', d_quiz_levels), ('feedbackweg', d_feedback), ('heel NL: herkenningspunten per tegel', d_tiles_landmarks), ('toestelmodellen variant A', d_ac_models), ('VFR: transitiehoogte en kruisniveaus', d_vfr_levels), ('sondelabel op de tikplek', d_probe_marker), ('bovenbalk past op het scherm', d_header_fits), ('corridor: dalen onder een laag plafond', d_corridor), ('labels minstens 11,5 px', d_label_minsize), ('labels niet onder het missievak', d_labels_off_banner), ('toon per soort luchtruim', d_show_segment), ('disclaimer altijd zichtbaar, raakt geen UI', d_disclaimer), ('sondelade klein, ▾ meer = alles', d_probe_compact), ('menu open: melding zichtbaar', d_menu_notice), ('één menu tegelijk (kaart)', d_one_menu), ('missieoverzicht en 4/5-poort', d_mission_list), ('ballon: AIP-regels (UDP, CTR)', d_balloon_aip), ('brug dichtbij eerst gelabeld', d_bridge_near_first), ('lierstart: transponder na ontkoppelen', d_winch_xpdr)]
+    det = [('opdracht "vlieg naar"', d_task_text), ('ballondoel bereikbaar met de wind', d_balloon_reachable), ('buitenlandse CTR: radio-info', d_foreign_ctr), ('banner RMZ 1 regel', d_banner_rmz), ('geweigerde klaring op tijd', d_refused), ('klaring aangrenzend gebied', d_adjacent_clearance), ('waarschuwing 2–20 s vooraf', d_warn_lead), ('RMZ Volkel: eerst oproepen', d_rmz_call), ('doel als lijn', d_goal_line), ('ballon voorbij doel', d_balloon_past), ('geslaagd met klaring', d_clearance_success), ('geen klasse G buiten NL', d_outside_nl), ('camera slepen/knijpen zonder schokken', d_touch_smooth), ('kantelen', d_tilt), ('camera: geen sprong, niet direct terugveren', d_cam_no_jump), ('panelpunten 14 nov', d_panel_fixes), ('waarschuwing niet afgekapt', d_ahead_full), ('opdracht vanaf de sonde', d_probe_task), ('vliegen vanaf de sonde op kruishoogte', d_fly_start_alt), ('geen hoogtelijn in de sondekolom', d_probe_no_altline), ('kantelen na draaien staand↔liggend', d_tilt_rotate), ('kantelen: ijken niet op trage sensormetingen', d_tilt_slow_events), ('zweef: UDP (ENR 1.2, GEN 2.7)', d_udp), ('kantelen standaard + knoppen weg', d_tilt_default), ('toetsen zoals MSFS', d_msfs_keys), ('ballon: ↑ = branden', d_balloon_keys), ('sneltoetskaart', d_keycard), ('spatie bij keerpunten', d_space_waypoints), ('kantelen: terugval naar knoppen', d_tilt_fallback), ('kantelen blijft aan na laadscherm', d_tilt_long_task), ('kantel-looping + ballon', d_tilt_loop_balloon), ('RMZ: oproepen vanuit de RMZ', d_rmz_inside_call), ('zoomen desktop', d_zoom_desktop), ('opstijgen met kantelen', d_tilt_takeoff), ('alles aan + labels aan/uit', d_defaults_labels), ('doelbaken', d_goal_marker), ('tik op melding = verder', d_tap_notice), ('geen z-fighting grondlijnen', d_no_zfight), ('bruggen niet te groot', d_bridge_size), ('3D-herkenningspunten niet te groot', d_lm_size), ('labels: budget en geen overlap', d_label_budget), ('fout in missie: opnieuw of door', d_fail_restart), ('Start na missie = volgende', d_start_next), ('grondring op de grond', d_hg_ring_ground), ('vario = echte stijgsnelheid', d_vario_real), ('rivier-/wegdoel = hele rivier', d_line_goal_whole), ('alles aanklikbaar (ook ENR 5.5)', d_click_all), ('sonde op de grond, niet op het bovenvlak', d_probe_ground), ('relaxmelding verdwijnt vanzelf', d_relax_chip), ('camera liggend dichtbij', d_chase_landscape), ('labels niet over het toestel', d_labels_off_aircraft), ('toestel wisselen via toesteltje', d_ac_switch), ('landen in de stad', d_land_city), ('kantelen geleidelijk', d_tilt_analog), ('missies', d_missions), ('open menu ligt bovenop', d_menu_on_top), ('niet haperen bij missies', d_no_freeze), ('▶ start zonder vastlopen', d_start_smooth), ('laadscherm', d_loading), ('canvas dekt het scherm', d_view_fills), ('geen code in zichtbare tekst', d_no_code_in_text), ('infovak na kaart → vliegen', d_info_after_map), ('TRA/TSA: hoe weet je of het actief is', d_tra_status), ('na weigering zelf omkeren', d_refuse_turn), ('30 fps tijdens het vliegen', d_smooth_flight), ('geen nieuw GPU-werk na het laadscherm', d_no_new_gpu), ('tempo bij missiestart: omkeren past', d_tempo_start), ('tempo per toestel, vaste schaal', d_tempo_per_ac), ('luchtruimlabels dichtbij', d_label_near_air), ('ballon niet laag boven bebouwing', d_balloon_builtup), ('generator niet tijdens het vliegen', d_gen_bg_idle), ('RT per blok', d_rt_advice), ('missiegenerator', d_generator), ('gedeelde ENR 5.5-terreinen (Malden)', d_shared_sites), ('geen voorbeeldcircuit', d_no_circuit), ('P-gebieden H24 zichtbaar', d_h24_always), ('labels knipperen niet', d_labels_steady), ('missies echt uitvliegen (motor, deel 1)', d_missions_flown_motor1), ('leerdoel zonder klaring: route zonder klaring', d_lesson_free_route), ('elke missie in de vaste volgorde', d_mission_order), ('klasse A: geen klaring voor VFR', d_class_a), ('TMZ Schiphol Area: zweef vrijgesteld', d_tmz_glider_free), ('arcering vervaagt van dichtbij', d_hatch_fade), ('luchtruim vervaagt vliegend met de afstand', d_dist_fade), ('labels niet verder dan je ziet', d_label_range), ('knoppen bovenbalk vrij met de sonde open', d_buttons_free), ('Noordzee en Waddenzee als water', d_sea), ('reliëf: grond volgt de hoogte', d_relief), ('⚙-menu schoon: elke instelling één keer (#99)', d_menu_schoon), ('nachtmodus (contrast)', d_night), ('één bodemlaag per plek (#112)', d_one_ground_layer), ('bomen rond het toestel (#113)', d_trees_around), ('meetstand fps per onderdeel (#101)', d_fps_lab), ('ballonplan niet door een actieve RMZ (#115)', d_balloon_rmz), ('contrast WCAG: sonde, menu, vliegen (#111)', d_contrast), ('geen bomen op landingsbanen', d_no_tree_runway), ('draaien staand↔liggend (echt)', d_tilt_rotate_real), ('lierterreinen', d_winch_sites), ('ENR 5.5-terreinen', d_enr55_sites), ('sonde liggend als lade', d_landscape_probe), ('paradropzones: eigen grens en operator', d_para_text), ('klaring CTR dekt RMZ (Deelen)', d_ctr_covers_rmz), ('kantelen na pauze/missie', d_tilt_pause_edges), ('kantelen: melding in de bocht', d_tilt_notice_bend), ('bruggen Maas/Waal', d_bridges), ('doorsnede', d_cross_section), ('rondleiding', d_tour), ('herkenningspunten', d_landmarks), ('dagelijkse uitdaging', d_daily), ('heel NL: landschap per tegel', d_tiles), ('heel NL: sonde koud', d_tiles_probe_cold), ('CTR-tijden uit de AIP', d_ctr_hours), ('landdoel', d_land_goal), ('idents uniek per luchtruimsoort', d_unique_idents), ('datablokken uit data/', d_data_files), ('alle plaatsen van NL in de missiepool', d_places_nl), ('quiz: waar ben ik?', d_quiz), ('AIP SUP 03/2022 tijdafhankelijke klasse', d_sup0322), ('heel NL: drukte en fps landelijk', d_nl_density), ('hoogteband', d_band), ('routebriefing', d_route_briefing), ('toeristenmodus', d_toerist), ('quiz: oplopende moeilijkheid', d_quiz_levels), ('feedbackweg', d_feedback), ('heel NL: herkenningspunten per tegel', d_tiles_landmarks), ('toestelmodellen variant A', d_ac_models), ('VFR: transitiehoogte en kruisniveaus', d_vfr_levels), ('sondelabel op de tikplek', d_probe_marker), ('bovenbalk past op het scherm', d_header_fits), ('corridor: dalen onder een laag plafond', d_corridor), ('labels minstens 11,5 px', d_label_minsize), ('labels niet onder het missievak', d_labels_off_banner), ('toon per soort luchtruim', d_show_segment), ('disclaimer altijd zichtbaar, raakt geen UI', d_disclaimer), ('sondelade klein, ▾ meer = alles', d_probe_compact), ('menu open: melding zichtbaar', d_menu_notice), ('één menu tegelijk (kaart)', d_one_menu), ('missieoverzicht en 4/5-poort', d_mission_list), ('ballon: AIP-regels (UDP, CTR)', d_balloon_aip), ('brug dichtbij eerst gelabeld', d_bridge_near_first), ('lierstart: transponder na ontkoppelen', d_winch_xpdr)]
     async with async_playwright() as p:
         b = None
         if any(BROWSER.get(f) != 'webkit' for f in forms):  # alleen WebKit-vormen (CI-job se): geen Chromium nodig
