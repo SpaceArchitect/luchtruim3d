@@ -12,14 +12,14 @@
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
-- **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools, workflows (o.a. `data-osm.yml`, vervangen door data-osm-pbf), dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. Eerstvolgende na 24 dec. (Christian 2 dec)
+- **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools, workflows (o.a. `data-osm.yml`, vervangen door data-osm-pbf), dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. (Christian 2 dec)
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
 
 ## P1 — nu
 ### Bugs
-- **#125** · 2 SP · **Militaire-CTR-missies 's avonds overgeslagen** — CTR dicht → ▶ slaat stil over, lijst zegt 'Volgende'. Fix (akkoord): missie krijgt eigen tijd (werkdag overdag). Vangnet: 23:00/weekend ▶ = regel 'Volgende'. (Christian 9 dec)
-- **#126** · 1 SP · **'Moetje' is geen woord** — ballonmissietekst. (Christian 9 dec)
-- **#127** · 2 SP · **Oplichten niet bij TMA Nieuw Milligen en TSA** — Maastricht wel. Vangnet: elke soort licht op. (Christian 9 dec)
+- **#125** · 2 SP · **Missies militaire CTR 's avonds overgeslagen** — CTR dicht → ▶ slaat stil over, lijst zegt 'Volgende'. Fix (akkoord): missie krijgt eigen tijd (werkdag). Vangnet: 23:00/weekend ▶ = 'Volgende'. (9 dec)
+- **#126** · 1 SP · **'Moetje' is geen woord** — ballontekst. (9 dec)
+- **#127** · 2 SP · **Oplichten niet bij TMA Nieuw Milligen en TSA** — Maastricht wel. Vangnet: elke soort licht op. (9 dec)
 - **#123** · 2 SP · **Nachtmodus: startscherm onleesbaar** — gele disclaimer met lichte tekst; open 'Vliegen'-tegel wit op wit. Fix: kleurvariabelen. Vangnet: contrast ≥ 4,5:1, alle tekst, dag + nacht, 4 vormen. (Christian 9 dec)
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls per frame (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen onder het laadscherm afmaken (compileAsync met scène+mist, initTexture per textuur, één render zonder frustumCulled); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
@@ -68,7 +68,7 @@
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
 ### Epic — UX-flow en spel
-- **#128** · 3 SP · **Instellingen bewaren per toestel** — ⚙-weergave + sombrero (blijft tot weer 5× tikken, ook na herladen; Raquel) in localStorage. Vangnet: aan → herladen → nog zo. (9 dec)
+- **#128** · 4 SP · **Alle instellingen bewaren** — in localStorage, net als de voortgang: ⚙-weergave, grote letters, contrast, nacht, sombrero (tot weer 5× tikken; Raquel); én in de voortgangscode (#34, kopiëren/plakken). Vangnet: herladen en code → ander apparaat = zelfde. (9 dec)
 - **#104** · 3 SP · **Les-link: eigen lessen terugzien en aanpassen** — 'Mijn lessen' in de lesmaker (localStorage); op elke les-link 'Aanpassen' = lesmaker met die plekken. Vangnet: maken → herladen → aanpassen → nieuwe link klopt. (Christian 8 dec)
 - **#88b** · 3 SP · **Campagne** — rondleiding → sneltoetsen → oplopend moeilijk per toestel; overzicht en 4/5-poort zijn live. Eerst ontwerpnotitie (bestaand element eerst). (Christian 6 dec)
 - **#23** · 2 SP · **Rondleiding bij het eerste bezoek** — de rondleiding staat als tegel; open: nieuw bezoek → automatisch, 'Sla over' altijd zichtbaar, gezien in localStorage. Vangnet: nieuw → rondleiding, terugkerend → keuzescherm.
