@@ -1,0 +1,3282 @@
+{
+ "fetched": "2026-12-10T06:13:53Z",
+ "pages": 1,
+ "n_all": 689,
+ "n_eh": 405,
+ "per_locatie": {
+  "EHAA": 146,
+  "EHAL": 4,
+  "EHAM": 75,
+  "EHBD": 4,
+  "EHBK": 6,
+  "EHDL": 16,
+  "EHDP": 5,
+  "EHDR": 4,
+  "EHEH": 20,
+  "EHGG": 6,
+  "EHGR": 14,
+  "EHHO": 2,
+  "EHHV": 3,
+  "EHKD": 16,
+  "EHKQ": 1,
+  "EHLE": 22,
+  "EHLW": 18,
+  "EHMM": 2,
+  "EHOW": 2,
+  "EHRD": 7,
+  "EHTE": 2,
+  "EHTW": 1,
+  "EHVK": 19,
+  "EHWO": 10
+ },
+ "per_serie": {
+  "Z": 178,
+  "A": 109,
+  "B": 56,
+  "F": 1,
+  "M": 44,
+  "V": 17
+ },
+ "eh": [
+  {
+   "nr": "Z0020/26",
+   "loc": "EHWO",
+   "series": "Z",
+   "start": "2027-01-11T12:00:00Z",
+   "end": "2027-01-21T22:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA57 (RUCPHENSE HEIDE) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0068/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2026-12-21T07:00:00Z",
+   "end": "2027-01-01T15:30:00Z",
+   "text": "AD CLSD."
+  },
+  {
+   "nr": "Z0065/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-12T09:00:00Z",
+   "end": "2027-01-14T14:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA51 (DE HAAR, RPAS) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0066/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-06-07T07:00:00Z",
+   "end": "2027-06-11T19:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA83 (GINKEL) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0069/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-18T12:00:00Z",
+   "end": "2027-01-20T12:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA51 (DE HAAR, RPAS) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "A2976/26",
+   "loc": "EHAA",
+   "series": "A",
+   "start": "2026-12-01T00:05:00Z",
+   "end": "2027-01-01T00:05:00Z",
+   "text": "CHECKLIST \nYEAR=2026 2061 2066 2067 2068 2097 2100 2129 2131 2256 2273 2329 2346 \n 2347 2350 2374 2377 2415 2417 2463 2464 2480 2482 2483 2484 \n 2485 2498 2507 2518 2519 2538 2539 2565 2573 2574 2595 2596 \n 2621 2632 2646 2658 2679 2680 2701 2748 2754 2758 2759 2767 \n 2768 2769 2772 2773 2784 2786 2787 2788 2790 2810 2836 2847 \n 2854 2859 2890 2917 2918 2935 2940 2941 2942 2943 2944 2946 \n 2947 29"
+  },
+  {
+   "nr": "Z0129/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-01T00:05:00Z",
+   "end": "2027-01-01T00:05:00Z",
+   "text": "CHECKLIST \nYEAR=2026 0001 0002 0004 0005 0009 0010 0011 0012 0013 0014 0015 0016 \n 0017 0018 0020 0025 0026 0027 0028 0029 0033 0034 0035 0036 \n 0037 0038 0039 0040 0041 0042 0043 0044 0045 0047 0048 0049 \n 0050 0051 0052 0053 0054 0055 0058 0060 0062 0063 0064 0065 \n 0066 0067 0068 0069 0070 0071 0072 0073 0074 0075 0076 0080 \n 0081 0083 0084 0085 0086 0087 0088 0089 0090 0091 0092 0093 \n 0094 00"
+  },
+  {
+   "nr": "B1390/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-01T00:05:00Z",
+   "end": "2027-01-01T00:05:00Z",
+   "text": "CHECKLIST\r\nYEAR=2025 0895\r\nYEAR=2026 1011 1035 1071 1072 1110 1111 1112 1126 1136 1149 1167 1170\r\n          1202 1203 1204 1205 1206 1231 1241 1250 1261 1267 1279 1280\r\n          1281 1289 1290 1294 1307 1309 1327 1329 1332 1334 1336 1347\r\n          1351 1353 1354 1355 1357 1359 1361 1363 1364 1365 1366 1367\r\n          1373 1375 1379 1381 1383 1384 1385 1387 1389\r\n \r\nLATEST PUBLICATIONS\r\nAIP AIRAC"
+  },
+  {
+   "nr": "Z0026/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-11-27T07:37:00Z",
+   "end": "2027-01-05T23:59:00Z",
+   "text": "MIL ACFT AND CIV CONTRACTORS SUPPORTIVE TO MIL EXERCISES HAVE TO\r\nAVOID OVERFLYING OF OUWEHANDS DIERENPARK RHENEN AT PSN 515727N \r\n0053525E RADIUS 1.5NM."
+  },
+  {
+   "nr": "Z0218/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-16T09:00:00Z",
+   "end": "2026-12-16T15:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA54 (ERMELOSCHE HEIDE) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0154/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-12-01T19:13:00Z",
+   "end": "2027-03-01T12:00:00Z",
+   "text": "TEMPORARY RESTRICTED AREA &apos;TGB GEVARENZONE VLIEGBASIS VOLKEL&apos;\r\nACTIVATED FOR COUNTER-UAS ACTIVITIES WITH LIVE AMMUNITION. AREA: PSN\r\n513926N 0054228E RADIUS 2NM BTN GND/2500FT AMSL. AREA PROHIBITED.\r\nCOORDINATED FLIGHTS ARE EXEMPTED AFTER PRIOR PERMISSION FROM LOCAL\r\nATC OR LOCAL OPS COORDINATION CENTRE."
+  },
+  {
+   "nr": "Z0155/26",
+   "loc": "EHWO",
+   "series": "Z",
+   "start": "2026-12-01T19:16:00Z",
+   "end": "2027-03-01T12:00:00Z",
+   "text": "TEMPORARY RESTRICTED AREA &apos;TGB GEVARENZONE VLIEGBASIS WOENSDRECHT&apos;\r\nACTIVATED FOR COUNTER-UAS ACTIVITIES WITH LIVE AMMUNITION. AREA: PSN\r\n512656N 0042032E RADIUS 2NM BTN GND/2500FT AMSL. AREA PROHIBITED.\r\nCOORDINATED FLIGHTS ARE EXEMPTED AFTER PRIOR PERMISSION FROM LOCAL\r\nATC OR LOCAL OPS COORDINATION CENTRE."
+  },
+  {
+   "nr": "Z0219/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-03-03T07:30:00Z",
+   "end": "2027-03-04T20:30:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA14 ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0150/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-12-01T19:02:00Z",
+   "end": "2027-03-01T12:00:00Z",
+   "text": "TEMPORARY RESTRICTED AREA &apos;TGB GEVARENZONE VLIEGBASIS EINDHOVEN&apos;\r\nACTIVATED FOR COUNTER-UAS ACTIVITIES WITH LIVE AMMUNITION. AREA: PSN\r\n512700N 0052228E RADIUS 2NM BTN GND/2500FT AMSL. AREA PROHIBITED.\r\nCOORDINATED FLIGHTS ARE EXEMPTED AFTER PRIOR PERMISSION FROM LOCAL\r\nATC OR LOCAL OPS COORDINATION CENTRE."
+  },
+  {
+   "nr": "Z0151/26",
+   "loc": "EHKD",
+   "series": "Z",
+   "start": "2026-12-01T19:05:00Z",
+   "end": "2027-03-01T12:00:00Z",
+   "text": "TEMPORARY RESTRICTED AREA &apos;TGB GEVARENZONE MARINEVLIEGKAMP DE\r\nKOOY/NIEUWE HAVEN&apos; ACTIVATED FOR COUNTER-UAS ACTIVITIES WITH LIVE\r\nAMMUNITION. AREA: PSN 525525N 0044650E RADIUS 3NM BTN GND/2500FT\r\nAMSL. AREA PROHIBITED. COORDINATED FLIGHTS ARE EXEMPTED AFTER PRIOR\r\nPERMISSION FROM LOCAL ATC OR LOCAL OPS COORDINATION CENTRE."
+  },
+  {
+   "nr": "Z0220/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-03-03T07:30:00Z",
+   "end": "2027-03-04T20:30:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA14B ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0152/26",
+   "loc": "EHGR",
+   "series": "Z",
+   "start": "2026-12-01T19:07:00Z",
+   "end": "2027-03-01T12:00:00Z",
+   "text": "TEMPORARY RESTRICTED AREA &apos;TGB GEVARENZONE VLIEGBASIS GILZE RIJEN&apos;\r\nACTIVATED FOR COUNTER-UAS ACTIVITIES WITH LIVE AMMUNITION. AREA: PSN\r\n513403N 0045555E RADIUS 2NM BTN GND/2500FT AMSL. AREA PROHIBITED.\r\nCOORDINATED FLIGHTS ARE EXEMPTED AFTER PRIOR PERMISSION FROM LOCAL\r\nATC OR LOCAL OPS COORDINATION CENTRE."
+  },
+  {
+   "nr": "Z0149/26",
+   "loc": "EHDP",
+   "series": "Z",
+   "start": "2026-12-01T18:59:00Z",
+   "end": "2027-03-01T12:00:00Z",
+   "text": "TEMPORARY RESTRICTED AREA &apos;TGB GEVARENZONE VLIEGBASIS DE PEEL&apos;\nACTIVATED FOR COUNTER-UAS ACTIVITIES WITH LIVE AMMUNITION. AREA: PSN\n513102N 0055120E RADIUS 2NM BTN GND/2500FT AMSL. AREA PROHIBITED.\nCOORDINATED FLIGHTS ARE EXEMPTED AFTER PRIOR PERMISSION FROM LOCAL\nATC OR LOCAL OPS COORDINATION CENTRE."
+  },
+  {
+   "nr": "Z0153/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2026-12-01T19:11:00Z",
+   "end": "2027-03-01T12:00:00Z",
+   "text": "TEMPORARY RESTRICTED AREA &apos;TGB GEVARENZONE VLIEGBASIS LEEUWARDEN&apos;\r\nACTIVATED FOR COUNTER-UAS ACTIVITIES WITH LIVE AMMUNITION. AREA: PSN\r\n531331N 0054509E RADIUS 2NM BTN GND/2500FT AMSL. AREA PROHIBITED.\r\nCOORDINATED FLIGHTS ARE EXEMPTED AFTER PRIOR PERMISSION FROM LOCAL\r\nATC OR LOCAL OPS COORDINATION CENTRE."
+  },
+  {
+   "nr": "Z0070/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-03-08T15:00:00Z",
+   "end": "2027-03-11T04:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA50 (MARNE, RPAS) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0233/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-06T18:00:00Z",
+   "end": "2026-12-10T09:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA50 (MARNEHUIZEN) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0213/26",
+   "loc": "EHKD",
+   "series": "Z",
+   "start": "2026-12-04T01:13:00Z",
+   "end": "2026-12-31T23:00:00Z",
+   "text": "WINDSOCK LGT (METEO GARDEN, MID RWY) U/S."
+  },
+  {
+   "nr": "Z0234/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-06T18:00:00Z",
+   "end": "2026-12-10T09:00:00Z",
+   "text": "RESTRICTED AREA EHR2A (MARNEWAARD A) ACTIVATED. AREA PROHIBITED.\r\nVERTICAL LIMITS CHANGED DURING ACTIVATION."
+  },
+  {
+   "nr": "Z0214/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-12-04T01:20:00Z",
+   "end": "2026-12-31T21:00:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT VELDHOVEN PSN 512507N 0052528E\r\nRADIUS 300M, REQ TO AVOID AREA."
+  },
+  {
+   "nr": "Z0215/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-04T01:29:00Z",
+   "end": "2026-12-31T22:59:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT AMERSFOORT PSN 520930N 0052456E\r\nRADIUS 200M, REQ TO AVOID AREA."
+  },
+  {
+   "nr": "Z0216/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-04T01:31:00Z",
+   "end": "2026-12-31T22:59:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT GARYP PSN 531019N 0055935E RADIUS\r\n300M, REQ TO AVOID AREA."
+  },
+  {
+   "nr": "Z0071/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-11-28T09:39:00Z",
+   "end": "2027-01-25T23:59:00Z",
+   "text": "MIL ACFT HAVE TO AVOID OVERFLYING OF OPLOO DUE TO BREEDING BIRDS\r\nPSN 513613N 0055239E RADIUS 1.5NM."
+  },
+  {
+   "nr": "Z0240/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-12-29T18:00:00Z",
+   "end": "2026-12-29T19:00:00Z",
+   "text": "FIREWORKS AT BOXMEER PSN 513851N 0055554E."
+  },
+  {
+   "nr": "Z0279/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-11T08:00:00Z",
+   "end": "2026-12-11T10:30:00Z",
+   "text": "UAS ACT WI 750M RADIUS CENTRED ON 524453N 0065703E\r\n(NIEUW-DORDRECHT)."
+  },
+  {
+   "nr": "Z0278/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2027-01-04T05:00:00Z",
+   "end": "2027-04-04T23:00:00Z",
+   "text": "CRANE ERECTED AT PSN 512735N 0052236E. TRUE BEARING FROM ARP \r\n008DEG AND DISTANCE 1093M. 178FT AMSL, MARKED AND LIGHTED."
+  },
+  {
+   "nr": "Z0112/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-03-01T07:00:00Z",
+   "end": "2027-03-19T15:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA85 (DEELEN LOW) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0281/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-12-10T07:00:00Z",
+   "end": "2026-12-10T15:45:00Z",
+   "text": "ONLY STRAIGHT-IN FULL STOPS FOR NON HOMEBASED AIRCRAFT."
+  },
+  {
+   "nr": "Z0029/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2026-11-27T08:34:00Z",
+   "end": "2027-01-05T23:59:00Z",
+   "text": "CRANE ERECTED AT EHLW PSN 531312N 0054612E (EHLW ARP RDL117\r\n0.71NM) ELEVATION 222FT AMSL (HEIGHT 215FT AGL). ICAO MARKED."
+  },
+  {
+   "nr": "Z0033/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-11-27T08:42:00Z",
+   "end": "2027-02-01T23:59:00Z",
+   "text": "NO IFR PRACTICE DIVERSIONS FOR NON RNLASF AIRCRAFT/HELICOPTERS."
+  },
+  {
+   "nr": "Z0034/26",
+   "loc": "EHWO",
+   "series": "Z",
+   "start": "2026-11-27T08:43:00Z",
+   "end": "2027-02-01T23:59:00Z",
+   "text": "NO IFR PRACTICE DIVERSIONS FOR NON RNLASF AIRCRAFT/HELICOPTERS."
+  },
+  {
+   "nr": "Z0035/26",
+   "loc": "EHGR",
+   "series": "Z",
+   "start": "2026-11-27T08:43:00Z",
+   "end": "2027-02-01T23:59:00Z",
+   "text": "NO IFR PRACTICE DIVERSIONS FOR NON RNLASF AIRCRAFT/HELICOPTERS."
+  },
+  {
+   "nr": "Z0036/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-11-27T08:44:00Z",
+   "end": "2027-02-01T23:59:00Z",
+   "text": "NO IFR PRACTICE DIVERSIONS FOR NON RNLASF AIRCRAFT/HELICOPTERS."
+  },
+  {
+   "nr": "Z0028/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-11-27T08:19:00Z",
+   "end": "2027-01-05T23:59:00Z",
+   "text": "MIL ACFT HAVE TO AVOID OVERFLYING OF SLUIS DUE TO OSTRICH FARM AT\r\nPSN 511658N 0032501E RADIUS 2NM."
+  },
+  {
+   "nr": "Z0039/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2026-11-30T11:00:00Z",
+   "end": "2027-12-09T20:30:00Z",
+   "text": "RESTRICTED AREA EHR2B (MARNEWAARD B) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0040/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-11-27T09:11:00Z",
+   "end": "2027-01-20T23:59:00Z",
+   "text": "SEQUENCED FLASHING LIGHTS RWY 03 U/S."
+  },
+  {
+   "nr": "Z0037/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-11-27T08:54:00Z",
+   "end": "2027-01-25T23:59:00Z",
+   "text": "OVERFLYING OF MILITARY OBJECTS OR TERRAIN WITHOUT PRIOR\r\nAUTHORIZATION FROM THE MINISTRY OF DEFENSE IS PROHIBITED FOR ALL \r\nRPAS CATEGORY OPEN. VIOLATIONS WILL BE STRICTLY ENFORCED."
+  },
+  {
+   "nr": "F3724/26",
+   "loc": "EHAA",
+   "series": "F",
+   "start": "2026-11-27T09:30:00Z",
+   "end": "2026-12-11T23:59:00Z",
+   "text": "OBST LGT WINDPARK NORDSEE 534133N 0062832E OUT OF SERVICE.\r\nAIP ENR 5.4 NIEDERSACHSEN NR. 616 REFERS."
+  },
+  {
+   "nr": "Z0045/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-11-27T09:45:00Z",
+   "end": "2027-01-25T23:59:00Z",
+   "text": "MULTIPLE CRANES ERECTED AT WIJK EN AALBURG PSN 514459N 0050744E\r\nELEVATION 140FT AMSL (HEIGHT 40M AGL). NOT MARKED."
+  },
+  {
+   "nr": "Z0047/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2027-01-19T07:00:00Z",
+   "end": "2027-01-19T16:00:00Z",
+   "text": "CRANE ERECTED AT PSN 512701N 0052147E. TRUE BEARING FROM ARP \r\n269DEG AND DISTANCE 0.44NM, 155FT AMSL MARKED AND LIGHTED."
+  },
+  {
+   "nr": "Z0050/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-13T07:30:00Z",
+   "end": "2027-01-13T14:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA14C ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "M5801/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-09T07:07:00.000Z",
+   "end": "2026-12-12T07:07:00.000Z",
+   "text": "CANCELLED DUE TO WEATHER."
+  },
+  {
+   "nr": "A2941/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-11-27T11:23:00Z",
+   "end": "2026-12-24T16:30:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 27 DUE TO CRANE\r\nLNAV/VNAV ACFT CAT A INCREASED TO 290(302), CAT B INCREASED TO\r\n300(312), CAT C INCREASED TO 310(322).\r\nREF AIP AD 2 IAC RNP RWY 27."
+  },
+  {
+   "nr": "Z0083/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-11-29T12:51:00Z",
+   "end": "2027-02-01T23:59:00Z",
+   "text": "NO ALTN, NETHERLANDS AIRFORCE EXCLUDED."
+  },
+  {
+   "nr": "Z0084/26",
+   "loc": "EHGR",
+   "series": "Z",
+   "start": "2026-12-21T08:00:00Z",
+   "end": "2027-01-01T15:30:00Z",
+   "text": "AD CLSD."
+  },
+  {
+   "nr": "Z0052/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-02-03T07:30:00Z",
+   "end": "2027-02-03T14:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA14C ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0053/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-03-03T07:30:00Z",
+   "end": "2027-03-03T14:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA14C ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0051/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-27T07:30:00Z",
+   "end": "2027-01-27T14:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA14C ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0054/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-02-17T07:30:00Z",
+   "end": "2027-02-17T14:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA14C ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0055/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-03-17T07:30:00Z",
+   "end": "2027-03-17T14:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA14C ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "B1261/26",
+   "loc": "EHBD",
+   "series": "B",
+   "start": "2026-12-20T16:00:00Z",
+   "end": "2027-01-03T08:00:00Z",
+   "text": "AD CLSD FOR ALL TFC."
+  },
+  {
+   "nr": "Z0100/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2027-01-18T07:00:00Z",
+   "end": "2027-01-21T22:00:00Z",
+   "text": "AD OPR HR ARE CHANGED FROM 0700-1530 TO 1400-2200."
+  },
+  {
+   "nr": "Z0099/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2027-01-05T07:00:00Z",
+   "end": "2027-01-05T15:30:00Z",
+   "text": "RWY 09/27 CLSD."
+  },
+  {
+   "nr": "Z0098/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2027-01-04T07:00:00Z",
+   "end": "2027-01-04T15:30:00Z",
+   "text": "RWY 05/23 CLSD."
+  },
+  {
+   "nr": "Z0147/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-11T15:00:00Z",
+   "end": "2026-12-11T22:55:00Z",
+   "text": "LASERSHOW AT HARDERWIJK, PSN 522018N 0053706E."
+  },
+  {
+   "nr": "B0793/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-06-29T10:50:00.000Z",
+   "end": "2026-07-27T12:00:00.000Z",
+   "text": "SEVERAL OBSTACLE LIGHTS U/S AT OFFSHORE WINDPARK EGMOND AAN ZEE,\r\nPSN 5236N 00424E. 378FT AMSL. REF AIP ENR 5.4 (ID 206)."
+  },
+  {
+   "nr": "A3012/26",
+   "loc": "EHBK",
+   "series": "A",
+   "start": "2026-12-03T10:07:00Z",
+   "end": "2027-03-03T09:00:00Z",
+   "text": "VECTORS TO NDB (FINAL) RWY 03 AND VECTORS TO LOC ONLY (FINAL) RWY\r\n03 NOT AVAILABLE."
+  },
+  {
+   "nr": "Z0181/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-03-01T07:00:00Z",
+   "end": "2027-03-05T22:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0182/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-08-23T06:00:00Z",
+   "end": "2027-08-27T21:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0183/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-09-06T06:00:00Z",
+   "end": "2027-09-10T21:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0184/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-09-20T06:00:00Z",
+   "end": "2027-09-24T21:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0186/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-10-11T06:00:00Z",
+   "end": "2027-10-15T21:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0185/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-10-04T06:00:00Z",
+   "end": "2027-10-08T21:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0187/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-11-08T07:00:00Z",
+   "end": "2027-11-12T22:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0189/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-11-01T07:00:00Z",
+   "end": "2027-11-05T22:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0190/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-11-22T07:00:00Z",
+   "end": "2027-11-26T22:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0191/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-11-29T07:00:00Z",
+   "end": "2027-12-03T22:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0192/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-12-13T07:00:00Z",
+   "end": "2027-12-17T22:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "M1539/26",
+   "loc": "EHKD",
+   "series": "M",
+   "start": "2026-04-01T19:28:00.000Z",
+   "end": "PERM",
+   "text": "RNP Y RWY 03 LNAV/VNAV NOT AUTHORISED. REF MIL AIP THE\r\nNETHERLANDS EHKD AD 2 - 26 INSTRUMENT APPROACH CHART RNP Y RWY 03.)"
+  },
+  {
+   "nr": "Z0194/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-12T11:00:00Z",
+   "end": "2026-12-12T14:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA55 (VLASAKKERS) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0096/26",
+   "loc": "EHWO",
+   "series": "Z",
+   "start": "2026-12-24T08:00:00Z",
+   "end": "2027-01-01T15:45:00Z",
+   "text": "AD CLSD."
+  },
+  {
+   "nr": "Z0097/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-02-16T08:00:00Z",
+   "end": "2027-02-16T16:00:00Z",
+   "text": "RESTRICTED AREA EHR2A (MARNEWAARD A) ACTIVATED. AREA PROHIBITED.\r\nVERTICAL LIMITS CHANGED DURING ACTIVATION."
+  },
+  {
+   "nr": "Z0080/26",
+   "loc": "EHGR",
+   "series": "Z",
+   "start": "2026-11-28T16:08:00Z",
+   "end": "2027-02-01T23:59:00Z",
+   "text": "NO ALTN, NETHERLANDS AIRFORCE EXCLUDED."
+  },
+  {
+   "nr": "Z0081/26",
+   "loc": "EHWO",
+   "series": "Z",
+   "start": "2026-11-28T16:23:00Z",
+   "end": "2027-02-01T23:59:00Z",
+   "text": "NO ALTN, NETHERLANDS AIRFORCE EXCLUDED."
+  },
+  {
+   "nr": "A3068/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-08T14:11:00Z",
+   "end": "2026-12-11T14:11:00Z",
+   "text": "A3068/26 NOTAMC A3049/26\r\nQ) EHAA/QOBXX/IV/M  /A /000/999/5218N00446E005\r\nA) EHAM B) 2612081411\r\nE) NEW NOTAM TO FOLLOW."
+  },
+  {
+   "nr": "Z0064/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-20T14:00:00Z",
+   "end": "2027-01-22T15:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA52 (HAVELTE, RPAS) ACTIVATED. AREA\r\nPROHIBITED."
+  },
+  {
+   "nr": "Z0131/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-08T07:00:00Z",
+   "end": "2026-12-10T17:15:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA11 ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "B1419/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-11T08:45:00Z",
+   "end": "2026-12-11T15:00:00Z",
+   "text": "UAS ACT WI 300M RADIUS CENTRED ON 514621N 0043832 (DORDRECHT)."
+  },
+  {
+   "nr": "Z0159/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-11T12:00:00Z",
+   "end": "2027-01-14T15:00:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT BEEKHUIZERZAND PSN 521955N 0054029E\r\nRADIUS 1NM."
+  },
+  {
+   "nr": "A2982/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-05T06:00:00Z",
+   "end": "2026-12-12T15:00:00Z",
+   "text": "CRANES ERECTED BTN PSN 521914.3N 0044618.0E AND 521911.9N\r\n0044607.5E, BTN 1703M AND 1907M BEYOND THR RWY 27 AND BTN 345M AND\r\n282M RIGHT OF RCL. 158FT AMSL, MARKED AND LGTD. \r\nCRANES ONLY ERECTED WHEN RVR 1500M OR MORE AND/OR CLOUDBASE 300FT OR\r\nHIGHER."
+  },
+  {
+   "nr": "Z0270/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-14T08:00:00Z",
+   "end": "2026-12-14T16:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA52 (HAVELTE) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0271/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-11T09:00:00Z",
+   "end": "2026-12-11T10:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA24 (SOESTERBERG) ACTIVATED.\r\nAREA PROHIBITED. VERTICAL LIMITS CHANGED DURING ACTIVATION."
+  },
+  {
+   "nr": "Z0272/26",
+   "loc": "EHWO",
+   "series": "Z",
+   "start": "2027-01-05T10:00:00Z",
+   "end": "2027-01-05T16:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA57 (RUCPHENSE HEIDE) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0157/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2026-12-08T07:45:00Z",
+   "end": "2026-12-10T17:00:00Z",
+   "text": "AD NOT AVBL AS ALTN FOR FOREIGN-BASED AIRCRAFT."
+  },
+  {
+   "nr": "Z0274/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-12-09T13:30:00Z",
+   "end": "2026-12-10T18:00:00Z",
+   "text": "NO OVERFLYING OF EHVK AD PSN 5139N 00542E RADIUS 2NM DUE TO LOCAL \r\nEXER."
+  },
+  {
+   "nr": "Z0141/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2027-01-11T07:00:00Z",
+   "end": "2027-01-14T22:00:00Z",
+   "text": "AD OPR HR ARE CHANGED FROM 0700-1530 TO 1400-2200."
+  },
+  {
+   "nr": "Z0142/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-25T10:00:00Z",
+   "end": "2027-02-05T18:00:00Z",
+   "text": "UAS ACT WI 1.7NM RADIUS CENTRED ON 532331N 0061528E (MARNEWAARD)."
+  },
+  {
+   "nr": "Z0143/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2027-01-25T07:00:00Z",
+   "end": "2027-01-28T22:00:00Z",
+   "text": "AD OPR HR ARE CHANGED FROM 0700-1530 TO 1400-2200."
+  },
+  {
+   "nr": "Z0171/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2027-02-16T08:00:00Z",
+   "end": "2027-02-16T16:00:00Z",
+   "text": "RESTRICTED AREA EHR2B (MARNEWAARD B) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0170/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-05-20T14:00:00Z",
+   "end": "2027-05-20T16:00:00Z",
+   "text": "REQ TO AVOID OVERFLYING OF KAPELLE PSN 5129N 00357E RADIUS 2NM\r\nBTN GND/1500FT AGL DUE TO CEREMONY."
+  },
+  {
+   "nr": "Z0172/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-03T00:18:00Z",
+   "end": "2027-02-08T23:59:00Z",
+   "text": "MILITARY TRAFFIC WITH DEPARTURE OR DESTINATION ETNG OVERFLYING\r\nEHAA FIR SHALL FILE A GAT FLIGHT PLAN, FILED IN ACCORDANCE WITH AIP \r\nTHE NETHERLANDS SECTION ENR 1.10 AND ACKNOWLEDGED BY IFPS."
+  },
+  {
+   "nr": "Z0173/26",
+   "loc": "EHGR",
+   "series": "Z",
+   "start": "2026-12-03T00:33:00Z",
+   "end": "2027-02-03T15:30:00Z",
+   "text": "MINIMUM VECTORING ALTITUDE RAISED TO 1800FT AMSL."
+  },
+  {
+   "nr": "Z0174/26",
+   "loc": "EHGR",
+   "series": "Z",
+   "start": "2026-12-03T00:44:00Z",
+   "end": "2027-02-08T23:59:00Z",
+   "text": "PPR MANDATORY FOR APPROACH CONTROL SERVICE (APP). FOR PPR CONTACT\r\nMILATCC SUPERVISOR +31 (0)88 747 5700."
+  },
+  {
+   "nr": "Z0175/26",
+   "loc": "EHKD",
+   "series": "Z",
+   "start": "2026-12-03T00:50:00Z",
+   "end": "2027-02-08T23:59:00Z",
+   "text": "PPR MANDATORY FOR APPROACH CONTROL SERVICE (APP). FOR PPR CONTACT\r\nMILATCC SUPERVISOR +31 (0)88 747 5700."
+  },
+  {
+   "nr": "Z0118/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-12T08:00:00Z",
+   "end": "2027-01-14T16:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA56 (LEUSDERHEIDE) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "A3025/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-12-16T06:00:00Z",
+   "end": "2026-12-16T21:00:00Z",
+   "text": "AD OPERATING HOURS CHANGED TO 0600-1600."
+  },
+  {
+   "nr": "A1495/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-06-29T18:30:00.000Z",
+   "end": "2026-07-26T14:00:00.000Z",
+   "text": "ILS RWY 36C DOWNGRADED TO I/C1/1 (SUPPORTS CAT I OPERATIONS)."
+  },
+  {
+   "nr": "B0632/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-05-19T07:38:00.000Z",
+   "end": "2026-08-19T09:00:00.000Z",
+   "text": "MOBILE RIG ERDA RELOCATED PSN 5320N 00450E (ACP L15-FA1)."
+  },
+  {
+   "nr": "Z0224/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-07T06:00:00Z",
+   "end": "2027-02-02T17:00:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE FROM KLUNDERT TO OOSTERHOUT WITHIN\r\nAREA 0.2NM EITHER SIDE OF A LINE: 514132N 0043203E - 513938N \r\n0043320E - 513911N 0043258E - 513855N 0043413E - 514041N 0043914E - \r\n514100N 0044138E - 514012N 0044441E - 513958N 0044634E - 513938N \r\n0044658E - 514004N 0044806E - 514005N 0045209E. REQ TO AVOID AREA."
+  },
+  {
+   "nr": "Z0225/26",
+   "loc": "EHGR",
+   "series": "Z",
+   "start": "2026-12-07T06:00:00Z",
+   "end": "2027-02-02T17:00:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE FROM OOSTERHOUT TO TILBURG WITHIN AREA\r\n0.2NM EITHER SIDE OF A LINE: 514006N 0045209E - 513904N 0045547E - \r\n513628N 0050038E - 513556N 0050329E - 513554N 0050554E. REQ TO AVOID \r\nAREA."
+  },
+  {
+   "nr": "Z0226/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-12-07T06:00:00Z",
+   "end": "2027-02-02T17:00:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE FROM TILBURG TO BOXTEL WITHIN AREA\r\n0.2NM EITHER SIDE OF A LINE: 513555N 0050555E - 513613N 0050635E - \r\n513554N 0050815E - 513605N 0050927E - 513544N 0051121E - 513537N \r\n0051359E - 513540N 0051552E - 513521N 0051646E - 513445N 0051723E - \r\n513342N 0051948E. REQ TO AVOID AREA."
+  },
+  {
+   "nr": "Z0227/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-12-07T06:00:00Z",
+   "end": "2027-02-02T17:00:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT BOXTEL PSN 513348N 0051828E RADIUS\r\n0.5NM. REQ TO AVOID AREA."
+  },
+  {
+   "nr": "Z0254/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2026-12-08T08:46:00Z",
+   "end": "2026-12-22T23:59:00Z",
+   "text": "OBST LIGHTS CHURCH MARSUM U/S, PSN 531239N 0054339E (EHLW ARP\r\nRDL226 1.26NM) ELEVATION 105FT AMSL (HEIGHT 102FT AGL)."
+  },
+  {
+   "nr": "M5798/26",
+   "loc": "EHLW",
+   "series": "M",
+   "start": "2026-12-08T08:47:00Z",
+   "end": "2026-12-11T08:47:00Z",
+   "text": "M5798/26 NOTAMC M4864/26\r\nQ) EHAA/QOLXX/IV/M/AE/000/002/5313N00544E005\r\nA) EHLW B) 2612080847 \r\nE) NOTAM ISSUED IN EHAM NOF SERIE Z."
+  },
+  {
+   "nr": "Z0255/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-12-08T08:57:00Z",
+   "end": "2026-12-29T23:59:00Z",
+   "text": "CRANE ERECTED AT VELDHOVEN PSN 512548N 0052212E (EHEH ARP RDL188\r\n1.2NM) ELEVATION 269FT AMSL (HEIGHT 197FT AGL). ICAO MARKED."
+  },
+  {
+   "nr": "B1417/26",
+   "loc": "EHKQ",
+   "series": "B",
+   "start": "2026-12-08T09:08:00Z",
+   "end": "2026-12-11T09:08:00Z",
+   "text": "B1417/26 NOTAMC B1398/26\r\nQ) EHAA/QFPAO/IV/BO /A /000/999/5321N00359E005\r\nA) EHKQ B) 2612080908\r\nE) HELIDECK OPERATIONAL."
+  },
+  {
+   "nr": "B0853/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-07-19T09:39:00.000Z",
+   "end": "2026-10-19T09:00:00.000Z",
+   "text": "MOBILE RIG TRITON-10 PSN 5333N 00444E (ACP L09-FA-1 PLATFORM)."
+  },
+  {
+   "nr": "Z0253/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-26T19:00:00Z",
+   "end": "2026-12-27T22:00:00Z",
+   "text": "FIREWORKS AT EMMEN PSN 524707N 0065340E."
+  },
+  {
+   "nr": "Z0145/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-21T16:00:00Z",
+   "end": "2027-01-06T22:00:00Z",
+   "text": "LASERSHOW AT HOONHORST, PSN 522900N 0061339E."
+  },
+  {
+   "nr": "Z0275/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-07T10:00:00Z",
+   "end": "2027-01-07T14:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA80 (DEELEN HIGH) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0276/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-01-07T10:00:00Z",
+   "end": "2027-01-07T14:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA83 (GINKEL) ACT. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0125/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-11-30T16:42:00Z",
+   "end": "2027-02-26T15:45:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 24R DUE TO CRANE.\r\nILS RWY 24R CAT E INCREASED TO: 264 (202). REF MIL AIP NETHERLANDS\r\nPAGE EHVK AD 2 - 20."
+  },
+  {
+   "nr": "A3027/26",
+   "loc": "EHRD",
+   "series": "A",
+   "start": "2026-12-21T06:00:00.000Z",
+   "end": "2026-12-21T11:00:00.000Z",
+   "text": "CRANE ERECTED AT PSN 515709.9N 0042622.4E. TRUE BEARING FROM ARP\r\n161DEG AND DISTANCE 494M. 61FT AMSL, MARKED AND LGTD, OCA/H NOT\r\nAFFECTED."
+  },
+  {
+   "nr": "M5426/26",
+   "loc": "EHVK",
+   "series": "M",
+   "start": "2026-12-16T13:00:00.000Z",
+   "end": "2026-12-16T20:00:00.000Z",
+   "text": "FIREWORKS AT OPLOO PSN 513531N 0054816E."
+  },
+  {
+   "nr": "A2097/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-01T00:00:00Z",
+   "end": "PERM",
+   "text": "REF AIRAC AMDT 10/2026, CHART GMC B747-8 RESTRICTIONS: REMOVE \r\nRESTRICTION ON TWY R."
+  },
+  {
+   "nr": "Z0104/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-02-09T18:30:00Z",
+   "end": "2027-02-09T20:00:00Z",
+   "text": "FIREWORKS AT OLDENZAAL PSN 521844N 0065546E."
+  },
+  {
+   "nr": "Z0105/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-13T07:00:00Z",
+   "end": "2027-01-20T14:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA52 (HAVELTE, RPAS) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "B1126/26",
+   "loc": "EHDR",
+   "series": "B",
+   "start": "2026-10-03T08:41:00Z",
+   "end": "2027-01-02T09:00:00Z",
+   "text": "TWY CLSD."
+  },
+  {
+   "nr": "B1309/26",
+   "loc": "EHDR",
+   "series": "B",
+   "start": "2026-11-16T10:32:00Z",
+   "end": "PERM",
+   "text": "AD OPR HR:\r\nMON-WED FRI SUN 1000-1600 (MON-WED FRI SUN 1000-1700) DURING UDP,\r\nEXCLUDING HOL.\r\nSAT 0800-1600 (SAT 0700-1700) DURING UDP, EXCLUDING HOL.\r\nTHU CLSD.\r\nREF AIP EHDR AD 2.3."
+  },
+  {
+   "nr": "M5303/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-16T07:00:00Z",
+   "end": "2026-12-16T09:00:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT ERMELO PSN 521636N 0054056E RADIUS \r\n500M, REQ TO AVOID AREA."
+  },
+  {
+   "nr": "A2273/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-10-01T20:00:00Z",
+   "end": "2026-12-31T06:00:00Z",
+   "text": "UAS ACT WI 600M RADIUS CENTRED ON 522137N 0053046E (ZEEWOLDE)."
+  },
+  {
+   "nr": "A3081/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-14T06:00:00.000Z",
+   "end": "2026-12-15T06:00:00.000Z",
+   "text": "TWY G BTN TWY G4 AND ACFT STAND M81 CLSD."
+  },
+  {
+   "nr": "M4688/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-10T12:00:00Z",
+   "end": "2026-12-10T18:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA72 (WAMEL) ACTIVATED. AREA\r\nPROHIBITED. VERTICAL LIMITS CHANGED DURING ACTIVATION."
+  },
+  {
+   "nr": "A2422/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-26T05:00:00Z",
+   "end": "2027-01-26T18:00:00Z",
+   "text": "SIDS RWY 36L BERGI5V, SPY4V, VOLLA3V, ARNEM2Z, BERGI2Z, LOPIK2Z,\r\nRENDI2Z, VOLLA2Z CLOSE-IN OBSTACLE BTN PSN 522246.3N 0044206.4E AND\r\n522240.4N 0044228.8E, 1950M BEYOND TORA RWY 36L AND 340M LEFT OF EXTD\r\nRCL, 155FT AMSL, MARKED AND LGTD."
+  },
+  {
+   "nr": "M5063/26",
+   "loc": "EHDP",
+   "series": "M",
+   "start": "2026-12-07T12:00:00Z",
+   "end": "2026-12-10T12:00:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT VREDEPEEL PSN 513117N 0055136E \r\nRADIUS 3000M, REQ TO AVOID AREA."
+  },
+  {
+   "nr": "A2632/26",
+   "loc": "EHAA",
+   "series": "A",
+   "start": "2026-10-31T18:27:00Z",
+   "end": "2027-01-31T23:59:00Z",
+   "text": "AS OF 26 NOVEMBER 2026 MILITARY NOF EHMC AND CIVIL NOF EHAM WILL\r\nBE INTEGRATED INTO A SINGLE NOF EHAM.\r\nMILITARY NOTAM SERIES M UNDER NOF EHMC WILL BE MIGRATED TO MILITARY \r\nNOTAM SERIES Z UNDER NOF EHAM AND AT A LATER STAGE BACK TO MILITARY \r\nNOTAM SERIES M UNDER NOF EHAM.\r\nOPERATORS AND PILOTS ARE URGED TO CONSULT AIC A 04/2026 NETHERLANDS  \r\nFOR SPECFIC DETAILS REGARDING THE MIGRATION PERIOD."
+  },
+  {
+   "nr": "B1334/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-11-19T19:11:00Z",
+   "end": "2027-02-19T06:00:00Z",
+   "text": "UNMANNED ACFT (UAS) BVLOS ACT WILL TAKE PLACE WI AREA (HEERLEN)\r\nBOUNDED BY:\r\n505123N0055951E 505120N0055958E 505119N0060002E 505119N0060004E \r\n505118N0060006E 505118N0060008E 505117N0060009E 505115N0060010E \r\n505113N0060013E 505111N0060014E 505108N0060017E 505058N0060026E \r\n505050N0060036E 505038N0060026E 505024N0060010E 505033N0055949E \r\n505044N0055949E 505049N0055920E 505051N0055918E 505054N005"
+  },
+  {
+   "nr": "A2513/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-26T05:00:00Z",
+   "end": "2026-12-18T17:00:00Z",
+   "text": "CRANES ERECTED BTN PSN 521914.3N 0044618.0E AND 521911.9N\r\n0044607.5E, BTN 1703M AND 1907M BEYOND THR 27 AND BTN 345M AND 282M\r\nRIGHT OF RCL. 158FT AMSL, MARKED AND LGTD. \r\nCRANES ONLY ERECTED IF RVR 1500M OR MORE AND/OR CLOUDBASE 300FT OR\r\nHIGHER."
+  },
+  {
+   "nr": "Z0277/26",
+   "loc": "EHGR",
+   "series": "Z",
+   "start": "2026-12-11T07:00:00Z",
+   "end": "2026-12-11T15:00:00Z",
+   "text": "UAS ACT WI 500M RADIUS CENTRED ON 513616N 0045951E (TILBURG)."
+  },
+  {
+   "nr": "M5404/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-18T17:00:00Z",
+   "end": "2026-12-18T18:00:00Z",
+   "text": "FIREWORKS AT DOETINCHEM PSN 515746N 0061713E."
+  },
+  {
+   "nr": "A2416/26",
+   "loc": "EHGG",
+   "series": "A",
+   "start": "2026-10-09T08:04:00Z",
+   "end": "2026-10-10T12:00:00Z",
+   "text": "PAPI RWY 23 U/S."
+  },
+  {
+   "nr": "A2507/26",
+   "loc": "EHGG",
+   "series": "A",
+   "start": "2026-10-18T06:42:00Z",
+   "end": "2026-12-15T12:00:00Z",
+   "text": "CAUTION MIGRATING GEESE IN THE VICINITY OF THE AD."
+  },
+  {
+   "nr": "B1279/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-11-12T07:37:00Z",
+   "end": "2027-02-18T12:00:00Z",
+   "text": "SEVERAL OBSTACLE LIGHTS U/S AT WINDPARK NOORDZEE HOLLANDSE KUST\r\nZUID. 738 AMSL. REF AIP ENR 5.4 (ID 595)."
+  },
+  {
+   "nr": "A2701/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-11-06T11:52:00Z",
+   "end": "2027-02-05T23:59:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA (OCH) RWY 05 LPV ACFT\r\nCAT A INCREASED TO 265 (277)\r\nCAT B INCREASED TO 277 (289)\r\nCAT C INCREASED TO 285 (297)\r\nCAT D INCREASED TO 296 (308)\r\nREF AIP NETHERLANDS AD 2 EHLE IAC RNP RWY 05."
+  },
+  {
+   "nr": "B1072/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-09-19T05:54:00Z",
+   "end": "2026-12-19T09:00:00Z",
+   "text": "MOBILE RIG SEAFOX 4 LOCATED AT PSN 5208N 00356E (ACP P18-A)."
+  },
+  {
+   "nr": "A2767/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-11-13T06:00:00Z",
+   "end": "2026-12-23T18:00:00Z",
+   "text": "REF AIP NETHERLANDS PAGE AD 2.24 AOC TYPE A RWY 18L\r\nCRANE ERECTED BTN PSN 521617.9N 0044646.2E AND 521614.1N 0044645.5E,\r\n2100M BEYOND TORA RWY 18L AND 200M LEFT OF EXTD RCL, 135FT AMSL, \r\nMARKED AND LGTD."
+  },
+  {
+   "nr": "A2768/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-11-13T06:00:00Z",
+   "end": "2026-12-23T18:00:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 36R DUE TO CRANE.\r\nLPV ACFT CAT A INCREASED TO 266(277), CAT B 276(287),\r\nCAT C 286(297), CAT D-DL 296(307).\r\nREF AIP AD.2 EHAM IAC RNP RWY 36R."
+  },
+  {
+   "nr": "A2769/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-11-13T06:00:00Z",
+   "end": "2026-12-23T18:00:00Z",
+   "text": "CRANE ERECTED BTN PSN 521617.9N 0044646.2E AND 521614.1N \r\n0044645.5E.\r\n2100M BEFORE THR RWY 36R AND 200M RIGHT OF EXTD RCL, 135FT AMSL,\r\nMARKED AND LGTD."
+  },
+  {
+   "nr": "B0895/25",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2025-09-16T10:06:00Z",
+   "end": "PERM",
+   "text": "NEW OBSTACLES AT KERKDRIEL, 3 WIND TURBINES BTN 514453N 0051748E\nAND 514448N 0051829E. HGT 722 FT AGL, ELEV 731 FT AMSL. \nLGT OBST DAY W, NIGHT R.\nREF AIP NETHERLANDS ENR 5.4."
+  },
+  {
+   "nr": "M1540/26",
+   "loc": "EHKD",
+   "series": "M",
+   "start": "2026-04-01T19:32:00.000Z",
+   "end": "PERM",
+   "text": "RNP Y RWY 21 LNAV/VNAV NOT AUTHORISED. REF MIL AIP THE\r\nNETHERLANDS EHKD AD 2 - 30 INSTRUMENT APPROACH CHART RNP Y RWY 21.)"
+  },
+  {
+   "nr": "M1541/26",
+   "loc": "EHKD",
+   "series": "M",
+   "start": "2026-04-01T19:36:00.000Z",
+   "end": "PERM",
+   "text": "RNP Z RWY 21 LNAV/VNAV NOT AUTHORISED. REF MIL AIP THE\r\nNETHERLANDS EHKD AD 2 - 29 INSTRUMENT APPROACH CHART RNP Z RWY 21.)"
+  },
+  {
+   "nr": "M5494/26",
+   "loc": "EHLW",
+   "series": "M",
+   "start": "2026-11-12T10:40:00Z",
+   "end": "2026-11-13T23:55:00Z",
+   "text": "PAPI RWY23 U/S."
+  },
+  {
+   "nr": "A2346/26",
+   "loc": "EHGG",
+   "series": "A",
+   "start": "2026-10-31T05:30:00Z",
+   "end": "2026-12-13T22:00:00Z",
+   "text": "REVISED OPENING HOURS AD: SAT-SUN, HOL 0630-2000.\r\nTRAFFIC BTN 2000-2100 PPR 48H PN BY AIRPORT AUTHORITY."
+  },
+  {
+   "nr": "A1873/26",
+   "loc": "EHDP",
+   "series": "A",
+   "start": "2026-08-11T07:13:00Z",
+   "end": "PERM",
+   "text": "DE PEEL CTR (EHDP) CLOSED, CONTACT DUTCH MIL INFO 132.350MHZ.\r\nREF AIP THE NETHERLANDS ENR 2.1.4."
+  },
+  {
+   "nr": "A2350/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2027-02-08T17:30:00Z",
+   "end": "2027-02-08T20:00:00Z",
+   "text": "FIREWORKS AT AMSTERDAM, PSN 522222N 0045339E."
+  },
+  {
+   "nr": "B0879/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-07-29T14:16:00.000Z",
+   "end": "PERM",
+   "text": "NEW OBST VLISSINGEN PSN 512817N 0034307E, MOBILE PLATFORM. \r\nHGT 557FT AGL, ELEV 590FT AMSL, LGT FLG R/W. \r\nREF AIP NETHERLANDS ENR 5.4"
+  },
+  {
+   "nr": "B0879/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-07-29T14:16:00Z",
+   "end": "PERM",
+   "text": "NEW OBST VLISSINGEN PSN 512817N 0034307E, MOBILE PLATFORM. \r\nHGT 557FT AGL, ELEV 590FT AMSL, LGT FLG R/W. \r\nREF AIP NETHERLANDS ENR 5.4"
+  },
+  {
+   "nr": "M5591/26",
+   "loc": "EHGR",
+   "series": "M",
+   "start": "2026-12-16T08:00:00Z",
+   "end": "2026-12-16T22:00:00Z",
+   "text": "AERODROME CLSD"
+  },
+  {
+   "nr": "A2680/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-11-05T08:01:00.000Z",
+   "end": "2026-12-11T14:00:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 36R DUE TO CONSTRUCTION\r\nEQUIPMENT. ILS CAT II A-DL INCREASED TO: CAT A (68), CAT B (85), \r\nCAT C (97), CAT D (111), CAT DL (111). REF AIP EHAM AD 2.24 IAC ILS \r\nOR LOC RWY 36R."
+  },
+  {
+   "nr": "A2679/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-11-05T07:47:00.000Z",
+   "end": "2026-12-11T14:00:00.000Z",
+   "text": "CONSTRUCTION EQUIPMENT ALONG STRIP RWY 04/22 BTN PSN 521806.1N\r\n0044655.7E AND 521809.9N 0044701.1E, BTN 49M AND 205M BEYOND THR RWY\r\n04 AND 164M LEFT OF RCL, 53FT AMSL."
+  },
+  {
+   "nr": "B1149/26",
+   "loc": "EHHO",
+   "series": "B",
+   "start": "2026-10-12T06:00:00.000Z",
+   "end": "2026-12-31T18:00:00.000Z",
+   "text": "CRANE ERECTED AT PSN 524347N 0063121E TRUE BEARING FROM ARP 107DEG\r\nDISTANCE 445M. 130FT AMSL NO MARKINGS."
+  },
+  {
+   "nr": "A2377/26",
+   "loc": "EHBK",
+   "series": "A",
+   "start": "2026-10-30T09:00:00Z",
+   "end": "2026-12-25T13:00:00Z",
+   "text": "AD PPR REQUIRED FOR SINGLE-ENGINE ACFT BELOW 2000KG MTOW FOR TGL\r\nOPS.\r\nTGL OPS FREE OF AIRPORT CHARGE DURING STATED PERIOD FOR ACFT BELOW\r\n2000KG MTOW TGL ONLY. PPR REQUEST VIA AIRPORTAUTHORITY(AT)MAA.NL"
+  },
+  {
+   "nr": "A2847/26",
+   "loc": "EHGG",
+   "series": "A",
+   "start": "2026-11-18T11:47:00Z",
+   "end": "2027-02-18T12:00:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 23 DUE TO TREES. ILS CAT I\r\nCAT A-D INCREASED TO: CAT A 201 (189), CAT B 213 (201), CAT C 225\r\n(213), CAT D 235 (223). REF AIP AD2.EHGG-IAC-23.1."
+  },
+  {
+   "nr": "M5322/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-10-31T07:29:00Z",
+   "end": "2026-11-01T08:00:00Z",
+   "text": "SEARCH AND RESCUE TAKING PLACE AT PSN 5123N 00322E RADIUS 2NM. \nAVOID AREA."
+  },
+  {
+   "nr": "A2539/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-26T05:00:00Z",
+   "end": "2027-01-15T16:00:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 04 DUE TO CRANE.\r\nRNP LPV CAT A-D INCREASED TO: CAT A 254 (267), CAT B 267 (280), \r\nCAT C 275 (288), CAT D 285 (298). REF AIP AD2. EHAM IAC RNP RWY 04."
+  },
+  {
+   "nr": "A2658/26",
+   "loc": "EHEH",
+   "series": "A",
+   "start": "2026-11-03T13:29:00Z",
+   "end": "2027-02-03T11:00:00Z",
+   "text": "ADS-B DATA FOR ECRA ( EUROPEAN CONNECTED REGIONAL AIRPORTS\nPROGRAMME ) OPERATIONS. 1.1.IN ORDER TO COOPERATE WITH ADS-B RECEIVER \nUSED BY AIRPORT OPERATOR AND EUROCONTROL FOR USE OF THE ECRA \nPROGRAMME AT EINDHOVEN AIRPORT,PILOTS OF MODE S EQUIPPED ACFT WITH \nADS-B FUNCTIONALITIES WHEN OPERATING ON THE GROUND SHALL: A] SELECT \nAUTO MODE AND THE ASSIGNED MODE A CODE OR B]IF AUTOMODE IS NOT \nAVAILAB"
+  },
+  {
+   "nr": "Z0209/26",
+   "loc": "EHWO",
+   "series": "Z",
+   "start": "2026-12-03T23:16:00Z",
+   "end": "2027-02-08T23:59:00Z",
+   "text": "PPR MANDATORY FOR APPROACH CONTROL SERVICE (APP). FOR PPR CONTACT\r\nMILATCC SUPERVISOR +31 (0)88 747 5700."
+  },
+  {
+   "nr": "Z0206/26",
+   "loc": "EHKD",
+   "series": "Z",
+   "start": "2026-12-03T22:46:00Z",
+   "end": "2027-01-15T18:00:00Z",
+   "text": "PILING RIG AND CRANE ERECTED IN THE FOLLOWING AREA: 525528N\r\n0044712E - 525533N 0044709E - 525533N 0044712E - 525528N 0044715E - \r\n525528N 0044712E. ELEVATION 109FT AMSL (HEIGHT 105FT AGL)"
+  },
+  {
+   "nr": "Z0210/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-12-03T23:27:00Z",
+   "end": "2027-02-08T23:59:00Z",
+   "text": "PPR MANDATORY FOR APPROACH CONTROL SERVICE (APP). FOR PPR CONTACT\r\nMILATCC SUPERVISOR +31 (0)88 747 5700."
+  },
+  {
+   "nr": "Z0207/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-03T22:57:00Z",
+   "end": "2027-02-08T23:59:00Z",
+   "text": "MIL ACFT AND CIV CONTRACTORS SUPPORTIVE TO MIL EXERCISES HAVE TO\r\nAVOID OVERFLYING OF EMMEN PSN 524645N 0065310E RADIUS 0.5NM."
+  },
+  {
+   "nr": "Z0208/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-03T23:03:00Z",
+   "end": "2027-02-08T23:59:00Z",
+   "text": "MIL ACFT AND CIV CONTRACTORS SUPPORTIVE TO MIL EXERCISES HAVE TO\r\nAVOID OVERFLYING OF ZWIGGELTE AT PSN 525358N 0063348E RADIUS 0,25NM."
+  },
+  {
+   "nr": "Z0211/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-06T23:00:00Z",
+   "end": "2027-01-21T22:59:00Z",
+   "text": "TEMPORARY RESTRICTED AREA &apos;MEPPEL-ZWOLLE&apos; ACTIVATED FOR UAS TEST\r\nFLIGHTS.\r\nAREA: 523032N 0060546E - 522953N 0060958E - 524154N 0061501E - \r\n524228N 0061045E - 523032N 0060546E. \r\nAREA PROHIBITED FOR CIV ACFT. POLICE, SAR, FIRE PATROL FLIGHTS, \r\nHELICOPTER EMERGENCY MEDICAL SERVICE FLIGHTS AND COORDINATED FLIGHTS \r\nARE EXEMPTED. FOR MORE DETAILS SEE AIP SUP 28/2026."
+  },
+  {
+   "nr": "M5363/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-08T10:00:00Z",
+   "end": "2026-12-18T15:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA55 (VLASAKKERS, RPAS) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "A2986/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-05T06:00:00.000Z",
+   "end": "2026-12-12T15:00:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 09 DUE TO CRANE. RNP LPV\r\nCAT A-DL INCREASED TO: CAT A 206 (218), CAT B 218 (230), CAT C 226\r\n(238), CAT D 237 (249), CAT DL 237 (249). REF AIP AD.2 EHAM IAC \r\nRNP RWY 09. WHEN RVR LESS THEN 1500M AND/OR CLOUDBASE LESS THEN\r\n300FT, OCA(H) VALUES ACCORDING TO AIP AD.2 EHAM IAC RNP RWY 09 APPLY."
+  },
+  {
+   "nr": "A2573/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-10-26T10:43:00Z",
+   "end": "PERM",
+   "text": "IFR OPS ONLY AVBL MON-FRI 0800-1600 (0700-1500), EXC HOL.\r\nALL IFR FLIGHTS 24H PPR VIA OPERATIONS(AT)LELYSTADAIRPORT.NL.\r\nACTIVE RAD RESTRICTIONS STILL APPLY.\r\nREF AIP NETHERLANDS AD 2.18"
+  },
+  {
+   "nr": "M5375/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-06T23:00:00Z",
+   "end": "2026-12-11T23:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA52 (HAVELTE, RPAS) ACTIVATED. AREA \r\nPROHIBITED."
+  },
+  {
+   "nr": "B1351/26",
+   "loc": "EHHV",
+   "series": "B",
+   "start": "2026-11-24T13:00:00Z",
+   "end": "2027-02-24T09:00:00Z",
+   "text": "RWY 18/36 DECLARED DISTANCES CHANGED TO: TORA/TODA/ASDA/LDA 620M."
+  },
+  {
+   "nr": "B1289/26",
+   "loc": "EHAL",
+   "series": "B",
+   "start": "2026-11-12T13:20:00Z",
+   "end": "2026-12-31T17:00:00Z",
+   "text": "RWY 08 AND RWY 26 THR DISPLACED.\r\nNEW DECLARED DISTANCES:\r\n- RWY 08: TORA 799M TODA 860M ASDA 840M LDA 799M, \r\n- RWY 26: TORA 799M TODA 860M ASDA 860M LDA 799M.\r\nICAO RWY CLASSIFICATION CODE 1 RWY 08 AND RWY 26."
+  },
+  {
+   "nr": "Z0243/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-12-07T12:53:00Z",
+   "end": "2026-12-10T12:53:00Z",
+   "text": "Z0243/26 NOTAMC Z0235/26\r\nQ) EHAA/QMRAO/IV/NBO/A /000/999/5139N00542E005\r\nA) EHVK B) 2612071253\r\nE) RWY 06R/24L OPERATIONAL."
+  },
+  {
+   "nr": "B1355/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-11-24T17:16:00Z",
+   "end": "2027-02-24T12:00:00Z",
+   "text": "MOBILE RIG SWIFT 10 RELOCATED PSN 5252.3N 00412.5E (STANDALONE)."
+  },
+  {
+   "nr": "B1357/26",
+   "loc": "EHOW",
+   "series": "B",
+   "start": "2026-11-28T16:00:00Z",
+   "end": "2026-12-20T16:00:00Z",
+   "text": "AD CLOSED ON SUNDAYS."
+  },
+  {
+   "nr": "B1359/26",
+   "loc": "EHOW",
+   "series": "B",
+   "start": "2026-12-24T16:00:00Z",
+   "end": "2027-01-10T16:00:00Z",
+   "text": "AERODROME CLOSED. \r\nEXCEPT DECEMBER 27 ONLY AVBL PPR FOR HOME BASED AIRCRAFT \r\nAND MAINTENANCE FLIGHTS."
+  },
+  {
+   "nr": "M5538/26",
+   "loc": "EHDL",
+   "series": "M",
+   "start": "2026-12-14T08:00:00Z",
+   "end": "2026-12-14T13:00:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT EHDL PSN 520329N 0055246E RADIUS \r\n1500M, REQ TO AVOID AREA."
+  },
+  {
+   "nr": "Z0001/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-11-26T06:12:00Z",
+   "end": "2027-02-01T23:59:00Z",
+   "text": "NO ALTN, NETHERLANDS AIRFORCE EXCLUDED."
+  },
+  {
+   "nr": "Z0002/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-11T09:00:00Z",
+   "end": "2027-01-11T16:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA56 (LEUSDERHEIDE, RPAS) ACTIVATED.\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0004/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-11-30T07:09:00Z",
+   "end": "2026-12-17T15:44:00Z",
+   "text": "TEMPORARY RESTRICTED AREA &apos;NLR TESTCENTRUM HIGH&apos; ACTIVATED FOR\r\nTEST FLIGHTS WITH UAS.\r\nAREA: 524335N 0055705E - 524119N 0055713E - 524027N 0055549E - \r\n524007N 0055551E - 524000N 0055506E - 524136N 0055309E - 524255N \r\n0055305E BACK TO 524335N 0055705E. RESTRICTED AREA EHR66 (NLR RPAS \r\nTESTCENTRUM LOW) EXCLUDED.\r\nAREA PROHIBITED. POLICE, SAR, CUSTOMS, FIRE PATROL AND HELICOPTER \r\nEMERG"
+  },
+  {
+   "nr": "Z0009/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-26T08:00:00Z",
+   "end": "2027-01-27T14:30:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA72 (WAMEL) ACTIVATED.\r\nAREA PROHIBITED. VERTICAL LIMITS CHANGED DURING ACTIVATION."
+  },
+  {
+   "nr": "Z0005/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-04T07:32:00Z",
+   "end": "2027-02-04T15:55:00Z",
+   "text": "TEMPORARY RESTRICTED AREA &apos;NLR TESTCENTRUM HIGH&apos; ACTIVATED FOR\r\nTEST FLIGHTS WITH UAS.\r\nAREA: 524335N 0055705E - 524119N 0055713E - 524027N 0055549E - \r\n524007N 0055551E - 524000N 0055506E - 524136N 0055309E - 524255N \r\n0055305E BACK TO 524335N 0055705E. RESTRICTED AREA EHR66 (NLR RPAS \r\nTESTCENTRUM LOW) EXCLUDED.\r\nAREA PROHIBITED. POLICE, SAR, CUSTOMS, FIRE PATROL AND HELICOPTER \r\nEMERG"
+  },
+  {
+   "nr": "Z0011/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-02-08T07:00:00Z",
+   "end": "2027-02-11T16:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA50 (MARNE) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0014/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2027-05-05T21:00:00Z",
+   "end": "2027-05-05T23:00:00Z",
+   "text": "FIREWORKS AT VINKEL PSN 514235N 0052945E."
+  },
+  {
+   "nr": "Z0016/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-11-26T12:08:00Z",
+   "end": "2027-02-23T15:15:00Z",
+   "text": "CRANE ERECTED AT EHVK PSN 513932N 0054144E (EHVK ARP RDL282\r\n0.47NM) ELEVATION 235FT AMSL (HEIGHT 161FT AGL). ICAO MARKED."
+  },
+  {
+   "nr": "Z0282/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-12-09T19:29:00Z",
+   "end": "2026-12-12T19:29:00Z",
+   "text": "Z0282/26 NOTAMC Z0265/26\r\nQ) EHAA/QOBCN/IV/M  /A /000/999/5127N00522E005\r\nA) EHEH B) 2612091929\r\nE) NEW NOTAM TO FOLLOW."
+  },
+  {
+   "nr": "Z0284/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-12-09T19:46:00Z",
+   "end": "2026-12-12T19:46:00Z",
+   "text": "Z0284/26 NOTAMC Z0283/26\r\nQ) EHAA/QOBCN/IV/M  /A /000/999/5127N00524E005\r\nA) EHEH B) 2612091946\r\nE) CANCEL NEW NOTAM TO FOLLOW."
+  },
+  {
+   "nr": "Z0062/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-18T09:00:00Z",
+   "end": "2027-01-28T19:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA50 (MARNE, RPAS) ACTIVATED.\r\nAREA PROHIBITED. VERTICAL LIMITS CHANGED DURING ACTIVATION."
+  },
+  {
+   "nr": "Z0067/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-08-30T07:00:00Z",
+   "end": "2027-09-03T19:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA83 (GINKEL) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0072/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-26T23:01:00Z",
+   "end": "2027-01-28T23:59:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT STROE PSN 521209N 0054343E\r\nRADIUS 2KM, REQ TO AVOID AREA."
+  },
+  {
+   "nr": "Z0073/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-03-01T12:00:00Z",
+   "end": "2027-03-04T21:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA50 (MARNE, RPAS) ACTIVATED.\r\nAREA PROHIBITED. VERTICAL LIMITS CHANGED DURING ACTIVATION."
+  },
+  {
+   "nr": "Z0074/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-04-12T10:00:00Z",
+   "end": "2027-04-23T10:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA50 (MARNE, RPAS) ACTIVATED.\r\nAREA PROHIBITED. VERTICAL LIMITS CHANGED DURING ACTIVATION."
+  },
+  {
+   "nr": "Z0075/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-11-28T10:33:00Z",
+   "end": "2027-01-31T23:59:00Z",
+   "text": "SINCE 26 NOVEMBER 2026 MILITARY NOF EHMC AND CIVIL NOF EHAM ARE\r\nINTEGRATED INTO A SINGLE NOF EHAM.\r\nMILITARY NOTAM SERIES M UNDER NOF EHMC WILL BE MIGRATED TO MILITARY \r\nNOTAM SERIES Z UNDER NOF EHAM AND AT A LATER STAGE BACK TO MILITARY \r\nNOTAM SERIES M UNDER NOF EHAM.\r\nOPERATORS AND PILOTS ARE URGED TO CONSULT AIC A 04/2026 NETHERLANDS  \r\nFOR SPECFIC DETAILS REGARDING THE MIGRATION PERIOD."
+  },
+  {
+   "nr": "Z0076/26",
+   "loc": "EHWO",
+   "series": "Z",
+   "start": "2026-11-28T10:40:00Z",
+   "end": "2027-02-01T23:59:00Z",
+   "text": "REF: MIL AIP THE NETHERLANDS EHWO AD 2.24 (CHARTS RELATED TO AN\r\nAERODROME) RNP RWY 07R-LPV AND RNP RWY 25L-LPV NOT AUTHORIZED."
+  },
+  {
+   "nr": "Z0285/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2027-08-23T00:00:00Z",
+   "end": "2027-11-22T12:00:00Z",
+   "text": "CRANE ERECTED AT PSN 512641N 0052355E. TRUE BEARING FROM ARP\r\n110DEG AND DISTANCE 1850M. 281FT AMSL (HEIGHT 214FT AGL). ICAO \r\nMARKED."
+  },
+  {
+   "nr": "Z0085/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-22T18:00:00Z",
+   "end": "2027-01-22T20:00:00Z",
+   "text": "FIREWORKS AT EMMEN PSN 524629N 0065645E."
+  },
+  {
+   "nr": "Z0089/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-04-23T16:15:00Z",
+   "end": "2027-04-24T13:30:00Z",
+   "text": "RESTRICTED AREA EHR9 (HARSKAMP) ADDN ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0086/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-01-29T17:15:00Z",
+   "end": "2027-01-30T14:30:00Z",
+   "text": "RESTRICTED AREA EHR9 (HARSKAMP) ADDN ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0087/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-02-12T17:15:00Z",
+   "end": "2027-02-20T14:30:00Z",
+   "text": "RESTRICTED AREA EHR9 (HARSKAMP) ADDN ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0088/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-03-19T17:15:00Z",
+   "end": "2027-03-20T14:30:00Z",
+   "text": "RESTRICTED AREA EHR9 (HARSKAMP) ADDN ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0090/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-05-14T16:15:00Z",
+   "end": "2027-05-15T13:30:00Z",
+   "text": "RESTRICTED AREA EHR9 (HARSKAMP) ADDN ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0091/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-05-28T16:15:00Z",
+   "end": "2027-06-05T13:30:00Z",
+   "text": "RESTRICTED AREA EHR9 (HARSKAMP) ADDN ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0095/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-01-12T17:30:00Z",
+   "end": "2027-01-14T22:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA84 (UDDEL) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0092/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2027-06-25T16:15:00Z",
+   "end": "2027-06-26T13:30:00Z",
+   "text": "RESTRICTED AREA EHR9 (HARSKAMP) ADDN ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0094/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-02-02T23:00:00Z",
+   "end": "2027-02-10T22:59:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA52 (HAVELTE, RPAS) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0093/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-02-01T11:00:00Z",
+   "end": "2027-02-04T15:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA50 (MARNE, RPAS) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0106/26",
+   "loc": "EHWO",
+   "series": "Z",
+   "start": "2026-11-30T06:13:00Z",
+   "end": "2027-01-30T09:00:00Z",
+   "text": "TWY AR CLSD."
+  },
+  {
+   "nr": "Z0107/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-11-30T23:00:00Z",
+   "end": "2027-02-26T05:30:00Z",
+   "text": "DUE TO LACK OF PERSONNEL NO ATC WILL BE PROVIDED BY MILATCC\r\nSCHIPHOL BELOW FL095 FROM 2300 TO 0530 UNLESS PPR OBTAINED BEFORE\r\n1600 VIA DUTCH MIL SUPERVISOR PHONE +31(0)88 747 5700. THE FOLLOWING\r\nAREAS ARE AFFECTED: ALL NIEUW MILLIGEN TMA, CTA NORTH, EELDE TMA,\r\nMAASTRICHT TMA1 OUTSIDE OPR HR OF MAASTRICHT AACHEN AIRPORT, ALL\r\nEINDHOVEN TMA, LELYSTAD TMA 1 AND 2."
+  },
+  {
+   "nr": "Z0108/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-11-30T23:00:00Z",
+   "end": "2027-02-26T05:30:00Z",
+   "text": "DUE TO LACK OF PERSONNEL NO FIS AND ALRS SERVICE WILL BE PROVIDED\r\nBELOW FL095 FROM 2300 TO 0530 IN THE FOLLOWING AREAS:\r\nALL NIEUW MILLIGEN TMA AND BELOW, EELDE TMA AND BELOW OUTSIDE OPR HR\r\nOF GRONINGEN AIRPORT EELDE, MAASTRICHT TMA1 AND BELOW OUTSIDE OPR HR\r\nOF MAASTRICHT AACHEN AIRPORT, ALL EINDHOVEN TMA AND BELOW EINDHOVEN\r\nTMA1 OUTSIDE OPR HR OF EINDHOVEN AIRPORT, ALL LELYSTAD TMA."
+  },
+  {
+   "nr": "Z0109/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-03-31T07:30:00Z",
+   "end": "2027-03-31T14:00:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA14C ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0114/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-16T08:00:00Z",
+   "end": "2026-12-16T15:30:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA11 ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0124/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-11-30T16:42:00Z",
+   "end": "2027-02-26T15:45:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 06L DUE TO CRANE.\r\nTACAN RWY 06L CAT B INCREASED TO:450 (420), CAT C, D, E INCREASED\r\nTO:490 (460).\r\nREF MIL AIP NETHERLANDS PAGE EHVK AD 2 - 19"
+  },
+  {
+   "nr": "Z0126/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-11-30T16:47:00Z",
+   "end": "2027-02-26T15:45:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 06L DUE TO CRANE.\r\nLOC RWY 06L CAT D, E INCREASED TO:CAT D 380(310),CAT E 420(350). \r\nREF MIL AIP NETHERLANDS PAGE EHVK AD 2 - 18"
+  },
+  {
+   "nr": "Z0103/26",
+   "loc": "EHKD",
+   "series": "Z",
+   "start": "2026-11-29T23:24:00Z",
+   "end": "2027-01-15T18:00:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) COPTER ILS OR LOC RWY 21 DUE \r\nTO CRANE. S-ILS CAT H 222 (220).\r\nREF MIL AIP NETHERLANDS PAGE EHKD AD 2-28.)"
+  },
+  {
+   "nr": "Z0063/26",
+   "loc": "EHKD",
+   "series": "Z",
+   "start": "2026-11-28T07:18:00Z",
+   "end": "2027-01-12T07:00:00Z",
+   "text": "EASTERN TAXILANE ON MIL APRON U/S, SPOTS 5 THROUGH 8 AVBL.)"
+  },
+  {
+   "nr": "Z0101/26",
+   "loc": "EHKD",
+   "series": "Z",
+   "start": "2026-11-29T23:20:00Z",
+   "end": "2027-01-15T18:00:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RNP Y RWY 21 LPV CAT H\r\nINCREASED TO: CAT H 239 (237). \r\nREF MIL AIP NETHERLANDS PAGE EHKD AD 2-30.)"
+  },
+  {
+   "nr": "Z0102/26",
+   "loc": "EHKD",
+   "series": "Z",
+   "start": "2026-11-29T23:23:00Z",
+   "end": "2027-01-15T18:00:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) ILS OR LOC RWY 21 DUE TO \r\nCRANE.\r\nILS CAT I CAT A, B, H INCREASED TO: CAT A 237 (235), \r\nCAT B 249 (247), CAT H 222 (220)\r\nLOC CAT A, B INCREASED TO: 360 (358).\r\nREF MIL AIP NETHERLANDS PAGE EHKD AD 2-27.)"
+  },
+  {
+   "nr": "Z0148/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2026-12-01T18:53:00Z",
+   "end": "2027-03-01T12:00:00Z",
+   "text": "TEMPORARY RESTRICTED AREA &apos;TGB GEVARENZONE VLIEGBASIS DEELEN&apos;\r\nACTIVATED FOR COUNTER-UAS ACTIVITIES WITH LIVE AMMUNITION. AREA: PSN\r\n520335N 0055219E RADIUS 2NM BTN GND/2500FT AMSL. AREA PROHIBITED.\r\nCOORDINATED FLIGHTS ARE EXEMPTED AFTER PRIOR PERMISSION FROM LOCAL\r\nATC OR LOCAL OPS COORDINATION CENTRE."
+  },
+  {
+   "nr": "A3006/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-27T07:00:00Z",
+   "end": "2027-01-01T01:30:00Z",
+   "text": "LASERSHOW AT AMSTERDAM, PSN 522127N 0045255E."
+  },
+  {
+   "nr": "B1403/26",
+   "loc": "EHBD",
+   "series": "B",
+   "start": "2026-12-02T15:34:00Z",
+   "end": "2027-02-18T09:00:00Z",
+   "text": "APPROACH CONTROL SERVICE NOT AVAILABLE FOR IFR FLIGHTS TO/FROM\r\nEHBD OUTSIDE OPERATING HOURS OF KLEINE-BROGEL APPROACH.\r\nATC SERVICE IS AVAILABLE WITHIN NIEUW MILLIGEN TMA D ABOVE 1500FT\r\nAMSL ONLY.\r\nOUTSIDE UDP AND OUTSIDE OPENING HOURS OF KLEINE-BROGEL APPROACH\r\nFLIGHT PLANS TO/FROM BUDEL/KEMPEN AIRPORT SHOULD BE FILED ACCORDING\r\nFLIGHT RULES ZULU OR YANKEE."
+  },
+  {
+   "nr": "Z0166/26",
+   "loc": "EHDL",
+   "series": "Z",
+   "start": "2026-12-10T11:15:00Z",
+   "end": "2026-12-10T13:30:00Z",
+   "text": "UAS ACT WI 500M RADIUS CENTRED ON 520254N 0054233E (EDE)."
+  },
+  {
+   "nr": "Z0169/26",
+   "loc": "EHGR",
+   "series": "Z",
+   "start": "2026-12-10T16:00:00Z",
+   "end": "2026-12-10T17:00:00Z",
+   "text": "UAS ACT WI 200M RADIUS CENTRED ON 513507N 0045339E (MILITAIR\r\nOEFENTERREIN DE VIJF EIKEN)."
+  },
+  {
+   "nr": "Z0176/26",
+   "loc": "EHKD",
+   "series": "Z",
+   "start": "2026-12-03T01:08:00Z",
+   "end": "2027-01-15T18:00:00Z",
+   "text": "ILS RWY 21 U/S DUE TO WIP."
+  },
+  {
+   "nr": "Z0177/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2026-12-03T01:15:00Z",
+   "end": "2027-02-08T23:59:00Z",
+   "text": "PPR MANDATORY FOR APPROACH CONTROL SERVICE (APP). FOR PPR CONTACT\r\nMILATCC SUPERVISOR +31 (0)88 747 5700."
+  },
+  {
+   "nr": "A3009/26",
+   "loc": "EHBK",
+   "series": "A",
+   "start": "2026-12-06T11:00:00Z",
+   "end": "2026-12-15T16:00:00Z",
+   "text": "FUEL AVGAS NOT AVBL."
+  },
+  {
+   "nr": "Z0178/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-25T07:00:00Z",
+   "end": "2027-01-29T22:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0179/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-15T08:00:00Z",
+   "end": "2026-12-15T15:30:00Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA11 ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0180/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-02-08T07:00:00Z",
+   "end": "2027-02-12T22:00:00Z",
+   "text": "RESTRICTED AREA EHR2 (MARNEWAARD) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0195/26",
+   "loc": "EHLW",
+   "series": "Z",
+   "start": "2027-03-22T07:00:00Z",
+   "end": "2027-03-26T18:00:00Z",
+   "text": "RESTRICTED AREA EHR2B (MARNEWAARD B) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0196/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-03-22T07:00:00Z",
+   "end": "2027-03-26T18:00:00Z",
+   "text": "RESTRICTED AREA EHR2C (MARNEWAARD C) ACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "Z0197/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-03-22T07:00:00Z",
+   "end": "2027-03-26T18:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA50 (MARNE) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "Z0198/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-03-22T07:00:00Z",
+   "end": "2027-03-26T18:00:00Z",
+   "text": "RESTRICTED AREA EHR2A (MARNEWAARD A) ACTIVATED. AREA PROHIBITED.\r\nVERTICAL LIMITS CHANGED DURING ACTIVATION."
+  },
+  {
+   "nr": "Z0200/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-11T16:00:00Z",
+   "end": "2026-12-11T19:30:00Z",
+   "text": "UAS (DRONE SHOW BY MULTIPLE UAV) ACT WI 250M RADIUS ON 524632N \r\n0065645E (EMMEN)."
+  },
+  {
+   "nr": "Z0201/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-12T06:00:00Z",
+   "end": "2026-12-12T17:00:00Z",
+   "text": "UAS ACT WI 2000M RADIUS CENTRED ON 521201N 0054339E (STROESE\r\nZAND)."
+  },
+  {
+   "nr": "Z0212/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-04T19:00:00Z",
+   "end": "2026-12-31T06:00:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT DRONTEN PSN 523226N 0054255E RADIUS\r\n200M. REQ TO AVOID AREA."
+  },
+  {
+   "nr": "A3028/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-12-24T06:00:00.000Z",
+   "end": "2027-01-01T21:00:00.000Z",
+   "text": "REVISED OPENING HOURS AD: 24 0600-1600, 25 AD CLOSED, 26 \r\n0800-1600, 31 0600-1600, 01 AD CLOSED."
+  },
+  {
+   "nr": "Z0205/26",
+   "loc": "EHKD",
+   "series": "Z",
+   "start": "2026-12-07T06:00:00Z",
+   "end": "2026-12-11T15:00:00Z",
+   "text": "CRANE ERECTED AT EHKD PSN 525450N 0044527E TRUE BEARING 235DEG\r\nAND DISTANCE 1908M. 70FT AMSL ICAO MARKED."
+  },
+  {
+   "nr": "Z0223/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-10T07:00:00Z",
+   "end": "2026-12-10T15:00:00Z",
+   "text": "UAS ACT WI 0.2NM RADIUS CENTRED ON 515332N 0052951E (OOIJ)."
+  },
+  {
+   "nr": "Z0228/26",
+   "loc": "EHKD",
+   "series": "Z",
+   "start": "2026-12-10T07:00:00Z",
+   "end": "2026-12-10T17:00:00Z",
+   "text": "CRANE ERECTED AT EHKD PSN 525510N 0044724E TRUE BEARING FROM ARP \r\n127DEG AND DISTANCE 756M. 91FT AMSL. MARKED AND LGTD."
+  },
+  {
+   "nr": "Z0239/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-10T07:00:00Z",
+   "end": "2026-12-10T15:00:00Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA54 (ERMELOSCHE HEIDE) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "A3045/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-12T06:00:00Z",
+   "end": "2026-12-12T18:00:00Z",
+   "text": "RWY 18C AND 36C, DEVIATION FROM SID STRICTLY PROHIBITED UP TO\r\n500FT AMSL DUE TO CRANE AT PSN 521821.6N 0044508.7E."
+  },
+  {
+   "nr": "Z0245/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-12-07T13:29:00Z",
+   "end": "2026-12-10T13:29:00Z",
+   "text": "Z0245/26 NOTAMC Z0242/26\r\nQ) EHAA/QWUCN/IV/BO /AW/000/002/5127N00529E001\r\nA) EHEH B) 2612071329\r\nE) NEW NOTAM TO FOLLOW."
+  },
+  {
+   "nr": "Z0247/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-07T13:57:00Z",
+   "end": "2026-12-10T13:57:00Z",
+   "text": "Z0247/26 NOTAMC Z0203/26\r\nQ) EHAA/QRRCN/IV/BO /W /000/117/5325N00617E003\r\nA) EHAA B) 2612071357\r\nE) RESTRICTED AREA EHR2 CANCELLED."
+  },
+  {
+   "nr": "Z0246/26",
+   "loc": "EHEH",
+   "series": "Z",
+   "start": "2026-12-07T13:30:00Z",
+   "end": "2027-03-07T12:00:00Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT EINDHOVEN.\r\nAREA: 512634N 0052857E - 512633N 0052849E - 512632N 0052849E - \r\n512632N 0052846E - 512633N 0052846E - 512632N 0052839E - 512635N \r\n0052838E - 512645N 0052953E - 512643N 0053007E - 512639N 0053009E - \r\n512632N 0052857E - BACK TO 512634N 0052857E. REQ TO AVOID AREA."
+  },
+  {
+   "nr": "Z0250/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-12-08T08:00:00Z",
+   "end": "2026-12-10T22:30:00Z",
+   "text": "UAS ACT WI 500M RADIUS CENTRED ON 513652N 0053038E (VEGHEL)."
+  },
+  {
+   "nr": "A3053/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-07T17:08:00Z",
+   "end": "2027-02-21T22:59:00Z",
+   "text": "AD NOT AVBL AS COMMERCIAL ALTERNATE FOR PASSENGER ACFT TYPE B747-8\r\nAND A380-800."
+  },
+  {
+   "nr": "Z0261/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-12T16:00:00Z",
+   "end": "2026-12-12T19:00:00Z",
+   "text": "LASERSHOW AT VEENENDAAL, PSN 5201N 00535E."
+  },
+  {
+   "nr": "Z0262/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2027-01-15T18:30:00Z",
+   "end": "2027-01-15T20:15:00Z",
+   "text": "LASERSHOW AT HULST, PSN 5117N 00403E."
+  },
+  {
+   "nr": "Z0263/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-11T07:30:00Z",
+   "end": "2026-12-11T15:00:00Z",
+   "text": "UAS ACT WI 3100M RADIUS CENTRED ON 514903N 0053322E (MEGEN)."
+  },
+  {
+   "nr": "A3073/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-09T06:00:00Z",
+   "end": "2026-12-11T16:00:00Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 36R DUE TO CRANE LOC ACFT\r\nCAT A-D INCREASED TO 470(480). LNAV ACFT CAT A-D INCREASED TO\r\n530(541). LNAV/VNAV ACFT CAT A INCREASED TO 411(422), CAT B INCREASED\r\nTO 420(431), CAT C INCREASED TO 430(441), CAT D-DL INCREASED TO\r\n440(451). REF IAC ILS CAT II AND III OR LOC RWY 36R AND IAC RNP RWY \r\n36R."
+  },
+  {
+   "nr": "M5282/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-15T23:00:00.000Z",
+   "end": "2026-12-16T07:00:00.000Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA53 (BEEKHUIZERZAND, RPAS) \r\nACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "A3080/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-11T06:00:00.000Z",
+   "end": "2026-12-12T06:00:00.000Z",
+   "text": "TWY G BTN TWY G5 AND ACFT STAND M63 CLSD."
+  },
+  {
+   "nr": "A2519/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-20T13:27:00.000Z",
+   "end": "2027-01-15T18:00:00.000Z",
+   "text": "MOBILE CRANE ERECTED BTN PSN 521848.3N 0044753.6E, 521901.4N\r\n0044812.4E, 521904.1N 0044807.5E AND 521857.0N 0044757.3E.\r\nBTN 268M BEFORE AND 273M BEYOND END RWY 04 AND 200M LEFT OF RCL.\r\nBTN 144M AND 349M BEYOND END RWY 09 AND BTN 291M AND 83M RIGHT OF \r\nEXTD RCL, 251M BEYOND TODA RWY 09, 20FT AMSL.\r\nCLOSE-IN OBST FOR IFR DEP RWY 04 AND RWY 09.\r\nREF AIP AD 2 EHAM AOC-5, AOC TYPE A RWY 09-27.\r\nREF"
+  },
+  {
+   "nr": "B1413/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-10T08:00:00.000Z",
+   "end": "2026-12-10T14:00:00.000Z",
+   "text": "UAS ACT WI 918M RADIUS CENTRED ON 532504N 0065144E (EEMSHAVEN)."
+  },
+  {
+   "nr": "A3041/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2027-01-16T11:00:00.000Z",
+   "end": "2027-01-16T13:00:00.000Z",
+   "text": "FIREWORKS AT AMSTERDAM, PSN 5221N 00453E."
+  },
+  {
+   "nr": "Z0267/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-22T08:00:00Z",
+   "end": "2026-12-22T15:00:00Z",
+   "text": "UAS ACT WI 300M RADIUS CENTRED ON 514739N 0053303E (OSS)."
+  },
+  {
+   "nr": "Z0268/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-22T08:00:00Z",
+   "end": "2026-12-22T15:00:00Z",
+   "text": "UAS ACT WI 300M RADIUS CENTRED ON 514821N 0052800E (LITHOIJEN)."
+  },
+  {
+   "nr": "Z0269/26",
+   "loc": "EHAA",
+   "series": "Z",
+   "start": "2026-12-11T08:00:00Z",
+   "end": "2026-12-11T14:00:00Z",
+   "text": "UAS ACT WI 2400M RADIUS CENTRED ON 514913N 0052255E(HEEREWAARDEN)."
+  },
+  {
+   "nr": "B1425/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-11T10:00:00Z",
+   "end": "2026-12-11T12:00:00Z",
+   "text": "UAS ACT WI 530M RADIUS CENTRED ON 532618N 0065114E (EEMSHAVEN)."
+  },
+  {
+   "nr": "Z0280/26",
+   "loc": "EHVK",
+   "series": "Z",
+   "start": "2026-12-09T17:06:00Z",
+   "end": "2026-12-12T17:06:00Z",
+   "text": "Z0280/26 NOTAMC Z0273/26\r\nQ) EHAA/QFAAL/IV/NBO/A /000/999/5139N00542E005\r\nA) EHVK B) 2612091706\r\nE) NEW NOTAM TO FOLLOW."
+  },
+  {
+   "nr": "B1414/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-10T10:00:00.000Z",
+   "end": "2026-12-10T12:00:00.000Z",
+   "text": "UAS ACT WI 527M RADIUS CENTRED ON 532618N 0065114E (EEMSHAVEN)."
+  },
+  {
+   "nr": "M5795/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-07T11:55:00.000Z",
+   "end": "2026-12-10T11:55:00.000Z",
+   "text": "FIREWORKS EMMEN CANCELLED"
+  },
+  {
+   "nr": "M5794/26",
+   "loc": "EHVK",
+   "series": "M",
+   "start": "2026-12-07T11:49:00.000Z",
+   "end": "2026-12-10T11:49:00.000Z",
+   "text": "FIREWORKS BOXMEER CANCELLED"
+  },
+  {
+   "nr": "A3042/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-12-07T12:04:00.000Z",
+   "end": "2026-12-10T12:04:00.000Z",
+   "text": "NOTAM CANCELLED."
+  },
+  {
+   "nr": "A3047/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-07T15:03:00.000Z",
+   "end": "2026-12-10T15:03:00.000Z",
+   "text": "NEW NOTAM TO FOLLOW."
+  },
+  {
+   "nr": "A2417/26",
+   "loc": "EHAA",
+   "series": "A",
+   "start": "2026-10-09T08:39:00.000Z",
+   "end": "2027-01-09T09:00:00.000Z",
+   "text": "AMSTERDAM INFORMATION 124.300MHZ, EXPECT LIMITED RADIO COVERAGE\r\nBELOW 1500FT BETWEEN EHRD CTR AND EHSE."
+  },
+  {
+   "nr": "A2773/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-11-20T06:00:00.000Z",
+   "end": "2026-12-18T16:00:00.000Z",
+   "text": "CRANES ERECTED BTN PSN 522754.5N0053055.5E AND\r\n522740.5N0053030.6E. TRUE BEARING FROM ARP 338 DEG AND DISTANCE 950M.\r\n148FT AMSL, MARKED AND LGTD."
+  },
+  {
+   "nr": "A2421/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-26T05:00:00.000Z",
+   "end": "2027-01-26T18:00:00.000Z",
+   "text": "CRANE ERECTED BTN PSN 522246.3N 0044206.4E AND\r\n522240.4N 0044228.8E 1950M BEYOND TORA RWY 36L AND 340M LEFT OF EXTD\r\nRCL. 155FT AMSL, MARKED AND LGTD. OCA/H NOT AFFECTED."
+  },
+  {
+   "nr": "A2565/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-23T21:27:00.000Z",
+   "end": "2027-01-15T05:00:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 22 DUE TO CRANE. ILS CAT\r\nA-D INCREASED TO: CAT A 157 (171), CAT B 169 (183), CAT C 177 (191),\r\nCAT D 188 (202). ILS CAT H INCREASED TO: CAT H 142 (156). \r\nREF AIP NETHERLANDS PAGE AD.2 EHAM IAC ILS OR LOC RWY 22 AND IAC ILS\r\nOR LOC RWY 22 CAT H."
+  },
+  {
+   "nr": "B1110/26",
+   "loc": "EHTE",
+   "series": "B",
+   "start": "2026-09-30T10:17:00.000Z",
+   "end": "2026-12-30T10:00:00.000Z",
+   "text": "PPR FOR PROPELLER OR TURBOPROP AIRCRAFT WITH MTOW 6000KG OR\r\nHEAVIER AND FOR ALL JET AIRCRAFT REGARDLESS OF THEIR WEIGHT."
+  },
+  {
+   "nr": "A2329/26",
+   "loc": "EHBK",
+   "series": "A",
+   "start": "2026-09-30T12:40:00.000Z",
+   "end": "2026-12-30T16:00:00.000Z",
+   "text": "LARGE CONCENTRATION OF BIRDS ON MANOEUVRING AREA AND VICINITY OF \r\nAD DURING SS AND SR."
+  },
+  {
+   "nr": "A3010/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-12-03T09:48:00.000Z",
+   "end": "2027-03-03T09:00:00.000Z",
+   "text": "EXIT CTR VIA BRAVO DEP. MIKE DEP NOT AVBL, EXCEPT FOR COM-FAILURE \r\nPROCEDURES.\r\nREF AIP EHLE AD 2.22 PARA 4.2 AND 4.3 AND AD 2.EHLE-VAC.1."
+  },
+  {
+   "nr": "A3011/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-12-03T09:52:00.000Z",
+   "end": "2027-03-03T09:00:00.000Z",
+   "text": "ENTER CTR VIA MIKE ARR.\r\nBRAVO ARR NOT AVBL (SPECIAL VFR EXEMPTED).\r\nREF AIP EHLE AD 2.22 PARA 4.2 AND 4.3 AND AD 2.EHLE-VAC.1."
+  },
+  {
+   "nr": "A3069/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-09T22:00:00.000Z",
+   "end": "2026-12-18T05:00:00.000Z",
+   "text": "CONSTRUCTION EQUIPMENT ALONG STRIP RWY 04/22 BTN PSN 521825.5N\r\n0044744.1E AND 521823.8N 0044741.9E, BTN 916M AND 982M BEYOND THR \r\nRWY 22 AND 129M LEFT OF RCL, 85FT AMSL. CLOSE-IN OBST FOR IFR DEP RWY\r\n04/22. MARKED AND LGTD. REF AIP EHAM AD 2.24 SID RWY 04 AND SID RWY\r\n22."
+  },
+  {
+   "nr": "A3082/26",
+   "loc": "EHRD",
+   "series": "A",
+   "start": "2026-12-10T08:30:00.000Z",
+   "end": "2026-12-10T10:00:00.000Z",
+   "text": "UAS ACT WI 200M RADIUS CENTRED ON 515548N 0043816E(OUDERKERK AAN \r\nDEN IJSSEL)."
+  },
+  {
+   "nr": "A2498/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-16T13:00:00.000Z",
+   "end": "2027-01-16T13:00:00.000Z",
+   "text": "DRG TKOF RWY 18L FULL LENGTH, WHEN CROSSING RWY 09/27, A BUMP MAY\r\nBE EXPERIENCED DUE TO A CHANGE IN PAVEMENT CHARACTERISTICS AT THE INT\r\nWITH RWY 09/27."
+  },
+  {
+   "nr": "A2772/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-11-20T06:00:00.000Z",
+   "end": "2026-12-18T16:00:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 05 DUE TO CRANE.\r\nLOC ACFT CAT A-D INCREASED TO 394(406). \r\nLNAV ACFT CAT A-D INCREASED TO 394(406). \r\nLNAV/VNAV ACFT CAT A INCREASED TO 279(291), CAT B 289(301), \r\nCAT C 299(311), CAT D 309(321). \r\nREF AIP AD 2. EHLE IAC ILS OR LOC RWY 05 AND IAC RNP RWY 05."
+  },
+  {
+   "nr": "A2942/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2027-01-04T05:30:00.000Z",
+   "end": "2027-01-08T16:30:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 27 DUE TO CRANE\r\nLNAV/VNAV ACFT CAT A INCREASED TO 290(302), CAT B INCREASED TO\r\n300(312), CAT C INCREASED TO 310(322).\r\nREF AIP AD 2 IAC RNP RWY 27"
+  },
+  {
+   "nr": "B1111/26",
+   "loc": "EHTE",
+   "series": "B",
+   "start": "2026-09-30T10:18:00.000Z",
+   "end": "2026-12-30T10:00:00.000Z",
+   "text": "IFR APPROACH PROCEDURE RNP RWY 26 NOT AVBL."
+  },
+  {
+   "nr": "B1385/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-11-30T12:57:00.000Z",
+   "end": "2027-02-26T12:00:00.000Z",
+   "text": "MOBILE RIG SHELF DRILLING WINNER RELOCATED PSN 5304N 00332E (ACP\r\nK17-FA-1A)."
+  },
+  {
+   "nr": "A2996/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-29T07:00:00.000Z",
+   "end": "2027-01-01T01:30:00.000Z",
+   "text": "LASERSHOW AT AMSTERDAM, PSN 522223N 0045333E."
+  },
+  {
+   "nr": "B1112/26",
+   "loc": "EHDR",
+   "series": "B",
+   "start": "2026-09-30T12:13:00.000Z",
+   "end": "2026-12-30T09:00:00.000Z",
+   "text": "SIGNAL AREA: RIGHT-HAND CIRCUIT ARROW NOT AVBL."
+  },
+  {
+   "nr": "B1056/26",
+   "loc": "EHAL",
+   "series": "B",
+   "start": "2026-09-15T07:37:00.000Z",
+   "end": "2026-10-15T17:00:00.000Z",
+   "text": "TWY B CLSD BTN TWY A AND TWY D."
+  },
+  {
+   "nr": "M5800/26",
+   "loc": "EHWO",
+   "series": "M",
+   "start": "2026-12-08T12:12:00.000Z",
+   "end": "2026-12-11T12:12:00.000Z",
+   "text": "NOTAM CANCELLED."
+  },
+  {
+   "nr": "A2347/26",
+   "loc": "EHGG",
+   "series": "A",
+   "start": "2026-12-19T05:30:00.000Z",
+   "end": "2027-01-03T22:00:00.000Z",
+   "text": "REVISED OPENING HOURS AD:\r\nDEC 19-JAN 03 DLY 0700-1900, DEC 31 0700-1700, \r\nDEC 25 AND JAN 01 AD CLSD."
+  },
+  {
+   "nr": "M5796/26",
+   "loc": "EHEH",
+   "series": "M",
+   "start": "2026-12-07T12:25:00.000Z",
+   "end": "2026-12-10T12:25:00.000Z",
+   "text": "UAS EINDHOVEN CANCELLED"
+  },
+  {
+   "nr": "A2983/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-05T06:00:00.000Z",
+   "end": "2026-12-12T15:00:00.000Z",
+   "text": "RWY 09 AND 27, DEVIATION FROM SID STRICTLY PROHIBITED UP TO 400FT\r\nAMSL DUE TO CRANES BTN PSN 521914.3N 0044618.0E AND 521911.9N\r\n0044607.5E. APPLICABLE ONLY WHEN RVR 1500M OR MORE AND/OR CLOUDBASE \r\n300FT OR HIGHER."
+  },
+  {
+   "nr": "A2595/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-11-06T06:00:00.000Z",
+   "end": "2026-12-18T22:59:00.000Z",
+   "text": "CRANE ERECTED BTN PSN 522712.5N 0053115.4E AND 522713.2N\r\n0053116.7E, BTN 1423M AND 1455M BEYOND THR RWY 05 AND 271M RIGHT OF\r\nRCL. 88FT AMSL, MARKED AND LGTD."
+  },
+  {
+   "nr": "B1281/26",
+   "loc": "EHBD",
+   "series": "B",
+   "start": "2026-12-24T00:00:00.000Z",
+   "end": "2027-01-06T23:59:00.000Z",
+   "text": "TRIGGER NOTAM - PERM AIRAC AIP AMDT 13/2026 WEF 24 DEC 2026:\r\nSTARS LNO 3U AND RUMER 2U CHANGED INTO RNAV 1 ONLY."
+  },
+  {
+   "nr": "A2759/26",
+   "loc": "EHBK",
+   "series": "A",
+   "start": "2026-12-24T00:00:00.000Z",
+   "end": "2027-01-06T23:59:00.000Z",
+   "text": "TRIGGER NOTAM - PERM AIRAC AIP AMDT 13/2026 WEF 24 DEC 2026:\r\nRWY 03 SID LNO 4A AND RWY 21 SID LNO 3B CHANGED INTO RNAV 1 ONLY."
+  },
+  {
+   "nr": "A2596/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-11-06T06:00:00.000Z",
+   "end": "2026-12-18T22:59:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 05 DUE TO CRANE. ILS CAT I\r\nCAT A-D INCREASED TO: CAT A 160 (173), CAT B 172 (185), CAT C 180\r\n(193), CAT D 191 (204). REF AIP AD 2. EHLE IAC ILS OR LOC RWY 05."
+  },
+  {
+   "nr": "M5799/26",
+   "loc": "EHEH",
+   "series": "M",
+   "start": "2026-12-08T08:57:00.000Z",
+   "end": "2026-12-11T08:57:00.000Z",
+   "text": "NOTAM ISSUED IN EHAM NOF SERIE Z."
+  },
+  {
+   "nr": "A3061/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-12-14T06:00:00.000Z",
+   "end": "2026-12-18T16:00:00.000Z",
+   "text": "CRANES ERECTED BTN PSN 522754.5N0053055.5E AND \r\n522740.5N0053030.6E. TRUE BEARING FROM ARP BTN 338DEG AND 4DEG AND \r\nDISTANCE BTN 950M AND 1300M. 148FT AMSL, MARKED AND LGTD."
+  },
+  {
+   "nr": "A3030/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-06T23:00:00.000Z",
+   "end": "2026-12-20T23:00:00.000Z",
+   "text": "CHANGE OF CIRCLING MINIMA OCA(OCH) DUE TO CRANE.\r\nCAT A AND B INCREASED TO 916(927),\r\nCAT C AND D AND DL INCREASED TO 1014(1025)."
+  },
+  {
+   "nr": "A2754/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-11-23T07:00:00.000Z",
+   "end": "2027-02-23T15:00:00.000Z",
+   "text": "TWY P, TWY R, TWY A BTN TWY B AND TWY A1A, TWY B BTN TWY P AND\r\nTWY S2 ACFT WITH WINGSPAN MORE THAN 69M MARSHALLER GUIDANCE\r\nREQUIRED DUE TO OBSTACLES."
+  },
+  {
+   "nr": "A3002/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-12-02T13:39:00.000Z",
+   "end": "2027-02-28T21:00:00.000Z",
+   "text": "MIGRATING GEESE."
+  },
+  {
+   "nr": "B1280/26",
+   "loc": "EHBD",
+   "series": "B",
+   "start": "2026-12-24T00:00:00.000Z",
+   "end": "2027-01-06T23:59:00.000Z",
+   "text": "TRIGGER NOTAM - PERM AIRAC AIP AMDT 13/2026 WEF 24 DEC 2026:\r\nRWY 03 SIDS DIBIR 3G, LNO 4G AND RWY 21 SIDS DIBIR 3H, LNO 4H CHANGED\r\nINTO RNAV 1 ONLY."
+  },
+  {
+   "nr": "A2758/26",
+   "loc": "EHEH",
+   "series": "A",
+   "start": "2026-12-24T00:00:00.000Z",
+   "end": "2027-01-06T23:59:00.000Z",
+   "text": "TRIGGER NOTAM - PERM AIRAC AIP AMDT 13/2026 WEF 24 DEC 2026:\r\nRWY 03 SID LNO 5J AND RWY 21 SID VELNI 4K CHANGED INTO RNAV 1 ONLY."
+  },
+  {
+   "nr": "A3029/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-06T23:00:00.000Z",
+   "end": "2026-12-20T23:00:00.000Z",
+   "text": "CRANE ERECTED AT PSN 522518.7N 0044602.7E. TRUE BEARING FROM\r\nARP 002DEG AND DISTANCE 12550M. 621FT AMSL, MARKED AND LGTD."
+  },
+  {
+   "nr": "B1416/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-07T19:23:00.000Z",
+   "end": "2026-12-10T19:23:00.000Z",
+   "text": "NEW NOTAM TO FOLLOW IN NOTAM SERIE Z."
+  },
+  {
+   "nr": "A2988/26",
+   "loc": "EHAA",
+   "series": "A",
+   "start": "2026-12-18T17:00:00.000Z",
+   "end": "2026-12-18T22:59:00.000Z",
+   "text": "LASERSHOW AT LELYSTAD, PSN 523021N 0052835E."
+  },
+  {
+   "nr": "A3062/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-12-14T06:00:00.000Z",
+   "end": "2026-12-18T16:00:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 05 DUE TO CRANE LOC ACFT \r\nCAT A-D INCREASED TO 394(406). LNAV ACFT CAT A-D ICREASED TO \r\n394(406). LNAV/VNAV ACFT CAT A INCREASED TO 279(291), CAT B INCREASED\r\nTO 289(301), CAT C INCREASED TO 299(311), CAT D INCREASED TO\r\n309(321). REF AIP AD 2 IAC ILS OR LOC RWY 05 AND IAC RNP RWY 05."
+  },
+  {
+   "nr": "B1408/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-04T16:00:00.000Z",
+   "end": "2027-01-03T22:30:00.000Z",
+   "text": "LIGHTSHOW AT HAARZUILENS (KASTEEL DE HAAR), PSN 520717N 0045910E."
+  },
+  {
+   "nr": "A2256/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-09-24T07:23:00.000Z",
+   "end": "2026-12-22T09:00:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA (OCH) RWY 23 LPV ACFT:\r\nCAT A INCREASED TO 265 (277)\r\nCAT B INCREASED TO 277 (289)\r\nCAT C INCREASED TO 285 (297)\r\nCAT D INCREASED TO 296 (308) \r\nREF AIP NETHERLANDS AD 2 EHLE IAC RNP RWY 23."
+  },
+  {
+   "nr": "A3031/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-06T23:00:00.000Z",
+   "end": "2026-12-20T23:00:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 18C DUE TO CRANE.\r\nLOC ACFT CAT A-DL INCREASED TO 867(877),\r\nLNAV ACFT CAT A-DL INCREASED TO 823(834),\r\nREF AIP AD 2.EHAM IAC ILS CAT II AND III OR LOC RWY 18C AND\r\nAD 2.EHAM IAC RNP RWY 18C."
+  },
+  {
+   "nr": "V0891/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-10-02T15:28:00Z",
+   "end": "2026-12-29T22:59:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT ILS OR LOC RWY 27; CHG S-ILS 27* CAT ABCD TO: 220/550M 232 (300-800M). CHG S- LOC 27** TO: CAT AB 560/1500M 572 (600-1500M), CAT CD 560/1900M 572 (600-1900M). CHG* NOTE TO: WHEN TDZL OR RCLS INOP, INCREASE RVR TO 750M. WHEN ALS INOP, INCREASE RVR/VIS TO 1200M. CHG ** NOTE TO: ** WHEN ALS INOP, INCREASE VIS TO 2600M, RVR NA."
+  },
+  {
+   "nr": "A2131/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-09-21T05:00:00.000Z",
+   "end": "2026-12-21T21:00:00.000Z",
+   "text": "AD NOT AVBL FOR CODE C AIRCRAFT DUE TO WIP."
+  },
+  {
+   "nr": "B1423/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-10T15:15:00.000Z",
+   "end": "2026-12-10T18:00:00.000Z",
+   "text": "UAS ACT WI 120M RADIUS CENTRED ON 530548N 0065255E (VEENDAM)."
+  },
+  {
+   "nr": "B1422/26",
+   "loc": "EHHV",
+   "series": "B",
+   "start": "2026-12-08T14:33:00.000Z",
+   "end": "2027-02-28T19:00:00.000Z",
+   "text": "AERODROME PPR DUE TO FIELD CONDITION."
+  },
+  {
+   "nr": "B1421/26",
+   "loc": "EHTW",
+   "series": "B",
+   "start": "2026-12-25T08:00:00.000Z",
+   "end": "2026-12-26T16:00:00.000Z",
+   "text": "AD CLSD."
+  },
+  {
+   "nr": "B1420/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-30T17:00:00.000Z",
+   "end": "2027-01-01T00:30:00.000Z",
+   "text": "LASERSHOW AT DEN HAAG, PSN 5205N 00419E."
+  },
+  {
+   "nr": "A2097/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-01T00:00:00.000Z",
+   "end": "PERM",
+   "text": "REF AIRAC AMDT 10/2026, CHART GMC B747-8 RESTRICTIONS: REMOVE \r\nRESTRICTION ON TWY R."
+  },
+  {
+   "nr": "B1035/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-09-10T08:43:00.000Z",
+   "end": "2026-12-10T09:00:00.000Z",
+   "text": "MOBILE RIG PROSPECTOR 1 LOCATED AT PSN 5341N 00621E (N05-A)."
+  },
+  {
+   "nr": "B1231/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-10-29T08:15:00.000Z",
+   "end": "2027-01-29T12:00:00.000Z",
+   "text": "SEVERAL OBST LIGHTS NOORDZEE RIFFGAT U/S. 487FT AMSL.\r\nREF AIP NETHERLANDS ENR 5.4 ID 415."
+  },
+  {
+   "nr": "B1057/26",
+   "loc": "EHAL",
+   "series": "B",
+   "start": "2026-09-15T07:39:00.000Z",
+   "end": "2026-10-15T17:00:00.000Z",
+   "text": "RWY 08 AND RWY 26 THR DISPLACED.\r\nNEW DECLARED DISTANCES:\r\n- RWY 08: TORA 799M TODA 860M ASDA 840M LDA 799M, \r\n- RWY 26: TORA 799M TODA 860M ASDA 860M LDA 799M.\r\nICAO RWY CLASSIFICATION CODE 1 RWY 08 AND RWY 26."
+  },
+  {
+   "nr": "A2374/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-05T13:30:00.000Z",
+   "end": "2027-01-05T13:30:00.000Z",
+   "text": "ACFT TOWED BY A YELLOW-COLOURED TOW TRUCK EQUIPPED WITH\r\nANTI-COLLISION LIGHTS IS UNDER THE PILOTS COMMAND AND REFERRED TO BY\r\nATC AS TAXITOW. RIGHT-OF-WAY IN ACCORDANCE WITH TAXIING ACFT IS\r\nAPPLICABLE."
+  },
+  {
+   "nr": "M5304/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-16T17:30:00.000Z",
+   "end": "2026-12-16T18:00:00.000Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT AMERSFOORT PSN 520821N 0051835E \r\nRADIUS 500M, REQ TO AVOID AREA."
+  },
+  {
+   "nr": "A3052/26",
+   "loc": "EHRD",
+   "series": "A",
+   "start": "2026-12-11T17:00:00.000Z",
+   "end": "2027-01-02T22:00:00.000Z",
+   "text": "LASERSHOW AT ROTTERDAM, PSN 515512N 0042847E."
+  },
+  {
+   "nr": "B1128/26",
+   "loc": "EHMM",
+   "series": "B",
+   "start": "2026-10-05T05:32:00.000Z",
+   "end": "2027-01-05T15:44:00.000Z",
+   "text": "CHANGE OF RUNWAY DIMENSIONS,\r\nRWY 05 TORA 546M TODA 576M LDA 546M ASDA 576M WIDTH 24M\r\nRWY 23 TORA 546M TODA 576M LDA 546M ASDA 576M WIDTH 24M\r\nNEW THRESHOLD MARKED BY BLACK/WHITE MARKERS."
+  },
+  {
+   "nr": "M4931/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-08T08:00:00.000Z",
+   "end": "2026-12-10T11:30:00.000Z",
+   "text": "TEMPORARY RESERVED AIRSPACE EHTRA72 (WAMEL) ACTIVATED.\r\nAREA PROHIBITED. VERTICAL LIMITS CHANGED DURING ACTIVATION."
+  },
+  {
+   "nr": "M5556/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-19T18:00:00.000Z",
+   "end": "2026-12-19T22:00:00.000Z",
+   "text": "FIREWORKS AT WAPENVELD PSN 522555N 0060407E"
+  },
+  {
+   "nr": "M4592/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-10-25T01:00:00.000Z",
+   "end": "2026-12-14T23:59:00.000Z",
+   "text": "DUE TO LACK OF PERSONNEL NO OAT ATS WILL BE PROVIDED IN EHAA FIR\r\nBY DUTCHMIL BTN GND AND FL245 UNLESS PPR IS OBTAINED VIA DUTCHMIL\r\nSUPERVISOR PHONE +31(0)88 747 5700. PPR CAN BE OBTAINED DAILY BTN\r\n0800-1600.)"
+  },
+  {
+   "nr": "B1329/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2027-05-20T14:00:00.000Z",
+   "end": "2027-05-20T16:00:00.000Z",
+   "text": "REQ TO AVOID OVERFLYING OF KAPELLE PSN 512913N 0035653E RADIUS 2NM\r\nDUE TO CEREMONY."
+  },
+  {
+   "nr": "A3051/26",
+   "loc": "EHRD",
+   "series": "A",
+   "start": "2026-12-07T15:21:00.000Z",
+   "end": "2026-12-10T15:21:00.000Z",
+   "text": "NEW NOTAM TO FOLLOW."
+  },
+  {
+   "nr": "M4012/26",
+   "loc": "EHKD",
+   "series": "M",
+   "start": "2026-08-13T12:00:00.000Z",
+   "end": "2026-11-13T12:00:00.000Z",
+   "text": "EASTERN TAXILANE ON MIL APRON U/S, SPOTS 5 THROUGH 8 AVBL.)"
+  },
+  {
+   "nr": "M4765/26",
+   "loc": "EHKD",
+   "series": "M",
+   "start": "2026-09-28T05:00:00.000Z",
+   "end": "2026-12-28T23:59:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 21 DUE TO CRANE:\r\nRNP Z RWY 03 LNAV CAT H INCREASED TO: CAT H 420 (320).\r\nILS/COP RWY 21 CAT I CAT A, B, H INCREASED TO: CAT A 249 (202), CAT\r\nB 261 (202), CAT H 234 (202) .\r\nLOC/COP RWY 21 CAT A, B, H INCREASED TO: 370 (330).\r\nRNP Y RWY 21 LPV/LNAV CAT H INCREASED TO: CAT H 251 (222).\r\nRNP Z RWY 21 LPV CAT A, B, H INCREASED TO: CAT A 249 (238), CAT B\r\n261 ("
+  },
+  {
+   "nr": "A2621/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-10-30T11:19:00.000Z",
+   "end": "2027-01-30T10:00:00.000Z",
+   "text": "TWY N CLSD BTN INT N1 AND INT N3, INCL INT N1 AND INT N2, APRON L\r\nCLSD DUE WIP. AIR TWY FATO AND HELEX AVBL."
+  },
+  {
+   "nr": "A2415/26",
+   "loc": "EHRD",
+   "series": "A",
+   "start": "2027-07-27T19:30:00.000Z",
+   "end": "2027-07-27T22:00:00.000Z",
+   "text": "FIREWORKS AT PSN 515357N 0041215E (VIERPOLDERS)."
+  },
+  {
+   "nr": "A2463/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-15T00:00:00.000Z",
+   "end": "2027-01-14T12:00:00.000Z",
+   "text": "COM CHANNEL SCHIPHOL TOWER RWY 06/24 CHANGED TO 119.905.\r\nREF AIP THE NETHERLANDS EHAM AD 2.18 AIR TRAFFIC SERVICES\r\nCOMMUNICATION FACILITIES."
+  },
+  {
+   "nr": "A2464/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-23T09:00:00.000Z",
+   "end": "2026-12-17T15:00:00.000Z",
+   "text": "TWY A4W CL LIGHTS U/S BTN STAND B15 AND STAND B35.\r\nMARSHALLER GUIDANCE REQUIRED IF RVR 350M OR LESS."
+  },
+  {
+   "nr": "A3075/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-08T23:45:00.000Z",
+   "end": "2026-12-11T23:45:00.000Z",
+   "text": "RWY 18C/36C RESUMED NORMAL OPERATION."
+  },
+  {
+   "nr": "M5613/26",
+   "loc": "EHEH",
+   "series": "M",
+   "start": "2026-11-23T10:58:00.000Z",
+   "end": "2026-12-11T23:59:00.000Z",
+   "text": "CRANE ERECTED AT EHEH PSN 512726N 0052326E (EHEH ARP RDL055 \r\n0.74NM) ELEVATION 238FT AMSL (HEIGHT 164FT AGL). ICAO MARKED AND \r\nLIGHTED."
+  },
+  {
+   "nr": "B1136/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-10-08T05:39:00.000Z",
+   "end": "2027-01-08T09:00:00.000Z",
+   "text": "MOBILE RIG NOBLE RESOLUTE RELOCATED AT PSN 5322N 00359E (K12-G\r\nPLATFORM)."
+  },
+  {
+   "nr": "A3063/26",
+   "loc": "EHBK",
+   "series": "A",
+   "start": "2027-01-04T07:00:00.000Z",
+   "end": "2027-01-05T17:00:00.000Z",
+   "text": "CRANE ERECTED AT PSN 505457.0N 0054611.8E. TRUE BEARING FROM ARP\r\n270DEG AND DISTANCE 495M. ELEV 415FT AMSL (HEIGHT 40FT AGL), MARKED\r\nAND LGTD, OCA/H NOT AFFECTED."
+  },
+  {
+   "nr": "M5614/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-14T08:00:00.000Z",
+   "end": "2026-12-14T14:00:00.000Z",
+   "text": "RESTRICTED AREA EHR68 (HAVELTE) ACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "M5616/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-23T08:30:00.000Z",
+   "end": "2026-12-23T14:30:00.000Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA54 (ERMELOSCHE HEIDE, RPAS) \r\nACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "A2512/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-26T05:00:00.000Z",
+   "end": "2026-12-18T17:00:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 09 DUE TO CRANE. RNP LPV\r\nCAT A-DL INCREASED TO: CAT A 206 (218), CAT B 218 (230), CAT C 226\r\n(238), CAT D 237 (249), CAT DL 237 (249). \r\nREF AIP EHAM AD 2.24 IAC RNP RWY 09. \r\nIF RVR LESS THAN 1500M AND/OR CLOUDBASE LESS THAN 300FT, OCA(H)\r\nVALUES ACCORDING TO AD 2.24 IAC RNP RWY 09 APPLY."
+  },
+  {
+   "nr": "A2518/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-23T09:00:00.000Z",
+   "end": "2026-12-18T14:00:00.000Z",
+   "text": "TWY A4W BTN STAND B17 AND STAND B27 CLSD."
+  },
+  {
+   "nr": "B1418/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-12T16:00:00.000Z",
+   "end": "2026-12-12T21:00:00.000Z",
+   "text": "UAS ACT WI 250M RADIUS CENTRED ON 523032N 0052833E (LELYSTAD)."
+  },
+  {
+   "nr": "M5063/26",
+   "loc": "EHDP",
+   "series": "M",
+   "start": "2026-12-07T12:00:00.000Z",
+   "end": "2026-12-10T12:00:00.000Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT VREDEPEEL PSN 513117N 0055136E \r\nRADIUS 3000M, REQ TO AVOID AREA."
+  },
+  {
+   "nr": "B1241/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-10-31T18:27:00.000Z",
+   "end": "2027-01-31T23:59:00.000Z",
+   "text": "AS OF 26 NOVEMBER 2026 MILITARY NOF EHMC AND CIVIL NOF EHAM WILL\r\nBE INTEGRATED INTO A SINGLE NOF EHAM.\r\nMILITARY NOTAM SERIES M UNDER NOF EHMC WILL BE MIGRATED TO MILITARY \r\nNOTAM SERIES Z UNDER NOF EHAM AND AT A LATER STAGE BACK TO MILITARY \r\nNOTAM SERIES M UNDER NOF EHAM.\r\nOPERATORS AND PILOTS ARE URGED TO CONSULT AIC A 04/2026 NETHERLANDS  \r\nFOR SPECFIC DETAILS REGARDING THE MIGRATION PERIOD."
+  },
+  {
+   "nr": "V0933/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-10-26T11:46:00Z",
+   "end": "2027-01-19T23:01:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT ILS OR LOC RWY 22 CHG S-ILS 22*: CAT A: UNCHANGED; CAT B: 196/750M 210 (300 - 800M); CAT C: 205/800M 219 (300 - 800M); CAT D: 215/800M 229 (300 - 800M)&#8203;"
+  },
+  {
+   "nr": "V0979/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-11-06T17:32:00Z",
+   "end": "2027-02-08T21:59:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT RNP RWY 09: CHG LPV DA CAT A: 345/1500M 357 (400-1500M); CAT B: 357/1500M 369 (400-1500M); CAT C: 376/1800M 388 (400-1800M); CAT D: 403/1900M 415 (500-1900M)."
+  },
+  {
+   "nr": "A2538/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-26T05:00:00.000Z",
+   "end": "2027-01-15T16:00:00.000Z",
+   "text": "CRANE ERECTED BTN 521811.1N 0044734.1E AND 521805.9N 0044743.7E.\r\n510M BEYOND THR 04 AND 330M RIGHT OF RCL, 138FT AMSL, MARKED AND\r\nLGTD."
+  },
+  {
+   "nr": "B1250/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-11-03T08:29:00.000Z",
+   "end": "2027-02-03T14:00:00.000Z",
+   "text": "LIMITED SURVEILLANCE COVERAGE OVER THE NORTH SEA BELOW FL055."
+  },
+  {
+   "nr": "B1336/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-11-20T12:16:00.000Z",
+   "end": "2027-02-19T12:00:00.000Z",
+   "text": "SEVERAL OBSTACLE LIGHTS U/S AT WINDPARK PRINSES AMALIA,\r\nPSN 523434.2N 0041302.5E, 331FT AMSL, REF AIP ENR 5.4 (ID317)."
+  },
+  {
+   "nr": "V1035/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-11-23T13:12:00Z",
+   "end": "2027-01-19T23:01:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT ILS OR LOC RWY 22 CHG S-ILS 22*: CAT A: UNCHANGED; CAT B: 196/750M 210 (300 - 800M); CAT C: 205/800M 219 (300 - 800M); CAT D: 215/800M 229 (300 - 800M).&#8203;"
+  },
+  {
+   "nr": "M5191/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-16T08:00:00.000Z",
+   "end": "2026-12-16T14:00:00.000Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA53 (BEEKHUIZERZAND, RPAS) \r\nACTIVATED. AREA PROHIBITED."
+  },
+  {
+   "nr": "M5656/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-11-25T09:40:00.000Z",
+   "end": "2026-12-25T06:00:00.000Z",
+   "text": "CHECKLIST\r\nYEAR=2025 4700\r\nYEAR=2026 0077 1539 1540 1541 3418 3739 3740 4143 4354 4355 4356 4357\r\n          4358 4359 4360 4361 4515 4559 4592 4686 4688 4721 4820 4825\r\n          4842 4851 4864 4867 4921 4923 4924 4925 4927 4931 4932 4958\r\n          4959 4996 5002 5014 5063 5064 5065 5066 5126 5135 5136 5137\r\n          5145 5149 5152 5155 5167 5168 5175 5179 5187 5188 5189 5191\r\n          5219 522"
+  },
+  {
+   "nr": "V0978/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-11-06T17:15:00Z",
+   "end": "2027-02-08T21:59:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT RNP RWY 24 CHG LPV DA CAT A: 363/1500M 375 (400-1500M); CAT B: 375/1500M&#8203; 387 (400-1500M); CAT C: 394/1900M 406 (500-1900M); CAT D: 421/2000M 433 (500-2000M).&#8203;"
+  },
+  {
+   "nr": "V0925/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-10-26T05:00:00Z",
+   "end": "2026-12-22T23:01:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT RNP RWY 09 CHANGE OF OPERATING MINIMA OCA(OCH) RWY 09 DUE TO CRANE. LPV DA INCREASED TO: CAT A: 206/1200M 218 (1000 - 3600M) CAT B: 218/1200M 230 (1000 - 3600M) CAT C: 226/1200M 238 (1000 - 3600M) CAT D: 237/1300M 249 (1000 - 3600M)&#8203;"
+  },
+  {
+   "nr": "A1873/26",
+   "loc": "EHDP",
+   "series": "A",
+   "start": "2026-08-11T07:13:00.000Z",
+   "end": "PERM",
+   "text": "DE PEEL CTR (EHDP) CLOSED, CONTACT DUTCH MIL INFO 132.350MHZ.\r\nREF AIP THE NETHERLANDS ENR 2.1.4."
+  },
+  {
+   "nr": "M5355/26",
+   "loc": "EHDL",
+   "series": "M",
+   "start": "2026-12-08T09:00:00.000Z",
+   "end": "2026-12-10T19:00:00.000Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA85 (DEELEN LOW) ACTIVATED. \r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "V0956/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-10-29T22:01:00Z",
+   "end": "2027-01-26T23:00:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] STANDARD INSTRUMENT DEPARTURE (SID) AMENDMENT SID RWY 09 VALKO 5M AMEND DOD CLIMB RATE TABLE FOR RWY 09 (VALKO 5M) TO READ: KTS/VV FPM: 60/219, 120/438, 180/657, 240/876, 300/1095, 360/1314.&#8203;"
+  },
+  {
+   "nr": "A2574/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-26T12:47:00.000Z",
+   "end": "2027-01-26T14:00:00.000Z",
+   "text": "ILS RWY 36C DOWNGRADED TO I/C1/1 (SUPPORTS CAT I OPERATIONS)."
+  },
+  {
+   "nr": "M5394/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-01T07:00:00.000Z",
+   "end": "2026-12-11T16:00:00.000Z",
+   "text": "TEMPORARY SEGREGATED AREA EHTSA53 (BEEKHUIZERZAND, RPAS) \r\nACTIVATED.\r\nAREA PROHIBITED."
+  },
+  {
+   "nr": "B1353/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-17T15:30:00.000Z",
+   "end": "2026-12-17T17:00:00.000Z",
+   "text": "UAS ACT WI 160M RADIUS CENTRED ON 520327N 0044416E (REEUWIJK)."
+  },
+  {
+   "nr": "A2510/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-10-26T05:00:00.000Z",
+   "end": "2026-12-18T17:00:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 27 DUE TO CRANE. ILS CAT I\r\nCAT A-DL INCREASED TO: CAT A 189 (201), CAT B 201 (213), CAT C 209\r\n(221), CAT D 220 (232), CAT DL 220 (232). ILS CAT II CAT A-DL\r\nINCREASED TO: CAT A (113), CAT B (130), CAT C (142), CAT D (156), CAT\r\nDL (156). REF AIP EHAM AD 2.24 IAC ILS CAT II AND III OR LOC RWY 27. \r\nIF RVR LESS THAN 1500M AND/OR CLOUDBASE LESS THAN 300FT, OC"
+  },
+  {
+   "nr": "A3077/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-09T13:33:00.000Z",
+   "end": "2026-12-12T13:33:00.000Z",
+   "text": "NOTAM CANCELLED."
+  },
+  {
+   "nr": "M5137/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-10T06:00:00.000Z",
+   "end": "2026-12-10T12:00:00.000Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT ASSEN PSN 525806N 0063225E\r\nRADIUS 1000M, REQ TO AVOID AREA."
+  },
+  {
+   "nr": "A2646/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-11-02T11:09:00.000Z",
+   "end": "2026-12-31T16:00:00.000Z",
+   "text": "SLOPE IN HELEX NOT ACCESSIBLE."
+  },
+  {
+   "nr": "B1248/26",
+   "loc": "EHDR",
+   "series": "B",
+   "start": "2026-11-02T14:34:00.000Z",
+   "end": "PERM",
+   "text": "AD OPR HR: \r\nMON-WED FRI SUN 1000-1700 OR END OF UDP IF EARLIER\r\nSAT 0800-1700 OR END OF UDP IF EARLIER \r\nTHU CLSD.\r\nREF AIP EHDR AD 2.3."
+  },
+  {
+   "nr": "V0924/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-10-26T05:00:00Z",
+   "end": "2026-12-22T23:01:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT ILS OR LOC RWY 27 CHANGE OF OPERATING MINIMA OCA(OCH) RWY 27 DUE TO CRANE. S-ILS 27* INCREASED TO: CAT A : 189/550M 201 (200 - 800M) CAT B: 201/550M 213 (300 - 800M) CAT C: 209/550M 221 (300 - 800M) CAT D: 220/550M 232 (300 - 800M)"
+  },
+  {
+   "nr": "A2573/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-10-26T10:43:00.000Z",
+   "end": "PERM",
+   "text": "IFR OPS ONLY AVBL MON-FRI 0800-1600 (0700-1500), EXC HOL.\r\nALL IFR FLIGHTS 24H PPR VIA OPERATIONS(AT)LELYSTADAIRPORT.NL.\r\nACTIVE RAD RESTRICTIONS STILL APPLY.\r\nREF AIP NETHERLANDS AD 2.18"
+  },
+  {
+   "nr": "M5631/26",
+   "loc": "EHGR",
+   "series": "M",
+   "start": "2026-12-09T09:00:00.000Z",
+   "end": "2026-12-10T22:00:00.000Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT RIJEN PSN 513508N 0045343E RADIUS \r\n600M, REQ TO AVOID AREA."
+  },
+  {
+   "nr": "M5672/26",
+   "loc": "EHGR",
+   "series": "M",
+   "start": "2026-12-21T08:00:00.000Z",
+   "end": "2026-12-21T22:00:00.000Z",
+   "text": "RWY 10/28 CLSD."
+  },
+  {
+   "nr": "M5548/26",
+   "loc": "EHLW",
+   "series": "M",
+   "start": "2026-12-08T07:00:00.000Z",
+   "end": "2026-12-10T17:15:00.000Z",
+   "text": "AD OPR HR ARE CHANGED FROM 0700-1530 TO 0745-1715."
+  },
+  {
+   "nr": "B1351/26",
+   "loc": "EHHV",
+   "series": "B",
+   "start": "2026-11-24T13:00:00.000Z",
+   "end": "2027-02-24T09:00:00.000Z",
+   "text": "RWY 18/36 DECLARED DISTANCES CHANGED TO: TORA/TODA/ASDA/LDA 620M."
+  },
+  {
+   "nr": "M5650/26",
+   "loc": "EHGR",
+   "series": "M",
+   "start": "2026-12-16T08:00:00.000Z",
+   "end": "2026-12-16T22:00:00.000Z",
+   "text": "RWY 10/28 CLSD."
+  },
+  {
+   "nr": "V0980/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-11-06T17:54:00Z",
+   "end": "2027-02-08T21:59:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT RNP RWY 04 CHG LPV DA* CAT A: 364/1300M 377 (400-1300M); CAT B: 376/1400M 389 (400-1400M); CAT C: 396/1500M 409 (500-1500M); CAT D: 423/1600M 436 (500-1600M). CHG * ALS INOP NOTE TO: * WHEN ALS INOP, INCREASE CAT A RVR/VIS TO 1700M; CAT B RVR/VIS TO 1800M; CAT C RVR/VIS TO 1900M; CAT D RVR/VIS TO 2000M."
+  },
+  {
+   "nr": "A2748/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-11-23T07:00:00.000Z",
+   "end": "2027-01-04T08:00:00.000Z",
+   "text": "START OF CONSTRUCTION PHASE 26.2. SEVERAL TWYS, ACFT STANDS AND\r\nHOLDING POSITIONS CLSD. FOR DETAILS SEE AIP SUP 34/2026."
+  },
+  {
+   "nr": "M5657/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-15T07:00:00.000Z",
+   "end": "2026-12-15T22:00:00.000Z",
+   "text": "UAS FLYING WILL TAKE PLACE AT VENLO WITHIN THE FOLLOWING AREA: \r\n512217N 0060959E - 512211N 0061016E - 512200N 0061001E - 512206N \r\n0060945E - 512217N 0060959E. REQ TO AVOID AREA."
+  },
+  {
+   "nr": "V1081/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-12-09T18:52:00Z",
+   "end": "2026-12-11T16:00:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT ILS OR LOC RWY 36R CHANGE OF OPERATING MINIMA OCA(OCH) RWY 36R INCREASED DUE TO CRANE. S-LOC 36R** CAT A-D: 470/1500M 481 (500-1500M), ** WHEN ALS INOP, INCREASE VIS TO 2300M, RVR NA."
+  },
+  {
+   "nr": "A2854/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-11-30T06:00:00.000Z",
+   "end": "2026-12-11T21:00:00.000Z",
+   "text": "FATO CLOSED DUE TO WIP."
+  },
+  {
+   "nr": "V0987/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-11-16T05:30:00Z",
+   "end": "2026-12-21T23:00:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT RNP RWY 27: CHANGE OF OPERATING MINIMA OCA(OCH) RWY 27 DUE TO CRANE. CHG LNAV/VNAV DA**: CAT A: 290/700M 302 (400 - 800M) CAT B: 300/700M 312 (400 - 800M) CAT C: 310/800M 322 (400 - 800M) CAT D: 323/800M 335 (400 - 800M) CHANGE ASSOCIATED ** NOTE TO: ** WHEN TDZL OR RCLS INOP, INCREASE CAT AB RVR TO 750M. WHEN ALS INOP, INCREASE CAT"
+  },
+  {
+   "nr": "B1290/26",
+   "loc": "EHAL",
+   "series": "B",
+   "start": "2026-11-12T13:22:00.000Z",
+   "end": "2026-12-31T17:00:00.000Z",
+   "text": "TWY B CLSD BTN TWY A AND TWY D."
+  },
+  {
+   "nr": "A2836/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-11-17T06:00:00.000Z",
+   "end": "2027-01-22T16:00:00.000Z",
+   "text": "CRANE ERECTED AT PSN 521628N 0044104E. TRUE BEARING FROM ARP \r\n235DEG AND DISTANCE 6600M. 158FT AMSL, MARKED AND LGTD. OCA/H NOT\r\nAFFECTED."
+  },
+  {
+   "nr": "A2859/26",
+   "loc": "EHGG",
+   "series": "A",
+   "start": "2026-11-19T14:12:00.000Z",
+   "end": "2027-02-19T22:00:00.000Z",
+   "text": "HELICOPTER TRAINING FLIGHTS PROHIBITED."
+  },
+  {
+   "nr": "M5597/26",
+   "loc": "EHGR",
+   "series": "M",
+   "start": "2026-12-10T07:00:00.000Z",
+   "end": "2026-12-11T15:00:00.000Z",
+   "text": "ILS RWY 28 U/S DUE TO MAINTENANCE."
+  },
+  {
+   "nr": "B1332/26",
+   "loc": "EHMM",
+   "series": "B",
+   "start": "2026-12-20T07:30:00.000Z",
+   "end": "2027-01-10T16:05:00.000Z",
+   "text": "AD ONLY AVBL FOR HOME-BASED ACFT."
+  },
+  {
+   "nr": "B1365/26",
+   "loc": "EHHO",
+   "series": "B",
+   "start": "2026-12-07T06:30:00.000Z",
+   "end": "2026-12-18T17:00:00.000Z",
+   "text": "CRANE ERECTED AT PSN 524355N 0063139E TRUE BEARING FROM ARP 082DEG\r\nDISTANCE 750M, 180FT AMSL NOT MARKED."
+  },
+  {
+   "nr": "V1068/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-12-07T17:23:00Z",
+   "end": "2026-12-22T22:59:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT RNP RWY 18C; LNAV MDA*** CAT AB INCREASED TO 830/1500M 842 (900 - 1500M). CAT CD INCREASED TO 830 - 2400M 842 (900 - 2400M). CHANGE ASSOCIATED ALS INOP NOTE: ***WHEN ALS INOP, INCREASE CAT AB VIS TO 3800M, RVR NA; CAT CD VIS TO 3800M.&#8203;&#8203;&#8203;"
+  },
+  {
+   "nr": "A2987/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-05T06:00:00.000Z",
+   "end": "2026-12-12T15:00:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 27 DUE TO CRANE. \r\nILS CAT I CAT A-DL INCREASED TO: CAT A 189 (201), CAT B 201 (213), \r\nCAT C 209 (221), CAT D 220 (232), CAT DL 220 (232). \r\nILS CAT II CAT A-DL INCREASED TO: CAT A (113), CAT B (130), CAT C \r\n(142), CAT D (156), CAT DL (156). \r\nREF AIP AD.2 EHAM IAC ILS CAT II AND III OR LOC RWY 27.  \r\nWHEN RVR LESS THEN 1500M AND/OR CLOUDBASE LESS THEN 300"
+  },
+  {
+   "nr": "B1404/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-11T16:00:00.000Z",
+   "end": "2026-12-11T19:30:00.000Z",
+   "text": "UAS ACT WI 250M RADIUS CENTRED ON 524632N 0065645E (EMMEN)."
+  },
+  {
+   "nr": "A3018/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-03T12:16:00.000Z",
+   "end": "2027-03-03T12:00:00.000Z",
+   "text": "TURN FROM TWY A TO TWY A15 AND TURN FROM TWY A15 TO TWY A\r\nPROHIBITED IF DISTANCE BTN OUTSIDE EDGES OF THE ACFT MAIN GEAR WHEELS\r\nIS 9M OR MORE."
+  },
+  {
+   "nr": "A3048/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-07T15:05:00.000Z",
+   "end": "2026-12-10T15:05:00.000Z",
+   "text": "RWY RESUMED NORMAL OPERATION."
+  },
+  {
+   "nr": "A3046/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-12T06:00:00.000Z",
+   "end": "2026-12-12T18:00:00.000Z",
+   "text": "CHANGE OF OPERATING MINIMA OCA(OCH) RWY 36C DUE TO CRANE. RNP\r\nLNAV/VNAV CAT A-DL INCREASED TO: CAT A 355 (367), CAT B 367 (379),\r\nCAT C 386 (398), CAT D 413 (425), CAT DL 413 (425). RNP LNAV CAT A-DL\r\nINCREASED TO: 520 (531). REF AIP AD.2 EHAM IAC RNP RWY 36C."
+  },
+  {
+   "nr": "V1070/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-12-07T17:25:00Z",
+   "end": "2026-12-22T22:59:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT ALL IAPS; &#8203;INSTRUMENT APPROACH PROCEDURE AMENDMENT ALL IAP CHANGE OF CIRCLING MINIMA OCA(OCH) DUE TO CRANE. CAT A INCREASED TO 920 - 1500M 931 (1000 - 1500M); CAT B INCREASED TO 920 - 1600M 931 (1000 - 1600M) CAT C INCREASED TO 1020 - 2400M 1031 (1100 - 2400M); CAT D INCREASED TO 1020 - 3600M 1031 (1100 - 3600M)"
+  },
+  {
+   "nr": "V1071/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-12-07T17:25:00Z",
+   "end": "2026-12-10T17:25:00Z",
+   "text": "V1071/26 NOTAMC V1064/26\nA) EHAM"
+  },
+  {
+   "nr": "A3056/26",
+   "loc": "EHVK",
+   "series": "A",
+   "start": "2026-12-07T18:30:00.000Z",
+   "end": "2026-12-10T18:30:00.000Z",
+   "text": "NEW NOTAM TO FOLLOW."
+  },
+  {
+   "nr": "A3071/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-09T06:00:00.000Z",
+   "end": "2026-12-11T16:00:00.000Z",
+   "text": "CRANE ERECTED AT PSN 521535.8N0044707.5E\r\nTRUE BEARING FROM ARP 165 DEG AND DISTANCE 5580M.\r\n279FT AMSL, MARKED AND LGTD."
+  },
+  {
+   "nr": "A3043/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-12T06:00:00.000Z",
+   "end": "2026-12-12T18:00:00.000Z",
+   "text": "CRANE ERECTED AT PSN 521821.6N 0044508.7E. TRUE BEARING FROM ARP\r\n254DEG AND DISTANCE 834M. 267FT AMSL, MARKED AND LGTD."
+  },
+  {
+   "nr": "A3057/26",
+   "loc": "EHLW",
+   "series": "A",
+   "start": "2026-12-07T18:32:00.000Z",
+   "end": "2026-12-10T18:32:00.000Z",
+   "text": "NEW NOTAM TO FOLLOW."
+  },
+  {
+   "nr": "V1067/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-12-07T17:22:00Z",
+   "end": "2026-12-10T17:22:00Z",
+   "text": "V1067/26 NOTAMC V1065/26\nA) EHAM"
+  },
+  {
+   "nr": "V1069/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-12-07T17:23:00Z",
+   "end": "2026-12-10T17:23:00Z",
+   "text": "V1069/26 NOTAMC V1063/26\nA) EHAM"
+  },
+  {
+   "nr": "V1066/26",
+   "loc": "EHAM",
+   "series": "V",
+   "start": "2026-12-07T17:22:00Z",
+   "end": "2026-12-22T22:59:00Z",
+   "text": "[US DOD PROCEDURAL NOTAM] INSTRUMENT APPROACH PROCEDURE AMENDMENT ILS OR LOC RWY 18C; S-LOC 18C** CAT AB INCREASED TO 870/1500M 882 (900 - 1500M) CAT C-D INCREASED TO 870 - 2400M 882 (900 - 2400M). CHANGE ASSOCIATED ALS INOP NOTE: **WHEN ALS INOP, INCREASE CAT AB VIS TO 4000M, RVR NA; CAT CD VIS TO 4000M."
+  },
+  {
+   "nr": "M5797/26",
+   "loc": "EHAA",
+   "series": "M",
+   "start": "2026-12-08T07:55:00.000Z",
+   "end": "2026-12-11T07:55:00.000Z",
+   "text": "TEMPORARY RESTRICTED AREA EHTRA14C CANCELLED."
+  },
+  {
+   "nr": "A3040/26",
+   "loc": "EHLE",
+   "series": "A",
+   "start": "2026-12-07T10:08:00.000Z",
+   "end": "2026-12-14T16:00:00.000Z",
+   "text": "LELYSTAD DME FRO CH51X OUT OF SERVICE."
+  },
+  {
+   "nr": "A3070/26",
+   "loc": "EHRD",
+   "series": "A",
+   "start": "2026-12-08T15:17:00.000Z",
+   "end": "2027-03-08T23:00:00.000Z",
+   "text": "INCREASED BIRD ACTIVITY ON AND AROUND AD. AN INCREASED POTENTIAL\r\nFOR BIRD STRIKES EXISTS FOR ALL INBD AND OUBD ACFT."
+  },
+  {
+   "nr": "A3072/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-09T06:00:00.000Z",
+   "end": "2026-12-11T16:00:00.000Z",
+   "text": "SIDS RWY 18L BERGI4E, KUDAD3E, LOPIK5E AND VALKO5E\r\nCHANGED DUE TO CRANE TURN ALTITUDE INCREASED TO 600FT AMSL.\r\nCRANE ERECTED AT PSN AT PSN 521535.8N0044707.5E, 3360M BEYOND TORA\r\nRWY 18L AND 670M LEFT OF EXTD RCL, 279FT AMSL, MARKED AND LGTD."
+  },
+  {
+   "nr": "B1424/26",
+   "loc": "EHAA",
+   "series": "B",
+   "start": "2026-12-11T08:00:00.000Z",
+   "end": "2026-12-11T14:00:00.000Z",
+   "text": "UAS ACT WI 920M RADIUS CENTRED ON 532504N 0065144E (EEMSHAVEN)."
+  },
+  {
+   "nr": "A3079/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-10T06:00:00.000Z",
+   "end": "2026-12-11T06:00:00.000Z",
+   "text": "TWY G BTN ACFT STAND M87 AND M91 CLSD."
+  },
+  {
+   "nr": "A3083/26",
+   "loc": "EHRD",
+   "series": "A",
+   "start": "2026-12-09T16:50:00.000Z",
+   "end": "2026-12-12T16:50:00.000Z",
+   "text": "RESUMED NORMAL OPS."
+  },
+  {
+   "nr": "A3066/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-08T13:58:00.000Z",
+   "end": "2026-12-11T13:58:00.000Z",
+   "text": "NEW NOTAM TO FOLLOW."
+  },
+  {
+   "nr": "A3067/26",
+   "loc": "EHAM",
+   "series": "A",
+   "start": "2026-12-09T22:00:00.000Z",
+   "end": "2026-12-18T05:00:00.000Z",
+   "text": "RWY 04/22 CLSD."
+  }
+ ]
+}
