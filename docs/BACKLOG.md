@@ -25,7 +25,6 @@
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md` (akkoord Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 - **#130** · 3 SP · **Routeplanner: melding bij een stop en sluiten** — melding bij de pauze midden-onder, meteen; één tik sluit de planner niet (sluiten = ✕), eerst opslaan/delen (link/PDF). Vangnet: d_route_briefing. (issue 130, 10 dec)
 - **#131** · 2 SP · **Routelijn: één rechte lijn, kleur pas bij de briefing** — plannen = dikke zwarte lijn; na Klaar per stuk groen/oranje/rood + tekst. Vangnet: d_line_dir + kleur = rbFree. (issue 130)
-- **#132** · 1 SP · **Draaipunt toestel op 25% koorde** — ook motor en ballon. Vangnet: d_ac_models. (issue 130, 10 dec)
 
 ### Epic — Heel NL (vóór Mexico 15 dec: 11–14 dec test Christian)
 - **#15** · 4 SP · **Missies heel NL** — open: Texel (elk startpunt rond PJA/CTR ligt boven water → regel voor starten boven water), Zuid-Limburg (TMA laag + hoog terrein + bebouwing), Twente (ATZ-regel eerst uit de AIP), Eelde/PJA (wacht op #13). Vangnet: mission_report --fly --ids.

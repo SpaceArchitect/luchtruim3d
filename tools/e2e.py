@@ -3525,14 +3525,16 @@ async def d_ac_models(a):  # #28 (Christian 5 dec: variant A voor zweef, motor e
           const H=m.getObjectByName('sombrero'),hv=H&&H.visible;if(H)H.visible=false;m.visible=true;r.render(v.scene,v.camera);const c1=r.info.render.calls;m.visible=false;r.render(v.scene,v.camera);const c0=r.info.render.calls;m.visible=true;if(H)H.visible=hv;
           m.updateMatrixWorld(true);const q=m.quaternion.clone(),p=m.position.clone();m.quaternion.identity();m.position.set(0,0,0);m.updateMatrixWorld(true);
           const b=new T.Box3();m.traverse(o=>{if(o.isMesh&&o.name!=='sombrero'){o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
+          let z0=1e9,z1=-1e9;const V=new T.Vector3();m.traverse(o=>{if(!o.isMesh||o.name==='sombrero')return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){V.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);const ax=Math.abs(V.x);if(ax>=.4&&ax<=.65){z0=Math.min(z0,V.z);z1=Math.max(z1,V.z);}}});
           m.quaternion.copy(q);m.position.copy(p);m.updateMatrixWorld(true);
-          return {tri:Math.round(tri),nan,vc,mesh,acc,dc:c1-c0,w:b.max.x-b.min.x}}""")
+          return {tri:Math.round(tri),nan,vc,mesh,acc,dc:c1-c0,w:b.max.x-b.min.x,cg:z1>z0?+((0-z0)/(z1-z0)).toFixed(2):null}}""")
         lo, hi = SIZE[ac]
         if r['nan']: bad.append(f"{ac}: {r['nan']} NaN-coördinaten")
         if r['vc'] < 1: bad.append(f"{ac}: geen gladde romp met vertexkleuren (variant A niet ingebouwd)")
         if r['dc'] > 3: bad.append(f"{ac}: {r['dc']} draw calls (max 3: romp + lijnen/propellerschijf)")
         if r['tri'] > 6000: bad.append(f"{ac}: {r['tri']} driehoeken (max 6000)")
         if not lo <= r['w'] <= hi: bad.append(f"{ac}: breedte {r['w']:.2f} buiten {lo}–{hi} (formaat moet gelijk blijven)")
+        if ac != 'balloon' and not (r['cg'] is not None and .18 <= r['cg'] <= .32): bad.append(f"{ac}: draaipunt op {r['cg']} van de koorde, moet ±25% (#132, Christian 10 dec)")
         if ac != 'balloon' and r['acc']: bad.append(f"{ac}: {r['acc']} driehoeken in accentkleur oranje (Christian: geen accenten)")
         print(f"    {ac}: {r}")
     await a.ev('()=>{localStorage.removeItem("l3d_hoeden")}')
