@@ -37,7 +37,6 @@
 - **#13** · 5 SP · **Status in de app** — alleen bij go: bron, geldig-tijd, opgehaald-tijd + disclaimer 'LVNL is leidend'. Tekst/kleur: CLAUDE.md grens 1; ontbreekt of > 24 u oud → zeggen. Planner rekent TRA's als actief. Vangnet: nooit-inactief, oude data, 4 vormen. (Christian 8 dec)
 
 ## P2 — daarna
-- **#122** · 1 SP · **Esc = terug naar home** — Esc sluit eerst het bovenste venster/lade, pas daarna `goHome()` (pauzeert). Niet in invoervelden. Vangnet: per venster 'Esc sluit alleen dat'; niets open → startscherm. (Christian 9 dec)
 ### Epic — Procedureel landschap
 - **#19** · 4 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, ballonplanner 1000 ft boven bebouwing t.o.v. maaiveld, hoge randen buiten het raster. Vangnet: d_relief.
 - **#20** · 3 SP · **Bodemsoorten: rest** — open: kustduinen als eigen OSM-klasse (natural=dune) i.p.v. alleen uit het hoogteraster. Vangnet: d_relief, d_smooth_flight.
