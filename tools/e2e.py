@@ -3074,7 +3074,7 @@ async def d_mission_own_time(a):  # #125 (Christian 9 dec): rond militaire CTR's
     ok(not bad, f'▶ slaat missies over buiten de openingstijden: {bad}')
     await a.ev("()=>{const v=window.__vfr;v.CUSTOM={dow:6,min:23*60,hol:false};v.TIMEMODE='custom';v.applyTime();localStorage.setItem('l3d_missies','[]');localStorage.setItem('l3d_sterren','{}')}")
     await a.fly('glider'); await a.frames(3)
-    st = await a.ev("()=>{const v=window.__vfr,T=v.MIS_T;return {mis:!!v.MISSION,on:!!v.MIS_T0,txt:document.body.innerText.includes('missietijd')}}")
+    st = await a.ev("()=>{const v=window.__vfr,t=document.getElementById('timeTxt');return {mis:!!v.MISSION,on:!!v.MIS_T0,txt:document.getElementById('banner').innerHTML.includes('missietijd')&&!!t&&t.textContent.includes('10:00')}}")  # SE: missievak ingeklapt → in de HTML + klok
     ok(st['mis'] and st['on'] and st['txt'], f'missie speelt niet op de missietijd (of zegt het niet): {st}')
     await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(3)
     back = await a.ev("()=>{const v=window.__vfr,t=document.getElementById('timeTxt');return {on:!!v.MIS_T0,lbl:t?t.textContent:''}}")
@@ -3116,7 +3116,7 @@ async def d_warn_vert(a):  # #129 (Christian 9 dec: ballon ×60 op 3500 ft kreeg
             ok(hint, f'{label}: geen hint vóór de pauze')
             cA = await a.ev('(id)=>(window.__vfr.LAYERS.find(f=>f.ident===id)||{}).cls', ident)
             ok(('klasse A' in vn) if cA == 'A' else ('klaring' in vn), f'{label}: melding voor {ident} (klasse {cA}) zegt {vn[:120]!r}: klasse A = verboden voor VFR, geen klaring')
-            ok(gap >= rate * 2 - 1 and gap <= rate * 2 + 500 / 60 * 6 + rate * 0.6 + 60, f'{label}: pauze {gap:.0f} ft onder de grens, verwacht ±{rate*2:.0f}–{rate*2+50+rate*.6:.0f} ft (2 s + uitwijken)')
+            ok(gap >= rate * 2 - 1 and gap <= rate * 2.25 + 500 / 60 * 6 + rate * 0.6 + 60, f'{label}: pauze {gap:.0f} ft onder de grens, verwacht ±{rate*2:.0f}–{rate*2+50+rate*.6:.0f} ft (2 s + uitwijken)')
 
 async def d_esc(a):  # #122 (Christian 9 dec: 'Esc is terug naar home'). Klassen: (1) Esc sluit alleen het bovenste venster (⚙, sonde), niet meteen alles;
     # (2) niets open → startscherm, vliegend gepauzeerd; (3) in een invoerveld doet Esc niets; (4) missieoverzicht: Esc sluit alleen dat.
@@ -3312,7 +3312,7 @@ async def d_les_maken(a):  # les-link deel 2 (Boyd 8 dec): de instructeur maakt 
     ok(m['z'] < 1 and 8 <= m['x'] <= m['W'] - 8 and 56 <= m['y'] <= m['H'] - 8 and not m['inCard'], f'gekozen plek niet zichtbaar naast of boven de lesmaker: {m}')
     prev = await a.ev('()=>document.querySelector("#lesMk .lmgood").textContent')
     e = await a.ev('''()=>{const v=window.__vfr,s=v.LSM.stops[0],col=v.featsAt(s.x,s.n).filter(f=>f.layer!=='LFA'),at=v.applies(col,s.alt),pr=at.find(f=>f.layer==='P'||f.layer==='R'),g=v.governing(at);
-      return pr?'helemaal niet':(g&&['A','B','C','D'].includes(g.cls))?'klaring vragen':'vrij'}''')
+      return pr?'helemaal niet':(g&&['A','B','C','D'].includes(g.cls))?'klaring vragen':at.some(f=>v.rmzLive(f))?'eerst oproepen':'geen klaring nodig'}  /* issue 131 */''')
     ok(e in prev, f"voorbeeld in de maker '{prev}' ≠ sonde '{e}'")
     # naam (vijandig) en vaste tijd
     async def box(tag):

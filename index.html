@@ -1835,7 +1835,7 @@ function sim(dt){
 function placePlane(){
   const py=PLANE.alt*FT*EXAG,fly=MODE==='fly';
   for(const [k,m] of Object.entries(models))m.visible=CHOSEN&&k===ACTYPE;
-  const m=models[ACTYPE];sombAttach();sombTick();m.position.set(PLANE.x,py+.05,-PLANE.n);m.rotation.order='YXZ';m.rotation.set(PLANE.pitch,-PLANE.hdg*Math.PI/180,-PLANE.bank);
+  const m=models[ACTYPE];sombAttach();sombTick();m.position.set(PLANE.x,py+.05,-PLANE.n);m.rotation.order='YXZ';m.rotation.set(PLANE.pitch,-PLANE.hdg*Math.PI/180,-PLANE.bank);{const dz=m.userData.cgDz||0;if(dz){const h=PLANE.hdg*Math.PI/180,k=dz*m.scale.x;m.position.x+=Math.sin(h)*k;m.position.z-=Math.cos(h)*k;}}/* #132: draaipunt op 25% koorde, maar het toestel blijft op dezelfde plek in beeld (camera/labels ongewijzigd) */
   drop.visible=shadow.visible=CHOSEN;
   const a=drop.geometry.attributes.position;a.setXYZ(0,PLANE.x,py,-PLANE.n);a.setXYZ(1,PLANE.x,0,-PLANE.n);a.needsUpdate=true;lineDist2(drop);
   shadow.position.set(PLANE.x,.02,-PLANE.n);
@@ -2098,7 +2098,7 @@ function misScore(fl){// #31 (4 dec): 5 sterren, elk los te halen: ⭐ gehaald �
     [!miss&&!MRT.length,miss?'radio: '+miss:MRT.length?'radio: '+MRT[0]:CLR.size?'radio goed':'radio: niets verplicht'],
     [!MNEAR,MNEAR?`${MNEAR.d} ft ${MNEAR.side} ${short(MNEAR.f)} (marge 200 ft)`:'200 ft marge']];
   const n=S.filter(x=>x[0]).length;return {n,S,txt:`${n}/5 ⭐ <span class="stars">`+S.map(([ok,t])=>`<span class="${ok?'son':'soff'}">${ok?'⭐':'☆'} ${t}</span>`).join('')/* scheidingsteken via CSS (#93: op smalle schermen alleen tussen de zichtbare gemiste sterren) */+'</span>'};}
-const MIS_ORDER=['vught','tmag','assen','terlet','volkel','gouda','maldeng','torens','volkelm','tmam','gilze','lichtstad','kooy','harlingen','arnhem','lely','peel','groningen','teuge','rotterdam','bwaal','boost','bvught','bmaas','bassen','bwijk','bgilze','btra'];// gemeten zwaarte (25 nov): keerpunten + meldingen + klaring + hoogtewissel + afstand; zie docs/MISSIES.md
+const MIS_ORDER=['vught','tmag','assen','terlet','volkel','gouda','maldeng','torens','volkelm','tmam','gilze','lichtstad','kooy','harlingen','arnhem','lely','peel','groningen','teuge','rotterdam','twente','vaals','bwaal','boost','bvught','bmaas','bassen','bwijk','bgilze','btra'];// gemeten zwaarte (25 nov): keerpunten + meldingen + klaring + hoogtewissel + afstand; zie docs/MISSIES.md
 const misSeries=ac=>MISSIONS.filter(m=>m.ac===ac).sort((a,b)=>a.lvl-b.lvl||((MIS_ORDER.indexOf(a.id)+1)||999)-((MIS_ORDER.indexOf(b.id)+1)||999));// opdracht B: makkelijk → medium → pittig
 /* #88 (Christian 6 dec, #41): door naar de volgende missie pas met ≥ 4 van de 5 ⭐ (harde eis). 'Doel' en 'geen overtreding' zijn al verplicht (anders niet gehaald). Gehaald zonder score (oude opslag, vóór #31) telt als door. */
 const MIS_PASS=4,misPassed=(id,done=misDone(),st=misStars())=>done.includes(id)&&!(st[id]<MIS_PASS);
@@ -2564,7 +2564,7 @@ let V_HINT='';let NOTICE_PREV='';function hudTick(){if(MISSION&&MODE==='fly'){co
      /* #129 (Christian 9 dec: ballon ×60 op 3500 ft kreeg al een melding voor de TMA vanaf FL065): de vooruitblik was max. stijgsnelheid × tempo × 6 s (tot 3000 ft),
         hoe langzaam je ook stijgt. Nu twee trappen: vroeg (zelfde vooruitblik) alleen een hint zonder pauze; pauze pas als je met je échte stijg-/daalsnelheid binnen
         2 s + uitwijktijd de grens raakt (uitwijken: zweef/motor ±0,5 s toets loslaten, ballon ±2 × de traagheid). */
-     const vRate=ACTYPE==='balloon'?Math.abs(PLANE.vs)*AC.balloon.fpm/60:(cl?AC[ACTYPE].fpm/60:0),vStop=ACTYPE==='balloon'?vRate*2*BAL_TAU:vRate*.5*TEMPO(),dzP=Math.max(50,vRate*TEMPO()*2+vStop);
+     const vRate=ACTYPE==='balloon'?Math.abs(PLANE.vs)*AC.balloon.fpm/60:(cl?AC[ACTYPE].fpm/60:0),vStop=ACTYPE==='balloon'?vRate*2*BAL_TAU:vRate*.5*TEMPO(),dzP=Math.max(50,vRate*TEMPO()*2.25+vStop);/* +0,25 s: één trage frame (WebKit-CI ×60 kwam op 1,96 s) mag de 2 s niet opeten */
      if(cl&&PLANE.alt>0&&!PAUSED&&!RELAX&&!NOTICE){const dz=Math.max(150,Math.min(3000,AC[ACTYPE].fpm/60*TEMPO()*6)),here2=applies(COLUMN,Math.max(0,PLANE.alt+cl*dz)),g2=governing(here2),gN=governing(INSIDE);let vf=null;
       if(needsClr(g2)&&!cleared(g2)&&g2!==gN&&(!needsClr(gN)||((AIPINFO[g2.ident]||{}).freq!==(AIPINFO[gN.ident]||{}).freq)))vf={f:g2,clr:true};
       else{const fs=here2.filter(f=>!INSIDE.includes(f)&&(WARN_LAYERS.includes(f.layer)||(f.layer==='TMZ'&&!TMZ_FREE(f))));if(fs.length)vf={f:fs[0]};}
