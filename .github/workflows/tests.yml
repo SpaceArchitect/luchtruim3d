@@ -40,7 +40,8 @@ jobs:
           elif [ "${{ github.event_name }}" = push ] && [ -n "${{ github.event.before }}" ] && ! echo "${{ github.event.before }}" | grep -q '^0*$'; then BASE=${{ github.event.before }}; HEAD=${{ github.sha }};
           else echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           F=$(git diff --name-only "$BASE" "$HEAD" || echo FOUT); echo "$F"
-          if [ -z "$F" ] || echo "$F" | grep -qvE '^(docs/.*|[^/]*\.md)$'; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
+          # #116 (9 dec, PR 91): lege diff (bv. main → develop met alleen merge-commits, zelfde inhoud) = niets te testen → code=false (was: 60 min testpoort)
+          if [ -z "$F" ]; then echo "code=false" >> "$GITHUB_OUTPUT"; elif echo "$F" | grep -qvE '^(docs/.*|[^/]*\.md)$'; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
 
   suite:
     needs: changes
