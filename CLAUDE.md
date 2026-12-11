@@ -114,7 +114,7 @@ we zo op: **hoe dichter bij de gebruiker, hoe strenger.**
 | Commit op een werkbranch | `--quick` |
 | Publiceren naar `main` | de volledige suite (`e2e.py`, ±40 min), alle 4 schermvormen |
 | Raakt het sensoren of touch (kantelen, gebaren, draaien)? | test met *realistische* ruis (±5° trillende hand), en Christian test op zijn telefoon vóór of direct na live |
-| Nieuwe AIRAC (elke 28 dagen, donderdag) | `git fetch origin data/lvnl data/eaip` → `python tools/build_airspace.py --check` en `python tools/aip_check.py`, daarna **`python tools/mission_report.py --fly --gen 8`** en `e2e.py -k "uitvliegen|generator"`: elke vaste missie moet nog gehaald worden (de app slaat een onhaalbare missie wel over, maar dan mist er een leerdoel) |
+| Nieuwe AIRAC (elke 28 dagen, donderdag) | `git fetch origin data/lvnl data/eaip` → `python tools/build_airspace.py --bbox … --check` en `python tools/aip_check.py`, daarna **`python tools/mission_report.py --fly --gen 8`** en `e2e.py -k "uitvliegen|generator"`: elke vaste missie moet nog gehaald worden (de app slaat een onhaalbare missie wel over, maar dan mist er een leerdoel) |
 | Na publicatie, als de pc bereikbaar is | open de live site in Chrome; anders controleer je de Pages-deploy via GitHub |
 
 **Teststrategie (Christian 28 nov, na te veel bugs en terugkerende oude bugs):**
