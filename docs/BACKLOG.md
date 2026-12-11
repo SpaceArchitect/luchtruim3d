@@ -33,7 +33,7 @@
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen.*
 - **#11** · 1 SP · **Spike publieke NOP** — voorwaarden: geen verspreiding zonder toestemming. Christian 9 dec: vanaf 23 dec tonen, ook zonder antwoord; weigering → eerst naar hem. Daarna techniek (GWT-RPC/NM B2B) + vangnet tegen stil breken.
-- **#12** · 4 SP · **Action data-aup** — mag nu (zie #11): EAUP dagelijks na ±16 UTC, EUUP's hooguit 1×/uur, alleen EH. Vangnet: elke AUP-naam gekoppeld aan een volume.
+- **#12** · 1 SP · **Action data-aup** — gebouwd 11 dec (fetch_aup.js, check_aup.py, data-aup.yml); draait pas vanaf `main`. Open: EAUP van morgen staat niet in de publieke lijst (draft-dienst?), EUUP vervangt of vult aan → nalezen (ATFCM Users Manual). Vangnet: exit 2 bij lege tabel, onbekende namen gemeld.
 - **#13** · 5 SP · **Status in de app** — alleen bij go: bron, geldig-tijd, opgehaald-tijd + disclaimer 'LVNL is leidend'. Tekst/kleur: CLAUDE.md grens 1; ontbreekt of > 24 u oud → zeggen. Planner rekent TRA's als actief. Vangnet: nooit-inactief, oude data, 4 vormen. (Christian 8 dec)
 
 ## P2 — daarna
