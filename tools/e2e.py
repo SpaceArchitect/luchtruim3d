@@ -1888,15 +1888,19 @@ async def d_label_range(a):  # Christian 5 dec: ver uitgezoomd in de kaart allee
     bad = await a.ev(FAR, r['near'] * 1.06)
     ok(not bad, f'kaart: labels voorbij de mist: {bad}')
     # Christian 12 dec: vliegend 'dichtbij meer labels, verder minder; voorbij de horizon sowieso geen' (vervangt de vaste 40 km). Klassen, op laag én hoog:
-    # (1) geen label voorbij de horizon (3,83·√h[m] km); (2) geen niet-luchtruimlabel verder dan R/prio km (R groeit met de hoogte); (3) laag: ≥ 2 labels binnen 15 km en dichtbij ≥ ver.
+    # (1) geen label voorbij de horizon (3,83·√h[m] km); (2) geen niet-luchtruimlabel verder dan R/prio km (R groeit met de hoogte); (3) laag op desktop: ≥ 2 labels binnen 15 km en dichtbij ≥ ver (telefoon: de stuurknoppen bedekken de grond dichtbij, labels mogen daar niet onder).
     await a.fly('glider'); await a.frames(10)
     for alt in (300, 6500):
         await a.ev(f'()=>{{const v=window.__vfr;const [x,n]=v.proj(5.55,51.95);Object.assign(v.PLANE,{{x,n,alt:{alt},hdg:250}});v.NOTICE="";v.PAUSED=true}}'); await a.frames(12)
+        for _ in range(40):  # CI (p7, 12 dec): dorpsnamen komen uit tegels die op een trage runner later laden → wachten tot de tegels er zijn, niet de eis verlagen
+            if await a.ev("()=>!Object.values(window.__vfr.TILE_ST).some(t=>t.state==='loading')"): break
+            await a.wait(250); await a.frames(2)
+        await a.frames(6)
         r = await a.ev('''(alt)=>{const v=window.__vfr,c=v.camera.position,H=3.83*Math.sqrt(Math.max(30,alt*.3048)),o={beyond:[],dens:[],near:0,far:0,H:Math.round(H)};
           const R=80+alt*.3048*.04;for(const L of v.labels){if(!L.show||L.isGoal)continue;const d=L.pos3().distanceTo(c),q=L.pos3(),g=Math.hypot(q.x-v.PLANE.x,-q.z-v.PLANE.n);if(g<15)o.near++;if(g>30)o.far++;
             if(d>H*1.06)o.beyond.push(L.el.textContent.slice(0,20)+' '+Math.round(d));if(!L.isAir&&!L.isPin&&L.prio>0&&g>R/L.prio*1.1)o.dens.push(L.el.textContent.slice(0,20)+' '+Math.round(g)+'>'+Math.round(R/L.prio));}
           o.beyond=o.beyond.slice(0,4);o.dens=o.dens.slice(0,4);return o}''', alt)
-        ok(not r['beyond'] and not r['dens'] and (alt > 1000 or (r['near'] >= 2 and r['near'] >= r['far'])), f'vliegen op {alt} ft: labeldichtheid/horizon klopt niet: {r}')
+        ok(not r['beyond'] and not r['dens'] and (alt > 1000 or a.form != 'desk' or (r['near'] >= 2 and r['near'] >= r['far'])), f'vliegen op {alt} ft: labeldichtheid/horizon klopt niet: {r}')
 
 async def d_buttons_free(a):  # #72 (Christian 5 dec, desktop): sondelade over de knop 'Route' rechtsboven. Klasse: met de sonde open is van elke zichtbare knop
     # in de bovenbalk elke hoek vrij (niet onder een lade of menu), op elke vorm.
