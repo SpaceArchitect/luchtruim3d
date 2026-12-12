@@ -24,7 +24,7 @@
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md` (akkoord Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 - **#130** · 3 SP · **Routeplanner: melding bij een stop en sluiten** — melding bij de pauze midden-onder, meteen; één tik sluit de planner niet (sluiten = ✕), eerst opslaan/delen (link/PDF). Vangnet: d_route_briefing. (issue 130, 10 dec)
-- **#131** · 2 SP · **Routelijn: één rechte lijn, kleur pas bij de briefing** — plannen = dikke zwarte lijn; na Klaar per stuk groen/oranje/rood + tekst. Vangnet: d_line_dir + kleur = rbFree. (issue 130)
+- **#131** · 1 SP · **Routelijn: kleur pas bij de briefing** — gebouwd als variant `?route=kleur` (12 dec); wacht op Christians ja → standaard + test kleur per stuk = rbAnalyze. (issue 130)
 
 ### Epic — Heel NL (vóór Mexico 15 dec: 11–14 dec test Christian)
 - **#15** · 4 SP · **Missies heel NL** — open: Texel (elk startpunt rond PJA/CTR ligt boven water → regel voor starten boven water), Zuid-Limburg (TMA laag + hoog terrein + bebouwing), Twente (ATZ-regel eerst uit de AIP), Eelde/PJA (wacht op #13). Vangnet: mission_report --fly --ids.
