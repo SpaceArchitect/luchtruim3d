@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#124** terrein laag (A55) · 2. **#118** herkenningspunten · 3. **#136** labels kaart · 4. **#101/#5** fps · 5. **#15** missies heel NL
+1. **#1** AIRAC-wissel 24 dec · 2. **#13** EAUP tonen (vanaf 23 dec) · 3. **#124** terrein laag (eerst ontwerpnotitie) · 4. **#101/#5** fps A55 · 5. **#15** Texel (villages)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -19,21 +19,19 @@
 ### Bugs
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen afmaken (compileAsync scène+mist, initTexture, render zonder culling); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
-- **#124** · 5 SP · **Terrein laag bij de grond onecht** — oorzaak (11 dec): reliëf 250 m fijn, grondraster `region` 1,6 km, bos/zand/heide alleen op hun eigen hoekpunten verhoogd → koorden door heuvels, bomen (exact terrH) zweven of zakken weg. Richting: grondraster dat meeschuift (fijn dichtbij, grof ver = LOD), bodemsoort uit een masker (zoals de boskaart) i.p.v. losse vlakken; zicht = horizon. Vangnet: grond = terrH op elk punt, fps A55. (Christian 9 dec)
+- **#124** · 5 SP · **Terrein laag bij de grond onecht** — oorzaak in LOG (11 dec). Eerst ontwerpnotitie met opties + kosten op de A55, Christian kiest (12 dec). Richting: meeschuivend grondraster (LOD), bodemsoort uit een masker; zicht = horizon. Vangnet: grond = terrH, fps A55. (Christian 9 dec)
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md` (akkoord Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 - **#130** · 1 SP · **Routeplanner: route opslaan/delen als PDF** — melding midden-onder, klikbeveiliging en 'Vorige route' klaar 12 dec; deellink bestaat al; PDF? Eerst vragen of de link volstaat. (issue 130)
 
-- **#136** · 1 SP · **Labels kaartmodus dichtheid** — vliegend klaar (12 dec: dichtbij meer, ver minder, horizon); kaart laag/schuin bekeken nog op zoom-mist. Vangnet: d_label_range kaart. (Christian 12 dec)
-
-### Epic — Heel NL (vóór Mexico 15 dec: 11–14 dec test Christian)
+### Epic — Heel NL
 - **#15** · 3 SP · **Missies heel NL** — open: Texel (12 dec onderzocht: vanaf het noorden te dicht op de PJA, andere kanten kruisen hem niet → doel ten noorden van de PJA nodig, bv. De Cocksdorp; dorpen (OSM village) staan niet in de tegels/plaatsen.txt → eerst osm_pbf_tiles + data-osm-nl uitbreiden met villages; starten boven water: opt-in water:true ±12 km van land), Eelde/PJA (wacht op #13). Vangnet: mission_report --fly --ids.
 - **#16** · 6 SP · **Herkenningspunten heel NL** — bruggen, knooppunten, velden, hoge bouwwerken, steden/dorpen per tegel (data-osm-nl), dichtheid per zoomniveau; ook Nelson Mandelabrug en Maasbrug Venlo. Vangnet: d_bridges/d_landmarks. (Christian 26 nov)
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen.*
-- **#11** · 1 SP · **Spike publieke NOP** — voorwaarden: geen verspreiding zonder toestemming. Christian 9 dec: vanaf 23 dec tonen, ook zonder antwoord; weigering → eerst naar hem. Daarna techniek (GWT-RPC/NM B2B) + vangnet tegen stil breken.
+- **#11** · 1 SP · **NOP: toestemming** — techniek opgelost (#12, headless, 12 dec). Open: voorwaarden verbieden verspreiden zonder schriftelijke toestemming; mail NOP Office 9 dec. Christian: vanaf 23 dec tonen, ook zonder antwoord; weigering → eerst naar hem.
 - **#12** · 1 SP · **Action data-aup** — live 12 dec (data-aup elk uur 06–20 UTC → data/aup). Open: EAUP van morgen staat niet in de publieke lijst (draft-dienst?), EUUP vervangt of vult aan → nalezen (ATFCM Users Manual). Vangnet: exit 2 bij lege tabel, onbekende namen gemeld.
-- **#13** · 5 SP · **Status in de app** — alleen bij go: bron, geldig-tijd, opgehaald-tijd + disclaimer 'LVNL is leidend'. Tekst/kleur: CLAUDE.md grens 1; ontbreekt of > 24 u oud → zeggen. Planner rekent TRA's als actief. Vangnet: nooit-inactief, oude data, 4 vormen. (Christian 8 dec)
+- **#13** · 5 SP · **Status in de app (vanaf 23 dec, go Christian 9 dec)** — uit data/aup: bron, geldig-tijd, opgehaald-tijd + disclaimer 'LVNL is leidend'. Tekst/kleur: CLAUDE.md grens 1; ontbreekt of > 24 u oud → zeggen. Planner rekent TRA's als actief. Vangnet: nooit-inactief, oude data, 4 vormen. (Christian 8 dec)
 
 ## P2 — daarna
 ### Epic — Procedureel landschap
@@ -77,7 +75,7 @@
 - **#78** · 6 SP · **Scorebord uitdaging van vandaag** — nickname per inzending, geen IP's bewaren, woordenlijst LDNOOBW in de Worker + meldknop, missie van de dag vastleggen bij eerste opvraag. Via de Worker van #36. (Christian 5 dec)
 
 ### Overig
-- **#64** · 1 SP · **Mijlpaal: delen met de RT-groep** — Claude geeft een seintje als de app klaar is: eerste indruk op de telefoon goed (#7), testpoort groen, feedbackweg (#36), disclaimer. Hele club: na heel NL en de rondleiding (#23); informatieavond feb/mrt. (Christian 3 dec)
+- **#64** · 1 SP · **Mijlpaal: delen met de RT-groep** — Claude geeft een seintje als de app klaar is: eerste indruk op de telefoon goed, testpoort groen, feedbackweg (#36), disclaimer. Hele club: na heel NL en de rondleiding (#23); informatieavond feb/mrt. (Christian 3 dec)
 - **#36** · 6 SP · **Feedbackkanaal route A** — Worker → GitHub-issues, e-mail privé, "Vlieg je zelf?", + stappenplan Cloudflare/token voor Christian. (OPDRACHT-23nov §I)
 - **#37** · 3 SP · **Vindbaarheid 'educatie'** — klaar op `wip/vindbaar-28nov` (over.html, robots, sitemap, JSON-LD). **Wacht op Christians akkoord over over.html** (privacytekst). Rest: favicon, manifest. (OPDRACHT-23nov §J)
 - **#39** · 2 SP · **Cookieloze teller** — opties naast elkaar, Christian kiest; + privacytekst. (OPDRACHT-23nov §F)
