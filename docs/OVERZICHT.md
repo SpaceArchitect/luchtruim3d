@@ -12,7 +12,6 @@
 - **Issue 93**: sondestip staat op het reliëf; Malden = twee gebieden (model + zweef), elk met eigen AIP-link
 
 ## Wacht op jou
-- PR 135 (testpoort 4 delen per vorm): mag ik mergen op jouw akkoord, of wachten op Boyd?
 - Issue 130: route als **PDF** nodig, of is de deellink genoeg?
 - Correctiemail NOP Office · Aviosim · BrowserStack in februari
 
