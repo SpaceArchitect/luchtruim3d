@@ -4,11 +4,11 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #134**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #137**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#124** terrein laag (A55) · 2. **#130** routeplanner (UX) · 3. **#121** sonde-lade korter + AIP-links · 4. **#118** herkenningspunten · 5. **#15** missies heel NL (vóór 15 dec)
+1. **#124** terrein laag (A55) · 2. **#130** routeplanner-melding · 3. **#136** labels kaart · 4. **#118** herkenningspunten · 5. **#15** missies heel NL
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -20,11 +20,11 @@
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen afmaken (compileAsync scène+mist, initTexture, render zonder culling); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
 - **#124** · 5 SP · **Terrein laag bij de grond onecht** — oorzaak (11 dec): reliëf 250 m fijn, grondraster `region` 1,6 km, bos/zand/heide alleen op hun eigen hoekpunten verhoogd → koorden door heuvels, bomen (exact terrH) zweven of zakken weg. Richting: grondraster dat meeschuift (fijn dichtbij, grof ver = LOD), bodemsoort uit een masker (zoals de boskaart) i.p.v. losse vlakken; zicht = horizon. Vangnet: grond = terrH op elk punt, fps A55. (Christian 9 dec)
-- **#121** · 3 SP · **Sonde-lade: muur tekst** — per gebied kop + `klasse · onder–boven` + één zin + link `AIP ENR x.y ↗` via `aipRef()` (fragment 'NAAM (IDENT)', #96: GLD ≠ UAV). TRA/TSA-uitleg één keer onderaan. Vangnet: lengte per item, elk item een AIP-link, geen dubbele zinnen, fragment uniek per ident. (Christian 9 dec)
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md` (akkoord Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
-- **#130** · 3 SP · **Routeplanner: melding bij een stop en sluiten** — melding bij de pauze midden-onder, meteen; één tik sluit de planner niet (sluiten = ✕), eerst opslaan/delen (link/PDF). Vangnet: d_route_briefing. (issue 130, 10 dec)
-- **#131** · 1 SP · **Routelijn: kleur pas bij de briefing** — gebouwd als variant `?route=kleur` (12 dec); wacht op Christians ja → standaard + test kleur per stuk = rbAnalyze. (issue 130)
+- **#130** · 2 SP · **Routeplanner: melding bij een stop** — melding bij de pauze midden-onder, meteen (niet vervagen); opslaan/delen (link bestaat, PDF?). Klikbeveiliging + 'Vorige route' klaar 12 dec. Vangnet: d_route_briefing. (issue 130)
+
+- **#136** · 1 SP · **Labels kaartmodus dichtheid** — vliegend klaar (12 dec: dichtbij meer, ver minder, horizon); kaart laag/schuin bekeken nog op zoom-mist. Vangnet: d_label_range kaart. (Christian 12 dec)
 
 ### Epic — Heel NL (vóór Mexico 15 dec: 11–14 dec test Christian)
 - **#15** · 4 SP · **Missies heel NL** — open: Texel (elk startpunt rond PJA/CTR ligt boven water → regel voor starten boven water), Zuid-Limburg (TMA laag + hoog terrein + bebouwing), Twente (ATZ-regel eerst uit de AIP), Eelde/PJA (wacht op #13). Vangnet: mission_report --fly --ids.
