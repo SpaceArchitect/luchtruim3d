@@ -26,7 +26,7 @@
 - **#136** · 1 SP · **Labels kaartmodus dichtheid** — vliegend klaar (12 dec: dichtbij meer, ver minder, horizon); kaart laag/schuin bekeken nog op zoom-mist. Vangnet: d_label_range kaart. (Christian 12 dec)
 
 ### Epic — Heel NL (vóór Mexico 15 dec: 11–14 dec test Christian)
-- **#15** · 3 SP · **Missies heel NL** — open: Texel (12 dec onderzocht: vanaf het noorden te dicht op de PJA, andere kanten kruisen hem niet → doel ten noorden van de PJA nodig, bv. De Cocksdorp; dorpen (OSM village) staan niet in plaatsen.txt → eerst villages uit de tegels; starten boven water: opt-in water:true ±12 km van land), Eelde/PJA (wacht op #13). Vangnet: mission_report --fly --ids.
+- **#15** · 3 SP · **Missies heel NL** — open: Texel (12 dec onderzocht: vanaf het noorden te dicht op de PJA, andere kanten kruisen hem niet → doel ten noorden van de PJA nodig, bv. De Cocksdorp; dorpen (OSM village) staan niet in de tegels/plaatsen.txt → eerst osm_pbf_tiles + data-osm-nl uitbreiden met villages; starten boven water: opt-in water:true ±12 km van land), Eelde/PJA (wacht op #13). Vangnet: mission_report --fly --ids.
 - **#16** · 6 SP · **Herkenningspunten heel NL** — bruggen, knooppunten, velden, hoge bouwwerken, steden/dorpen per tegel (data-osm-nl), dichtheid per zoomniveau; ook Nelson Mandelabrug en Maasbrug Venlo. Vangnet: d_bridges/d_landmarks. (Christian 26 nov)
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
