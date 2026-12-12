@@ -1,6 +1,9 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 12 dec 2026, ±14:15.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 12 dec 2026, ±22:00.*
+
+## Live sinds 12 dec ±22:00
+- Nieuw **linkvoorbeeld** (WhatsApp e.d.): zweefvliegtuig in het nieuwe model, nieuwe UI, zelfde plek boven Nijmegen
 
 ## Live sinds 12 dec ±03:30
 - Je issues 129–131 (nachtmodus, FL045, RMZ-les, routelijnen, spatie), Esc, missies op eigen tijd, minder meldingen bij stijgen, Twente + Zuid-Limburg. EAUP/EUUP worden elk uur opgehaald (nog niet getoond). 
@@ -12,6 +15,7 @@
 - **Issue 93**: sondestip staat op het reliëf; Malden = twee gebieden (model + zweef), elk met eigen AIP-link
 
 ## Wacht op jou
+- Werkblokkade luchtruim3d.nl: herclassificatie 'Education' aanvragen (blokkadepagina noemt de filter) of IT-ticket
 - Issue 130: route als **PDF** nodig, of is de deellink genoeg?
 - Correctiemail NOP Office · Aviosim · BrowserStack in februari
 

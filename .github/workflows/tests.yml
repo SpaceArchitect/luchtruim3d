@@ -1,6 +1,6 @@
 name: tests
 # Testpoort (BACKLOG #55, Boyd 4 dec): de volledige suite (tools/e2e.py) op elke PR en push naar develop en main.
-# 4 schermvormen x 3 shards parallel, plus de twee zware vormonafhankelijke tests als eigen job.
+# 4 schermvormen x 4 shards parallel (#116, 9 dec: 3 shards liepen tegen de 60 min), plus de twee zware vormonafhankelijke tests als eigen job.
 # Vorm 'se' (iPhone SE) draait in WebKit, de engine van elke iPhone-browser (BACKLOG #10).
 # De job 'testpoort' is de ene check die Christian in de branchbescherming van main verplicht zet:
 # dan kan er niets naar main (= live) zonder groen.
@@ -40,19 +40,20 @@ jobs:
           elif [ "${{ github.event_name }}" = push ] && [ -n "${{ github.event.before }}" ] && ! echo "${{ github.event.before }}" | grep -q '^0*$'; then BASE=${{ github.event.before }}; HEAD=${{ github.sha }};
           else echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           F=$(git diff --name-only "$BASE" "$HEAD" || echo FOUT); echo "$F"
-          if [ -z "$F" ] || echo "$F" | grep -qvE '^(docs/.*|[^/]*\.md)$'; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
+          # #116 (9 dec, PR 91): lege diff (bv. main → develop met alleen merge-commits, zelfde inhoud) = niets te testen → code=false (was: 60 min testpoort)
+          if [ -z "$F" ]; then echo "code=false" >> "$GITHUB_OUTPUT"; elif echo "$F" | grep -qvE '^(docs/.*|[^/]*\.md)$'; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
 
   suite:
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    name: ${{ matrix.form }} ${{ matrix.shard }}/3
+    name: ${{ matrix.form }} ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
     timeout-minutes: 60  # desk 2/3 duurt ±40–45 min; 45 gaf afbrekingen zonder rode test (PR 52/53, 7 dec)
     strategy:
       fail-fast: false
       matrix:
         form: [desk, p7, p7l, se]
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -68,7 +69,7 @@ jobs:
           E2E_SHOTS: ${{ runner.temp }}/shots
         run: |
           WK=""; [ "${{ matrix.form }}" = se ] && WK="--webkit se"
-          K="${{ inputs.k }}"; python -u tools/e2e.py --forms ${{ matrix.form }} --shard ${{ matrix.shard }}/3 --skip-logic $WK ${K:+-k "$K"}
+          K="${{ inputs.k }}"; python -u tools/e2e.py --forms ${{ matrix.form }} --shard ${{ matrix.shard }}/4 --skip-logic $WK ${K:+-k "$K"}
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
