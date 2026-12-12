@@ -1,0 +1,90 @@
+{
+ "dag": "2026-12-12",
+ "faa_run": "2026-12-12T06:14:06Z",
+ "venster": [
+  "2026-12-12T06:14:06Z",
+  "2026-12-12T06:15:34Z"
+ ],
+ "easyvfr_eh": 160,
+ "faa_eh_geldig": 208,
+ "gemeenschappelijk": 158,
+ "gaten_faa_mist": [
+  {
+   "nr": "B1294/26",
+   "nof": "EHAM",
+   "q": "QMDCH",
+   "pub": "2026-11-13T10:26:05Z"
+  },
+  {
+   "nr": "M2070/25",
+   "nof": "EHMC",
+   "q": "QLEXX",
+   "pub": "2025-05-18T15:22:34Z"
+  }
+ ],
+ "alleen_easyvfr_na_faa_run": [],
+ "alleen_faa": [
+  "A1873/26",
+  "A2421/26",
+  "A2422/26",
+  "A2510/26",
+  "A2512/26",
+  "A2513/26",
+  "A3077/26",
+  "A3083/26",
+  "A3095/26",
+  "A3097/26",
+  "A3106/26",
+  "A3109/26",
+  "A3111/26",
+  "A3114/26",
+  "A3116/26",
+  "A3117/26",
+  "A3118/26",
+  "A3120/26",
+  "A3121/26",
+  "B1128/26",
+  "B1248/26",
+  "B1426/26",
+  "B1433/26",
+  "B879/26",
+  "M4765/26",
+  "M5801/26",
+  "M5804/26",
+  "M5805/26",
+  "M5806/26",
+  "M5807/26",
+  "M5808/26",
+  "V1035/26",
+  "V1066/26",
+  "V1068/26",
+  "V1070/26",
+  "V891/26",
+  "V924/26",
+  "V925/26",
+  "V933/26",
+  "V956/26",
+  "V978/26",
+  "V979/26",
+  "V980/26",
+  "V987/26",
+  "Z280/26",
+  "Z282/26",
+  "Z284/26",
+  "Z296/26",
+  "Z297/26",
+  "Z298/26"
+ ],
+ "easyvfr_records": 1289,
+ "licentie": {
+  "scope": "static",
+  "unavailable": [
+   {
+    "field": "easyvfr.dynamicAirspaceMapping",
+    "reason": "licence_required",
+    "detail": "Activation status and schedules (`easyvfr.dynamicAirspaceMapping`) need the `dynam` scope and a Live licence (paid or trial)."
+   }
+  ]
+ },
+ "oordeel": "GATEN"
+}
