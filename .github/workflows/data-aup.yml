@@ -1,0 +1,30 @@
+name: data-aup
+# #12 (Christian 9 dec): EAUP/EUUP uit de publieke NOP (EUROCONTROL), alleen EH, naar branch data/aup (geschiedenis blijft). Nog NIET getoond in de app
+# (tonen vanaf 23 dec, #13). Ritme: EAUP van morgen na ±16 UTC, EUUP's hooguit 1×/uur overdag. Raakt main/live niet.
+# Vangnet: fetch_aup.js exit 2 als het portaal geen tabel/kolommen/regels geeft (stil breken = rode run); check_aup.py meldt onbekende gebiedsnamen.
+on:
+  schedule: [{cron: '20 6-20 * * *'}]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: {group: data-aup, cancel-in-progress: false}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Playwright
+        run: npm i -s playwright@1.49.1 && npx -y playwright@1.49.1 install --with-deps chromium
+      - name: EAUP/EUUP ophalen
+        run: node tools/fetch_aup.js
+      - name: Namen koppelen aan volumes
+        continue-on-error: true
+        run: python3 tools/check_aup.py aup/*.json | tee aup/check.txt
+      - name: Naar branch data/aup (geschiedenis blijft)
+        run: |
+          git config user.name "luchtruim3d-bot"; git config user.email "bot@luchtruim3d.nl"
+          mkdir -p /tmp/a && cp aup/* /tmp/a/ && rm -rf aup
+          if git ls-remote --exit-code origin data/aup >/dev/null; then git fetch -q origin data/aup && git checkout -q -B data/aup FETCH_HEAD; else git checkout -q --orphan data/aup && git rm -rq --cached . && git clean -fdq -e node_modules; fi
+          mkdir -p aup && cp /tmp/a/* aup/ && git add -f aup
+          git diff --cached --quiet && echo "niets nieuw" || { git commit -qm "AUP $(date -u +%FT%H%MZ)" && git push origin HEAD:refs/heads/data/aup; }

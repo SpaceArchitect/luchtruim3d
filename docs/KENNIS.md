@@ -32,6 +32,8 @@
 vinden; liggend minder overzichtelijk. Boyd: kon het doel van zijn opdracht niet vinden → doel altijd zichtbaar maken. Karen:
 "leuke training tool". Feedback van echte vliegers ontbreekt nog → feedbackkanaal (opdracht I).
 
+- **ATZ/RMZ Twente** (AD 2 EHTW 2.22, AIRAC 12-2026, gelezen 11 dec): actief op de openingsuren binnen de UDP; verkeer dat niet naar/van Twente gaat wordt *sterk aangeraden* buiten de ATZ te blijven; anders eerst Twente Radio 119.955 (alleen informatie, geen klaring). Andere ATZ's (Teuge, Seppe, …) nog per AD 2 nalezen.
+
 ## Ontwerpregels van Christian (latere besluiten)
 - **Toestelmodellen: alleen gladde modellen** (variant A, geen accenten of zwarte randlijnen), ook later in de hangaar (Christian 5 dec, #39 punt 5).
 - **UDP in de AIP** = *uniform daylight period* (GEN 2.7: 15 min vóór zon op tot 15 min na zon onder op 52°N 005°E). In ENR 5.5 'Time of ACT: UDP' = mogelijk actief overdag; het betekent niet 'dagelijks bekendgemaakt' (fout gecorrigeerd 6 dec).

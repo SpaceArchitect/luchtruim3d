@@ -20,8 +20,6 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      BBOX: '4.75,51.2,6.15,52.15'   # regio van de live-app; bij heel NL verbreden
     steps:
       - uses: actions/checkout@v4
         with: {ref: "${{ github.event_name == 'push' && github.ref || 'main' }}", fetch-depth: 1}
@@ -30,7 +28,7 @@ jobs:
       - name: Luchtruim vs. Geoportaal
         id: lvnl
         continue-on-error: true
-        run: python3 tools/build_airspace.py --bbox "$BBOX" --check 2>&1 | tee lvnl.txt; exit ${PIPESTATUS[0]}
+        run: python3 tools/build_airspace.py --check   # bbox = NL_BBOX in het script (issue 133: losse bbox hier raakte verouderd) 2>&1 | tee lvnl.txt; exit ${PIPESTATUS[0]}
       - name: Frequenties vs. eAIP
         id: aip
         continue-on-error: true
