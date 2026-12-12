@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#124** terrein laag (A55) · 2. **#130** routeplanner-melding · 3. **#136** labels kaart · 4. **#118** herkenningspunten · 5. **#15** missies heel NL
+1. **#124** terrein laag (A55) · 2. **#118** herkenningspunten · 3. **#136** labels kaart · 4. **#101/#5** fps · 5. **#15** missies heel NL
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -22,7 +22,7 @@
 - **#124** · 5 SP · **Terrein laag bij de grond onecht** — oorzaak (11 dec): reliëf 250 m fijn, grondraster `region` 1,6 km, bos/zand/heide alleen op hun eigen hoekpunten verhoogd → koorden door heuvels, bomen (exact terrH) zweven of zakken weg. Richting: grondraster dat meeschuift (fijn dichtbij, grof ver = LOD), bodemsoort uit een masker (zoals de boskaart) i.p.v. losse vlakken; zicht = horizon. Vangnet: grond = terrH op elk punt, fps A55. (Christian 9 dec)
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md` (akkoord Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
-- **#130** · 2 SP · **Routeplanner: melding bij een stop** — melding bij de pauze midden-onder, meteen (niet vervagen); opslaan/delen (link bestaat, PDF?). Klikbeveiliging + 'Vorige route' klaar 12 dec. Vangnet: d_route_briefing. (issue 130)
+- **#130** · 1 SP · **Routeplanner: route opslaan/delen als PDF** — melding midden-onder, klikbeveiliging en 'Vorige route' klaar 12 dec; deellink bestaat al; PDF? Eerst vragen of de link volstaat. (issue 130)
 
 - **#136** · 1 SP · **Labels kaartmodus dichtheid** — vliegend klaar (12 dec: dichtbij meer, ver minder, horizon); kaart laag/schuin bekeken nog op zoom-mist. Vangnet: d_label_range kaart. (Christian 12 dec)
 
