@@ -154,7 +154,7 @@ meldt, volgt de verhouding tokens ↔ % (zie LOG); daarmee stuur je zelf op ±25
 **Story points (Christian 25 nov):** 1 SP = 1% van de weeklimiet. Begin elke sessie met een
 schatting in `docs/LOG.md` (features + tests, met model); Christian meldt achteraf het werkelijke %.
 Doel: structureel ±25 SP per sessie. Te vroeg klaar? Pak het volgende punt uit de top 5.
-**Niet stoppen onder het doel (Christian 28 nov):** een sessie eindigt pas rond ±25 SP, niet als het eerste lijstje af is. Ook niet als je op Christian wacht (test, akkoord): pak dan een andere story. Wacht je op een lange testrun, doe parallel ander backlogwerk. Leg geen werk bij Christian neer dat je zelf kunt doen; vraag hem alleen wat écht een telefoon of zijn oordeel nodig heeft, en dan gebundeld.
+**25 ± 1 SP én netjes af (Christian 28 nov, 12 dec):** bouw tot ±25 SP, niet minder: wacht je op Christian of een testrun, pak ander backlogwerk. Afronden (suite, docs, BACKLOG regel voor regel, issues) kost tijd maar bijna geen SP: plan het ná het bouwen en raffel het nooit af. Vraag Christian alleen wat écht een telefoon of zijn oordeel nodig heeft, gebundeld.
 Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 
 ## 🤖 Zelfstandig werken (afspraak 22 nov)
