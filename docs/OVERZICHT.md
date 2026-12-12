@@ -1,28 +1,26 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 9 dec 2026, ±21:30.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 12 dec 2026, ±00:15 (sessie vr 11 dec).*
 
-## Live (luchtruim3d.nl) — sinds 9 dec ±16:30
-- **Nieuw ⚙-menu** (#99): Lezen bovenaan (Grote letters · Hoog contrast · Nacht), Luchtruim Alles · CTR/TMA · Uit, Landschap Rustig/Rijk, Feedback zichtbaar
-- Eerder vandaag: geen bomen op landingsbanen · sonde bij Vught leesbaar · drie nieuwe missies · PSV/ASML · Loonse Duinen · Token Monster en les-link (Boyd)
-- Vanavond (chat) alleen afspraken en backlog, geen app-wijziging. De code staat sinds vanavond onder **MIT** (data houdt eigen licenties).
-- Terugdraaien kan binnen een minuut (`release/2026-12-09b`)
+## Live (luchtruim3d.nl)
+- Nog de versie van 9 dec (nieuw ⚙-menu). De fixes van vannacht staan in **PR 134** en gaan live zodra de volledige testpoort groen is (geen touch/sensoren, dus zonder telefoontest).
 
-## Volgende werksessie (vr 12 dec 22:47), in deze volgorde
-1. **Nachtmodus startscherm onleesbaar** (#123, bug)
-2. **Terrein laag bij de grond** (#124): vlakken door heuvels, zwevende bomen, zicht = horizon naar hoogte, LOD terrein + objecten
-3. **Sonde-lade korter + AIP-links** (#121) · **Esc = home** (#122)
-4. **fps A55** (#101/#5): melding-piek, draw calls ±750 → ≤ 300, tests zonder telefoon
-5. Schijven rond velden weg (#118) · namen #103: Missies · Oefenvluchten · Uitdaging van vandaag
+## Vannacht gebouwd (PR 134)
+- **AIRAC-alarm (issue 133) was vals**: de controle gebruikte een te kleine kaartregio. Data = LVNL, 0 verschillen. Issue dicht.
+- **Jouw issues 129–131:** nachtmodus startscherm + missieoverzicht leesbaar · **FL045** i.p.v. 4500 ft · les: **'Geen klaring, wel eerst oproepen (RMZ)'** · routelijnen niet meer scheef (spiegelfout) · **spatie = Verder** · draaipunt toestel op 25% koorde
+- **Backlog-bugs:** missies rond militaire CTR's spelen op eigen tijd (di 10:00) · oplichten werkt voor elke soort · minder meldingen bij stijgen (eerst een hint, pauze pas op 2 s) · **Esc** = eerst venster dicht, dan home · 'moetje' weg
+- **Twee nieuwe missies:** Langs Twente (ATZ/RMZ, regel uit de AIP) en Over de heuvels (Zuid-Limburg, TMA vanaf 1500 ft boven ±550 ft grond)
+- Elke fix heeft een test die eerst faalde (13 nieuwe/verscherpte tests).
 
-## Wacht op jou
-- Correctiemail NOP Office staat als concept in je Gmail: link nakijken en versturen (of "verstuur" zeggen)
-- BrowserStack: aanmelding open-source plan haperde; ik probeer morgen opnieuw. Daarna 2 secrets in GitHub plakken (±1 min)
-- Antwoord Stichting Aviosim (NL2000) · PR-overleg zo 13 dec 10:00
+## Wacht op jou (graag gebundeld)
+1. **Sonde-lade korter (#121)**, kijk op je telefoon: tik in de kaart, klap een regel open. Nieuw: https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-ko7dts/index.html?sonde=kort · oud: dezelfde link zonder `?sonde=kort`. Testpanel koos unaniem 'kort'. Ja = standaard.
+2. **Issue 130**: 'één klik sluit de routeplanner': tijdens punten kiezen of tijdens de briefing?
+3. **Labels vliegend:** max ±40 km (jouw 5 dec) of tot de horizon (9 dec: op FL065 ±170 km)?
+4. Correctiemail NOP Office · antwoord Aviosim · BrowserStack in februari opnieuw
 
 ## Live data
-- **NOTAMs:** 10–16 dec vergelijkt een geplande taak elke ochtend FAA met EasyVFR (referentie). Bericht alleen bij een gemist luchtruim-NOTAM; 16 dec eindoordeel → bij geen gaten gaat de NOTAM-laag (#46) live.
-- **Militaire gebieden (EAUP/EUUP):** mail aan NOP Office verstuurd; vanaf 23 dec bouwen en tonen, ook zonder antwoord.
+- **NOTAMs:** vergelijking FAA ↔ EasyVFR loopt tot 16 dec (data-nms-fout van 10 dec hersteld).
+- **EAUP/EUUP:** vanaf 23 dec bouwen en tonen. **AIRAC-wissel:** 24 dec.
 
-## Op de lijst
-- herkenningspunten heel NL (#118) · AIRAC-wissel 24 dec
+## Open PR's
+- PR 134 (vannacht, wacht op testpoort) · PR 135 (testpoort sneller, wacht op Boyd)

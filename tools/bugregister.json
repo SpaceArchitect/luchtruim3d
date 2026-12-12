@@ -18,6 +18,9 @@
     ],
     "bug radio-antwoord bedekt (liggend)": [
       "d_refused"
+    ],
+    "bug #123** nachtmodus startscherm": [
+      "d_night"
     ]
   },
   "gaten": {
@@ -29,6 +32,9 @@
     "wisselvallig (t_one_menu p7, Mac 1 op 4 runs)": "niet te reproduceren; vangnet is de smoke-test t_one_menu (geen d_-test) met diagnose bij falen",
     "bug (eigen) #92**: concept-PR 64": "CI-workflow, geen app-bug; vangnet = de testpoort zelf op elke concept-PR (PR 64)",
     "**BACKLOG opgeruimd** (43 → 16 kB": "backlog-hygiëne, geen app-bug; vangnet = tools/check_backlog.py + Action backlog-check",
-    "**#102 duinen** poging 1": "smaakoordeel, geen bug (Christian: 'geen bug, niet erg realistisch'); vervolg in #112/#102"
+    "**#102 duinen** poging 1": "smaakoordeel, geen bug (Christian: 'geen bug, niet erg realistisch'); vervolg in #112/#102",
+    "bug mail NOP Office": "mail, geen app-bug; vangnet = les 'mail verstuurd? lees het verzonden bericht terug' in CLAUDE.md",
+    "data-nms rood 10 dec": "workflow, geen app-bug; vangnet = de run zelf (rood bij een tweede run) + fix in de workflow",
+    "P0 issue 133": "workflow-instelling, geen app-bug; vangnet = verstandscheck in build_airspace (> 20% 'verdwenen' = bbox/ophaalfout)"
   }
 }
