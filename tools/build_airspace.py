@@ -2,8 +2,11 @@
 """Bouwt het ingebakken luchtruimblok (data/airspace.txt, #17) uit de LVNL Geoportaal-data (branch data/lvnl).
 
     git fetch origin data/lvnl
-    python tools/build_airspace.py --bbox 4.75,51.2,6.15,51.8 --check     # vergelijk met data/airspace.txt, verandert niets
-    python tools/build_airspace.py --bbox 4.75,51.2,6.15,51.8 --write     # vervang het NL-deel in data/airspace.txt
+    python tools/build_airspace.py --check     # vergelijk met data/airspace.txt, verandert niets
+    python tools/build_airspace.py --write     # vervang het NL-deel in data/airspace.txt
+
+De bbox staat op één plek (NL_BBOX, heel NL zonder de Noordzee boven 53,55° N). De AIRAC-controle gebruikte
+tot 11 dec nog de oude regio-bbox → 177 'verdwenen' volumes (issue 133). Daarom ook de verstandscheck hieronder.
 
 Regelformaat (zie index.html, LAYERS):
     layer|ident|naam|typ|klasse|lo|loUnit|loRef|hi|hiUnit|hiRef|ringen
@@ -16,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LAYER = {'CTR': 'CTR', 'TMA': 'TMA', 'CTA': 'CTA', 'ATZ': 'ATZ', 'Prohibited_area': 'P', 'Restricted_area': 'R',
          'Danger_area': 'D', 'TRA': 'TRA', 'TSA': 'TSA', 'Parajump': 'PJA', 'Climb_area': 'CLIMB', 'TMZ_RTMZ': 'TMZ',
          'RMZ': 'RMZ', 'Glider_area': 'GLD', 'Low_Flying_area_': 'LFA'}
+NL_BBOX = '3.2,50.7,7.3,53.55'  # = de bbox waarmee data/airspace.txt (heel NL, #15) gebouwd is
 IDENT_MAP = {'EHDPD': 'EHDP'}  # oude namen behouden (missies, AIPINFO)
 
 
@@ -48,7 +52,7 @@ def simplify(ring, tol=0.0008):  # Douglas-Peucker in graden (~70 m), zoals de o
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--bbox', required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument('--bbox', default=NL_BBOX)
     ap.add_argument('--check', action='store_true'); ap.add_argument('--write', action='store_true')
     o = ap.parse_args(); x0, y0, x1, y1 = map(float, o.bbox.split(','))
     src = load_geojson(); lines = []; feats = []
@@ -91,6 +95,10 @@ def main():
         if a[11] != b[11]: what.append('vorm')
         changed.append(f"{b[1]} ({b[2]}): " + ', '.join(what) + (f" · {'|'.join(a[5:11])} → {'|'.join(b[5:11])}" if 'ondergrens' in what or 'bovengrens' in what else ''))
     print('gewijzigd:', len(changed)); [print('  ' + c) for c in changed]
+    gone = cur_ids - new_ids - {l.split("|")[1] for l in foreign}
+    if len(gone) > max(10, len(cur) // 5):  # een AIRAC schrapt nooit een vijfde van het luchtruim: bbox of ophaalfout
+        print(f'LET OP: {len(gone)} van {len(cur)} volumes "verdwijnen" → vermoedelijk een te kleine --bbox (nu {o.bbox}, '
+              f'data gebouwd met {NL_BBOX}) of een half gelukte ophaalactie, géén AIRAC-wijziging. Eerst dat nakijken.')
     diff = bool(changed or (new_ids - cur_ids) or (cur_ids - new_ids - {l.split("|")[1] for l in foreign}))
     if o.check and not o.write: sys.exit(1 if diff else 0)
     if o.write:

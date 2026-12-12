@@ -1,28 +1,20 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 9 dec 2026, ±21:30.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 12 dec 2026, ±14:15.*
 
-## Live (luchtruim3d.nl) — sinds 9 dec ±16:30
-- **Nieuw ⚙-menu** (#99): Lezen bovenaan (Grote letters · Hoog contrast · Nacht), Luchtruim Alles · CTR/TMA · Uit, Landschap Rustig/Rijk, Feedback zichtbaar
-- Eerder vandaag: geen bomen op landingsbanen · sonde bij Vught leesbaar · drie nieuwe missies · PSV/ASML · Loonse Duinen · Token Monster en les-link (Boyd)
-- Vanavond (chat) alleen afspraken en backlog, geen app-wijziging. De code staat sinds vanavond onder **MIT** (data houdt eigen licenties).
-- Terugdraaien kan binnen een minuut (`release/2026-12-09b`)
+## Live sinds 12 dec ±03:30
+- Je issues 129–131 (nachtmodus, FL045, RMZ-les, routelijnen, spatie), Esc, missies op eigen tijd, minder meldingen bij stijgen, Twente + Zuid-Limburg. EAUP/EUUP worden elk uur opgehaald (nog niet getoond). 
 
-## Volgende werksessie (vr 12 dec 22:47), in deze volgorde
-1. **Nachtmodus startscherm onleesbaar** (#123, bug)
-2. **Terrein laag bij de grond** (#124): vlakken door heuvels, zwevende bomen, zicht = horizon naar hoogte, LOD terrein + objecten
-3. **Sonde-lade korter + AIP-links** (#121) · **Esc = home** (#122)
-4. **fps A55** (#101/#5): melding-piek, draw calls ±750 → ≤ 300, tests zonder telefoon
-5. Schijven rond velden weg (#118) · namen #103: Missies · Oefenvluchten · Uitdaging van vandaag
+## Live sinds 12 dec ±14:15 (na je antwoorden)
+- **Sonde-lade kort** en **routekleuren** zijn standaard (je 'ja')
+- **Route raak je niet meer kwijt**: een klik op de kaart of op 🧭 sluit de route niet. Sluiten gaat bewust met ✕ (rechtsboven, "Route sluiten") of Esc. Per ongeluk dicht? Dan **↺ Vorige route**. Bij een stop staat de kaart nu midden-onder en verschijnt hij meteen
+- **Labels vliegend**: dichtbij meer, verder minder, nooit voorbij de horizon; en nooit meer onder een knop of chip
+- **Issue 93**: sondestip staat op het reliëf; Malden = twee gebieden (model + zweef), elk met eigen AIP-link
 
 ## Wacht op jou
-- Correctiemail NOP Office staat als concept in je Gmail: link nakijken en versturen (of "verstuur" zeggen)
-- BrowserStack: aanmelding open-source plan haperde; ik probeer morgen opnieuw. Daarna 2 secrets in GitHub plakken (±1 min)
-- Antwoord Stichting Aviosim (NL2000) · PR-overleg zo 13 dec 10:00
+- PR 135 (testpoort 4 delen per vorm): mag ik mergen op jouw akkoord, of wachten op Boyd?
+- Issue 130: route als **PDF** nodig, of is de deellink genoeg?
+- Correctiemail NOP Office · Aviosim · BrowserStack in februari
 
-## Live data
-- **NOTAMs:** 10–16 dec vergelijkt een geplande taak elke ochtend FAA met EasyVFR (referentie). Bericht alleen bij een gemist luchtruim-NOTAM; 16 dec eindoordeel → bij geen gaten gaat de NOTAM-laag (#46) live.
-- **Militaire gebieden (EAUP/EUUP):** mail aan NOP Office verstuurd; vanaf 23 dec bouwen en tonen, ook zonder antwoord.
-
-## Op de lijst
-- herkenningspunten heel NL (#118) · AIRAC-wissel 24 dec
+## Volgende sessie (di 16 dec)
+- Terrein laag bij de grond (#124): eerst een ontwerpnotitie, jij kiest · Texel-missie (eerst dorpen in de kaartdata) · herkenningspunten (#118) · fps A55

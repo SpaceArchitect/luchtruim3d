@@ -1,21 +1,19 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 9 dec 2026 ±21:35 (chat: alleen afspraken/backlog, code MIT). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Docs-check: `python tools/check_docs.py`.*
+*Bijgewerkt: 12 dec 2026 ±14:15 (sessie vr 11 dec, verlengd). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Docs-check: `python tools/check_docs.py`. Eindcontrole ook: `python tools/check_issues.py`.*
 
 ## Live
-- `main` **9880a92 (9 dec ±16:30, PR 94 = develop)**: #99 ⚙-menu (Lezen + Nacht, Luchtruim Alles/CTR-TMA/Uit, Rustig/Rijk, sombrero) bovenop PR 88 (#106 #111 #93 #15 #115 #114 #113 #112, Token Monster, les-link, #101-meetstand, #105 data-nms). Terugdraaien: `release/2026-12-09b` (= PR 88, 3c5191d).
+- `main` **41036a1 (12 dec ±14:15, PR 140)**: sonde kort + AIP-links, routekleur, route niet kwijt (✕/Esc, ↺ Vorige route, kaart midden-onder), labels dichtbij meer/ver minder + horizon + niet onder UI, #134, #135; daarvoor (03:30) issues 129–131, Esc, #125, #127, #129, #132, Twente/Zuid-Limburg, data-aup. Terugdraaien: `release/2026-12-12b`.
 
 ## Open PR's
-- Geen. `develop` = `main` (ook de docs). Branch `easyvfr-check` + `data/easyvfr` = #105 (laten staan tot 16 dec).
+- **PR 135**: testpoort 4 shards (desk 2/3 haalt de 60 min niet meer zonder herstart) + lege diff + CLAUDE.md-regel. Wacht op akkoord (Boyd of Christian, §7b).
 
 ## ❗ Wacht op Christian
-1. Correctiemail NOP Office (concept in Gmail) nakijken/versturen. 2. Antwoord Aviosim (NL2000). 3. BrowserStack-secrets zodra het open-source plan rond is.
+- Issue 130: route als PDF nodig, of volstaat de deellink? · NOP-mail · Aviosim · BrowserStack feb 2027.
 
-## Eerstvolgende stappen (sessie vr 22:47)
-1. #123 nachtmodus startscherm (bug) → 2. #124 terrein laag + horizon-zicht + LOD → 3. #121 sonde-lade, #122 Esc → 4. #101/#5 fps (melding-piek, calls ≤ 300, stand-in-tests) → 5. #118 schijven weg, #103 bouwen.
-- #105 loopt automatisch 10–16 dec; #11/#12 EAUP vanaf 23 dec; AIRAC-wissel 24 dec (#1).
+## Eerstvolgende stappen (sessie di 16 dec)
+1. GitHub-ronde + PR 135 → 2. #124 terrein: eerst ontwerpnotitie (meeschuivend raster + bodemmasker, kosten A55), Christian kiest → 3. #15 Texel (eerst villages in de tegels) → 4. #118 herkenningspunten → 5. #101/#5 fps · #13 tonen vanaf 23 dec · AIRAC 24 dec (#1).
 
 ## Werkwijze
-- Werkbranch → PR naar develop (testpoort ±40–60 min) → zelf mergen bij groen → `release/<datum>` → PR develop→main.
-- Docs (STATUS, OVERZICHT, LOG, BACKLOG) bijwerken aan het eind van élke sessie, ook een korte klus (Christian 9 dec).
-- Lokaal één e2e-run per poort (`E2E_PORT`). 1 SP ≈ 10 M tokens (ccusage).
+- Werkbranch → PR naar develop (testpoort ±60–90 min) → zelf mergen bij groen → `release/<datum>` → PR develop→main.
+- Bundel pushes; nieuwe tests vóór de push lokaal op p7l en se (Chromium). Nooit stoppen onder het budget zolang er backlog of open issues zijn. 1 SP ≈ 10 M tokens.

@@ -24,7 +24,7 @@ jobs:
       - name: Naar branch data/nms (geschiedenis blijft)
         run: |
           git config user.name "luchtruim3d-bot"; git config user.email "bot@luchtruim3d.nl"
-          mkdir -p /tmp/n && cp notam/* /tmp/n/
+          mkdir -p /tmp/n && cp notam/* /tmp/n/ && rm -rf notam   # 10 dec: tweede run op dezelfde dag → checkout botste met het dagbestand
           if git ls-remote --exit-code origin data/nms >/dev/null; then git fetch -q origin data/nms && git checkout -q -B data/nms FETCH_HEAD; else git checkout -q --orphan data/nms && git rm -rq --cached . ; fi
           mkdir -p notam && cp /tmp/n/* notam/ && git add -f notam
           git commit -qm "NMS $(date -u +%FT%H%MZ)" && git push origin HEAD:refs/heads/data/nms
