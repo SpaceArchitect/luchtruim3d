@@ -3184,11 +3184,15 @@ async def d_route_keep(a):  # #130 (Christian 12 dec: 'tijdens het meevliegen is
     ok(await a.v('v.RB.open'), 'tik op de kaart sloot de routebriefing')
     if await a.visible('#btnRoute'): await a.hit('#btnRoute'); await a.frames(3)
     ok(await a.v('v.RB.open'), '🧭 sloot een open route')
-    await a.ev('()=>window.__vfr.rbClose()'); await a.frames(2)
+    # bewust sluiten kan wél (Christian 12 dec): het ✕ in de routebalk en Esc
+    ok(await a.visible('#rbClose'), 'geen ✕ om de route te sluiten'); await a.hit('#rbClose'); await a.frames(2)
+    ok(not await a.v('v.RB.open'), '✕ sluit de route niet')
     await a.ev('()=>window.__vfr.rbStart()'); await a.frames(2)
     ok(await a.visible('#rbLast'), "na sluiten geen knop 'Vorige route'")
     await a.hit('#rbLast'); await a.frames(4)
     ok(await a.v('v.RB.open') and await a.v('JSON.stringify(v.RB.pts)') == pts0, 'vorige route niet (gelijk) terug')
+    await a.ev("()=>document.activeElement&&document.activeElement.blur()"); await a.pg.keyboard.press('Escape'); await a.frames(2)
+    ok(not await a.v('v.RB.open'), 'Esc sluit de route niet')
 
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
