@@ -6,13 +6,13 @@
 - `main` **41036a1 (12 dec ±14:15, PR 140)**: sonde kort + AIP-links, routekleur, route niet kwijt (✕/Esc, ↺ Vorige route, kaart midden-onder), labels dichtbij meer/ver minder + horizon + niet onder UI, #134, #135; daarvoor (03:30) issues 129–131, Esc, #125, #127, #129, #132, Twente/Zuid-Limburg, data-aup. Terugdraaien: `release/2026-12-12b`.
 
 ## Open PR's
-- **PR 135**: testpoort 4 shards (desk 2/3 haalt de 60 min niet meer zonder herstart) + lege diff + CLAUDE.md-regel. Wacht op akkoord (Boyd of Christian, §7b).
+- Geen. PR 135 (4 shards) gemerged in develop 12 dec; gaat mee met de volgende live-gang.
 
 ## ❗ Wacht op Christian
 - Issue 130: route als PDF nodig, of volstaat de deellink? · NOP-mail · Aviosim · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen (sessie di 16 dec)
-1. GitHub-ronde + PR 135 → 2. #124 terrein: eerst ontwerpnotitie (meeschuivend raster + bodemmasker, kosten A55), Christian kiest → 3. #15 Texel (eerst villages in de tegels) → 4. #118 herkenningspunten → 5. #101/#5 fps · #13 tonen vanaf 23 dec · AIRAC 24 dec (#1).
+1. GitHub-ronde → 2. #124 terrein: eerst ontwerpnotitie (meeschuivend raster + bodemmasker, kosten A55), Christian kiest → 3. #15 Texel (eerst villages in de tegels) → 4. #118 herkenningspunten → 5. #101/#5 fps · #13 tonen vanaf 23 dec · AIRAC 24 dec (#1).
 
 ## Werkwijze
 - Werkbranch → PR naar develop (testpoort ±60–90 min) → zelf mergen bij groen → `release/<datum>` → PR develop→main.
