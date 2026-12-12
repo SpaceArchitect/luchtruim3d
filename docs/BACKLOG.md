@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#124** terrein laag · 2. **#130** routeplanner · 3. **#121** sonde-lade korter + AIP-links · 4. **#118** herkenningspunten · 5. **#15** missies heel NL (vóór 15 dec)
+1. **#124** terrein laag (A55) · 2. **#130** routeplanner (UX) · 3. **#121** sonde-lade korter + AIP-links · 4. **#118** herkenningspunten · 5. **#15** missies heel NL (vóór 15 dec)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -24,7 +24,7 @@
 - **#7** · 3 SP · **UI liggend ≤ ⅓** — Christian + Raquel 28 nov: 'te veel tekst, te weinig omgeving'. Open: statusregel loopt over naar 2 regels, tijdknop over de frequentiechip. Vangnet: t_overlap/d_ui_states liggend.
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md` (akkoord Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 - **#130** · 3 SP · **Routeplanner: melding bij een stop en sluiten** — melding bij de pauze midden-onder, meteen; één tik sluit de planner niet (sluiten = ✕), eerst opslaan/delen (link/PDF). Vangnet: d_route_briefing. (issue 130, 10 dec)
-- **#131** · 2 SP · **Routelijn: één rechte lijn, kleur pas bij de briefing** — plannen = dikke zwarte lijn; na Klaar per stuk groen/oranje/rood + tekst. Vangnet: d_line_dir + kleur = rbFree. (issue 130)
+- **#131** · 1 SP · **Routelijn: kleur pas bij de briefing** — gebouwd als variant `?route=kleur` (12 dec); wacht op Christians ja → standaard + test kleur per stuk = rbAnalyze. (issue 130)
 
 ### Epic — Heel NL (vóór Mexico 15 dec: 11–14 dec test Christian)
 - **#15** · 4 SP · **Missies heel NL** — open: Texel (elk startpunt rond PJA/CTR ligt boven water → regel voor starten boven water), Zuid-Limburg (TMA laag + hoog terrein + bebouwing), Twente (ATZ-regel eerst uit de AIP), Eelde/PJA (wacht op #13). Vangnet: mission_report --fly --ids.
@@ -33,7 +33,7 @@
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen.*
 - **#11** · 1 SP · **Spike publieke NOP** — voorwaarden: geen verspreiding zonder toestemming. Christian 9 dec: vanaf 23 dec tonen, ook zonder antwoord; weigering → eerst naar hem. Daarna techniek (GWT-RPC/NM B2B) + vangnet tegen stil breken.
-- **#12** · 1 SP · **Action data-aup** — gebouwd 11 dec (fetch_aup.js, check_aup.py, data-aup.yml); draait pas vanaf `main`. Open: EAUP van morgen staat niet in de publieke lijst (draft-dienst?), EUUP vervangt of vult aan → nalezen (ATFCM Users Manual). Vangnet: exit 2 bij lege tabel, onbekende namen gemeld.
+- **#12** · 1 SP · **Action data-aup** — live 12 dec (data-aup elk uur 06–20 UTC → data/aup). Open: EAUP van morgen staat niet in de publieke lijst (draft-dienst?), EUUP vervangt of vult aan → nalezen (ATFCM Users Manual). Vangnet: exit 2 bij lege tabel, onbekende namen gemeld.
 - **#13** · 5 SP · **Status in de app** — alleen bij go: bron, geldig-tijd, opgehaald-tijd + disclaimer 'LVNL is leidend'. Tekst/kleur: CLAUDE.md grens 1; ontbreekt of > 24 u oud → zeggen. Planner rekent TRA's als actief. Vangnet: nooit-inactief, oude data, 4 vormen. (Christian 8 dec)
 
 ## P2 — daarna
