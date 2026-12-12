@@ -1386,13 +1386,18 @@ async def d_label_minsize(a):  # #81 (toegankelijkheidstester 6 dec): kaartlabel
         small = await a.ev("""()=>[...document.querySelectorAll('.lbl')].filter(e=>e.style.display==='block'&&!e.classList.contains('tick')).flatMap(e=>[e,...e.querySelectorAll('*')]).filter(e=>e.textContent.trim()&&parseFloat(getComputedStyle(e).fontSize)<11.5).map(e=>e.className+':'+getComputedStyle(e).fontSize).slice(0,5)""")
         ok(not small, f'labels kleiner dan 11,5 px: {small}')
 
-async def d_labels_off_banner(a):  # #81 (6 dec, kleine iPhone): doellabel schoof onder het missievak. Klasse: geen zichtbaar label overlapt de banner (start en tijdens vliegen).
+async def d_labels_off_banner(a):  # #81 (6 dec, kleine iPhone): doellabel schoof onder het missievak. 12 dec (SE liggend): brugnaam onder de tempochip ×10.
+    # Klasse: geen zichtbaar label overlapt een UI-element (missievak, stuurknoppen, chips, statusregel, bovenbalk), bij de start, vliegend en in de kaart.
+    UI = "#banner,#ctrl,#tChip,#loc,#timebar,#btnMode,#btnPanel,#btnHome,#btnRoute,#compass"
+    chk = """(sel)=>{const U=[...document.querySelectorAll(sel)].filter(e=>e.style.display!=='none'&&!e.closest('.hidden')).map(e=>[e.id,e.getBoundingClientRect()]).filter(([,b])=>b.width&&b.height);
+      const out=[];for(const e of document.querySelectorAll('.lbl')){if(e.style.display!=='block')continue;const r=e.getBoundingClientRect();for(const [id,b] of U)if(r.left<b.right-1&&r.right>b.left+1&&r.top<b.bottom-1&&r.bottom>b.top+1)out.push(e.textContent.slice(0,18)+' onder #'+id);}return out.slice(0,5)}"""
     await a.hit('#modal [data-ac=glider]'); await a.frames(4); await a.wait(800)
-    chk = """()=>{const b=document.getElementById('banner').getBoundingClientRect();if(!b.width||!b.height)return [];return [...document.querySelectorAll('.lbl')].filter(e=>e.style.display==='block').filter(e=>{const r=e.getBoundingClientRect();return r.left<b.right-1&&r.right>b.left+1&&r.top<b.bottom-1&&r.bottom>b.top+1}).map(e=>e.textContent.slice(0,30))}"""
     for step in range(2):
         await a.wait(700); await a.frames(4)
-        bad = await a.ev(chk); ok(not bad, f'labels onder het missievak ({"start" if step == 0 else "vliegend"}): {bad}')
+        bad = await a.ev(chk, UI); ok(not bad, f'labels onder de UI ({"start" if step == 0 else "vliegend"}): {bad}')
         await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false;v.hudTick()}')
+    await a.ev('()=>window.__vfr.setMode("map")'); await a.wait(900); await a.frames(4)
+    bad = await a.ev(chk, UI); ok(not bad, f'labels onder de UI (kaart): {bad}')
 
 async def d_show_segment(a):  # #77 (instructeur 6 dec): 'eerst alleen CTR's, dan TMA, dan P/R/D' → één balk 'Toon' in het korte ⚙-menu, via de knoppen.
     await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.hit('#btnPanel'); await a.wait(300)
