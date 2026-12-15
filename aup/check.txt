@@ -1,2 +1,1 @@
-2026-12-13_EAUP_121220261504.json: 1 regels, 1 gebieden · gekoppeld 1 · Z-buffer [] · ONBEKEND []
-2026-12-13_EUUP_131220260800.json: 1 regels, 1 gebieden · gekoppeld 1 · Z-buffer [] · ONBEKEND []
+2026-12-15_EUUP_141220261706.json: 36 regels, 26 gebieden · gekoppeld 21 · Z-buffer ['EHD018Z', 'EHD06Z', 'EHD09Z', 'EHTRA10AZ', 'EHTRA12Z'] · ONBEKEND []
