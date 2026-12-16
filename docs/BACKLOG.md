@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#1** AIRAC-wissel 24 dec · 2. **#13** EAUP tonen (vanaf 23 dec) · 3. **#124** terrein laag (eerst ontwerpnotitie) · 4. **#101/#5** fps A55 · 5. **#15** Texel (villages)
+1. **#1** AIRAC-wissel 24 dec · 2. **#13** EAUP tonen (vanaf 23 dec) · 3. **#124** terrein laag (eerst ontwerpnotitie) · 4. **#101/#5** fps A55 · 5. **#46** NOTAM-laag (go #105) · daarna **#15** Texel
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -103,12 +103,11 @@
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
 - **#45** · 2 SP · **Spike CORS/OAuth** — werkt de public API vanuit de browser, welke redirect-URI? **Wacht op EasyVFR** (Tim Peter).
-- **#105** · 2 SP · **Vergelijking FAA ↔ EasyVFR (EH)** — EasyVFR = referentie. Loopt automatisch 10–16 dec (geplande taak 07:13 → workflow `easyvfr-check` → `data/easyvfr`). Go voor #46 = geen gat met Q-code R/W/A; rapport 16 dec. Opzet: LOG 9 dec.
-- **#46** · 8 SP · **NOTAM-laag bouwen** — NOTAM-gebieden als 3D-volumes met bron, tijd, attributie, disclaimer; series A, B, M en Z. Vangnet: zonder bron/login identiek; token nooit in storage; nooit 'inactief'; geldig-tijd en opgehaald-tijd zichtbaar.
+- **#46** · 8 SP · **NOTAM-laag bouwen (go 16 dec: FAA 7 dagen zonder luchtruimgat t.o.v. EasyVFR, #105)** — FAA NMS als bron. NOTAM-gebieden als 3D-volumes met bron, tijd, attributie, disclaimer; series A, B, M en Z. Vangnet: zonder bron/login identiek; token nooit in storage; nooit 'inactief'; geldig-tijd en opgehaald-tijd zichtbaar.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
 - **#133** BrowserStack: pas na 3 maanden → feb 2027 opnieuw (Christian); dan oude Android, oude iPhone, laptop; LOD aan prestaties koppelen (#124/#5). (issue 132)
-- FAA test-key (#105, toegezegd 8 dec) · EasyVFR (#45) · EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
+- EasyVFR (#45) · EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
 
 ## Ideeën (niet gepland, geen SP)
 - Hapering na draaien (A55 ±219 ms): alleen als het stoort.

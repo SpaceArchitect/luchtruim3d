@@ -14,6 +14,7 @@
 - Issue 130: route als PDF nodig, of volstaat de deellink? · NOP-mail · Aviosim · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen (sessie di 16 dec)
+- **#105 klaar (16 dec 07:30): go voor #46 FAA-NOTAMs live.** 10–16 dec: EasyVFR 153–182 EH-NOTAMs/dag, FAA mist er 2–4/dag, 0 met Q-code R/W/A; alle gaten vliegveld/obstakel/IFR. **#46 is de volgende stap** na AIRAC/bugs.
 0. **#137 eindcontrole-script eerst** (klein, lokaal) → 1. GitHub-ronde → 2. #124 terrein: eerst ontwerpnotitie (meeschuivend raster + bodemmasker, kosten A55), Christian kiest → 3. #15 Texel (eerst villages in de tegels) → 4. #118 herkenningspunten → 5. #101/#5 fps · #13 tonen vanaf 23 dec · AIRAC 24 dec (#1).
 
 ## Werkwijze
