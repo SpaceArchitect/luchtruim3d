@@ -14,6 +14,9 @@
 - **Labels vliegend**: dichtbij meer, verder minder, nooit voorbij de horizon; en nooit meer onder een knop of chip
 - **Issue 93**: sondestip staat op het reliëf; Malden = twee gebieden (model + zweef), elk met eigen AIP-link
 
+## NOTAM-vergelijking klaar (16 dec): go
+- 7 dagen FAA naast EasyVFR: de FAA miste 2–4 NOTAMs per dag, **geen enkele over het luchtruim** (alleen vliegveld/obstakel/IFR). Dus: FAA-NOTAMs live (#46) is de volgende stap.
+
 ## Wacht op jou
 - Werkblokkade luchtruim3d.nl: herclassificatie 'Education' aanvragen (blokkadepagina noemt de filter) of IT-ticket
 - Issue 130: route als **PDF** nodig, of is de deellink genoeg?
