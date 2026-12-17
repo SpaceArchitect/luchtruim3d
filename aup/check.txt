@@ -1,1 +1,2 @@
 2026-12-17_EUUP_161220261716.json: 21 regels, 21 gebieden · gekoppeld 17 · Z-buffer ['EHR4AZ', 'EHR4EZ'] · ONBEKEND ['EHTRA12Z1', 'EHTRA12Z2']
+2026-12-17_EUUP_171220261228.json: 19 regels, 19 gebieden · gekoppeld 17 · Z-buffer ['EHR4AZ', 'EHR4EZ'] · ONBEKEND []
