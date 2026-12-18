@@ -3254,6 +3254,13 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
     ok(n[1] and n[2], f'niet gepland: gedimd {n[1]}, zichtbaar {n[2]} (moet allebei)')
     for k in ids:
         for t in (r[k][0], r[k][3]): ok('inactief' not in t.lower() and 'weet deze app niet' not in t, f'{k}: verboden/tegenstrijdige tekst: {t[:160]}')
+    # (8) niet gepland, maar een NOTAM activeert het gebied nu → nooit 'lijkt vrij', niet gedimd
+    z = lambda d: (nu + d).strftime('%Y-%m-%dT%H:%M:%SZ')
+    nt = {'opgehaald': z(_dt.timedelta(hours=-1)), 'notams': [{'nr': 'Z0999/26', 'q': 'QRTCA', 'lo': 'GND', 'hi': 'FL065', 'loFt': 0, 'hiFt': 6500, 'van': z(_dt.timedelta(hours=-1)), 'tot': z(_dt.timedelta(hours=3)), 'sched': '', 'e': f'{ids[2]} ACTIVATED.', 'c': None, 'rNM': None, 'ids': [ids[2]]}]}
+    await a.pg.route('**/data/nms/**', lambda rt: rt.fulfill(status=200, content_type='application/json', body=_j.dumps(nt)))
+    r = await open_with(plan(nu.isoformat().replace('+00:00', 'Z')), '&aup=1&notam=1')
+    await a.pg.unroute('**/data/nms/**')
+    ok('geldt nu een NOTAM' in r[ids[2]][0] and 'lijkt vrij' not in r[ids[2]][0] and not r[ids[2]][1], f'NOTAM actief maar toch "lijkt vrij"/gedimd: {r[ids[2]][0][:200]} gedimd={r[ids[2]][1]}')
     oud = (nu - _dt.timedelta(hours=30)).isoformat().replace('+00:00', 'Z')
     for files, st in ((plan(oud), 'oud'), (None, 'fout')):
         r = await open_with(files)

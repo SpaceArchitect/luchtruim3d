@@ -2461,13 +2461,15 @@ function aupLoad(){if(!AUP.on)return;const J=u=>fetch(AUP_BASE+u,{cache:'no-stor
     AUP.by=by;AUP.plans=ds.map(d=>({type:d.type,uit:aupUit(d.uitgegeven)})).sort((a,b)=>a.uit<b.uit?-1:1);AUP.opg=L.opgehaald;
     AUP.st=!ds.length?'leeg':(Date.now()-new Date(L.opgehaald)>864e5||isNaN(new Date(L.opgehaald)))?'oud':'ok';aupMark();}))
    .catch(()=>{AUP.st='fout';aupMark();});}
-function aupMark(){for(const f of LAYERS)f.aupNo=AUP.st==='ok'&&(f.layer==='TRA'||f.layer==='TSA')&&!AUP.by[f.ident];try{update();}catch(_){}}/* niet gepland = gedimd (mag, Christian 8 dec), nooit weg of groen */
+const ntAct=f=>{const N=window.__NT;return !!(N&&N.on&&N.st==='ok'&&(N.by[f.ident]||[]).some(n=>new Date(n.van)<=Date.now()&&(n.tot==='PERM'||new Date(n.tot)>Date.now())));};/* NOTAM geldt nu voor dit gebied → nooit 'lijkt vrij' */
+function aupMark(){for(const f of LAYERS)f.aupNo=AUP.st==='ok'&&(f.layer==='TRA'||f.layer==='TSA')&&!AUP.by[f.ident]&&!ntAct(f);try{update();}catch(_){}}/* niet gepland = gedimd (mag, Christian 8 dec), nooit weg of groen */
 function aupTxt(f){if(!AUP.on||!['TRA','TSA','R','D'].includes(f.layer))return '';const mil=f.layer==='TRA'||f.layer==='TSA',P=AUP.by[f.ident],src=`Bron: EUROCONTROL NOP (EAUP/EUUP)${AUP.opg?', opgehaald '+aupHm(AUP.opg):''}. Alleen voor educatie: LVNL/AIP en NOTAMs zijn leidend.`;
   const dag=TIMEMODE!=='now'?' Dit plan geldt voor vandaag, niet voor de gekozen tijd.':'';
   if(AUP.st==='laden')return mil?'EAUP/EUUP wordt opgehaald…':'';
   if(AUP.st!=='ok')return mil?`Geen actuele EAUP/EUUP (${AUP.st==='oud'?'laatst opgehaald '+aupHm(AUP.opg):'niet op te halen'}): ga uit van actief. Check zelf vóór vertrek (NOP, NOTAMs).`:'';
   if(P){const last=P.reduce((a,b)=>a.uit>b.uit?a:b);return `Gepland actief volgens ${last.type} van ${aupHm(last.uit)}: ${P.map(p=>`${p.wef}–${p.til} UTC, ${p.lo}–${p.hi}`).filter((x,i,a)=>a.indexOf(x)===i).join('; ')}.${dag} ${src}`;}
   if(!mil)return '';const last=AUP.plans[AUP.plans.length-1];
+  if(ntAct(f))return `Niet gepland volgens ${AUP.plans.map(p=>p.type).filter((x,i,a)=>a.indexOf(x)===i).join('/')} van ${aupHm(last.uit)}, maar er geldt nu een NOTAM voor dit gebied (zie hieronder): ga uit van actief.${dag} ${src}`;
   return `Niet gepland volgens ${AUP.plans.map(p=>p.type).filter((x,i,a)=>a.indexOf(x)===i).join('/')} van ${aupHm(last.uit)}: lijkt vrij, maar kan alsnog actief worden via EUUP/NOTAM. Check zelf vóór vertrek.${dag} ${src}`;}
 aupLoad();setInterval(()=>{if(AUP.on&&!document.hidden)aupLoad();},30*60e3);
 /* #46 deel 1 (go 16 dec na #105): NOTAMs (luchtruim QR* en waarschuwingen QW*, FIR EHAA) uit data/nms/notam/app.json (Action data-nms, 4×/dag; tools/build_notam_app.py).
@@ -2479,7 +2481,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function notamLoad(){if(!NOTAM.on)return;fetch(NOTAM_URL,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{const by={},L=[];
   for(const n of d.notams||[]){if(!n||!n.nr)continue;const ids=(n.ids||[]).filter(i=>LAYERS.some(f=>f.ident===i));n.xy=Array.isArray(n.c)?proj(n.c[1],n.c[0]):null;n.rKm=(+n.rNM||0)*1.852;
     if(ids.length)for(const i of ids)(by[i]=by[i]||[]).push(n);else L.push(n);}
-  NOTAM.by=by;NOTAM.list=L;NOTAM.opg=d.opgehaald;NOTAM.st=Date.now()-new Date(d.opgehaald)>864e5||isNaN(new Date(d.opgehaald))?'oud':'ok';notamBuild();}).catch(()=>{NOTAM.st='fout';});}
+  NOTAM.by=by;NOTAM.list=L;NOTAM.opg=d.opgehaald;NOTAM.st=Date.now()-new Date(d.opgehaald)>864e5||isNaN(new Date(d.opgehaald))?'oud':'ok';notamBuild();if(typeof aupMark==='function'&&AUP.st==='ok')aupMark();}).catch(()=>{NOTAM.st='fout';});}
 const ntT=iso=>iso==='PERM'?'tot nader order':aupHm(iso);
 const ntNow=n=>(n.tot==='PERM'||new Date(n.tot)>Date.now())&&!(new Date(n.van)-Date.now()>7*864e5);/* nu geldig of binnen 7 dagen; verder vooruit = ruis in de sonde */
 function ntLine(n){return `<b>NOTAM ${esc(n.nr)}</b> · ${esc(n.lo||'?')}–${esc(n.hi||'?')} · geldig ${ntT(n.van)} – ${ntT(n.tot)}${n.sched?' · alleen '+esc(n.sched)+' (UTC)':''}: ${n.e.length>160?`<q>${esc(n.e.slice(0,140))}…</q> <details class="ntfull"><summary>hele tekst</summary><q>${esc(n.e)}</q></details>`:`<q>${esc(n.e)}</q>`}`;}/* lange tekst (coördinatenlijsten) ingeklapt: de sonde blijft kort */
