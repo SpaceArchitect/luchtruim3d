@@ -3276,7 +3276,9 @@ async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klass
         return {'opgehaald': opg, 'notams': [
             {'nr': 'Z0901/26', 'q': 'QRTCA', 'lo': 'GND', 'hi': '3000FT AMSL', 'van': iso(_dt.timedelta(hours=-2)), 'tot': iso(_dt.timedelta(days=2)), 'sched': 'DAILY 0700-1900', 'e': f'TEMPORARY RESERVED AIRSPACE {tra} ACTIVATED. AREA PROHIBITED.', 'c': [52.0, 5.7], 'rNM': 5, 'ids': [tra]},
             {'nr': 'Z0902/26', 'q': 'QWULW', 'lo': 'GND', 'hi': '400FT AGL', 'van': iso(_dt.timedelta(hours=-1)), 'tot': iso(_dt.timedelta(hours=5)), 'sched': '', 'e': 'UAS ACT WI 1NM RADIUS <b>VET</b> (NIJMEGEN).', 'c': [51.83, 5.85], 'rNM': 1, 'ids': []},
-            {'nr': 'Z0903/26', 'q': 'QWZLW', 'lo': 'GND', 'hi': '300FT AGL', 'van': iso(_dt.timedelta(days=-3)), 'tot': iso(_dt.timedelta(days=-1)), 'sched': '', 'e': 'FIREWORKS VERLOPEN.', 'c': [51.83, 5.85], 'rNM': 1, 'ids': []}]}
+            {'nr': 'Z0903/26', 'q': 'QWZLW', 'lo': 'GND', 'hi': '300FT AGL', 'van': iso(_dt.timedelta(days=-3)), 'tot': iso(_dt.timedelta(days=-1)), 'sched': '', 'e': 'FIREWORKS VERLOPEN.', 'c': [51.83, 5.85], 'rNM': 1, 'ids': []},
+            {'nr': 'Z0904/26', 'q': 'QWZLW', 'lo': 'GND', 'hi': '300FT AGL', 'van': iso(_dt.timedelta(days=30)), 'tot': iso(_dt.timedelta(days=31)), 'sched': '', 'e': 'FIREWORKS VER WEG.', 'c': [51.83, 5.85], 'rNM': 1, 'ids': []},
+            {'nr': 'Z0905/26', 'q': 'QROLT', 'lo': 'GND', 'hi': '400FT AGL', 'van': iso(_dt.timedelta(days=-3)), 'tot': iso(_dt.timedelta(days=30)), 'sched': '', 'e': 'LANDELIJK RPAS.', 'c': [52.9, 4.9], 'rNM': 140, 'ids': []}]}
     async def open_with(d, q='notam=1'):
         await a.pg.unroute('**/data/nms/**')
         async def h(route):
@@ -3292,7 +3294,7 @@ async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klass
     ok(r['st'] == 'ok', f"NOTAM-status {r['st']}")
     for need in ('Z0901/26', 'ACTIVATED', 'geldig', 'DAILY 0700-1900', 'opgehaald', 'internationale NOTAM-uitwisseling', 'leidend'):
         ok(need in r['vol'], f'volume-NOTAM mist "{need}": {r["vol"][:200]}')
-    ok('Z0902/26' in r['box'] and 'VET' in r['box'] and 'Z0903' not in r['box'], f'cirkel-NOTAM op de plek fout (of verlopen getoond): {r["box"][:200]}')
+    ok('Z0902/26' in r['box'] and 'VET' in r['box'] and not any(k in r['box'] for k in ('Z0903', 'Z0904', 'Z0905')), f'cirkel-NOTAM op de plek fout (of verlopen/over 30 dagen/landelijk getoond): {r["box"][:200]}')
     ok(not r['tag'], 'HTML uit de NOTAM-tekst wordt als opmaak getoond')
     ok(r['far'] == '', 'NOTAM getoond op 8 km van een cirkel van 1 NM')
     for t in (r['vol'], r['here']): ok('FAA' not in t and 'inactief' not in t.lower(), f'verboden woord: {t[:160]}')
