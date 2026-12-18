@@ -150,15 +150,17 @@ def main():
         for part in getattr(bl, 'geoms', [bl]):
             if part.length > 1: out['borders'].append(enc(to_ll(part.simplify(.1))))
     # plaatsen
-    cities, towns = [], []
+    cities, towns, vil = [], [], []
     for el in D['places']['elements']:
         t = el.get('tags', {}); nm = t.get('name'); lo, la = el.get('lon'), el.get('lat')
         if not nm or lo is None or not CL.contains(Point(km(lo, la))): continue
-        (cities if t.get('place') == 'city' else towns).append([nm, round(lo, 4), round(la, 4)])
+        (cities if t.get('place') == 'city' else vil if t.get('place') == 'village' else towns).append([nm, round(lo, 4), round(la, 4)])
     U = [g for g in getattr(urban, 'geoms', [urban]) if g.area >= 1.0]
     inU = lambda pl: any(g.contains(Point(km(pl[1], pl[2]))) for g in U)
-    towns = [t for t in towns if inU(t)]
-    out['places'] = {'cities': cities, 'towns': towns}
+    towns = [t for t in towns + vil if inU(t)]
+    # #15 (18 dec): dorpen zonder bebouwingsvlak ≥ 1 km² (bv. De Cocksdorp) vielen weg; apart bewaard als missiedoel (plaatsen.txt 'v'), geen labels in de app
+    villages = [v for v in vil if not inU(v)]
+    out['places'] = {'cities': cities, 'towns': towns, 'villages': villages}
     out['lm'] = landmarks(D, CL, rivers)
     for k, v in out.items(): print(k, len(v) if not isinstance(v, dict) else {a: len(b) for a, b in v.items()})
     json.dump(out, open(o.out or os.path.join(tempfile.gettempdir(), f'landscape-{o.region}.json'), 'w'), ensure_ascii=False)
