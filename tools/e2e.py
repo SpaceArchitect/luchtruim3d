@@ -3273,6 +3273,12 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
     r = await open_with(plan(nu.isoformat().replace('+00:00', 'Z')), '&aup=1&notam=1')
     await a.pg.unroute('**/data/nms/**')
     ok('geldt nu een NOTAM' in r[ids[2]][0] and 'lijkt vrij' not in r[ids[2]][0] and not r[ids[2]][1], f'NOTAM actief maar toch "lijkt vrij"/gedimd: {r[ids[2]][0][:200]} gedimd={r[ids[2]][1]}')
+    # (9) de melding vliegend noemt het plan kort (gepland / niet gepland), nooit 'inactief'
+    w = await a.ev("(ids)=>{const v=window.__vfr;return ids.slice(0,3).map(id=>v.warnText(v.LAYERS.find(g=>g.ident===id)))}", ids)
+    ok('gepland 08:00–16:00 UTC' in w[0], f'melding vliegend (gepland): {w[0][-200:]}')
+    ok('gepland 13:30–23:00 UTC' in w[1], f'melding vliegend (Z-buffer): {w[1][-200:]}')
+    ok('geldt een NOTAM' in w[2], f'melding vliegend (NOTAM): {w[2][-200:]}')
+    ok(not any('inactief' in t.lower() for t in w), 'melding vliegend zegt inactief')
     oud = (nu - _dt.timedelta(hours=30)).isoformat().replace('+00:00', 'Z')
     for files, st in ((plan(oud), 'oud'), (None, 'fout')):
         r = await open_with(files)

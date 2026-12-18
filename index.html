@@ -1449,7 +1449,7 @@ for(const k in AIPINFO)if(!/^EH/.test(k)&&AIPINFO[k].freq){AIPINFO[k].freq='';AI
 function warnText(f){const i=AIPINFO[f.ident]||{};
   const what={P:'<b>verboden gebied</b>: hier nooit in',R:i.notam?'restricted, actief via NOTAM: check de NOTAMs':(f.active===false?'restricted, nu niet actief':'restricted, <b>nu actief</b>: verboden zonder toestemming MILATCC Schiphol'),PJA:i.warn?i.warn.replace(/^Paradropzone/,'<b>Paradropzone</b>'):'<b>parachutisten</b> tot '+f.hiTxt+' · operator: zie AIP ENR 5.5',UAS:'<b>dronegebied</b> tot 600 ft, actief via NOTAM',TRA:'militair, kan actief zijn: check de NOTAMs',TSA:'militair, kan actief zijn: check de NOTAMs'}[f.layer]||f.layer;
   const link=(i.notam||['TRA','TSA','UAS'].includes(f.layer))?' · '+AIP_LINK:'';
-  return `⚠ Vlak voor je: <b>${f.name}</b> (${f.loTxt}–${f.hiTxt})<br>${what}${link}<br><small>▶ = toch doorvliegen</small>`;}
+  const au=aupShort(f);return `⚠ Vlak voor je: <b>${f.name}</b> (${f.loTxt}–${f.hiTxt})<br>${what}${link}${au?'<br><small>'+au+'</small>':''}<br><small>▶ = toch doorvliegen</small>`;}
 /* #62 (Christian 4 dec, liggend): de relaxmelding bleef staan zolang relax aan was, over labels en horizon → ±4 s tonen, dan wegfaden (minder beweging: direct weg) */
 let RELAX_T=0;function relaxChipShow(on){const c=$('relaxChip');clearTimeout(RELAX_T);c.classList.remove('fade');c.style.display=on?'block':'none';
   /* 5 dec: de 4 s tellen pas als het laadscherm dicht is (anders was de melding op een trage telefoon al weg vóór je hem zag) */
@@ -2463,6 +2463,9 @@ function aupLoad(){if(!AUP.on)return;const J=u=>fetch(AUP_BASE+u,{cache:'no-stor
    .catch(()=>{AUP.st='fout';aupMark();});}
 const ntAct=f=>{const N=window.__NT;return !!(N&&N.on&&N.st==='ok'&&(N.by[f.ident]||[]).some(n=>new Date(n.van)<=Date.now()&&(n.tot==='PERM'||new Date(n.tot)>Date.now())));};/* NOTAM geldt nu voor dit gebied → nooit 'lijkt vrij' */
 function aupMark(){for(const f of LAYERS)f.aupNo=AUP.st==='ok'&&(f.layer==='TRA'||f.layer==='TSA')&&!AUP.by[f.ident]&&!ntAct(f);try{update();}catch(_){}}/* niet gepland = gedimd (mag, Christian 8 dec), nooit weg of groen */
+/* #13: één korte regel voor de melding vliegend (de sonde heeft de lange tekst) */
+function aupShort(f){if(!AUP.on||!(f.layer==='TRA'||f.layer==='TSA'))return '';if(AUP.st!=='ok')return 'Geen actuele EAUP/EUUP: ga uit van actief.';const P=AUP.by[f.ident];
+  if(P)return 'EAUP/EUUP: gepland '+[...new Set(P.map(p=>`${p.wef}–${p.til} UTC, ${p.lo}–${p.hi}`))].join('; ')+'.';return ntAct(f)?'Niet in de EAUP/EUUP, maar er geldt een NOTAM: ga uit van actief.':'EAUP/EUUP: niet gepland (opgehaald '+aupHm(AUP.opg)+'), kan alsnog actief worden.';}
 function aupTxt(f){if(!AUP.on||!['TRA','TSA','R','D'].includes(f.layer))return '';const mil=f.layer==='TRA'||f.layer==='TSA',P=AUP.by[f.ident],src=`Bron: EUROCONTROL NOP (EAUP/EUUP)${AUP.opg?', opgehaald '+aupHm(AUP.opg):''}. Alleen voor educatie: LVNL/AIP en NOTAMs zijn leidend.`;
   const dag=TIMEMODE!=='now'?' Dit plan geldt voor vandaag, niet voor de gekozen tijd.':'';
   if(AUP.st==='laden')return mil?'EAUP/EUUP wordt opgehaald…':'';
