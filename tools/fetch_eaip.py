@@ -12,7 +12,13 @@ root = get(ROOT).decode('utf-8', 'replace')
 eds = sorted(set(re.findall(r'AIRAC AMDT (\d\d)-(\d{4})_(\d{4})_(\d\d)_(\d\d)', root)), key=lambda t: (t[2], t[3], t[4]))
 today = dt.date.today().isoformat()
 valid = [e for e in eds if f'{e[2]}-{e[3]}-{e[4]}' <= today] or eds
+nxt = [e for e in eds if f'{e[2]}-{e[3]}-{e[4]}' > today]
+# 18 dec (#1): EAIP_EDITION=next = de eerstvolgende editie (vooraf gepubliceerd) → branch data/eaip-next, zodat de AIRAC-wissel vóór de ingangsdatum kan worden nagelopen
+if os.environ.get('EAIP_EDITION') == 'next':
+    if not nxt: raise SystemExit('geen volgende editie gepubliceerd')
+    valid = nxt[:1]
 nr, yr, y, m, d = valid[-1]
+print('editie', nr, yr, f'{y}-{m}-{d}')
 ed = f'AIRAC AMDT {nr}-{yr}_{y}_{m}_{d}'; base = ROOT + urllib.parse.quote(ed) + '/eAIP/'
 menu = get(base + 'menu.html').decode('utf-8', 'replace')
 pages = sorted({h for h in re.findall(r"href='([^'#]+)", menu) if WANT.match(h)})

@@ -2497,10 +2497,10 @@ function notamHere(x,n){if(!NOTAM.on)return '';if(NOTAM.st!=='ok')return `<div c
    Vereenvoudigd: het volume staat er de hele geldigheid; het schema (regel D) staat in de sonde. Landelijk (> 25 NM) niet. */
 const ntGroup=new THREE.Group();scene.add(ntGroup);window.__ntG=ntGroup;window.__NT=NOTAM;const NT_M={cyl:new THREE.MeshBasicMaterial({color:0xD55E00,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}),edge:new THREE.LineBasicMaterial({color:0xD55E00,transparent:true,opacity:.9})};
 function notamBuild(){if(MODE==='fly'){NOTAM.pend=true;return;}NOTAM.pend=false;for(const o of [...ntGroup.children]){ntGroup.remove(o);o.geometry.dispose();}
-  const now=Date.now(),geos=[],P=[];NOTAM.drawn=[];
+  const now=Date.now(),geos=[],P=[];NOTAM.drawn=[];NOTAM.vol=[];
   for(const m of NOTAM.list){if(!m.xy||!(m.rKm>0)||m.rKm>46||m.loFt==null||m.hiFt==null||new Date(m.van)>now||(m.tot!=='PERM'&&new Date(m.tot)<now))continue;
     const lo=m.loFt*FT,hi=Math.max(lo+.01,Math.min(m.hiFt,CAP)*FT),r=Math.max(m.rKm,.15),g=new THREE.CylinderGeometry(r,r,hi-lo,32,1,true);g.translate(m.xy[0],(lo+hi)/2,-m.xy[1]);geos.push(g);
-    for(const y of [lo,hi])for(let i=0;i<32;i++){const a=i/32*2*Math.PI,b=(i+1)/32*2*Math.PI;P.push(m.xy[0]+Math.cos(a)*r,y,-m.xy[1]+Math.sin(a)*r,m.xy[0]+Math.cos(b)*r,y,-m.xy[1]+Math.sin(b)*r);}NOTAM.drawn.push(m.nr);}
+    for(const y of [lo,hi])for(let i=0;i<32;i++){const a=i/32*2*Math.PI,b=(i+1)/32*2*Math.PI;P.push(m.xy[0]+Math.cos(a)*r,y,-m.xy[1]+Math.sin(a)*r,m.xy[0]+Math.cos(b)*r,y,-m.xy[1]+Math.sin(b)*r);}NOTAM.drawn.push(m.nr);NOTAM.vol.push(m);}
   if(geos.length){const c=new THREE.Mesh(mergeGeometries(geos),NT_M.cyl);c.renderOrder=3;ntGroup.add(c);for(const g of geos)g.dispose();
     const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));ntGroup.add(new THREE.LineSegments(e,NT_M.edge));}
   ntGroup.scale.y=EXAG;}
@@ -2607,6 +2607,11 @@ let V_HINT='';let NOTICE_PREV='';function hudTick(){if(MISSION&&MODE==='fly'){co
     // D2: na een geweigerde klaring opnieuw waarschuwen vlak vóór de grens (anders kwam de eerste melding pas als je er al in zat)
     if(ahead&&ahead.clr&&REFUSED.has(ahead.f.ident)&&!cleared(ahead.f)&&ahead.d<=Math.max(1,TURN_NEED)&&!REFW.has(ahead.f.ident)&&!PAUSED&&!RELAX){REFW.add(ahead.f.ident);PAUSED=true;NOTICE=`🚫 <b>Geen klaring</b> voor ${short(ahead.f)} · nog ${ahead.d.toFixed(1).replace('.',',')} km<br>Draai weg${ahead.f.lo>0?` of daal onder ${fmtAlt(ahead.f.lo)}`:''}, of cirkel en vraag het straks opnieuw.<br><small>▶ = verder</small>${rtButton(ahead.f)}`;}
     if(!PAUSED&&!RELAX&&vis.gld&&PLANE.alt>0){for(const h of hgNear(PLANE.x,PLANE.n,2.2)){if(PLANE.alt>h.topA+500||Math.hypot(h.x-PLANE.x,h.n-PLANE.n)>h.r+1.2)continue;if(WARNED.has('HG'+h.ident))continue;WARNED.add('HG'+h.ident);for(const g of h.shared)WARNED.add('HG'+g.ident);PAUSED=true;NOTICE=hgWarn(h);break;}}
+    /* #46 deel 3: een NOTAM-volume (cirkel die nu geldt) op je koers en hoogte → één melding + pauze, zoals luchtruim (leren, niet verbieden). Hoogte vereenvoudigd: AGL ≈ AMSL */
+    if(!PAUSED&&!RELAX&&NOTAM.vol&&NOTAM.vol.length){const h=PLANE.hdg*Math.PI/180;for(const m of NOTAM.vol){const dx=m.xy[0]-PLANE.x,dn=m.xy[1]-PLANE.n,d0=Math.hypot(dx,dn),r=Math.max(m.rKm,.15);
+      if(PLANE.alt<m.loFt-200||PLANE.alt>Math.min(m.hiFt,CAP)+200||d0-r>WD)continue;const along=dx*Math.sin(h)+dn*Math.cos(h),side=Math.abs(dx*Math.cos(h)-dn*Math.sin(h));
+      if(d0>r&&(along<0||side>r+.3))continue;SEEN.set('NT'+m.nr,NOW);if(WARNED.has('NT'+m.nr))continue;WARNED.add('NT'+m.nr);PAUSED=true;
+      NOTICE=`⚠️ ${d0<=r?'Je bent in':'Over '+Math.max(0,d0-r).toFixed(1).replace('.',',')+' km:'} <b>NOTAM ${esc(m.nr)}</b> · ${esc(m.lo)}–${esc(m.hi)}<br><q>${esc(m.e.slice(0,140))}${m.e.length>140?'…':''}</q><br><small>▶ = verder · NOTAM uit de internationale NOTAM-uitwisseling, vereenvoudigd</small>`;break;}}
     // opdracht: geslaagd of gefaald (Christian 11 nov): fout = verboden gebied, gecontroleerd luchtruim zonder klaring, para- of dronegebied
     if(GOAL&&!RELAX&&PLANE.alt>0){const gg=governing(INSIDE);for(const f of INSIDE){if(rmzLive(f)&&!rmzOk(f,INSIDE))FAILS.set(f.ident,short(f)+' zonder oproep');if(f.layer==='P'||f.layer==='PJA'||f.layer==='UAS')FAILS.set(f.ident,{P:'verboden gebied ',PJA:'paradropzone ',UAS:'dronegebied '}[f.layer]+nm(f).replace(/^(verboden|para|drones?)\s+/i,''));/* niet 'verboden gebied Verboden Vught' (Christian) */}
       if(needsClr(gg)&&!cleared(gg))FAILS.set(gg.ident,short(gg)+' zonder klaring');

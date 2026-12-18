@@ -3312,6 +3312,15 @@ async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klass
     ok(f[0] is True, f'NOTAM-volumes gebouwd tijdens het vliegen: {f}')
     await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(3)
     ok(await a.ev("()=>!window.__vfr.NOTAM.pend&&window.__vfr.ntGroup.children.length===2"), 'NOTAM-volumes niet gebouwd na terug naar de kaart')
+    # (8) vliegend: NOTAM-volume op koers en hoogte → melding + pauze; erboven → niets (deel 3). Alleen ▶/sturen zoals de gebruiker; plaatsen = startpositie
+    await a.fly('glider')
+    for alt, want in ((3000, False), (300, True)):
+        xy = await a.ev("()=>window.__vfr.proj(5.85,51.83-0.045)")
+        await a.place(xy[0], xy[1], alt, 0, paused=False); await a.ev("()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident)}")
+        q = await a.ev('''()=>new Promise(r=>{const v=window.__vfr;let k=0;const f=()=>{if(v.PAUSED||++k>240)r([v.PAUSED,(v.NOTICE||'').replace(/<[^>]+>/g,'')]);else requestAnimationFrame(f)};requestAnimationFrame(f)})''')
+        got = q[0] and 'Z0902/26' in q[1]
+        ok(got == want, f'vliegend op {alt} ft: melding NOTAM {got}, verwacht {want}: {q[1][:120]}')
+        await a.ev("()=>{const v=window.__vfr;v.PAUSED=true;v.NOTICE=''}")
     for t in (r['vol'], r['here']): ok('FAA' not in t and 'inactief' not in t.lower(), f'verboden woord: {t[:160]}')
     for d, st in ((doc(iso(_dt.timedelta(hours=-30))), 'oud'), (None, 'fout')):
         r = await open_with(d)

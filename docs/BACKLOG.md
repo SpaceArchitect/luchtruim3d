@@ -8,20 +8,19 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#1** AIRAC-wissel 24 dec · 2. **#13** EAUP tonen (vanaf 23 dec) · 3. **#124** terrein laag (eerst ontwerpnotitie) · 4. **#101/#5** fps A55 · 5. **#46** NOTAM-laag (go #105) · daarna **#15** Texel
+1. **#1** AIRAC-wissel 24 dec (voorproef data/eaip-next) · 2. **#124** terrein: keuze Christian (`docs/ONTWERP-124.md`) · 3. **#46** NOTAMs: productietoegang + waarschuwing vliegend · 4. **#101/#5** fps A55 · 5. **#15** Texel (villages)
 
 ## P0 — gaat altijd voor
-- **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
+- **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
 - **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools, workflows (o.a. `data-osm.yml`), dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. (Christian 2 dec)
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
-- **#137** · 1 SP · **Eindcontrole als script (eerst, sessie 16 dec)** — `tools/eindcontrole.py`, lokaal, geen CI: rood bij (1) afgerond nummer (LOG deze sessie) nog in BACKLOG, (2) open issue zonder BACKLOG-verwijzing (check_issues), (3) STATUS ouder dan de laatste live-gang, (4) SP-regel ontbreekt of buiten 24–26. Rood = geen eindbericht. Klein houden: 'het middel niet erger dan de kwaal'. (Christian 12 dec)
 
 ## P1 — nu
 ### Bugs
 - **#138** · 1 SP · **Scherm gaat slapen tijdens vliegen (issue 150)** — Wake Lock gebouwd 18 dec (develop). Open: Christian test op zijn telefoon (≥ 5 min vliegen zonder aanraken). Vangnet d_wake_lock.
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen afmaken (compileAsync scène+mist, initTexture, render zonder culling); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
-- **#124** · 5 SP · **Terrein laag bij de grond onecht** — oorzaak in LOG (11 dec). Eerst ontwerpnotitie met opties + kosten op de A55, Christian kiest (12 dec). Richting: meeschuivend grondraster (LOD), bodemsoort uit een masker; zicht = horizon. Vangnet: grond = terrH, fps A55. (Christian 9 dec)
+- **#124** · 5 SP · **Terrein laag bij de grond onecht** — ontwerpnotitie `docs/ONTWERP-124.md` (18 dec): A meeschuivend raster + bodemmasker (aanbevolen, 3 stappen), B vlakken verfijnen, C pleister. **Wacht op keuze Christian**, daarna A1 + A55-meting. Vangnet: d_ground_follows (grond = terrM), fps A55. (Christian 9 dec)
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md` (akkoord Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 - **#130** · 1 SP · **Routeplanner: route opslaan/delen als PDF** — melding midden-onder, klikbeveiliging en 'Vorige route' klaar 12 dec; deellink bestaat al; PDF? Eerst vragen of de link volstaat. (issue 130)
 
@@ -33,7 +32,7 @@
 *Christian 28 nov: live status met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen.*
 - **#11** · 1 SP · **NOP: toestemming** — techniek opgelost (#12, headless, 12 dec). Open: voorwaarden verbieden verspreiden zonder schriftelijke toestemming; mail NOP Office 9 dec. Christian: vanaf 23 dec tonen, ook zonder antwoord; weigering → eerst naar hem.
 - **#12** · 1 SP · **Action data-aup** — live 12 dec (data-aup elk uur 06–20 UTC → data/aup). Open: EAUP van morgen staat niet in de publieke lijst (draft-dienst?), EUUP vervangt of vult aan → nalezen (ATFCM Users Manual). Vangnet: exit 2 bij lege tabel, onbekende namen gemeld.
-- **#13** · 5 SP · **Status in de app (vanaf 23 dec, go Christian 9 dec)** — uit data/aup: bron, geldig-tijd, opgehaald-tijd + disclaimer 'LVNL is leidend'. Tekst/kleur: CLAUDE.md grens 1; ontbreekt of > 24 u oud → zeggen. Planner rekent TRA's als actief. Vangnet: nooit-inactief, oude data, 4 vormen. (Christian 8 dec)
+- **#13** · 1 SP · **EAUP/EUUP in de app: live-gang** — gebouwd 18 dec (PR 156, d_aup_status): sonde toont gepland/niet gepland met bron, uitgifte- en ophaaltijd; niet gepland = gedimd; oud/fout = 'ga uit van actief'. Gaat vanzelf aan op 23 dec 00:00 lokaal (eerder: `?aup=1`). Open: live zetten, Christians blik op de tekst. (Christian 8 dec)
 
 ## P2 — daarna
 ### Epic — Procedureel landschap
@@ -59,7 +58,7 @@
 ### Epic — UI: less is more
 - **#98** · 1 SP · **Grote letters en hoog contrast** — besluit 9 dec: in ⚙ bovenaan op elk toestel, Aa weg (#99). Meting d_contrast (PR 77): alle UI-tekst ≥ 4,5:1. Open: randen vinkjes/segmenten ≥ 3:1 (1.4.11) meten.
 - **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, ✕ bij toestel wisselen op 320 px, labels aan de schermrand afgekapt, jargon in de sonde; daarna testpanel opnieuw.
-- **#75** · 4 SP · **UI ≤ 33% ook op klein staand** — uitzondering 38% (< 360 px) vervalt (Christian 5 dec). Eerst meten wat op de SE het meest kost, dan kleiner, dan grens in t_overlap/d_ui_states naar 0.33 in dezelfde PR.
+- **#75** · 4 SP · **UI ≤ 33% ook op klein staand** (issue 39) — uitzondering 38% (< 360 px) vervalt (Christian 5 dec). Eerst meten wat op de SE het meest kost, dan kleiner, dan grens in t_overlap/d_ui_states naar 0.33 in dezelfde PR.
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
 ### Epic — UX-flow en spel
@@ -70,7 +69,7 @@
 - **#24** · 5 SP · **"Wat is er veranderd?"** — `build_airspace.py` schrijft per AIRAC de gewijzigde gebieden; eerste bezoek na een nieuwe AIRAC: camera langs elk gebied met één zin. Wordt een stap in #1. Vangnet: nep-diff + lege diff.
 - **#25** · 5 SP · **Sonde-info anders tonen** — kolomdiagram 'Boven de sonde' is verwarrend (Christian 1 dec). Varianten: lijst boven→onder met één hoogtebalk, of profiel in de 3D-scène. Christian kiest.
 - **#27** · 10 SP · **Toestel = sonde ('Streetview-mannetje')** — toestel neerzetten en overal om je heen kijken; eerst mock/screenshots. (Christian 1 dec)
-- **#28** · 8 SP · **Mooiere toestelmodellen** — keuze Christian 5 dec: zweef A (Arcus/Nimbus/Duo Discus-achtig), motor A (Cessna/Pipistrel-achtig), ballon gladder. *In behandeling: Boyd (PR 19).* Vangnet: zelfde schaal en vlieggedrag.
+- **#28** · 8 SP · **Mooiere toestelmodellen** (issue 39) — keuze Christian 5 dec: zweef A (Arcus/Nimbus/Duo Discus-achtig), motor A (Cessna/Pipistrel-achtig), ballon gladder. *In behandeling: Boyd (PR 19).* Vangnet: zelfde schaal en vlieggedrag.
 - **#30** · 3 SP · **Quiz: oplopende moeilijkheid** — CTR/P/R → TMA-trappen en klasse → TRA/TSA, RMZ/TMZ, PJA; afleiders uit naburige gebieden.
 - **#33** · 6 SP · **Hangaar** — toestel + livery kiezen (vlieggedrag identiek), livery's vrijspelen met sterren, hoedjes aan/uit.
 - **#85** · 1 SP · **Hoedjes alleen op 1 april** — op 1 april aan, elke dag zonder hoed beginnen, eerste hoed na de eerste gehaalde missie, max 5–6. Vangnet: d_hats met gesimuleerde datum. (Christian 5 dec)
@@ -104,7 +103,7 @@
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
 - **#45** · 2 SP · **Spike CORS/OAuth** — werkt de public API vanuit de browser, welke redirect-URI? **Wacht op EasyVFR** (Tim Peter).
-- **#46** · 8 SP · **NOTAM-laag bouwen (go 16 dec: FAA 7 dagen zonder luchtruimgat t.o.v. EasyVFR, #105)** — FAA NMS als bron. NOTAM-gebieden als 3D-volumes met bron, tijd, attributie, disclaimer; series A, B, M en Z. Vangnet: zonder bron/login identiek; token nooit in storage; nooit 'inactief'; geldig-tijd en opgehaald-tijd zichtbaar.
+- **#46** · 3 SP · **NOTAM-laag: rest** — deel 1–3 gebouwd 18 dec achter `?notam=1` (PR 156, d_notam_layer): app.json op data/nms (4×/dag), sonde per volume en per plek, cirkels als 3D-volume, melding + pauze vliegend. Open: (1) productietoegang NMS (mail Christian aan 7-AWA-NAIMES@faa.gov, nu testomgeving) → dan standaard aan; (2) schema (regel D) in 3D en in de waarschuwing; (3) obstakels (gat #105). Vangnet: d_notam_layer.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
 - **#133** BrowserStack: pas na 3 maanden → feb 2027 opnieuw (Christian); dan oude Android, oude iPhone, laptop; LOD aan prestaties koppelen (#124/#5). (issue 132)
