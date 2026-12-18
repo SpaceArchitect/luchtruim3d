@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #138**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #139**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
@@ -18,6 +18,7 @@
 
 ## P1 — nu
 ### Bugs
+- **#138** · 1 SP · **Scherm gaat slapen tijdens vliegen (issue 150)** — Wake Lock gebouwd 18 dec (develop). Open: Christian test op zijn telefoon (≥ 5 min vliegen zonder aanraken). Vangnet d_wake_lock.
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen afmaken (compileAsync scène+mist, initTexture, render zonder culling); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
 - **#124** · 5 SP · **Terrein laag bij de grond onecht** — oorzaak in LOG (11 dec). Eerst ontwerpnotitie met opties + kosten op de A55, Christian kiest (12 dec). Richting: meeschuivend grondraster (LOD), bodemsoort uit een masker; zicht = horizon. Vangnet: grond = terrH, fps A55. (Christian 9 dec)
