@@ -12,7 +12,7 @@
 ## ❗ Wacht op Christian
 - **#138 telefoontest**: vlieg ≥ 5 min zonder het scherm aan te raken (kantelen). Blijft het scherm aan?
 - **#124 keuze** terrein: A (aanbevolen), B of C, zie `docs/ONTWERP-124.md`.
-- **#46 NOTAMs standaard aan**: daarvoor productietoegang tot de NMS-API (mail aan 7-AWA-NAIMES@faa.gov, KENNIS). Bekijk eerst: luchtruim3d.nl/?notam=1 (na live).
+- **#46 NOTAMs standaard aan**: daarvoor productietoegang tot de NMS-API (concept: `docs/CONCEPT-mail-NMS-productie.md`). Bekijk eerst: luchtruim3d.nl/?notam=1 (na live).
 - Werkblokkade luchtruim3d.nl (herclassificatie 'Education') · issue 130 PDF of deellink · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen (sessie di 22 dec)

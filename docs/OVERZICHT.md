@@ -22,7 +22,7 @@
 
 ## Wacht op jou
 - **Terrein laag bij de grond (#124)**: kies A, B of C in `docs/ONTWERP-124.md` (ik raad A aan, in 3 stappen)
-- **NOTAMs standaard aan**: mail aan de FAA (7-AWA-NAIMES@faa.gov) voor productietoegang tot de NMS-API; ik kan een concept maken
+- **NOTAMs standaard aan**: mail aan de FAA (7-AWA-NAIMES@faa.gov) voor productietoegang tot de NMS-API: concept klaar in `docs/CONCEPT-mail-NMS-productie.md`
 - Werkblokkade luchtruim3d.nl: herclassificatie 'Education' aanvragen (blokkadepagina noemt de filter) of IT-ticket
 - Issue 130: route als **PDF** nodig, of is de deellink genoeg?
 - Correctiemail NOP Office · Aviosim · BrowserStack in februari
