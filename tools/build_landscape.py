@@ -23,7 +23,7 @@ def linemerge(g):
     ls = [x for x in getattr(g, 'geoms', []) if x.geom_type in ('LineString', 'MultiLineString')]
     return _lm(ls) if ls else g
 from shapely.geometry import LineString, Polygon, MultiPolygon, box, Point
-from shapely.ops import unary_union
+from shapely.ops import unary_union, polygonize
 
 RIVERS = {'Waal', 'Nederrijn', 'Lek', 'Boven-Rijn', 'Pannerdensch Kanaal', 'IJssel', 'Maas', 'Maas-Waalkanaal', 'Amsterdam-Rijnkanaal', 'Linge', 'Afgedamde Maas',
           # heel NL (26 nov): grote navigatielijnen elders
@@ -62,28 +62,35 @@ def enc_pw(coords):
 def way_km(el): return [km(p['lon'], p['lat']) for p in el.get('geometry', []) if p]
 
 
-def polys(data):
-    """ways + multipolygon-relaties → shapely-polygonen in km."""
+KEEP = {  # #141 (19 dec): osmium tags-filter levert ook de ledenwegen van een gevonden relatie mee (zonder de laag-tag). Zo werd de polderrand van de
+    # Beemster (place=polder, binnenrand van de ringvaart-multipolygoon) een 'meer'. Alleen wat zelf de laag-tag heeft, telt als vlak.
+    'water': lambda t: t.get('natural') == 'water' or 'water' in t,
+    'urban': lambda t: t.get('landuse') in ('residential', 'commercial', 'retail', 'industrial'),
+    'forest': lambda t: t.get('landuse') == 'forest' or t.get('natural') == 'wood',
+    'heath_sand': lambda t: t.get('natural') in ('heath', 'sand'),
+}
+
+
+def polys(data, keep=None):
+    """ways + multipolygon-relaties → shapely-polygonen in km. keep(tags): alleen elementen die zelf de laag-tag hebben (#141)."""
     out = []
     for el in data.get('elements', []):
+        if keep and not keep(el.get('tags', {})): continue
         if el['type'] == 'way':
             c = way_km(el)
             if len(c) >= 4 and c[0] == c[-1]: out.append((el.get('tags', {}), Polygon(c).buffer(0)))
         elif el['type'] == 'relation':
-            outer = [LineString(way_km(m)) for m in el.get('members', []) if m.get('role') == 'outer' and m.get('geometry')]
-            merged = _lm(outer) if outer else None
-            # #141 (19 dec, Beemster/Schermer/Purmer 'onder water'): binnenringen (role=inner) zijn gaten. Een ringvaart is water rond de polder;
-            # zonder het gat werd de hele polder een meer.
-            inner = [LineString(way_km(m)) for m in el.get('members', []) if m.get('role') == 'inner' and m.get('geometry')]
-            im = _lm(inner) if inner else None
-            holes = [Polygon(h.coords).buffer(0) for h in (getattr(im, 'geoms', [im]) if im is not None and not im.is_empty else []) if h.is_ring]
-            for g in (getattr(merged, 'geoms', [merged]) if merged is not None and not merged.is_empty else []):
-                if not g.is_ring: continue
-                pg = Polygon(g.coords).buffer(0)
-                for h in holes:
-                    if pg.intersects(h): pg = pg.difference(h)
-                for q in getattr(pg, 'geoms', [pg]):
-                    if not q.is_empty: out.append((el.get('tags', {}), q))
+            # #141 (19 dec): ringen via polygonize op de gekoppelde lijnen (unary_union knoopt ze aan elkaar). linemerge + is_ring miste ringen die
+            # elkaar raken: het kanaalnet rond Beemster/Purmer/Schermer (relatie 13114229) kreeg zo geen gaten en de polders werden water.
+            lines = lambda role: [LineString(way_km(m)) for m in el.get('members', []) if m.get('role') == role and m.get('geometry') and len(m['geometry']) > 1]
+            ol, il = lines('outer'), lines('inner')
+            if not ol: continue
+            pg = unary_union([p.buffer(0) for p in polygonize(unary_union(ol))])
+            if il:
+                holes = unary_union([p.buffer(0) for p in polygonize(unary_union(il))])
+                if not holes.is_empty: pg = pg.difference(holes)
+            for q in getattr(pg, 'geoms', [pg]):
+                if not q.is_empty and q.geom_type == 'Polygon': out.append((el.get('tags', {}), q))
     return out
 
 
@@ -125,18 +132,18 @@ def main():
                 p = part.simplify(simp)
                 out['osm'].append(f"{tag}|{('A ' + nm[1:]) if tag == 'R' and nm.startswith('A') else nm}|{enc(to_ll(p))}")
     # vlakken
-    urban = unary_union([g for _, g in polys(D['urban'])]).buffer(.1).buffer(-.1).intersection(CL)
+    urban = unary_union([g for _, g in polys(D['urban'], KEEP['urban'])]).buffer(.1).buffer(-.1).intersection(CL)
     out['areadata'] += ring_lines('U', urban, min_km2=1.0)
-    for tags, g in polys(D['water']):
+    for tags, g in polys(D['water'], KEEP['water']):
         g = g.intersection(CL)
         if g.area >= .4: out['areadata'] += ring_lines('Q', g, tags.get('name', '') if g.area > 2 else '', .4, .05)
-    heath = unary_union([g for t, g in polys(D['heath_sand']) if t.get('natural') == 'heath']).intersection(CL)
+    heath = unary_union([g for t, g in polys(D['heath_sand'], KEEP['heath_sand']) if t.get('natural') == 'heath']).intersection(CL)
     out['areadata'] += ring_lines('H', heath, min_km2=.5)
     # #20 (5 dec): bos (F) en zand/stuifzand (Z) als gedempte vlakken; alleen grote stukken, vereenvoudigd (licht houden)
     if D.get('forest', {}).get('elements'):
-        forest = unary_union([g for _, g in polys(D['forest'])]).buffer(.08).buffer(-.08).intersection(CL)
+        forest = unary_union([g for _, g in polys(D['forest'], KEEP['forest'])]).buffer(.08).buffer(-.08).intersection(CL)
         out['areadata'] += ring_lines('F', forest, min_km2=1.0, simp=.1)
-    sand = unary_union([g for t, g in polys(D['heath_sand']) if t.get('natural') == 'sand']).intersection(CL)
+    sand = unary_union([g for t, g in polys(D['heath_sand'], KEEP['heath_sand']) if t.get('natural') == 'sand']).intersection(CL)
     out['areadata'] += ring_lines('Z', sand, min_km2=.3)
     if 'rail' in D:
         rl = linemerge(unary_union([LineString(way_km(e)) for e in D['rail']['elements'] if len(way_km(e)) > 1]).intersection(CL))

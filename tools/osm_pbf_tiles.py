@@ -74,16 +74,14 @@ def to_elements(path, layer):
                 els.append({'type': 'way', 'tags': t, 'geometry': pts(g['coordinates'])})
             elif ty == 'MultiLineString':
                 for c in g['coordinates']: els.append({'type': 'way', 'tags': t, 'geometry': pts(c)})
-            elif ty == 'Polygon':
-                if layer == 'border':  # build_landscape gebruikt de grens als lijn
-                    els.append({'type': 'way', 'tags': t, 'geometry': pts(g['coordinates'][0])})
-                else:
-                    els.append({'type': 'way', 'tags': t, 'geometry': pts(g['coordinates'][0])})
-            elif ty == 'MultiPolygon':
-                if layer == 'border':
-                    for poly in g['coordinates']: els.append({'type': 'way', 'tags': t, 'geometry': pts(poly[0])})
-                else:
-                    els.append({'type': 'relation', 'tags': t, 'members': [{'type': 'way', 'role': 'outer', 'geometry': pts(poly[0])} for poly in g['coordinates']]})
+            elif ty in ('Polygon', 'MultiPolygon'):
+                polys_ = [g['coordinates']] if ty == 'Polygon' else g['coordinates']
+                for poly in polys_:
+                    if layer == 'border' or len(poly) == 1:  # build_landscape gebruikt de grens als lijn
+                        els.append({'type': 'way', 'tags': t, 'geometry': pts(poly[0])})
+                    else:  # #141 (19 dec): binnenringen bewaren (osmium heeft ze al goed samengesteld); vroeger alleen poly[0] → polders binnen het kanaalnet werden water
+                        els.append({'type': 'relation', 'tags': t, 'members': [{'type': 'way', 'role': 'outer', 'geometry': pts(poly[0])}] +
+                                    [{'type': 'way', 'role': 'inner', 'geometry': pts(h)} for h in poly[1:]]})
     return els
 
 
