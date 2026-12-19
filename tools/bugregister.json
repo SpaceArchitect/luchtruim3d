@@ -24,6 +24,7 @@
     ]
   },
   "gaten": {
+    "bug #141 polders onder water": "datapijplijn-bug; vangnet nu = tools/test_build_landscape.py (unit, faalde eerst); de app-test droogmakerijen gaat in de suite zodra de tegels opnieuw gebouwd zijn (docs/ONTWERP-124-A1A2.patch, BACKLOG #141)",
     "BACKLOG opgeruimd": "procesbug (backlog), geen app-bug; vangnet = tools/check_backlog.py + tools/test_check_backlog.py in de Action backlog-check",
     "kapotte data-actie data-osm-nl": "geen app-bug; vangnet zit in de workflow (missing-lagen, betere tegel nooit vervangen)",
     "les (Christian):** sessie 27 nov stopte": "procesles, geen bug",
