@@ -23,7 +23,7 @@ def linemerge(g):
     ls = [x for x in getattr(g, 'geoms', []) if x.geom_type in ('LineString', 'MultiLineString')]
     return _lm(ls) if ls else g
 from shapely.geometry import LineString, Polygon, MultiPolygon, box, Point
-from shapely.ops import unary_union
+from shapely.ops import unary_union, polygonize
 
 RIVERS = {'Waal', 'Nederrijn', 'Lek', 'Boven-Rijn', 'Pannerdensch Kanaal', 'IJssel', 'Maas', 'Maas-Waalkanaal', 'Amsterdam-Rijnkanaal', 'Linge', 'Afgedamde Maas',
           # heel NL (26 nov): grote navigatielijnen elders
@@ -80,20 +80,17 @@ def polys(data, keep=None):
             c = way_km(el)
             if len(c) >= 4 and c[0] == c[-1]: out.append((el.get('tags', {}), Polygon(c).buffer(0)))
         elif el['type'] == 'relation':
-            outer = [LineString(way_km(m)) for m in el.get('members', []) if m.get('role') == 'outer' and m.get('geometry')]
-            merged = _lm(outer) if outer else None
-            # #141 (19 dec, Beemster/Schermer/Purmer 'onder water'): binnenringen (role=inner) zijn gaten. Een ringvaart is water rond de polder;
-            # zonder het gat werd de hele polder een meer.
-            inner = [LineString(way_km(m)) for m in el.get('members', []) if m.get('role') == 'inner' and m.get('geometry')]
-            im = _lm(inner) if inner else None
-            holes = [Polygon(h.coords).buffer(0) for h in (getattr(im, 'geoms', [im]) if im is not None and not im.is_empty else []) if h.is_ring]
-            for g in (getattr(merged, 'geoms', [merged]) if merged is not None and not merged.is_empty else []):
-                if not g.is_ring: continue
-                pg = Polygon(g.coords).buffer(0)
-                for h in holes:
-                    if pg.intersects(h): pg = pg.difference(h)
-                for q in getattr(pg, 'geoms', [pg]):
-                    if not q.is_empty: out.append((el.get('tags', {}), q))
+            # #141 (19 dec): ringen via polygonize op de gekoppelde lijnen (unary_union knoopt ze aan elkaar). linemerge + is_ring miste ringen die
+            # elkaar raken: het kanaalnet rond Beemster/Purmer/Schermer (relatie 13114229) kreeg zo geen gaten en de polders werden water.
+            lines = lambda role: [LineString(way_km(m)) for m in el.get('members', []) if m.get('role') == role and m.get('geometry') and len(m['geometry']) > 1]
+            ol, il = lines('outer'), lines('inner')
+            if not ol: continue
+            pg = unary_union([p.buffer(0) for p in polygonize(unary_union(ol))])
+            if il:
+                holes = unary_union([p.buffer(0) for p in polygonize(unary_union(il))])
+                if not holes.is_empty: pg = pg.difference(holes)
+            for q in getattr(pg, 'geoms', [pg]):
+                if not q.is_empty and q.geom_type == 'Polygon': out.append((el.get('tags', {}), q))
     return out
 
 
