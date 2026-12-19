@@ -22,7 +22,6 @@
 
 ## Wacht op jou
 - **EasyVFR (mail Tim 19 dec)**: (1) antwoord versturen, concept in `docs/CONCEPT-mail-EasyVFR.md` (vraagt ook het linkformaat voor de NOTAMbriefing-kaart); (2) bij API & apps het redirect-adres `https://luchtruim3d.nl/easyvfr/callback` toevoegen (en me de client-id geven als het een nieuwe app wordt)
-- **Terrein laag bij de grond (#124)**: kies A, B of C in `docs/ONTWERP-124.md` (ik raad A aan, in 3 stappen)
 - **NOTAMs standaard aan**: mail aan de FAA (7-AWA-NAIMES@faa.gov) voor productietoegang tot de NMS-API: concept klaar in `docs/CONCEPT-mail-NMS-productie.md`
 - Werkblokkade luchtruim3d.nl: herclassificatie 'Education' aanvragen (blokkadepagina noemt de filter) of IT-ticket
 - Issue 130: route als **PDF** nodig, of is de deellink genoeg?
