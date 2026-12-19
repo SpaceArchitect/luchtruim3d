@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #139**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #140**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
@@ -101,12 +101,13 @@
 
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
-- **#45** · 2 SP · **Spike CORS/OAuth** — werkt de public API vanuit de browser, welke redirect-URI? **Wacht op EasyVFR** (Tim Peter).
+- **#45** · 1 SP · **Spike EasyVFR in de browser** — antwoord EasyVFR 19 dec (LOG): CORS werkt vanaf elke site, geen goedkeuring nodig, redirect op luchtruim3d.nl (`/easyvfr/callback`). Open: docs lezen via data-probe (cloud kan er niet bij): velden van features/query (vorm, grenzen, tijden), deeplink NOTAMbriefing-kaart.
+- **#139** · 5 SP · **Inloggen met EasyVFR (NOTAMs na eigen login)** — na #45: knop in de sonde/⚙, PKCE, callback-pagina → app, token alleen in het geheugen; EasyVFR-NOTAMs in hetzelfde formaat als #46 (sonde, 3D, melding), bron 'EasyVFR / NOTAMbriefing'. Niet ingelogd: link naar de NOTAMbriefing-kaart op dezelfde plek. Christian: redirect-URI registreren. Vangnet: token nooit in storage, zonder login identiek, gemockte API.
 - **#46** · 3 SP · **NOTAM-laag: rest** — deel 1–3 gebouwd 18 dec achter `?notam=1` (PR 156, d_notam_layer): app.json op data/nms (4×/dag), sonde per volume en per plek, cirkels als 3D-volume, melding + pauze vliegend. Open: (1) productietoegang NMS (mail Christian aan 7-AWA-NAIMES@faa.gov, nu testomgeving) → dan standaard aan; (2) schema (regel D) in 3D en in de waarschuwing; (3) obstakels (gat #105). Vangnet: d_notam_layer.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
 - **#133** BrowserStack: pas na 3 maanden → feb 2027 opnieuw (Christian); dan oude Android, oude iPhone, laptop; LOD aan prestaties koppelen (#124/#5). (issue 132)
-- EasyVFR (#45) · EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
+- EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
 
 ## Ideeën (niet gepland, geen SP)
 - Hapering na draaien (A55 ±219 ms): alleen als het stoort.

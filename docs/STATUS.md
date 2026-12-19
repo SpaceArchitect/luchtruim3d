@@ -10,6 +10,7 @@
 - 156 (claude_chris) → develop. Daarna develop → main.
 
 ## ❗ Wacht op Christian
+- **EasyVFR (#45/#139)**: antwoord Tim versturen (`docs/CONCEPT-mail-EasyVFR.md`) en redirect `https://luchtruim3d.nl/easyvfr/callback` registreren bij API & apps.
 - **#138 telefoontest**: vlieg ≥ 5 min zonder het scherm aan te raken (kantelen). Blijft het scherm aan?
 - **#124 keuze** terrein: A (aanbevolen), B of C, zie `docs/ONTWERP-124.md`.
 - **#46 NOTAMs standaard aan**: daarvoor productietoegang tot de NMS-API (concept: `docs/CONCEPT-mail-NMS-productie.md`). Bekijk eerst: luchtruim3d.nl/?notam=1 (na live).
