@@ -3386,7 +3386,9 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     if await a.visible('#info button.more'): await a.hit('#info button.more')
     await a.hit('[data-evfr=login]')
     await a.pg.wait_for_function("()=>window.__vfr&&window.__vfr.NOTAM.src==='easyvfr'&&window.__vfr.NOTAM.st==='ok'", timeout=20000)
-    await a.wait(1500); await a.frames(3)
+    try: await a.pg.wait_for_function("()=>{const m=document.getElementById('modal');return window.__vfr.MODE==='map'&&(!m||getComputedStyle(m).display==='none')&&!document.body.classList.contains('welcome')}", timeout=20000)  # 19 dec: geen vaste 1,5 s (CI desk: laadscherm duurt langer)
+    except Exception: pass
+    await a.frames(3)
     ok(not await a.visible('#modal') and await a.v('v.MODE') == 'map', 'na het inloggen staat het startscherm er weer (hoort: kaart met de sonde)')
     t0 = await a.ev("()=>document.getElementById('info').textContent")
     ok('Z0999/26' in t0, f'na het inloggen staat de sonde niet open op dezelfde plek met de NOTAM: {t0[:200]}')
