@@ -26,7 +26,6 @@ ov(){ curl -sS -m 90 -A "luchtruim3d-probe/1.0" --data-urlencode "data=$1" -o "p
 # 19 dec: live-controle na publicatie (index + EasyVFR-callback, GitHub Pages serveert /easyvfr/callback → callback.html?)
 get "https://luchtruim3d.nl/?nocache=$(date +%s)" live_index.html
 get "https://luchtruim3d.nl/easyvfr/callback" live_callback.html
-get "https://luchtruim3d.nl/data/osm-nl/nl-31.meta.json" live_nl31_meta.json
 ov '[out:json][timeout:90];relation(13114229);out geom;' osm_rel_13114229.json
 # snelle aanwijzingen: links naar AUP/UUP/download in de opgehaalde pagina's
 for f in probe/*.html; do echo "== $f" >> probe/hints.txt; grep -oiE '(href|src)="[^"]*(aup|uup|fua|download|xml|json|csv|terms|b2b|notam)[^"]*"' "$f" | sort -u | head -30 >> probe/hints.txt; done
