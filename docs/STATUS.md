@@ -16,6 +16,7 @@
 - Werkblokkade luchtruim3d.nl (herclassificatie 'Education') · issue 130 PDF of deellink · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen (sessie di 22 dec)
+- **Zodra #141 (Beemster droog) live is:** `docs/CONCEPT-bericht-Maxwell.md` (polderzin bijwerken) als Gmail-concept aan Christian zelf (Christian 19 dec).
 0. **Gmail + Calendar staan sinds 19 dec aan (Christian)**: zet de concepten `docs/CONCEPT-mail-EasyVFR.md` (als antwoord in de draad van Tim/NOTAMbriefing) en `docs/CONCEPT-mail-NMS-productie.md` als Gmail-concept klaar, alleen concept (grens 4), en meld het. Verstuurd? Dan concept-files weg + LOG.
 1. GitHub-ronde; PR 156 / develop → main afmaken als dat nog niet gebeurd is.
 2. **#1 AIRAC 24 dec**: eAIP-voorproef staat klaar (`data/eaip-next`, LOG 18 dec: alleen Lelystad-tijden + een MILATCC-opmerking). Geometrie pas op 24 dec (data-lvnl) → wissel zelf in de sessie van vr 25 dec of eerder via een handmatige data-lvnl-run.
