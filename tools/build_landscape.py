@@ -62,10 +62,20 @@ def enc_pw(coords):
 def way_km(el): return [km(p['lon'], p['lat']) for p in el.get('geometry', []) if p]
 
 
-def polys(data):
-    """ways + multipolygon-relaties → shapely-polygonen in km."""
+KEEP = {  # #141 (19 dec): osmium tags-filter levert ook de ledenwegen van een gevonden relatie mee (zonder de laag-tag). Zo werd de polderrand van de
+    # Beemster (place=polder, binnenrand van de ringvaart-multipolygoon) een 'meer'. Alleen wat zelf de laag-tag heeft, telt als vlak.
+    'water': lambda t: t.get('natural') == 'water' or 'water' in t,
+    'urban': lambda t: t.get('landuse') in ('residential', 'commercial', 'retail', 'industrial'),
+    'forest': lambda t: t.get('landuse') == 'forest' or t.get('natural') == 'wood',
+    'heath_sand': lambda t: t.get('natural') in ('heath', 'sand'),
+}
+
+
+def polys(data, keep=None):
+    """ways + multipolygon-relaties → shapely-polygonen in km. keep(tags): alleen elementen die zelf de laag-tag hebben (#141)."""
     out = []
     for el in data.get('elements', []):
+        if keep and not keep(el.get('tags', {})): continue
         if el['type'] == 'way':
             c = way_km(el)
             if len(c) >= 4 and c[0] == c[-1]: out.append((el.get('tags', {}), Polygon(c).buffer(0)))
@@ -125,18 +135,18 @@ def main():
                 p = part.simplify(simp)
                 out['osm'].append(f"{tag}|{('A ' + nm[1:]) if tag == 'R' and nm.startswith('A') else nm}|{enc(to_ll(p))}")
     # vlakken
-    urban = unary_union([g for _, g in polys(D['urban'])]).buffer(.1).buffer(-.1).intersection(CL)
+    urban = unary_union([g for _, g in polys(D['urban'], KEEP['urban'])]).buffer(.1).buffer(-.1).intersection(CL)
     out['areadata'] += ring_lines('U', urban, min_km2=1.0)
-    for tags, g in polys(D['water']):
+    for tags, g in polys(D['water'], KEEP['water']):
         g = g.intersection(CL)
         if g.area >= .4: out['areadata'] += ring_lines('Q', g, tags.get('name', '') if g.area > 2 else '', .4, .05)
-    heath = unary_union([g for t, g in polys(D['heath_sand']) if t.get('natural') == 'heath']).intersection(CL)
+    heath = unary_union([g for t, g in polys(D['heath_sand'], KEEP['heath_sand']) if t.get('natural') == 'heath']).intersection(CL)
     out['areadata'] += ring_lines('H', heath, min_km2=.5)
     # #20 (5 dec): bos (F) en zand/stuifzand (Z) als gedempte vlakken; alleen grote stukken, vereenvoudigd (licht houden)
     if D.get('forest', {}).get('elements'):
-        forest = unary_union([g for _, g in polys(D['forest'])]).buffer(.08).buffer(-.08).intersection(CL)
+        forest = unary_union([g for _, g in polys(D['forest'], KEEP['forest'])]).buffer(.08).buffer(-.08).intersection(CL)
         out['areadata'] += ring_lines('F', forest, min_km2=1.0, simp=.1)
-    sand = unary_union([g for t, g in polys(D['heath_sand']) if t.get('natural') == 'sand']).intersection(CL)
+    sand = unary_union([g for t, g in polys(D['heath_sand'], KEEP['heath_sand']) if t.get('natural') == 'sand']).intersection(CL)
     out['areadata'] += ring_lines('Z', sand, min_km2=.3)
     if 'rail' in D:
         rl = linemerge(unary_union([LineString(way_km(e)) for e in D['rail']['elements'] if len(way_km(e)) > 1]).intersection(CL))

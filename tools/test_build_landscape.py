@@ -20,4 +20,8 @@ assert len(g.interiors) == 1, 'geen binnenring in het vlak'
 line = B.ring_lines('Q', g, 'Ringvaart', .4, .05)[0]
 parts = line.split('|')
 assert len(parts) == 4 and parts[3], f'gat niet in de compacte regel: {line[:80]}'
+# 2) de polderrand zelf (lid van de relatie, place=polder, zonder watertag) komt via osmium mee in het waterbestand: geen water
+way = {'type': 'way', 'tags': {'name': 'Beemster', 'place': 'polder'}, 'geometry': sq(4.86, 52.51, .10)}
+ws = B.polys({'elements': [rel, way]}, B.KEEP['water'])
+assert len(ws) == 1 and ws[0][0].get('natural') == 'water', f'polderrand telt als water: {[t for t, _ in ws]}'
 print('OK: ringvaart = water met gat; regel heeft', len(parts[3].split(';')), 'gat(en)')
