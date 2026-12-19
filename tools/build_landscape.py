@@ -72,8 +72,18 @@ def polys(data):
         elif el['type'] == 'relation':
             outer = [LineString(way_km(m)) for m in el.get('members', []) if m.get('role') == 'outer' and m.get('geometry')]
             merged = _lm(outer) if outer else None
+            # #141 (19 dec, Beemster/Schermer/Purmer 'onder water'): binnenringen (role=inner) zijn gaten. Een ringvaart is water rond de polder;
+            # zonder het gat werd de hele polder een meer.
+            inner = [LineString(way_km(m)) for m in el.get('members', []) if m.get('role') == 'inner' and m.get('geometry')]
+            im = _lm(inner) if inner else None
+            holes = [Polygon(h.coords).buffer(0) for h in (getattr(im, 'geoms', [im]) if im is not None and not im.is_empty else []) if h.is_ring]
             for g in (getattr(merged, 'geoms', [merged]) if merged is not None and not merged.is_empty else []):
-                if g.is_ring: out.append((el.get('tags', {}), Polygon(g.coords).buffer(0)))
+                if not g.is_ring: continue
+                pg = Polygon(g.coords).buffer(0)
+                for h in holes:
+                    if pg.intersects(h): pg = pg.difference(h)
+                for q in getattr(pg, 'geoms', [pg]):
+                    if not q.is_empty: out.append((el.get('tags', {}), q))
     return out
 
 
@@ -87,7 +97,8 @@ def ring_lines(tag, geom, name='', min_km2=0.0, simp=0.06):
         if g.is_empty or g.area < min_km2: continue
         g = g.simplify(simp)
         if g.geom_type != 'Polygon' or len(g.exterior.coords) < 4: continue
-        res.append(f'{tag}|{name}|{enc(to_ll(g.exterior))}')
+        holes = [h for h in g.interiors if Polygon(h).area >= max(.02, min_km2 * .1)]  # #141: gaten als 4e veld, ';'-gescheiden (oude app negeert het veld)
+        res.append(f'{tag}|{name}|{enc(to_ll(g.exterior))}' + ('|' + ';'.join(enc(to_ll(h)) for h in holes) if holes else ''))
     return res
 
 

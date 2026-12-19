@@ -1098,7 +1098,9 @@ async function buildTile(id,d){/* in plakjes van ±6 ms (telefoon ±4× trager):
     if(a[0]==='T'){rail.push(pts);continue;}if(pts.length<4)continue;
     if(a[0]==='U'){const big=cxy.filter(c=>insideRing([c.x,c.n],pts)),sm=txy.filter(c=>insideRing([c.x,c.n],pts));if(!big.length&&!sm.length)continue;window.__URBAN.push(pts);
       for(const t of sm)if(!big.some(c=>Math.hypot(c.x-t.x,c.n-t.n)<3)&&!TOWNXY.some(o=>o.nm===t.nm)){t.tile=true;TOWNXY.push(t);TF('L',t.nm,[[t.x,t.n]]);const LL=AL('• '+t.nm,'city town',()=>new THREE.Vector3(t.x,0,-t.n),9.5);LL.isTown=true;}}
-    if(!G[a[0]])continue;const geo=new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x,n])=>new THREE.Vector2(x,n))));geo.rotateX(-Math.PI/2);G[a[0]].push(geo);
+    if(!G[a[0]])continue;const sh=new THREE.Shape(pts.map(([x,n])=>new THREE.Vector2(x,n)));/* #141 (Maxwell 17 dec: 'Beemster onder water'): gaten (4e veld, ';'-gescheiden) = polder binnen de ringvaart, open plek in het bos */
+    if(a[3])for(const hs of a[3].split(';')){const hl=decode(hs);if(hl.length>=4)sh.holes.push(new THREE.Path(hl.map(([lo,la])=>{const [x,n]=proj(lo,la);return new THREE.Vector2(x,n);})));}
+    const geo=new THREE.ShapeGeometry(sh);geo.rotateX(-Math.PI/2);G[a[0]].push(geo);
     if(a[1]&&a[0]==='Q'){const lp=labelPoint(pts);const LL=AL('💧 '+a[1],'lm',()=>new THREE.Vector3(lp[0],.05,-lp[1]),2);LL.isLm=true;LL.isLake=true;LL.prio=1.8;}}
   const wl={};
   for(const l of d.osm||[]){await Y();const [t,name,str]=l.split('|');if(t==='L')continue;const ll=decode(str);if(ll.length<2||inRegion(...ll[0]))continue;const pts=ll.map(([lo,la])=>proj(lo,la));

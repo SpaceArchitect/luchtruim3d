@@ -18,11 +18,11 @@
 ## P1 — nu
 ### Bugs
 - **#140** · 1 SP · **Tik op een volume toont het verkeerde volume (vliegend)** — gebouwd 19 dec (PR 156, d_tap_volume): aangetikt = eerste zichtbare treffer bovenaan. Open: Christians test op mobiel na live. (Christian 19 dec)
-- **#141** · 2 SP · **Polders (Beemster) onder water** — kaart toont drooggemaakte polders als water. Eerst oorzaak: zee (Natural Earth) of OSM-watervlak? Vangnet: test 'bekende polders (Beemster, Schermer, Haarlemmermeer) geen water'. (Maxwell, LinkedIn 17 dec)
+- **#141** · 1 SP · **Polders (Beemster) onder water** — oorzaak + fix 19 dec (multipolygoon-gaten in build_landscape + app, PR 156; test_build_landscape). Open: data opnieuw bouwen (data-osm-pbf, samen met de dorpen van #15) en d_polders_dry (in `docs/ONTWERP-124-A1A2.patch`) aanzetten. (Maxwell 17 dec)
 - **#138** · 1 SP · **Scherm gaat slapen tijdens vliegen (issue 150)** — Wake Lock gebouwd 18 dec (develop). Open: Christian test op zijn telefoon (≥ 5 min vliegen zonder aanraken). Vangnet d_wake_lock.
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen afmaken (compileAsync scène+mist, initTexture, render zonder culling); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
-- **#124** · 5 SP · **Terrein laag bij de grond onecht** — **keuze A** (Christian 19 dec, `docs/ONTWERP-124.md`): A1 meeschuivend grondraster (klaar als `docs/ONTWERP-124-A1.patch`, lokaal groen) + A2 bodemmasker (4 SP) samen → A55-meting (?fg=0 = oud) → A3 LOD objecten (2 SP). Vangnet: d_ground_follows (grond = terrM), d_no_new_gpu, fps A55. (Christian 9 dec)
+- **#124** · 5 SP · **Terrein laag bij de grond onecht** — **keuze A** (Christian 19 dec, `docs/ONTWERP-124.md`): A1 meeschuivend grondraster + A2 bodemmasker klaar als `docs/ONTWERP-124-A1A2.patch` (lokaal groen, incl. d_ground_follows) → eigen PR + preview → A55-meting (?fg=0 = oud) → A3 LOD objecten (2 SP). Vangnet: d_ground_follows (grond = terrM), d_no_new_gpu, fps A55. (Christian 9 dec)
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md` (akkoord Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 - **#130** · 1 SP · **Routeplanner: route opslaan/delen als PDF** — melding midden-onder, klikbeveiliging en 'Vorige route' klaar 12 dec; deellink bestaat al; PDF? Eerst vragen of de link volstaat. (issue 130)
 
