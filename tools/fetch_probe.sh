@@ -23,12 +23,9 @@ for u in $(grep -ohE 'src="[^"]*\.js"' probe/evfr_quickstart.html 2>/dev/null | 
 done
 # 19 dec (#141): welke OSM-vlakken bevatten de Beemster/Purmer (52.55,4.91 en 52.52,4.95), met tags? (Overpass is_in)
 ov(){ curl -sS -m 90 -A "luchtruim3d-probe/1.0" --data-urlencode "data=$1" -o "probe/$2" -w "%{http_code} %{size_download} overpass $2\n" https://overpass-api.de/api/interpreter >> probe/summary.txt 2>>probe/errors.txt; }  # Overpass weigert browser-UA (406)
-ov '[out:json];is_in(52.55,4.91)->.a;area.a;out tags;' osm_isin_beemster.json
-ov '[out:json];is_in(52.52,4.95)->.a;area.a;out tags;' osm_isin_purmer.json
 # 19 dec: live-controle na publicatie (index + EasyVFR-callback, GitHub Pages serveert /easyvfr/callback → callback.html?)
 get "https://luchtruim3d.nl/?nocache=$(date +%s)" live_index.html
 get "https://luchtruim3d.nl/easyvfr/callback" live_callback.html
-ov '[out:json][timeout:60];(relation(52.49,4.72,52.65,5.02)[natural=water];relation(52.49,4.72,52.65,5.02)[water];);out tags bb;' osm_water_rel_beemster.json
 ov '[out:json][timeout:90];relation(13114229);out geom;' osm_rel_13114229.json
 # snelle aanwijzingen: links naar AUP/UUP/download in de opgehaalde pagina's
 for f in probe/*.html; do echo "== $f" >> probe/hints.txt; grep -oiE '(href|src)="[^"]*(aup|uup|fua|download|xml|json|csv|terms|b2b|notam)[^"]*"' "$f" | sort -u | head -30 >> probe/hints.txt; done
