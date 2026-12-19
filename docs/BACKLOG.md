@@ -18,7 +18,7 @@
 ## P1 — nu
 ### Bugs
 - **#140** · 1 SP · **Tik op een volume toont het verkeerde volume (vliegend)** — gebouwd 19 dec (PR 156, d_tap_volume): aangetikt = eerste zichtbare treffer bovenaan. Open: Christians test op mobiel na live. (Christian 19 dec)
-- **#141** · 2 SP · **Polders (Beemster) onder water** — gaten-fix in de pijplijn klaar (PR 156; 401 vlakken met gaten), maar níet de oorzaak: nieuwe tegels (data/osm-nl-dorpen) hebben nog een watervlak 'Beemster' + een naamloos vlak over Beemster/Schermer/Purmer zonder gaten. Filter = alles met `water=*` (osm_pbf_tiles). Volgende: tags opvragen via data-probe (Overpass is_in 52.55,4.91), dan filter aanscherpen + test droogmakerijen (patch). (Maxwell 17 dec)
+- **#141** · 1 SP · **Polders (Beemster) onder water** — oorzaak + fix 19 dec (LOG; KEEP-filter + gaten, test_build_landscape). Open: nieuwe tegels (data/osm-nl-dorpen) in de repo, plaatsen.txt, app-test droogmakerijen aan, live; daarna concept Maxwell. (Maxwell 17 dec)
 - **#138** · 1 SP · **Scherm gaat slapen tijdens vliegen (issue 150)** — Wake Lock gebouwd 18 dec (develop). Open: Christian test op zijn telefoon (≥ 5 min vliegen zonder aanraken). Vangnet d_wake_lock.
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen afmaken (compileAsync scène+mist, initTexture, render zonder culling); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
