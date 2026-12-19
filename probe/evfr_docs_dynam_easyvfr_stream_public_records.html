@@ -1,0 +1,673 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <meta name="color-scheme" content="light dark">  <script>
+	// Apply the visitor's Light/Dark/System choice before the first paint.
+	(function () {
+		var choice = 'system';
+		try { choice = localStorage.getItem('nb-site-theme') || 'system'; } catch (e) {}
+		var dark = choice === 'dark' || (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+		var root = document.documentElement;
+		root.dataset.theme = dark ? 'dark' : 'light';
+		root.dataset.themeChoice = choice;
+		root.classList.toggle('dark', dark);
+		root.style.colorScheme = dark ? 'dark' : 'light';
+	})();
+</script> <title>Record fields — EasyVFR DYNAM Data API</title> <meta name="description" content="Every field, code and unit of DYNAM airspace, NOTAM and airport records, and the properties of DYNAM vector tiles"> <link rel="canonical" href="https://docs.dynam.easyvfr.stream/public/records/"> <meta property="og:site_name" content="NOTAMbriefing.com developer docs"> <meta property="og:type" content="website"> <meta property="og:url" content="https://docs.dynam.easyvfr.stream/public/records/"> <meta property="og:title" content="Record fields"> <meta property="og:description" content="Every field, code and unit of DYNAM airspace, NOTAM and airport records, and the properties of DYNAM vector tiles"> <meta property="og:image" content="https://docs.dynam.easyvfr.stream/og/public/records.png"> <meta property="og:image:type" content="image/png"> <meta property="og:image:width" content="1200"> <meta property="og:image:height" content="630"> <meta property="og:image:alt" content="Record fields, NOTAMbriefing.com developer docs"> <meta name="twitter:card" content="summary_large_image"> <meta name="twitter:title" content="Record fields"> <meta name="twitter:description" content="Every field, code and unit of DYNAM airspace, NOTAM and airport records, and the properties of DYNAM vector tiles"> <meta name="twitter:image" content="https://docs.dynam.easyvfr.stream/og/public/records.png"> <meta name="twitter:image:alt" content="Record fields, NOTAMbriefing.com developer docs"> <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/_astro/DocsHead.gXiADii7.css"></head> <body> <header class="site-header"> <div class="site-header__in"> <div class="docs-brand"> <a class="site-header__brand" href="/" aria-label="NOTAMbriefing.com developer docs"> <img class="nb-wordmark nb-wordmark--light" src="/brand/notambriefing-wordmark.svg" alt="NOTAMbriefing.com"> <img class="nb-wordmark nb-wordmark--dark" src="/brand/notambriefing-wordmark-light.svg" alt=""> </a> <div class="docs-switch"> <button type="button" class="docs-brand__label docs-switch__button" aria-expanded="false" aria-controls="docs-switch" data-switch-toggle>
+Developer docs
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg> </button> <div class="docs-switch__menu" id="docs-switch" hidden> <p class="docs-switch__title">NOTAMbriefing.com</p> <a href="https://notambriefing.com/"> Live map <small>Airspaces and NOTAMs on the map</small> </a><a href="https://notambriefing.com/docs"> Pilot docs <small>How to use NOTAMbriefing.com</small> </a><a href="https://notambriefing.com/developers"> AI &amp; apps <small>Connect your AI, build your app</small> </a> <a href="/" aria-current="page">Developer docs<small>APIs, MCP and references</small></a> </div> </div> </div> <nav class="site-header__nav" aria-label="Docs"> <a href="/public/mcp"> MCP </a><a href="/public" aria-current="page"> Public API </a><a href="/quickstart"> Partner API </a><a href="/reference"> API explorer </a> </nav> <a class="nb-btn nb-btn--sm site-header__map" href="https://notambriefing.com/developers#get-started">Get access</a> <div class="nb-theme" data-theme-menu> <button type="button" class="nb-theme__button" aria-haspopup="menu" aria-expanded="false" aria-label="Theme" data-theme-toggle> <svg class="nb-theme__icon nb-theme__icon--light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg> <svg class="nb-theme__icon nb-theme__icon--dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg> <svg class="nb-theme__icon nb-theme__icon--system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg> </button> <div class="nb-theme__menu" role="menu" hidden> <button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="light">Light</button><button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="dark">Dark</button><button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="system">System</button> </div> </div><script type="module">var e=`nb-site-theme`,t=document.documentElement,n=window.matchMedia(`(prefers-color-scheme: dark)`),r=()=>{try{return localStorage.getItem(e)??`system`}catch{return`system`}},i=e=>{let r=e===`dark`||e===`system`&&n.matches;t.dataset.theme=r?`dark`:`light`,t.dataset.themeChoice=e,t.classList.toggle(`dark`,r),t.style.colorScheme=r?`dark`:`light`,document.querySelectorAll(`[data-theme-choice]`).forEach(t=>{t.setAttribute(`aria-checked`,String(t.dataset.themeChoice===e))})},a=t=>{try{localStorage.setItem(e,t)}catch{}i(t)};i(r()),n.addEventListener(`change`,()=>{r()===`system`&&i(`system`)});var o=document.querySelector(`[data-theme-menu]`),s=o?.querySelector(`[data-theme-toggle]`),c=o?.querySelector(`[role=menu]`),l=()=>{c&&s&&(c.hidden=!0,s.setAttribute(`aria-expanded`,`false`))};s?.addEventListener(`click`,()=>{if(!c)return;let e=c.hidden;c.hidden=!e,s.setAttribute(`aria-expanded`,String(e)),e&&c.querySelector(`[aria-checked=true]`)?.focus()}),document.addEventListener(`click`,e=>{o&&!o.contains(e.target)&&l()}),c?.addEventListener(`keydown`,e=>{let t=[...c.querySelectorAll(`[role=menuitemradio]`)],n=t.indexOf(document.activeElement);e.key===`Escape`?(l(),s?.focus()):(e.key===`ArrowDown`||e.key===`ArrowUp`)&&(e.preventDefault(),t[(n+(e.key===`ArrowDown`?1:-1)+t.length)%t.length]?.focus())}),document.querySelectorAll(`[data-theme-choice]`).forEach(e=>{e.addEventListener(`click`,()=>{a(e.dataset.themeChoice??`system`),e.getAttribute(`role`)===`menuitemradio`&&(l(),s?.focus())})});</script> <button type="button" class="site-header__burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" data-menu-toggle> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg> </button> </div> <div class="site-menu" id="site-menu" hidden> <a class="site-menu__link" href="/public/mcp"> MCP </a><a class="site-menu__link" href="/public" aria-current="page"> Public API </a><a class="site-menu__link" href="/quickstart"> Partner API </a><a class="site-menu__link" href="/reference"> API explorer </a> <p class="site-menu__group">NOTAMbriefing.com</p> <a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/">Live map</a><a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/docs">Pilot docs</a><a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/developers">AI &amp; apps</a> <div class="site-menu__theme" role="radiogroup" aria-label="Theme"> <button type="button" role="radio" aria-checked="false" data-theme-choice="light">Light</button><button type="button" role="radio" aria-checked="false" data-theme-choice="dark">Dark</button><button type="button" role="radio" aria-checked="false" data-theme-choice="system">System</button> </div> <a class="nb-btn site-menu__map" href="https://notambriefing.com/developers#get-started">Get access</a> </div> </header><script type="module">var e=document.querySelector(`[data-menu-toggle]`),t=document.getElementById(`site-menu`);e?.addEventListener(`click`,()=>{if(!t)return;let n=t.hidden;t.hidden=!n,e.setAttribute(`aria-expanded`,String(n))}),t?.addEventListener(`keydown`,n=>{n.key===`Escape`&&e&&(t.hidden=!0,e.setAttribute(`aria-expanded`,`false`),e.focus())});var n=document.querySelector(`[data-switch-toggle]`),r=document.getElementById(`docs-switch`),i=r?.parentElement;if(n&&r&&i){let e=e=>{r.hidden=!e,n.setAttribute(`aria-expanded`,String(e))};n.addEventListener(`click`,()=>e(r.hidden)),document.addEventListener(`keydown`,t=>{t.key!==`Escape`||r.hidden||(e(!1),n.focus())}),i.addEventListener(`focusout`,t=>{let n=t.relatedTarget;n&&!i.contains(n)&&e(!1)}),document.addEventListener(`click`,t=>{!r.hidden&&!i.contains(t.target)&&e(!1)})}</script> <main class="docs-shell"> <aside class="docs-nav" aria-label="Docs"> <div class="docs-nav__group"> <h2>Start</h2> <nav aria-label="Start"> <a href="/"> Overview </a> </nav> </div><div class="docs-nav__group"> <h2>MCP<span class="docs-badge">Preview</span></h2> <nav aria-label="MCP"> <a href="/public/mcp"> NOTAMbriefing MCP </a> </nav> </div><div class="docs-nav__group"> <h2>Public API<span class="docs-badge">Preview</span></h2> <nav aria-label="Public API"> <a href="/public"> Introduction </a><a href="/public/quickstart"> Quickstart </a><a href="/public/records" aria-current="page"> Record fields </a><a href="/public/notams"> NOTAM fields </a><a href="/public/flight-plans"> Flight plans </a><a href="/public/errors"> Errors </a><a href="/public/attribution"> Attribution </a><a href="/public/terms"> Developer terms </a><a href="/public/privacy"> Privacy note </a> </nav> </div><div class="docs-nav__group"> <h2>Coding agents<span class="docs-badge">Preview</span></h2> <nav aria-label="Coding agents"> <a href="/public/agents"> Overview </a><a href="/llms.txt"> Docs list </a><a href="/llms-full.txt"> Full docs </a> </nav> </div><div class="docs-nav__group"> <h2>Partner API</h2> <nav aria-label="Partner API"> <a href="/quickstart"> Quickstart </a><a href="/maplibre"> MapLibre / Mapbox </a><a href="/data"> Data </a><a href="/airspace-types"> Airspace types </a><a href="/auth"> Auth </a> </nav> </div><div class="docs-nav__group"> <h2>API explorer</h2> <nav aria-label="API explorer"> <a href="/reference"> All explorers </a><a href="/reference/public"> Public API </a><a href="/reference/data"> Partner API </a><a href="/reference/oauth"> Sign-in (OAuth) </a> </nav> </div> </aside> <article class="docs-article"> <nav class="article-crumbs" aria-label="Breadcrumb"> <a href="/">Docs</a>  <span aria-hidden="true">/</span>Public API  </nav> <details class="docs-mnav"> <summary>All docs</summary> <nav aria-label="Docs"> <a href="/">Overview</a><a href="/public/mcp">NOTAMbriefing MCP</a><a href="/public">Introduction</a><a href="/public/quickstart">Quickstart</a><a href="/public/records" aria-current="page">Record fields</a><a href="/public/notams">NOTAM fields</a><a href="/public/flight-plans">Flight plans</a><a href="/public/errors">Errors</a><a href="/public/attribution">Attribution</a><a href="/public/terms">Developer terms</a><a href="/public/privacy">Privacy note</a><a href="/public/agents">Overview</a><a href="/llms.txt">Docs list</a><a href="/llms-full.txt">Full docs</a><a href="/quickstart">Quickstart</a><a href="/maplibre">MapLibre / Mapbox</a><a href="/data">Data</a><a href="/airspace-types">Airspace types</a><a href="/auth">Auth</a><a href="/reference">All explorers</a><a href="/reference/public">Public API</a><a href="/reference/data">Partner API</a><a href="/reference/oauth">Sign-in (OAuth)</a> </nav> </details> <details class="article-mtoc"> <summary>On this page</summary> <nav aria-label="On this page"> <a href="#routes-and-paging">Routes and paging</a><a href="#ids">Ids</a><a href="#airspace-record">Airspace record</a><a href="#notams">NOTAMs</a><a href="#airports">Airports</a><a href="#geometry">Geometry</a><a href="#vector-tiles">Vector tiles</a><a href="#compatibility-with-other-airspace-data">Compatibility with other airspace data</a> </nav> </details> <div class="article-body docs-body"> <h1 id="record-fields">Record fields</h1>
+<p>Public v1 answers airspaces, NOTAMs and airports as records with one schema. The top level holds the fields every aviation map needs: <code>_id</code>, <code>name</code>, <code>type</code>, <code>icaoClass</code>, <code>country</code>, <code>lowerLimit</code>, <code>upperLimit</code>, <code>frequencies</code>, <code>transponderSettings</code> and <code>remarks</code>. Everything else is under <code>easyvfr</code>, and the Live content under <code>easyvfr.dynamicAirspaceMapping</code>. This page describes every field, code and unit. The <a href="/reference/public">reference</a> has the full contract.</p>
+<p>DYNAM data comes from PocketFMS and EUROCONTROL sources, under the <a href="https://docs.dynam.easyvfr.stream/public/terms">developer terms</a>. Credit it with the <a href="/public/attribution">attribution</a> in <code>meta.attribution</code>.</p>
+<p><strong>Preview.</strong> Public v1 is a preview. New fields come as additions; field names, codes and units don’t change.</p>
+<h2 id="routes-and-paging">Routes and paging</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Call</th><th>Answers</th></tr></thead><tbody><tr><td><code>GET /airspaces/{id}</code>, <code>GET /notams/{id}</code>, <code>GET /airports/{id}</code></td><td>One record</td></tr><tr><td><code>GET /airspaces?id=…</code> (and <code>/notams</code>, <code>/airports</code>)</td><td>Up to 10 records by comma-separated id; ids that answer nothing are listed in <code>missing</code></td></tr><tr><td><code>GET /airspaces?search=…</code> (and <code>/notams</code>, <code>/airports</code>)</td><td>Records of one kind that match the search</td></tr><tr><td><code>GET /search?q=…</code></td><td>Airspaces, NOTAMs and airports together</td></tr></tbody></table>
+<p>Every record route takes <code>fields</code> to return only the fields you need, such as <code>?fields=name,type,lowerLimit,upperLimit,easyvfr.bbox</code>; <code>_id</code>, <code>easyvfr.kind</code> and <code>easyvfr.links</code> always come back. A field a record has no value for is left out without a note. When a path is left out because of the request, <code>meta.ignoredFields</code> names it: <code>unknown_field</code> for a path that is no record field (paths can’t reach into a list’s items), and <code>include_geometry_required</code> for <code>geometry</code> or <code>geometrySource</code> asked without <code>includeGeometry</code> on an answer with airspaces or NOTAMs. A field the licence leaves out is in <code>meta.unavailable</code>. Every record <code>GET</code> route also takes <code>includeGeometry=true</code>; the <code>/features/query</code> and <code>/briefings</code> bodies take <code>"includeGeometry": true</code> to add airspace outlines and NOTAM areas: see <a href="#geometry">Geometry</a>.</p>
+<p>A list answer has its records in <code>data</code> and its paging in <code>page</code>: <code>page</code> (from 1), <code>limit</code> (at most 50), <code>totalCount</code>, <code>totalPages</code> and <code>nextPage</code>. <code>nextPage</code> is left out on the last page. A search reads its first 50 hits, so <code>totalCount</code> is left out when there are more.</p>
+<h2 id="ids">Ids</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Field</th><th>What it is</th><th>Example</th></tr></thead><tbody><tr><td>Airspace <code>_id</code></td><td>The boundary ident</td><td><code>EH00100</code></td></tr><tr><td><code>easyvfr.designator</code></td><td>The airspace’s designator</td><td><code>EHR3</code></td></tr><tr><td>NOTAM <code>_id</code></td><td>The NOTAM id</td><td><code>EHAAA012326</code></td></tr><tr><td>Airport <code>_id</code></td><td>The PocketFMS ident: the ICAO code, or PocketFMS’s own ident for an airport without one</td><td><code>EHTE</code>, <code>AINSA</code></td></tr></tbody></table>
+<p>An airspace’s <code>_id</code> is its boundary ident, not its designator. A boundary ident names one boundary: one volume of airspace with one lower and one upper limit. A designator can name several boundaries: an area published in altitude bands has one designator and one boundary per band. So several records can share a designator.</p>
+<p>Take ids from <code>/search</code>; don’t build them. <code>easyvfr.kind</code> says what a record is: <code>airspace</code>, <code>notam</code> or <code>airport</code>.</p>
+<h2 id="airspace-record">Airspace record</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>_id</code></td><td>The boundary ident: see <a href="#ids">Ids</a></td></tr><tr><td><code>name</code></td><td>The printable name, such as <code>AUGSBURG CTR (HX)</code> or <code>EH-R003 OLDEBROEK</code></td></tr><tr><td><code>type</code></td><td>The airspace type code: see <a href="#airspace-types">Airspace types</a>. <code>99</code> is a graphical NOTAM</td></tr><tr><td><code>icaoClass</code></td><td>The ICAO class code: see <a href="#icao-class">ICAO class</a></td></tr><tr><td><code>country</code></td><td>One ISO 3166-1 alpha-2 country code</td></tr><tr><td><code>lowerLimit</code>, <code>upperLimit</code></td><td>The vertical limits: see <a href="#vertical-limits">Vertical limits</a></td></tr><tr><td><code>frequencies[]</code></td><td>Radio frequencies: see <a href="#frequencies">Frequencies</a></td></tr><tr><td><code>transponderSettings[]</code></td><td>Transponder codes: see <a href="#transponder-codes">Transponder codes</a></td></tr><tr><td><code>remarks</code></td><td>The source’s remarks, unchanged</td></tr></tbody></table>
+<p>Under <code>easyvfr</code>: <code>kind</code>, <code>designator</code>, <code>fir</code> (the ICAO FIR, such as <code>EHAA</code>) and <code>firName</code> (its name, such as <code>Amsterdam FIR</code>; airspaces only, not NOTAMs), <code>lowerLimitText</code> and <code>upperLimitText</code> (the limits as published), <code>bbox</code> or <code>position</code> (an obstacle NOTAM has both), <code>links.map</code> (the item’s own page on NOTAMbriefing.com, such as <code>/airspace/netherlands/amsterdam-fir/EH00100?bbox=…</code>, which opens it on the map) and, in Live, <code>dynamicAirspaceMapping</code>. In <code>meta</code>: the data generation, the window and the attribution.</p>
+<p>A field whose value is unknown or not published is left out; no field is ever <code>null</code>. Outlines are left out unless you ask for them with <code>includeGeometry</code>: see <a href="#geometry">Geometry</a>. Without them, draw outlines from <a href="#vector-tiles">vector tiles</a>, and use <code>easyvfr.bbox</code> to know where to look.</p>
+<p>Show <code>name</code> as it is, as the label on a map or in a list. It is the source’s own text, which often already includes the type; DYNAM doesn’t add the type or remove it. The type is in <code>type</code> and the class in <code>icaoClass</code>, for an app that wants to add a tag of its own.</p>
+<h3 id="airspace-types">Airspace types</h3>
+<p><code>type</code> is the same number in records and in vector tiles. Area queries filter by type with the words in the third column (<code>filters.airspace.types</code>).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><code>type</code></th><th>Name</th><th>Filter word</th><th>Notes</th></tr></thead><tbody><tr><td>0</td><td>Other</td><td><code>other</code></td><td>Includes advisory areas, buffer zones and weather areas</td></tr><tr><td>1</td><td>Restricted area</td><td><code>restricted</code></td><td></td></tr><tr><td>2</td><td>Danger area</td><td><code>danger</code></td><td></td></tr><tr><td>3</td><td>Prohibited area</td><td><code>prohibited</code></td><td>Includes temporary flight restrictions</td></tr><tr><td>4</td><td>Control zone (CTR)</td><td><code>ctr</code></td><td>Civil and military control zones</td></tr><tr><td>5</td><td>Transponder mandatory zone (TMZ)</td><td><code>tmz</code></td><td>Also transponder recommended zones, squawk areas and U-space areas</td></tr><tr><td>6</td><td>Radio mandatory zone (RMZ)</td><td><code>rmz</code></td><td>Also mandatory broadcast zones</td></tr><tr><td>7</td><td>Terminal manoeuvring area (TMA)</td><td><code>tma</code></td><td></td></tr><tr><td>8</td><td>Temporary reserved area (TRA)</td><td><code>tra</code></td><td></td></tr><tr><td>9</td><td>Temporary segregated area (TSA)</td><td><code>tsa</code></td><td>Our source publishes TRA and TSA as one kind; DYNAM types it TSA, the more restrictive</td></tr><tr><td>10</td><td>Flight information region (FIR)</td><td><code>fir</code></td><td></td></tr><tr><td>11</td><td>Upper flight information region (UIR)</td><td><code>uir</code></td><td></td></tr><tr><td>12</td><td>Air defence identification zone (ADIZ)</td><td><code>adiz</code></td><td></td></tr><tr><td>13</td><td>Aerodrome traffic zone (ATZ)</td><td><code>atz</code></td><td></td></tr><tr><td>14</td><td>Military aerodrome traffic zone (MATZ)</td><td><code>matz</code></td><td></td></tr><tr><td>15</td><td>Airway</td><td><code>airway</code></td><td></td></tr><tr><td>16</td><td>Military training route (MTR)</td><td><code>mtr</code></td><td></td></tr><tr><td>17</td><td>Alert area</td><td><code>alert-area</code></td><td></td></tr><tr><td>18</td><td>Warning area</td><td><code>warning-area</code></td><td></td></tr><tr><td>19</td><td>Protected area</td><td><code>protected-area</code></td><td></td></tr><tr><td>20</td><td>Helicopter traffic zone (HTZ)</td><td><code>htz</code></td><td></td></tr><tr><td>21</td><td>Gliding sector</td><td><code>gliding-sector</code></td><td></td></tr><tr><td>22</td><td>Transponder setting area</td><td><code>transponder-setting</code></td><td></td></tr><tr><td>23</td><td>Traffic information zone (TIZ)</td><td><code>tiz</code></td><td></td></tr><tr><td>24</td><td>Traffic information area (TIA)</td><td><code>tia</code></td><td></td></tr><tr><td>25</td><td>Military training area (MTA)</td><td><code>mta</code></td><td></td></tr><tr><td>26</td><td>Control area (CTA)</td><td><code>cta</code></td><td></td></tr><tr><td>27</td><td>Area control centre sector (ACC)</td><td><code>acc-sector</code></td><td></td></tr><tr><td>28</td><td>Aerial sporting or recreational activity area</td><td><code>aerial-sporting</code></td><td></td></tr><tr><td>29</td><td>Low-altitude overflight restriction</td><td><code>low-overflight-restriction</code></td><td></td></tr><tr><td>30</td><td>Military route</td><td><code>military-route</code></td><td></td></tr><tr><td>31</td><td>TSA/TRA feeding route</td><td><code>tfr</code></td><td><strong>Not a temporary flight restriction</strong>, which is <code>3</code></td></tr><tr><td>32</td><td>VFR sector</td><td><code>vfr-sector</code></td><td></td></tr><tr><td>33</td><td>Flight information service sector</td><td><code>fis-sector</code></td><td></td></tr><tr><td>34</td><td>Lower traffic area (LTA)</td><td><code>lta</code></td><td></td></tr><tr><td>35</td><td>Upper traffic area (UTA)</td><td><code>uta</code></td><td></td></tr><tr><td>99</td><td>Graphical NOTAM</td><td>None</td><td>The area of a NOTAM, listed with the airspaces: see <a href="#notams">NOTAMs</a></td></tr></tbody></table>
+<p>Not every type occurs in DYNAM’s data. <a href="/airspace-types">Airspace types</a> shows which PocketFMS source type becomes which <code>type</code>.</p>
+<h3 id="icao-class">ICAO class</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><code>icaoClass</code></th><th>Class</th><th>Filter word (<code>filters.airspace.icaoClasses</code>)</th></tr></thead><tbody><tr><td>0</td><td>A</td><td><code>A</code></td></tr><tr><td>1</td><td>B</td><td><code>B</code></td></tr><tr><td>2</td><td>C</td><td><code>C</code></td></tr><tr><td>3</td><td>D</td><td><code>D</code></td></tr><tr><td>4</td><td>E</td><td><code>E</code></td></tr><tr><td>5</td><td>F</td><td><code>F</code></td></tr><tr><td>6</td><td>G</td><td><code>G</code></td></tr><tr><td>8</td><td>Unclassified, or special use airspace</td><td><code>unclassified</code></td></tr></tbody></table>
+<p>DYNAM’s vector tiles carry the same number in <code>icaoclass</code>.</p>
+<h3 id="vertical-limits">Vertical limits</h3>
+<p>A limit is <code>{ value, unit, referenceDatum }</code>:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Field</th><th>Codes</th></tr></thead><tbody><tr><td><code>value</code></td><td>The number as published. For a flight level, the level number: FL95 is <code>95</code></td></tr><tr><td><code>unit</code></td><td><code>0</code> metres, <code>1</code> feet, <code>6</code> flight level</td></tr><tr><td><code>referenceDatum</code></td><td><code>0</code> ground (GND), <code>1</code> mean sea level (MSL), <code>2</code> standard pressure (STD, used with flight levels)</td></tr></tbody></table>
+<p>So FL95 is <code>{ "value": 95, "unit": 6, "referenceDatum": 2 }</code> and 2500 ft above mean sea level is <code>{ "value": 2500, "unit": 1, "referenceDatum": 1 }</code>. DYNAM keeps the limit as published: it doesn’t convert flight levels or metres to feet, and it never rounds.</p>
+<p>When the source publishes no limit, or DYNAM can’t read it, <code>lowerLimit</code> or <code>upperLimit</code> is left out, never filled in. <code>easyvfr.lowerLimitText</code> and <code>easyvfr.upperLimitText</code> give the limit as published, whenever one was published.</p>
+<h3 id="frequencies">Frequencies</h3>
+<p>Each entry in <code>frequencies[]</code> has:</p>
+<ul>
+<li><code>value</code>: the frequency as published, such as <code>"126.200"</code>.</li>
+<li><code>unit</code>: <code>2</code> for MHz. A few oceanic high-frequency (HF) channels are published in kHz, such as <code>4675 K</code>; they keep their published number with <code>unit</code> <code>1</code> (kHz): <code>{ "value": "4675", "unit": 1 }</code>.</li>
+<li><code>name</code>: the station name, when the source gives one. Without a name, the frequency is still listed.</li>
+<li><code>primary</code>: only when the source says which frequency is primary. Today no source does, so <code>primary</code> is left out.</li>
+</ul>
+<h3 id="transponder-codes">Transponder codes</h3>
+<p>Each entry in <code>transponderSettings[]</code> has <code>code</code> (four octal digits), <code>primary</code> and <code>remarks</code>. <code>primary</code> is DYNAM’s reading of the remarks, left out when it can’t tell. The remarks carry the conditions (for example “SQUAWK 5101 EXC LUXEMBOURG”), so read them before you rely on a code.</p>
+<h3 id="status">Status</h3>
+<p><code>easyvfr.dynamicAirspaceMapping.status</code> says whether the airspace is in use in the requested window, from Airspace Use Plans (AUP/UUP), NOTAMs and published schedules: <code>always-active</code>, <code>active</code>, <code>active-aup</code>, <code>active-notam</code>, <code>active-aup-notam</code>, <code>not-active</code> or <code>deactivated</code>. <code>activations</code> gives the times, with the AUP/UUP’s or the NOTAM’s own <code>lowerLimit</code> and <code>upperLimit</code> when the source gives them. <code>statusUncertainty</code> says why when there is no exact answer, and <code>notams</code> holds the NOTAMs that act on the airspace. Status needs the <code>dynam</code> scope; in <code>static</code> the whole <code>dynamicAirspaceMapping</code> is left out. See the <a href="/public#conventions">overview</a>.</p>
+<h2 id="notams">NOTAMs</h2>
+<p>A NOTAM record has the same schema as an airspace record, so the code that draws an airspace also draws a graphical NOTAM: <code>_id</code> (the NOTAM id), <code>name</code>, <code>type</code> (<code>99</code> for a graphical NOTAM), <code>country</code>, <code>lowerLimit</code> and <code>upperLimit</code> at the top level. Under <code>easyvfr</code>: the <code>format</code> (<code>area</code>, <code>point</code>, <code>airport</code>, or in Live <code>airspace</code>), the limit text (Items F and G), <code>bbox</code> or <code>position</code>, the validity (<code>validFrom</code>, <code>validUntil</code>, <code>permanent</code>, <code>estimated</code>), <code>scopes</code>, <code>topics</code> and <code>easyvfr.notam</code>: the NOTAM number, Item A, the Q-code, Item D, and Item E twice, as published (<code>itemE</code>) and in PocketFMS’s easier-to-read copy (<code>itemEReadable</code>). <a href="/public/notams">NOTAM fields</a> shows where each part of an ICAO NOTAM ends up.</p>
+<p>Graphical NOTAMs are listed under <code>/airspaces</code> next to published airspaces, so an app that reads only airspaces also sees temporary restrictions. Every NOTAM is under <code>/notams</code>. In Live, a NOTAM that acts on a published airspace is embedded in that airspace’s <code>easyvfr.dynamicAirspaceMapping.notams</code>.</p>
+<h2 id="airports">Airports</h2>
+<p><code>GET /airports/{id}</code>, and <code>GET /airports?id=…</code> (up to 10 ids) or <code>?search=…</code>, answer airport records, as <code>/search</code> does for airport hits. Completely destroyed airports are never listed.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>_id</code></td><td>The airport’s PocketFMS ident: its ICAO code (<code>EHTE</code>) or, for an airport without one, PocketFMS’s own ident (<code>AINSA</code>)</td></tr><tr><td><code>icaoCode</code></td><td>The same ident, only when it is an ICAO code (four capital letters)</td></tr><tr><td><code>iataCode</code></td><td>The IATA code, only when it has three capital letters</td></tr><tr><td><code>name</code>, <code>country</code></td><td>The name, and one ISO 3166-1 alpha-2 country code</td></tr><tr><td><code>type</code></td><td>The airport type code: see <a href="#airport-types">Airport types</a></td></tr><tr><td><code>geometry</code></td><td>The reference point, a GeoJSON <code>Point</code></td></tr><tr><td><code>elevation</code></td><td>In feet above mean sea level, as PocketFMS publishes it: <code>{ "value": 17, "unit": 1, "referenceDatum": 1 }</code></td></tr></tbody></table>
+<p>Under <code>easyvfr</code>: <code>kind</code> (<code>airport</code>), <code>pocketfmsId</code>, <code>pocketfmsType</code>, <code>fir</code> (the ICAO FIR) and <code>firName</code>, <code>city</code>, <code>longestHardRunway</code>, <code>longestSoftRunway</code> and <code>mainRunwayDegrees</code>, <code>emergencyOnly</code> and <code>visibleButDestroyed</code> (only when true), <code>status</code>, <code>notams</code> and <code>links.map</code>.</p>
+<ul>
+<li>
+<p><strong><code>pocketfmsId</code>:</strong> PocketFMS’s own key for the airport. Not the public <code>_id</code>. An aerodrome with an ICAO code links to its page, <code>/airport/{ICAO}</code>; one without carries this key as <code>airportId</code> in its map link.</p>
+</li>
+<li>
+<p><strong><code>pocketfmsType</code>:</strong> PocketFMS’s airport type, finer than <code>type</code>: <code>A</code> controlled civil airport, <code>B</code> controlled joint airport, <code>C</code> controlled military airport, <code>D</code> uncontrolled airport, <code>E</code> private airport, <code>F</code> mountain airfield, <code>G</code> glider airport, <code>M</code> ULM/MLA airport, <code>H</code> heliport, <code>W</code> water airport, <code>P</code> paramotor site, <code>I</code> paraglider site, <code>N</code> ballooning site.</p>
+</li>
+<li>
+<p><strong><code>firName</code>:</strong> the FIR’s name, such as <code>Amsterdam FIR</code>. Airspace records carry it too.</p>
+</li>
+<li>
+<p><strong><code>longestHardRunway</code>, <code>longestSoftRunway</code>:</strong> the longest runway with a hard or a soft surface, in feet (<code>{ "value": 3937, "unit": 1 }</code>), as PocketFMS publishes it. Each is left out when the airport has none.</p>
+</li>
+<li>
+<p><strong><code>mainRunwayDegrees</code>:</strong> the direction of the main runway in degrees, as PocketFMS publishes it; <code>0</code> can be a real heading. Left out where PocketFMS records no runway and heading <code>0</code>, as for most heliports. NOTAMbriefing.com turns the airport symbol by it.</p>
+</li>
+<li>
+<p><strong><code>notams</code>:</strong> the NOTAMs about the aerodrome that are in force in the window, as <code>/notams/{id}</code> returns them, in id order: the NOTAMs whose Item A names the airport’s ICAO code, in both scopes. With <code>dynam</code>, each one carries its own <code>easyvfr.dynamicAirspaceMapping</code>.</p>
+</li>
+<li>
+<p><strong><code>status</code>:</strong> <code>closed</code>, <code>permanently-closed</code> or <code>withdrawn</code> when a closure NOTAM is in force in the window, as NOTAMbriefing.com shows it. When several are in force, the strongest wins: withdrawn, then permanently closed, then closed. With <code>dynam</code>, a closure with an exact Item D schedule counts only in its periods.</p>
+</li>
+</ul>
+<p>NOTAMs and closure status are resolved only for airports with an <code>icaoCode</code>. With <code>icaoCode</code>, a missing <code>notams</code> means none in force in the window, and a missing <code>status</code> means not closed. Without <code>icaoCode</code>, both are unknown: don’t read their absence as “no NOTAMs” or “open”.</p>
+<p>Not sent: a runway list, frequencies, services, opening hours and magnetic declination. DYNAM has no runway list (only the longest runways and the main direction above) or opening hours, and PocketFMS hasn’t confirmed the magnetic variation format yet.</p>
+<h3 id="airport-types">Airport types</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><code>type</code></th><th>Airport</th></tr></thead><tbody><tr><td>0</td><td>Airport with air traffic control, civil or joint civil and military</td></tr><tr><td>1</td><td>Glider or paraglider site</td></tr><tr><td>2</td><td>Civil airfield without air traffic control, including private airfields and airports of unknown type</td></tr><tr><td>5</td><td>Military aerodrome</td></tr><tr><td>6</td><td>Ultralight or paramotor site</td></tr><tr><td>7</td><td>Heliport</td></tr><tr><td>10</td><td>Water aerodrome</td></tr><tr><td>11</td><td>Ballooning site</td></tr><tr><td>13</td><td>Mountain airfield (altiport), special permission required</td></tr></tbody></table>
+<p>The other codes from 0 to 13 are not used.</p>
+<h2 id="geometry">Geometry</h2>
+<p>Airspace and NOTAM records carry no outline by default. To get one, ask for it:</p>
+<ul>
+<li><code>GET</code> routes: add <code>includeGeometry=true</code>, such as <code>GET /notams/EHAAA012326?includeGeometry=true</code>.</li>
+<li><code>POST /features/query</code> and <code>POST /briefings</code>: add <code>"includeGeometry": true</code> to the body.</li>
+</ul>
+<p>Each airspace and NOTAM record then has <code>geometry</code>, a GeoJSON geometry in WGS84 (<code>[longitude, latitude]</code>), and <code>geometrySource</code>, which says where it comes from:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><code>geometrySource</code></th><th>Geometry</th></tr></thead><tbody><tr><td><code>airspace</code></td><td>The airspace’s published outline</td></tr><tr><td><code>feeder</code></td><td>The NOTAM’s area as PocketFMS draws it</td></tr><tr><td><code>feeder_clipped</code></td><td>That area, clipped to the country it applies to</td></tr><tr><td><code>qline_circle</code></td><td>A circle DYNAM drew from the NOTAM’s Q-line coordinates and radius</td></tr><tr><td><code>qline_circle_clipped</code></td><td>That circle, clipped to the country it applies to</td></tr><tr><td><code>missing</code></td><td>No usable geometry; <code>geometry</code> is left out</td></tr></tbody></table>
+<p>For a NOTAM with a Q-line radius above 90 NM, DYNAM uses the area clipped to the country it applies to when there is one, and otherwise the area itself. A <code>qline_circle</code> is a drawn circle, not a published outline: a radius of 999 NM means the NOTAM is not limited to an area.</p>
+<p><code>static</code> and <code>dynam</code> get the same geometry for the same record. The scope still decides which records you get and what they say about validity, status and schedules. An airport’s <code>geometry</code> is its reference point, with or without <code>includeGeometry</code>.</p>
+<p>With <code>fields</code>, ask for <code>geometry</code> by name; <code>geometrySource</code> then comes with it. Without <code>includeGeometry</code>, <code>meta.ignoredFields</code> names <code>geometry</code> as left out; <code>includeGeometry=false</code> leaves it out without a note. Geometry responses are limited to 4 MiB. The stored geometry needed to build the answer is limited separately, including the original and country-clipped areas. A request may therefore be refused even when its response would be smaller. Larger requests are refused with <code>413 area_too_large</code>: narrow the area or filters, or ask for a smaller page.</p>
+<p>Markdown briefings (<code>Accept: text/markdown</code>) leave geometry out, even when asked.</p>
+<h2 id="vector-tiles">Vector tiles</h2>
+<p>DYNAM’s tiles use the Mapbox Vector Tile format, with one source layer per tileset, named in the TileJSON (<code>vector_layers[0].id</code>). Airspaces, NOTAMs and aerodromes share it. Property names are lowercase.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Property</th><th>Meaning</th></tr></thead><tbody><tr><td><code>featurekind</code></td><td><code>airspace</code>, <code>graphical_notam</code>, <code>other_notam</code> or <code>airport</code></td></tr><tr><td><code>rid</code></td><td>The feature id and the drawn part, such as <code>airspace:EH00100:area</code>; an aerodrome carries its id alone</td></tr><tr><td><code>name</code></td><td>The name, as in the record</td></tr><tr><td><code>type</code></td><td>The airspace type code, as in the record; <code>98</code> for other NOTAMs, <code>99</code> for graphical NOTAM areas</td></tr><tr><td><code>icaoclass</code></td><td>The ICAO class code, as in the record; <code>8</code> on NOTAMs</td></tr><tr><td><code>lowerlimitft</code>, <code>upperlimitft</code></td><td>The limits in feet, for filtering (a flight level counts as 100 ft per level)</td></tr><tr><td><code>formattedlowerlimit</code>, <code>formattedupperlimit</code></td><td>The limits as text, for labels</td></tr><tr><td><code>georole</code></td><td>The drawn part: <code>area</code>, <code>point</code> or <code>label</code>; absent on aerodromes</td></tr><tr><td><code>istrigger</code>, <code>isobstacle</code>, <code>isobstaclelights</code>, <code>isnavaidunserviceable</code>, <code>isifronly</code>, <code>isuasrelated</code>, <code>ismilitaryrelated</code>, <code>isaerodromeclosed</code></td><td>NOTAM topics, <code>1</code> or <code>0</code></td></tr></tbody></table>
+<p>The feet values don’t say whether a limit is above ground or above sea level: use the record’s <code>referenceDatum</code> when that matters.</p>
+<p>For airspace and NOTAM tiles, <code>rid</code> leads to the feature’s record: remove a trailing <code>:area</code>, <code>:point</code> or <code>:label</code>, then the <code>airspace:</code> or <code>notam:</code> prefix, and call <code>GET /airspaces/{id}</code> or <code>GET /notams/{id}</code> with what is left. An aerodrome’s <code>rid</code> (<code>airport:RWSEHTE</code>) holds PocketFMS’s internal airport key, which is not the airport record’s <code>_id</code>; find the airport with <code>/search</code> (see <a href="#airports">Airports</a>).</p>
+<h2 id="compatibility-with-other-airspace-data">Compatibility with other airspace data</h2>
+<p>The top-level fields, codes and units are the ones the OpenAIP airspace format uses, so a client written for that format reads DYNAM records with few changes. Where they differ: <code>_id</code> is DYNAM’s own id, <code>country</code> is always one code, a list answer has its records in <code>data</code> and its paging in <code>page</code>, graphical NOTAMs have <code>type</code> <code>99</code>, a few HF frequencies have <code>unit</code> <code>1</code> (kHz), and airport elevations are in feet. DYNAM data does not come from OpenAIP.</p> </div> <nav class="docs-pager" aria-label="Previous and next page"> <a href="/public/quickstart"><span>Previous</span>Quickstart</a> <a class="docs-pager__next" href="/public/notams"><span>Next</span>NOTAM fields</a> </nav> </article> <aside class="article-toc" aria-label="On this page">  <b>On this page</b> <nav> <a href="#routes-and-paging" data-toc-link="routes-and-paging">Routes and paging</a><a href="#ids" data-toc-link="ids">Ids</a><a href="#airspace-record" data-toc-link="airspace-record">Airspace record</a><a href="#notams" data-toc-link="notams">NOTAMs</a><a href="#airports" data-toc-link="airports">Airports</a><a href="#geometry" data-toc-link="geometry">Geometry</a><a href="#vector-tiles" data-toc-link="vector-tiles">Vector tiles</a><a href="#compatibility-with-other-airspace-data" data-toc-link="compatibility-with-other-airspace-data">Compatibility with other airspace data</a> </nav>  </aside> </main> </body> </html><script type="module">document.querySelectorAll(`.docs-body pre`).forEach(e=>{let t=document.createElement(`button`);t.type=`button`,t.className=`docs-copy`,t.textContent=`Copy`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.innerText??``),t.textContent=`Copied`}catch{t.textContent=`Copy failed`}window.setTimeout(()=>t.textContent=`Copy`,2e3)}),e.append(t)});var e=[...document.querySelectorAll(`[data-toc-link]`)],t=e.map(e=>document.getElementById(e.dataset.tocLink??``)).filter(e=>e!==null);if(t.length>0&&`IntersectionObserver`in window){let n=t=>{e.forEach(e=>e.setAttribute(`aria-current`,String(e.dataset.tocLink===t)))};n(t[0].id);let r=new IntersectionObserver(e=>{let t=e.filter(e=>e.isIntersecting);t.length>0&&n(t[0].target.id)},{rootMargin:`-90px 0px -65% 0px`});t.forEach(e=>r.observe(e))}</script>

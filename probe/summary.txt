@@ -1,0 +1,49 @@
+200 42552 https://docs.dynam.easyvfr.stream/public/quickstart/ https://docs.dynam.easyvfr.stream/public/quickstart
+200 26224 https://docs.dynam.easyvfr.stream/public/ https://docs.dynam.easyvfr.stream/public/
+200 16311 https://docs.dynam.easyvfr.stream/ https://docs.dynam.easyvfr.stream/
+401 535 https://dynam.easyvfr.stream/api/public/v1/openapi.json https://dynam.easyvfr.stream/api/public/v1/openapi.json
+401 177 https://dynam.easyvfr.stream/api/public/openapi.json https://dynam.easyvfr.stream/api/public/openapi.json
+200 22809 https://notambriefing.com/ https://notambriefing.com/
+200 17808 https://docs.dynam.easyvfr.stream/public/agents/ https://docs.dynam.easyvfr.stream/public/agents
+200 13791 https://docs.dynam.easyvfr.stream/public/attribution/ https://docs.dynam.easyvfr.stream/public/attribution
+200 23708 https://docs.dynam.easyvfr.stream/public/errors/ https://docs.dynam.easyvfr.stream/public/errors
+200 56849 https://docs.dynam.easyvfr.stream/public/flight-plans/ https://docs.dynam.easyvfr.stream/public/flight-plans
+200 42572 https://docs.dynam.easyvfr.stream/public/mcp/ https://docs.dynam.easyvfr.stream/public/mcp
+200 20514 https://docs.dynam.easyvfr.stream/public/notams/ https://docs.dynam.easyvfr.stream/public/notams
+200 17206 https://docs.dynam.easyvfr.stream/public/privacy/ https://docs.dynam.easyvfr.stream/public/privacy
+200 42552 https://docs.dynam.easyvfr.stream/public/quickstart/ https://docs.dynam.easyvfr.stream/public/quickstart
+200 42438 https://docs.dynam.easyvfr.stream/public/records/ https://docs.dynam.easyvfr.stream/public/records
+200 22241 https://docs.dynam.easyvfr.stream/public/terms/ https://docs.dynam.easyvfr.stream/public/terms
+200 16311 https://docs.dynam.easyvfr.stream/ https://docs.dynam.easyvfr.stream/
+200 26224 https://docs.dynam.easyvfr.stream/public/ https://docs.dynam.easyvfr.stream/public/
+200 42552 https://docs.dynam.easyvfr.stream/public/quickstart/ https://docs.dynam.easyvfr.stream/public/quickstart/
+200 22241 https://docs.dynam.easyvfr.stream/public/terms/ https://docs.dynam.easyvfr.stream/public/terms
+406 558 https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%3Bis_in(52.55%2C4.91)-%3E.a%3Barea.a%3Bout%20tags%3B https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%3Bis_in(52.55%2C4.91)-%3E.a%3Barea.a%3Bout%20tags%3B
+406 558 https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%3Bis_in(52.52%2C4.95)-%3E.a%3Barea.a%3Bout%20tags%3B https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%3Bis_in(52.52%2C4.95)-%3E.a%3Barea.a%3Bout%20tags%3B
+total 552
+drwxr-xr-x  2 runner runner  4096 Dec 19 14:30 .
+drwxr-xr-x 10 runner runner  4096 Dec 19 14:30 ..
+-rw-r--r--  1 runner runner     0 Dec 19 14:30 errors.txt
+-rw-r--r--  1 runner runner 16311 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_.html
+-rw-r--r--  1 runner runner 26224 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_.html
+-rw-r--r--  1 runner runner 17808 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_agents.html
+-rw-r--r--  1 runner runner 13791 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_attribution.html
+-rw-r--r--  1 runner runner 23708 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_errors.html
+-rw-r--r--  1 runner runner 56849 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_flight_plans.html
+-rw-r--r--  1 runner runner 42572 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_mcp.html
+-rw-r--r--  1 runner runner 20514 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_notams.html
+-rw-r--r--  1 runner runner 17206 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_privacy.html
+-rw-r--r--  1 runner runner 42552 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_quickstart.html
+-rw-r--r--  1 runner runner 42552 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_quickstart_.html
+-rw-r--r--  1 runner runner 42438 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_records.html
+-rw-r--r--  1 runner runner 22241 Dec 19 14:30 evfr_docs_dynam_easyvfr_stream_public_terms.html
+-rw-r--r--  1 runner runner   535 Dec 19 14:30 evfr_openapi.json
+-rw-r--r--  1 runner runner   177 Dec 19 14:30 evfr_openapi2.json
+-rw-r--r--  1 runner runner 26224 Dec 19 14:30 evfr_public.html
+-rw-r--r--  1 runner runner 42552 Dec 19 14:30 evfr_quickstart.html
+-rw-r--r--  1 runner runner 16311 Dec 19 14:30 evfr_root.html
+-rw-r--r--  1 runner runner  7123 Dec 19 14:30 hints.txt
+-rw-r--r--  1 runner runner 22809 Dec 19 14:30 notambriefing.html
+-rw-r--r--  1 runner runner   558 Dec 19 14:30 osm_isin_beemster.json
+-rw-r--r--  1 runner runner   558 Dec 19 14:30 osm_isin_purmer.json
+-rw-r--r--  1 runner runner  2554 Dec 19 14:30 summary.txt

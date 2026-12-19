@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <meta name="color-scheme" content="light dark">  <script>
+	// Apply the visitor's Light/Dark/System choice before the first paint.
+	(function () {
+		var choice = 'system';
+		try { choice = localStorage.getItem('nb-site-theme') || 'system'; } catch (e) {}
+		var dark = choice === 'dark' || (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+		var root = document.documentElement;
+		root.dataset.theme = dark ? 'dark' : 'light';
+		root.dataset.themeChoice = choice;
+		root.classList.toggle('dark', dark);
+		root.style.colorScheme = dark ? 'dark' : 'light';
+	})();
+</script> <title>Public API v1 (preview) — EasyVFR DYNAM Data API</title> <meta name="description" content="Airspaces, NOTAMs, activation status, search and briefings for apps and AI agents, for the signed-in EasyVFR user"> <link rel="canonical" href="https://docs.dynam.easyvfr.stream/public/"> <meta property="og:site_name" content="NOTAMbriefing.com developer docs"> <meta property="og:type" content="website"> <meta property="og:url" content="https://docs.dynam.easyvfr.stream/public/"> <meta property="og:title" content="Public API v1 (preview)"> <meta property="og:description" content="Airspaces, NOTAMs, activation status, search and briefings for apps and AI agents, for the signed-in EasyVFR user"> <meta property="og:image" content="https://docs.dynam.easyvfr.stream/og/public.png"> <meta property="og:image:type" content="image/png"> <meta property="og:image:width" content="1200"> <meta property="og:image:height" content="630"> <meta property="og:image:alt" content="Public API v1 (preview), NOTAMbriefing.com developer docs"> <meta name="twitter:card" content="summary_large_image"> <meta name="twitter:title" content="Public API v1 (preview)"> <meta name="twitter:description" content="Airspaces, NOTAMs, activation status, search and briefings for apps and AI agents, for the signed-in EasyVFR user"> <meta name="twitter:image" content="https://docs.dynam.easyvfr.stream/og/public.png"> <meta name="twitter:image:alt" content="Public API v1 (preview), NOTAMbriefing.com developer docs"> <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/_astro/DocsHead.gXiADii7.css"></head> <body> <header class="site-header"> <div class="site-header__in"> <div class="docs-brand"> <a class="site-header__brand" href="/" aria-label="NOTAMbriefing.com developer docs"> <img class="nb-wordmark nb-wordmark--light" src="/brand/notambriefing-wordmark.svg" alt="NOTAMbriefing.com"> <img class="nb-wordmark nb-wordmark--dark" src="/brand/notambriefing-wordmark-light.svg" alt=""> </a> <div class="docs-switch"> <button type="button" class="docs-brand__label docs-switch__button" aria-expanded="false" aria-controls="docs-switch" data-switch-toggle>
+Developer docs
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg> </button> <div class="docs-switch__menu" id="docs-switch" hidden> <p class="docs-switch__title">NOTAMbriefing.com</p> <a href="https://notambriefing.com/"> Live map <small>Airspaces and NOTAMs on the map</small> </a><a href="https://notambriefing.com/docs"> Pilot docs <small>How to use NOTAMbriefing.com</small> </a><a href="https://notambriefing.com/developers"> AI &amp; apps <small>Connect your AI, build your app</small> </a> <a href="/" aria-current="page">Developer docs<small>APIs, MCP and references</small></a> </div> </div> </div> <nav class="site-header__nav" aria-label="Docs"> <a href="/public/mcp"> MCP </a><a href="/public" aria-current="page"> Public API </a><a href="/quickstart"> Partner API </a><a href="/reference"> API explorer </a> </nav> <a class="nb-btn nb-btn--sm site-header__map" href="https://notambriefing.com/developers#get-started">Get access</a> <div class="nb-theme" data-theme-menu> <button type="button" class="nb-theme__button" aria-haspopup="menu" aria-expanded="false" aria-label="Theme" data-theme-toggle> <svg class="nb-theme__icon nb-theme__icon--light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg> <svg class="nb-theme__icon nb-theme__icon--dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg> <svg class="nb-theme__icon nb-theme__icon--system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg> </button> <div class="nb-theme__menu" role="menu" hidden> <button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="light">Light</button><button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="dark">Dark</button><button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="system">System</button> </div> </div><script type="module">var e=`nb-site-theme`,t=document.documentElement,n=window.matchMedia(`(prefers-color-scheme: dark)`),r=()=>{try{return localStorage.getItem(e)??`system`}catch{return`system`}},i=e=>{let r=e===`dark`||e===`system`&&n.matches;t.dataset.theme=r?`dark`:`light`,t.dataset.themeChoice=e,t.classList.toggle(`dark`,r),t.style.colorScheme=r?`dark`:`light`,document.querySelectorAll(`[data-theme-choice]`).forEach(t=>{t.setAttribute(`aria-checked`,String(t.dataset.themeChoice===e))})},a=t=>{try{localStorage.setItem(e,t)}catch{}i(t)};i(r()),n.addEventListener(`change`,()=>{r()===`system`&&i(`system`)});var o=document.querySelector(`[data-theme-menu]`),s=o?.querySelector(`[data-theme-toggle]`),c=o?.querySelector(`[role=menu]`),l=()=>{c&&s&&(c.hidden=!0,s.setAttribute(`aria-expanded`,`false`))};s?.addEventListener(`click`,()=>{if(!c)return;let e=c.hidden;c.hidden=!e,s.setAttribute(`aria-expanded`,String(e)),e&&c.querySelector(`[aria-checked=true]`)?.focus()}),document.addEventListener(`click`,e=>{o&&!o.contains(e.target)&&l()}),c?.addEventListener(`keydown`,e=>{let t=[...c.querySelectorAll(`[role=menuitemradio]`)],n=t.indexOf(document.activeElement);e.key===`Escape`?(l(),s?.focus()):(e.key===`ArrowDown`||e.key===`ArrowUp`)&&(e.preventDefault(),t[(n+(e.key===`ArrowDown`?1:-1)+t.length)%t.length]?.focus())}),document.querySelectorAll(`[data-theme-choice]`).forEach(e=>{e.addEventListener(`click`,()=>{a(e.dataset.themeChoice??`system`),e.getAttribute(`role`)===`menuitemradio`&&(l(),s?.focus())})});</script> <button type="button" class="site-header__burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" data-menu-toggle> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg> </button> </div> <div class="site-menu" id="site-menu" hidden> <a class="site-menu__link" href="/public/mcp"> MCP </a><a class="site-menu__link" href="/public" aria-current="page"> Public API </a><a class="site-menu__link" href="/quickstart"> Partner API </a><a class="site-menu__link" href="/reference"> API explorer </a> <p class="site-menu__group">NOTAMbriefing.com</p> <a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/">Live map</a><a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/docs">Pilot docs</a><a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/developers">AI &amp; apps</a> <div class="site-menu__theme" role="radiogroup" aria-label="Theme"> <button type="button" role="radio" aria-checked="false" data-theme-choice="light">Light</button><button type="button" role="radio" aria-checked="false" data-theme-choice="dark">Dark</button><button type="button" role="radio" aria-checked="false" data-theme-choice="system">System</button> </div> <a class="nb-btn site-menu__map" href="https://notambriefing.com/developers#get-started">Get access</a> </div> </header><script type="module">var e=document.querySelector(`[data-menu-toggle]`),t=document.getElementById(`site-menu`);e?.addEventListener(`click`,()=>{if(!t)return;let n=t.hidden;t.hidden=!n,e.setAttribute(`aria-expanded`,String(n))}),t?.addEventListener(`keydown`,n=>{n.key===`Escape`&&e&&(t.hidden=!0,e.setAttribute(`aria-expanded`,`false`),e.focus())});var n=document.querySelector(`[data-switch-toggle]`),r=document.getElementById(`docs-switch`),i=r?.parentElement;if(n&&r&&i){let e=e=>{r.hidden=!e,n.setAttribute(`aria-expanded`,String(e))};n.addEventListener(`click`,()=>e(r.hidden)),document.addEventListener(`keydown`,t=>{t.key!==`Escape`||r.hidden||(e(!1),n.focus())}),i.addEventListener(`focusout`,t=>{let n=t.relatedTarget;n&&!i.contains(n)&&e(!1)}),document.addEventListener(`click`,t=>{!r.hidden&&!i.contains(t.target)&&e(!1)})}</script> <main class="docs-shell"> <aside class="docs-nav" aria-label="Docs"> <div class="docs-nav__group"> <h2>Start</h2> <nav aria-label="Start"> <a href="/"> Overview </a> </nav> </div><div class="docs-nav__group"> <h2>MCP<span class="docs-badge">Preview</span></h2> <nav aria-label="MCP"> <a href="/public/mcp"> NOTAMbriefing MCP </a> </nav> </div><div class="docs-nav__group"> <h2>Public API<span class="docs-badge">Preview</span></h2> <nav aria-label="Public API"> <a href="/public" aria-current="page"> Introduction </a><a href="/public/quickstart"> Quickstart </a><a href="/public/records"> Record fields </a><a href="/public/notams"> NOTAM fields </a><a href="/public/flight-plans"> Flight plans </a><a href="/public/errors"> Errors </a><a href="/public/attribution"> Attribution </a><a href="/public/terms"> Developer terms </a><a href="/public/privacy"> Privacy note </a> </nav> </div><div class="docs-nav__group"> <h2>Coding agents<span class="docs-badge">Preview</span></h2> <nav aria-label="Coding agents"> <a href="/public/agents"> Overview </a><a href="/llms.txt"> Docs list </a><a href="/llms-full.txt"> Full docs </a> </nav> </div><div class="docs-nav__group"> <h2>Partner API</h2> <nav aria-label="Partner API"> <a href="/quickstart"> Quickstart </a><a href="/maplibre"> MapLibre / Mapbox </a><a href="/data"> Data </a><a href="/airspace-types"> Airspace types </a><a href="/auth"> Auth </a> </nav> </div><div class="docs-nav__group"> <h2>API explorer</h2> <nav aria-label="API explorer"> <a href="/reference"> All explorers </a><a href="/reference/public"> Public API </a><a href="/reference/data"> Partner API </a><a href="/reference/oauth"> Sign-in (OAuth) </a> </nav> </div> </aside> <article class="docs-article"> <nav class="article-crumbs" aria-label="Breadcrumb"> <a href="/">Docs</a>  <span aria-hidden="true">/</span>Public API  </nav> <details class="docs-mnav"> <summary>All docs</summary> <nav aria-label="Docs"> <a href="/">Overview</a><a href="/public/mcp">NOTAMbriefing MCP</a><a href="/public" aria-current="page">Introduction</a><a href="/public/quickstart">Quickstart</a><a href="/public/records">Record fields</a><a href="/public/notams">NOTAM fields</a><a href="/public/flight-plans">Flight plans</a><a href="/public/errors">Errors</a><a href="/public/attribution">Attribution</a><a href="/public/terms">Developer terms</a><a href="/public/privacy">Privacy note</a><a href="/public/agents">Overview</a><a href="/llms.txt">Docs list</a><a href="/llms-full.txt">Full docs</a><a href="/quickstart">Quickstart</a><a href="/maplibre">MapLibre / Mapbox</a><a href="/data">Data</a><a href="/airspace-types">Airspace types</a><a href="/auth">Auth</a><a href="/reference">All explorers</a><a href="/reference/public">Public API</a><a href="/reference/data">Partner API</a><a href="/reference/oauth">Sign-in (OAuth)</a> </nav> </details> <details class="article-mtoc"> <summary>On this page</summary> <nav aria-label="On this page"> <a href="#what-you-can-call">What you can call</a><a href="#scopes-what-a-user-sees">Scopes: what a user sees</a><a href="#conventions">Conventions</a><a href="#limits">Limits</a><a href="#attribution">Attribution</a><a href="#next">Next</a> </nav> </details> <div class="article-body docs-body"> <h1 id="public-api-v1-preview">Public API v1 (preview)</h1>
+<p>The DYNAM Data API public v1 gives your app or AI agent the aviation data behind NOTAMbriefing.com: airspaces with their activation status, NOTAMs, search, and briefings for a route or area. Every call runs for one signed-in EasyVFR user, with that user’s own rights.</p>
+<p>Preview: it works and you can build on it. We’re still adding features, and details may change. See <a href="#preview">what preview means</a>. Using the API means accepting the <a href="https://docs.dynam.easyvfr.stream/public/terms">developer terms</a>.</p>
+<p>Base URL: <code>https://dynam.easyvfr.stream/api/public/v1</code></p>
+<h2 id="preview">What preview means</h2>
+<ul>
+<li>It works, and you can build on it.</li>
+<li>We’re still adding features.</li>
+<li>Details may change.</li>
+</ul>
+<p>We tell developers before we make a breaking change, as the <a href="https://docs.dynam.easyvfr.stream/public/terms">developer terms</a> say. The <a href="/public/mcp">MCP server</a> is a preview too.</p>
+<h2 id="what-you-can-call">What you can call</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Call</th><th>What it answers</th></tr></thead><tbody><tr><td><code>GET /search?q=EHR3</code></td><td>Airspaces, NOTAMs and airports by name, designator, NOTAM id or ICAO code, as records. <code>kinds=airspace,notam</code> keeps to those kinds; <code>center=lon,lat</code> puts the nearest first among equally good matches, for a search box on a map</td></tr><tr><td><code>GET /airspaces/{id}</code>, <code>GET /notams/{id}</code>, <code>GET /airports/{id}</code></td><td>One airspace, NOTAM or airport record</td></tr><tr><td><code>GET /airspaces?id=…</code>, <code>GET /notams?id=…</code>, <code>GET /airports?id=…</code></td><td>Up to 10 records by id</td></tr><tr><td><code>GET /airspaces?search=…</code>, <code>GET /notams?search=…</code>, <code>GET /airports?search=…</code></td><td>Search within one kind</td></tr><tr><td><code>POST /features/query</code></td><td>Records in a route corridor, circle, bounding box or polygon, filtered by time, altitude and type, a page at a time</td></tr><tr><td><code>POST /briefings</code></td><td>The same query as a briefing: sections, why each item is in, and a freshness receipt, as JSON or markdown. Checklist NOTAMs are left out unless you ask for them</td></tr><tr><td><code>GET /freshness</code></td><td>Which data generation is served and how old it is</td></tr><tr><td><code>POST /flight-plans/import/{format}</code>, <code>POST /flight-plans/export/{format}</code></td><td>A flight plan file (EasyVFR 4, GPX, SeeYou, KML, Garmin, SkyDemon, Little Navmap, MSFS 2020 and 2024, X-Plane, SimBrief import) or an ICAO route string to the <a href="/public/flight-plans">flight plan format</a> and back. Nothing is stored. Export needs Live</td></tr></tbody></table>
+<p>The full contract is in the <a href="/reference/public">reference</a> and in <a href="/openapi.public.json"><code>openapi.public.json</code></a>.</p>
+<h2 id="scopes-what-a-user-sees">Scopes: what a user sees</h2>
+<p>Your app asks for scopes when the user signs in. What a call returns is the scopes the user granted, limited by the rights their account has right now.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Scope</th><th>What it adds</th><th>Who has it</th></tr></thead><tbody><tr><td><code>static</code></td><td>Published airspaces and NOTAMs</td><td>Every signed-in EasyVFR user</td></tr><tr><td><code>dynam</code></td><td>Activation status and schedules (<code>easyvfr.dynamicAirspaceMapping</code>), from AUP/UUP, NOTAMs and schedules</td><td>Users with a Live licence, paid or trial</td></tr><tr><td><code>offline_access</code></td><td>A refresh token</td><td>Recommended</td></tr><tr><td><code>profile</code> (optional)</td><td>The display name at <code>/oauth/userinfo</code>, when set and safe to share (contains no @ and does not match a username or profile URL name)</td><td>Every signed-in EasyVFR user</td></tr></tbody></table>
+<p>Apps created in API &#x26; apps or with the MCP’s <code>create_developer_app</code> can request these scopes. <code>/oauth/userinfo</code> returns the account id, <code>sub</code>; with <code>profile</code>, it also returns <code>name</code> when set and safe to share. <code>name</code> can be missing even with <code>profile</code>, so identify users by <code>sub</code>.</p>
+<p>Auth’s discovery document lists every scope Auth supports, not the scopes of your app. <code>account</code> and <code>developer.apps</code> are reserved for NOTAMbriefing.com’s own apps and its assistant connector. Asking for a scope your app doesn’t have returns <code>invalid_scope</code>, with the scopes it does have.</p>
+<p>During the preview, an app’s access tokens last at most 60 minutes, so ask for <code>offline_access</code> and refresh as the <a href="/public/quickstart#2-exchange-the-code-for-a-token">quickstart</a> describes.</p>
+<p>Read what a user may see from each answer’s <code>meta</code> (<code>scope</code>, <code>unavailable</code>), not from <code>/oauth/userinfo</code>: userinfo carries no licence or rights.</p>
+<p>A record has the same fields in every scope; in <code>static</code>, <code>easyvfr.dynamicAirspaceMapping</code> is left out and <code>meta.unavailable</code> says why. A field whose value is unknown or not published is left out too, never <code>null</code>, so read every field as optional and one client serves both scopes. Add <code>?scope=static</code> to a call to leave activation data out on purpose.</p>
+<p>Purchases and cancellations take effect within five minutes; licence expiry, such as the end of a trial, takes effect at the exact end time.</p>
+<h2 id="conventions">Conventions</h2>
+<ul>
+<li><strong>Records</strong> have the common airspace fields at the top level (<code>_id</code>, <code>name</code>, <code>type</code>, <code>icaoClass</code>, <code>country</code>, <code>lowerLimit</code>, <code>upperLimit</code>, <code>frequencies</code>, <code>transponderSettings</code>, <code>remarks</code>) and everything else under <code>easyvfr</code>. <a href="/public/records">Record fields</a> describes every field, code and unit.</li>
+<li><strong>Status</strong> (with <code>dynam</code>), in <code>easyvfr.dynamicAirspaceMapping.status</code>: <code>always-active</code>, <code>active</code>, <code>active-aup</code>, <code>active-notam</code>, <code>active-aup-notam</code>, <code>not-active</code> or <code>deactivated</code>, for the requested window, with the published intervals in <code>activations</code>. The AUP/UUP and NOTAM statuses count activation sources across the whole window, including when a published schedule is also active. <code>active-aup-notam</code> can include activations from separate intervals. An interval carries its source’s own <code>lowerLimit</code> and <code>upperLimit</code>, in the same form as the record’s, when the source gives them: an Airspace Use Plan often activates only part of the airspace’s band. NOTAMs are <code>active</code> (in effect), <code>deactivated</code> (a deactivating NOTAM in effect) or <code>not-active</code>. When there is no exact answer, the airspace is reported as <code>active</code> and <code>statusUncertainty</code> says why. Status is evaluated up to 45 days ahead; <code>meta.statusHorizon</code> gives the range and says when a window went outside it.</li>
+<li><strong>NOTAMs on airspaces</strong> (with <code>dynam</code>): an airspace embeds the NOTAMs that act on it in <code>easyvfr.dynamicAirspaceMapping.notams</code>. An area query or briefing lists such a NOTAM on its own only when its airspace isn’t in the same answer.</li>
+<li><strong>Outlines on request.</strong> Request airspace and NOTAM geometry with <a href="/public/records#geometry">includeGeometry</a>. Without it, <code>easyvfr.bbox</code> (for areas) or <code>easyvfr.position</code> (for points; an obstacle has both) tells a map where to look, and outlines come from map tiles. Graphical NOTAMs have <code>type</code> <code>99</code> and are listed under <code>/airspaces</code> as well as <code>/notams</code>.</li>
+<li><strong>Fields:</strong> every record route takes <code>fields</code> to return only what you need: <code>?fields=name,type,lowerLimit,upperLimit,easyvfr.bbox</code>.</li>
+<li><strong>Times</strong> are ISO 8601 in UTC, ending in <code>Z</code>. Windows include <code>from</code> and exclude <code>to</code>.</li>
+<li><strong>Names</strong> are camelCase. Request units are in the name (<code>radiusNm</code>, <code>minFt</code>). Vertical limits are <code>{value, unit, referenceDatum}</code>: <code>unit</code> <code>0</code> metres, <code>1</code> feet, <code>6</code> flight level; <code>referenceDatum</code> <code>0</code> ground, <code>1</code> mean sea level, <code>2</code> standard pressure.</li>
+<li><strong>Positions</strong> are <code>[longitude, latitude]</code>, as in GeoJSON.</li>
+<li><strong>Ids</strong> are stable. An airspace’s <code>_id</code> is its boundary ident, not its designator: EHR3 is <code>EH00100</code>, and the designator is <code>easyvfr.designator</code>. A NOTAM’s <code>_id</code> is the NOTAM id: <code>EHAAA012326</code>. <code>easyvfr.kind</code> says which route a record lives under. Take ids from <code>/search</code>; don’t build them. Cache records by <code>_id</code>, separately for each user.</li>
+<li><strong>User-Agent:</strong> send your own, such as <code>my-app/1.0</code>. Python’s default <code>Python-urllib/3.x</code> is refused with <code>403</code> (error 1010) on the Auth, API and MCP hosts.</li>
+<li><strong>Errors</strong> are <a href="/public/errors">RFC 9457 problem details</a> with a <code>code</code> and an <code>action</code>.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Fair use: the API is for personal use. Each call serves the signed-in user whose token it carries, and the data is for that user, not for distribution (see the <a href="/public/terms#using-and-sharing-the-data">developer terms</a>). We limit how often one user can call. When a call goes over that limit, you get <code>429</code> with <code>Retry-After</code>: wait that long before the next call, and don’t retry in a loop. Each user also has a daily and a 30-day limit, far above what one pilot uses; when one of those is spent, the <code>429</code> says <code>retryable: false</code> and <code>Retry-After</code> can be days.</li>
+<li>In <code>static</code> scope every call covers the served data day (UTC): record reads and search as well as queries and briefings. The default window runs from now until the served day ends at 24:00 UTC; just after midnight, before the next day is served, it covers the whole served day. A window outside the day answers <code>403 licence_required</code> with the day’s bounds. <code>dynam</code> covers other days.</li>
+<li>An area may span at most 20 degrees of latitude and longitude; a route at most 25 waypoints and a 50 NM corridor; a time window at most 7 days.</li>
+<li>A query page holds at most 100 records. A briefing lists at most 1,000 and says so when the area holds more.</li>
+</ul>
+<h2 id="attribution">Attribution</h2>
+<p>Show the attribution from <code>meta.attribution</code> wherever you show the data. See <a href="/public/attribution">attribution</a>.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="/public/quickstart">Quickstart</a>: sign a user in and make your first briefing in 5 minutes.</li>
+<li><a href="/public/errors">Errors</a>: every error code and what to do about it.</li>
+<li><a href="/public/records">Record fields</a>: every field, code and unit of a record, and the vector-tile properties.</li>
+<li><a href="/public/notams">NOTAM fields</a>: where each part of an ICAO NOTAM is in a NOTAM record.</li>
+<li><a href="/public/flight-plans">Flight plans</a>: the flight plan format, and converting EasyVFR 4, GPX, SeeYou, KML, Garmin, SkyDemon and flight simulator files and ICAO route strings.</li>
+<li><a href="/public/agents">Coding agents</a>: which file to give an AI coding agent, and the rules it must follow.</li>
+<li><a href="https://docs.dynam.easyvfr.stream/public/terms">Developer terms</a> and <a href="/public/privacy">privacy note</a>.</li>
+</ul> </div> <nav class="docs-pager" aria-label="Previous and next page"> <a href="/public/mcp"><span>Previous</span>NOTAMbriefing MCP</a> <a class="docs-pager__next" href="/public/quickstart"><span>Next</span>Quickstart</a> </nav> </article> <aside class="article-toc" aria-label="On this page">  <b>On this page</b> <nav> <a href="#what-you-can-call" data-toc-link="what-you-can-call">What you can call</a><a href="#scopes-what-a-user-sees" data-toc-link="scopes-what-a-user-sees">Scopes: what a user sees</a><a href="#conventions" data-toc-link="conventions">Conventions</a><a href="#limits" data-toc-link="limits">Limits</a><a href="#attribution" data-toc-link="attribution">Attribution</a><a href="#next" data-toc-link="next">Next</a> </nav>  </aside> </main> </body> </html><script type="module">document.querySelectorAll(`.docs-body pre`).forEach(e=>{let t=document.createElement(`button`);t.type=`button`,t.className=`docs-copy`,t.textContent=`Copy`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.innerText??``),t.textContent=`Copied`}catch{t.textContent=`Copy failed`}window.setTimeout(()=>t.textContent=`Copy`,2e3)}),e.append(t)});var e=[...document.querySelectorAll(`[data-toc-link]`)],t=e.map(e=>document.getElementById(e.dataset.tocLink??``)).filter(e=>e!==null);if(t.length>0&&`IntersectionObserver`in window){let n=t=>{e.forEach(e=>e.setAttribute(`aria-current`,String(e.dataset.tocLink===t)))};n(t[0].id);let r=new IntersectionObserver(e=>{let t=e.filter(e=>e.isIntersecting);t.length>0&&n(t[0].target.id)},{rootMargin:`-90px 0px -65% 0px`});t.forEach(e=>r.observe(e))}</script>
