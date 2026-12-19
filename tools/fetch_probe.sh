@@ -21,6 +21,9 @@ for u in $(grep -ohE 'src="[^"]*\.js"' probe/evfr_quickstart.html 2>/dev/null | 
   case "$u" in /*) u="https://docs.dynam.easyvfr.stream$u";; esac
   get "$u" "evfrjs_$(basename "$u")"
 done
+# 19 dec (#141): welke OSM-vlakken bevatten de Beemster/Purmer (52.55,4.91 en 52.52,4.95), met tags? (Overpass is_in)
+get "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%3Bis_in(52.55%2C4.91)-%3E.a%3Barea.a%3Bout%20tags%3B" osm_isin_beemster.json
+get "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%3Bis_in(52.52%2C4.95)-%3E.a%3Barea.a%3Bout%20tags%3B" osm_isin_purmer.json
 # snelle aanwijzingen: links naar AUP/UUP/download in de opgehaalde pagina's
 for f in probe/*.html; do echo "== $f" >> probe/hints.txt; grep -oiE '(href|src)="[^"]*(aup|uup|fua|download|xml|json|csv|terms|b2b|notam)[^"]*"' "$f" | sort -u | head -30 >> probe/hints.txt; done
 ls -la probe >> probe/summary.txt
