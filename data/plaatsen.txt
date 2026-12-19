@@ -1,4 +1,4 @@
-# plaatsen heel NL (OSM, ODbL) · naam|lon|lat|c=stad,t=dorp · tools/build_places.py
+# plaatsen heel NL (OSM, ODbL) · naam|lon|lat|c=stad,t=dorp,v=klein dorp · tools/build_places.py
 's Gravenmoer|4.9407|51.6579|t
 's-Gravendeel|4.6199|51.7807|t
 's-Gravenpolder|3.9023|51.4591|t

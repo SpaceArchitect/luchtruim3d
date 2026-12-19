@@ -5,6 +5,8 @@ on:
     branches: ['wip/**']
     paths: ['tools/fetch_eaip.py', '.github/workflows/data-eaip.yml']
   workflow_dispatch:
+    inputs:
+      edition: {description: "'next' = eerstvolgende AIRAC → branch data/eaip-next (#1, vooraf nalopen)", default: '', required: false}
   schedule:
     - cron: '41 5 * * 4'   # wekelijks op donderdag (AIRAC-dag)
 permissions:
@@ -15,10 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/fetch_eaip.py
+        env: {EAIP_EDITION: '${{ inputs.edition }}'}
       - name: Naar branch data/eaip
         run: |
           git config user.name "luchtruim3d-bot"; git config user.email "bot@luchtruim3d.nl"
-          git checkout --orphan data/eaip
+          B=data/eaip; [ "${{ inputs.edition }}" = next ] && B=data/eaip-next
+          git checkout --orphan $B
           git rm -rq --cached . ; git add -f eaip
-          git commit -qm "eAIP $(date -u +%F)"
-          git push -f origin HEAD:refs/heads/data/eaip
+          git commit -qm "eAIP $(date -u +%F) ${{ inputs.edition }}"
+          git push -f origin HEAD:refs/heads/$B

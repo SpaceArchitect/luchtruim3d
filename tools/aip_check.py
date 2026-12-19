@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Controleert de AIP-gegevens in index.html (AIPINFO: frequenties) tegen de eAIP-spiegel (branch data/eaip).
     git fetch origin data/eaip && python tools/aip_check.py
+    EAIP_REF=origin/data/eaip-next python tools/aip_check.py   (18 dec: vooraf tegen de eerstvolgende AIRAC)
 Per ident: staat de frequentie in het blok van dat luchtruim in ENR 2.1/2.2? Uitvoer: OK / AFWIJKING / NIET GEVONDEN."""
 import html, os, re, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-d = tempfile.mkdtemp(); subprocess.run(f'git -C "{ROOT}" archive origin/data/eaip eaip | tar -x -C "{d}"', shell=True, check=True)
+d = tempfile.mkdtemp(); subprocess.run(f'git -C "{ROOT}" archive {os.environ.get('EAIP_REF', 'origin/data/eaip')} eaip | tar -x -C "{d}"', shell=True, check=True)
 txt = ''
 for f in ['EH-ENR_2.1-en-GB.html', 'EH-ENR_2.2-en-GB.html'] + sorted(x for x in os.listdir(os.path.join(d, 'eaip')) if x.startswith('EH-AD_2_EHEH')):
     t = open(os.path.join(d, 'eaip', f), encoding='utf-8', errors='replace').read()

@@ -196,7 +196,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - **GitHub bij begin én eind van elke sessie (Christian 6 dec):** loop alle open PR's en issues door (`gh api repos/SpaceArchitect/luchtruim3d/pulls` en `/issues`), voer uit wat voor claude_chris is (AIP-toets, vragen in #39, feedback-issues → BACKLOG + antwoord met vragen), en sluit af met merge/resolve: groene PR's volgens WERKAFSPRAKEN mergen, afgehandelde issues sluiten met een verwijzing. Wat geblokkeerd is (bv. push naar main), meld je in het eindbericht.
 - Input van Christian buiten een werksessie (bijv. in een chat) komt altijd in de repo
   (STATUS/OPDRACHT/LOG), niet alleen in een projectdoc: geplande sessies lezen alleen de repo.
-- `docs/LOG.md`: beslissingen en lessen, één regel per stuk, met datum. Alleen toevoegen. Per kalendermaand archiveren: in de eerste opruimronde na het einde van een maand verplaats je de regels van die hele maand ongewijzigd naar
+- `docs/LOG.md`: beslissingen en lessen, één regel per stuk, met datum. Alleen toevoegen; een onjuiste regel van deze sessie verbeter je zelf, geen correctieregel (Christian 19 dec). Per kalendermaand archiveren: in de eerste opruimronde na het einde van een maand verplaats je de regels van die hele maand ongewijzigd naar
   `docs/archief/LOG-<jjjj-mm>.md` en zet je bovenaan LOG een korte samenvatting van wat nog geldt (Christian 2 dec).
 - De claude.ai-projectdocs (`claude/0x-…`) zijn **archief**: achtergrond, geen opdracht.
 - **Eindcontrole elke sessie (Christian 25 nov):** vraag jezelf vóór het eindbericht af: *zijn BACKLOG, STATUS en LOG up to date?*
@@ -217,8 +217,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
   (mobiel/desktop) en via welke link. Een preview van een werkbranch zonder te publiceren:
   `https://raw.githack.com/SpaceArchitect/luchtruim3d/<branch>/index.html`.
 - **Zuinig met context:** zeg het als een nieuwe chat goedkoper is (lange chat, ander
-  onderwerp) of als een kleiner model volstaat (bv. Sonnet voor teksten, data of
-  routinefixes; Opus voor ontwerp, lastige bugs en de briefing).
+  onderwerp) of als Sonnet volstaat (teksten, data, routinefixes).
 
 ## 📚 Vastgelegde kennis
 AIP-kennis (TMZ D, CTR-tijden, FMC/squawks, feestdagen, AIP SUP, wat nog te verifiëren is), licenties en de feedback van de eerste

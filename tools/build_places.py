@@ -8,12 +8,19 @@ rows = []
 for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'osm-nl', 'nl-*.json'))):
     if f.endswith('.meta.json'): continue
     pl = json.load(open(f, encoding='utf-8')).get('places', {})
-    rows += [(n, lo, la, 'c') for n, lo, la, *_ in pl.get('cities', [])] + [(n, lo, la, 't') for n, lo, la, *_ in pl.get('towns', [])]
+    rows += [(n, lo, la, 'c') for n, lo, la, *_ in pl.get('cities', [])] + [(n, lo, la, 't') for n, lo, la, *_ in pl.get('towns', [])] + [(n, lo, la, 'v') for n, lo, la, *_ in pl.get('villages', [])]  # #15: dorpen (alleen vaste missies, niet de generator)
 uniq = {}
 for n, lo, la, k in rows:  # dezelfde plaats kan in twee tegels staan (rand): < 2 km = dezelfde
     if n in uniq and all(abs(lo - p[0]) < .03 and abs(la - p[1]) < .02 for p in uniq[n]): continue
+    if k == 'v': continue  # #15: kleine dorpen pas hieronder, zodat ze een stad met dezelfde naam nooit 'dubbelzinnig' maken
     uniq.setdefault(n, []).append((lo, la, k))
-out = ['# plaatsen heel NL (OSM, ODbL) · naam|lon|lat|c=stad,t=dorp · tools/build_places.py']
+vil = {}
+for n, lo, la, k in rows:
+    if k != 'v' or n in uniq: continue
+    if n in vil and all(abs(lo - p[0]) < .03 and abs(la - p[1]) < .02 for p in vil[n]): continue
+    vil.setdefault(n, []).append((lo, la, k))
+uniq.update(vil)
+out = ['# plaatsen heel NL (OSM, ODbL) · naam|lon|lat|c=stad,t=dorp,v=klein dorp · tools/build_places.py']
 skip = [n for n, v in uniq.items() if len(v) > 1]
 for n in sorted(uniq):
     if len(uniq[n]) > 1: continue

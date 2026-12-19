@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Inloggen met EasyVFR</title>
+<style>body{font:16px system-ui,sans-serif;background:#f4f6f8;color:#1a1a1a;margin:0;padding:24px}@media (prefers-color-scheme:dark){body{background:#14181c;color:#eee}}</style></head>
+<body><p id="m">Terug naar Luchtruim 3D…</p>
+<script>
+/* #139: EasyVFR stuurt de gebruiker hierheen met ?code&state. De code gaat via de # terug naar de app (komt niet in serverlogs); de app wisselt hem in
+   met de PKCE-verifier uit sessionStorage en houdt de token alleen in het geheugen. Deze pagina bewaart en verstuurt zelf niets. */
+(function(){var q=new URLSearchParams(location.search),s=null;try{s=JSON.parse(sessionStorage.getItem('l3d_evfr')||'null')}catch(e){}
+  var back=s&&typeof s.back==='string'&&s.back.indexOf(location.origin+'/')===0?s.back:new URL('../',location.href).href;
+  if(q.get('error')){document.getElementById('m').textContent='Inloggen bij EasyVFR is niet gelukt ('+q.get('error')+'). Terug naar de app…';setTimeout(function(){location.replace(back)},2500);return;}
+  location.replace(back+'#evfr='+encodeURIComponent(q.get('code')||'')+'&st='+encodeURIComponent(q.get('state')||''));})();
+</script></body></html>
