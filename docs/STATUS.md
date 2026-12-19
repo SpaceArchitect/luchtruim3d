@@ -19,7 +19,7 @@
 0. **Gmail + Calendar staan sinds 19 dec aan (Christian)**: zet de concepten `docs/CONCEPT-mail-EasyVFR.md` (als antwoord in de draad van Tim/NOTAMbriefing) en `docs/CONCEPT-mail-NMS-productie.md` als Gmail-concept klaar, alleen concept (grens 4), en meld het. Verstuurd? Dan concept-files weg + LOG.
 1. GitHub-ronde; PR 156 / develop → main afmaken als dat nog niet gebeurd is.
 2. **#1 AIRAC 24 dec**: eAIP-voorproef staat klaar (`data/eaip-next`, LOG 18 dec: alleen Lelystad-tijden + een MILATCC-opmerking). Geometrie pas op 24 dec (data-lvnl) → wissel zelf in de sessie van vr 25 dec of eerder via een handmatige data-lvnl-run.
-3. #13 na 23 dec: live bekijken (sonde bij een TRA). 4. #124 A1: patch klaar in `docs/ONTWERP-124-A1.patch` (fijn raster 16 km/125 m + d_ground_follows, lokaal groen: fijn 0,8 m vs grof 65 m afwijking) → toepassen, suite, A55-meting. 5. #15 Texel (villages) · #101/#5 fps.
+3. #13 na 23 dec: live bekijken (sonde bij een TRA). 4. #124: A1-patch (`docs/ONTWERP-124-A1.patch`, lokaal groen) + A2 bodemmasker bouwen, dan samen naar de A55-meting (A1 alleen geeft geen zichtbaar verschil, LOG 19 dec). 5. #15 Texel (villages) · #101/#5 fps.
 
 ## Werkwijze
 - Werkbranch → PR naar develop (testpoort ±60–90 min) → zelf mergen bij groen → `release/<datum>` → PR develop→main.

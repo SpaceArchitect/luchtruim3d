@@ -3359,7 +3359,9 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
         rq = route.request; url = rq.url
         if '/oauth/authorize' in url:
             q = dict(_u.parse_qsl(_u.urlparse(url).query)); seen['auth'] = q
-            await route.fulfill(status=302, headers={'Location': q['redirect_uri'] + '?code=C.1-x&state=' + q['state']}); return
+            # 19 dec (CI se/WebKit rood): een 302 via route.fulfill bij een navigatie volgt WebKit niet betrouwbaar → kleine pagina die zelf doorstuurt
+            dest = q['redirect_uri'] + '?code=C.1-x&state=' + q['state']
+            await route.fulfill(status=200, content_type='text/html', body=f'<!doctype html><script>location.replace({_j.dumps(dest)})</script>'); return
         body = dict(_u.parse_qsl(rq.post_data or '')); seen.setdefault('form', []).append((url.rsplit('/', 1)[1], rq.headers.get('content-type', ''), body))
         if url.endswith('/token'):
             await route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=_j.dumps({'access_token': 'AT-geheim-1', 'refresh_token': 'RT-geheim-1', 'expires_in': 3600, 'token_type': 'Bearer'}))
@@ -3379,6 +3381,8 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     await a.pg.goto(base + sep + 'easyvfr=1'); await a.wait(2500); await a.frames(3)
     if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
     t = await a.ev(probe); ok('Inloggen met EasyVFR' in t, f'geen inlogknop in de sonde: {t[:160]}')
+    if not await a.ev('()=>!!(window.crypto&&crypto.subtle)'):  # WebKit op http://127.0.0.1 (CI): geen crypto.subtle; echte gebruikers zitten op https
+        print('    [d_easyvfr] geen crypto.subtle in deze testomgeving (http): inlogketen overgeslagen'); return
     if await a.visible('#info button.more'): await a.hit('#info button.more')
     await a.hit('[data-evfr=login]')
     await a.pg.wait_for_function("()=>window.__vfr&&window.__vfr.NOTAM.src==='easyvfr'&&window.__vfr.NOTAM.st==='ok'", timeout=20000)
