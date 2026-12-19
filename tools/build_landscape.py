@@ -72,8 +72,18 @@ def polys(data):
         elif el['type'] == 'relation':
             outer = [LineString(way_km(m)) for m in el.get('members', []) if m.get('role') == 'outer' and m.get('geometry')]
             merged = _lm(outer) if outer else None
+            # #141 (19 dec, Beemster/Schermer/Purmer 'onder water'): binnenringen (role=inner) zijn gaten. Een ringvaart is water rond de polder;
+            # zonder het gat werd de hele polder een meer.
+            inner = [LineString(way_km(m)) for m in el.get('members', []) if m.get('role') == 'inner' and m.get('geometry')]
+            im = _lm(inner) if inner else None
+            holes = [Polygon(h.coords).buffer(0) for h in (getattr(im, 'geoms', [im]) if im is not None and not im.is_empty else []) if h.is_ring]
             for g in (getattr(merged, 'geoms', [merged]) if merged is not None and not merged.is_empty else []):
-                if g.is_ring: out.append((el.get('tags', {}), Polygon(g.coords).buffer(0)))
+                if not g.is_ring: continue
+                pg = Polygon(g.coords).buffer(0)
+                for h in holes:
+                    if pg.intersects(h): pg = pg.difference(h)
+                for q in getattr(pg, 'geoms', [pg]):
+                    if not q.is_empty: out.append((el.get('tags', {}), q))
     return out
 
 
@@ -87,7 +97,8 @@ def ring_lines(tag, geom, name='', min_km2=0.0, simp=0.06):
         if g.is_empty or g.area < min_km2: continue
         g = g.simplify(simp)
         if g.geom_type != 'Polygon' or len(g.exterior.coords) < 4: continue
-        res.append(f'{tag}|{name}|{enc(to_ll(g.exterior))}')
+        holes = [h for h in g.interiors if Polygon(h).area >= max(.02, min_km2 * .1)]  # #141: gaten als 4e veld, ';'-gescheiden (oude app negeert het veld)
+        res.append(f'{tag}|{name}|{enc(to_ll(g.exterior))}' + ('|' + ';'.join(enc(to_ll(h)) for h in holes) if holes else ''))
     return res
 
 
@@ -150,15 +161,17 @@ def main():
         for part in getattr(bl, 'geoms', [bl]):
             if part.length > 1: out['borders'].append(enc(to_ll(part.simplify(.1))))
     # plaatsen
-    cities, towns = [], []
+    cities, towns, vil = [], [], []
     for el in D['places']['elements']:
         t = el.get('tags', {}); nm = t.get('name'); lo, la = el.get('lon'), el.get('lat')
         if not nm or lo is None or not CL.contains(Point(km(lo, la))): continue
-        (cities if t.get('place') == 'city' else towns).append([nm, round(lo, 4), round(la, 4)])
+        (cities if t.get('place') == 'city' else vil if t.get('place') == 'village' else towns).append([nm, round(lo, 4), round(la, 4)])
     U = [g for g in getattr(urban, 'geoms', [urban]) if g.area >= 1.0]
     inU = lambda pl: any(g.contains(Point(km(pl[1], pl[2]))) for g in U)
-    towns = [t for t in towns if inU(t)]
-    out['places'] = {'cities': cities, 'towns': towns}
+    towns = [t for t in towns + vil if inU(t)]
+    # #15 (18 dec): dorpen zonder bebouwingsvlak ≥ 1 km² (bv. De Cocksdorp) vielen weg; apart bewaard als missiedoel (plaatsen.txt 'v'), geen labels in de app
+    villages = [v for v in vil if not inU(v)]
+    out['places'] = {'cities': cities, 'towns': towns, 'villages': villages}
     out['lm'] = landmarks(D, CL, rivers)
     for k, v in out.items(): print(k, len(v) if not isinstance(v, dict) else {a: len(b) for a, b in v.items()})
     json.dump(out, open(o.out or os.path.join(tempfile.gettempdir(), f'landscape-{o.region}.json'), 'w'), ensure_ascii=False)
