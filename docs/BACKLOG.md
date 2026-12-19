@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#1** AIRAC-wissel 24 dec (voorproef data/eaip-next) · 2. **#124** terrein: keuze Christian (`docs/ONTWERP-124.md`) · 3. **#46** NOTAMs: productietoegang + waarschuwing vliegend · 4. **#101/#5** fps A55 · 5. **#15** Texel (villages)
+1. **#1** AIRAC-wissel 24 dec (voorproef data/eaip-next) · 2. **#124** terrein A1+A2: preview + A55-meting · 3. **#144** briefing: luchtruim naast de route · 4. **#46** NOTAMs: productietoegang · 5. **#101/#5** fps A55
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). **24 dec:** Lelystad-tijden (hrsTxt EHLE*), LOG 18 dec. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -18,7 +18,6 @@
 ## P1 — nu
 ### Bugs
 - **#140** · 1 SP · **Tik op een volume toont het verkeerde volume (vliegend)** — gebouwd 19 dec (PR 156, d_tap_volume): aangetikt = eerste zichtbare treffer bovenaan. Open: Christians test op mobiel na live. (Christian 19 dec)
-- **#141** · 2 SP · **Polders (Beemster) onder water** — gaten-fix in de pijplijn klaar (PR 156; 401 vlakken met gaten), maar níet de oorzaak: nieuwe tegels (data/osm-nl-dorpen) hebben nog een watervlak 'Beemster' + een naamloos vlak over Beemster/Schermer/Purmer zonder gaten. Filter = alles met `water=*` (osm_pbf_tiles). Volgende: tags opvragen via data-probe (Overpass is_in 52.55,4.91), dan filter aanscherpen + test droogmakerijen (patch). (Maxwell 17 dec)
 - **#138** · 1 SP · **Scherm gaat slapen tijdens vliegen (issue 150)** — Wake Lock gebouwd 18 dec (develop). Open: Christian test op zijn telefoon (≥ 5 min vliegen zonder aanraken). Vangnet d_wake_lock.
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen afmaken (compileAsync scène+mist, initTexture, render zonder culling); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
@@ -27,7 +26,7 @@
 - **#130** · 1 SP · **Routeplanner: route opslaan/delen als PDF** — melding midden-onder, klikbeveiliging en 'Vorige route' klaar 12 dec; deellink bestaat al; PDF? Eerst vragen of de link volstaat. (issue 130)
 
 ### Epic — Heel NL
-- **#15** · 3 SP · **Missies heel NL** — open: Texel (12 dec onderzocht: vanaf het noorden te dicht op de PJA, andere kanten kruisen hem niet → doel ten noorden van de PJA nodig, bv. De Cocksdorp; dorpen (OSM village) staan niet in de tegels/plaatsen.txt → eerst osm_pbf_tiles + data-osm-nl uitbreiden met villages; starten boven water: opt-in water:true ±12 km van land), Eelde/PJA (wacht op #13). Vangnet: mission_report --fly --ids.
+- **#15** · 1 SP · **Missies heel NL** — open: Eelde/PJA (wacht op #13 live, 23 dec). Vangnet: mission_report --fly --ids.
 - **#16** · 6 SP · **Herkenningspunten heel NL** — bruggen, knooppunten, velden, hoge bouwwerken, steden/dorpen per tegel (data-osm-nl), dichtheid per zoomniveau; ook Nelson Mandelabrug en Maasbrug Venlo. Vangnet: d_bridges/d_landmarks. (Christian 26 nov)
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
