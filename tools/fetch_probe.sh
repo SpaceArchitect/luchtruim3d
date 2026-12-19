@@ -29,6 +29,7 @@ ov '[out:json];is_in(52.52,4.95)->.a;area.a;out tags;' osm_isin_purmer.json
 get "https://luchtruim3d.nl/?nocache=$(date +%s)" live_index.html
 get "https://luchtruim3d.nl/easyvfr/callback" live_callback.html
 ov '[out:json][timeout:60];(relation(52.49,4.72,52.65,5.02)[natural=water];relation(52.49,4.72,52.65,5.02)[water];);out tags bb;' osm_water_rel_beemster.json
+ov '[out:json][timeout:90];relation(13114229);out geom;' osm_rel_13114229.json
 # snelle aanwijzingen: links naar AUP/UUP/download in de opgehaalde pagina's
 for f in probe/*.html; do echo "== $f" >> probe/hints.txt; grep -oiE '(href|src)="[^"]*(aup|uup|fua|download|xml|json|csv|terms|b2b|notam)[^"]*"' "$f" | sort -u | head -30 >> probe/hints.txt; done
 ls -la probe >> probe/summary.txt
