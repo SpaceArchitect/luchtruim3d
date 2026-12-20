@@ -218,9 +218,6 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
   `https://raw.githack.com/SpaceArchitect/luchtruim3d/<branch>/index.html`.
 - **Zuinig met context:** zeg het als een nieuwe chat goedkoper is (lange chat, ander
   onderwerp) of als Sonnet volstaat (teksten, data, routinefixes).
-- **Weekoverzicht (Christian, 19 dec):** Christian heeft meer projecten dan dit. Eén keer per week leest een
-  overzichtssessie het blok "❗ Wacht op Christian" in `docs/STATUS.md` en de SP-regels in `docs/LOG.md` (met
-  gemeten tokens) en vat ze samen voor hem. Houd die twee dus actueel en kort; dan hoef je hem niet apart te storen.
 
 ## 📚 Vastgelegde kennis
 AIP-kennis (TMZ D, CTR-tijden, FMC/squawks, feestdagen, AIP SUP, wat nog te verifiëren is), licenties en de feedback van de eerste
