@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#1** AIRAC-wissel 24 dec (voorproef data/eaip-next) · 2. **#124** terrein A1+A2: preview + A55-meting · 3. **#144** briefing: luchtruim naast de route · 4. **#46** NOTAMs: productietoegang · 5. **#101/#5** fps A55
+1. **#1** AIRAC-wissel 24 dec (voorproef data/eaip-next) · 2. **#124** terrein A1+A2: meting OK (20 dec) → live · 3. **#144** briefing: luchtruim naast de route · 4. **#46** NOTAMs: productietoegang · 5. **#101/#5** fps A55
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). **24 dec:** Lelystad-tijden (hrsTxt EHLE*), LOG 18 dec. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
