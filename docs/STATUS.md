@@ -19,5 +19,6 @@
 1. GitHub-ronde. 2. **#1 AIRAC 24 dec**: eAIP-voorproef `data/eaip-next` (LOG 18 dec: Lelystad-tijden), geometrie pas 24 dec. 3. #13 na 23 dec live bekijken. 4. #124 na de meting: PR + live, dan A3. 5. #144 briefing naast de route · #101/#5 fps.
 
 ## Werkwijze
+- Weekoverzicht (Christian 19 dec): een wekelijkse sessie vat ❗ Wacht op Christian en de SP-regels in LOG voor hem samen; houd die actueel.
 - Werkbranch → PR naar develop (testpoort ±60–90 min) → zelf mergen bij groen → `release/<datum>` → PR develop→main. Testpoort actief afwachten in dezelfde beurt (een achtergrondwacht stopt als de beurt eindigt).
 - Bundel pushes (elke push herstart de testpoort). 1 SP ≈ 10 M tokens.
