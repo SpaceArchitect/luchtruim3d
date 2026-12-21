@@ -384,3 +384,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 19 dec (Christian): STATUS §Werkwijze: een wekelijkse overzichtssessie leest STATUS (Wacht op Christian) en de SP-regels in LOG. Akkoord Christian als eigenaar; Boyd geïnformeerd via deze PR.
 - 20 dec (Christian): #46 NOTAMs goedgekeurd → mag standaard aan; nieuw #146 NOTAMs in de verticale doorsnede; #138 telefoontest 5 min vliegen werkt.
 - 20 dec (Christian): #124 A1+A2 preview op A55: frame 19 ms, na ▶ 24–26 ms, geen stotters → mag naar PR + live.
+- 20 dec (Christian, screenshot preview #124 bij Best, 350 ft): bomen lijken nog steeds boven het terrein te zweven, ook op vlak land → #124 niet af; eerst oorzaak meten (geometrie of alleen visueel) + vangnet d_trees_on_ground.
