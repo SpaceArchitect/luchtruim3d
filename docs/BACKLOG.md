@@ -18,7 +18,7 @@
 ## P1 — nu
 ### Bugs
 - **#140** · 1 SP · **Tik op een volume toont het verkeerde volume (vliegend)** — gebouwd 19 dec (PR 156, d_tap_volume): aangetikt = eerste zichtbare treffer bovenaan. Open: Christians test op mobiel na live. (Christian 19 dec)
-- **#138** · 1 SP · **Scherm gaat slapen tijdens vliegen (issue 150)** — Wake Lock gebouwd 18 dec (develop). Open: Christian test op zijn telefoon (≥ 5 min vliegen zonder aanraken). Vangnet d_wake_lock.
+- **#138** · 1 SP · **Scherm gaat slapen tijdens vliegen (issue 150)** — ✓ Christian 20 dec: 5 min vliegen op telefoon werkt. Afsluiten bij de volgende opruimronde. Vangnet d_wake_lock.
 - **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
 - **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen afmaken (compileAsync scène+mist, initTexture, render zonder culling); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
 - **#124** · 5 SP · **Terrein laag bij de grond onecht** — keuze A (Christian 19 dec). A1 fijn raster + A2 bodemmasker klaar in commit 7887d46 (preview `raw.githack.com/SpaceArchitect/luchtruim3d/7887d46433a550615f64f874cd78a155f2c2251d/index.html?fps=1`, `&fg=0` = oud; d_ground_follows; op de werkbranch tijdelijk teruggedraaid). Open: A55-meting Christian, dan terughalen + PR + live; daarna A3 LOD objecten (2 SP).
@@ -105,7 +105,8 @@
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
 - **#139** · 2 SP · **Inloggen met EasyVFR: rest** — gebouwd 19 dec achter `?easyvfr=1` (PR 156, d_easyvfr; API `docs/EASYVFR-API.md`), redirect staat (Christian). Open: Christians test op luchtruim3d.nl/?easyvfr=1 (inloggen vanuit de sonde, NOTAMs, uitloggen); daarna standaard tonen (UX-TESTEN); deeplink NOTAMbriefing-kaart (vraag aan Tim); met Live de TRA/TSA-status uit EasyVFR.
-- **#46** · 3 SP · **NOTAM-laag: rest** — deel 1–3 gebouwd 18 dec achter `?notam=1` (PR 156, d_notam_layer): app.json op data/nms (4×/dag), sonde per volume en per plek, cirkels als 3D-volume, melding + pauze vliegend. Open: (1) productietoegang NMS (mail Christian aan 7-AWA-NAIMES@faa.gov, nu testomgeving) → dan standaard aan; (2) schema (regel D) in 3D en in de waarschuwing; (3) obstakels (gat #105). Vangnet: d_notam_layer.
+- **#146** · 2 SP · **NOTAMs in de verticale doorsnede** (Christian 20 dec) — de sonde-kolom ('Boven de sonde') toont nu alleen luchtruim; NOTAM-volumes daar ook als blok tonen (GND–400 ft AGL enz.). Vangnet uitbreiden: d_notam_layer.
+- **#46** · 3 SP · **NOTAM-laag: rest** — Christian 20 dec: ziet er goed uit, mag live (standaard aan).  deel 1–3 gebouwd 18 dec achter `?notam=1` (PR 156, d_notam_layer): app.json op data/nms (4×/dag), sonde per volume en per plek, cirkels als 3D-volume, melding + pauze vliegend. Open: (1) productietoegang NMS (mail Christian aan 7-AWA-NAIMES@faa.gov, nu testomgeving) → dan standaard aan; (2) schema (regel D) in 3D en in de waarschuwing; (3) obstakels (gat #105). Vangnet: d_notam_layer.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
 - **#133** BrowserStack: pas na 3 maanden → feb 2027 opnieuw (Christian); dan oude Android, oude iPhone, laptop; LOD aan prestaties koppelen (#124/#5). (issue 132)
