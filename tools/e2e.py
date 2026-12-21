@@ -3493,6 +3493,23 @@ async def d_ground_follows(a):  # #124 A1 (keuze A, Christian 19 dec): de geteke
     ok({1, 2}.issubset(set(m['cls'])), f'bodemmasker mist bos of heide: {m["cls"]}')
     ok(m['hz'] >= 10 and m['low'] <= m['hz'] * .2, f'heide (zwaartepunten) met bos of leeg in het masker: {m["low"]} van {m["hz"]}')
 
+async def d_trees_on_ground(a):  # #124 (Christian 20 dec, 350 ft bij Best: bomen zweven, ook op vlak land). Oorzaak: het grondraster lag met opzet 0,1 schermeenheid lager
+    # (tegen z-fighting) = 17 m bij EXAG 6, méér dan een boom; d_ground_follows keek alleen naar de vorm, niet naar position.y. Klasse: alles wat op terrH staat (bomen, daken,
+    # herkenningspunten) staat op de GETEKENDE grond: raster + eigen verschuiving, dichtbij én op de grove rand; ook na een andere hoogteschaal.
+    await a.fly('glider')
+    for ex in (6, 2):
+        await a.ev('(e)=>{const i=document.getElementById("exag");i.value=e;i.dispatchEvent(new Event("input"))}', ex)
+        for nm, lo, la, lim in (('Best', 5.39, 51.51, 1), ('Flevoland', 5.55, 52.45, 1), ('Veluwe', 5.85, 52.05, 5)):
+            r = await a.ev("""([lo,la])=>{const v=window.__vfr,[x0,n0]=v.proj(lo,la);Object.assign(v.PLANE,{x:x0,n:n0,alt:350,hdg:0});v.fgTick();v.forestTick();const F=v.FG,fg=v.fineGround,E=v.EXAG,c=F.cell,ox=fg.position.x-F.S/2,on=-fg.position.z-F.S/2;
+              const surf=(x,n)=>{const i=Math.floor((x-ox)/c),j=Math.floor((n-on)/c),u=(x-ox)/c-i,w=(n-on)/c-j,X=ox+i*c,N=on+j*c,H=(p,q)=>v.terrM(p,q),hb=H(X,N),hc=H(X+c,N),hd=H(X+c,N+c),ha=H(X,N+c);return (w>=u?hb+u*(hd-ha)+w*(ha-hb):hb+u*(hc-hb)+w*(hd-hc))+fg.position.y/E*1000;};
+              const tr=v.trees.position.y/E*1000,U=v.FU,N=U.uTN.value,sp=U.uTSp.value,cx=U.uTC.value.x,cn=U.uTC.value.y;let mx=0,k=0;
+              for(let i=0;i<N;i+=5)for(let j=0;j<N;j+=5){const x=cx+(i-N/2+.5)*sp,n=cn+(j-N/2+.5)*sp;if(Math.abs(x-fg.position.x)>F.S/2-c||Math.abs(n+fg.position.z)>F.S/2-c)continue;k++;mx=Math.max(mx,Math.abs(v.terrM(x,n)+tr-surf(x,n)));}
+              return {mx,k,EX:E,grof:Math.abs(v.region.position.y/E*1000)}}""", [lo, la])
+            ok(r['EX'] == ex and r['k'] > 200, f'meting ongeldig: {r}')
+            ok(r['mx'] < lim, f'{nm} (schaal {ex}): boomvoet {r["mx"]:.1f} m van de getekende grond (grens {lim} m)')
+            ok(r['grof'] < 1, f'{nm} (schaal {ex}): grove grond ligt {r["grof"]:.1f} m onder het maaiveld')
+EXTRA_DET.append(('bomen op de grond', d_trees_on_ground))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)

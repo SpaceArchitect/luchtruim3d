@@ -640,13 +640,13 @@ vec4 tw4=modelMatrix*mvPosition;vTW=tw4.xz;tw4.y+=terrH(tw4.xz);mvPosition=viewM
   mat.customProgramCacheKey=()=>'terr'+(shade?1:0)+'lc'+lc+'m'+(shade?lcm:0);mat.needsUpdate=true;return mat;}
 function terrTree(root){if(!TERR||!root)return;root.traverse(o=>{if(!(o.isMesh||o.isLine))return;if(o.isMesh&&typeof lcmAdd==='function')lcmAdd(o);if(o.isMesh&&[].concat(o.material).some(m=>m.userData.noTree))maskAdd(o,false);for(const m of [].concat(o.material))terr(m,!o.isLine);});}
 const region=new THREE.Mesh(new THREE.PlaneGeometry(gx1-gx0,gn1-gn0,TERR?Math.round((gx1-gx0)/1.6):1,TERR?Math.round((gn1-gn0)/1.6):1),terr(new THREE.MeshBasicMaterial({color:0xd6e3c0}),true,4));
-region.rotation.x=-Math.PI/2;region.position.set((gx0+gx1)/2,-0.1,-(gn0+gn1)/2);region.renderOrder=-2;scene.add(region);
+region.rotation.x=-Math.PI/2;region.position.set((gx0+gx1)/2,0,-(gn0+gn1)/2);region.renderOrder=-2;scene.add(region);
 /* #124 A1 (keuze A, Christian 19 dec; docs/ONTWERP-124.md): meeschuivend fijn grondraster. 16×16 km in cellen van 125 m (reliëf is 250 m) rond het toestel/kaartmidden,
    vastgeklikt op de celmaat (geen 'zwemmende' hoekpunten). Verschuiven = alleen positie + één uniform: geen nieuw GPU-werk tijdens het vliegen (d_no_new_gpu).
    Het grove raster (1,6 km) tekent binnen dit vierkant niets, anders liggen zijn koorden in dalen óver het fijne raster. Zelfde kleur/detail (lc 4) als het grove. */
 const FG={S:16,N:128,u:{value:new THREE.Vector3(0,0,-1)},off:/[?&]fg=0\b/.test(location.search)};/* ?fg=0 = oude grond (A/B-meting op de A55) */FG.cell=FG.S/FG.N;
 const fineGround=new THREE.Mesh(new THREE.PlaneGeometry(FG.S,FG.S,FG.N,FG.N),terr(new THREE.MeshBasicMaterial({color:0xd6e3c0}),true,4));
-fineGround.rotation.x=-Math.PI/2;fineGround.position.y=-0.1;fineGround.renderOrder=-2;fineGround.frustumCulled=false;fineGround.visible=!!TERR;scene.add(fineGround);
+fineGround.rotation.x=-Math.PI/2;fineGround.renderOrder=-2;fineGround.frustumCulled=false;fineGround.visible=!!TERR;scene.add(fineGround);
 if(TERR){const m=fineGround.material,ob=m.onBeforeCompile;/* #124 A2: kleur en detail uit het bodemmasker (lcDetail met de klasse als getal i.p.v. #define) */
   const K=LCGLSL.replace(/^[\s\S]*?\nvec3 lcDetail\(vec3 c,vec2 xz,float d\)\{/,'vec3 lcDetailK(vec3 c,vec2 xz,float d,int k){').replace(/#if LC==(\d)/,'if(k==$1){').replace(/#elif LC==(\d)/g,'}else if(k==$1){').replace(/#endif/,'}');
   m.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,LMU);sh.fragmentShader=sh.fragmentShader.replace('varying vec2 vTW;','varying vec2 vTW;\nuniform vec3 uLMB;uniform sampler2D uLMT;\n'+K)
@@ -655,6 +655,12 @@ if(TERR){const m=fineGround.material,ob=m.onBeforeCompile;/* #124 A2: kleur en d
   m.customProgramCacheKey=()=>'terr1lc4fgm';m.needsUpdate=true;}
 if(TERR){const m=region.material,ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);sh.uniforms.uFG=FG.u;sh.fragmentShader='uniform vec3 uFG;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uFG.z>0.0&&abs(vTW.x-uFG.x)<uFG.z&&abs(vTW.y-uFG.y)<uFG.z)discard;');};
   m.customProgramCacheKey=()=>'terr1lc4fg';m.needsUpdate=true;}
+/* #124 (Christian 20 dec: bomen zweven): de grond lag 0,1 eenheid (17 m) lager tegen z-fighting, dus alles op terrH zweefde. Nu ligt hij op het maaiveld en schuift alleen zijn
+   DIEPTE naar achteren: precies de diepte die een vlak 0,1 lager op die pixel had (afstand × (h+0,1)/h, h = camera boven de grond). Banen, spoor en koorden winnen dus nog steeds. */
+for(const g of [region,fineGround]){const m=g.material,ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);sh.vertexShader=sh.vertexShader.replace('#include <logdepthbuf_vertex>',`#include <logdepthbuf_vertex>
+#if defined(USE_LOGDEPTHBUF)&&defined(USE_LOGDEPTHBUF_EXT)
+vFragDepth=1.0+gl_Position.w*(1.0+0.1/max(cameraPosition.y-tw4.y,0.1));
+#endif`);};m.needsUpdate=true;}
 function fgTick(){if(!TERR)return;const on=!FG.off&&RELIEF&&!!TU.uTS.value;fineGround.visible=on;if(!on){FG.u.value.z=-1;LMU.uLMD.value.set(0,0,-1,-1);return;}
   const c=typeof MODE!=='undefined'&&MODE==='fly'?[PLANE.x,PLANE.n]:[controls.target.x,-controls.target.z],k=FG.cell*8;/* per 1 km verspringen: ruim binnen de rand */
   const x=Math.round(c[0]/k)*k,n=Math.round(c[1]/k)*k;fineGround.position.x=x;fineGround.position.z=-n;FG.u.value.set(x,-n,FG.S/2-FG.cell*.5);
@@ -1061,7 +1067,7 @@ function maskAdd(o,forest){lcmAdd(o);if(!o.geometry||FOREST.seen.has(o))return;F
   m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorld.copy(o.matrixWorld);m.renderOrder=forest?0:hz?2:ub?3:[].concat(o.material).some(x=>x.userData.noTree===2)?4:1;m.frustumCulled=false;FOREST.scene.add(m);FOREST.dirty=true;}
 const FU={uTC:{value:new THREE.Vector2()},uTN:{value:FOREST.N},uTSp:{value:FOREST.sp},uTSc:{value:new THREE.Vector2(.045,.09)},uFM:{value:FOREST.rt.texture},uFB:{value:new THREE.Vector3(0,0,FOREST.size)},uTF:{value:.6}};/* #113: bomen op volle grootte tot 60% van de straal (was 35%) */
 const treeGeo=(()=>{const g=new THREE.ConeGeometry(.5,1,4,1,true);g.translate(0,.5,0);const nrm=g.attributes.normal,col=[];const L=new THREE.Vector3(-.55,.6,.58).normalize();
-  for(let i=0;i<nrm.count;i++){const d=Math.max(0,nrm.getX(i)*L.x+nrm.getY(i)*L.y-nrm.getZ(i)*L.z);const k=.55+.55*d;col.push(.2*k,.36*k,.2*k);}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  for(let i=0;i<nrm.count;i++){const d=Math.max(0,nrm.getX(i)*L.x+nrm.getY(i)*L.y-nrm.getZ(i)*L.z);const k=(.55+.55*d)*(g.attributes.position.getY(i)<.01?.68:1.12);/* #124: voet donkerder = contactschaduw, geen extra tekenwerk */col.push(.2*k,.36*k,.2*k);}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   const ig=new THREE.InstancedBufferGeometry().copy(g);ig.instanceCount=FOREST.N*FOREST.N;const cell=new Float32Array(2*ig.instanceCount);for(let j=0,k=0;j<FOREST.N;j++)for(let i=0;i<FOREST.N;i++){cell[k++]=i;cell[k++]=j;}
   ig.setAttribute('aCell',new THREE.InstancedBufferAttribute(cell,2));return ig;})();
 const treeMat=new THREE.MeshBasicMaterial({vertexColors:true});treeMat.userData.terr=1;
