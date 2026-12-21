@@ -3292,6 +3292,37 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
     await a.pg.unroute('**/data/aup/**'); await a.pg.goto(base); await a.wait(2000)
     ok(not req and not await a.v('v.AUP.on'), f'testharnas zonder ?aup haalt toch op: {req[:2]}')
 
+async def d_route_near(a):  # #144 (Christian 19 dec: 'VFR vliegt niet in een rechte lijn'). Klassen: (1) gebied net náást de lijn genoemd, juiste kant en afstand (heen en terug gespiegeld);
+    # (2) buiten de marge niets; (3) wat je raakt staat er niet dubbel in; (4) net eronder/erboven genoemd met de juiste grens; (5) oordeel en 'vrije hoogte' veranderen niet; (6) snel genoeg.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.v("""(()=>{const o=[],n={side:0,ver:0};let mx=0;const near=r=>r.items.filter(i=>i.kind==='near');
+      for(const f of v.LAYERS){if(!['P','R','TRA','PJA'].includes(f.layer)||f.active===false||f.lo>5000)continue;const alt=Math.round((f.lo+Math.min(f.hi,f.lo+800))/2);
+        for(const R of f.rings){let L=0,A,B;for(let i=0,j=R.length-1;i<R.length;j=i++){const l=Math.hypot(R[i][0]-R[j][0],R[i][1]-R[j][1]);if(l>L){L=l;A=R[j];B=R[i];}}if(L<3)continue;
+          const ux=(B[0]-A[0])/L,un=(B[1]-A[1])/L,mxx=(A[0]+B[0])/2,mn=(A[1]+B[1])/2,inn=(x,y)=>v.featsAt(x,y).includes(f);let s=1;if(inn(mxx-un*.05,mn+ux*.05))s=-1;else if(!inn(mxx+un*.05,mn-ux*.05))continue;/* s=1: gebied ligt rechts van A→B, buiten = links */
+          const mk=(d,rev)=>{const ox=mxx-un*s*d,on=mn+ux*s*d,h=.8,a=[ox-ux*h,on-un*h],b=[ox+ux*h,on+un*h];return v.rbPath(rev?[b,a]:[a,b]);};
+          const P=mk(.4),Q=mk(.4,true);if(P.some(q=>!q.nl||q.col.includes(f)))continue;const t0=performance.now(),x=v.rbAnalyze(P,alt,'motor'),y=v.rbAnalyze(Q,alt,'motor');mx=Math.max(mx,performance.now()-t0);
+          const e=near(x).find(i=>i.f===f),g=near(y).find(i=>i.f===f);if(!e||!g){o.push('mist '+f.ident);continue;}n.side++;
+          const want=s>0?'rechts':'links';if(e.near.m>401||e.near.side!==want&&e.near.m>399)o.push(f.ident+' '+e.near.side+' '+e.near.m+' ipv '+want);if(e.near.side===g.near.side)o.push(f.ident+' kant niet gespiegeld');
+          for(const i of near(x)){if(x.items.some(j=>j.key===i.key.slice(1)))o.push('dubbel '+i.key);if(i.near.q>1)o.push('buiten marge '+i.key);if(/inactief|\bvrij\b/i.test(i.what+v.gAction(i)))o.push('tekst '+i.key);}
+          const S=v.RB_NEAR.km;v.RB_NEAR.km=.3;if(near(v.rbAnalyze(P,alt,'motor')).some(i=>i.f===f&&i.near.m>300))o.push('marge genegeerd '+f.ident);v.RB_NEAR.km=S;}}
+      const f=v.LAYERS.find(q=>q.ident==='EHEH'),[cx,cn]=v.proj(5.37,51.45),P=v.rbPath([[cx-1,cn],[cx+1,cn]]);
+      for(const s of [P])for(const g of new Set(s.flatMap(q=>q.col))){if(!['CTR','TMA'].includes(g.layer))continue;for(const alt of [g.lo-300,g.hi+300]){if(alt<300||v.needsClr(v.governing(v.applies(P[4].col,alt))))continue;const e=near(v.rbAnalyze(P,alt,'motor'));n.ver++;
+        for(const i of e)if(i.near.lim!==undefined&&Math.abs(Math.abs(i.near.lim-alt)-i.near.m)>1)o.push('grens '+i.key);if(!e.some(i=>['boven','onder'].includes(i.near.side)))o.push('niets boven/onder op '+alt+' ft bij '+g.ident);}}
+      return {o:[...new Set(o)].slice(0,8),n,mx}})()""")
+    ok(not r['o'], f'naast de route: {r["o"]}'); ok(r['n']['side'] >= 15, f'te weinig gebieden getest: {r["n"]}')
+    # in de briefing: stop met kant + actie, geel, oordeel blijft gelijk
+    q = await a.v("""(()=>{const [x,n]=v.proj(5.0,52.0);let best=null;for(let k=0;k<200&&!best;k++){const h=k*2.399,L=25,a=[x+Math.cos(k)*k*.3,n+Math.sin(k)*k*.3],b=[a[0]+Math.sin(h)*L,a[1]+Math.cos(h)*L],P=v.rbPath([a,b]);if(P.some(s=>!s.nl))continue;const R=v.rbAnalyze(P,1000,'motor');if(R.items.some(i=>i.kind==='near'&&i.near.side.length>5)&&R.items.length<6)best=[a,b];}
+      if(!best)return null;v.RB.pts=best;v.RB.alt=1000;v.RB.ac='motor';v.rbShow();return {S:v.G.S.map(s=>s.items.map(e=>e.it.kind+' '+e.c.v+' '+v.gAction(e.it))),txt:document.getElementById('rb').textContent}})()""")  # textContent: staand verbergt de telregel bewust (≤ ⅓ scherm)
+    ok(q and any('near' in i and 'wijk niet uit' in i or 'niet' in i for s in q['S'] for i in s), f'geen stop voor luchtruim naast de route: {q}')
+    ok('vlak langs je route' in q['txt'], f'startkaart noemt het niet: {q["txt"][:200]}')
+    k = next((i for i, s in enumerate(q['S']) if s[0].startswith('near')), None)
+    if k is None: k = next(i for i, s in enumerate(q['S']) if any(x.startswith('near') for x in s))
+    await a.ev('(k)=>window.__vfr.gGoto(k,true)', k); await a.wait(1200); await a.frames(3); await a.shot('route_naast')
+    c = await a.ev("()=>{const r=document.getElementById('rb').getBoundingClientRect();return [r.width*r.height/(innerWidth*innerHeight),r.bottom<=innerHeight+1&&r.right<=innerWidth+1]}")
+    ok(c[0] <= 0.33 and c[1], f'briefingkaart te groot of buiten beeld: {c}')
+    print(f"    naast de route: {r['n']} gebieden, max {r['mx']:.0f} ms per 2 analyses")
+EXTRA_DET.append(('briefing: luchtruim naast de route', d_route_near))
+
 async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klassen (grens 1 + ToS): (1) NOTAM die een volume noemt staat bij dat volume met nummer, tekst,
     # geldig-tijd, schema en opgehaald-tijd; (2) cirkel-NOTAM (UAS/vuurwerk) op de plek, niet ernaast; (3) verlopen = weg; (4) tekst uit de bron is tekst (geen HTML);
     # (5) oud/niet op te halen → zeggen; (6) nooit 'FAA' of 'inactief'; (7) zonder ?notam=1 geen ophaalverzoek.
@@ -3326,6 +3357,15 @@ async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klass
     ok(r['far'] == '', 'NOTAM getoond op 8 km van een cirkel van 1 NM')
     g = await a.ev("()=>{const v=window.__vfr;return {d:v.NOTAM.drawn,n:v.ntGroup.children.length,s:v.ntGroup.scale.y}}")
     ok(g['d'] == ['Z0902/26'] and g['n'] == 2, f'3D: verwacht alleen Z0902 als volume (2 draw calls), kreeg {g}')
+    # #146: dezelfde cirkel als blok in de kolom (GND–400 ft) en in de doorsnede; ernaast en landelijk niet
+    await a.frames(3); kol = await a.visible('#tape'); t = await a.ev("()=>window.__vfr.NOTAM.tape")  # liggend is er geen kolom
+    ok(not kol or t == [{'lo': 0, 'hi': 400, 'nr': ['Z0902/26']}], f'NOTAM-blok in de kolom fout: {t}')
+    t = await a.ev("""()=>{const v=window.__vfr,q=(a,b)=>{v.XS.a=v.proj(...a);v.XS.b=v.proj(...b);v.showXS();return v.XS.drawn.nt};const r={over:q([5.75,51.83],[5.95,51.83]),naast:q([5.75,51.90],[5.95,51.90])};
+      const [x,n]=v.proj(5.85,51.90);v.PROBE.x=x;v.PROBE.n=n;return r}"""); await a.frames(12)
+    ok(len(t['over']) == 1 and abs(t['over'][0]['d1'] - t['over'][0]['d0'] - 3.7) < .1 and t['naast'] == [], f'NOTAM in de doorsnede fout: {t}')
+    ok(not kol or await a.ev("()=>window.__vfr.NOTAM.tape.length") == 0, 'NOTAM-blok in de kolom op 8 km van de cirkel')
+    await a.ev("()=>{const v=window.__vfr;v.XS.a=v.proj(5.75,51.83);v.XS.b=v.proj(5.95,51.83);v.showXS()}"); await a.frames(2); await a.shot('notam_doorsnede')
+    await a.ev("()=>{const v=window.__vfr;v.xsClose();const [x,n]=v.proj(5.85,51.83);v.PROBE.x=x;v.PROBE.n=n;v.showProbe()}"); await a.frames(12); await a.shot('notam_kolom')
     # tijdens het vliegen nooit nieuw GPU-werk: binnenkomende data wacht tot de volgende modewissel
     await a.ev("()=>{const v=window.__vfr;v.setMode('fly','glider');v.notamLoad()}"); await a.wait(1500)
     f = await a.ev("()=>{const v=window.__vfr;return [v.NOTAM.pend,v.ntGroup.children.length]}")
