@@ -1818,7 +1818,7 @@ async def d_lelystad_hours(a):  # 21 dec (AMDT 13-2026): Lelystad APP alleen nog
     for d, id_, dow, hh, hol, want in ((23, 'EHLE2T', 3, 20, False, '134.530'), (23, 'EHLE2T', 6, 12, False, '134.530'), (23, 'EHLE2T', 3, 23, False, '128.355'),
                                        (24, 'EHLE2T', 3, 8, False, '128.355'), (24, 'EHLE2T', 3, 9, False, '134.530'), (24, 'EHLE2T', 3, 16, False, '134.530'), (24, 'EHLE2T', 3, 17, False, '128.355'),
                                        (24, 'EHLE2T', 6, 12, False, '128.355'), (24, 'EHLE2T', 3, 12, True, '128.355'), (24, 'EHLE3', 3, 19, False, '128.355'), (24, 'EHLE3', 3, 10, False, '132.350'),
-                                       (24, 'EHMCBD', 3, 19, False, '128.355'), (24, 'EHLE1', 6, 12, False, '135.180'), (24, 'EHLE1', 3, 19, False, '135.180')):
+                                       (24, 'EHMCBD', 3, 19, False, '132.350'), (24, 'EHLE1', 6, 12, False, '135.180'), (24, 'EHLE1', 3, 19, False, '135.180')):
         r = await a.ev(js, [d, id_, dow, hh, hol])
         if r[0] != want or not r[1] or (r[3] == 'D' and not r[2]): bad.append(f'{d} dec {id_} dag {dow} {hh}:00{" HOL" if hol else ""}: {r}, AIP {want}')
     ok(not bad, f'Lelystad-frequenties per tijd: {bad[:5]}')
@@ -1836,8 +1836,8 @@ async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist
         if not r: bad.append(f'{id_}: niet gevonden'); continue
         if r['cls'] != want: bad.append(f'{id_} dag {dow} {hh}:00{" HOL" if hol else ""}: klasse {r["cls"]}, AIP zegt {want}')
         if r['clr'] != (want == 'D'): bad.append(f'{id_} {dow} {hh}:00: klaring {r["clr"]} bij klasse {want}')
-        # 21 dec: D buiten 18–22 (C2/E boven FL065) = Dutch MIL (ENR 2.1); SUP noot 1 noemt Arrival alleen voor 18–22; vanaf 24 dec is Arrival dan dicht (d_lelystad_hours)
-        if r['unit'] != ('Dutch MIL Info' if want == 'E' else 'Lelystad Arrival' if 18 <= hh < 22 else 'Dutch MIL'): bad.append(f'{id_} {dow} {hh}:00: eenheid {r["unit"]} bij klasse {want}')
+        # 22 dec (#157): D buiten 18–22 (C2/E boven FL065) = VFR roept Dutch MIL Info 132.350 op (ENR 2.1 'VFR traffic'); SUP noot 1 noemt Arrival alleen voor 18–22; vanaf 24 dec is Arrival dan dicht (d_lelystad_hours)
+        if r['unit'] != ('Dutch MIL Info' if want == 'E' else 'Lelystad Arrival' if 18 <= hh < 22 else 'Dutch MIL Info'): bad.append(f'{id_} {dow} {hh}:00: eenheid {r["unit"]} bij klasse {want}')
     lo = await a.ev(js, ['EHMCC2D', 2, 10, False]); up = await a.ev(js, ['EHMCC2DU', 2, 10, False])
     ok(lo and up and abs(lo['hi'] - 6500) < 1 and abs(up['lo'] - 6500) < 1 and abs(up['hi'] - 9500) < 1, f'C2 niet gesplitst op FL065: {lo} {up}')
     ok(not bad, f'SUP 03/2022 niet goed toegepast: {bad[:5]}')
@@ -1845,6 +1845,39 @@ async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist
     tw = "([dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();return document.getElementById('timeWhat').textContent}"
     wk, we = await a.ev(tw, [2, 10]), await a.ev(tw, [6, 10])
     ok('boven FL065 blijft D' in wk and 'boven FL065 blijft D' not in we, f'tijdtekst SUP 03/2022 noemt het D-deel boven FL065 niet goed: werkdag {wk!r} / zaterdag {we!r}')
+
+async def d_rt_info(a):  # #157 (Christian 22 dec): Dutch MIL Info gaf in de app een klaring. Klasse: elk gebied x elk tijdstip, hele RT-dialoog
+    # AIP: ENR 1.2 §8.3 (Info = FIS), ENR 2.1 (132.350 = VFR traffic in Nieuw Milligen TMA en Eindhoven TMA buiten uren), ENR 1.7 §1.1 (boven 3500 ft: FL)
+    await a.hit('#modal [data-ac=motor]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,bad=new Set(),P=v.PLANE,alt0=P.alt;let n=0;v.PAUSED=true;Date.now=()=>Date.UTC(2026,11,24,12);
+      const click=re=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;const b=[...d.querySelectorAll('[data-rt]')].find(e=>re(e));if(b)v.rtClick(b.dataset.rt);return !!b;},sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent);
+      for(const [dow,hh,hol] of [[2,10,false],[2,18.1,false],[2,20,false],[2,23.5,false],[2,3,false],[5,17.5,false],[6,14,false],[6,19,false],[0,4,false],[1,11,true]]){
+        v.CUSTOM={dow,min:Math.round(hh*60),hol};v.TIMEMODE='custom';v.applyTime();
+        for(const f of v.LAYERS){if(!['CTR','TMA','CTA','RMZ'].includes(f.layer)||f.active===false)continue;const i=v.AIPINFO[f.ident];if(!i||!i.freq)continue;
+          for(const out of ['yes','traffic']){v.CLR.clear();v.REFUSED.clear();v.NOTICE='';v.RTOUT.clear();v.RTOUT.set(f.ident,{t:performance.now(),o:out});P.alt=Math.max(1000,f.lo+100);const id=f.ident+' '+dow+' '+hh+'u: ';n++;
+            const say=()=>{const t=v.NOTICE.replace(/<[^>]+>/g,'');if(/Info, (cleared|remain)/.test(t))bad.add(id+'Info geeft een klaring of weigering: '+t.slice(0,90));if(P.alt>3500&&/altitude \\d/.test(t))bad.add(id+'altitude boven 3500 ft: '+t.slice(0,90));return t;};
+            v.rtClick('open:'+f.ident);const t0=say(),need=/[BCD]/.test(f.cls||'')&&f.layer!=='RMZ';
+            if(f.layer!=='RMZ'&&!need){if(v.NOTICE)bad.add(id+'klaringsdialoog in klasse '+f.cls);continue;}
+            if(!t0){bad.add(id+'geen dialoog');continue;}
+            const st=i.unit.replace(/\\s*\\(.*$/,'');if(!click(e=>sp(e).length>=6&&sp(e)[0]===st)){bad.add(id+'geen goede oproep');continue;}
+            const t1=say();if(f.layer==='RMZ')continue;
+            if(/Info$/.test(st)&&!/militaire verkeersleiding/.test(t1))bad.add(id+'niet gezegd wie de klaring geeft: '+t1.slice(0,90));
+            if(out==='yes'){if(!click(e=>/^rb/.test(e.dataset.rt)&&/maintain/.test(e.textContent)))bad.add(id+'geen readback');say();if(!v.cleared(f))bad.add(id+'klaring niet verwerkt');}
+            if(/Info$/.test(st)){const adv=v.rtAdvice(f).replace(/<[^>]+>/g,'');if(/klaring van (de )?Dutch MIL Info/.test(adv)||!/militaire verkeersleiding/.test(adv))bad.add(id+'advies: '+adv.slice(0,90));}}
+          if(f.layer==='RMZ'){v.CLR.clear();v.CLR.add(f.ident);for(const g of v.LAYERS)if(v.needsClr(g)&&v.cleared(g)){bad.add(f.ident+' opgeroepen telt als klaring voor '+g.ident);break;}}}}
+      v.CLR.clear();v.NOTICE='';P.alt=alt0;return {n,bad:[...bad]}}""")
+    ok(r['n'] > 400, f'te weinig gebieden getest: {r["n"]}')
+    ok(not r['bad'], f'RT-dialoog tegen de AIP ({len(r["bad"])}x): {r["bad"][:6]}')
+    # eenheid voor VFR per tijdstip (ENR 2.1, SUP 03/2022, AMDT 13-2026)
+    js = "([id,dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();const i=v.AIPINFO[id];return i.unit+' '+i.freq}"
+    bad = []
+    for id_, dow, hh, want in (('EHMCBD', 2, 19, 'Dutch MIL Info 132.350'), ('EHMCC2DU', 2, 10, 'Dutch MIL Info 132.350'), ('EHLE3', 2, 19, 'Dutch MIL 128.355'), ('EHEH1', 2, 10, 'Eindhoven Arrival (VFR oversteken) 132.530'),
+                               ('EHEH1', 2, 3, 'Dutch MIL Info 132.350'), ('EHBK11', 2, 3, 'Dutch MIL 123.980'), ('EHBK11', 2, 12, 'Beek Approach 123.980'), ('EHGGT', 2, 12, 'Eelde Approach 120.305'),
+                               ('EHGGT', 6, 12, 'Eelde Tower 118.705'), ('EHGGT', 6, 3, 'Dutch MIL 128.355'), ('EHRD1', 2, 3, 'Rotterdam Tower 118.205'), ('EHRD1', 2, 12, 'Rotterdam Approach 122.990')):
+        g = await a.ev(js, [id_, dow, hh])
+        if g != want: bad.append(f'{id_} dag {dow} {hh}:00: {g}, AIP {want}')
+    ok(not bad, f'eenheid per tijdstip: {bad[:5]}')
+EXTRA_DET.append(('RT: Dutch MIL Info geeft geen klaring (#157)', d_rt_info))
 
 async def d_unique_idents(a):  # 26 nov: LVNL gebruikt één ident voor CTR én TMA (EHLE1/2, EHGG, EHBK2); AIPINFO per ident gaf Lelystad CTR de Arrival-frequentie
     r = await a.ev("()=>{const v=window.__vfr,c={};for(const f of v.LAYERS)(c[f.ident]=c[f.ident]||[]).push(f.layer);return Object.entries(c).filter(([k,l])=>new Set(l).size>1).map(([k,l])=>k+':'+l.join('/'))}")
@@ -2652,7 +2685,7 @@ FLY_STEP = '''(noClr)=>{const v=window.__vfr;
 
 RT_PICK = '''(wrong)=>{const B=[...document.querySelectorAll("#banner [data-rt^=pick],#banner [data-rt^=rb]")];if(!B.length)return null;
   const sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent),info=B.find(e=>sp(e).length===3&&e.dataset.rt.startsWith('pick'));
-  const good=B.find(e=>e.dataset.rt.startsWith('pick')?(sp(e).length>=6&&info&&sp(e)[0]===sp(info)[0]):/maintain altitude/.test(e.textContent));
+  const good=B.find(e=>e.dataset.rt.startsWith('pick')?(sp(e).length>=6&&info&&sp(e)[0]===sp(info)[0]):/maintain (altitude|FL)/.test(e.textContent));
   if(wrong){const w=B.find(e=>e!==good);if(w)return 'wrong'+w.dataset.rt;}return good?good.dataset.rt:B[0].dataset.rt}'''  # #31: kies zoals een vlieger die de volgorde kent (station · roepnaam · toestel · positie · hoogte · verzoek; readback mét hoogte)
 
 async def fly_mission(a, mid, mode, stats=None, **kw):  # #69: de app-simulatie staat stil zolang de test zelf vliegt (de test is de enige klok)
@@ -3323,7 +3356,7 @@ async def d_sonde_kort(a):  # #121 (Christian 9 dec: sonde-lade 'een hele muur t
         if(body.length>220)bad.push(f.ident+': '+body.length+' tekens');if(L.length!==1||!L[0].href.startsWith('https://eaip.lvnl.nl/'+ed+'/eAIP/'))bad.push(f.ident+': AIP-link '+(L[0]&&L[0].href));}
       const out=[];for(const [lo,la] of [[5.75,52.05],[5.39,51.45],[5.75,51.62],[6.0,52.4]]){const [x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();
         const it=[...document.querySelectorAll('#info details.item.kort')];if(!it.length)out.push(lo+','+la+': geen korte items');const ps=[...document.querySelectorAll('#info details.item.kort p:first-of-type')].map(p=>p.textContent).filter(t=>t.length>40);
-        const dup=ps.filter((t,i)=>ps.indexOf(t)!==i&&!/^(Vóór binnenvliegen|Een paar minuten|Oversteken alleen|Geen klaring nodig|Transponder aan|Militair: als)/.test(t));if(dup.length)out.push(lo+','+la+': dubbel '+dup[0].slice(0,50));
+        const dup=ps.filter((t,i)=>ps.indexOf(t)!==i&&!/^(Vóór binnenvliegen|Minstens 2 minuten|Oversteken alleen|Geen klaring nodig|Transponder aan|Militair: als)/.test(t));if(dup.length)out.push(lo+','+la+': dubbel '+dup[0].slice(0,50));
         if(document.querySelectorAll('#info a.aipl').length&&[...document.querySelectorAll('#info details[open] a.aipl')].some(l=>l.getBoundingClientRect().height<44))out.push('AIP-link < 44 px');if(document.querySelectorAll('#info .trats').length>1)out.push('TRA/TSA-uitleg meer dan één keer');}
       return {bad:bad.slice(0,8),out,n:seen.size}}""")
     ok(r['n'] >= 10 and not r['bad'] and not r['out'], f'sonde kort: {r}')
