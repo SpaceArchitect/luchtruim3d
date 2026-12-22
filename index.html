@@ -870,6 +870,7 @@ function placeLabels(){lmMinSize();toerScale();
     if(L.isTown&&(innerWidth<=600&&MODE!=='fly'||(MODE==='fly'?dG(L)>14:L.pos3().distanceTo(cam)>45)))return false;/* 12 dec: vliegend grondafstand tot het toestel (camera hangt hoog en achter) */
     if(L.isLake&&L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?12:LM_NEAR))return false;
     if(L.isVrp&&(RELAX||L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?20:40)))return false;
+    if(L.toerDup&&TOER_ON)return false;/* #16: Erasmusbrug stond er twee keer (tegel + iconisch gebouw) */
     if(L.isToer&&(!TOER_ON||L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?40:TOER_NEAR)*(L.prev?1.15:1)))return false;
     if(L.isLm&&(!LM_ON||((typeof MODE==='undefined'||MODE!=='fly')&&L.pos3().distanceTo(cam)>LM_NEAR*(L.prev?1.15:1))))return false;
     if(typeof MODE!=='undefined'&&MODE==='fly'&&L.tickFt!==undefined)return false;
@@ -1284,8 +1285,8 @@ async function buildTile(id,d){/* in plakjes van ±6 ms (telefoon ±4× trager):
   /* #16 herkenningspunten heel NL (Christian 26 nov): bruggen over grote rivieren (alleen echte bruggen, geen tunnels), knooppunten en hoge bouwwerken uit de tegel
      (data-osm-pbf, OSM ODbL). Zelfde vorm als in de regio; alle brugmodellen van een tegel samen = 3 draw calls; labels via het gewone labelbudget. */
   {const bg=new THREE.Group();for(const m of d.lm||[]){await Y();const k=m[0],nm=m[1];
-    if(k==='b'){const [,,ref,river,lo,la,deg]=m;if(inRegion(lo,la)||TILE_BR.some(b=>Math.abs(b.lo-lo)<.015&&Math.abs(b.la-la)<.01))continue;const [x,n]=proj(lo,la),b={ref:nm,road:ref,river,lo,la,x,n,dir:deg*Math.PI/180,tile:id};
-      TILE_BR.push(b);bg.add(bridgeGroup(b));const LL=AL(`🌉 ${nm}${ref&&ref!==nm?' ('+ref+')':''} · ${river}`,'lm',()=>new THREE.Vector3(x,.03*EXAG+.06,-n),2);LL.isLm=true;LMS.push({nm,x,n,tile:id});TF('L',nm,[[x,n]]);}
+    if(k==='b'){const [,,ref,river,lo,la,deg]=m;if((inRegion(lo,la)&&(()=>{const [x,n]=proj(lo,la);return BRIDGES.some(b=>Math.hypot(b.x-x,b.n-n)<.8);})())/* #16: in de oude regio alleen wat daar nog niet stond (Nelson Mandelabrug, Sacharovbrug …) */||TILE_BR.some(b=>Math.abs(b.lo-lo)<.015&&Math.abs(b.la-la)<.01))continue;const [x,n]=proj(lo,la),b={ref:nm,road:ref,river,lo,la,x,n,dir:deg*Math.PI/180,tile:id};
+      TILE_BR.push(b);bg.add(bridgeGroup(b));const LL=AL(`🌉 ${nm}${ref&&ref!==nm?' ('+ref+')':''} · ${river}`,'lm',()=>new THREE.Vector3(x,.03*EXAG+.06,-n),2);LL.isLm=true;LL.toerDup=TOER.some(t=>t.nm===nm);LMS.push({nm,x,n,tile:id});TF('L',nm,[[x,n]]);}
     else if(k==='k'){const [,,lo,la]=m;if(inRegion(lo,la))continue;const [x,n]=proj(lo,la);const LL=AL('✕ Knp '+nm,'lm knp',()=>new THREE.Vector3(x,.05,-n),1.5);LL.isLm=true;LL.isKnp=true;LMS.push({nm:'knooppunt '+nm,x,n,tile:id});}
     else if(k==='t'){const [,,lo,la,h]=m;if(inRegion(lo,la))continue;const [x,n]=proj(lo,la),top=h*3.281*FT*EXAG;bg.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,0,-n),new THREE.Vector3(x,top,-n)]),BRM.mast));/* mast op ware hoogte × overdrijving */const LL=AL('📡 '+nm,'lm',()=>new THREE.Vector3(x,top,-n),2);LL.isLm=true;LMS.push({nm,x,n,tile:id});TF('L',nm,[[x,n]]);}
     else if(LMK.mesh[k]&&k!=='T')lmkAdd(m,AL,id);}
