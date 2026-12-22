@@ -1238,7 +1238,8 @@ async def d_goal_ring(a):  # #159 (Christian 22 dec, A55, Reusel: van de oranje 
         for(const o of hide)o.visible=true;const b=v.GVB;out.push([nm,D,hit,n2,+(b[0]-v.terrY(x,n)).toFixed(3),+(b[1]-v.terrY(x,n)).toFixed(2)]);}
       return out}""")
     ok(sum(1 for q in r if q[3] >= 8) >= 8, f'ring te vaak buiten beeld om te meten: {r}')
-    bad = [q for q in r if q[2] < q[3] * .85 or abs(q[4]) > .01 or q[5] < 1]
+    # gemeten: ring onder het terrein = 0–3 van 16 goud, goed = 13–16 (iPhone SE: ver weg is de ring soms dunner dan een beeldpunt)
+    bad = [q for q in r if q[2] < q[3] * .7 or abs(q[4]) > .01 or q[5] < 1]
     ok(not bad, f'doelcirkel deels onder het terrein (plaats, km, goud, punten, voet, top): {bad}')
 EXTRA_DET.append(('doelcirkel boven het terrein (#159)', d_goal_ring))
 
