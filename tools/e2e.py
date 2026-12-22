@@ -3564,11 +3564,11 @@ async def d_tap_top_lit(a):  # #140 rest (Christian 21 dec: ±9 van de 10 goed, 
     for lo, la, alt, hdg in ((5.40, 51.52, 900, 180), (5.86, 51.70, 1200, 10), (4.95, 52.05, 1500, 330), (5.30, 51.62, 2500, 100)):
         await a.ev("""([lo,la,alt,hdg])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);Object.assign(v.PLANE,{x,n,alt,hdg,bank:0,pitch:0});for(const g of v.LAYERS)v.WARNED.add(g.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.NOTICE='';v.PAUSED=true;v.hudTick()}""", [lo, la, alt, hdg])
         await a.ev('''()=>new Promise(res=>{const c=window.__vfr.camera.position;let p=c.clone(),k=0,still=0;const f=()=>{const d=c.distanceTo(p);p.copy(c);still=d<1e-4?still+1:0;if(still>=8||++k>240)res();else requestAnimationFrame(f)};requestAnimationFrame(f)})''')
-        await a.wait(500); await a.frames(3)  # balk met 'Klaring aanvragen' (start in een CTR) staat er dan: daar tik je niet doorheen
+        await a.frames(3)
         for fx in (.12, .35, .6, .85):
             for fy in (.3, .42, .5, .6):
                 x, y = round(W * fx), round(H * fy)
-                if not await a.ev('([x,y])=>document.elementFromPoint(x,y)===window.__vfr.renderer.domElement', [x, y]): continue
+                if not await a.ev('([x,y])=>[[0,0],[14,0],[-14,0],[0,14],[0,-14]].every(d=>document.elementFromPoint(x+d[0],y+d[1])===window.__vfr.renderer.domElement)', [x, y]): continue  # vlak naast een knop kiest de browser de knop (dikke vinger)
                 want = await a.ev("""([x,y])=>{const v=window.__vfr;v.ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},v.camera);
                   const h=v.pickHits().find(h=>{const u=h.object.userData;return u.h||(u.f&&!u.f.camInside&&!u.floor&&h.object.material.visible!==false&&(h.object.material.opacity===undefined||h.object.material.opacity>.01))});if(!h)return null;const u=h.object.userData;return u.h?['h',u.h.ident,u.h.nm]:['f',v.LAYERS.indexOf(u.f),u.f.name]}""", [x, y])
                 if not want: continue
