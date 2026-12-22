@@ -22,8 +22,8 @@
   Tower: 'Outside OPR HR contact Dutch MIL Info 132.350'. ENR 2.2: RMZ Eindhoven en RMZ De Peel GND–3000 ft AMSL, 2300–0600 UTC (zomer 2200–0500),
   Dutch MIL Info 132.350 → buiten de openingstijden is de CTR niet actief en geldt de RMZ.
 - **Nog te verifiëren (uit BACKLOG 9 dec):** TRA/TSA-activering (nu altijd actief gerekend, #11–#13) · Malden: model- en zweefvliegen nooit tegelijk (lokale afspraak) · Nistelrode: zweef + lier, gelijktijdigheid onbekend · ballon boven bebouwing: SERA.5005(f), NL-uitwerking na te gaan.
-- **eAIP lezen (21 dec):** oude tekst staat nog in de HTML met `class="deletedAIRAC"`; nieuw = `changedAIRAC`/`addedAIRAC`. Altijd via `clean()` uit `tools/aip_changes.py`; `python tools/aip_changes.py` geeft de wijzigingen van de volgende editie.
-- **Tegenstrijdig in de AIP (vanaf AMDT 13-2026, 24 dec):** Lelystad APP is alleen MON-FRI 0800-1600 (0700-1500) UTC open, maar SUP 03/2022 zegt voor 1700-2100 UTC nog 'contact Lelystad Arrival 134.530'. De app volgt ENR 2.1: buiten OPR HR Dutch MIL 128.355. Navragen bij LVNL.
+- **eAIP lezen:** vervallen tekst staat nog in de HTML (`deletedAIRAC`) → altijd `clean()` uit `tools/aip_changes.py` (script = lijst wijzigingen).
+- **Tegenstrijdig in de AIP (vanaf AMDT 13-2026, 24 dec):** Lelystad APP sluit 1600 UTC, SUP 03/2022 noemt hem nog voor 1700-2100. App volgt ENR 2.1 (Dutch MIL 128.355). Navragen bij LVNL.
 - **Nog te verifiëren:** Niederrhein TMZ (squawk 6101 + Langen Radar 119.110? bron was een AI-overzicht → DFS-AIP, niet in de LVNL-spiegel).
 
 **Licenties:** LVNL Geoportaal CC BY 4.0 · OSM ODbL ("© OpenStreetMap-bijdragers") · three.js MIT · Natural Earth publiek domein · Copernicus DEM GLO-30 (vrij met bronvermelding © DLR/Airbus, COPERNICUS EU/ESA; reliëf, 2 dec).
@@ -54,6 +54,6 @@ vinden; liggend minder overzichtelijk. Boyd: kon het doel van zijn opdracht niet
 ## FAA NMS-API: toegang en voorwaarden (8 dec 2026, ticket INC0037604)
 - Toegang = eerst **testomgeving** `https://api-staging.cgifederal-aim.com/nmsapi/v1` (OAuth2 client-credentials). Productie pas na eigen validatie: mail 7-AWA-NAIMES@faa.gov.
 - **Limiet: 1 request per 3 minuten** (FAQ; daarboven HTTP 429). Dus: één brede vraag per run (cirkel rond NL of initial load), geen lus per veld; token 30 min geldig.
-- Sleutels zitten in een beveiligde xlsx in Christians mail; wachtwoord in een aparte mail. Alleen Christian opent dat en zet `NMS_CLIENT_ID`/`NMS_CLIENT_SECRET` als GitHub-secrets. Nooit in chat, repo of logs.
+- Sleutels = GitHub-secrets `NMS_CLIENT_ID`/`NMS_CLIENT_SECRET`; nooit in chat, repo of logs.
 - Meegestuurd (geen geheimen, bruikbaar): nms-api.yaml (OpenAPI), curl-voorbeelden, SoapUI-project, voorbeeld-JSON/XML, FAQ-pdf.
 - **Terms of Service (versie 7 okt 2026):** doorgeven van de data mag, maar **je mag het niet 'FAA-data' noemen**. In de app dus niet 'bron: FAA'; wel bv. 'NOTAMs uit de internationale NOTAM-uitwisseling, opgehaald <tijd> · LVNL/AIP is leidend'. Geen garantie op volledigheid of juistheid; de FAA kan de dienst zonder bericht stoppen → app moet zonder NOTAM-laag blijven werken. Opzeggen/geschillen via 7-AWA-NAIMES@faa.gov.

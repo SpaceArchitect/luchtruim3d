@@ -3569,6 +3569,22 @@ async def d_trees_on_ground(a):  # #124 (Christian 20 dec, 350 ft bij Best: bome
             ok(r['grof'] < 1, f'{nm} (schaal {ex}): grove grond ligt {r["grof"]:.1f} m onder het maaiveld')
 EXTRA_DET.append(('bomen op de grond', d_trees_on_ground))
 
+async def d_glidfields(a):  # #108 (Christian 8 dec: 'Terlet en Malden zien er heel anders uit'). Klassen: veld zonder de gezamenlijke look (of nog met een kunstmatige schijf), bos op de baan,
+    # lierkabel onder de baan (Malden 21 dec), elk veld eigen draw calls
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,Z=v.DATA.zweef.split('\\n').filter(l=>l[0]==='Z').map(l=>l.split('|')),G=v.zweefGroup.children,bad=[];if(G.length!==2)bad.push('draw calls '+G.length);
+      const gras=G.find(o=>o.userData.gras).geometry.attributes.position,sp=G.find(o=>!o.userData.gras).geometry.attributes,wit=[];for(let i=0;i<sp.position.count;i++)if(sp.color.getX(i)>.95&&sp.color.getZ(i)>.95)wit.push([sp.position.getX(i),-sp.position.getZ(i)]);
+      let kabel=1;for(let i=0;i<sp.position.count;i++)if(sp.color.getX(i)<.06)kabel=Math.min(kabel,sp.position.getY(i));if(kabel<.009)bad.push('lierkabel onder de baan '+kabel);
+      for(const [,nm,p,bb] of Z){const [x,n]=v.proj(...p.split(',').map(Number)),near=(X,N)=>Math.hypot(X-x,N-n)<2.2;let g=0;for(let i=0;i<gras.count;i++)if(near(gras.getX(i),-gras.getZ(i)))g++;if(g<20)bad.push(nm+': geen veld');if(bb&&!wit.some(q=>near(...q)))bad.push(nm+': geen kisten');}
+      v.scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='CircleGeometry'&&o.geometry.parameters.radius>1)bad.push('kunstmatige schijf')});
+      return {n:Z.length,leeg:Z.filter(z=>!z[3]).map(z=>z[1]),bad}}""")
+    ok(r['n'] >= 14 and not r['bad'], f'zweefvelden: {r}'); ok(len(r['leeg']) <= 1, f'zweefvelden zonder banen in de data: {r["leeg"]}')
+    m = await a.ev("""async()=>{const v=window.__vfr,[x,n]=v.proj(5.8810,51.7855);v.controls.target.set(x,0,-n);v.camera.position.set(x,4,-n+4);v.controls.update();v.tileTick([x,n]);for(let i=0;i<80;i++){await new Promise(r=>setTimeout(r,250));if(Object.values(v.TILE_ST).every(t=>t.state!=='loading')&&i>8)break;}
+      v.FOREST.dirty=true;v.forestTick();const F=v.FU.uFB.value,px=(X,N)=>{const b=new Uint8Array(4);v.renderer.readRenderTargetPixels(v.FOREST.rt,Math.floor((X-F.x)/F.z*1024),Math.floor((N-F.y)/F.z*1024),1,1,b);return b[0]};
+      let bos=0;for(let d=.4;d<1.6;d+=.1)for(let h=0;h<6.28;h+=.4)if(px(x+Math.sin(h)*d,n+Math.cos(h)*d)>128)bos++;return [px(x,n),px(...v.proj(5.8780,51.7868)),bos]}""")
+    ok(m[0] < 128 and m[1] < 128, f'bomen op de baan van Malden: {m}'); ok(m[2] > 20, f'geen bos rond Malden (boskaart leeg, test zegt niets): {m}')
+EXTRA_DET.append(('zweefvelden: één look', d_glidfields))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
