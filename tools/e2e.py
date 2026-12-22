@@ -3750,12 +3750,14 @@ async def d_landmarks_nl(a):  # #118/#119/#149/#109/#151 (22 dec): herkenningspu
     # Klassen: (1) bekende punten staan op hun plek, met label, en niets dubbel met een eigen model; (2) dichtstbij wint, capaciteit nooit overschreden; (3) vakwerkmasten overal waar OSM een lijn
     # heeft, zonder gat of dubbel tussen dichtbij en ver; (4) taxibanen onder de baan, geen zwarte schijf op een veld met banen; (5) geen huis op de snelweg; (6) verplaatsen maakt geen nieuwe GPU-objecten.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    # 22 dec (testpoort p7/p7l): de openingsbeweging van de kaart (0,9 s) was op ±1 frame per seconde nog bezig en zette de camera terug naar het beginpunt [2, 4], dus Thialf lag 180 km verderop
+    await a.pg.wait_for_function('()=>{const t=window.__vfr.controls.target;return Math.hypot(t.x-2,t.z+4)<.01}', timeout=20000); await a.frames(2)
     go = """async([lo,la,d])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x,d*.7,-n+d*.7);v.controls.update();v.tileTick([x,n]);for(const t of v.TILES)if(!v.TILE_ST[t.id]&&v.tileDist(t,x,n)<40)v.tileLoad(t);
       for(let i=0;i<300&&Object.values(v.TILE_ST).some(t=>t.state==='loading');i++)await new Promise(r=>setTimeout(r,100));v.lmkTick();v.pwTick();}"""
     for k, nm, lo, la in (('S', 'Stadion Feijenoord', 4.5232, 51.8939), ('S', 'Thialf', 5.9425, 52.9388), ('V', 'Brandaris', 5.2142, 53.3603), ('V', 'Lange Jaap', 4.7264, 52.9555), ('S', 'GelreDome', 5.8928, 51.9628)):
         await a.ev(go, [lo, la, 8]); await a.frames(2)
         # trage machine (testpoort p7l 22 dec): de tegel kan ná de tik hierboven binnenkomen; de app moet het model dan zelf plaatsen
-        await a.ev("""async([k,lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);for(let t=0;t<600;t++){const m=v.LMK.mesh[k],M=m.instanceMatrix.array;for(let i=0;i<m.count;i++)if(Math.hypot(M[i*16+12]-x,-M[i*16+14]-n)<.15)return;await new Promise(r=>setTimeout(r,100));}}""", [k, lo, la])
+        await a.ev("""async([k,lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);for(let t=0;t<100;t++){const m=v.LMK.mesh[k],M=m.instanceMatrix.array;for(let i=0;i<m.count;i++)if(Math.hypot(M[i*16+12]-x,-M[i*16+14]-n)<.15)return;await new Promise(r=>setTimeout(r,100));}}""", [k, lo, la])
         r = await a.ev("""([k,nm,lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la),o=v.LMK.list.filter(q=>q.nm===nm&&q.k===k),m=v.LMK.mesh[k],T=new v.THREE_V3();let best=9;const M=m.instanceMatrix.array;for(let i=0;i<m.count;i++)best=Math.min(best,Math.hypot(M[i*16+12]-x,-M[i*16+14]-n));
           return [o.length,+best.toFixed(3),v.labels.filter(L=>L.isLmk===k&&L.el.textContent.includes(nm.replace('Vuurtoren ',''))).length]}""", [k, nm, lo, la])
         ok(r[0] == 1 and r[1] < .15 and r[2] == 1, f'{nm}: {r[0]}× in de lijst, dichtstbijzijnde model {r[1]} km, {r[2]} labels; ' + str(await a.ev('()=>{const v=window.__vfr,L=v.LMK;return {at:L.at,dirty:L.dirty,doel:[v.controls.target.x,-v.controls.target.z],n:L.list.length,S:L.mesh.S.count,tegels:Object.entries(v.TILE_ST).map(([k,t])=>k+":"+t.state).join(" ")}}')))
