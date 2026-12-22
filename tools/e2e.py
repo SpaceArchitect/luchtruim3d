@@ -1237,15 +1237,19 @@ async def d_start_next(a):  # Christian 25 nov: ▶ Start na geslaagd/mislukt = 
         await a.hit('#btnPause'); await a.frames(2)
         ok(not await a.v('v.PAUSED') and await a.v('v.TASK'), 'tweede ▶ start de nieuwe missie niet')
 
+# de grondringen zoals GETEKEND (21 dec #5: per soort samengevoegd; elke ring = 240 hoekpunten op één hoogte): midden, hoogte en straal in wereldmaat
+HG_RINGS = '''v=>{const T=v.THREE,out=[],V=new T.Vector3();v.hgGroup.updateMatrixWorld(true);for(const o of v.hgCyl.children){if(!o.isMesh||o.userData.hg||o.material.opacity<.5)continue;const P=o.geometry.attributes.position,K=240;
+  for(let i=0;i+K<=P.count;i+=K){let a=1e9,b=1e9,c=-1e9,d=-1e9,y=0;for(let k=0;k<K;k++){V.fromBufferAttribute(P,i+k).applyMatrix4(o.matrixWorld);a=Math.min(a,V.x);c=Math.max(c,V.x);b=Math.min(b,V.z);d=Math.max(d,V.z);y=V.y;}out.push({x:(a+c)/2,z:(b+d)/2,y,r:(c-a)/2});}}return out;}'''
+
 async def d_hg_ring_ground(a):  # Christian 25 nov: grondring van lier-/zweef-/modelterreinen zweefde boven de grond (ring y=50 m, cilinder y=0)
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     r = await a.ev('''()=>{const v=window.__vfr,T=v.THREE,bad=[];v.hgGroup.updateMatrixWorld(true);
-      const rings=v.hgGroup.children.filter(o=>o.userData.hgR),cyl=v.hgCyl.children.filter(o=>o.userData.hg);
-      for(const rg of rings){const p=rg.getWorldPosition(new T.Vector3());let best=null,bd=1e9;
+      const rings=(%s)(v),cyl=v.hgCyl.children.filter(o=>o.userData.hg);
+      for(const rg of rings){const p=new T.Vector3(rg.x,rg.y,rg.z);let best=null,bd=1e9;
         for(const c of cyl){const q=c.getWorldPosition(new T.Vector3()),d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){bd=d;best=c;}}
         const bb=new T.Box3().setFromObject(best),foot=bb.min.y;
         const g=v.terrY(p.x,-p.z);/* #19: 'op de grond' = op het reliëf */if(Math.abs(foot-p.y)>.003||p.y-g<.004||p.y-g>.02)bad.push([best.userData.hg,+p.y.toFixed(3),+foot.toFixed(3)]);}
-      return {n:rings.length,bad:bad.slice(0,5)};}''')
+      return {n:rings.length,bad:bad.slice(0,5)};}''' % HG_RINGS)
     ok(r['n'] > 10, f'te weinig grondringen: {r["n"]}')
     ok(not r['bad'], f'ring niet op de cilindervoet/grond (naam, ring-y, voet-y in km): {r["bad"]}')
 
@@ -1741,8 +1745,22 @@ async def d_data_files(a):  # #17 (4 dec): datablokken uit data/*.txt, niet meer
     tot = os.path.getsize(os.path.join(ROOT, 'index.html')) + sum(os.path.getsize(os.path.join(ROOT, 'data', k + '.txt')) for k in r['keys'])
     ok(tot < 2_000_000, f'index.html + datablokken {tot/1e6:.2f} MB (eis < 2 MB)')
 
-async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist 38/2026). Lelystad TMA 3-5 en Nieuw Milligen TMA B/C2/E: 18-22 lokaal D, anders E; C2/E boven FL065 alleen in het weekend/HOL E
+async def d_lelystad_hours(a):  # 21 dec (AMDT 13-2026): Lelystad APP alleen nog ma–vr 9–17 lokaal, niet op HOL; daarbuiten Dutch MIL 128.355. Klassen: verkeerde frequentie na de AIRAC-wissel
+    # (te vroeg of te laat omgeschakeld), Tower mee veranderd (die blijft 0600-2100), verboden/klaringgebied 'dicht' verklaard (TMA blijft altijd actief)
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    js = """([d,id,dow,hh,hol])=>{const v=window.__vfr;Date.now=()=>Date.UTC(2026,11,d,0,0,1);v.CUSTOM={dow,min:hh*60,hol};v.TIMEMODE='custom';v.applyTime();const f=v.LAYERS.find(g=>g.ident===id),i=v.AIPINFO[id];return [i.freq,f.active!==false,v.rtAdvice(f).includes(i.freq),f.cls]}"""
+    bad = []
+    for d, id_, dow, hh, hol, want in ((23, 'EHLE2T', 3, 20, False, '134.530'), (23, 'EHLE2T', 6, 12, False, '134.530'), (23, 'EHLE2T', 3, 23, False, '128.355'),
+                                       (24, 'EHLE2T', 3, 8, False, '128.355'), (24, 'EHLE2T', 3, 9, False, '134.530'), (24, 'EHLE2T', 3, 16, False, '134.530'), (24, 'EHLE2T', 3, 17, False, '128.355'),
+                                       (24, 'EHLE2T', 6, 12, False, '128.355'), (24, 'EHLE2T', 3, 12, True, '128.355'), (24, 'EHLE3', 3, 19, False, '128.355'), (24, 'EHLE3', 3, 10, False, '132.350'),
+                                       (24, 'EHMCBD', 3, 19, False, '128.355'), (24, 'EHLE1', 6, 12, False, '135.180'), (24, 'EHLE1', 3, 19, False, '135.180')):
+        r = await a.ev(js, [d, id_, dow, hh, hol])
+        if r[0] != want or not r[1] or (r[3] == 'D' and not r[2]): bad.append(f'{d} dec {id_} dag {dow} {hh}:00{" HOL" if hol else ""}: {r}, AIP {want}')
+    ok(not bad, f'Lelystad-frequenties per tijd: {bad[:5]}')
+EXTRA_DET.append(('Lelystad Arrival: tijden AMDT 13-2026', d_lelystad_hours))
+
+async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist 38/2026). Lelystad TMA 3-5 en Nieuw Milligen TMA B/C2/E: 18-22 lokaal D, anders E; C2/E boven FL065 alleen in het weekend/HOL E
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.ev("()=>{Date.now=()=>Date.UTC(2026,11,20,12)}")  # regels van vóór AMDT 13-2026
     js = """([id,dow,hh,hol])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol};v.TIMEMODE='custom';v.applyTime();const f=v.LAYERS.find(g=>g.ident===id);return f?{cls:f.cls,clr:v.needsClr(f),unit:v.AIPINFO[id]&&v.AIPINFO[id].unit,lo:f.lo,hi:f.hi}:null}"""
     cases = [('EHLE3', 2, 10, False, 'E'), ('EHLE3', 2, 19, False, 'D'), ('EHLE5', 6, 21, False, 'D'), ('EHLE4', 0, 23, False, 'E'), ('EHMCBD', 3, 12, False, 'E'),
              ('EHMCC2D', 2, 10, False, 'E'), ('EHMCC2DU', 2, 10, False, 'D'), ('EHMCC2DU', 6, 10, False, 'E'), ('EHMCC2DU', 6, 19, False, 'D'),
@@ -1753,7 +1771,8 @@ async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist
         if not r: bad.append(f'{id_}: niet gevonden'); continue
         if r['cls'] != want: bad.append(f'{id_} dag {dow} {hh}:00{" HOL" if hol else ""}: klasse {r["cls"]}, AIP zegt {want}')
         if r['clr'] != (want == 'D'): bad.append(f'{id_} {dow} {hh}:00: klaring {r["clr"]} bij klasse {want}')
-        if r['unit'] != ('Lelystad Arrival' if want == 'D' else 'Dutch MIL Info'): bad.append(f'{id_} {dow} {hh}:00: eenheid {r["unit"]} bij klasse {want}')
+        # 21 dec: D buiten 18–22 (C2/E boven FL065) = Dutch MIL (ENR 2.1); SUP noot 1 noemt Arrival alleen voor 18–22; vanaf 24 dec is Arrival dan dicht (d_lelystad_hours)
+        if r['unit'] != ('Dutch MIL Info' if want == 'E' else 'Lelystad Arrival' if 18 <= hh < 22 else 'Dutch MIL'): bad.append(f'{id_} {dow} {hh}:00: eenheid {r["unit"]} bij klasse {want}')
     lo = await a.ev(js, ['EHMCC2D', 2, 10, False]); up = await a.ev(js, ['EHMCC2DU', 2, 10, False])
     ok(lo and up and abs(lo['hi'] - 6500) < 1 and abs(up['lo'] - 6500) < 1 and abs(up['hi'] - 9500) < 1, f'C2 niet gesplitst op FL065: {lo} {up}')
     ok(not bad, f'SUP 03/2022 niet goed toegepast: {bad[:5]}')
@@ -1810,7 +1829,7 @@ async def d_no_zfight(a):  # Christian 26 nov: treinspoor knippert (z-fighting).
 async def d_lm_size(a):  # Christian 26 nov: niet alleen bruggen; geen enkel 3D-herkenningspunt mag ineens het halve beeld vullen (overdreven schaal mag)
     big = []
     js = '''()=>{const v=window.__vfr,T=v.THREE,W=innerWidth,H=innerHeight,out=[],b=new T.Box3(),p=new T.Vector3();
-      const GS=[v.lmGroup,...v.extraGroups()];for(const G of GS)for(const g of G.children){if(!g.visible||!G.visible||GS.includes(g))continue;/* 9 dec: windGroup is kind van pwGroup = verzameling, geen object (CI rood: 'Group 863x199') */let m=false;g.traverse(o=>{if(o.isMesh)m=true});if(!m)continue;b.setFromObject(g);if(b.isEmpty())continue;
+      const GS=[v.lmGroup,...v.extraGroups()];for(const G of GS)for(const g of G.children){if(!g.visible||!G.visible||GS.includes(g)||g.isInstancedMesh/* windmolens: maat per stuk ligt vast (≤ 250 m × schaal), d_air_batch */)continue;/* 9 dec: windGroup is kind van pwGroup = verzameling, geen object (CI rood: 'Group 863x199') */let m=false;g.traverse(o=>{if(o.isMesh)m=true});if(!m)continue;b.setFromObject(g);if(b.isEmpty())continue;
         let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,beh=false;for(let i=0;i<8;i++){p.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(v.camera);if(p.z>1){beh=true;break;}const sx=(p.x+1)/2*W,sy=(1-p.y)/2*H;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy);}
         if(beh||x1<0||x0>W||y1<0||y0>H)continue;const cw=Math.min(x1,W)-Math.max(x0,0),ch=Math.min(y1,H)-Math.max(y0,0);
         if(cw*ch>.04*W*H||cw>.35*W||ch>.35*H)out.push((g.userData.bridge||g.userData.nm||g.type)+' '+Math.round(cw)+'x'+Math.round(ch));}return out.slice(0,4);}'''
@@ -2486,8 +2505,8 @@ async def d_winch_sites(a):  # backlog 15 nov: schermvlieg-/lierterreinen ontbra
     cyl = await a.ev('()=>{const v=window.__vfr;const c=v.hgCyl.children.find(m=>m.userData.hg==="Sterksel");if(!c)return null;const b=new v.THREE.Box3().setFromObject(c);return [b.max.y,b.max.x-b.min.x]}')
     ok(cyl, 'geen cilinder bij lierterrein Sterksel')
     exp = 1500 * 0.0003048 * await a.v('v.EXAG')
-    rings = await a.ev('()=>{const v=window.__vfr;return v.hgGroup.children.filter(m=>m.userData.hgR).map(m=>{const b=new v.THREE.Box3().setFromObject(m);return [m.userData.hgR,(b.max.x-b.min.x)/2]}).filter(([r,w])=>Math.abs(r-w)>.01)}')
-    ok(await a.v('v.hgGroup.children.filter(m=>m.userData.hgR).length') >= 50, 'te weinig ENR 5.5-ringen gevonden')
+    rings = await a.ev('()=>{const v=window.__vfr;const C=v.hgCyl.children.filter(o=>o.userData.h);return ('+HG_RINGS+')(v).map(q=>[q.r,Math.min(...C.filter(c=>Math.hypot(c.position.x-q.x,c.position.z-q.z)<.02).map(c=>Math.abs(c.userData.h.r-q.r)))]).filter(q=>!(q[1]<=.01))}')
+    ok(await a.v('('+HG_RINGS+')(v).length') >= 50, 'te weinig ENR 5.5-ringen gevonden')
     ok(not rings, f'ring groter of kleiner dan de cilinder (Christian 23 nov: één cilinder met AIP-maten): {rings[:3]}')
     ok(abs(cyl[0] - exp) < 0.05 and abs(cyl[1] - 0.5) < 0.05, f'cilinder Sterksel: top {cyl[0]:.2f} (verwacht {exp:.2f}), breedte {cyl[1]:.2f} km (verwacht 0,5)')
     await a.place(h['x'] - 1.6, h['n'] - .3, 900, 80, paused=True)
@@ -3550,6 +3569,22 @@ async def d_trees_on_ground(a):  # #124 (Christian 20 dec, 350 ft bij Best: bome
             ok(r['grof'] < 1, f'{nm} (schaal {ex}): grove grond ligt {r["grof"]:.1f} m onder het maaiveld')
 EXTRA_DET.append(('bomen op de grond', d_trees_on_ground))
 
+async def d_glidfields(a):  # #108 (Christian 8 dec: 'Terlet en Malden zien er heel anders uit'). Klassen: veld zonder de gezamenlijke look (of nog met een kunstmatige schijf), bos op de baan,
+    # lierkabel onder de baan (Malden 21 dec), elk veld eigen draw calls
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,Z=v.DATA.zweef.split('\\n').filter(l=>l[0]==='Z').map(l=>l.split('|')),G=v.zweefGroup.children,bad=[];if(G.length!==2)bad.push('draw calls '+G.length);
+      const gras=G.find(o=>o.userData.gras).geometry.attributes.position,sp=G.find(o=>!o.userData.gras).geometry.attributes,wit=[];for(let i=0;i<sp.position.count;i++)if(sp.color.getX(i)>.95&&sp.color.getZ(i)>.95)wit.push([sp.position.getX(i),-sp.position.getZ(i)]);
+      let kabel=1;for(let i=0;i<sp.position.count;i++)if(sp.color.getX(i)<.06)kabel=Math.min(kabel,sp.position.getY(i));if(kabel<.009)bad.push('lierkabel onder de baan '+kabel);
+      for(const [,nm,p,bb] of Z){const [x,n]=v.proj(...p.split(',').map(Number)),near=(X,N)=>Math.hypot(X-x,N-n)<2.2;let g=0;for(let i=0;i<gras.count;i++)if(near(gras.getX(i),-gras.getZ(i)))g++;if(g<20)bad.push(nm+': geen veld');if(bb&&!wit.some(q=>near(...q)))bad.push(nm+': geen kisten');}
+      v.scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='CircleGeometry'&&o.geometry.parameters.radius>1)bad.push('kunstmatige schijf')});
+      return {n:Z.length,leeg:Z.filter(z=>!z[3]).map(z=>z[1]),bad}}""")
+    ok(r['n'] >= 14 and not r['bad'], f'zweefvelden: {r}'); ok(len(r['leeg']) <= 1, f'zweefvelden zonder banen in de data: {r["leeg"]}')
+    m = await a.ev("""async()=>{const v=window.__vfr,[x,n]=v.proj(5.8810,51.7855);v.controls.target.set(x,0,-n);v.camera.position.set(x,4,-n+4);v.controls.update();v.tileTick([x,n]);for(let i=0;i<80;i++){await new Promise(r=>setTimeout(r,250));if(Object.values(v.TILE_ST).every(t=>t.state!=='loading')&&i>8)break;}
+      v.FOREST.dirty=true;v.forestTick();const F=v.FU.uFB.value,px=(X,N)=>{const b=new Uint8Array(4);v.renderer.readRenderTargetPixels(v.FOREST.rt,Math.floor((X-F.x)/F.z*1024),Math.floor((N-F.y)/F.z*1024),1,1,b);return b[0]};
+      let bos=0;for(let d=.4;d<1.6;d+=.1)for(let h=0;h<6.28;h+=.4)if(px(x+Math.sin(h)*d,n+Math.cos(h)*d)>128)bos++;return [px(x,n),px(...v.proj(5.8780,51.7868)),bos]}""")
+    ok(m[0] < 128 and m[1] < 128, f'bomen op de baan van Malden: {m}'); ok(m[2] > 20, f'geen bos rond Malden (boskaart leeg, test zegt niets): {m}')
+EXTRA_DET.append(('zweefvelden: één look', d_glidfields))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
@@ -3938,7 +3973,28 @@ async def d_gpu_first_seconds(a):  # #5 (4 dec, A55: stotter ±2 s na ▶). Klas
     ok(not bad, f'nieuw GPU-werk in de eerste seconden na ▶: {bad}')
 EXTRA_DET.append(('GPU opgewarmd vóór ▶ (ook meldingen)', d_gpu_first_seconds))
 
-DRAW_MAX = {'vlieg': 1350, 'kaart': 2800}  # 4 dec (#5): was vlieg 1841 / kaart 3708 (desk); na samenvoegen max 1215 / 2542 (p7l). Omhoog alleen met een reden in LOG
+DRAW_MAX = {'vlieg': 300, 'kaart': 900}  # 4 dec (#5): was vlieg 1841 / kaart 3708 (desk). 21 dec: windmolens, terreincilinders en luchtruim samengevoegd (doel Christian 9 dec: ≤ 300 vliegend). Omhoog alleen met een reden in LOG
+
+async def d_air_batch(a):  # #5 (21 dec): luchtruim wordt samengevoegd getekend; de losse gebieden zijn alleen nog toestand. Klassen: (1) getekende kleur/dekking loopt achter op de toestand
+    # (selecteren, tijd, laag uit, vliegen, hoogtekeuze); (2) losse gebieden worden tóch (dubbel) getekend; (3) hoekpunten kwijt bij samenvoegen; (4) oplichten zie je echt in beeld; (5) windmolens compleet en op maat.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    CHK = '''()=>{const v=window.__vfr,B=v.AB,D=B.data,bad=[];B.objs.forEach((o,i)=>{const w=o.visible?o.material.opacity:0;if(Math.abs(D[i*4+3]-w)>1e-5)bad.push('dekking '+i);if(Math.abs(D[i*4]-o.material.color.r)>1e-5)bad.push('kleur '+i);if(o.layers.test(v.camera.layers))bad.push('dubbel '+i);});
+      const n=o=>o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count,a=B.objs.reduce((t,o)=>t+n(o),0),b=B.out.reduce((t,o)=>t+n(o),0);if(a!==b)bad.push('hoekpunten '+a+'/'+b);if(B.out.length>5)bad.push('te veel objecten '+B.out.length);return [B.objs.length,bad.slice(0,4)]}'''
+    async def chk(t):
+        await a.frames(3); r = await a.ev(CHK); ok(r[0] > 200 and not r[1], f'luchtruim-tekening ({t}): {r}')
+    await chk('kaart')
+    await a.ev("()=>{const v=window.__vfr;v.FOCUS=new Set(['EHEH']);v.update()}"); await chk('oplichten')
+    await a.ev("()=>{const v=window.__vfr;v.FOCUS=null;v.vis.ctr=!v.vis.ctr;v.TIMEMODE='custom';v.CUSTOM={dow:0,min:180,hol:false};v.applyTime();v.update()}"); await chk('andere tijd + laag uit')
+    # echt beeld: CTR Eindhoven van boven; oplichten verandert de pixels in het gebied en niet ver erbuiten
+    px = await a.ev('''()=>{const v=window.__vfr,T=v.THREE,R=v.renderer,rt=new T.WebGLRenderTarget(64,64),c=new T.OrthographicCamera(-40,40,40,-40,1,400);v.TIMEMODE='custom';v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();v.vis.ctr=true;
+      const f=v.LAYERS.find(q=>q.ident==='EHEH'),[x,n]=f.lp;c.position.set(x,200,-n);c.up.set(0,0,-1);c.lookAt(x,0,-n);c.updateMatrixWorld();const shot=()=>{v.update();v.airSync();R.setRenderTarget(rt);R.render(v.scene,c);const b=new Uint8Array(64*64*4);R.readRenderTargetPixels(rt,0,0,64,64,b);R.setRenderTarget(null);return b};
+      v.FOCUS=null;const A=shot();v.FOCUS=new Set(['EHEH']);const B=shot();v.FOCUS=null;v.update();const d=(i,j)=>Math.abs(A[(j*64+i)*4]-B[(j*64+i)*4])+Math.abs(A[(j*64+i)*4+1]-B[(j*64+i)*4+1])+Math.abs(A[(j*64+i)*4+2]-B[(j*64+i)*4+2]);rt.dispose();return [d(32,32),A[(32*64+32)*4+3]]}''')
+    ok(px[0] >= 6, f'oplichten van CTR Eindhoven verandert het beeld niet: {px}')
+    w = await a.ev('''()=>{const v=window.__vfr,W=v.windGroup.children,M=new v.THREE.Matrix4(),e=[];if(W.length!==2)return ['groepen '+W.length];for(const o of W){if(o.count!==v.WTB.list.length||o.count<100)e.push('aantal '+o.count);for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);const h=M.elements[5];if(!(h>=.02&&h<=.3))e.push('hoogte '+h)}}return e.slice(0,3)}''')
+    ok(not w, f'windmolens: {w}')
+    if a.form in ('desk', 'p7'):
+        await a.ev("()=>window.__vfr.setMode('fly','motor')"); await a.wait(1500); await chk('vliegen')
+EXTRA_DET.append(('luchtruim samengevoegd getekend', d_air_batch))
 
 async def d_draw_calls(a):  # #5 (4 dec): ±1800 draw calls per frame op een A55 = CPU-tijd per frame. Klasse: nieuwe lagen/objecten die elk een eigen draw call krijgen
     # (los mesh per vlak/lijn i.p.v. samengevoegd per materiaal). Grens per frame tijdens het vliegen (alle toestellen) en in de kaart (overzicht).
