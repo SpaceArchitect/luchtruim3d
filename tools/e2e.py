@@ -1637,14 +1637,20 @@ async def d_menu_notice(a):  # #89 (issue 45, Christian 6 dec): met ⚙ open ver
 
 async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodus: luchtruim verborgen' bleef staan zolang relax aan was, over labels en horizon.
     # Alleen via de knoppen: toestel kiezen, dan ⚙ → Relaxmodus (6 dec KISS: het vinkje op het keuzescherm is weg). Melding eerst zichtbaar, na ±4 s weg; relax blijft aan.
-    await a.hit('#modal [data-ac=glider]'); await a.frames(3)
+    await a.hit('#modal [data-ac=glider]'); await a.frames(3); await gate_off(a)
+    # 22 dec (testpoort PR 174 p7 rood: 'relaxmodus niet aan'): de startmelding kwam na het laadscherm nog binnen en sloot ⚙ (#89) net vóór de tik → tik op de kaart. Eerst wachten tot hij er staat.
+    try: await a.pg.wait_for_function("()=>window.__vfr.NOTICE.includes('▶ = start')", timeout=15000)
+    except Exception: pass
+    await a.frames(3)
     await a.hit('#btnPanel')
     try: await a.pg.wait_for_function("()=>{const e=document.querySelector('#segShow [data-v=uit]');return e&&e.getBoundingClientRect().width>0}", timeout=3000)  # 18 dec: niet vast 300 ms (trage CI-runner)
     except Exception: pass
-    await a.hit('#segShow [data-v=uit]' if await a.visible('#segShow [data-v=uit]') else 'label[for=optRelax]'); await a.hit('#btnPanel'); await a.frames(3); await a.wait(800)  # #99: Luchtruim → Uit
+    await a.hit('#segShow [data-v=uit]' if await a.visible('#segShow [data-v=uit]') else 'label[for=optRelax]');   # #99: Luchtruim → Uit
+    # de melding staat er 4 s: meteen kijken (op een trage machine was hij al weg vóór de controle), los van het sluiten van ⚙
     vis = lambda: a.ev('()=>{const c=document.getElementById("relaxChip"),r=c.getBoundingClientRect();return getComputedStyle(c).display!=="none"&&+getComputedStyle(c).opacity>.05&&r.width>0}')
     ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"')
-    ok(await vis(), 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
+    seen = await vis(); await a.hit('#btnPanel')
+    ok(seen, 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
     await a.wait(5200); await a.frames(2)
     ok(not await vis(), 'relaxmelding staat na 6 s nog steeds over het beeld (#62)')
     ok(await a.v('v.RELAX') is True, 'relaxmodus ging uit toen de melding verdween')
