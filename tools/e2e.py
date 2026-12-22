@@ -1229,18 +1229,18 @@ async def d_goal_ring(a):  # #159 (Christian 22 dec, A55, Reusel: van de oranje 
     # Meet echte pixels: op 16 punten van de ring staat goud.
     await a.fly('motor'); await a.frames(3)
     r = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,gl=v.renderer.getContext(),out=[];v.PAUSED=true;v.NOTICE='';
-      const R=v.goalViz.children;const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,px=new Uint8Array(4);
+      let alfa=255;const R=v.goalViz.children;const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,px=new Uint8Array(4);
       for(const [nm,lo,la] of [['Reusel',5.165,51.362],['Vaals',6.015,50.775],['Bocholtz',6.005,50.82],['Posbank',6.02,52.03],['Gouda',4.71,52.01]])for(const D of [3,9,14]){const [x,n]=v.proj(lo,la);
         v.GOAL={x,n,name:nm};Object.assign(v.PLANE,{x,n:n+D,alt:2500,hdg:180,bank:0,pitch:0});v.chase(0,true);const tk=()=>{v.goalVizTick(1600);v.forestTick(true);v.fgTick();};tk();
         const hide=[];v.scene.traverse(o=>{if((o.isMesh||o.isLine||o.isLineSegments)&&o.visible&&o.renderOrder>=0&&!R.includes(o)){hide.push(o);o.visible=false;}});/* alleen grond + doelcirkel: bomen en luchtruim mogen ervóór staan */
         v.renderer.render(v.scene,v.camera);let hit=0,n2=0;for(let k=0;k<16;k++){const t=k/16*2*Math.PI,X=x+Math.cos(t)*1.07,N=n+Math.sin(t)*1.07,p=new T.Vector3(X,v.terrY(X,N)+.07,-N).project(v.camera);if(Math.abs(p.x)>.97||Math.abs(p.y)>.97||p.z>1)continue;n2++;
-          let g=false;for(const dy of [0,1,-1,2,-2,3,-3]){gl.readPixels(Math.round((p.x+1)/2*W),Math.round((p.y+1)/2*H)+dy,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[0]>200&&px[1]>130&&px[2]<110)g=true;}if(g)hit++;}
-        for(const o of hide)o.visible=true;const b=v.GVB;out.push([nm,D,hit,n2,+(b[0]-v.terrY(x,n)).toFixed(3),+(b[1]-v.terrY(x,n)).toFixed(2)]);}
+          let g=false;for(const dy of [0,1,-1,2,-2,3,-3]){gl.readPixels(Math.round((p.x+1)/2*W),Math.round((p.y+1)/2*H)+dy,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[0]>200&&px[1]>130&&px[2]<110){g=true;if(px[3]<250)alfa=Math.min(alfa,px[3]);}}if(g)hit++;}
+        for(const o of hide)o.visible=true;const b=v.GVB;out.push([nm,D,hit,n2,+(b[0]-v.terrY(x,n)).toFixed(3),+(b[1]-v.terrY(x,n)).toFixed(2),alfa]);}
       return out}""")
     ok(sum(1 for q in r if q[3] >= 8) >= 8, f'ring te vaak buiten beeld om te meten: {r}')
     # gemeten: ring onder het terrein = 0–3 van 16 goud, goed = 13–16 (iPhone SE: ver weg is de ring soms dunner dan een beeldpunt)
-    bad = [q for q in r if q[2] < q[3] * .7 or abs(q[4]) > .01 or q[5] < 1]
-    ok(not bad, f'doelcirkel deels onder het terrein (plaats, km, goud, punten, voet, top): {bad}')
+    bad = [q for q in r if q[2] < q[3] * .7 or abs(q[4]) > .01 or q[5] < 1 or q[6] < 250]
+    ok(not bad, f'doelcirkel deels onder het terrein of doorzichtig (plaats, km, goud, punten, voet, top, alfa): {bad}')
 EXTRA_DET.append(('doelcirkel boven het terrein (#159)', d_goal_ring))
 
 async def d_start_next(a):  # Christian 25 nov: ▶ Start na geslaagd/mislukt = volgende missie (vloog verder zonder opdracht)
