@@ -1237,15 +1237,19 @@ async def d_start_next(a):  # Christian 25 nov: ▶ Start na geslaagd/mislukt = 
         await a.hit('#btnPause'); await a.frames(2)
         ok(not await a.v('v.PAUSED') and await a.v('v.TASK'), 'tweede ▶ start de nieuwe missie niet')
 
+# de grondringen zoals GETEKEND (21 dec #5: per soort samengevoegd; elke ring = 240 hoekpunten op één hoogte): midden, hoogte en straal in wereldmaat
+HG_RINGS = '''v=>{const T=v.THREE,out=[],V=new T.Vector3();v.hgGroup.updateMatrixWorld(true);for(const o of v.hgCyl.children){if(!o.isMesh||o.userData.hg||o.material.opacity<.5)continue;const P=o.geometry.attributes.position,K=240;
+  for(let i=0;i+K<=P.count;i+=K){let a=1e9,b=1e9,c=-1e9,d=-1e9,y=0;for(let k=0;k<K;k++){V.fromBufferAttribute(P,i+k).applyMatrix4(o.matrixWorld);a=Math.min(a,V.x);c=Math.max(c,V.x);b=Math.min(b,V.z);d=Math.max(d,V.z);y=V.y;}out.push({x:(a+c)/2,z:(b+d)/2,y,r:(c-a)/2});}}return out;}'''
+
 async def d_hg_ring_ground(a):  # Christian 25 nov: grondring van lier-/zweef-/modelterreinen zweefde boven de grond (ring y=50 m, cilinder y=0)
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     r = await a.ev('''()=>{const v=window.__vfr,T=v.THREE,bad=[];v.hgGroup.updateMatrixWorld(true);
-      const rings=v.hgGroup.children.filter(o=>o.userData.hgR),cyl=v.hgCyl.children.filter(o=>o.userData.hg);
-      for(const rg of rings){const p=rg.getWorldPosition(new T.Vector3());let best=null,bd=1e9;
+      const rings=(%s)(v),cyl=v.hgCyl.children.filter(o=>o.userData.hg);
+      for(const rg of rings){const p=new T.Vector3(rg.x,rg.y,rg.z);let best=null,bd=1e9;
         for(const c of cyl){const q=c.getWorldPosition(new T.Vector3()),d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){bd=d;best=c;}}
         const bb=new T.Box3().setFromObject(best),foot=bb.min.y;
         const g=v.terrY(p.x,-p.z);/* #19: 'op de grond' = op het reliëf */if(Math.abs(foot-p.y)>.003||p.y-g<.004||p.y-g>.02)bad.push([best.userData.hg,+p.y.toFixed(3),+foot.toFixed(3)]);}
-      return {n:rings.length,bad:bad.slice(0,5)};}''')
+      return {n:rings.length,bad:bad.slice(0,5)};}''' % HG_RINGS)
     ok(r['n'] > 10, f'te weinig grondringen: {r["n"]}')
     ok(not r['bad'], f'ring niet op de cilindervoet/grond (naam, ring-y, voet-y in km): {r["bad"]}')
 
@@ -1810,7 +1814,7 @@ async def d_no_zfight(a):  # Christian 26 nov: treinspoor knippert (z-fighting).
 async def d_lm_size(a):  # Christian 26 nov: niet alleen bruggen; geen enkel 3D-herkenningspunt mag ineens het halve beeld vullen (overdreven schaal mag)
     big = []
     js = '''()=>{const v=window.__vfr,T=v.THREE,W=innerWidth,H=innerHeight,out=[],b=new T.Box3(),p=new T.Vector3();
-      const GS=[v.lmGroup,...v.extraGroups()];for(const G of GS)for(const g of G.children){if(!g.visible||!G.visible||GS.includes(g))continue;/* 9 dec: windGroup is kind van pwGroup = verzameling, geen object (CI rood: 'Group 863x199') */let m=false;g.traverse(o=>{if(o.isMesh)m=true});if(!m)continue;b.setFromObject(g);if(b.isEmpty())continue;
+      const GS=[v.lmGroup,...v.extraGroups()];for(const G of GS)for(const g of G.children){if(!g.visible||!G.visible||GS.includes(g)||g.isInstancedMesh/* windmolens: maat per stuk ligt vast (≤ 250 m × schaal), d_air_batch */)continue;/* 9 dec: windGroup is kind van pwGroup = verzameling, geen object (CI rood: 'Group 863x199') */let m=false;g.traverse(o=>{if(o.isMesh)m=true});if(!m)continue;b.setFromObject(g);if(b.isEmpty())continue;
         let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,beh=false;for(let i=0;i<8;i++){p.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(v.camera);if(p.z>1){beh=true;break;}const sx=(p.x+1)/2*W,sy=(1-p.y)/2*H;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy);}
         if(beh||x1<0||x0>W||y1<0||y0>H)continue;const cw=Math.min(x1,W)-Math.max(x0,0),ch=Math.min(y1,H)-Math.max(y0,0);
         if(cw*ch>.04*W*H||cw>.35*W||ch>.35*H)out.push((g.userData.bridge||g.userData.nm||g.type)+' '+Math.round(cw)+'x'+Math.round(ch));}return out.slice(0,4);}'''
@@ -2486,8 +2490,8 @@ async def d_winch_sites(a):  # backlog 15 nov: schermvlieg-/lierterreinen ontbra
     cyl = await a.ev('()=>{const v=window.__vfr;const c=v.hgCyl.children.find(m=>m.userData.hg==="Sterksel");if(!c)return null;const b=new v.THREE.Box3().setFromObject(c);return [b.max.y,b.max.x-b.min.x]}')
     ok(cyl, 'geen cilinder bij lierterrein Sterksel')
     exp = 1500 * 0.0003048 * await a.v('v.EXAG')
-    rings = await a.ev('()=>{const v=window.__vfr;return v.hgGroup.children.filter(m=>m.userData.hgR).map(m=>{const b=new v.THREE.Box3().setFromObject(m);return [m.userData.hgR,(b.max.x-b.min.x)/2]}).filter(([r,w])=>Math.abs(r-w)>.01)}')
-    ok(await a.v('v.hgGroup.children.filter(m=>m.userData.hgR).length') >= 50, 'te weinig ENR 5.5-ringen gevonden')
+    rings = await a.ev('()=>{const v=window.__vfr;const C=v.hgCyl.children.filter(o=>o.userData.h);return ('+HG_RINGS+')(v).map(q=>[q.r,Math.min(...C.filter(c=>Math.hypot(c.position.x-q.x,c.position.z-q.z)<.02).map(c=>Math.abs(c.userData.h.r-q.r)))]).filter(q=>!(q[1]<=.01))}')
+    ok(await a.v('('+HG_RINGS+')(v).length') >= 50, 'te weinig ENR 5.5-ringen gevonden')
     ok(not rings, f'ring groter of kleiner dan de cilinder (Christian 23 nov: één cilinder met AIP-maten): {rings[:3]}')
     ok(abs(cyl[0] - exp) < 0.05 and abs(cyl[1] - 0.5) < 0.05, f'cilinder Sterksel: top {cyl[0]:.2f} (verwacht {exp:.2f}), breedte {cyl[1]:.2f} km (verwacht 0,5)')
     await a.place(h['x'] - 1.6, h['n'] - .3, 900, 80, paused=True)
@@ -3938,7 +3942,28 @@ async def d_gpu_first_seconds(a):  # #5 (4 dec, A55: stotter ±2 s na ▶). Klas
     ok(not bad, f'nieuw GPU-werk in de eerste seconden na ▶: {bad}')
 EXTRA_DET.append(('GPU opgewarmd vóór ▶ (ook meldingen)', d_gpu_first_seconds))
 
-DRAW_MAX = {'vlieg': 1350, 'kaart': 2800}  # 4 dec (#5): was vlieg 1841 / kaart 3708 (desk); na samenvoegen max 1215 / 2542 (p7l). Omhoog alleen met een reden in LOG
+DRAW_MAX = {'vlieg': 300, 'kaart': 900}  # 4 dec (#5): was vlieg 1841 / kaart 3708 (desk). 21 dec: windmolens, terreincilinders en luchtruim samengevoegd (doel Christian 9 dec: ≤ 300 vliegend). Omhoog alleen met een reden in LOG
+
+async def d_air_batch(a):  # #5 (21 dec): luchtruim wordt samengevoegd getekend; de losse gebieden zijn alleen nog toestand. Klassen: (1) getekende kleur/dekking loopt achter op de toestand
+    # (selecteren, tijd, laag uit, vliegen, hoogtekeuze); (2) losse gebieden worden tóch (dubbel) getekend; (3) hoekpunten kwijt bij samenvoegen; (4) oplichten zie je echt in beeld; (5) windmolens compleet en op maat.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    CHK = '''()=>{const v=window.__vfr,B=v.AB,D=B.data,bad=[];B.objs.forEach((o,i)=>{const w=o.visible?o.material.opacity:0;if(Math.abs(D[i*4+3]-w)>1e-5)bad.push('dekking '+i);if(Math.abs(D[i*4]-o.material.color.r)>1e-5)bad.push('kleur '+i);if(o.layers.test(v.camera.layers))bad.push('dubbel '+i);});
+      const n=o=>o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count,a=B.objs.reduce((t,o)=>t+n(o),0),b=B.out.reduce((t,o)=>t+n(o),0);if(a!==b)bad.push('hoekpunten '+a+'/'+b);if(B.out.length>5)bad.push('te veel objecten '+B.out.length);return [B.objs.length,bad.slice(0,4)]}'''
+    async def chk(t):
+        await a.frames(3); r = await a.ev(CHK); ok(r[0] > 200 and not r[1], f'luchtruim-tekening ({t}): {r}')
+    await chk('kaart')
+    await a.ev("()=>{const v=window.__vfr;v.FOCUS=new Set(['EHEH']);v.update()}"); await chk('oplichten')
+    await a.ev("()=>{const v=window.__vfr;v.FOCUS=null;v.vis.ctr=!v.vis.ctr;v.TIMEMODE='custom';v.CUSTOM={dow:0,min:180,hol:false};v.applyTime();v.update()}"); await chk('andere tijd + laag uit')
+    # echt beeld: CTR Eindhoven van boven; oplichten verandert de pixels in het gebied en niet ver erbuiten
+    px = await a.ev('''()=>{const v=window.__vfr,T=v.THREE,R=v.renderer,rt=new T.WebGLRenderTarget(64,64),c=new T.OrthographicCamera(-40,40,40,-40,1,400);v.TIMEMODE='custom';v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();v.vis.ctr=true;
+      const f=v.LAYERS.find(q=>q.ident==='EHEH'),[x,n]=f.lp;c.position.set(x,200,-n);c.up.set(0,0,-1);c.lookAt(x,0,-n);c.updateMatrixWorld();const shot=()=>{v.update();v.airSync();R.setRenderTarget(rt);R.render(v.scene,c);const b=new Uint8Array(64*64*4);R.readRenderTargetPixels(rt,0,0,64,64,b);R.setRenderTarget(null);return b};
+      v.FOCUS=null;const A=shot();v.FOCUS=new Set(['EHEH']);const B=shot();v.FOCUS=null;v.update();const d=(i,j)=>Math.abs(A[(j*64+i)*4]-B[(j*64+i)*4])+Math.abs(A[(j*64+i)*4+1]-B[(j*64+i)*4+1])+Math.abs(A[(j*64+i)*4+2]-B[(j*64+i)*4+2]);rt.dispose();return [d(32,32),A[(32*64+32)*4+3]]}''')
+    ok(px[0] >= 6, f'oplichten van CTR Eindhoven verandert het beeld niet: {px}')
+    w = await a.ev('''()=>{const v=window.__vfr,W=v.windGroup.children,M=new v.THREE.Matrix4(),e=[];if(W.length!==2)return ['groepen '+W.length];for(const o of W){if(o.count!==v.WTB.list.length||o.count<100)e.push('aantal '+o.count);for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);const h=M.elements[5];if(!(h>=.02&&h<=.3))e.push('hoogte '+h)}}return e.slice(0,3)}''')
+    ok(not w, f'windmolens: {w}')
+    if a.form in ('desk', 'p7'):
+        await a.ev("()=>window.__vfr.setMode('fly','motor')"); await a.wait(1500); await chk('vliegen')
+EXTRA_DET.append(('luchtruim samengevoegd getekend', d_air_batch))
 
 async def d_draw_calls(a):  # #5 (4 dec): ±1800 draw calls per frame op een A55 = CPU-tijd per frame. Klasse: nieuwe lagen/objecten die elk een eigen draw call krijgen
     # (los mesh per vlak/lijn i.p.v. samengevoegd per materiaal). Grens per frame tijdens het vliegen (alle toestellen) en in de kaart (overzicht).
