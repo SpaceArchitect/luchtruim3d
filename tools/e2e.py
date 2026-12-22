@@ -3461,6 +3461,9 @@ async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klass
     await a.pg.route('**/data/nms/**', slow); await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.85,51.83);v.NOTAM.st='laden';v.notamLoad();Object.assign(v.PROBE,{x,n,user:true});v.showProbe()}")
     ok('worden opgehaald' in await a.ev('()=>document.getElementById("info").textContent'), 'sonde zegt niet dat de NOTAMs nog komen')
     await a.wait(8000); ok('Z0902/26' in await a.ev('()=>document.getElementById("info").textContent'), 'open sonde blijft op "NOTAMs worden opgehaald…" staan')
+    # 22 dec: 'Verberg' (relaxmodus) en 'CTR/TMA' halen ook de NOTAM-cilinders weg, 'Alles' zet ze terug
+    q = await a.ev("()=>{const v=window.__vfr,o=[],B=k=>document.querySelector(`#segShow [data-v=${k}]`);for(const k of ['uit','alles','ctrtma','alles']){B(k).click();o.push(v.ntGroup.visible);}return o}")
+    ok(q == [False, True, False, True], f'NOTAM-volumes bij Verberg/Alles/CTR-TMA/Alles: {q}')
     # (10) vaste missie (di 10:00) recht op de cirkel af: geen melding van vandaag
     await a.ev('()=>{window.__vfr.PROBE.user=false}'); await a.fly('glider'); ok(await a.v('!!v.MIS_T0'), 'vaste missie draait niet op de missietijd: test zegt niets')
     xy = await a.ev("()=>window.__vfr.proj(5.85,51.83-0.045)"); await a.place(xy[0], xy[1], 300, 0, paused=False); await a.ev("()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident)}")

@@ -882,7 +882,7 @@ function farAway(f){if(typeof MODE==='undefined'||MODE!=='fly'||typeof PLANE==='
   const dx=Math.max(f.bb[0]-PLANE.x,0,PLANE.x-f.bb[2]),dn=Math.max(f.bb[1]-PLANE.n,0,PLANE.n-f.bb[3]);return Math.hypot(dx,dn)>80;}
 let FAR_AT=null;function farTick(){if(MODE!=='fly')return;if(!FAR_AT||Math.hypot(PLANE.x-FAR_AT[0],PLANE.n-FAR_AT[1])>5){FAR_AT=[PLANE.x,PLANE.n];update();}}
 let HGSEL=null;
-function update(){try{if(HGSEL){HGSEL.visible=!!selHg;if(selHg){const g0=selHg.gft*FT,H=Math.max(.01,selHg.topA*FT-g0);HGSEL.position.set(selHg.x,g0+H/2,-selHg.n);HGSEL.scale.set(selHg.r*1.01,H*1.02,selHg.r*1.01);HGSEL.material.color.set(HGT[selHg.typ].c);}}hgGroup.visible=vis.gld&&!RELAX;hgCyl.scale.y=EXAG;if(window.__ntG)window.__ntG.scale.y=EXAG;}catch(_){/* nog niet gemaakt */}
+function update(){try{if(HGSEL){HGSEL.visible=!!selHg;if(selHg){const g0=selHg.gft*FT,H=Math.max(.01,selHg.topA*FT-g0);HGSEL.position.set(selHg.x,g0+H/2,-selHg.n);HGSEL.scale.set(selHg.r*1.01,H*1.02,selHg.r*1.01);HGSEL.material.color.set(HGT[selHg.typ].c);}}hgGroup.visible=vis.gld&&!RELAX;hgCyl.scale.y=EXAG;if(window.__ntG){window.__ntG.scale.y=EXAG;window.__ntG.visible=vis.notam!==false&&!RELAX;}/* 22 dec: 'Verberg' (relaxmodus) liet de NOTAM-cilinders staan */}catch(_){/* nog niet gemaakt */}
   airGroup.scale.y=EXAG;rulerGroup.scale.y=EXAG;terrSet();
   for(const f of LAYERS){if(f.hidden)continue;
     const on=(vis[f.group.id]||!!f.forceShow)&&!farAway(f);const dim=aboveBand(f);
@@ -2488,7 +2488,7 @@ document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dat
   /* Christian 9 dec: Luchtruim = Alles · CTR/TMA · Verberg ('alleen RMZ/TMZ is de minst interessante laag'; panel: 'Uit' leest als 'vrij' → Verberg); = luchtruim en meldingen weg (was Relaxmodus) */
   const ss=$('segShow');ss.innerHTML='<button data-v="alles">Alles</button><button data-v="ctrtma">CTR/TMA</button><button data-v="uit">Verberg</button>';$('showNote').style.display='none';rr.classList.add('schoonWeg');
   const shSync=()=>{const sh=$('optRelax').checked?'uit':showNow();ss.querySelectorAll('button').forEach(x=>{const on=x.dataset.v===sh;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});};
-  ss.querySelectorAll('button').forEach(x=>x.onclick=()=>{const v=x.dataset.v;fire($('optRelax'),v==='uit');if(v!=='uit'){const ids=SHOW[v];for(const g of GROUPS)fire($('g_'+g.id),!ids||ids.includes(g.id));}shSync();});
+  ss.querySelectorAll('button').forEach(x=>x.onclick=()=>{const v=x.dataset.v;fire($('optRelax'),v==='uit');if(v!=='uit'){const ids=SHOW[v];for(const g of GROUPS)fire($('g_'+g.id),!ids||ids.includes(g.id));if($('g_notam'))fire($('g_notam'),!ids);}shSync();});
   $('btnPanel').addEventListener('click',()=>setTimeout(shSync,0));$('optRelax').addEventListener('change',shSync);shSync();
   /* één stijl (Christian 9 dec: 'hokjes en knoppen door elkaar is lelijk; liever knoppen, makkelijker klikken'): elk vinkje is een aan/uit-knop (blauw + ✓ = aan); de checkbox blijft voor schermlezers */
   for(const r of $('toggles').querySelectorAll('.row')){const sw=r.querySelector('.sw'),lb=r.querySelector('label');if(sw&&lb)lb.prepend(sw);}
@@ -2632,7 +2632,7 @@ function notamHere0(x,n){if(NOTAM.st!=='ok')return `<div class="ntnote">${ntStal
 /* #46 deel 2: cirkel-NOTAMs die nu gelden als 3D-volume (vermiljoen, Okabe-Ito; tekst 'NOTAM' in de sonde als tweede kanaal). Twee draw calls voor allemaal samen
    (samengevoegde cilinders + randen). Bouwen alleen buiten het vliegen (nooit nieuw GPU-werk tijdens de vlucht): komt de data binnen tijdens het vliegen, dan bij de volgende modewissel.
    Buiten het schema (regel D, ntSched) is het volume gedimd. Landelijk (> 25 NM) niet. */
-const ntGroup=new THREE.Group();scene.add(ntGroup);if(NOTAM.on){const row=document.createElement('div');row.className='row';row.innerHTML='<input type="checkbox" id="g_notam" checked><span class="sw" style="background:#D55E00;border-color:#D55E00"></span><label for="g_notam">NOTAMs (wat nu geldt)</label>';$('toggles').appendChild(row);row.querySelector('input').onchange=e=>{ntGroup.visible=e.target.checked;};}
+const ntGroup=new THREE.Group();scene.add(ntGroup);if(NOTAM.on){const row=document.createElement('div');row.className='row';row.innerHTML='<input type="checkbox" id="g_notam" checked><span class="sw" style="background:#D55E00;border-color:#D55E00"></span><label for="g_notam">NOTAMs (wat nu geldt)</label>';$('toggles').appendChild(row);row.querySelector('input').onchange=e=>{vis.notam=e.target.checked;update();};}
 window.__ntG=ntGroup;window.__NT=NOTAM;const NT_M={cyl:new THREE.MeshBasicMaterial({color:0xD55E00,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}),edge:new THREE.LineBasicMaterial({color:0xD55E00,transparent:true,opacity:.9}),cylU:new THREE.MeshBasicMaterial({color:0xD55E00,transparent:true,opacity:.05,depthWrite:false,side:THREE.DoubleSide}),edgeU:new THREE.LineBasicMaterial({color:0xD55E00,transparent:true,opacity:.35})};
 function notamBuild(){if(MODE==='fly'){NOTAM.pend=true;return;}NOTAM.pend=false;for(const o of [...ntGroup.children]){ntGroup.remove(o);o.geometry.dispose();}
   const now=Date.now(),G2=[[],[]],P2=[[],[]];NOTAM.drawn=[];NOTAM.vol=[];NOTAM.uit=[];
