@@ -18,7 +18,7 @@
 
 ## P1 — nu
 ### Bugs
-- **#157** · 3 SP · **EERST: Dutch MIL Info geeft in de app een klaring** — moet FIS zijn; klaring = Dutch MIL 128.355 of de toren. Gezien: ballon, 5400 ft, di 18:04, Ochten. RT-syllabus helemaal doornemen en elke eenheid en frase nalopen. Details en één tegenstrijdigheid: `docs/KENNIS.md`, kopje RT. Vangnet: geen enkele klaringsdialoog met een Info-eenheid, elk gebied en elk tijdstip. (Christian 22 dec)
+- **#157** · 3 SP · **EERST: Dutch MIL Info geeft in de app een klaring** — moet FIS zijn; klaring = Dutch MIL 128.355 of de toren. Gezien: ballon, 5400 ft, di 18:04, Ochten. RT-syllabus helemaal doornemen en elke eenheid en frase nalopen. Details en één tegenstrijdigheid: `docs/RT-157.md`. Vangnet: geen enkele klaringsdialoog met een Info-eenheid, elk gebied en elk tijdstip. (Christian 22 dec)
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 - **#103** · 1 SP · **Volgorde en soorten missies onduidelijk** — gebouwd 22 dec volgens `docs/ONTWERP-103.md`, na 3 testers (PR 176, preview in STATUS). Open: Christians blik, dan live. Vangnet: d_mission_kinds. (Christian 8 dec)
 

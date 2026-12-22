@@ -3,7 +3,7 @@
 *Bijgewerkt: 22 dec 2026 (nachtsessie). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## ▶ EERST DIT (Christian 22 dec)
-**#157**: Dutch MIL Info geeft in de app een klaring; het is een informatiedienst. RT-syllabus doornemen, alles nalopen. Zie BACKLOG #157 en `docs/KENNIS.md`, kopje RT.
+**#157**: Dutch MIL Info geeft in de app een klaring; het is een informatiedienst. RT-syllabus doornemen, alles nalopen. Zie BACKLOG #157 en `docs/RT-157.md`.
 
 ## Live
 - **main 9852669 (22 dec)** = PR 179. Vorige versie: `release/2026-12-22`.
