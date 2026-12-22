@@ -27,6 +27,7 @@ jobs:
   changes:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    permissions: {contents: read, checks: read}
     outputs:
       code: ${{ steps.d.outputs.code }}
     steps:
@@ -34,8 +35,18 @@ jobs:
         with:
           fetch-depth: 0
       - id: d
-        name: Alleen docs gewijzigd?
+        name: Alleen docs gewijzigd, of deze code al getest?
+        env: {GH_TOKEN: '${{ github.token }}'}
         run: |
+          # #147 (Christian 21 dec): exact dezelfde bestanden (git tree) al groen getest op de kop van deze PR of op de gemergede branch → niet nog eens.
+          # Handmatig starten (workflow_dispatch) draait altijd alles.
+          if [ "${{ github.event_name }}" != workflow_dispatch ]; then
+            T=$(git rev-parse 'HEAD^{tree}'); C="HEAD HEAD^2 HEAD^2^2"
+            for c in $C; do s=$(git rev-parse -q --verify "$c^{commit}") || continue; [ "$(git rev-parse "$s^{tree}")" = "$T" ] || continue
+              n=$(gh api "repos/$GITHUB_REPOSITORY/commits/$s/check-runs?check_name=testpoort&filter=all" --jq '[.check_runs[]|select(.conclusion=="success")]|length' || echo 0)
+              if [ "${n:-0}" -gt 0 ]; then echo "zelfde bestanden al groen op $s"; echo "code=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+            done
+          fi
           if [ "${{ github.event_name }}" = pull_request ]; then BASE=${{ github.event.pull_request.base.sha }}; HEAD=${{ github.event.pull_request.head.sha }};
           elif [ "${{ github.event_name }}" = push ] && [ -n "${{ github.event.before }}" ] && ! echo "${{ github.event.before }}" | grep -q '^0*$'; then BASE=${{ github.event.before }}; HEAD=${{ github.sha }};
           else echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
@@ -86,7 +97,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [d_missions_flown, d_generator, d_stars]
+        test: [d_missions_flown, d_generator, d_stars, d_stars_reachable]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
