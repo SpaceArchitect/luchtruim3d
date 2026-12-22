@@ -69,9 +69,13 @@ class App:
             await s.hit('#moreSet>summary')
         el = s.pg.locator(sel).first
         await el.wait_for(state='visible', timeout=8000)
+        b0 = await el.bounding_box()
         try: await el.scroll_into_view_if_needed(timeout=3000)
         except Exception: pass
         b = await el.bounding_box(); ok(b, f'{sel} heeft geen box')
+        # 22 dec (testpoort p7, vijf keer nagespeeld met een proef van 24×): na het scrollen stond het nieuwe beeld er nog niet (±1 frame per seconde zonder GPU) en de tik kwam op wat er vóór het
+        # scrollen stond (NOTAM-vinkje i.p.v. 'Verberg'). Een gebruiker tikt op wat hij ziet: eerst het gescrolde beeld laten tekenen.
+        if b0 and (abs(b0['x'] - b['x']) > .5 or abs(b0['y'] - b['y']) > .5): await s.frames(3)
         # 18 dec (CI p7: relaxmodus niet aan; zelfde klasse als fly() 'tik midden in de animatie'): tik pas als het element stilstaat (2 metingen gelijk, max 2 s),
         # zoals een gebruiker niet op een inschuivend paneel tikt. Lokaal (snel) zag je het nooit, op een trage runner wel.
         for _ in range(20):
@@ -193,7 +197,7 @@ async def t_aircraft(a):
         alt0 = await a.v('v.PLANE.alt')
         if a.touch: await a.hold('#ctrl [data-k=arrowup]', 900)
         else:  # MSFS: ↓ = neus omhoog; ballon: ↑ = branden (besluit 23 nov)
-            kk = 'ArrowUp' if ac == 'balloon' else 'ArrowDown'; await a.pg.keyboard.down(kk); await a.wait(900); await a.pg.keyboard.up(kk)
+            kk = 'ArrowUp' if ac == 'balloon' else 'ArrowDown'; await a.pg.keyboard.down(kk); await a.wait(900); await a.frames(3); await a.pg.keyboard.up(kk)  # 22 dec: zonder GPU duurt een frame ±0,9 s; een toets moet minstens een paar frames ingedrukt zijn
         alt1 = await a.v('v.PLANE.alt')
         ok(alt1 > alt0 or await a.v('v.PAUSED'), f'{ac}: stijgen werkt niet ({alt0}->{alt1})')
         if ac != 'balloon':
@@ -1019,13 +1023,13 @@ async def d_msfs_keys(a):  # Christian 21 nov: W/↑ = neus omlaag, S/↓ = neus
         await a.place(st['x'], st['n'], 3000, st['hdg'], paused=False)
         await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);v.NOTICE="";v.PAUSED=false}')
         a0 = await a.v('v.PLANE.alt')
-        await a.pg.keyboard.down(key); await a.wait(700); await a.pg.keyboard.up(key)
+        await a.pg.keyboard.down(key); await a.wait(700); await a.frames(3); await a.pg.keyboard.up(key)  # frames: zie t_aircraft (22 dec)
         a1 = await a.v('v.PLANE.alt')
         ok((a1 - a0) * sign > 0, f'{key}: hoogte {a0:.0f}→{a1:.0f}, verwacht {"omhoog" if sign > 0 else "omlaag"}')
     ok(not any((await a.ev('()=>Object.entries(window.__vfr.keys).filter(([k,v])=>v).map(([k])=>k)'))), 'toets blijft hangen na loslaten')
     for key, sign in (('d', 1), ('a', -1)):
         await a.ev('()=>{window.__vfr.NOTICE="";window.__vfr.PAUSED=false}')
-        h0 = await a.v('v.PLANE.hdg'); await a.pg.keyboard.down(key); await a.wait(600); await a.pg.keyboard.up(key); h1 = await a.v('v.PLANE.hdg')
+        h0 = await a.v('v.PLANE.hdg'); await a.pg.keyboard.down(key); await a.wait(600); await a.frames(3); await a.pg.keyboard.up(key); h1 = await a.v('v.PLANE.hdg')
         ok(((h1 - h0 + 540) % 360 - 180) * sign > 1, f'{key}: koers {h0:.0f}→{h1:.0f}')
     await a.place(st['x'], st['n'], 3000, st['hdg'], paused=False)
     await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false}')
@@ -1645,10 +1649,15 @@ async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodu
     await a.hit('#btnPanel')
     try: await a.pg.wait_for_function("()=>{const e=document.querySelector('#segShow [data-v=uit]');return e&&e.getBoundingClientRect().width>0}", timeout=3000)  # 18 dec: niet vast 300 ms (trage CI-runner)
     except Exception: pass
+    await a.ev('''()=>{window.__ev=[];const t0=performance.now();for(const k of ["pointerdown","pointerup","pointercancel","touchstart","touchend","touchcancel","click","contextmenu","scroll"])addEventListener(k,e=>{const t=e.target;__ev.push([k,Math.round(performance.now()-t0),t&&(t.id||(t.dataset&&t.dataset.v)||t.className||t.tagName)+"",window.__vfr.RELAX])},true)}''')
     await a.hit('#segShow [data-v=uit]' if await a.visible('#segShow [data-v=uit]') else 'label[for=optRelax]');   # #99: Luchtruim → Uit
     # de melding staat er 4 s: meteen kijken (op een trage machine was hij al weg vóór de controle), los van het sluiten van ⚙
     vis = lambda: a.ev('()=>{const c=document.getElementById("relaxChip"),r=c.getBoundingClientRect();return getComputedStyle(c).display!=="none"&&+getComputedStyle(c).opacity>.05&&r.width>0}')
-    ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"')
+    # 22 dec (testpoort PR 181 p7, lokaal niet na te spelen, ook niet met CPU ×20): op een trage machine kan de klik na de tik later komen dan deze controle → even wachten, niet opnieuw tikken
+    try: await a.pg.wait_for_function('()=>window.__vfr.RELAX===true', timeout=5000)
+    except Exception: pass
+    ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"; toestand: ' + str(await a.ev('''()=>{const v=window.__vfr,e=document.querySelector("#segShow [data-v=uit]"),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+        return {box:[r.x,r.y,r.width,r.height].map(Math.round),op:h&&(h.id||h.className||h.tagName),paneel:!document.getElementById('panel').classList.contains('hidden'),melding:v.NOTICE.slice(0,80),mode:v.MODE,nt:v.NOTAM&&v.NOTAM.st,ev:(window.__ev||[]).slice(-14)}}''')))
     seen = await vis(); await a.hit('#btnPanel')
     ok(seen, 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
     await a.wait(5200); await a.frames(2)
@@ -2293,6 +2302,17 @@ async def d_stars_reachable(a):  # #148 (Christian 21 dec: ballonmissie van 22 d
     ok(r == [True, False, False, True, False], f'1000 ft-regel (centrum Eindhoven): {r}')
 
 EXTRA_DET.append(('5 sterren haalbaar: elke gemaakte missie', d_stars_reachable))
+
+async def d_day_variety(a):  # #155 (22 dec): ballon vier dagen achter elkaar naar Swalmen. Klasse: per toestel, over 21 dagen, bestaat elke dagmissie en is het eerste doel niet hetzelfde als in de 3 dagen ervoor (hooguit 1 uitzondering).
+    await a.hit('#modal [data-ac=balloon]'); await a.frames(3)
+    await a.ev("async()=>{const v=window.__vfr;for(const t of v.TILES)if(!v.TILE_ST[t.id])v.tileLoad(t).on=false;while(v.TILES.some(t=>v.TILE_ST[t.id].state==='loading'))await new Promise(r=>setTimeout(r,50))}")
+    for ac in ('balloon', 'glider', 'motor'):
+        d = []
+        for k in range(21): d.append(await a.ev("([ac,k])=>{const D=new Date(Date.UTC(2026,11,22+k)),m=window.__vfr.genDay(ac,D.getUTCFullYear()*1e4+(D.getUTCMonth()+1)*100+D.getUTCDate());return m?m.legs[0]:null}", [ac, k]))
+        same = [(k, d[k]) for k in range(len(d)) if d[k] in d[max(0, k - 3):k]]
+        ok(None not in d, f'{ac}: dag zonder uitdaging: {d}'); ok(len(same) <= 1 and len(set(d)) >= 9, f'{ac}: zelfde doel binnen 3 dagen: {same} · {d}')
+
+EXTRA_DET.append(('uitdaging van vandaag wisselt', d_day_variety))
 
 async def d_stars_fit(a):  # #31: eindmelding met 5 sterren + redenen past, ook liggend op een telefoon; slechtste geval: alles gemist met uitleg
     await a.hit('#modal [data-ac=motor]'); await a.frames(3)
@@ -4980,7 +5000,7 @@ async def d_og_image(a):  # #58 (4 dec): het linkvoorbeeld (og:image) bestaat, i
 EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
 
 d_refuse_turn.limiet = 540  # vliegt echt (sim-tijd): ±295 s op CI, te dicht op 360
-LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_stars_reachable, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
+LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_stars_reachable, d_day_variety, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
 
 if __name__ == '__main__':
     asyncio.run(main())
