@@ -3503,10 +3503,11 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     probe = "()=>{const v=window.__vfr,[x,n]=v.proj(5.85,51.83);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();const b=document.getElementById('info');return b.textContent}"
     await a.pg.goto(base + sep + 'easyvfr=1'); await a.wait(2500); await a.frames(3)
     if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
-    t = await a.ev(probe); ok('Inloggen met EasyVFR' in t, f'geen inlogknop in de sonde: {t[:160]}')
+    # #139 (22 dec): inloggen staat onder NOTAMs in ⚙, niet meer in elke sonde
+    t = await a.ev(probe); ok('EasyVFR' not in t, f'inlogregel nog in de sonde: {t[:160]}')
+    await a.hit('#btnPanel'); await a.frames(3); t = await a.ev("()=>document.getElementById('ntSrcRow').innerText"); ok('Inloggen met EasyVFR' in t and 'bewaren niets' in t, f'geen inlogregel onder NOTAMs in ⚙: {t}')
     if not await a.ev('()=>!!(window.crypto&&crypto.subtle)'):  # WebKit op http://127.0.0.1 (CI): geen crypto.subtle; echte gebruikers zitten op https
         print('    [d_easyvfr] geen crypto.subtle in deze testomgeving (http): inlogketen overgeslagen'); return
-    if await a.visible('#info button.more'): await a.hit('#info button.more')
     await a.hit('[data-evfr=login]')
     await a.pg.wait_for_function("()=>window.__vfr&&window.__vfr.NOTAM.src==='easyvfr'&&window.__vfr.NOTAM.st==='ok'", timeout=20000)
     try: await a.pg.wait_for_function("()=>{const m=document.getElementById('modal');return window.__vfr.MODE==='map'&&(!m||getComputedStyle(m).display==='none')&&!document.body.classList.contains('welcome')}", timeout=20000)  # 19 dec: geen vaste 1,5 s (CI desk: laadscherm duurt langer)
@@ -3526,10 +3527,10 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     st = await a.ev("()=>JSON.stringify({l:{...localStorage},s:{...sessionStorage},c:document.cookie,u:location.href})")
     ok('geheim' not in st and 'evfr=' not in st, f'token/code bewaard of in de URL: {st[:200]}')
     t = await a.ev(probe)
-    ok('Z0999/26' in t and '© EasyVFR · NOTAMbriefing.com · test' in t and 'Uitloggen bij EasyVFR' in t, f'EasyVFR-NOTAM/attributie niet in de sonde: {t[:300]}')
+    ok('Z0999/26' in t and '© EasyVFR · NOTAMbriefing.com · test' in t, f'EasyVFR-NOTAM/attributie niet in de sonde: {t[:300]}')
     ok(not await a.ev("()=>!!document.querySelector('#info .ntnote q i')"), 'HTML uit itemE als opmaak getoond')
     ok(await a.ev("()=>window.__vfr.NOTAM.drawn.includes('Z0999/26')"), 'EasyVFR-NOTAM niet als 3D-volume')
-    if await a.visible('#info button.more') and 'mini' in (await a.ev("()=>document.getElementById('info').className")): await a.hit('#info button.more')  # telefoon: sonde ingeklapt, eerst ▾ meer (zoals de gebruiker)
+    await a.hit('#btnPanel'); await a.frames(3); ok('jouw EasyVFR-account' in await a.ev("()=>document.getElementById('ntSrcRow').innerText"), '⚙ zegt niet dat de NOTAMs uit het eigen account komen')
     await a.hit('[data-evfr=logout]'); await a.frames(3)
     ok(any(f[0] == 'revoke' and f[2].get('token') == 'RT-geheim-1' for f in seen.get('form', [])) and await a.ev("()=>!window.__vfr.EVFR.tok&&window.__vfr.NOTAM.src!=='easyvfr'"), 'uitloggen: geen revoke of token nog in het geheugen')
     # verkeerde state (bv. een oude of vervalste terugkeer): geen tokenverzoek
@@ -3538,7 +3539,7 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     ok(len(seen.get('form', [])) == n0 and not await a.ev("()=>!!window.__vfr.EVFR.tok"), 'tokenverzoek bij een verkeerde state')
     await a.pg.goto(base); await a.wait(2000); await a.frames(2)
     if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
-    ok('Inloggen met EasyVFR' not in await a.ev(probe), 'inlogknop zonder ?easyvfr=1')
+    ok('EasyVFR' not in await a.ev("()=>document.getElementById('ntSrcRow').innerText"), 'inlogknop buiten luchtruim3d.nl zonder ?easyvfr=1')
 
 async def d_tap_volume(a):  # #140 (Christian 19 dec, mobiel vliegend): 'tik op TRA Maas/Waal → bovenaan info over Nieuw Milligen'. Oorzaak: alles langs de tiklijn werd
     # gesorteerd op ondergrens (hoog → laag) en het hoogste werd 'geselecteerd'. Klasse: een tik op een volume toont dát volume bovenaan en selecteert het
