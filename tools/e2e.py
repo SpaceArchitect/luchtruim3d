@@ -69,9 +69,13 @@ class App:
             await s.hit('#moreSet>summary')
         el = s.pg.locator(sel).first
         await el.wait_for(state='visible', timeout=8000)
+        b0 = await el.bounding_box()
         try: await el.scroll_into_view_if_needed(timeout=3000)
         except Exception: pass
         b = await el.bounding_box(); ok(b, f'{sel} heeft geen box')
+        # 22 dec (testpoort p7, vijf keer nagespeeld met een proef van 24×): na het scrollen stond het nieuwe beeld er nog niet (±1 frame per seconde zonder GPU) en de tik kwam op wat er vóór het
+        # scrollen stond (NOTAM-vinkje i.p.v. 'Verberg'). Een gebruiker tikt op wat hij ziet: eerst het gescrolde beeld laten tekenen.
+        if b0 and (abs(b0['x'] - b['x']) > .5 or abs(b0['y'] - b['y']) > .5): await s.frames(3)
         # 18 dec (CI p7: relaxmodus niet aan; zelfde klasse als fly() 'tik midden in de animatie'): tik pas als het element stilstaat (2 metingen gelijk, max 2 s),
         # zoals een gebruiker niet op een inschuivend paneel tikt. Lokaal (snel) zag je het nooit, op een trage runner wel.
         for _ in range(20):
