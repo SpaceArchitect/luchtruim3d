@@ -4466,6 +4466,7 @@ async def d_sombrero(a):  # easter egg (Christian 9 dec, vervangt de hoedentoren
         ok((await a.ev(S))['vis'], f'sombrero niet op {ac} binnen de 10 s')
     await a.ev("()=>{window.__vfr.SOMB.until=performance.now()-1}"); await a.frames(3)
     ok(not (await a.ev(S))['vis'], 'sombrero blijft na 10 s staan')
+for _i in range(24): EXTRA_DET.append((f'relaxproef {_i}', d_relax_chip))
 EXTRA_DET.append(('sombrero (easter egg)', d_sombrero))
 EXTRA_DET.append(('standaard: toeristen aan, hoedjes uit', d_defaults_toer_hats))
 EXTRA_DET.append(('generator overal in NL (vanaf de sonde)', d_gen_anywhere))
