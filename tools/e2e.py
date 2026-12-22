@@ -6,7 +6,7 @@ Vereist:  playwright (python). three.js 0.160 staat sinds 4 dec in vendor/.
 Alle bediening gaat via echte klikken/tikken (Playwright mouse/touchscreen/keyboard of CDP-touch),
 nooit element.click(). Alleen de opzet van een scenario (positie, doel) gebeurt via window.__vfr.
 """
-import asyncio, json, math, os, random, re, shutil, sys, tempfile, threading, http.server, functools, argparse
+import asyncio, json, time, math, os, random, re, shutil, sys, tempfile, threading, http.server, functools, argparse
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -131,6 +131,9 @@ async def new_app(p, b, form, url):
     kw['device_scale_factor'] = 1
     ctx = await b.new_context(**kw)
     await ctx.add_init_script("try{localStorage.setItem('l3d_keys_seen','1')}catch(e){}")  # sneltoetskaart alleen in d_keycard
+    # 22 dec: NOTAMs staan standaard aan; de echte lijst wisselt per uur → in de suite een verse lege lijst (elke andere uitslag zou van de dag afhangen). d_notam_* zetten hun eigen lijst op de pagina (gaat vóór).
+    async def _nms(rt): await rt.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'opgehaald': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'notams': []}))
+    await ctx.route('**/data/nms/**', _nms)
     pg = await ctx.new_page(); a = App(pg, form, ctx)
     if os.environ.get('E2E_CPU'):  # 18 dec: trage runner nabootsen (bv. E2E_CPU=6), alleen Chromium; vangt 'tik tijdens animatie'/vaste wachttijden
         try: await (await ctx.new_cdp_session(pg)).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['E2E_CPU'])})
@@ -3376,7 +3379,7 @@ EXTRA_DET.append(('briefing: luchtruim naast de route', d_route_near))
 
 async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klassen (grens 1 + ToS): (1) NOTAM die een volume noemt staat bij dat volume met nummer, tekst,
     # geldig-tijd, schema en opgehaald-tijd; (2) cirkel-NOTAM (UAS/vuurwerk) op de plek, niet ernaast; (3) verlopen = weg; (4) tekst uit de bron is tekst (geen HTML);
-    # (5) oud/niet op te halen → zeggen; (6) nooit 'FAA' of 'inactief'; (7) zonder ?notam=1 geen ophaalverzoek.
+    # (5) oud/niet op te halen → zeggen; (6) nooit 'FAA' of 'inactief'; (7) standaard aan, ?notam=0 = geen ophaalverzoek; (9) uit in ⚙ = volumes weg; (10) missie op eigen tijd: geen NOTAM van vandaag.
     import json as _j, datetime as _dt
     base = a.pg.url.split('#')[0]; sep = '&' if '?' in base else '?'
     tra = await a.ev("()=>window.__vfr.LAYERS.find(f=>f.layer==='TRA').ident")
@@ -3427,6 +3430,7 @@ async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klass
     await a.fly('glider')
     for alt, want in ((3000, False), (300, True)):
         xy = await a.ev("()=>window.__vfr.proj(5.85,51.83-0.045)")
+        await a.ev('()=>window.__vfr.misTimeOff()')  # niet in een vaste missie (die speelt op di 10:00, zie 10)
         await a.place(xy[0], xy[1], alt, 0, paused=False); await a.ev("()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident)}")
         q = await a.ev('''()=>new Promise(r=>{const v=window.__vfr;let k=0;const f=()=>{if(v.PAUSED||++k>240)r([v.PAUSED,(v.NOTICE||'').replace(/<[^>]+>/g,'')]);else requestAnimationFrame(f)};requestAnimationFrame(f)})''')
         got = q[0] and 'Z0902/26' in q[1]
@@ -3439,8 +3443,23 @@ async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klass
     a.errs[:] = [e for e in a.errs if 'ERR_FAILED' not in e and 'Failed to load' not in e]  # gesimuleerde storing
     req = []
     a.pg.on('request', lambda q: req.append(q.url) if '/data/nms/' in q.url else None)
-    await a.pg.unroute('**/data/nms/**'); await a.pg.goto(base); await a.wait(2000)
-    ok(not req and not await a.v('v.NOTAM.on'), f'zonder ?notam=1 toch opgehaald: {req[:2]}')
+    await a.pg.unroute('**/data/nms/**'); await a.pg.goto(base + sep + 'notam=0'); await a.wait(2000)
+    ok(not req and not await a.v('v.NOTAM.on'), f'met ?notam=0 toch opgehaald: {req[:2]}')
+    r = await open_with(doc(iso(_dt.timedelta(hours=-1))), 'x=1')
+    ok(req and r['st'] == 'ok' and 'Z0902/26' in r['box'], f'NOTAMs niet standaard aan: {r["st"]} {r["box"][:80]}')
+    ok(await a.ev("()=>{const c=document.getElementById('g_notam'),g=window.__vfr.ntGroup;if(!c||!g.visible)return false;c.click();const uit=!g.visible;c.click();return uit&&g.visible}"), 'NOTAM-volumes kunnen niet uit in ⚙')
+    # (11) trage verbinding: een sonde die al open staat, vult zich zodra de lijst er is
+    import asyncio as _as
+    await a.pg.unroute('**/data/nms/**')
+    async def slow(rt): await _as.sleep(6); await rt.fulfill(status=200, content_type='application/json', body=_j.dumps(doc(iso(_dt.timedelta(hours=-1)))))
+    await a.pg.route('**/data/nms/**', slow); await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.85,51.83);v.NOTAM.st='laden';v.notamLoad();Object.assign(v.PROBE,{x,n,user:true});v.showProbe()}")
+    ok('worden opgehaald' in await a.ev('()=>document.getElementById("info").textContent'), 'sonde zegt niet dat de NOTAMs nog komen')
+    await a.wait(8000); ok('Z0902/26' in await a.ev('()=>document.getElementById("info").textContent'), 'open sonde blijft op "NOTAMs worden opgehaald…" staan')
+    # (10) vaste missie (di 10:00) recht op de cirkel af: geen melding van vandaag
+    await a.ev('()=>{window.__vfr.PROBE.user=false}'); await a.fly('glider'); ok(await a.v('!!v.MIS_T0'), 'vaste missie draait niet op de missietijd: test zegt niets')
+    xy = await a.ev("()=>window.__vfr.proj(5.85,51.83-0.045)"); await a.place(xy[0], xy[1], 300, 0, paused=False); await a.ev("()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident)}")
+    await a.frames(60); n = await a.v('v.NOTICE') or ''
+    ok('NOTAM' not in n, f'NOTAM van vandaag in een missie op dinsdag 10:00: {n[:100]}')
 
 async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inloggen met EasyVFR'. Hele keten met nagebootste EasyVFR-servers, alleen via de knoppen:
     # sonde → Inloggen → authorize (PKCE S256) → callbackpagina → app wisselt de code (form-encoded, verifier past bij de challenge) → NOTAMs in de sonde met attributie.
