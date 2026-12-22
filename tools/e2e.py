@@ -138,6 +138,8 @@ async def new_app(p, b, form, url):
     # 22 dec: NOTAMs staan standaard aan; de echte lijst wisselt per uur → in de suite een verse lege lijst (elke andere uitslag zou van de dag afhangen). d_notam_* zetten hun eigen lijst op de pagina (gaat vóór).
     async def _nms(rt): await rt.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'opgehaald': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'notams': []}))
     await ctx.route('**/data/nms/**', _nms)
+    # #24: na een AIRAC-wissel opent de kaart met 'Wat is er veranderd?'; in de suite dus een lege lijst (anders hangt elke kaarttest van de datum af). d_airac_* zetten hun eigen lijst (gaat vóór).
+    await ctx.route('**/data/wijzigingen.txt', lambda rt: rt.fulfill(status=200, content_type='text/plain', body='#airac|00-2000|2000-01-01|\n'))
     pg = await ctx.new_page(); a = App(pg, form, ctx)
     if os.environ.get('E2E_CPU'):  # 18 dec: trage runner nabootsen (bv. E2E_CPU=6), alleen Chromium; vangt 'tik tijdens animatie'/vaste wachttijden
         try: await (await ctx.new_cdp_session(pg)).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['E2E_CPU'])})
@@ -4990,6 +4992,74 @@ async def main():
             elif st != 'OK': nfail += 1; print(f'  ✗ [{f}] {n}: {msg}')
     print(f'\nseed={seed}  screenshots in {SHOTS}')
     sys.exit(1 if nfail else 0)
+
+def wijz_nep(dagen=1, regels=None):  # nep-verschil met een ingangsdatum t.o.v. vandaag
+    import datetime as dt
+    old = next(l for l in open(os.path.join(ROOT, 'data', 'airspace.txt'), encoding='utf-8') if l.split('|')[1] == 'EHEH').strip().split('|')[11]
+    r = ['anders|EHEH|EINDHOVEN CTR//Bovengrens: 2000 ft → 3000 ft|LVNL Geoportaal|0:2000:' + old, 'nieuw|EHP29|Nieuw: EHP29 (verboden gebied) <b>.|LVNL Geoportaal|',
+         'weg|WEGERMEE|NEP TMA is vervallen.|LVNL Geoportaal|1500:2500:' + old, 'hand|EHLE3,EHLE4|Lelystad: andere tijden.|eAIP ENR 2.1|'] if regels is None else regels
+    return '\n'.join([f"#airac|99-2026|{dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=dagen)}|abc"] + r) + '\n'
+async def wijz_load(a, body):
+    await a.ctx.unroute('**/data/wijzigingen.txt'); await a.ctx.route('**/data/wijzigingen.txt', lambda rt: rt.fulfill(status=200, content_type='text/plain', body=body))
+    await a.pg.reload(); await a.wait(1800); await a.frames(2)
+JS_WIJZ = '()=>{const v=window.__vfr,W=window.__wj.WJ;return {on:W.on,i:W.i,foc:v.LAYERS.filter(f=>f.forceShow).map(f=>f.ident),dim:!!window.__wj.FOCUS,oud:W.grp.children.length,cam:v.controls.target.toArray(),txt:document.getElementById("tourTxt").innerText,h:(r=>r.width*r.height/innerWidth/innerHeight)(document.getElementById("tour").getBoundingClientRect())}}'
+
+async def d_airac_changes(a):  # #24: eerste keer de kaart na een AIRAC = langs elk gewijzigd gebied. Klassen: gebied niet in beeld, oude grens blijft hangen, luchtruim blijft gedimd, opent elke keer opnieuw
+    await wijz_load(a, wijz_nep()); await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    ok(await a.visible('#tour'), 'opent niet bij de eerste keer kaart na een AIRAC')
+    r = await a.ev(JS_WIJZ); ok('4 wijzigingen' in r['txt'], f"intro klopt niet: {r['txt']!r}")
+    await a.shot('wijz_intro'); cams = [r['cam']]
+    for i, (foc, oud, tekst) in enumerate([(['EHEH'], 2, 'Bovengrens: 2000 ft → 3000 ft'), (['EHP29'], 0, '<b>'), ([], 2, 'vervallen'), (['EHLE3', 'EHLE4'], 0, 'Lelystad')]):
+        await a.hit('#tourNext'); await a.wait(1900); await a.frames(3); r = await a.ev(JS_WIJZ)
+        ok(r['dim'] and sorted(r['foc']) == foc and r['oud'] == oud and tekst in r['txt'], f'stap {i + 2}: {r}')
+        ok(f'{i + 1}/4' in r['txt'], f"teller klopt niet: {r['txt']!r}")
+        ok(('streeplijn' in r['txt']) == bool(oud), f"stap {i + 2}: uitleg streeplijn klopt niet: {r['txt']!r}")
+        ok(r['h'] <= 1 / 3, f"stap {i + 2}: venster {r['h']:.0%} van het scherm")
+        if foc != [] or i == 0: ok(all(abs(p - q) > .5 for p, q in [(sum(cams[-1]), sum(r['cam']))]), f'stap {i + 2}: camera beweegt niet')
+        cams.append(r['cam']); m = await a.menus_open(); ok(len(m) <= 1, f"meerdere menu's open: {m}"); await a.shot(f'wijz_{i + 2}')
+    ok('Klaar' in await a.pg.inner_text('#tourNext'), 'laatste knop is niet Klaar')
+    await a.hit('#tourNext'); r = await a.ev(JS_WIJZ)
+    ok(not await a.visible('#tour') and not r['on'] and not r['dim'] and not r['foc'] and not r['oud'], f'na afloop blijft er iets staan: {r}')
+    await a.pg.reload(); await a.wait(1800); await a.frames(2); await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    ok(not await a.visible('#tour'), 'opent een tweede keer vanzelf')
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnWijz'); await a.frames(2)
+    ok(await a.visible('#tour') and 'Nieuw sinds' in await a.pg.inner_text('#tourTxt'), '⚙ → Wat is er veranderd? opent niet')
+    await a.hit('#tourNext'); await a.ev("()=>window.__vfr.setMode('fly','glider')"); await a.frames(3); r = await a.ev(JS_WIJZ)
+    ok(not r['on'] and not r['dim'] and not r['foc'], f'vliegen met gedimd luchtruim: {r}')
+    veel = [f'hand|EHEH|Regel {k}.|x|' for k in range(11)]; await wijz_load(a, wijz_nep(regels=veel)); await a.ev("()=>localStorage.removeItem('l3d_airac')")
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.ev('()=>window.__wj.wjGo(9)'); await a.frames(2); r = await a.ev(JS_WIJZ)
+    ok(all(f'Regel {k}.' in r['txt'] for k in (8, 9, 10)) and r['h'] <= 1 / 3, f'rest van een lange lijst ontbreekt: {r}')
+EXTRA_DET.append(('wat is er veranderd: langs elk gebied', d_airac_changes))
+
+async def d_notam_late(a):  # 22 dec: NOTAMs die pas binnenkomen als de sonde al dicht is, openden de sonde opnieuw en sloten zo de rondleiding (ook quiz en les). Klasse: laat antwoord van het netwerk verandert het scherm
+    go = asyncio.Event()
+    async def laat(rt): await go.wait(); await rt.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'opgehaald': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'notams': []}))
+    await a.ctx.route('**/data/nms/**', laat); await a.pg.reload(); await a.wait(1800); await a.frames(2); await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    ok('worden opgehaald' in await a.ev('()=>document.getElementById("info").textContent'), 'opzet: NOTAMs waren er al')
+    await a.ev('()=>window.__vfr.tourStart()'); await a.frames(2); go.set()
+    await a.pg.wait_for_function('()=>window.__vfr.NOTAM.st==="ok"', timeout=20000); await a.frames(3)
+    ok(await a.visible('#tour') and not await a.visible('#info'), 'late NOTAMs sluiten de rondleiding')
+EXTRA_DET.append(('late NOTAMs laten het scherm met rust', d_notam_late))
+
+async def d_airac_quiet(a):  # #24: geen rondleiding bij een leeg verschil, vóór de ingangsdatum, na 28 dagen, of voor wie hier nooit eerder was
+    async def kaart(t, body, knop):
+        await a.ev("()=>localStorage.removeItem('l3d_airac')"); await wijz_load(a, body); await a.hit('#modal [data-ac=map]'); await a.frames(2)
+        ok(not await a.visible('#tour'), f'{t}: rondleiding opent vanzelf'); ok(await a.ev("()=>!document.getElementById('wjRow').hidden") == knop, f'{t}: knop onder Over klopt niet')
+    await kaart('leeg', wijz_nep(regels=[]), True)
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnWijz'); await a.frames(2); t = await a.pg.inner_text('#tourTxt')
+    ok('geen luchtruim veranderd' in t and 'Klaar' in await a.pg.inner_text('#tourNext'), f'leeg verschil: {t!r}'); await a.hit('#tourNext'); ok(not await a.visible('#tour'), 'leeg: sluit niet')
+    await kaart('morgen', wijz_nep(-1), False); await kaart('oud', wijz_nep(29), False)
+    await a.ctx.add_init_script("try{if(!sessionStorage.x){localStorage.clear();sessionStorage.x=1}}catch(e){}"); await kaart('nieuwe bezoeker', wijz_nep(), True)
+    await a.pg.reload(); await a.wait(1800); await a.frames(2); await a.hit('#modal [data-ac=map]'); await a.frames(2); ok(not await a.visible('#tour'), 'nieuwe bezoeker: tweede bezoek opent toch')
+    if a.form != 'desk': return
+    import subprocess  # de tool zelf (nep-verschil en leeg verschil) en het echte bestand
+    p = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'airac_diff.py'), '--test'], capture_output=True, text=True); ok(p.returncode == 0, 'airac_diff --test: ' + p.stderr[-250:])
+    L = open(os.path.join(ROOT, 'data', 'wijzigingen.txt'), encoding='utf-8').read().strip().split('\n'); ids = {l.split('|')[1] for l in open(os.path.join(ROOT, 'data', 'airspace.txt'), encoding='utf-8')}
+    ok(re.match(r'#airac\|\d\d-\d{4}\|\d{4}-\d\d-\d\d\|', L[0]), f'kop wijzigingen.txt: {L[0]!r}')
+    for l in L[1:]:
+        f = l.split('|'); ok(len(f) == 5 and f[0] in ('nieuw', 'weg', 'anders', 'hand') and f[2] and f[3], f'regel klopt niet: {l[:80]!r}')
+        ok(f[0] == 'weg' or set(f[1].split(',')) <= ids, f'onbekend gebied in wijzigingen.txt: {f[1]}')
+EXTRA_DET.append(('wat is er veranderd: stil als het hoort', d_airac_quiet))
 
 async def d_og_image(a):  # #58 (4 dec): het linkvoorbeeld (og:image) bestaat, is 1200x630 en blijft licht (< 150 kB; was 405 kB)
     img = await a.ev('()=>document.querySelector("meta[property=\\"og:image\\"]").content')
