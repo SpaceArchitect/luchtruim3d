@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#1** AIRAC-wissel 24 dec (voorproef klaar) · 2. **#5/#101** A55-meting · 3. **#124** A3 LOD objecten · 4. **#46** NOTAMs: productietoegang · 5. **#103/#88b** missies: volgorde en campagne
+1. **#1** AIRAC-wissel 24 dec (voorproef klaar) · 2. **#148** ballonmissie 5 sterren · 3. **#140** tik = bovenaan = opgelicht · 4. **#130** route als PDF · 5. **#46/#139** NOTAMs voor iedereen + EasyVFR optioneel
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). **24 dec:** Lelystad-tijden schakelen vanzelf om (21 dec); daarna LE_OLD weghalen. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -17,13 +17,12 @@
 
 ## P1 — nu
 ### Bugs
-- **#140** · 1 SP · **Tik op een volume toont het verkeerde volume (vliegend)** — gebouwd 19 dec (PR 156, d_tap_volume): aangetikt = eerste zichtbare treffer bovenaan. Open: Christians test op mobiel na live. (Christian 19 dec)
-- **#101** · 1 SP · **fps A55** — melding + ▶ gaf 141–216 ms (9 dec), vermoedelijk door een nieuwe tekenstaat bij oplichten. Sinds #5 (21 dec) is oplichten dezelfde tekenstaat. Open: A55-meting; zo goed → schrappen.
-- **#5** · 1 SP · **Pieken na ▶ (A55: 25–42 ms)** — draw calls vliegend ±1150 → ±230 (21 dec, d_air_batch, grens 300). Open: A55-meting Christian (`?fps=1`); is het dan nog niet stabiel, dan opwarmen afmaken (initTexture, render zonder culling).
+- **#148** · 2 SP · **Ballonmissie: 5 sterren onmogelijk (uitdaging van 22 dec)** — het doel ligt in een dorp en is alleen onder 1000 ft te halen. Oorzaak: `balloonSim` staat < 1000 ft boven bebouwing toe binnen 1,2 km van het doel, de sterrentelling (`MLOW`) niet. Zelfde regel op beide plekken. Vangnet: elke (dag)missie, elk toestel: uitgevlogen planner-route haalt 5/5. (Christian 21 dec)
+- **#140** · 2 SP · **Tik op een volume: rest** — Christian 21 dec: ±9 van de 10 keer goed. Open: het bovenste volume in de sondelijst is niet altijd het volume dat oplicht. Eis: aangeraakt = bovenaan = opgelicht, in kaart én vliegen. Vangnet: d_tap_volume uitbreiden (selected === bovenste regel, honderden tikken, alle vormen).
 - **#124** · 2 SP · **Terrein laag bij de grond: A3** — A1+A2 en de zwevende bomen gebouwd 21 dec (d_ground_follows, d_trees_on_ground). Open: Christians blik op de A55; daarna A3: LOD objecten (bomen, huizen, herkenningspunten minder ver weg), samen met #5. (Christian 19 dec)
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md` (akkoord Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 - **#147** · 1 SP · **Testpoort draait dubbel** — dezelfde code werd bij PR → develop, develop en develop → main opnieuw getest (±45 min per keer). PR `claude/testpoort-dubbel` staat klaar. (Christian 21 dec)
-- **#130** · 1 SP · **Routeplanner: route opslaan/delen als PDF** — melding midden-onder, klikbeveiliging en 'Vorige route' klaar 12 dec; deellink bestaat al; PDF? Eerst vragen of de link volstaat. (issue 130)
+- **#130** · 3 SP · **Route delen: deellink én PDF** — Christian 21 dec: hij wil allebei. De deellink bestaat; open: de briefing als echte PDF (nu een HTML-bestand), ook op de telefoon. Vangnet: PDF opent, bevat disclaimer, AIRAC en alle stops. (issue 130)
 
 ### Epic — Heel NL
 - **#15** · 1 SP · **Missies heel NL** — open: Eelde/PJA (wacht op #13 live, 23 dec). Vangnet: mission_report --fly --ids.
@@ -57,7 +56,7 @@
 
 ### Epic — UI: less is more
 - **#98** · 1 SP · **Grote letters en hoog contrast** — besluit 9 dec: in ⚙ bovenaan op elk toestel, Aa weg (#99). Meting d_contrast (PR 77): alle UI-tekst ≥ 4,5:1. Open: randen vinkjes/segmenten ≥ 3:1 (1.4.11) meten.
-- **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, ✕ bij toestel wisselen op 320 px, labels aan de schermrand afgekapt, jargon in de sonde; daarna testpanel opnieuw.
+- **#81** · 3 SP · **Testpanel 6 dec: rest** — open: hoogtechip op de telefoon kapt af ('buiten U…', A55 21 dec), emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, ✕ bij toestel wisselen op 320 px, labels aan de schermrand afgekapt, jargon in de sonde; daarna testpanel opnieuw.
 - **#75** · 4 SP · **UI ≤ 33% ook op klein staand** (issue 39) — uitzondering 38% (< 360 px) vervalt (Christian 5 dec). Eerst meten wat op de SE het meest kost, dan kleiner, dan grens in t_overlap/d_ui_states naar 0.33 in dezelfde PR.
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
@@ -102,7 +101,7 @@
 
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
-- **#139** · 2 SP · **Inloggen met EasyVFR: rest** — gebouwd 19 dec achter `?easyvfr=1` (PR 156, d_easyvfr; API `docs/EASYVFR-API.md`), redirect staat (Christian). Open: Christians test op luchtruim3d.nl/?easyvfr=1 (inloggen vanuit de sonde, NOTAMs, uitloggen); daarna standaard tonen (UX-TESTEN); deeplink NOTAMbriefing-kaart (vraag aan Tim); met Live de TRA/TSA-status uit EasyVFR.
+- **#139** · 2 SP · **Inloggen met EasyVFR: standaard tonen** — inloggen werkt (Christian 21 dec). Zijn wens: iedereen ziet standaard de NOTAMs (#46), EasyVFR-login is optioneel extra. Na het inloggen NOTAMs vanzelf tonen, zonder eerst op de kaart te tikken; plek voor de knop volgens UX-TESTEN. Deeplink NOTAMbriefing-kaart: vraag ligt bij Tim. Vangnet: d_easyvfr.
 - **#46** · 3 SP · **NOTAM-laag: rest** — Christian 20 dec: ziet er goed uit, mag standaard aan. Wacht op productietoegang NMS: de data komt nu uit de testomgeving (KENNIS), die hoort niet onder een openbare site; tot dan `?notam=1`. Open: (1) antwoord FAA (mail 21 dec) → standaard aan; (2) schema (regel D) in 3D; (3) obstakels (gat #105); (4) NOTAMs in de routebriefing. Vangnet: d_notam_layer.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
