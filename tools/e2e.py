@@ -1758,7 +1758,7 @@ async def d_places_nl(a):  # #67 (5 dec): missies in het noorden konden geen ste
     ok(not r['dup'], f'dubbelzinnige plaatsnamen in de missiepool: {r["dup"]}')
 
 async def d_data_files(a):  # #17 (4 dec): datablokken uit data/*.txt, niet meer ingebakken. Alles geladen, niets leeg, pagina + data < 2 MB
-    r = await a.ev("()=>{const v=window.__vfr;return {keys:Object.keys(v.DATA),empty:Object.entries(v.DATA).filter(([k,t])=>t.trim().length<100).map(([k])=>k),inline:[...document.scripts].filter(e=>e.type==='text/plain').length,layers:v.LAYERS.length,hg:v.HG.length}}")
+    r = await a.ev("()=>{const v=window.__vfr;return {keys:Object.keys(v.DATA),empty:Object.entries(v.DATA).filter(([k,t])=>k==='wijzigingen'?!/^#airac\\|\\d\\d-\\d{4}\\|\\d{4}-\\d\\d-\\d\\d\\|/.test(t):t.trim().length<100)/* #24: alleen een kopregel = niets veranderd, geldig */.map(([k])=>k),inline:[...document.scripts].filter(e=>e.type==='text/plain').length,layers:v.LAYERS.length,hg:v.HG.length}}")
     ok(len(r['keys']) >= 8 and not r['empty'], f'datablokken ontbreken of zijn leeg: {r}')
     ok(r['inline'] == 0, f'nog {r["inline"]} ingebakken datablok(ken) in index.html')
     ok(r['layers'] > 100 and r['hg'] > 50, f'luchtruim/ENR 5.5 niet uit de data opgebouwd: {r}')
