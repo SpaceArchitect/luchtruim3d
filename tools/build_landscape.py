@@ -68,6 +68,9 @@ KEEP = {  # #141 (19 dec): osmium tags-filter levert ook de ledenwegen van een g
     'urban': lambda t: t.get('landuse') in ('residential', 'commercial', 'retail', 'industrial'),
     'forest': lambda t: t.get('landuse') == 'forest' or t.get('natural') == 'wood',
     'heath_sand': lambda t: t.get('natural') in ('heath', 'sand'),
+    'dune': lambda t: t.get('natural') == 'dune',
+    'apron': lambda t: t.get('aeroway') == 'apron',
+    'stadium': lambda t: t.get('leisure') == 'stadium',
 }
 
 
@@ -117,7 +120,7 @@ def main():
     CL = box(*km(x0, y0), *km(x1, y1)); D = load(o.region, o.src); out = {k: [] for k in ('osm', 'areadata', 'rwdata', 'pwdata', 'nl', 'borders')}
     # snelwegen per wegnummer, rivieren per naam
     roads, rivers = {}, {}
-    for k in ('motorways', 'rivers', 'urban', 'water', 'heath_sand', 'aeroways', 'power', 'places', 'junctions', 'bridges', 'towers'): D.setdefault(k, {'elements': []})
+    for k in ('motorways', 'rivers', 'urban', 'water', 'heath_sand', 'aeroways', 'power', 'places', 'junctions', 'bridges', 'towers', 'taxi', 'apron', 'stadium', 'watertower', 'windmill', 'lighthouse', 'chimney', 'cooling', 'hoog'): D.setdefault(k, {'elements': []})
     for el in D['motorways']['elements']:
         t = el.get('tags', {}); ref = (t.get('ref') or '').split(';')[0].replace(' ', '')
         if t.get('highway') == 'motorway' and ref: roads.setdefault(ref, []).append(LineString(way_km(el)))
@@ -145,6 +148,8 @@ def main():
         out['areadata'] += ring_lines('F', forest, min_km2=1.0, simp=.1)
     sand = unary_union([g for t, g in polys(D['heath_sand'], KEEP['heath_sand']) if t.get('natural') == 'sand']).intersection(CL)
     out['areadata'] += ring_lines('Z', sand, min_km2=.3)
+    dune = unary_union([g for t, g in polys(D['heath_sand'], KEEP['dune'])]).intersection(CL)
+    out['areadata'] += ring_lines('D', dune, min_km2=.3)  # #20: kustduinen als eigen klasse (de app negeert onbekende letters)
     if 'rail' in D:
         rl = linemerge(unary_union([LineString(way_km(e)) for e in D['rail']['elements'] if len(way_km(e)) > 1]).intersection(CL))
         for part in getattr(rl, 'geoms', [rl]):
@@ -156,6 +161,7 @@ def main():
             surf = 'grass' if t.get('surface') in ('grass', 'ground', 'dirt') else 'paved'
             w = re.sub(r'[^0-9.]', '', t.get('width', '')) or ''
             out['rwdata'].append(f"R||{surf}|{w}|||" + ' '.join(f"{p['lon']:.4f},{p['lat']:.4f}" for p in el['geometry']))
+    out['twdata'] = taxi(D, CL)
     # hoogspanning
     for el in D['power']['elements']:
         v = t = el.get('tags', {}).get('voltage', ''); hi = any(k in v for k in ('380000', '220000'))
@@ -179,7 +185,7 @@ def main():
     # #15 (18 dec): dorpen zonder bebouwingsvlak ≥ 1 km² (bv. De Cocksdorp) vielen weg; apart bewaard als missiedoel (plaatsen.txt 'v'), geen labels in de app
     villages = [v for v in vil if not inU(v)]
     out['places'] = {'cities': cities, 'towns': towns, 'villages': villages}
-    out['lm'] = landmarks(D, CL, rivers)
+    out['lm'] = landmarks(D, CL, rivers) + landmarks2(D, CL)
     for k, v in out.items(): print(k, len(v) if not isinstance(v, dict) else {a: len(b) for a, b in v.items()})
     json.dump(out, open(o.out or os.path.join(tempfile.gettempdir(), f'landscape-{o.region}.json'), 'w'), ensure_ascii=False)
     if o.write: write(out)
@@ -244,6 +250,60 @@ def landmarks(D, CL, rivers):
         if lo is None or h < 100 or not CL.contains(Point(km(lo, la))): continue
         if any(o[0] == 't' and abs(o[2] - lo) < .01 and abs(o[3] - la) < .007 for o in out): continue
         out.append(['t', t['name'], round(lo, 4), round(la, 4), round(h)])
+    return out
+
+
+def enc5(coords):  # lon/lat → delta ×1e5 (±1 m): taxibanen zijn te smal voor 1e4 (±10 m)
+    o, px, py = [], 0, 0
+    for lo, la in coords:
+        x, y = round(lo * 1e5), round(la * 1e5); o += [x - px, y - py]; px, py = x, y
+    return ','.join(map(str, o))
+
+
+def taxi(D, CL):
+    """#109: 'T|delta5' taxibaan (middenlijn) · 'P|delta5' platform (buitenrand). Taxibanen gekoppeld tot lange lijnen; snippers en opstelplekken vallen weg."""
+    out = []
+    ls = [LineString(way_km(e)) for e in D['taxi']['elements'] if e.get('tags', {}).get('aeroway') == 'taxiway' and len(way_km(e)) > 1]
+    g = linemerge(unary_union(ls).intersection(CL)) if ls else None
+    for part in (getattr(g, 'geoms', [g]) if g is not None and not g.is_empty else []):
+        if part.length >= .08: out.append('T|' + enc5(to_ll(part.simplify(.004))))
+    ap = [g for _, g in polys(D['apron'], KEEP['apron'])]
+    a = unary_union(ap).buffer(.004).buffer(-.004).intersection(CL) if ap else None
+    for q in (getattr(a, 'geoms', [a]) if a is not None and not a.is_empty else []):
+        if q.geom_type != 'Polygon' or q.area < .004: continue
+        q = q.simplify(.004)
+        if q.geom_type == 'Polygon' and not q.is_empty: out.append('P|' + enc5(to_ll(q.exterior)))
+    return out
+
+
+def _h(t):
+    m = re.match(r'^\s*([0-9]+(?:[.,][0-9]+)?)', t.get('height', ''))
+    return round(float(m.group(1).replace(',', '.'))) if m else 0
+
+
+def landmarks2(D, CL):
+    """#119: landelijke herkenningspunten. ['S', naam, lon, lat, lengte_m, breedte_m, koers°] stadion · ['H', naam, lon, lat, hoogte_m, kerk 0/1] gebouw/kerk ≥ 60 m ·
+    ['W', …, h] watertoren · ['M', naam, lon, lat] molen · ['V', …, h] vuurtoren · ['C', …, h] schoorsteen ≥ 75 m · ['K', …, h] koeltoren. h = 0: niet in OSM."""
+    out = []
+    def put(k, nm, lo, la, *r, d=.3):
+        if lo is None or not CL.contains(Point(km(lo, la))): return
+        x, y = km(lo, la)
+        if any(o[0] == k and math.hypot(km(o[2], o[3])[0] - x, km(o[2], o[3])[1] - y) < d for o in out): return
+        out.append([k, nm, round(lo, 5), round(la, 5), *r])
+    for t, g in sorted(polys(D['stadium'], KEEP['stadium']), key=lambda q: -q[1].area):
+        if g.area < .012 or not t.get('name'): continue
+        r = g.minimum_rotated_rectangle
+        if r.geom_type != 'Polygon': continue
+        c = list(r.exterior.coords); e = sorted(((math.dist(c[i], c[i + 1]), i) for i in range(2)), reverse=True); (L, i), (W, _) = e
+        put('S', t['name'], *ll(r.centroid.x, r.centroid.y), round(L * 1000), round(W * 1000), round(math.degrees(math.atan2(c[i + 1][0] - c[i][0], c[i + 1][1] - c[i][1])) % 180))
+    for el in sorted(D['hoog']['elements'], key=lambda e: -_h(e.get('tags', {}))):
+        t = el.get('tags', {}); h = _h(t)
+        if re.match(r'^[A-Z]{1,4}\d*[- ]?\d+([- ]\d+)?[a-z]?$', t.get('name', '')): continue  # windmolens die als gebouw getekend zijn ('GW07', 'N33-32'): die staan al in de windmolenlaag
+        if 60 <= h <= 250: put('H', t.get('name', ''), *_ctr(el), h, int(t.get('building') in ('church', 'cathedral', 'chapel', 'basilica') or t.get('amenity') == 'place_of_worship'), d=.4)
+    for lay, k, d in (('watertower', 'W', 1.0), ('lighthouse', 'V', 1.0), ('chimney', 'C', .5), ('cooling', 'K', .15)):
+        for el in D[lay]['elements']:
+            t = el.get('tags', {}); put(k, t.get('name', ''), *_ctr(el), _h(t), d=d)
+    for el in D['windmill']['elements']: put('M', el.get('tags', {}).get('name', ''), *_ctr(el), d=.12)
     return out
 
 
