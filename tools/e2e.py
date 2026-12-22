@@ -3466,6 +3466,9 @@ async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klass
     await a.pg.route('**/data/nms/**', slow); await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.85,51.83);v.NOTAM.st='laden';v.notamLoad();Object.assign(v.PROBE,{x,n,user:true});v.showProbe()}")
     ok('worden opgehaald' in await a.ev('()=>document.getElementById("info").textContent'), 'sonde zegt niet dat de NOTAMs nog komen')
     await a.wait(8000); ok('Z0902/26' in await a.ev('()=>document.getElementById("info").textContent'), 'open sonde blijft op "NOTAMs worden opgehaald…" staan')
+    # het vinkje laat zien of het aan of uit staat, zoals de andere soorten (het kleurblokje stond tussen vinkje en tekst → geen aan/uit te zien)
+    q = await a.ev("()=>{const s=i=>{const e=document.getElementById(i),l=document.querySelector(`label[for=${i}]`);return [getComputedStyle(l).backgroundColor,getComputedStyle(l).borderColor,l.previousElementSibling===e]},c=document.getElementById('g_notam'),an=s('g_ctr'),on=s('g_notam');c.click();const off=s('g_notam');c.click();return {an,on,off}}")
+    ok(q['on'][2] and q['on'] == q['an'] and q['on'][:2] != q['off'][:2], f'NOTAM-vinkje toont geen aan/uit zoals de andere: {q}')
     # 22 dec: 'Verberg' (relaxmodus) en 'CTR/TMA' halen ook de NOTAM-cilinders weg, 'Alles' zet ze terug
     q = await a.ev("()=>{const v=window.__vfr,o=[],B=k=>document.querySelector(`#segShow [data-v=${k}]`);for(const k of ['uit','alles','ctrtma','alles']){B(k).click();o.push(v.ntGroup.visible);}return o}")
     ok(q == [False, True, False, True], f'NOTAM-volumes bij Verberg/Alles/CTR-TMA/Alles: {q}')
