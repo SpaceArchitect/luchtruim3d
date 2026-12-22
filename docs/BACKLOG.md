@@ -22,7 +22,6 @@
 
 ### Epic — Heel NL
 - **#15** · 1 SP · **Missies heel NL** — open: Eelde/PJA (wacht op #13 live, 23 dec). Vangnet: mission_report --fly --ids.
-- **#16** · 2 SP · **Herkenningspunten heel NL: rest** — stadions, torens, molens, centrales zitten in PR 175. Open: Nelson Mandelabrug en Maasbrug Venlo; de Erasmusbrug heeft twee labels (tegel + toerisme). Vangnet: d_bridges/d_landmarks_nl. (Christian 26 nov)
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen.*
