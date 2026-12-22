@@ -18,8 +18,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: NOTAMs ophalen
         env:
-          NMS_CLIENT_ID: ${{ secrets.NMS_CLIENT_ID }}
-          NMS_CLIENT_SECRET: ${{ secrets.NMS_CLIENT_SECRET }}
+          # 22 dec (ticket INC0038487): zodra Christian de productiesleutels als secret zet, schakelt het ophalen vanzelf over; tot dan de testomgeving
+          NMS_CLIENT_ID: ${{ secrets.NMS_PROD_CLIENT_ID || secrets.NMS_CLIENT_ID }}
+          NMS_CLIENT_SECRET: ${{ secrets.NMS_PROD_CLIENT_ID && secrets.NMS_PROD_CLIENT_SECRET || secrets.NMS_CLIENT_SECRET }}
+          NMS_HOST: ${{ secrets.NMS_PROD_CLIENT_ID && (vars.NMS_PROD_HOST || 'https://api-nms.aim.faa.gov') || 'https://api-staging.cgifederal-aim.com' }}
         run: python3 tools/fetch_nms.py
       - name: Compact bestand voor de app (#46)
         run: python3 tools/build_notam_app.py notam/$(date -u +%F).json notam/app.json
