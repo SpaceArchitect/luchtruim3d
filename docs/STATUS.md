@@ -6,16 +6,15 @@
 - **main (21 dec ±22:15, app-code 7c93eca)**, ongewijzigd. `release/2026-12-22` = deze live-versie, al bewaard.
 
 ## Klaar, wacht op één telefoontest
-- **PR develop → main staat open, testpoort groen**: #46 NOTAMs standaard aan (productie-API), #148, #140, #130 PDF, #150, #152, #128, #81-chip, #147. Niet zelf live gezet: #140 (tikken) en #150 (camerahoek) raken touch. Na zijn ja: PR mergen, klaar (geen tweede testronde).
+- **PR 179 develop → main, testpoort groen**: #46 NOTAMs standaard aan (productie-API), #148, #140, #130 PDF, #150, #152, #128, #81-chip, #147, #155. Niet zelf live gezet: #140 (tikken) en #150 (camerahoek) raken touch. Na zijn ja: mergen, klaar (#147: geen tweede testronde).
 
-## Open / half af (concept-PR's, wachten op Christians blik; previews via raw.githack)
-- **PR 175 `claude/landschap`**: bomen, huizen, masten, taxibanen, herkenningspunten, heide, vervaging, horizon (`?bol=1`). Na akkoord: PR op 'ready', testpoort, merge, live.
-- **PR 176 `claude/103-missies`** · **PR 178 `claude/139-easyvfr`**. Alle drie zijn op de nachtbundel gezet.
+## Half af (wacht op Christians blik)
+- **PR 180 `claude/ochtend`** = develop + PR 175 landschap (`?bol=1` horizon, `?heide=a|b|c`) + PR 176 missies + PR 178 EasyVFR. Testpoort: @@180@@. Na akkoord op alles: PR 180 mergen, dan PR 179. Akkoord op een deel: alleen die losse PR op 'ready'.
 
 ## ❗ Wacht op Christian
-- **Nachtbundel** op de telefoon: tikken op volumes tijdens het vliegen, kaart laag kantelen, NOTAMs → "ja" = live.
-- PR 175 op de A55 met `?fps=1` (en `&bol=1`): mooi én soepel? Heide a, b of c? Horizon standaard aan?
-- PR 176 (missies) en PR 178 (EasyVFR in ⚙): akkoord?
+- [Eén preview met alles](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/ochtend/index.html?fps=1): tikken op volumes tijdens het vliegen, kaart laag kantelen → "ja" = PR 179 live.
+- Zelfde link op de A55: landschap mooi én soepel? Heide a, b of c? Horizon standaard aan? Missies en EasyVFR akkoord?
+- #88b: twee vragen in `docs/ONTWERP-88b.md`.
 - Antwoord van Tim over de kaartlink (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
