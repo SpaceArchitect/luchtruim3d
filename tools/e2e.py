@@ -3687,10 +3687,10 @@ async def d_landmarks_nl(a):  # #118/#119/#149/#109/#151 (22 dec): herkenningspu
     for k, nm, lo, la in (('S', 'Stadion Feijenoord', 4.5232, 51.8939), ('S', 'Thialf', 5.9425, 52.9388), ('V', 'Brandaris', 5.2142, 53.3603), ('V', 'Lange Jaap', 4.7264, 52.9555), ('S', 'GelreDome', 5.8928, 51.9628)):
         await a.ev(go, [lo, la, 8]); await a.frames(2)
         # trage machine (testpoort p7l 22 dec): de tegel kan ná de tik hierboven binnenkomen; de app moet het model dan zelf plaatsen
-        await a.ev("""async([k,lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);for(let t=0;t<100;t++){const m=v.LMK.mesh[k],M=m.instanceMatrix.array;for(let i=0;i<m.count;i++)if(Math.hypot(M[i*16+12]-x,-M[i*16+14]-n)<.15)return;await new Promise(r=>setTimeout(r,100));}}""", [k, lo, la])
+        await a.ev("""async([k,lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);for(let t=0;t<600;t++){const m=v.LMK.mesh[k],M=m.instanceMatrix.array;for(let i=0;i<m.count;i++)if(Math.hypot(M[i*16+12]-x,-M[i*16+14]-n)<.15)return;await new Promise(r=>setTimeout(r,100));}}""", [k, lo, la])
         r = await a.ev("""([k,nm,lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la),o=v.LMK.list.filter(q=>q.nm===nm&&q.k===k),m=v.LMK.mesh[k],T=new v.THREE_V3();let best=9;const M=m.instanceMatrix.array;for(let i=0;i<m.count;i++)best=Math.min(best,Math.hypot(M[i*16+12]-x,-M[i*16+14]-n));
           return [o.length,+best.toFixed(3),v.labels.filter(L=>L.isLmk===k&&L.el.textContent.includes(nm.replace('Vuurtoren ',''))).length]}""", [k, nm, lo, la])
-        ok(r[0] == 1 and r[1] < .15 and r[2] == 1, f'{nm}: {r[0]}× in de lijst, dichtstbijzijnde model {r[1]} km, {r[2]} labels')
+        ok(r[0] == 1 and r[1] < .15 and r[2] == 1, f'{nm}: {r[0]}× in de lijst, dichtstbijzijnde model {r[1]} km, {r[2]} labels; ' + str(await a.ev('()=>{const v=window.__vfr,L=v.LMK;return {at:L.at,dirty:L.dirty,doel:[v.controls.target.x,-v.controls.target.z],n:L.list.length,S:L.mesh.S.count,tegels:Object.entries(v.TILE_ST).map(([k,t])=>k+":"+t.state).join(" ")}}')))
     q = await a.ev("""()=>{const v=window.__vfr,o=[];for(const k in v.LMK.mesh)if(v.LMK.mesh[k].count>v.LMK.cap[k])o.push(k);const D=v.LMK.list.filter(p=>v.LMK.own.some(w=>Math.hypot(w[0]-p.x,w[1]-p.n)<.3)).map(p=>p.nm);return {o,D,own:v.LMK.own.length,n:v.LMK.list.length}}""")
     ok(not q['o'] and not q['D'] and q['own'] > 15 and q['n'] > 500, f'capaciteit overschreden of dubbel met eigen model: {q}')
     # (3) masten
