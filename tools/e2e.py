@@ -193,7 +193,7 @@ async def t_aircraft(a):
         alt0 = await a.v('v.PLANE.alt')
         if a.touch: await a.hold('#ctrl [data-k=arrowup]', 900)
         else:  # MSFS: ↓ = neus omhoog; ballon: ↑ = branden (besluit 23 nov)
-            kk = 'ArrowUp' if ac == 'balloon' else 'ArrowDown'; await a.pg.keyboard.down(kk); await a.wait(900); await a.pg.keyboard.up(kk)
+            kk = 'ArrowUp' if ac == 'balloon' else 'ArrowDown'; await a.pg.keyboard.down(kk); await a.wait(900); await a.frames(3); await a.pg.keyboard.up(kk)  # 22 dec: zonder GPU duurt een frame ±0,9 s; een toets moet minstens een paar frames ingedrukt zijn
         alt1 = await a.v('v.PLANE.alt')
         ok(alt1 > alt0 or await a.v('v.PAUSED'), f'{ac}: stijgen werkt niet ({alt0}->{alt1})')
         if ac != 'balloon':
@@ -1019,13 +1019,13 @@ async def d_msfs_keys(a):  # Christian 21 nov: W/↑ = neus omlaag, S/↓ = neus
         await a.place(st['x'], st['n'], 3000, st['hdg'], paused=False)
         await a.ev('()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);v.NOTICE="";v.PAUSED=false}')
         a0 = await a.v('v.PLANE.alt')
-        await a.pg.keyboard.down(key); await a.wait(700); await a.pg.keyboard.up(key)
+        await a.pg.keyboard.down(key); await a.wait(700); await a.frames(3); await a.pg.keyboard.up(key)  # frames: zie t_aircraft (22 dec)
         a1 = await a.v('v.PLANE.alt')
         ok((a1 - a0) * sign > 0, f'{key}: hoogte {a0:.0f}→{a1:.0f}, verwacht {"omhoog" if sign > 0 else "omlaag"}')
     ok(not any((await a.ev('()=>Object.entries(window.__vfr.keys).filter(([k,v])=>v).map(([k])=>k)'))), 'toets blijft hangen na loslaten')
     for key, sign in (('d', 1), ('a', -1)):
         await a.ev('()=>{window.__vfr.NOTICE="";window.__vfr.PAUSED=false}')
-        h0 = await a.v('v.PLANE.hdg'); await a.pg.keyboard.down(key); await a.wait(600); await a.pg.keyboard.up(key); h1 = await a.v('v.PLANE.hdg')
+        h0 = await a.v('v.PLANE.hdg'); await a.pg.keyboard.down(key); await a.wait(600); await a.frames(3); await a.pg.keyboard.up(key); h1 = await a.v('v.PLANE.hdg')
         ok(((h1 - h0 + 540) % 360 - 180) * sign > 1, f'{key}: koers {h0:.0f}→{h1:.0f}')
     await a.place(st['x'], st['n'], 3000, st['hdg'], paused=False)
     await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false}')
