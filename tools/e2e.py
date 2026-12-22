@@ -3429,16 +3429,16 @@ async def d_sonde_kort(a):  # #121 (Christian 9 dec: sonde-lade 'een hele muur t
     # Klassen: (1) elk gebied (elke soort in de data) heeft opengeklapt ≤ 220 tekens en één AIP-link naar de eAIP van deze AIRAC; (2) geen zin dubbel binnen één
     # sondeplek (TRA/TSA-uitleg één keer onderaan); (3) de variant staat echt in de lade (start via de URL).
     base = a.pg.url.split('#')[0].split('?')[0]
-    await a.pg.goto(base + '?t=wkday')  # #121 standaard sinds 12 dec
+    await a.pg.goto(base + '?t=wkday&aup=0')  # #121 standaard sinds 12 dec. aup=0: sinds 23 dec 00:00 staat de EAUP-regel aan (bron, uitgifte- en ophaaltijd zijn verplicht, dus langer); lengte daarvan in d_aup_status
     for _ in range(160):
         if await a.pg.evaluate("()=>!!window.__vfr&&!!window.__vfr.GATE&&!window.__vfr.GATE.on"): break
         await a.wait(250)
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
-    r = await a.ev("""()=>{const v=window.__vfr,bad=[],seen=new Set(),ed=encodeURIComponent(v.AIRAC.ed);const d=document.createElement('div');
-      for(const f of v.LAYERS){if(f.layer==='LFA')continue;const k=f.layer+(f.cls||'');if(seen.has(k))continue;seen.add(k);d.innerHTML=v.sondeKort(f,[f]);
+    r = await a.ev("""()=>{const v=window.__vfr,bad=[],ed=encodeURIComponent(v.AIRAC.ed);let seen;const d=document.createElement('div');
+      for(const min of [600,1140,120]){seen=new Set();v.CUSTOM={dow:2,min,hol:false};v.TIMEMODE='custom';v.applyTime();/* dag, avond (SUP 03/2022), nacht: de tekst hangt van de tijd af */for(const f of v.LAYERS){if(f.layer==='LFA')continue;const k=f.layer+(f.cls||'');if(seen.has(k))continue;seen.add(k);d.innerHTML=v.sondeKort(f,[f]);
         const body=[...d.querySelectorAll('p')].map(p=>p.textContent).join(' '),L=d.querySelectorAll('a.aipl');
-        if(body.length>220)bad.push(f.ident+': '+body.length+' tekens');if(L.length!==1||!L[0].href.startsWith('https://eaip.lvnl.nl/'+ed+'/eAIP/'))bad.push(f.ident+': AIP-link '+(L[0]&&L[0].href));}
-      const out=[];for(const [lo,la] of [[5.75,52.05],[5.39,51.45],[5.75,51.62],[6.0,52.4]]){const [x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();
+        if(body.length>220)bad.push(f.ident+': '+body.length+' tekens');if(L.length!==1||!L[0].href.startsWith('https://eaip.lvnl.nl/'+ed+'/eAIP/'))bad.push(f.ident+': AIP-link '+(L[0]&&L[0].href));}}
+      v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();const out=[];for(const [lo,la] of [[5.75,52.05],[5.39,51.45],[5.75,51.62],[6.0,52.4]]){const [x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();
         const it=[...document.querySelectorAll('#info details.item.kort')];if(!it.length)out.push(lo+','+la+': geen korte items');const ps=[...document.querySelectorAll('#info details.item.kort p:first-of-type')].map(p=>p.textContent).filter(t=>t.length>40);
         const dup=ps.filter((t,i)=>ps.indexOf(t)!==i&&!/^(Vóór binnenvliegen|Minstens 2 minuten|Oversteken alleen|Geen klaring nodig|Transponder aan|Militair: als)/.test(t));if(dup.length)out.push(lo+','+la+': dubbel '+dup[0].slice(0,50));
         if(document.querySelectorAll('#info a.aipl').length&&[...document.querySelectorAll('#info details[open] a.aipl')].some(l=>l.getBoundingClientRect().height<44))out.push('AIP-link < 44 px');if(document.querySelectorAll('#info .trats').length>1)out.push('TRA/TSA-uitleg meer dan één keer');}
@@ -3515,6 +3515,7 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
     ok(not g[1] and not z[1], 'gepland gebied gedimd')
     for need in ('Niet gepland', 'kan alsnog actief worden', 'Check zelf', 'opgehaald'):
         ok(need in n[0], f'niet gepland: sonde mist "{need}": {n[0][:200]}')
+    for k in ids: ok(len(r[k][0]) <= 400, f'{k}: EAUP-tekst te lang voor de korte sonde ({len(r[k][0])}): {r[k][0]}')
     ok(n[1] and n[2], f'niet gepland: gedimd {n[1]}, zichtbaar {n[2]} (moet allebei)')
     for k in ids:
         for t in (r[k][0], r[k][3]): ok('inactief' not in t.lower() and 'weet deze app niet' not in t, f'{k}: verboden/tegenstrijdige tekst: {t[:160]}')
