@@ -2235,9 +2235,9 @@ async def d_trees_around(a):  # #113 (Christian 9 dec, screenshot Deelen: 'ik zi
     # en bomen groeiden pas vanaf 35% van de straal → onder en naast het toestel klein of weg. Klasse: vliegend staan bomen onder het toestel en tot 2 km opzij
     # op ≥ 90% grootte, en vóór je tot 5 km (zelfde vorm als de shader: 1 − smoothstep(fade, 1, afstand/straal)).
     await a.fly('glider'); await a.frames(3)
-    r = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(5.90,52.06);v.NOTICE='';v.PAUSED=true;v.PLANE.x=x;v.PLANE.n=n;v.PLANE.alt=1500;v.PLANE.hdg=75;v.forestTick(true);
+    r = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(5.90,52.06);v.NOTICE='';v.PAUSED=true;v.PLANE.x=x;v.PLANE.n=n;v.PLANE.alt=1500;v.PLANE.hdg=75;v.chase(0,true);v.forestTick(true);
       const c=v.FU.uTC.value,R=v.FU.uTN.value*0.5*v.FU.uTSp.value,f=v.FU.uTF?v.FU.uTF.value:0.35,h=75*Math.PI/180,sm=(e0,e1,t)=>{t=Math.min(1,Math.max(0,(t-e0)/(e1-e0)));return t*t*(3-2*t)};
-      const S=(dx,dn)=>{const d=Math.hypot(x+dx-c.x,n+dn-c.y)/R;return +(1-sm(f,1,d)).toFixed(2)};
+      const S=(dx,dn)=>{const D=Math.hypot(x+dx-c.x,n+dn-c.y),F=v.FAR3,ver=D>F.r0?sm(F.r0,F.r1,D)*(1-sm(F.tf,1,D/(F.N*.5*F.sp))):0;return +Math.max(1-sm(f,1,D/R),ver).toFixed(2)};/* 22 dec: ook de verre laag (treesX) telt */
       return {onder:S(0,0),links:S(-2*Math.cos(h),2*Math.sin(h)),rechts:S(2*Math.cos(h),-2*Math.sin(h)),voor5:S(5*Math.sin(h),5*Math.cos(h)),R:+R.toFixed(1)}}""")
     ok(min(r['onder'], r['links'], r['rechts']) >= .9 and r['voor5'] >= .6, f'bomen rond het toestel te klein of weg: {r}')
 
@@ -3976,7 +3976,7 @@ async def d_trees_on_ground(a):  # #124 (Christian 20 dec, 350 ft bij Best: bome
     for ex in (6, 2):
         await a.ev('(e)=>{const i=document.getElementById("exag");i.value=e;i.dispatchEvent(new Event("input"))}', ex)
         for nm, lo, la, lim in (('Best', 5.39, 51.51, 1), ('Flevoland', 5.55, 52.45, 1), ('Veluwe', 5.85, 52.05, 5)):
-            r = await a.ev("""([lo,la])=>{const v=window.__vfr,[x0,n0]=v.proj(lo,la);Object.assign(v.PLANE,{x:x0,n:n0,alt:350,hdg:0});v.fgTick();v.forestTick();const F=v.FG,fg=v.fineGround,E=v.EXAG,c=F.cell,ox=fg.position.x-F.S/2,on=-fg.position.z-F.S/2;
+            r = await a.ev("""([lo,la])=>{const v=window.__vfr,[x0,n0]=v.proj(lo,la);Object.assign(v.PLANE,{x:x0,n:n0,alt:350,hdg:0});v.chase(0,true);v.fgTick();v.forestTick();const F=v.FG,fg=v.fineGround,E=v.EXAG,c=F.cell,ox=fg.position.x-F.S/2,on=-fg.position.z-F.S/2;
               const surf=(x,n)=>{const i=Math.floor((x-ox)/c),j=Math.floor((n-on)/c),u=(x-ox)/c-i,w=(n-on)/c-j,X=ox+i*c,N=on+j*c,H=(p,q)=>v.terrM(p,q),hb=H(X,N),hc=H(X+c,N),hd=H(X+c,N+c),ha=H(X,N+c);return (w>=u?hb+u*(hd-ha)+w*(ha-hb):hb+u*(hc-hb)+w*(hd-hc))+fg.position.y/E*1000;};
               const tr=v.trees.position.y/E*1000,U=v.FU,N=U.uTN.value,sp=U.uTSp.value,cx=U.uTC.value.x,cn=U.uTC.value.y;let mx=0,k=0;
               for(let i=0;i<N;i+=5)for(let j=0;j<N;j+=5){const x=cx+(i-N/2+.5)*sp,n=cn+(j-N/2+.5)*sp;if(Math.abs(x-fg.position.x)>F.S/2-c||Math.abs(n+fg.position.z)>F.S/2-c)continue;k++;mx=Math.max(mx,Math.abs(v.terrM(x,n)+tr-surf(x,n)));}

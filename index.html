@@ -1166,7 +1166,7 @@ const treeGeoN=treeCells(treeSets([[...tubeT(3,.07,.06,0,.2,0),...coneT(8,.5,.14
    > 4 km verschuift). Loopt in elkaar over met de laag ervoor; daarna is het bos alleen nog kleur. */
 const FAR3={N:80,sp:.42,size:48,c:new THREE.Vector2(1e9,1e9),rt:new THREE.WebGLRenderTarget(1024,1024,{depthBuffer:false,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),u:{value:new THREE.Vector3(0,0,48)},r0:4.2,r1:5.6,w:1.6,h:1.6,tf:.7,far:4},
 /* 22 dec (Christian: 'objecten tot aan de horizon tekenen'): vierde laag van 12 tot 45 km, één brede vorm per 1,3 km uit een kaart van 100 km. Eén draw call. */
- FAR4={N:72,sp:1.3,size:100,c:new THREE.Vector2(1e9,1e9),rt:new THREE.WebGLRenderTarget(1024,1024,{depthBuffer:false,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),u:{value:new THREE.Vector3(0,0,100)},r0:11.5,r1:15.5,w:7,h:1.9,tf:.8,far:9};
+ FAR4={N:72,sp:1.3,size:100,c:new THREE.Vector2(1e9,1e9),rt:new THREE.WebGLRenderTarget(1024,1024,{depthBuffer:false,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),u:{value:new THREE.Vector3(0,0,100)},r0:11.5,r1:15.5,w:4,h:1.35,tf:.8,far:9};
 const treeMk=(near,far3)=>{const m=new THREE.MeshBasicMaterial({side:near?THREE.FrontSide:THREE.DoubleSide});m.userData.terr=1;
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,TU,FU,far3?{uTSp:{value:far3.sp},uTN:{value:far3.N},uFM:{value:far3.rt.texture},uFB:far3.u,uTF:{value:far3.tf}}:{});
   sh.vertexShader=TGLSL+'\n'+LCGLSL.replace(/\nvec3 lcDetail[\s\S]*$/,'')+`\n#define TN ${near?TREE_NEAR:far3?far3.N:FOREST.N}.0\n#define RN ${far3?(far3.r0/far3.sp).toFixed(3):(TREE_NEAR*.5*.96).toFixed(2)}
