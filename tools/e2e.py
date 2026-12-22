@@ -4939,11 +4939,11 @@ async def d_bridge_near_first(a):  # #84 (Christian 5 dec, #39 punt 3): alle bru
         await a.ev('([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x-6,9,-n+9);v.controls.update()}', [lo, la]); await a.frames(6)
         r = await a.ev("""()=>{const v=window.__vfr,W=innerWidth,H=innerHeight,cam=v.camera,P=new v.THREE.Vector3();
           const br=v.labels.filter(L=>L.isLm&&L.el.textContent.includes('🌉')).map(L=>{P.copy(L.pos3());const d=P.distanceTo(cam.position);P.project(cam);return {L,d,sx:(P.x+1)/2*W,sy:(1-P.y)/2*H,on:P.z<1}}).filter(o=>o.on&&o.sx>20&&o.sx<W-20&&o.sy>60&&o.sy<H-40);
-          const shown=br.filter(o=>o.L.show);if(br.length<2||!shown.length)return null;br.sort((p,q)=>p.d-q.d);const n0=br[0];if(n0.L.show)return [n0.L.el.textContent,Math.round(n0.d*10)/10,true,false,0];
+          const shown=br.filter(o=>o.L.show);if(br.length<2||!shown.length)return null;br.sort((p,q)=>p.d-q.d);const n0=br[0];/* 22 dec: < 1 km verschil = even dichtbij; dan blijft het label dat er al stond (tegen knipperen) */if(br.some(o=>o.L.show&&o.d<n0.d+1))return [n0.L.el.textContent,Math.round(n0.d*10)/10,true,false,0];
           const far=Math.max(...shown.map(o=>o.d));if(n0.d>=far)return null;const w=n0.L.w||80,h=n0.L.h||16,r0={left:n0.sx-w/2,right:n0.sx+w/2,top:n0.sy-h/2,bottom:n0.sy+h/2};
           const blocked=[...v.labels.filter(L=>(L.isAir||L.isPin||L.isGoal)&&L.show).map(L=>L.el),...document.querySelectorAll('#info,.banner,header,#compass,#modal .box')].some(e=>e!==n0.L.el&&getComputedStyle(e).display!=='none'&&(()=>{const q=e.getBoundingClientRect();return q.width>0&&q.left<r0.right+4&&q.right>r0.left-4&&q.top<r0.bottom+4&&q.bottom>r0.top-4})());
-          return [n0.L.el.textContent,Math.round(n0.d*10)/10,false,blocked,shown.length]}""")
-        if r and not r[2] and not r[3] and r[4] > 0: bad.append(f'{lo},{la}: dichtste brug {r[0]} ({r[1]}) zonder label, wel {r[4]} verder weg')
+          const ov=v.labels.filter(L=>L.show&&L!==n0.L).filter(L=>{const q=L.el.getBoundingClientRect();return q.left<r0.right+4&&q.right>r0.left-4&&q.top<r0.bottom+4&&q.bottom>r0.top-4}).map(L=>[L.el.textContent,L.prio,+(L.d||0).toFixed(1)]);return [n0.L.el.textContent,Math.round(n0.d*10)/10,false,blocked,shown.length,[ov,n0.L.prio,n0.L.d,!!n0.L.ok,[n0.sx,n0.sy,w,h].map(Math.round)]]}""")
+        if r and not r[2] and not r[3] and r[4] > 0: bad.append(f'{lo},{la}: dichtste brug {r[0]} ({r[1]}) zonder label, wel {r[4]} verder weg; erop: {r[5]}')
     ok(not bad, f'brug dichtbij verliest het label van een brug verder weg (#84): {bad}')
 
 async def d_bridges(a):  # Christian 21 nov: "bij Maas en Waal mis ik bruggen" → snelweg × grote rivier
