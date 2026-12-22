@@ -142,7 +142,7 @@ async def run(layer, name, form, fn, a):
     try:
         print(f'  … [{form}] {name}', flush=True)  # voortgang: een hangende test is in de CI-log te zien (4 dec)
         async def body(): await fn(a); await a.no_errs(name); await a.sane()
-        try: await asyncio.wait_for(body(), TEST_TIMEOUT)
+        try: await asyncio.wait_for(body(), getattr(fn, 'limiet', TEST_TIMEOUT))
         except asyncio.TimeoutError: raise AssertionError(f'test hangt: niet klaar binnen {getattr(fn, 'limiet', TEST_TIMEOUT)} s' + (f', laatste stap: {a.at}' if getattr(a, 'at', '') else ''))  # 18 dec (PR 152 hing zonder plek): a.at = waar de test was
         RES[layer].append((form, name, 'OK', ''))
     except Exception as e:
