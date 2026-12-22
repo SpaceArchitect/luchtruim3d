@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = 'origin/data/eaip'
 PAGE = {'CTR': 'ENR 2.1', 'TMA': 'ENR 2.1', 'CTA': 'ENR 2.1', 'ATZ': 'ENR 2.2', 'RMZ': 'ENR 2.2', 'TMZ': 'ENR 2.2',
         'P': 'ENR 5.1', 'R': 'ENR 5.1', 'D': 'ENR 5.1', 'TRA': 'ENR 5.2', 'TSA': 'ENR 5.2', 'UAS': 'ENR 5.2',
-        'PJA': 'ENR 5.5', 'GLD': 'ENR 5.5', 'CLIMB': 'ENR 5.5'}
+        'LFA': 'ENR 5.2', 'PJA': 'ENR 5.5', 'GLD': 'ENR 5.5', 'CLIMB': 'ENR 5.5'}
 
 
 def show(path):
@@ -55,8 +55,6 @@ def main():
     air = [l.split('|') for l in open(os.path.join(ROOT, 'data', 'airspace.txt'), encoding='utf-8').read().strip().split('\n')]
     for f in air:
         L, ident, name = f[0], f[1], f[2]
-        if L == 'LFA':
-            continue
         ic = ident[:4]
         if L in ('CTR', 'ATZ') and ic in ad:
             page, anchor = f'AD 2 {ic} 1', 'AD2.17_TITLE'
@@ -66,7 +64,8 @@ def main():
         nm = re.sub(r'\s+\d+[A-Z]?$', '', name).strip()
         base = re.sub(r'^(RMZ|TMZ|ATZ)\s+', '', nm)
         if L in ('CTR', 'TMA', 'CTA', 'RMZ', 'TMZ', 'ATZ'):  # naam eerst: de ICAO-code staat overal op de pagina (eerste treffer = bovenaan)
-            cands = [name, f'{base} {L}', f'{L} {base}', nm, nm.replace(' sector', ''), base]
+            cands = [name, f'{base} {L}', f'{L} {base}', nm, nm.replace(' sector', ''), base] + ([ident] if len(ident) > 4 else [])  # #152: RMZ Budel A/B staan er alleen als ident
+            if L == 'RMZ' and re.match(r'^RMZ \S+ [AB]$', name): cands.insert(0, ident)
         else:
             cands = [ident, name, nm, nm.replace(' sector', '')]
         ph = next((c for c in cands if c and len(c) > 3 and found(t, c)), '')
