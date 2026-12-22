@@ -73,8 +73,8 @@ class App:
         try: await el.scroll_into_view_if_needed(timeout=3000)
         except Exception: pass
         b = await el.bounding_box(); ok(b, f'{sel} heeft geen box')
-        # 22 dec (testpoort p7, vijf keer nagespeeld met een proef van 24×): na het scrollen stond het nieuwe beeld er nog niet (±1 frame per seconde zonder GPU) en de tik kwam op wat er vóór het
-        # scrollen stond (NOTAM-vinkje i.p.v. 'Verberg'). Een gebruiker tikt op wat hij ziet: eerst het gescrolde beeld laten tekenen.
+        # 22 dec: na het scrollen eerst het beeld laten tekenen (±1 frame per seconde zonder GPU); een gebruiker tikt ook op wat hij ziet.
+        # Let op: dit verklaart de rode relaxmelding niet helemaal (tik kwam op het NOTAM-vinkje i.p.v. 'Verberg', daarna nog 2 van 24); d_relax_chip legt plaats en scrollstand vast.
         if b0 and (abs(b0['x'] - b['x']) > .5 or abs(b0['y'] - b['y']) > .5): await s.frames(3)
         # 18 dec (CI p7: relaxmodus niet aan; zelfde klasse als fly() 'tik midden in de animatie'): tik pas als het element stilstaat (2 metingen gelijk, max 2 s),
         # zoals een gebruiker niet op een inschuivend paneel tikt. Lokaal (snel) zag je het nooit, op een trage runner wel.
@@ -1696,7 +1696,7 @@ async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodu
     await a.hit('#btnPanel')
     try: await a.pg.wait_for_function("()=>{const e=document.querySelector('#segShow [data-v=uit]');return e&&e.getBoundingClientRect().width>0}", timeout=3000)  # 18 dec: niet vast 300 ms (trage CI-runner)
     except Exception: pass
-    await a.ev('''()=>{window.__ev=[];const t0=performance.now();for(const k of ["pointerdown","pointerup","pointercancel","touchstart","touchend","touchcancel","click","contextmenu","scroll"])addEventListener(k,e=>{const t=e.target;__ev.push([k,Math.round(performance.now()-t0),t&&(t.id||(t.dataset&&t.dataset.v)||t.className||t.tagName)+"",window.__vfr.RELAX])},true)}''')
+    await a.ev('''()=>{window.__ev=[];const t0=performance.now();for(const k of ["pointerdown","pointerup","pointercancel","touchstart","touchend","touchcancel","click","contextmenu","scroll"])addEventListener(k,e=>{const t=e.target;__ev.push([k,Math.round(performance.now()-t0),t&&(t.id||(t.dataset&&t.dataset.v)||t.className||t.tagName)+"",e.clientY|0,Math.round(document.getElementById("panel").scrollTop),Math.round(document.querySelector("#segShow [data-v=uit]").getBoundingClientRect().y)])},true)}''')
     await a.hit('#segShow [data-v=uit]' if await a.visible('#segShow [data-v=uit]') else 'label[for=optRelax]');   # #99: Luchtruim → Uit
     # de melding staat er 4 s: meteen kijken (op een trage machine was hij al weg vóór de controle), los van het sluiten van ⚙
     vis = lambda: a.ev('()=>{const c=document.getElementById("relaxChip"),r=c.getBoundingClientRect();return getComputedStyle(c).display!=="none"&&+getComputedStyle(c).opacity>.05&&r.width>0}')
@@ -1704,7 +1704,7 @@ async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodu
     try: await a.pg.wait_for_function('()=>window.__vfr.RELAX===true', timeout=5000)
     except Exception: pass
     ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"; toestand: ' + str(await a.ev('''()=>{const v=window.__vfr,e=document.querySelector("#segShow [data-v=uit]"),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-        return {box:[r.x,r.y,r.width,r.height].map(Math.round),op:h&&(h.id||h.className||h.tagName),paneel:!document.getElementById('panel').classList.contains('hidden'),melding:v.NOTICE.slice(0,80),mode:v.MODE,nt:v.NOTAM&&v.NOTAM.st,ev:(window.__ev||[]).slice(-14)}}''')))
+        return {ev:(window.__ev||[]).map(e=>e.join(' ')).join('|'),box:[r.x,r.y,r.width,r.height].map(Math.round),op:h&&(h.id||h.className||h.tagName),paneel:!document.getElementById('panel').classList.contains('hidden'),melding:v.NOTICE.slice(0,80),mode:v.MODE,nt:v.NOTAM&&v.NOTAM.st}}''')))
     seen = await vis(); await a.hit('#btnPanel')
     ok(seen, 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
     await a.wait(5200); await a.frames(2)
