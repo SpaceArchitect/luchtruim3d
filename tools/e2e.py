@@ -2285,11 +2285,47 @@ async def d_trees_around(a):  # #113 (Christian 9 dec, screenshot Deelen: 'ik zi
     # en bomen groeiden pas vanaf 35% van de straal → onder en naast het toestel klein of weg. Klasse: vliegend staan bomen onder het toestel en tot 2 km opzij
     # op ≥ 90% grootte, en vóór je tot 5 km (zelfde vorm als de shader: 1 − smoothstep(fade, 1, afstand/straal)).
     await a.fly('glider'); await a.frames(3)
-    r = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(5.90,52.06);v.NOTICE='';v.PAUSED=true;v.PLANE.x=x;v.PLANE.n=n;v.PLANE.alt=1500;v.PLANE.hdg=75;v.chase(0,true);v.forestTick(true);
-      const c=v.FU.uTC.value,R=v.FU.uTN.value*0.5*v.FU.uTSp.value,f=v.FU.uTF?v.FU.uTF.value:0.35,h=75*Math.PI/180,sm=(e0,e1,t)=>{t=Math.min(1,Math.max(0,(t-e0)/(e1-e0)));return t*t*(3-2*t)};
-      const S=(dx,dn)=>{const D=Math.hypot(x+dx-c.x,n+dn-c.y),F=v.FAR3,ver=D>F.r0?sm(F.r0,F.r1,D)*(1-sm(F.tf,1,D/(F.N*.5*F.sp))):0;return +Math.max(1-sm(f,1,D/R),ver).toFixed(2)};/* 22 dec: ook de verre laag (treesX) telt */
-      return {onder:S(0,0),links:S(-2*Math.cos(h),2*Math.sin(h)),rechts:S(2*Math.cos(h),-2*Math.sin(h)),voor5:S(5*Math.sin(h),5*Math.cos(h)),R:+R.toFixed(1)}}""")
+    r = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(5.90,52.06);v.NOTICE='';v.PAUSED=true;v.PLANE.x=x;v.PLANE.n=n;v.PLANE.alt=1500;v.PLANE.hdg=75;v.chase(0,true);v.forestTick(true);const L=(%s)(v),h=75*Math.PI/180;
+      const S=(dx,dn)=>+Math.max(L.F(x+dx,n+dn),L.X(x+dx,n+dn)).toFixed(2);
+      return {onder:S(0,0),links:S(-2*Math.cos(h),2*Math.sin(h)),rechts:S(2*Math.cos(h),-2*Math.sin(h)),voor5:S(5*Math.sin(h),5*Math.cos(h))}}""" % JS_TREE_LOD)
     ok(min(r['onder'], r['links'], r['rechts']) >= .9 and r['voor5'] >= .6, f'bomen rond het toestel te klein of weg: {r}')
+
+# hoeveel elke bomenlaag op een plek tekent (0–1), met de formules en getallen uit de shader zelf (TREE_LOD: GLSL → JS)
+JS_TREE_LOD = """v=>{const ss=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)},U=v.FU,js=v.TREE_LOD.replace(/vec2 pick.*\\n/,'').replace(/float (\\w+)\\(vec2 (\\w)\\)\\{/g,'const $1=$2=>{').replace(/abs|max/g,m=>'Math.'+m)
+   .replace(/length\\(p-uTL\\.xy\\)/g,'Math.hypot(p.x-uTL.x,p.y-uTL.y)').replace(/cheb\\(p-uTC\\)/g,'cheb({x:p.x-uTC.x,y:p.y-uTC.y})');
+  const f=new Function('smoothstep','uTL','uTC',js+';return {sF,sX,sH}')(ss,U.uTL.value,U.uTC.value),P=(x,y)=>({x,y});
+  return {F:(x,n)=>f.sF(P(x,n)),X:(x,n)=>(1-f.sF(P(x,n)))*f.sX(P(x,n)),H:(x,n)=>(1-f.sX(P(x,n)))*f.sH(P(x,n))}}"""
+
+async def d_trees_steady(a):  # #158 (Christian 22 dec, A55: bomen verschijnen en verdwijnen in beeld, x30). Klassen: (1) een boom wisselt in beeld hooguit één keer; (2) de lagen
+    # vullen elkaar aan, dus geen gat bij een laagwissel; (3) niets verandert dichter dan 7 km bij de camera; (4) de boskaart dekt het hele veld, ook vlak vóór een nieuwe kaart; (5) shaders compileren.
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""()=>{const v=window.__vfr,F=v.FOREST,[x0,n0]=v.proj(5.55,51.75);v.PAUSED=true;v.NOTICE='';const bad=[],add=s=>{if(bad.length<8)bad.push(s)};let seen=0;
+      for(const [hdg,alt] of [[20,1500],[110,4500]]){const h=hdg*Math.PI/180,sx=Math.sin(h),cx=Math.cos(h),st=new Map(),V=.0514*30;/* 100 kt x30, km/s */
+        for(let t=0;t<=60;t+=.25){Object.assign(v.PLANE,{x:x0+sx*V*t,n:n0+cx*V*t,alt,hdg,bank:0,pitch:0});v.chase(0,true);
+          const D=Math.hypot(v.PLANE.x-v.camera.position.x,v.PLANE.n+v.camera.position.z),q=Math.min(4.8,D+2)/D,ex=v.camera.position.x+(v.PLANE.x-v.camera.position.x)*q,en=-v.camera.position.z+(v.PLANE.n+v.camera.position.z)*q;
+          if(t===0)v.forestTick();else{v.FU.uTC.value.set(ex,en);v.FU.uTL.value.x=v.camera.position.x;v.FU.uTL.value.y=-v.camera.position.z;}
+          if(t===0&&Math.hypot(v.FU.uTC.value.x-ex,v.FU.uTC.value.y-en)>.01)add('midden van het bomenveld anders dan verwacht');
+          const L=(%s)(v),cX=v.camera.position.x,cN=-v.camera.position.z;
+          for(let i=0;i<260;i++){const along=(i*.3713)%%1*45,lat=((i*.6180)%%1-.5)*12;/* vaste plekken op de baan */
+            for(const k of [0,45,90]){const ax=along+k,px=x0+sx*ax+cx*lat,pn=n0+cx*ax-sx*lat;const dx=px-cX,dn=pn-cN,d=Math.hypot(dx,dn),fw=dx*sx+dn*cx,sd=Math.abs(dx*cx-dn*sx);
+              if(fw<1||sd>fw*.5||d>38)continue;seen++;/* in beeld (±27° opzij) */
+              const f=L.F(px,pn),X=L.X(px,pn),H=L.H(px,pn),tot=f+X+H,id=i+'_'+k;
+              if(tot<.93&&d<28)add('gat op '+d.toFixed(1)+' km: '+tot.toFixed(2));
+              if(d<7&&f<.98)add('boom kleiner op '+d.toFixed(1)+' km: '+f.toFixed(2));
+              const on=f>.5,o=st.get(id);if(!o)st.set(id,{on,n:0});else if(o.on!==on){o.on=on;if(++o.n>1)add('boom wisselt '+o.n+'x');}}}}}
+      const B=(m,c)=>+(m.size/2-c).toFixed(2),mk={F:B(F,5.75+3),X:B(v.FAR3,15.3+v.FAR3.far),H:B(v.FAR4,40.5+v.FAR4.far)};
+      return {seen,bad,mk,K:[v.FAR3.K,v.FAR4.K,+(v.FAR3.sp/F.sp).toFixed(3),+(v.FAR4.sp/F.sp).toFixed(3)],rng:v.TREE_LOD.includes('4.9,5.75')&&v.TREE_LOD.includes('12.8,15.3')&&v.TREE_LOD.includes('33.0,40.5'),half:[F.N*F.sp/2,v.FAR3.N*v.FAR3.sp/2,v.FAR4.N*v.FAR4.sp/2]}}""" % JS_TREE_LOD)
+    ok(r['seen'] > 5000, f'te weinig bomen in beeld gemeten: {r["seen"]}')
+    ok(not r['bad'], f'bomen wisselen zichtbaar: {r["bad"]}')
+    ok(r['rng'] and min(r['mk'].values()) >= 0, f'boskaart kleiner dan het bomenveld (km over): {r["mk"]}')
+    ok(r['half'][0] >= 5.75 and r['half'][1] >= 15.3 and r['half'][2] >= 40.5, f'veld kleiner dan de vervaging: {r["half"]}')
+    ok(r['K'][0] == r['K'][2] and r['K'][1] == r['K'][3], f'verre bomen staan niet op de plek van een boom dichterbij: {r["K"]}')
+    # tekent elke laag echt iets (shader compileert)?
+    px = await a.ev("""()=>{const v=window.__vfr,gl=v.renderer.getContext(),[x,n]=v.proj(5.80,52.10);Object.assign(v.PLANE,{x,n,alt:1800,hdg:0});v.chase(0,true);v.forestTick(true);v.forestTick();v.forestTick();v.fgTick();const all=['treesN','trees','treesX','treesH'],T={};v.scene.traverse(o=>{if(all.includes(o.name))T[o.name]=o});
+      const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,g=()=>{v.renderer.render(v.scene,v.camera);const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b},vis=all.map(k=>T[k]&&T[k].visible);const full=g(),o={vis,err:gl.getError()};
+      for(const k of all){T[k].visible=false;const b=g();let c=0;for(let i=0;i<b.length;i+=4)if(b[i]!==full[i]||b[i+1]!==full[i+1])c++;o[k]=c;T[k].visible=true;}return o}""")
+    ok(all(px[k] > 20 for k in ('treesN', 'trees', 'treesX', 'treesH')) and px['err'] == 0, f'een bomenlaag tekent niets: {px}')
+EXTRA_DET.append(('bomen verschijnen niet in beeld (#158)', d_trees_steady))
 
 async def d_one_ground_layer(a):  # #112 (Christian 9 dec, Loonse en Drunense Duinen: 'lagen op lagen, nét niet'). Klassen: (1) één bron per bodemsoort: geen regiozand
     # naast het tegelzand (oud: twee zandkleuren, hoger, met dieptebuffer); (2) zand ligt boven heide, in beeld én in de boskaart (geen heidestruikjes op stuifzand).
