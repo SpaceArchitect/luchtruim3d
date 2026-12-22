@@ -1,23 +1,22 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 19 dec 2026 ±22:00 (sessie vr 18 dec, doorgelopen op 19 dec). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
+*Bijgewerkt: 21 dec 2026 (extra sessie, 'NoLimit'). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
-- **main ec7a9fd (19 dec ±21:50)**: #141 polders droog (nieuwe OSM-tegels), #15 Texel-missie. Terugdraaien: `release/2026-12-19b`.
-- Eerder vandaag (81841b3): #138 scherm aan, #140 tik op volume, #142 Donker, #13 EAUP/EUUP (vanzelf aan 23 dec 00:00), #46 NOTAMs (`?notam=1`), #139 EasyVFR (`?easyvfr=1`). `release/2026-12-19` = 12 dec-versie.
+- **main ec7a9fd (19 dec)**: polders, Texel, scherm aan, tik op volume, EAUP/EUUP (vanzelf aan 23 dec 00:00), `?notam=1`, `?easyvfr=1`. Terugdraaien: `release/2026-12-19b`.
 
 ## Open / half af
-- **#124 A1+A2** (terrein) in commit 7887d46 (werkbranch, tijdelijk teruggedraaid; terughalen = git revert van de terugdraaicommit), preview `raw.githack.com/SpaceArchitect/luchtruim3d/7887d46433a550615f64f874cd78a155f2c2251d/index.html?fps=1` (`&fg=0` = oud) → wacht op Christians A55-meting → PR + live.
+- **PR 21 dec** (`claude/5-draw-calls`, bevat ook PR 165 en 164): #124 terrein + bomen op de grond, #146, #144, #5 draw calls, #108 zweefvelden, #1 Lelystad-tijden. Testpoort → develop → main. **Moet vóór 24 dec live** (Lelystad-tijden schakelen op 24 dec 00:00 UTC).
 
 ## ❗ Wacht op Christian
-- Telefoontest live: ±5 min vliegen zonder aanraken (#138); tik op een volume naast je (#140); `luchtruim3d.nl/?easyvfr=1` → sonde → Inloggen (#139). A55-meting terrein-preview (#124).
-- #46 standaard aan: productietoegang NMS (concept `docs/CONCEPT-mail-NMS-productie.md`).
+- Drie Gmail-concepten versturen: Tim (EasyVFR), FAA (productietoegang NOTAMs → dan #46 standaard aan), Maxwell (LinkedIn).
+- Telefoon, na live: fps met `?fps=1` (#5/#101, was 37 ms), bomen (#124), tik op een volume naast je (#140), `?easyvfr=1` → sonde → Inloggen (#139).
 - Werkblokkade luchtruim3d.nl · issue 130 PDF of deellink · NOP-mail · BrowserStack feb 2027.
 
-## Eerstvolgende stappen (sessie di 22 dec)
-0. **Gmail aan (Christian 19 dec)**: als concept klaarzetten (alleen concept): `docs/CONCEPT-mail-EasyVFR.md` (antwoord in de draad van Tim), `docs/CONCEPT-mail-NMS-productie.md`, `docs/CONCEPT-bericht-Maxwell.md` (aan Christian zelf; #141 is live).
-1. GitHub-ronde. 2. **#1 AIRAC 24 dec**: eAIP-voorproef `data/eaip-next` (LOG 18 dec: Lelystad-tijden), geometrie pas 24 dec. 3. #13 na 23 dec live bekijken. 4. #124 na de meting: PR + live, dan A3. 5. #144 briefing naast de route · #101/#5 fps.
+## Eerstvolgende stappen
+1. GitHub-ronde; PR van 21 dec afronden als dat nog niet gebeurd is. 2. **#1 AIRAC 24 dec**: geometrie uit data/lvnl, aip_check (nu 5 verwachte afwijkingen Lelystad tegen AMDT 12), footer + README, daarna LE_OLD weg; dan opruimronde #2. 3. #13 na 23 dec live bekijken. 4. #124 A3 · #103/#88b.
 
 ## Werkwijze
+- Weekoverzicht (Christian 19 dec): een wekelijkse sessie vat ❗ Wacht op Christian en de SP-regels in LOG voor hem samen; houd die actueel.
 - Werkbranch → PR naar develop (testpoort ±60–90 min) → zelf mergen bij groen → `release/<datum>` → PR develop→main. Testpoort actief afwachten in dezelfde beurt (een achtergrondwacht stopt als de beurt eindigt).
 - Bundel pushes (elke push herstart de testpoort). 1 SP ≈ 10 M tokens.

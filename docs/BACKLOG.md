@@ -4,24 +4,23 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #145**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #147**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#1** AIRAC-wissel 24 dec (voorproef data/eaip-next) · 2. **#124** terrein A1+A2: preview + A55-meting · 3. **#144** briefing: luchtruim naast de route · 4. **#46** NOTAMs: productietoegang · 5. **#101/#5** fps A55
+1. **#1** AIRAC-wissel 24 dec (voorproef klaar) · 2. **#5/#101** A55-meting · 3. **#124** A3 LOD objecten · 4. **#46** NOTAMs: productietoegang · 5. **#103/#88b** missies: volgorde en campagne
 
 ## P0 — gaat altijd voor
-- **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). **24 dec:** Lelystad-tijden (hrsTxt EHLE*), LOG 18 dec. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
+- **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). **24 dec:** Lelystad-tijden schakelen vanzelf om (21 dec); daarna LE_OLD weghalen. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
 - **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools, workflows (o.a. `data-osm.yml`), dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. (Christian 2 dec)
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
 
 ## P1 — nu
 ### Bugs
 - **#140** · 1 SP · **Tik op een volume toont het verkeerde volume (vliegend)** — gebouwd 19 dec (PR 156, d_tap_volume): aangetikt = eerste zichtbare treffer bovenaan. Open: Christians test op mobiel na live. (Christian 19 dec)
-- **#138** · 1 SP · **Scherm gaat slapen tijdens vliegen (issue 150)** — Wake Lock gebouwd 18 dec (develop). Open: Christian test op zijn telefoon (≥ 5 min vliegen zonder aanraken). Vangnet d_wake_lock.
-- **#101** · 2 SP · **fps A55** — meting 9 dec in LOG. Melding + ▶ 141–216 ms zonder nieuwe shaders → vermoedelijk Vulkan-pipeline (gemarkeerde staat): mee-opwarmen. Vangnet: test 'geen nieuwe tekenstaat na ▶' (shader+blend+diepte bij laden vastleggen).
-- **#5** · 4 SP · **Pieken na ▶ (A55: 25–42 ms)** — open: (1) ±750 draw calls (doel ≤ 300, test in CI) → samenvoegen/instancing; (2) opwarmen afmaken (compileAsync scène+mist, initTexture, render zonder culling); (3) geen materiaalwissels tijdens het vliegen. (Christian 28 nov)
-- **#124** · 5 SP · **Terrein laag bij de grond onecht** — keuze A (Christian 19 dec). A1 fijn raster + A2 bodemmasker klaar in commit 7887d46 (preview `raw.githack.com/SpaceArchitect/luchtruim3d/7887d46433a550615f64f874cd78a155f2c2251d/index.html?fps=1`, `&fg=0` = oud; d_ground_follows; op de werkbranch tijdelijk teruggedraaid). Open: A55-meting Christian, dan terughalen + PR + live; daarna A3 LOD objecten (2 SP).
+- **#101** · 1 SP · **fps A55** — melding + ▶ gaf 141–216 ms (9 dec), vermoedelijk door een nieuwe tekenstaat bij oplichten. Sinds #5 (21 dec) is oplichten dezelfde tekenstaat. Open: A55-meting; zo goed → schrappen.
+- **#5** · 1 SP · **Pieken na ▶ (A55: 25–42 ms)** — draw calls vliegend ±1150 → ±230 (21 dec, d_air_batch, grens 300). Open: A55-meting Christian (`?fps=1`); is het dan nog niet stabiel, dan opwarmen afmaken (initTexture, render zonder culling).
+- **#124** · 2 SP · **Terrein laag bij de grond: A3** — A1+A2 en de zwevende bomen gebouwd 21 dec (d_ground_follows, d_trees_on_ground). Open: Christians blik op de A55; daarna A3: LOD objecten (bomen, huizen, herkenningspunten minder ver weg), samen met #5. (Christian 19 dec)
 - **#103** · 3 SP · **Volgorde en soorten missies onduidelijk** — ontwerp `docs/ONTWERP-103.md` (akkoord Christian 9 dec) → varianten + UX-ronde. Samen met #88b. (Christian 8 dec)
 - **#130** · 1 SP · **Routeplanner: route opslaan/delen als PDF** — melding midden-onder, klikbeveiliging en 'Vorige route' klaar 12 dec; deellink bestaat al; PDF? Eerst vragen of de link volstaat. (issue 130)
 
@@ -43,12 +42,11 @@
 ### Epic — Nederland moet op Nederland lijken ('MSFS 2004-stijl', Christian 8 dec)
 *Stijgende lijn, niet alles tegelijk. Grens = de Samsung A55: elke stap meten met ?fps=1 en alleen houden als het binnen het fps-budget past (#101). Doel blijft begrip: herkenbare landmarks helpen de vlieger zich te oriënteren.*
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
-- **#108** · 3 SP · **Zweefvliegvelden zien er hetzelfde uit** — Terlet en Malden zien er heel anders uit: één 'zweefveld-look' (gras, kruis/strip, lierbaan, open plek, label), los van REGION of tegel. Vangnet: screenshot Malden/Terlet/tegelveld. (Christian 8 dec)
 - **#109** · 4 SP · **Taxibanen en platformen** — OSM aeroway=taxiway/apron per tegel, gedempt grijs, onder de baan. Vangnet: d_relief, d_no_new_gpu. (Christian 8 dec)
 - **#110** · 3 SP · **Heide moet op heide lijken** — Paars-bruin plekkerig met graspollen, berkjes/jeneverbes, overgang naar bos; ijkpunt Veluwe/Malden. Samen met #102 (stuifzand). Varianten naar Christian. Vangnet: d_relief, fps A55. (Christian 8 dec)
 - **#113** · 1 SP · **Bomen in de verte** — onder/naast het toestel opgelost (PR 83, d_trees_around). Open: goedkope verre bomen (stippels) voorbij ±8 km. Grens: fps A55 (#101). (Christian 9 dec)
 - **#117** · 3 SP · **Efteling herkenbaar** — nu generiek kasteeltje op een schijf. Vanuit de lucht: Vonderplas + Pagode, achtbanen, Symbolica, parkeerterreinen; parkvlak uit OSM, geen bomen op paden. Lowpoly. Vangnet d_lm_size, d_no_new_gpu.
-- **#118** · 4 SP · **Herkenningspunten: één systeem voor heel NL** — één datalijst + één vormenbibliotheek (REGION-LM, TOER); kunstmatige schijven weg (Christian 9 dec); Efteling/Malden: OSM-vorm. Vangnet: d_landmarks, d_lm_size, fps A55.
+- **#118** · 4 SP · **Herkenningspunten: één systeem voor heel NL** — één datalijst + één vormenbibliotheek (REGION-LM, TOER); kunstmatige schijven weg (Christian 9 dec; Malden klaar 21 dec); Efteling: OSM-vorm. Vangnet: d_landmarks, d_lm_size, fps A55.
 - **#119** · 5 SP · **Herkenningspunten landelijk uit OSM** — na #118: per tegel stadions, torens > 60 m, watertorens, molens, centrales uit data-osm-nl; dichtheid per zoomniveau. Samen met #16. Vangnet: d_tiles_landmarks, d_label_budget.
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
@@ -63,7 +61,6 @@
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
 ### Epic — UX-flow en spel
-- **#144** · 3 SP · **Briefing: luchtruim naast de route** — VFR vliegt niet in een rechte lijn: ook volumes binnen een marge (bv. 1 km/500 ft) naast de route noemen, met kant en plek ('TRA actief 250 m links van de route ter hoogte van X'), gevaren eerst; marge per toestel? Vangnet: d_route_briefing met een volume vlak naast de lijn. (Christian 19 dec)
 - **#128** · 4 SP · **Alle instellingen bewaren** — lokaal: ⚙-weergave, grote letters, contrast, nacht, sombrero (tot weer 5× tik; Raquel); én in de voortgangscode (#34) als nieuwe tag; oude codes blijven geldig. Vangnet: herladen/code = zelfde; oude code → voortgang heel. (9 dec)
 - **#104** · 3 SP · **Les-link: eigen lessen terugzien en aanpassen** — 'Mijn lessen' in de lesmaker (localStorage); op elke les-link 'Aanpassen' = lesmaker met die plekken. Vangnet: maken → herladen → aanpassen → nieuwe link klopt. (Christian 8 dec)
 - **#88b** · 3 SP · **Campagne** — rondleiding → sneltoetsen → oplopend moeilijk per toestel; overzicht en 4/5-poort zijn live. Eerst ontwerpnotitie (bestaand element eerst). (Christian 6 dec)
@@ -105,7 +102,7 @@
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
 - **#139** · 2 SP · **Inloggen met EasyVFR: rest** — gebouwd 19 dec achter `?easyvfr=1` (PR 156, d_easyvfr; API `docs/EASYVFR-API.md`), redirect staat (Christian). Open: Christians test op luchtruim3d.nl/?easyvfr=1 (inloggen vanuit de sonde, NOTAMs, uitloggen); daarna standaard tonen (UX-TESTEN); deeplink NOTAMbriefing-kaart (vraag aan Tim); met Live de TRA/TSA-status uit EasyVFR.
-- **#46** · 3 SP · **NOTAM-laag: rest** — deel 1–3 gebouwd 18 dec achter `?notam=1` (PR 156, d_notam_layer): app.json op data/nms (4×/dag), sonde per volume en per plek, cirkels als 3D-volume, melding + pauze vliegend. Open: (1) productietoegang NMS (mail Christian aan 7-AWA-NAIMES@faa.gov, nu testomgeving) → dan standaard aan; (2) schema (regel D) in 3D en in de waarschuwing; (3) obstakels (gat #105). Vangnet: d_notam_layer.
+- **#46** · 3 SP · **NOTAM-laag: rest** — Christian 20 dec: ziet er goed uit, mag standaard aan. Wacht op productietoegang NMS: de data komt nu uit de testomgeving (KENNIS), die hoort niet onder een openbare site; tot dan `?notam=1`. Open: (1) mail Christian aan de FAA → standaard aan; (2) schema (regel D) in 3D; (3) obstakels (gat #105); (4) NOTAMs in de routebriefing. Vangnet: d_notam_layer.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
 - **#133** BrowserStack: pas na 3 maanden → feb 2027 opnieuw (Christian); dan oude Android, oude iPhone, laptop; LOD aan prestaties koppelen (#124/#5). (issue 132)

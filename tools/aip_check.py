@@ -4,11 +4,17 @@
     EAIP_REF=origin/data/eaip-next python tools/aip_check.py   (18 dec: vooraf tegen de eerstvolgende AIRAC)
 Per ident: staat de frequentie in het blok van dat luchtruim in ENR 2.1/2.2? Uitvoer: OK / AFWIJKING / NIET GEVONDEN."""
 import html, os, re, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from aip_changes import clean  # vervallen tekst (deletedAIRAC) telt niet mee: 18 dec 'klopte' Lelystad APP tegen de geschrapte tijden
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 d = tempfile.mkdtemp(); subprocess.run(f'git -C "{ROOT}" archive {os.environ.get('EAIP_REF', 'origin/data/eaip')} eaip | tar -x -C "{d}"', shell=True, check=True)
+_C = {}
+def rd(f):
+    if f not in _C: _C[f] = clean(open(os.path.join(d, 'eaip', f), encoding='utf-8', errors='replace').read())
+    return _C[f]
 txt = ''
 for f in ['EH-ENR_2.1-en-GB.html', 'EH-ENR_2.2-en-GB.html'] + sorted(x for x in os.listdir(os.path.join(d, 'eaip')) if x.startswith('EH-AD_2_EHEH')):
-    t = open(os.path.join(d, 'eaip', f), encoding='utf-8', errors='replace').read()
+    t = rd(f)
     txt += re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t)))
 meta = open(os.path.join(d, 'eaip', 'meta.json')).read()
 src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
@@ -29,7 +35,7 @@ for ident, unit, freq in info:
     ok = freq.replace('.', r'\.') and re.search(re.escape(freq), blk)
     if not ok:  # CTR-frequentie staat soms alleen in AD 2.18 van het veld (bv. Lelystad Tower): zoek in die pagina's
         adf = [x for x in os.listdir(os.path.join(d, 'eaip')) if x.startswith('EH-AD_2_' + ident[:4] + '_')]
-        adt = ''.join(open(os.path.join(d, 'eaip', x), encoding='utf-8', errors='replace').read() for x in adf)
+        adt = ''.join(rd(x) for x in adf)
         ok = bool(adt) and freq in adt and unit.split()[0] in adt
     if not ok and not m: print(f'NIET GEVONDEN  {ident} ({unit} {freq})'); continue
     print(('OK          ' if ok else 'AFWIJKING   ') + f'{ident:9} {unit} {freq}' + ('' if ok else f'  | AIP: {blk[:220]}'))
@@ -44,11 +50,14 @@ for ident, h in hrs:
     k = ident[:4]
     if k not in ad:
         adf = [x for x in os.listdir(os.path.join(d, 'eaip')) if x.startswith('EH-AD_2_' + k + '_')]
-        ad[k] = ''.join(re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', open(os.path.join(d, 'eaip', x), encoding='utf-8', errors='replace').read()))) for x in adf)
+        ad[k] = ''.join(re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', rd(x)))) for x in adf)
     hay = ad[k] + ' ' + txt
+    fq = dict((i, f) for i, _, f in info).get(ident)  # eigen regel eerst: de tijden moeten vlak vóór déze frequentie staan (Tower en Arrival van één veld verschillen)
+    near = [hay[max(0, m.start() - 160):m.start() + 90] for m in re.finditer(re.escape(fq), hay)] if fq else []
+    near = [w for w in near if re.search(r'\d{4}-\d{4}|H24', w)]
     parts = [re.sub(r' UTC$', '', p.strip()) for p in h.split('; ')]
-    parts = [p for p in parts if p and not re.search(r'[a-z]', p)]  # alleen letterlijke AIP-tijdtabellen; omschrijvingen (TMZ D) overslaan
-    miss = [p for p in parts if p not in hay]
+    parts = [p for p in parts if p and not re.search(r'[a-z]', p.replace('excluding', ''))]  # alleen letterlijke AIP-tijdtabellen; omschrijvingen (TMZ D) overslaan
+    miss = [p for p in parts if p not in hay or (near and re.match(r'EHLE', ident) and not any(p in w for w in near))]
     nh += 1
     if miss:
         bad += 1; print(f'AFWIJKING   {ident:9} tijden niet in de eAIP: {miss}')
