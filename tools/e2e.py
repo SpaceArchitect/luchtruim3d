@@ -3998,6 +3998,8 @@ async def d_air_batch(a):  # #5 (21 dec): luchtruim wordt samengevoegd getekend;
     n = await a.ev('''()=>{const v=window.__vfr,B=v.AB;for(const o of B.out){const m=o.material,ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);sh.vertexShader=sh.vertexShader.replace('void main() {','void main() { kapot;')};m.customProgramCacheKey=()=>'kapot'+o.id;m.needsUpdate=true;}
       const e=console.error;console.error=()=>{};v.renderer.render(v.scene,v.camera);console.error=e;v.update();const f=()=>B.objs.filter(o=>o.visible&&o.layers.test(v.camera.layers)).length;return [!!B.off,f(),B.out.filter(o=>o.visible).length]}''')
     ok(n[0] and n[1] > 100 and n[2] == 0, f'geen terugval bij een shaderfout: {n}')
+    await a.wait(300); a.errs[:] = [e for e in a.errs if 'program not valid' not in e]  # WebKit meldt de uitgelokte storing zelf (één beeld); erna moet het schoon blijven
+    await a.frames(10); ok(not [e for e in a.errs if 'program' in e], f'na de terugval nog shaderfouten: {a.errs[:2]}')
 EXTRA_DET.append(('luchtruim samengevoegd getekend', d_air_batch))
 
 async def d_draw_calls(a):  # #5 (4 dec): ±1800 draw calls per frame op een A55 = CPU-tijd per frame. Klasse: nieuwe lagen/objecten die elk een eigen draw call krijgen
