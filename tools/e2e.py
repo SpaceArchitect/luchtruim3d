@@ -3564,6 +3564,7 @@ async def d_tap_top_lit(a):  # #140 rest (Christian 21 dec: ±9 van de 10 goed, 
     for lo, la, alt, hdg in ((5.40, 51.52, 900, 180), (5.86, 51.70, 1200, 10), (4.95, 52.05, 1500, 330), (5.30, 51.62, 2500, 100)):
         await a.ev("""([lo,la,alt,hdg])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);Object.assign(v.PLANE,{x,n,alt,hdg,bank:0,pitch:0});for(const g of v.LAYERS)v.WARNED.add(g.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.NOTICE='';v.PAUSED=true;v.hudTick()}""", [lo, la, alt, hdg])
         await a.ev('''()=>new Promise(res=>{const c=window.__vfr.camera.position;let p=c.clone(),k=0,still=0;const f=()=>{const d=c.distanceTo(p);p.copy(c);still=d<1e-4?still+1:0;if(still>=8||++k>240)res();else requestAnimationFrame(f)};requestAnimationFrame(f)})''')
+        await a.wait(500); await a.frames(3)  # balk met 'Klaring aanvragen' (start in een CTR) staat er dan: daar tik je niet doorheen
         for fx in (.12, .35, .6, .85):
             for fy in (.3, .42, .5, .6):
                 x, y = round(W * fx), round(H * fy)
@@ -3575,6 +3576,8 @@ async def d_tap_top_lit(a):  # #140 rest (Christian 21 dec: ±9 van de 10 goed, 
                 q = await a.ev("""()=>{const v=window.__vfr,h=document.querySelector('#info .item h4'),s=v.selected;return {vis:getComputedStyle(document.getElementById('info')).display,top:h&&h.textContent,f:s?v.LAYERS.indexOf(s):null,h:v.selHg&&v.selHg.ident,lit:s?Math.max(0,...s.meshes.filter(m=>!m.userData.floor).map(m=>m.material.visible===false?1:m.material.opacity),...s.edges.map(e=>e.material.opacity)):v.HGSEL.visible?1:0}}""")
                 good = q['vis'] == 'block' and q['top'] and want[2] in q['top'] and (q['h'] == want[1] if want[0] == 'h' else q['f'] == want[1]) and q['lit'] >= .39
                 if not good and len(bad) < 6: bad.append((alt, round(fx, 2), round(fy, 2), want, q))
+                if q['vis'] != 'block' or not await a.visible('#info .close'):
+                    bad.append((alt, x, y, want, 'sonde gaat niet open', q, await a.ev("()=>{const e=document.getElementById('info'),r=e.getBoundingClientRect(),c=e.querySelector('.close');return [e.className,e.innerHTML.length,!!c,r.x,r.y,r.width,r.height,c&&getComputedStyle(c).display,document.body.className]}"))); await a.ev('()=>window.__vfr.closeInfo&&window.__vfr.closeInfo()'); continue
                 await a.hit('#info .close'); await a.frames(1)
                 if await a.ev('()=>!!(window.__vfr.selected||window.__vfr.selHg||window.__vfr.HGSEL.visible)'): bad.append('na ✕ nog iets opgelicht')
     ok(n >= 12, f'maar {n} tikken raakten iets: test zegt niets'); ok(not bad, f'{len(bad)}+ van {n} tikken: aangeraakt ≠ bovenaan ≠ opgelicht: {bad}')
