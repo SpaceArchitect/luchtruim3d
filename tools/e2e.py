@@ -1648,7 +1648,11 @@ async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodu
     await a.hit('#segShow [data-v=uit]' if await a.visible('#segShow [data-v=uit]') else 'label[for=optRelax]');   # #99: Luchtruim → Uit
     # de melding staat er 4 s: meteen kijken (op een trage machine was hij al weg vóór de controle), los van het sluiten van ⚙
     vis = lambda: a.ev('()=>{const c=document.getElementById("relaxChip"),r=c.getBoundingClientRect();return getComputedStyle(c).display!=="none"&&+getComputedStyle(c).opacity>.05&&r.width>0}')
-    ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"')
+    # 22 dec (testpoort PR 181 p7, lokaal niet na te spelen, ook niet met CPU ×20): op een trage machine kan de klik na de tik later komen dan deze controle → even wachten, niet opnieuw tikken
+    try: await a.pg.wait_for_function('()=>window.__vfr.RELAX===true', timeout=5000)
+    except Exception: pass
+    ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"; toestand: ' + str(await a.ev('''()=>{const v=window.__vfr,e=document.querySelector("#segShow [data-v=uit]"),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+        return {box:[r.x,r.y,r.width,r.height].map(Math.round),op:h&&(h.id||h.className||h.tagName),paneel:!document.getElementById('panel').classList.contains('hidden'),melding:v.NOTICE.slice(0,80),mode:v.MODE,nt:v.NOTAM&&v.NOTAM.st}}''')))
     seen = await vis(); await a.hit('#btnPanel')
     ok(seen, 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
     await a.wait(5200); await a.frames(2)
