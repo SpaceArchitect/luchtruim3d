@@ -1,20 +1,21 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 21 dec 2026 (extra sessie).*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 22 dec 2026.*
 
-## Live sinds 21 dec ±22:15
-- **Bomen staan op de grond.** De grond werd 17 m te laag getekend; het fijne terrein (keuze A) is nu ook live
-- **Veel soepeler op je telefoon**: jouw A55 doet nu 15 ms per beeld (was 37), met pieken van 19–29 ms na ▶
-- **Briefing noemt luchtruim naast je route**: "400 m links van je route: wijk niet uit naar links", of "300 ft boven je: stijg niet"
-- **Zweefvelden zien er overal hetzelfde uit**, met de echte grasbanen, lier, kisten en hangaar. Maldens donkere schijf is weg
-- **Lelystad Arrival krijgt nieuwe tijden op 24 dec** (alleen ma–vr 9–17 uur): de app schakelt vanzelf om naar Dutch MIL 128.355
-- **NOTAMs in de doorsnede** en in 'Boven de sonde' (nog verborgen: `luchtruim3d.nl/?notam=1`)
+## Live sinds 22 dec
+NOTAMs standaard aan · 5 sterren altijd haalbaar · tikken beter · route als PDF · camera niet meer in de grond · AIP-links in meldingen · uitdaging van vandaag wisselt · weergave blijft bewaard
+
+## Onderweg
+- **Landschap, missies, EasyVFR** (PR 180): gaat live zodra alle tests groen zijn
+- **Jouw feedback van 22 dec**: [preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/22dec-feedback/index.html?fps=1). NOTAM aantikken, rondere bomen, horizon standaard aan, kortere tekst in ⚙
+
+## Als eerste in de volgende sessie
+- **#157 Dutch MIL Info geeft geen klaring**: RT-syllabus doornemen en alle radioteksten nalopen
 
 ## Wacht op jou
-- Antwoord van de **FAA** (jouw mail van 21 dec): daarna kunnen de NOTAMs voor iedereen aan
-- Werkblokkade luchtruim3d.nl: herclassificatie 'Education' aanvragen of IT-ticket
-- Correctiemail NOP Office · Aviosim · BrowserStack in februari
+- De preview hierboven: tik op een paar NOTAMs. Goed? Dan gaat hij live
+- **Campagne**: twee vragen in [het ontwerp](https://github.com/SpaceArchitect/luchtruim3d/blob/develop/docs/ONTWERP-88b.md)
+- Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
 
 ## Volgende sessies
-- Vannacht: ballonmissie waar 5 sterren niet kon (#148) · tik = bovenaan = opgelicht (#140) · route als PDF (#130)
-- 23 dec: EAUP/EUUP gaat vanzelf aan · 24 dec: AIRAC-wissel (voorproef is klaar) en opruimronde · daarna: missies in een duidelijke volgorde (#103)
+- 23 dec: EAUP/EUUP gaat vanzelf aan · 24 dec: AIRAC-wissel en opruimronde · daarna de campagne (#88b)
