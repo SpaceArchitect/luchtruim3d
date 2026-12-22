@@ -3637,7 +3637,7 @@ async def d_tap_volume(a):  # #140 (Christian 19 dec, mobiel vliegend): 'tik op 
           const fv=vis[0]&&vis[0].object.userData.f;return {sel:v.selected&&v.selected.ident,first:h&&h.textContent,want:v.LAYERS.find(g=>g.ident===id).name,firstVis:fv&&fv.name,firstCamIn:!!(v.selected&&v.selected.camInside),all}}""", [ident, pt[0], pt[1]])
         if ident == 'EHTRA81' and alt == 1000:  # Christians eigen geval: Maas/Waal bovenaan, niet Nieuw Milligen
             if q['first'] != q['want'] or q['sel'] != ident: bad.append(f"{ident} op {alt} ft: bovenaan '{q['first']}', geselecteerd {q['sel']} (verwacht {q['want']})")
-        elif q['first'] == q['want'] and q['sel'] == ident: continue  # 22 dec: het bedoelde kleinere volume achter een grote wand kiezen is juist de bedoeling (pickBest)
+        elif q['first'] == q['want'] and q['sel'] == ident: pass  # 22 dec: het bedoelde kleinere volume achter een grote wand kiezen is juist de bedoeling (pickBest)
         elif q['first'] != q['firstVis'] or q['firstCamIn'] or q['want'] not in q['all']:
             bad.append(f"{ident} op {alt} ft: bovenaan '{q['first']}' (eerste zichtbare treffer '{q['firstVis']}', camera erin {q['firstCamIn']}), {q['want']} in de lijst: {q['want'] in q['all']}")
         await a.ev("()=>{const b=document.querySelector('#info .close');b&&b.click()}")
