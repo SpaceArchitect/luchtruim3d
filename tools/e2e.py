@@ -1232,7 +1232,7 @@ async def d_start_next(a):  # Christian 25 nov: ▶ Start na geslaagd/mislukt = 
             await a.ev(reach.replace('v.FAILS.clear();', 'v.FAILS.clear();v.FAILS.set("X","verboden gebied X");') if fail else reach); await a.frames(2)
             if await a.v('v.GOAL') and ('Keerpunt' in await a.v('v.NOTICE') or '↻ Opnieuw' in await a.v('v.NOTICE')): await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false}')
         n = await a.v('v.NOTICE'); ok(('mislukt' if fail else 'geslaagd') in n, f'geen einde-melding: {n[:80]}')
-        ok('volgende opdracht' in n or '▶ = opnieuw' in n, f'einde-melding zegt niet wat ▶ doet: {n[:120]}')
+        ok('Volgende: ' in n or 'volgende opdracht' in n or '▶ = opnieuw' in n, f'einde-melding zegt niet wat ▶ doet: {n[:120]}')
         await a.ev('()=>localStorage.setItem("l3d_missies",JSON.stringify(window.__vfr.MISSIONS.filter(x=>x.ac==="glider"&&x.id!=="vught").map(x=>x.id)))')
         await a.hit('#btnPause'); await a.frames(2)
         m = (await a.v('v.MISSION||{}')).get('id')
@@ -1600,9 +1600,9 @@ async def d_mission_kinds(a):  # #103 (Christian 8 dec: 'Uitdaging' betekende tw
     # (1) in beeld: kopje, tekst past, nergens 'Uitdaging'
     for d, nm in ((ser[:2], 'begin'), (ser + ['gen-glider-1'], 'oefen')):
         await setp(d); await a.ev('()=>{document.querySelector("[data-mlopen]").click()}'); await a.frames(2); await a.hit('#mlDlg [data-mlac=glider]'); await a.frames(2)
-        await a.ev('()=>{document.querySelector("#mlRows .mlsep").scrollIntoView({block:"center"})}'); await a.frames(2); await a.shot('mk_' + nm)
-        t = await a.ev('()=>{const s=document.querySelector("#mlRows .mlsep"),u=document.getElementById("mlRows");return [s.innerText,document.querySelectorAll(".mlsep").length,u.scrollWidth<=u.clientWidth+1,u.innerText.includes("Uitdaging"),[...document.querySelectorAll("#mlRows li:not(.mlsep) .mn")].map(x=>x.textContent)]}')
-        ok('efenvluchten' in t[0] and t[1] == 1 and t[2] and not t[3], f'kopje oefenvluchten ({nm}): {t}')
+        await a.ev('()=>{[...document.querySelectorAll("#mlRows .mlsep")].pop().scrollIntoView({block:"center"})}'); await a.frames(2); await a.shot('mk_' + nm)
+        t = await a.ev('()=>{const s=[...document.querySelectorAll("#mlRows .mlsep")].pop(),u=document.getElementById("mlRows");return [s.innerText,document.querySelectorAll(".mlsep").length,u.scrollWidth<=u.clientWidth+1,u.innerText.includes("Uitdaging"),[...document.querySelectorAll("#mlRows li:not(.mlsep) .mn")].map(x=>x.textContent)]}')
+        ok('efenvluchten' in t[0] and t[1] == 2 and t[2] and not t[3], f'kopje oefenvluchten ({nm}): {t}')
         if nm == 'oefen': ok(t[4][-2:] == ['1', '2'], f'oefenvluchten niet apart genummerd: {t[4]}')
         await a.hit('#mlX'); await a.frames(1)
     # (3) eindmelding: knop = Volgende in de lijst = wat er start
