@@ -3901,6 +3901,8 @@ async def d_les(a):  # les-link (Boyd 8 dec, docs/ONTWERP-les-link.md): een inst
         else: ok(('Klasse G' in g) if e == 'G' else (e.split(' (')[0][:6] in g or True), f"{tag}: les '{g}', sonde '{e}'")
         k = q['opts'].index(g) if i % 2 == 0 else next(j for j, o in enumerate(q['opts']) if o != g)
         score += i % 2 == 0
+        cut = await a.ev('()=>{const c=document.getElementById("quiz").getBoundingClientRect();return [...document.querySelectorAll("#quizOpts .qopt")].filter(o=>{const r=o.getBoundingClientRect();return r.top<c.top||r.bottom>Math.min(c.bottom,innerHeight)+.5||r.right>c.right}).map(o=>o.textContent)}')
+        ok(not cut, f'{tag}: antwoord valt buiten de kaart (testpanel 22 dec: liggend het vierde antwoord half weg): {cut}')
         await a.hit(f'#quizOpts .qopt[data-k="{k}"]'); await a.frames(2)
         ok(await a.v('v.RELAX') is False, f'{tag}: luchtruim niet terug na het antwoord')
         ok('Sonde' in await a.ev('()=>document.getElementById("quizWhy").textContent'), f'{tag}: geen uitleg na het antwoord')
@@ -4059,11 +4061,11 @@ async def d_les_maken(a):  # les-link deel 2 (Boyd 8 dec): de instructeur maakt 
     ok('Ons veld' in await a.ev('()=>document.querySelector("#quiz .qtop span").textContent'), 'naam niet in de les')
     ok(await a.ev('()=>document.querySelectorAll("#lesPins .lespin").length') == 0, 'stippen van de maker blijven staan tijdens de les')
     await a.hit('#quizStop'); await a.frames(2)
-    # terug in de maker: de les staat er nog (alleen in het geheugen)
+    # terug in de maker: de les staat er nog, bovenaan in 'Mijn lessen' (#104)
     await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnLesMk'); await a.frames(3)
+    await box('mijn lessen'); await a.hit('#lesMk .lmopen'); await a.wait(900); await a.frames(2)
     await a.hit('#lmShare'); await a.frames(2)
     ok(await a.v('v.LSM.stops.length') == 3 and 'Ons veld' in await a.ev('()=>document.getElementById("lmName").value'), 'de les is weg na Proberen')
-    ok(not await a.ev('()=>Object.keys(localStorage).some(k=>/les/i.test(k))'), 'lesmaker schrijft in localStorage')
     # (3) tijdmenu mag erbij en ververst het voorbeeld; ⚙ sluit de maker en ruimt de 3D-stippen op
     await a.hit('#timeBtn'); await a.frames(2)
     ok(await a.visible('#lesMk') and await a.visible('#timePop'), 'tijdmenu sluit de lesmaker (de tijd hoort bij de les)')
@@ -4077,6 +4079,101 @@ async def d_les_maken(a):  # les-link deel 2 (Boyd 8 dec): de instructeur maakt 
     ok(await a.ev('()=>document.querySelectorAll("#lesPins .lespin").length') == 0, 'stippen van de lesmaker blijven in de scène na sluiten')
     await a.no_errs('lesmaker')
 EXTRA_DET.append(('les-link: les maken', d_les_maken))
+
+async def d_les_mijn(a):  # #104 (Christian 8 dec): eigen lessen terugzien en elke les-link aanpassen. Klassen:
+    # (1) bewaard = gedeeld: maken → herladen → openen → aanpassen → de nieuwe link heeft de wijziging en verder alles hetzelfde;
+    # (2) de les van een ander: 'Aanpassen' op de les-link geeft precies die plekken, zet niets in de lijst zolang er niets verandert en geeft geen dubbele;
+    # (3) toestand lekt: de vaste tijd van een les zet de klok, en die gaat terug bij sluiten zonder de bewaarde tijd te overschrijven;
+    # (4) opslag kapot, vijandig of geblokkeerd: geen fout, geen opmaak, wel een melding; (5) wissen is terug te zetten; (6) hoogte uit een link buiten de vaste stappen (1200 ft);
+    # (7) schermvorm: lijst binnen beeld, tikdoelen ≥ 44 px, veel lessen scrollen in de lijst zelf.
+    base = a.pg.url.split('#')[0]; sep = '&' if '?' in base else '?'
+    KEY = 'l3d_lessen'; stored = lambda: a.ev(f'()=>JSON.parse(localStorage.getItem("{KEY}")||"[]")')
+    parse = '(q=>{const L=window.__vfr.lesParse(q);return {st:L.stops.map(s=>[+s.x.toFixed(6),+s.n.toFixed(6),s.alt,s.kind]),time:L.time,name:L.name}})'
+    async def maker():
+        await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnLesMk'); await a.frames(3)
+        ok(await a.visible('#lesMk'), 'lesmaker opent niet')
+    async def shut():
+        await a.hit('#btnPanel'); await a.wait(300); await a.hit('#btnPanel'); await a.frames(2)
+        ok(not await a.visible('#lesMk') and not await a.visible('#panel'), 'lesmaker of menu niet dicht')
+    async def box(tag):
+        b = await a.ev('''()=>{const c=document.getElementById('lesMk'),r=c.getBoundingClientRect(),l=c.querySelector('.lmlist');return {t:r.top,b:r.bottom,l:r.left,r:r.right,h:r.height,H:innerHeight,W:innerWidth,sw:document.documentElement.scrollWidth,scroll:c.scrollHeight-c.clientHeight,lh:l?l.clientHeight:0,
+          small:[...c.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height<43.5||x.getBoundingClientRect().width<43.5).map(x=>x.textContent),cut:[...c.querySelectorAll('button')].filter(x=>!x.closest('.lmchips')&&(x.getBoundingClientRect().right>r.right-6||x.getBoundingClientRect().left<r.left+6)).map(x=>x.textContent)}}''')
+        ok(b['t'] >= 60 and b['b'] <= b['H'] + .5 and b['l'] >= 0 and b['r'] <= b['W'] + .5 and b['sw'] <= b['W'] and b['scroll'] <= 1, f'{tag}: lesmaker buiten beeld of scrolt: {b}')
+        ok(b['h'] <= b['H'] * (.60 if b['H'] <= 600 else .36) + 1 or b['r'] < b['W'] * .6, f"{tag}: lesmaker te hoog: {b}")
+        ok(not b['small'] and not b['cut'], f"{tag}: tikdoelen < 44 px of afgekapt: {b}"); return b
+    async def load(q=''):
+        await a.pg.goto(base + (sep + q if q else ''))
+        for _ in range(160):
+            if await a.pg.evaluate("q=>!!window.__vfr&&(q?!!(window.__vfr.QZ&&window.__vfr.QZ.les):!!document.querySelector('#modal [data-ac=map]')&&!(window.GATE&&window.GATE.on))", q): break
+            await a.wait(250)
+        await a.wait(500)
+        if not q: await a.hit('#modal [data-ac=map]'); await a.wait(1000)
+        await a.frames(3)
+    async def ready():  # de les-link stop 1 staat er; eventuele camerabeweging mag nog lopen
+        ok(await a.visible('#lesEdit') and await a.visible('#quizStop'), "geen 'Aanpassen' naast 'Stop' bij de eerste vraag")
+    # (1) maken: twee plekken via de kaarttik-functie (echte tikken: d_les_maken), naam en vaste tijd via de knoppen
+    await a.hit('#modal [data-ac=map]'); await a.wait(1000); await a.frames(2); await maker()
+    ok(not await a.ev('()=>!!document.querySelector("#lesMk .lmlist")') and await stored() == [], 'lege lijst toont lessen of bewaart al iets')
+    await a.ev('()=>{const v=window.__vfr;for(const c of [[5.7069,51.6564],[5.3914,51.4501]]){const [x,n]=v.proj(...c);v.lmAdd(x,n)}}'); await a.frames(2)
+    await a.pg.select_option('#lmKind', 'k'); await a.hit('#lmUp'); await a.hit('#lmShare'); await a.frames(2)
+    await a.pg.fill('#lmName', '<b>Volkel</b> & "kerst"'); await a.hit('#lmTime'); await a.frames(2); await box('delen')
+    link = await a.v('v.lesLinkUrl()'); q1 = link[link.index('?'):]; s1 = await stored()
+    ok(len(s1) == 1 and s1[0]['q'] == q1, f'bewaarde les is niet de gedeelde link: {s1} vs {q1}')
+    await load(); await maker()  # herladen
+    b = await a.ev('()=>({n:document.querySelectorAll("#lesMk .lmopen").length,t:document.querySelector("#lesMk .lmopen").textContent,el:document.querySelectorAll("#lesMk .lmopen b b,#lesMk .lmopen i").length})')
+    ok(b['n'] == 1 and 'Volkel' in b['t'] and '2 plekken' in b['t'] and 'di 10:00' in b['t'] and '<' not in b['t'] and b['el'] == 0, f'les na herladen niet (veilig) in de lijst: {b}')
+    await box('lijst'); await a.shot('mijn_lessen')
+    tm0 = await a.v('v.TIMEMODE_'); await a.hit('#lesMk .lmopen'); await a.wait(900); await a.frames(2)
+    ok(await a.v('v.lesLinkUrl()') == link and await stored() == s1, 'openen verandert de les')
+    ok(await a.v('v.TIMEMODE_') == 'custom', 'vaste tijd van de les niet op de klok')
+    await a.hit('#lesMk .lmchip[data-i="1"]'); await a.wait(900); await a.hit('#lmUp'); await a.frames(2)
+    link2 = await a.v('v.lesLinkUrl()'); P1, P2 = await a.ev(f'()=>[{parse}({json.dumps(q1)}),{parse}({json.dumps(link2[link2.index("?"):])})]')
+    ok(P2['st'][1][2] > P1['st'][1][2] and P2['st'][0] == P1['st'][0] and P2['st'][1][:2] == P1['st'][1][:2] and P2['time'] == P1['time'] and P2['name'] == P1['name'], f'nieuwe link klopt niet: {P1} → {P2}')
+    # (3) sluiten: klok terug, bewaarde tijd niet overschreven
+    await shut(); s2 = await stored()
+    ok(await a.v('v.TIMEMODE_') == tm0, 'klok niet terug na sluiten van een les met vaste tijd')
+    ok(len(s2) == 1 and s2[0]['q'] == link2[link2.index('?'):], f'aanpassing niet of verkeerd bewaard: {s2}')
+    # (5) wissen en terugzetten, (nieuwe les via 'Mijn lessen' → kaart overschrijft de oude niet)
+    await maker(); await a.hit('#lesMk .lmles .sec'); await a.frames(2)
+    ok(await stored() == [] and await a.visible('#lmUndo'), 'wissen werkt niet of is niet terug te zetten')
+    await box('na wissen'); await a.hit('#lmUndo'); await a.frames(2); ok(await stored() == s2, 'terugzetten geeft niet dezelfde les')
+    await a.hit('#lesMk .lmopen'); await a.wait(900); await a.hit('#lmShare'); await a.hit('#lmList'); await a.frames(2)
+    ok(await a.ev('()=>document.querySelectorAll("#lesPins .lespin").length') == 0 and await a.v('v.TIMEMODE_') == tm0, "'Mijn lessen' laat stippen of de tijd van de vorige les staan")
+    await a.ev('()=>{const v=window.__vfr,[x,n]=v.proj(5.18,51.57);v.lmAdd(x,n)}'); await a.frames(2); s3 = await stored()
+    ok(len(s3) == 2 and s3[1] == s2[0] and 'naam=' not in s3[0]['q'] and 'tijd=' not in s3[0]['q'], f'nieuwe les overschrijft of erft de vorige: {s3}')
+    await a.hit('#lmDel'); await a.frames(2); ok(await stored() == s2, 'les zonder plekken blijft in de lijst')
+    await a.hit('#lmUndo'); await a.frames(2); ok(await stored() == s3, 'laatste plek terugzetten bewaart de les niet weer'); await shut()
+    # (2) + (6) les-link van een ander, 1200 ft; link van een eigen les geeft geen dubbele
+    lq = 'les=5.8900,52.2400,1200,k;6.9600,50.9400,2000,k&tijd=6-1400&naam=Teuge'
+    await load(lq); await ready(); await a.shot('les_aanpassen'); await a.hit('#lesEdit'); await a.wait(900); await a.frames(2)
+    st = await a.ev('()=>({s:window.__vfr.LSM.stops.map(s=>[s.alt,s.k]),n:window.__vfr.LSM.name,qz:!!window.__vfr.QZ,t:document.getElementById("lesMk").textContent})')
+    ok(st['s'] == [[1200, 'k']] and st['n'] == 'Teuge' and not st['qz'] and '1 plek uit de link overgeslagen' in st['t'], f'les-link niet goed in de lesmaker: {st}')
+    ok(await stored() == s3, 'bekijken van een les-link zet hem al in de lijst')
+    await a.hit('#lmUp'); ok(await a.v('v.LSM.stops[0].alt') == 1500, 'hoogte + vanaf 1200 ft gaat niet naar 1500')
+    await a.hit('#lmDn'); ok(await a.v('v.LSM.stops[0].alt') == 1000, 'hoogte − vanaf 1500 ft gaat niet naar 1000')
+    s4 = await stored(); ok(len(s4) == 3 and 'naam=Teuge' in s4[0]['q'] and 'tijd=6-1400' in s4[0]['q'], f'aangepaste les-link niet bewaard: {s4}')
+    await load(s2[0]['q'][1:]); await ready()
+    await a.hit('#quizOpts .qopt[data-k="0"]'); await a.frames(2); ok(not await a.visible('#lesEdit') and await a.visible('#quizStop'), "'Aanpassen' blijft staan tijdens het antwoorden")
+    await a.hit('#quizNext'); await a.wait(300); await a.hit('#quizOpts .qopt[data-k="0"]'); await a.frames(2); await a.hit('#quizNext'); await a.frames(2)
+    ok(await a.visible('#lesEdit') and not await a.visible('#quizStop') and await a.visible('#quizNext'), "uitslag: geen 'Aanpassen' op de plek van 'Stop'"); await a.shot('les_uitslag_aanpassen')
+    await a.hit('#lesEdit'); await a.wait(900); await a.hit('#lmUp'); await a.frames(2); s5 = await stored()
+    ok(len(s5) == 3 and s5[0]['t'] == s2[0]['t'], f'eigen les via de link geeft een dubbele: {s5}')
+    await a.hit('#lmShare'); await a.hit('#lmTry'); await a.frames(3); await a.hit('#quizStop'); await a.frames(2)
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnQuiz'); await a.frames(3)
+    ok(not await a.visible('#lesEdit') and await a.visible('#quizStop'), "gewone quiz heeft 'Aanpassen' of mist 'Stop'"); await a.hit('#quizStop'); await a.frames(2)
+    # (4) kapotte en vijandige opslag, (7) veel lessen, daarna geblokkeerde opslag
+    bad = [None, 7, {'t': 'x', 'q': '?les=5.39,51.45'}, {'t': 5, 'q': 'onzin'}, {'t': 6, 'q': '?les=6.96,50.94,2000,k'}, {'t': 7, 'q': '?les=5.39,51.45,1500,k&naam=%3Cimg%20src%3Dx%3E'}]
+    await a.ev('b=>localStorage.setItem("l3d_lessen",JSON.stringify(b))', bad); await maker()
+    ok(await a.ev('()=>[document.querySelectorAll("#lesMk .lmopen").length,document.querySelectorAll("#lesMk img").length].join()') == '1,0', 'beschadigde of vijandige opslag niet afgevangen'); await shut()
+    await a.ev('()=>localStorage.setItem("l3d_lessen","{kapot")'); await maker(); ok(await a.ev('()=>!document.querySelector("#lesMk .lmopen")'), 'onleesbare opslag niet afgevangen'); await shut()
+    await a.ev('()=>localStorage.setItem("l3d_lessen",JSON.stringify([...Array(12)].map((_,i)=>({t:100+i,q:"?les=5.39,51.45,1500,k&tijd=2-1000h&naam=Een%20hele%20lange%20naam%20van%20veertig%20teken%20"+i}))))')
+    await maker(); await a.hit('#lesMk .lmles .sec'); await a.frames(2); await box('12 lessen, na wissen')
+    ok(await a.ev('()=>{const l=document.querySelector("#lesMk .lmlist");return l.scrollHeight>l.clientHeight&&l.clientHeight>=88}'), 'lange lijst scrolt niet of toont geen twee lessen'); await a.shot('mijn_lessen_veel')
+    await a.ev('()=>{Storage.prototype.setItem=()=>{throw new Error("vol")}}')
+    await a.ev('()=>{const v=window.__vfr,[x,n]=v.proj(5.18,51.57);v.lmAdd(x,n)}'); await a.hit('#lmShare'); await a.hit('#lmList'); await a.frames(2)
+    ok(await a.ev('()=>document.querySelectorAll("#lesMk .lmopen").length') == 12 and 'Bewaren lukt niet' in await a.ev('()=>document.getElementById("lesMk").textContent'), 'geblokkeerde opslag: les weg of geen melding'); await box('opslag geblokkeerd')
+    await a.no_errs('mijn lessen')
+EXTRA_DET.append(('les-link: mijn lessen', d_les_mijn))
 
 async def d_feedback(a):  # #64 (Christian 3 dec, mijlpaal RT-groep): feedbackweg in het menu + 'Klopt dit niet?' bij de sonde. Klasse: (1) vindbaar via de
     # knoppen, ≥ 44 px, opent in een nieuw tabblad; (2) link = vooringevuld GitHub-issue in deze repo met label feedback en de context die de gebruiker
