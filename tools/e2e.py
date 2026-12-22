@@ -4470,7 +4470,10 @@ async def d_sombrero(a):  # easter egg (Christian 9 dec, vervangt de hoedentoren
     r = await a.ev(S); ok(r['n'] == 3 and not r['vis'] and not r['hats'], f'sombrero vooraf: {r} (verwacht 3 verborgen meshes, geen hoedjes-vinkje)')
     if a.touch:
         rc = await a.v('v.acRect()'); ok(rc, 'toestel niet in beeld om op te tikken')
-        for _ in range(5): await a.tap_xy((rc[0] + rc[2]) / 2, (rc[1] + rc[3]) / 2); await a.wait(120)
+        # 22 dec: zonder GPU duurt een frame ±0,9 s; vijf tikken pasten dan niet in de 4 s van 'snel tikken'. Tijdens het tikken de scène niet tekenen (tiklogica blijft echt).
+        await a.ev('()=>{window.__vfr.scene.visible=false}'); await a.frames(2)
+        for _ in range(5): await a.tap_xy((rc[0] + rc[2]) / 2, (rc[1] + rc[3]) / 2)
+        await a.ev('()=>{window.__vfr.scene.visible=true}')
     else:
         await a.pg.mouse.click(5, 300); await a.pg.keyboard.type('sombrero')
     await a.frames(3); r = await a.ev(S); ok(r['vis'], f'sombrero verschijnt niet ({"5× tikken" if a.touch else "typen"}): {r}')
