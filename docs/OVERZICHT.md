@@ -1,20 +1,23 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 21 dec 2026 (extra sessie).*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 22 dec 2026 (nachtsessie).*
 
-## Live sinds 21 dec ±22:15
-- **Bomen staan op de grond.** De grond werd 17 m te laag getekend; het fijne terrein (keuze A) is nu ook live
-- **Veel soepeler op je telefoon**: jouw A55 doet nu 15 ms per beeld (was 37), met pieken van 19–29 ms na ▶
-- **Briefing noemt luchtruim naast je route**: "400 m links van je route: wijk niet uit naar links", of "300 ft boven je: stijg niet"
-- **Zweefvelden zien er overal hetzelfde uit**, met de echte grasbanen, lier, kisten en hangaar. Maldens donkere schijf is weg
-- **Lelystad Arrival krijgt nieuwe tijden op 24 dec** (alleen ma–vr 9–17 uur): de app schakelt vanzelf om naar Dutch MIL 128.355
-- **NOTAMs in de doorsnede** en in 'Boven de sonde' (nog verborgen: `luchtruim3d.nl/?notam=1`)
+## Klaar en getest, live na jouw ja
+[Probeer het op je telefoon](https://raw.githack.com/SpaceArchitect/luchtruim3d/develop/index.html): tik op volumes tijdens het vliegen en kantel de kaart heel laag. Dat zijn de twee dingen die je zelf moet voelen.
+- **NOTAMs staan aan voor iedereen**, uit de productie-omgeving van de FAA-uitwisseling. In de sonde, als 3D-volume, in je route en in de PDF. Buiten het schema van de NOTAM is het volume vaag. Uit te zetten in ⚙
+- **5 sterren is altijd haalbaar**: de ballonmissie van 22 dec koos een doel tussen dorpen die de app nog niet kende
+- **Tik tijdens het vliegen**: wat je aanraakt staat bovenaan én licht op
+- **Route als echte PDF**, met AIP-links en de deellink
+- **Camera zakt niet meer in de grond** als je laag kijkt
+- **AIP-links** naar de juiste alinea, nu ook in de meldingen tijdens het vliegen
+- Je weergave-instellingen blijven bewaard · 'buiten UDP' past weer op je telefoon
 
 ## Wacht op jou
-- Antwoord van de **FAA** (jouw mail van 21 dec): daarna kunnen de NOTAMs voor iedereen aan
-- Werkblokkade luchtruim3d.nl: herclassificatie 'Education' aanvragen of IT-ticket
-- Correctiemail NOP Office · Aviosim · BrowserStack in februari
+- **De bundel hierboven**: "ja" is genoeg, dan staat hij binnen een paar minuten live
+- **Landschap** (A55): [preview met fps](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/landschap/index.html?fps=1) en [met horizon](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/landschap/index.html?fps=1&bol=1). Mooi én soepel? Heide: `?heide=a` bloei, `b` bruin, `c` gemengd (staat nu aan)
+- **Missies** in duidelijke volgorde: [preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/103-missies/index.html)
+- **EasyVFR** onder NOTAMs in ⚙: [preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/139-easyvfr/index.html?easyvfr=1)
+- Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
 
 ## Volgende sessies
-- Vannacht: ballonmissie waar 5 sterren niet kon (#148) · tik = bovenaan = opgelicht (#140) · route als PDF (#130)
-- 23 dec: EAUP/EUUP gaat vanzelf aan · 24 dec: AIRAC-wissel (voorproef is klaar) en opruimronde · daarna: missies in een duidelijke volgorde (#103)
+- 23 dec: EAUP/EUUP gaat vanzelf aan · 24 dec: AIRAC-wissel (voorproef is klaar) en opruimronde · daarna wat jij goedkeurt live, en daarna de campagne (#88b)
