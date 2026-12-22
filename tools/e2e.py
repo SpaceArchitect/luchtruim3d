@@ -3473,9 +3473,10 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
     ids = await a.ev("()=>{const v=window.__vfr,t=v.LAYERS.filter(f=>f.layer==='TRA').map(f=>f.ident);return [t[0],t[1],t[2]]}")
     ok(all(ids), f'te weinig TRA-gebieden: {ids}')
     nu = _dt.datetime.now(_dt.timezone.utc)
-    def plan(opg):
-        f1 = {'type': 'EAUP', 'uitgegeven': '17/12/2026 15:16', 'opgehaald': opg, 'rsa': [{'rsa': ids[0], 'loFL': '000', 'hiFL': '065', 'loFT': '', 'hiFT': '', 'wef': '08:00', 'til': '16:00'}]}
-        f2 = {'type': 'EUUP', 'uitgegeven': '18/12/2026 13:03', 'opgehaald': opg, 'rsa': [{'rsa': ids[1] + 'Z', 'loFL': '030', 'hiFL': '095', 'loFT': '', 'hiFT': '', 'wef': '13:30', 'til': '23:00'}, {'rsa': 'EHONBEKEND9', 'loFL': '000', 'hiFL': '100', 'loFT': '', 'hiFT': '', 'wef': '00:00', 'til': '23:59'}]}
+    N = lambda h: (nu + _dt.timedelta(hours=h)).strftime('%d/%m/%Y %H:%M')
+    def plan(opg, van=-3, tot=5):
+        f1 = {'type': 'EAUP', 'geldigVan': N(van), 'geldigTot': N(tot), 'uitgegeven': '17/12/2026 15:16', 'opgehaald': opg, 'rsa': [{'rsa': ids[0], 'loFL': '000', 'hiFL': '065', 'loFT': '', 'hiFT': '', 'wef': '08:00', 'til': '16:00'}]}
+        f2 = {'type': 'EUUP', 'geldigVan': N(van), 'geldigTot': N(tot), 'uitgegeven': '18/12/2026 13:03', 'opgehaald': opg, 'rsa': [{'rsa': ids[1] + 'Z', 'loFL': '030', 'hiFL': '095', 'loFT': '', 'hiFT': '', 'wef': '13:30', 'til': '23:00'}, {'rsa': 'EHONBEKEND9', 'loFL': '000', 'hiFL': '100', 'loFT': '', 'hiFT': '', 'wef': '00:00', 'til': '23:59'}]}
         return {'aup/latest.json': {'opgehaald': opg, 'bestanden': ['aup/a.json', 'aup/b.json']}, 'aup/a.json': f1, 'aup/b.json': f2}
     async def open_with(files, extra='&aup=1'):
         await a.pg.unroute('**/data/aup/**')
@@ -3511,6 +3512,14 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
     ok('gepland 08:00–16:00 UTC' in w[0], f'melding vliegend (gepland): {w[0][-200:]}')
     ok('gepland 13:30–23:00 UTC' in w[1], f'melding vliegend (Z-buffer): {w[1][-200:]}')
     ok('geldt een NOTAM' in w[2], f'melding vliegend (NOTAM): {w[2][-200:]}')
+    # (10) 22 dec: het plan loopt tot 06:00 UTC, de Action haalt pas rond 13:00 UTC het volgende op. Verlopen, nog niet begonnen of zonder geldigheid = 'ga uit van actief', ook als het net is opgehaald
+    vers = nu.isoformat().replace('+00:00', 'Z'); zonder = plan(vers)
+    for k in ('aup/a.json', 'aup/b.json'): zonder[k].pop('geldigTot')
+    for nm, pl in (('verlopen', plan(vers, -26, -2)), ('morgen', plan(vers, 2, 26)), ('zonder geldigheid', zonder)):
+        x = await open_with(pl)
+        ok(x['st'] == 'oud' and all('ga uit van actief' in x[i][0] and 'lijkt vrij' not in x[i][0] and not x[i][1] for i in ids), f'plan {nm}: {x["st"]} {x[ids[2]][0][:160]}')
+    x = await open_with(plan(vers)); y = await a.ev("(id)=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===id),n=Date.now;Date.now=()=>n()+6*36e5;const o=[v.sondeOne(f),!!f.aupNo];Date.now=n;return o}", ids[2])
+    ok(x['st'] == 'ok' and 'ga uit van actief' in y[0] and not y[1], f'plan verloopt terwijl de pagina open staat: {y}')
     ok(not any('inactief' in t.lower() for t in w), 'melding vliegend zegt inactief')
     oud = (nu - _dt.timedelta(hours=30)).isoformat().replace('+00:00', 'Z')
     for files, st in ((plan(oud), 'oud'), (None, 'fout')):

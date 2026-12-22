@@ -2721,18 +2721,20 @@ const AUP={on:/[?&]aup=1\b/.test(location.search)||(!E2E&&!/[?&]aup=0\b/.test(lo
 const aupHm=iso=>{const d=new Date(iso);return isNaN(d)?'?':String(d.getUTCDate())+' '+['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][d.getUTCMonth()]+' '+hm(d.getUTCHours()*60+d.getUTCMinutes())+' UTC';};
 const aupUit=s=>{const m=/^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)$/.exec(s||'');return m?new Date(Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5])).toISOString():'';};
 function aupLoad(){if(!AUP.on)return;const J=u=>fetch(AUP_BASE+u,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status));
-  J('aup/latest.json').then(L=>Promise.all((L.bestanden||[]).filter(b=>/^aup\/[\w.-]+\.json$/.test(b)).map(J)).then(ds=>{const by={},ids=new Set(LAYERS.map(f=>f.ident));
+  J('aup/latest.json').then(L=>Promise.all((L.bestanden||[]).filter(b=>/^aup\/[\w.-]+\.json$/.test(b)).map(J)).then(D=>{const T=s=>+new Date(aupUit(s)),nu=Date.now(),ds=D.filter(d=>T(d.geldigVan)<=nu&&T(d.geldigTot)>nu);/* alleen plannen die nu gelden (tot 06:00 UTC); het ophalen loopt soms uren achter */const by={},ids=new Set(LAYERS.map(f=>f.ident));
     for(const d of ds)for(const r of d.rsa||[]){let id=String(r.rsa||'');if(!ids.has(id)&&/Z$/.test(id)&&ids.has(id.slice(0,-1)))id=id.slice(0,-1);if(!ids.has(id))continue;
       (by[id]=by[id]||[]).push({wef:r.wef,til:r.til,lo:r.loFL?'FL'+r.loFL:r.loFT+' ft',hi:r.hiFL?'FL'+r.hiFL:r.hiFT+' ft',type:d.type,uit:aupUit(d.uitgegeven)});}
     AUP.by=by;AUP.plans=ds.map(d=>({type:d.type,uit:aupUit(d.uitgegeven)})).sort((a,b)=>a.uit<b.uit?-1:1);AUP.opg=L.opgehaald;
-    AUP.st=!ds.length?'leeg':(Date.now()-new Date(L.opgehaald)>864e5||isNaN(new Date(L.opgehaald)))?'oud':'ok';aupMark();}))
+    AUP.tot=Math.min(...ds.map(d=>T(d.geldigTot)));AUP.st=!ds.length?'oud':(Date.now()-new Date(L.opgehaald)>864e5||isNaN(new Date(L.opgehaald)))?'oud':'ok';aupMark();}))
    .catch(()=>{AUP.st='fout';aupMark();});}
 const ntAct=f=>{const N=window.__NT;return !!(N&&N.on&&N.st==='ok'&&(N.by[f.ident]||[]).some(n=>new Date(n.van)<=Date.now()&&(n.tot==='PERM'||new Date(n.tot)>Date.now())));};/* NOTAM geldt nu voor dit gebied → nooit 'lijkt vrij' */
+/* plan loopt af terwijl de pagina open staat → meteen 'ga uit van actief' */
+function aupVal(){if(AUP.st==='ok'&&!(AUP.tot>Date.now())){AUP.st='oud';aupMark();}return AUP.st;}setInterval(aupVal,60e3);
 function aupMark(){for(const f of LAYERS)f.aupNo=AUP.st==='ok'&&(f.layer==='TRA'||f.layer==='TSA')&&!AUP.by[f.ident]&&!ntAct(f);try{update();}catch(_){}}/* niet gepland = gedimd (mag, Christian 8 dec), nooit weg of groen */
 /* #13: één korte regel voor de melding vliegend (de sonde heeft de lange tekst) */
-function aupShort(f){if(!AUP.on||!(f.layer==='TRA'||f.layer==='TSA'))return '';if(AUP.st!=='ok')return 'Geen actuele EAUP/EUUP: ga uit van actief.';const P=AUP.by[f.ident];
+function aupShort(f){if(!AUP.on||!(f.layer==='TRA'||f.layer==='TSA'))return '';if(aupVal()!=='ok')return 'Geen actuele EAUP/EUUP: ga uit van actief.';const P=AUP.by[f.ident];
   if(P)return 'EAUP/EUUP: gepland '+[...new Set(P.map(p=>`${p.wef}–${p.til} UTC, ${p.lo}–${p.hi}`))].join('; ')+'.';return ntAct(f)?'Niet in de EAUP/EUUP, maar er geldt een NOTAM: ga uit van actief.':'EAUP/EUUP: niet gepland (opgehaald '+aupHm(AUP.opg)+'), kan alsnog actief worden.';}
-function aupTxt(f){if(!AUP.on||!['TRA','TSA','R','D'].includes(f.layer))return '';const mil=f.layer==='TRA'||f.layer==='TSA',P=AUP.by[f.ident],src=`Bron: EUROCONTROL NOP (EAUP/EUUP)${AUP.opg?', opgehaald '+aupHm(AUP.opg):''}. Alleen voor educatie: LVNL/AIP en NOTAMs zijn leidend.`;
+function aupTxt(f){if(!AUP.on||!['TRA','TSA','R','D'].includes(f.layer))return '';aupVal();const mil=f.layer==='TRA'||f.layer==='TSA',P=AUP.by[f.ident],src=`Bron: EUROCONTROL NOP (EAUP/EUUP)${AUP.opg?', opgehaald '+aupHm(AUP.opg):''}. Alleen voor educatie: LVNL/AIP en NOTAMs zijn leidend.`;
   const dag=TIMEMODE!=='now'?' Dit plan geldt voor vandaag, niet voor de gekozen tijd.':'';
   if(AUP.st==='laden')return mil?'EAUP/EUUP wordt opgehaald…':'';
   if(AUP.st!=='ok')return mil?`Geen actuele EAUP/EUUP (${AUP.st==='oud'?'laatst opgehaald '+aupHm(AUP.opg):'niet op te halen'}): ga uit van actief. Check zelf vóór vertrek (NOP, NOTAMs).`:'';

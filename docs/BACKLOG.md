@@ -29,8 +29,8 @@
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
 *Christian 28 nov: live status met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen.*
 - **#11** · 1 SP · **NOP: toestemming** — techniek opgelost (#12, headless, 12 dec). Open: voorwaarden verbieden verspreiden zonder schriftelijke toestemming; mail NOP Office 9 dec. Christian: vanaf 23 dec tonen, ook zonder antwoord; weigering → eerst naar hem.
-- **#12** · 1 SP · **Action data-aup** — live 12 dec (data-aup elk uur 06–20 UTC → data/aup). Open: EAUP van morgen staat niet in de publieke lijst (draft-dienst?), EUUP vervangt of vult aan → nalezen (ATFCM Users Manual). Vangnet: exit 2 bij lege tabel, onbekende namen gemeld.
-- **#13** · 1 SP · **EAUP/EUUP in de app: live-gang** — gebouwd 18 dec (PR 156, d_aup_status): sonde toont gepland/niet gepland met bron, uitgifte- en ophaaltijd; niet gepland = gedimd; oud/fout = 'ga uit van actief'. Gaat vanzelf aan op 23 dec 00:00 lokaal (eerder: `?aup=1`). Open: live zetten, Christians blik op de tekst. (Christian 8 dec)
+- **#12** · 1 SP · **Action data-aup: eerder op de dag** — GitHub slaat veel geplande runs over; het eerste plan van de dag komt vaak pas 12:20–14:30 UTC binnen, tot dan zegt de app 'ga uit van actief'. Afspraak: hooguit 1× per uur ophalen. Open: betrouwbaarder moment na 06:00 UTC; EUUP vervangt of vult aan → nalezen (ATFCM Users Manual). Vangnet: exit 2 bij lege tabel, d_aup_status. (22 dec)
+- **#13** · 1 SP · **EAUP/EUUP in de app: Christians blik** — gaat vanzelf aan op 23 dec 00:00 lokaal (eerder: `?aup=1`). Een verlopen plan geeft 'ga uit van actief'. Open: Christians blik op de tekst. Vangnet: d_aup_status. (Christian 8 dec)
 
 ## P2 — daarna
 ### Epic — Procedureel landschap
