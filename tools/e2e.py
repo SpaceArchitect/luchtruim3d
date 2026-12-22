@@ -3663,6 +3663,9 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
     # #139 (22 dec): inloggen staat onder NOTAMs in ⚙, niet meer in elke sonde
     t = await a.ev(probe); ok('EasyVFR' not in t, f'inlogregel nog in de sonde: {t[:160]}')
+    # #160 (proef achter ?inlog=sonde): alleen bij een NOTAM op de plek, één knop, ≥ 44 px, en hij hoort bij de sonde (geen tweede in de lijst eronder)
+    pr = await a.ev("()=>{const v=window.__vfr,N=v.NOTAM,o=[N.st,N.list,N.by,N.src],[x,n]=v.proj(5.85,51.83);N.st='ok';N.src='';N.by={};N.list=[{nr:'Z1/26',xy:[x,n],rKm:1,rNM:.5,lo:'GND',hi:'400FT',loFt:0,hiFt:400,van:'2026-01-01T00:00:00Z',tot:'PERM',e:'TEST',ids:[]}];const k=()=>(v.notamHere(x,n).match(/data-evfr=.login/g)||[]).length,r=[k()];v.EVFR.sonde=true;r.push(k());N.list=[];r.push(k());v.EVFR.sonde=false;[N.st,N.list,N.by,N.src]=o;return r}")
+    ok(pr == [0, 1, 0], f'inlogknop in de sonde (uit, aan met NOTAM, aan zonder NOTAM): {pr}')
     await a.hit('#btnPanel'); await a.frames(3); t = await a.ev("()=>document.getElementById('ntSrcRow').innerText"); ok('Inloggen met EasyVFR' in t and not any(q in t for q in ('bewaren niets', 'wat nu geldt', 'Heb je')), f'geen (korte) inlogregel onder NOTAMs in ⚙: {t}')
     if not await a.ev('()=>!!(window.crypto&&crypto.subtle)'):  # WebKit op http://127.0.0.1 (CI): geen crypto.subtle; echte gebruikers zitten op https
         print('    [d_easyvfr] geen crypto.subtle in deze testomgeving (http): inlogketen overgeslagen'); return
