@@ -1226,7 +1226,7 @@ async def d_goal_marker(a):  # Boyd 14 nov: kon de A67 niet vinden → doel als 
     ok(not await a.v('v.goalViz.visible'), 'doelbaken zichtbaar in kaartmodus')
 
 async def d_goal_ring(a):  # #159 (Christian 22 dec, A55, Reusel: van de oranje doelcirkel is maar een deel te zien). Klasse: doelmarkering onder het reliëf, dichtbij en ver, vlak en heuvels.
-    # Meet echte pixels: op 16 punten van de ring staat goud, en het toestel zelf wordt nooit overtekend (tekenvolgorde).
+    # Meet echte pixels: op 16 punten van de ring staat goud.
     await a.fly('motor'); await a.frames(3)
     r = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,gl=v.renderer.getContext(),out=[];v.PAUSED=true;v.NOTICE='';
       const R=v.goalViz.children;const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,px=new Uint8Array(4);
@@ -1833,7 +1833,7 @@ async def d_lelystad_hours(a):  # 21 dec (AMDT 13-2026): Lelystad APP alleen nog
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     js = """([d,id,dow,hh,hol])=>{const v=window.__vfr;Date.now=()=>Date.UTC(2026,11,d,0,0,1);v.CUSTOM={dow,min:hh*60,hol};v.TIMEMODE='custom';v.applyTime();const f=v.LAYERS.find(g=>g.ident===id),i=v.AIPINFO[id];return [i.freq,f.active!==false,v.rtAdvice(f).includes(i.freq),f.cls]}"""
     bad = []
-    for d, id_, dow, hh, hol, want in ((23, 'EHLE2T', 3, 20, False, '134.530'), (23, 'EHLE2T', 6, 12, False, '134.530'), (23, 'EHLE2T', 3, 23, False, '128.355'),
+    for d, id_, dow, hh, hol, want in ((23, 'EHLE2T', 3, 20, False, '134.530'), (23, 'EHLE2T', 6, 12, False, '134.530'), (23, 'EHLE2T', 3, 23, False, '132.350'), (23, 'EHLE2T', 3, 22, False, '128.355'), (24, 'EHLE2T', 3, 2, False, '132.350'),
                                        (24, 'EHLE2T', 3, 8, False, '128.355'), (24, 'EHLE2T', 3, 9, False, '134.530'), (24, 'EHLE2T', 3, 16, False, '134.530'), (24, 'EHLE2T', 3, 17, False, '128.355'),
                                        (24, 'EHLE2T', 6, 12, False, '128.355'), (24, 'EHLE2T', 3, 12, True, '128.355'), (24, 'EHLE3', 3, 19, False, '128.355'), (24, 'EHLE3', 3, 10, False, '132.350'),
                                        (24, 'EHMCBD', 3, 19, False, '132.350'), (24, 'EHLE1', 6, 12, False, '135.180'), (24, 'EHLE1', 3, 19, False, '135.180')):
@@ -1891,10 +1891,22 @@ async def d_rt_info(a):  # #157 (Christian 22 dec): Dutch MIL Info gaf in de app
     bad = []
     for id_, dow, hh, want in (('EHMCBD', 2, 19, 'Dutch MIL Info 132.350'), ('EHMCC2DU', 2, 10, 'Dutch MIL Info 132.350'), ('EHLE3', 2, 19, 'Dutch MIL 128.355'), ('EHEH1', 2, 10, 'Eindhoven Arrival (VFR oversteken) 132.530'),
                                ('EHEH1', 2, 3, 'Dutch MIL Info 132.350'), ('EHBK11', 2, 3, 'Dutch MIL 123.980'), ('EHBK11', 2, 12, 'Beek Approach 123.980'), ('EHGGT', 2, 12, 'Eelde Approach 120.305'),
-                               ('EHGGT', 6, 12, 'Eelde Tower 118.705'), ('EHGGT', 6, 3, 'Dutch MIL 128.355'), ('EHRD1', 2, 3, 'Rotterdam Tower 118.205'), ('EHRD1', 2, 12, 'Rotterdam Approach 122.990')):
+                               ('EHGGT', 6, 12, 'Eelde Tower 118.705'), ('EHGGT', 6, 3, 'Dutch MIL 128.355'), ('EHRD1', 2, 3, 'Rotterdam Tower 118.205'), ('EHLE2T', 1, 2, 'Dutch MIL Info 132.350'), ('EHLE2T', 1, 7, 'Dutch MIL 128.355'), ('EHRD1', 2, 12, 'Rotterdam Approach 122.990')):
         g = await a.ev(js, [id_, dow, hh])
         if g != want: bad.append(f'{id_} dag {dow} {hh}:00: {g}, AIP {want}')
     ok(not bad, f'eenheid per tijdstip: {bad[:5]}')
+    # review 22 dec: (a) klaring telt alleen voor aangrenzend gebied dat nu klaring vraagt; (b) tijd verspringt tijdens de oproep; (c) 's nachts 10 minuten vooraf; (d) routebriefing: klasse D vlak boven je op een frequentie die klasse E ook gebruikt
+    s = await a.ev("""()=>{const v=window.__vfr,L=id=>v.LAYERS.find(g=>g.ident===id),T=(dow,h)=>{v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime()},o={},txt=()=>v.NOTICE.replace(/<[^>]+>/g,'');v.PAUSED=true;
+      T(2,10);v.CLR.clear();v.CLR.add('EHMCC2DU');o.ver=['EHMCAB','EHMCD1B'].filter(k=>v.cleared(L(k)));o.naast=v.cleared(L('EHMCEDU'))&&v.nextTo(L('EHEH'),L('EHDP'));
+      T(2,21);v.CLR.clear();v.CLR.add('EHLE3');T(2,23);o.oud=v.LAYERS.filter(g=>v.needsClr(g)&&v.cleared(g)).map(g=>g.ident);v.CLR.clear();
+      const pick=()=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;const b=[...d.querySelectorAll('[data-rt^=pick]')].find(e=>e.querySelectorAll('span').length>=6);if(b)v.rtClick(b.dataset.rt)};
+      T(2,16);v.rtClick('open:EHVK');T(2,18);pick();o.dicht=txt();T(2,21);v.PLANE.alt=6000;v.rtClick('open:EHMCED');T(2,22);pick();o.klasse=txt();v.NOTICE='oude melding';v.rtClick('open:EHMCED');o.dood=txt();
+      T(1,2);o.nacht=v.rtAdvice(L('EHLE2T')).replace(/<[^>]+>/g,'');T(1,12);o.dag=v.rtAdvice(L('EHMCAB')).replace(/<[^>]+>/g,'');v.NOTICE='';return o}""")
+    ok(not s['ver'] and s['naast'] and not s['oud'], f'klaring geldt voor een ver of oud gebied, of niet voor het buurgebied: {s}')
+    ok('dicht' in s['dicht'] and 'cleared' not in s['dicht'] and 'klasse E' in s['klasse'] and 'klasse E' in s['dood'], f'tijd verspringt tijdens de oproep: {s}')
+    ok('10 minuten' in s['nacht'] and '10 minuten' not in s['dag'], f"'s nachts alleen op aanvraag (ENR 2.1): {s}")
+    n = await a.ev("""()=>{const v=window.__vfr;v.CUSTOM={dow:2,min:600,hol:false};v.TIMEMODE='custom';v.applyTime();v.setMode&&v.setMode('map');v.RB.alt=6200;v.rbStart(...v.proj(6.3,52.2));v.rbAdd(...v.proj(6.5,52.05));v.rbShow();const h=document.getElementById('rb').textContent+v.rbBriefingHtml();v.rbClose();return h.replace(/<[^>]+>/g,' ')}""")
+    ok('300 ft boven je' in n, f'klasse D 300 ft boven de route ontbreekt in de briefing: {n[:200]}')
 EXTRA_DET.append(('RT: Dutch MIL Info geeft geen klaring (#157)', d_rt_info))
 
 async def d_unique_idents(a):  # 26 nov: LVNL gebruikt één ident voor CTR én TMA (EHLE1/2, EHGG, EHBK2); AIPINFO per ident gaf Lelystad CTR de Arrival-frequentie
