@@ -404,3 +404,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 21 dec 22:20 (Christian, A55, live): **#5 en #101 klaar**: frame 15 ms (9 dec: 37), na ▶ 29/25/19 ms (was 38–49), render-JS 3–4 ms (was 23–34), 82–85 draw calls (was ±750). Harde eis van 30 fps gehaald.
 - 21 dec 22:34 (Christian): #139 inloggen met EasyVFR werkt; wens: standaard NOTAMs voor iedereen, EasyVFR optioneel. #130: deellink én PDF. #140: 9/10 goed, maar bovenste sonderegel en oplichtend volume verschillen soms.
 - 21 dec 22:34 (Christian): ballonmissie van de dag, 5 sterren onhaalbaar → #148: planner en sterrentelling gebruiken een verschillende 1000 ft-regel bij het doel. Reparatie en test volgen vannacht.
+- 21 dec 22:35 (Christian): hoogspanningsmasten mooier → #149 (buiten de oude regio alleen verticale streepjes).
