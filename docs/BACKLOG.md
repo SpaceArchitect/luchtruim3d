@@ -86,7 +86,7 @@
 - **#40** · 3 SP · **Leerdoel uit geraakte gebieden** — sonde langs de geplande route + plafond aan het aantal conflicten per niveau. Basis voor #41–#44.
 - **#41** · 5 SP · **Smalle gangen** — route door een gang < 3 km tussen twee gebieden. Vangnet: ≥ 300 m marge.
 - **#42** · 2 SP · **RMZ/TMZ-oproep als opdracht** — ster alleen met de melding.
-- **#43** · 5 SP · **Tijdsgebonden missies** — CTR open/dicht met de missietijd: zelfde route, ander antwoord.
+- **#43** · 3 SP · **Tijdsgebonden missies: rest** — een missie kan een eigen tijd hebben (`t` in MISSIONS). Open: een zweef- en een ballonversie, en klasse D tussen 18 en 22 uur (SUP 03/2022). Vangnet: d_mission_day.
 - **#44** · 10 SP · **Wind voor zweef/motor** — windvector per missie, planner rekent ermee. Na #40–#43.
 
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)

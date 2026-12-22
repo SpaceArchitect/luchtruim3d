@@ -3345,6 +3345,24 @@ async def d_mission_own_time(a):  # #125 (Christian 9 dec): rond militaire CTR's
     back = await a.ev("()=>{const v=window.__vfr,t=document.getElementById('timeTxt');return {on:!!v.MIS_T0,lbl:t?t.textContent:''}}")
     ok(not back['on'] and 'za' in back['lbl'] and '23:00' in back['lbl'], f'eigen tijd niet terug na de missie: {back}')
 
+async def d_mission_day(a):  # #43 (22 dec): zelfde route, andere dag. Klassen: (1) de klok staat op de tijd van déze missie, ook als je op dinsdag begint; (2) Leeuwarden CTR dicht, RMZ actief,
+    # alleen oproepen (ENR 2.2: SAT SUN HOL H24), geen klaringsdialoog; (3) zonder oproep erin = fout, met oproep niet; (4) daarna de gewone missie weer op di 10:00; (5) eigen tijd terug.
+    go = "(id)=>{const v=window.__vfr;localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(x=>x.ac==='motor'&&x.id!==id).map(x=>x.id)));v.newTask();const f=k=>v.LAYERS.find(g=>g.ident===k);return {m:v.MISSION&&v.MISSION.id,t:document.getElementById('timeTxt').textContent,n:document.getElementById('banner').textContent,ctr:f('EHLW').active!==false,rmz:f('EHLWRMZ').active!==false}}"
+    await a.ev("()=>{const v=window.__vfr;v.CUSTOM={dow:4,min:15*60,hol:false};v.TIMEMODE='custom';v.applyTime()}")
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev(go, 'harlingz')
+    ok(r['m'] == 'harlingz' and 'za' in r['t'] and '14:00' in r['t'] and not r['ctr'] and r['rmz'], f'zaterdagmissie niet op zaterdag of RMZ niet actief: {r}')
+    for call in (False, True):
+        x = await a.ev("""(call)=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHLWRMZ'),P=v.PLANE;P.alt=9000;/* boven de RMZ: eerst buiten, dan oproepen, dan erin */v.PAUSED=true;v.hudTick();v.FAILS.clear();v.CLR.clear();v.NOTICE='';v.rtClick('open:EHLW');const ctr=/data-rt=.pick/.test(v.NOTICE);v.NOTICE='';v.rtClick('open:EHLWRMZ');
+          if(call){const d=document.createElement('div');d.innerHTML=v.NOTICE;const b=[...d.querySelectorAll('[data-rt^=pick]')].find(e=>{const s=[...e.querySelectorAll('span')].map(q=>q.textContent);return s.length>=6&&s[0]==='Dutch MIL Info'});v.rtClick(b.dataset.rt);}
+          const txt=v.NOTICE.replace(/<[^>]+>/g,'');Object.assign(P,{x:f.lp[0],n:f.lp[1],alt:1500});v.NOTICE='';v.PAUSED=false;v.hudTick();return {ctr,txt,fails:[...v.FAILS.values()]}}""", call)
+        ok(not x['ctr'], f'klaringsdialoog bij een dichte toren: {x}')
+        ok(any('oproep' in q for q in x['fails']) != call and (not call or 'Opgeroepen' in x['txt']), f'RMZ {"met" if call else "zonder"} oproep: {x}')
+    r = await a.ev(go, 'harlingen'); ok(r['m'] == 'harlingen' and '10:00' in r['t'] and r['ctr'], f'gewone missie na de zaterdagmissie niet op di 10:00: {r}')
+    await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(3)
+    b = await a.ev("()=>document.getElementById('timeTxt').textContent"); ok('do' in b and '15:00' in b, f'eigen tijd niet terug: {b}')
+EXTRA_DET.append(('missie op een andere dag (#43)', d_mission_day))
+
 async def d_warn_vert(a):  # #129 (Christian 9 dec: ballon ×60 op 3500 ft kreeg al een melding voor de TMA vanaf FL065). Oorzaak: verticale vooruitblik = max. stijgsnelheid
     # × tempo × 6 s (tot 3000 ft), los van je echte stijgsnelheid; d_warn_lead testte alleen horizontaal. Regel: pauze pas als je met je échte snelheid binnen 2 s + uitwijktijd
     # de grens raakt; daarvóór alleen een hint zonder pauze. Klassen: (1) zweven/langzaam = geen pauze; (2) vol stijgen: eerst de hint, pauze met ≥ 2 s reactietijd en niet veel eerder.
