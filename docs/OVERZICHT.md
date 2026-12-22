@@ -3,10 +3,9 @@
 *Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 22 dec 2026.*
 
 ## Live sinds 22 dec
-NOTAMs standaard aan · 5 sterren altijd haalbaar · tikken beter · route als PDF · camera niet meer in de grond · AIP-links in meldingen · uitdaging van vandaag wisselt · weergave blijft bewaard
+NOTAMs standaard aan · 5 sterren altijd haalbaar · tikken beter · route als PDF · camera niet meer in de grond · AIP-links in meldingen · uitdaging van vandaag wisselt · weergave blijft bewaard · nieuw landschap (bomen, huizen, masten, herkenningspunten) · missies in duidelijke volgorde · EasyVFR onder NOTAMs in ⚙
 
 ## Onderweg
-- **Landschap, missies, EasyVFR** (PR 180): gaat live zodra alle tests groen zijn
 - **Jouw feedback van 22 dec**: [preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/22dec-feedback/index.html?fps=1). NOTAM aantikken, rondere bomen, horizon standaard aan, kortere tekst in ⚙
 
 ## Als eerste in de volgende sessie

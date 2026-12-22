@@ -6,11 +6,11 @@
 **#157**: Dutch MIL Info geeft in de app een klaring; het is een informatiedienst. RT-syllabus doornemen, alles nalopen. Zie BACKLOG #157 en `docs/RT-157.md`.
 
 ## Live
-- **main 9852669 (22 dec)** = PR 179. Vorige versie: `release/2026-12-22`.
+- **main bdc816a (22 dec)** = PR 179 + 180: NOTAMs standaard aan, landschap, missies, EasyVFR in ⚙. Terug: `release/2026-12-22b` (zonder PR 180), `release/2026-12-22` (zonder beide).
 
-## Onderweg (Christian zei ja: live zodra de testpoort groen is)
-- **PR 180 `claude/ochtend`**: landschap, missies, EasyVFR. Groen → mergen, `release/<datum>` van main bewaren, PR develop → main. Daarna in LOG de twee regels "bugregel volgt" (d_mission_kinds, d_view_yields) afmaken.
-- **`claude/22dec-feedback`** (bouwt op PR 180): NOTAM's aantikbaar, rondere bomen, horizon standaard aan. Raakt tikken: eerst zijn blik op de [preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/22dec-feedback/index.html?fps=1). Daarna PR naar develop.
+## Onderweg
+- **PR van `claude/22dec-feedback`**: NOTAM's aantikbaar, rondere bomen, horizon standaard aan, kortere tekst in ⚙. Raakt tikken: eerst Christians blik op de [preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/22dec-feedback/index.html?fps=1), dan mergen en live.
+- PR 185 (app-icoon) en 186 (#24, pas na 24 dec) van Boyd: nog bekijken volgens WERKAFSPRAKEN.
 - Tijdelijke branch `claude/relax-proef` mag weg (verwijderen lukte niet vanuit de cloud).
 
 ## ❗ Wacht op Christian

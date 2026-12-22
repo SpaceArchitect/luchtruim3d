@@ -9,7 +9,7 @@
 
 ## Top 5 nu
 0. **#157 eerst** (Christian 22 dec: "als eerste oppakken in de volgende geplande sessie")
-1. **#1** AIRAC-wissel 24 dec (voorproef klaar) · 2. **#119/#153/#110/#97** landschap en horizon: Christians blik (PR 175) · 3. **#103** missies (PR 176) · 4. **#139** EasyVFR in ⚙ · 5. **#88b** campagne
+1. **#1** AIRAC-wissel 24 dec (voorproef klaar) · 2. feedback 22 dec live (preview) · 3. **#156** tik in ⚙ · 4. **#88b** campagne · 5. **#24** (PR 186 Boyd)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). **24 dec:** Lelystad-tijden schakelen vanzelf om (21 dec); daarna LE_OLD weghalen. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -20,7 +20,6 @@
 ### Bugs
 - **#157** · 3 SP · **EERST: Dutch MIL Info geeft in de app een klaring** — moet FIS zijn; klaring = Dutch MIL 128.355 of de toren. Gezien: ballon, 5400 ft, di 18:04, Ochten. RT-syllabus helemaal doornemen en elke eenheid en frase nalopen. Details en één tegenstrijdigheid: `docs/RT-157.md`. Vangnet: geen enkele klaringsdialoog met een Info-eenheid, elk gebied en elk tijdstip. (Christian 22 dec)
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
-- **#103** · 1 SP · **Volgorde en soorten missies onduidelijk** — gebouwd 22 dec volgens `docs/ONTWERP-103.md`, na 3 testers (PR 176, preview in STATUS). Open: Christians blik, dan live. Vangnet: d_mission_kinds. (Christian 8 dec)
 
 - **#156** · 1 SP · **Tik in ⚙ komt soms op de regel eronder** — testpoort p7: 'Verberg' tikken raakt een enkele keer het NOTAM-vinkje (4 van 24, later 0 van 24). Open: oorzaak; bij de volgende rode run staan plaats en scrollstand in de melding. Vangnet: d_relax_chip. (testpoort 22 dec)
 
@@ -40,12 +39,9 @@
 ### Epic — Nederland moet op Nederland lijken ('MSFS 2004-stijl', Christian 8 dec)
 *Stijgende lijn, niet alles tegelijk. Grens = de Samsung A55: elke stap meten met ?fps=1 en alleen houden als het binnen het fps-budget past (#101). Doel blijft begrip: herkenbare landmarks helpen de vlieger zich te oriënteren.*
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
-- **#113** · 1 SP · **Bomen in de verte** — onder/naast het toestel opgelost (PR 83, d_trees_around). Open: goedkope verre bomen (stippels) voorbij ±8 km. Grens: fps A55 (#101). (Christian 9 dec)
 - **#117** · 3 SP · **Efteling herkenbaar** — nu generiek kasteeltje op een schijf. Vanuit de lucht: Vonderplas + Pagode, achtbanen, Symbolica, parkeerterreinen; parkvlak uit OSM, geen bomen op paden. Lowpoly. Vangnet d_lm_size, d_no_new_gpu.
-- **#119** · 1 SP · **Landschap: bomen, huizen, masten, taxibanen, herkenningspunten** — Gebouwd 22 dec (PR 175, preview in STATUS). Samen met #109, #118, #149 en #151. Open: Christians blik en fps op de A55, dan live. Vangnet: d_landmarks_nl, d_draw_calls. (Christian 21 dec)
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
-- **#97** · 1 SP · **Vervaging in vliegen én kaart** — variant C (`docs/ONTWERP-97.md`): gevaren vervagen pas van 20–50 km, de kaart achter je kijkpunt. Gebouwd 22 dec (PR 175, preview in STATUS). `?fade=a` = zoals nu. Open: Christians blik. Vangnet: d_dist_fade. (Christian 7 en 22 dec)
 - **#71** · 2 SP · **Vrijstellingen per toestel uit de AIP: rest** — open: lierstart-tip (transponder pas aan na loskoppelen, ENR 1.6), paraglider/paramotor-vrijstelling TMZ (ENR 1.2 §4) zodra die toestellen komen. Vangnet: per regel een test zoals d_tmz_glider_free.
 
 ### Epic — UI: less is more

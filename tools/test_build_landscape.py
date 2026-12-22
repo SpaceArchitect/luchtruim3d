@@ -50,3 +50,18 @@ inside = lambda lo, la: any(q.contains(B.Point(B.km(lo, la))) for _, q in ps)
 assert not any(inside(*p) for p in dry), f'polder/gat als water via osmium-export: {[p for p in dry if inside(*p)]}'
 assert all(inside(*p) for p in wet), f'water kwijt: {[p for p in wet if not inside(*p)]}'
 print('OK: ringvaart = water met gat; regel heeft', len(parts[3].split(';')), 'gat(en)')
+
+# 5) #109/#119 (22 dec): taxibanen gekoppeld, snippers weg, platform als vlak; herkenningspunten per soort, één per plek
+D = {k: {'elements': []} for k in ('stadium', 'watertower', 'windmill', 'lighthouse', 'chimney', 'cooling', 'hoog')}
+P = lambda *c: [{'lon': a, 'lat': b} for a, b in c]
+CL = B.box(*B.km(5.0, 51.0), *B.km(6.0, 52.0))
+tx = B.taxi({'taxi': {'elements': [{'type': 'way', 'tags': {'aeroway': 'taxiway'}, 'geometry': P((5.38, 51.45), (5.385, 51.452))},
+    {'type': 'way', 'tags': {'aeroway': 'taxiway'}, 'geometry': P((5.385, 51.452), (5.39, 51.456))}, {'type': 'way', 'tags': {'aeroway': 'taxiway'}, 'geometry': P((5.5, 51.5), (5.5003, 51.5))}]},
+    'apron': {'elements': [{'type': 'way', 'tags': {'aeroway': 'apron'}, 'geometry': sq(5.38, 51.45, .003)}]}}, CL)
+assert [q[0] for q in tx] == ['T', 'P'], f'taxibanen niet gekoppeld of snipper gebleven: {tx}'
+assert tx[0].startswith('T|538000,5145000,'), tx[0][:40]
+D['stadium'] = {'elements': [{'type': 'way', 'tags': {'leisure': 'stadium', 'name': 'Stadion'}, 'geometry': P((5.46, 51.44), (5.463, 51.44), (5.463, 51.4412), (5.46, 51.4412), (5.46, 51.44))}]}
+D['hoog'] = {'elements': [{'type': 'node', 'lon': 5.3, 'lat': 51.3, 'tags': {'building': 'church', 'height': '80'}}, {'type': 'node', 'lon': 5.301, 'lat': 51.3, 'tags': {'building:part': 'yes', 'height': '70 m'}}]}
+lm = B.landmarks2(D, CL)
+assert [q[0] for q in lm] == ['S', 'H'] and lm[0][6] == 90 and lm[0][4] > lm[0][5] and lm[1][4:] == [80, 1], lm
+print('OK: taxibanen en herkenningspunten')

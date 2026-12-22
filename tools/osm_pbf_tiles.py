@@ -22,7 +22,7 @@ LAYERS = {
     'rivers': ['w/waterway=river,canal'],
     'water': ['wr/natural=water', 'wr/water'],
     'urban': ['wr/landuse=residential,commercial,retail,industrial'],
-    'heath_sand': ['wr/natural=heath,sand'],
+    'heath_sand': ['wr/natural=heath,sand,dune'],  # dune: #20 (22 dec), nog als eigen klasse 'D' in de tegel
     'forest': ['wr/landuse=forest', 'wr/natural=wood'],  # #20 bodemsoorten (5 dec)
     'aeroways': ['w/aeroway=runway,aerodrome', 'r/aeroway=aerodrome'],
     'power': ['w/power=line'],
@@ -33,6 +33,17 @@ LAYERS = {
     'junctions': ['n/highway=motorway_junction'],
     'bridges': ['wr/man_made=bridge'],
     'towers': ['nw/man_made=tower,mast'],
+    # #109 (22 dec): taxibanen (lijn) en platformen (vlak)
+    'taxi': ['w/aeroway=taxiway'],
+    'apron': ['wr/aeroway=apron'],
+    # #119 (22 dec): herkenningspunten landelijk. 'hoog' = alles met een hoogte ≥ 60 m (gebouw, kerktoren); de rest per soort
+    'stadium': ['wr/leisure=stadium'],
+    'watertower': ['nwr/man_made=water_tower'],
+    'windmill': ['nwr/man_made=windmill'],
+    'lighthouse': ['nwr/man_made=lighthouse'],
+    'chimney': ['nwr/man_made=chimney'],
+    'cooling': ['nwr/man_made=cooling_tower', 'nwr/tower:type=cooling'],
+    'hoog': ['nwr/height'],
 }
 KEEP = {
     'power': lambda t: re.match(r'^(150000|220000|380000)', t.get('voltage', '')) is not None,
@@ -41,13 +52,22 @@ KEEP = {
     'junctions': lambda t: re.match(r'^(Knooppunt|Kp\.? )', t.get('name', '')) is not None,
     'bridges': lambda t: bool(t.get('name')),
     'towers': lambda t: bool(t.get('name')) and _hgt(t) >= 100,
+    'taxi': lambda t: t.get('aeroway') == 'taxiway' and t.get('area') != 'yes',
+    'apron': lambda t: t.get('aeroway') == 'apron',
+    'stadium': lambda t: t.get('leisure') == 'stadium' and bool(t.get('name')),
+    'watertower': lambda t: t.get('man_made') == 'water_tower',
+    'windmill': lambda t: t.get('man_made') == 'windmill' and bool(t.get('name')),
+    'lighthouse': lambda t: t.get('man_made') == 'lighthouse' and bool(t.get('name')),
+    'chimney': lambda t: t.get('man_made') == 'chimney' and _hgt(t) >= 75,
+    'cooling': lambda t: 'cooling' in (t.get('tower:type', '') + t.get('man_made', '')),
+    'hoog': lambda t: _hgt(t) >= 60 and ('building' in t or 'building:part' in t),
 }
 
 
 def _hgt(t):
     m = re.match(r'^\s*([0-9]+(?:[.,][0-9]+)?)', t.get('height', ''))
     return float(m.group(1).replace(',', '.')) if m else 0.0
-AREA = {'water', 'urban', 'heath_sand', 'border', 'bridges', 'forest'}  # polygonen; de rest lijnen/punten
+AREA = {'water', 'urban', 'heath_sand', 'border', 'bridges', 'forest', 'apron', 'stadium'}  # polygonen; de rest lijnen/punten
 
 
 def run(*a):
