@@ -604,14 +604,19 @@ float terrShade(vec2 xz){if(uTK<=0.0)return 1.0;vec2 uv=terrUV(xz);if(uv.x<=0.0|
 /* #20 bodemsoorten (Christian 7 dec: 'zo veel mogelijk detail voor zo goedkoop mogelijk, MSFS 2004 moet haalbaar zijn'): detail per bodemsoort in de
    fragment shader, op wereldcoördinaten (km), zonder textuur of geometrie: bos = kruinen, heide = paars-bruin met grasplekken, zand = ribbels,
    grasland = lappendeken van percelen, bebouwing = blokjes. Vervaagt met de afstand (geen moiré), dus ver weg het oude egale beeld. lc in mat.userData. */
+/* #110 (Christian 8 dec: 'heide moet op heide lijken'): drie varianten, te bekijken met ?heide=a|b|c. a = volle bloei (paars, zoals voorheen), b = buiten de bloei (bruin met pijpenstrootje),
+   c = gemengd (standaard): bruine heide met paarse plekken, gele graspollen en zandige paadjes. In alle drie groeien er hier en daar berken en jeneverbessen (treeMk). */
+const HEIDE=(/[?&]heide=([abc])\b/.exec(typeof location==='object'?location.search:'')||[])[1]||'c';
+const HEIDE_GLSL={a:`c=mix(c,vec3(0.3,0.15,0.26),0.7);float n=lcN(p*9.0),m=lcN(p*55.0);c=mix(c,mix(c,vec3(0.66,0.64,0.47),smoothstep(0.5,0.78,n)*0.75),near);c*=mix(1.0,0.9+0.18*m,near*fine);`,
+b:`float n=lcN(p*9.0),m=lcN(p*55.0),g=lcN(p*2.3+4.1);c=mix(vec3(0.26,0.2,0.135),vec3(0.35,0.255,0.185),g);c=mix(c,vec3(0.56,0.47,0.24),smoothstep(0.52,0.8,n)*0.7*mix(0.55,1.0,near));c=mix(c,vec3(0.24,0.3,0.13),smoothstep(0.62,0.85,lcN(p*5.0+9.0))*0.5);c*=mix(1.0,0.82+0.34*m,near*fine);`,
+c:`float n=lcN(p*9.0),m=lcN(p*55.0),g=lcN(p*1.7+2.6)*0.7+lcN(p*6.0)*0.3;c=mix(vec3(0.3,0.215,0.155),vec3(0.4,0.235,0.38),smoothstep(0.36,0.6,g));c=mix(c,vec3(0.58,0.5,0.27),smoothstep(0.56,0.82,n)*0.7*mix(0.5,1.0,near));float pd=abs(lcN(p*3.1+vec2(lcN(p*7.0)*0.25))-0.5);c=mix(c,vec3(0.72,0.62,0.44),(1.0-smoothstep(0.006,0.02,pd))*0.6*near);c*=mix(1.0,0.82+0.34*m,near*fine);`}[HEIDE];
 const LCGLSL=`float lcH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float lcN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(lcH(i),lcH(i+vec2(1.0,0.0)),f.x),mix(lcH(i+vec2(0.0,1.0)),lcH(i+1.0),f.x),f.y);}
 vec3 lcDetail(vec3 c,vec2 xz,float d){float near=1.0-smoothstep(4.0,22.0,d),fine=1.0-smoothstep(1.5,7.0,d);vec2 p=vec2(xz.x,-xz.y);
 #if LC==1
   float n=lcN(p*22.0)*0.55+lcN(p*65.0)*0.45*fine+0.45*(1.0-fine);c*=vec3(0.74,0.8,0.74);c*=mix(1.0,mix(0.72,1.1,n),near);
 #elif LC==2
-  c=mix(c,vec3(0.3,0.15,0.26),0.7);/* lineair (≈ sRGB 0,58·0,42·0,55) *//* Christian 8 dec: heide goed zichtbaar, ook in de verte (rijker paars-bruin, niet alleen dichtbij) */
-  float n=lcN(p*9.0),m=lcN(p*55.0);c=mix(c,mix(c,vec3(0.66,0.64,0.47),smoothstep(0.5,0.78,n)*0.75),near);c*=mix(1.0,0.9+0.18*m,near*fine);
+  ${HEIDE_GLSL}
 #elif LC==3
   /* #102 (Christian 8 dec: Loonse en Drunense Duinen 'lelijk'): stuifzand als rustig duinveld i.p.v. ribbels/bolletjes. Zachte duinruggen (ruis op 2 schalen)
      met nep-schaduw (helling naar het licht NW, geen geometrie), lichte stuifkuilen en grijsgroene begroeide plekken (helm, korstmos); geen herhalend patroon. */
@@ -1138,13 +1143,13 @@ attribute vec3 pB,pC,sh,pt;attribute vec2 aCell;uniform float uTF;uniform vec2 u
 float h1=lcH(cell),h2=lcH(cell+17.31),h3=lcH(cell+3.17);vec2 pn=(cell+0.5+vec2(h1-0.5,h2-0.5)*0.85)*uTSp;float dc=length(pn-uTC),rn=RN*uTSp;
 vec2 muv=(pn-uFB.xy)/uFB.z;vec3 mk=(muv.x>0.0&&muv.x<1.0&&muv.y>0.0&&muv.y<1.0)?texture(uFM,muv).rgb:vec3(0.0);float m=max(max(mk.r,mk.g),mk.b);
 if(m<0.5||${near?'dc>=rn':'dc<rn'}){gl_Position=vec4(2.0,2.0,2.0,1.0);vTr=vec3(0.0);return;}
-float hz=step(0.5,mk.g)*step(mk.r,0.5),ub=step(0.5,mk.b)*step(mk.r,0.5)*step(mk.g,0.5),dec=step(0.55,lcH(cell+9.7))*(1.0-hz)*(1.0-ub),con=(1.0-dec)*(1.0-hz)*(1.0-ub),lo=dec+hz;/* #20: ±45% loofbomen */
+float hz=step(0.5,mk.g)*step(mk.r,0.5),ub=step(0.5,mk.b)*step(mk.r,0.5)*step(mk.g,0.5),dec=step(0.55,lcH(cell+9.7))*(1.0-hz)*(1.0-ub),con=(1.0-dec)*(1.0-hz)*(1.0-ub),sm=1.0;{float q=lcH(cell+41.3)+0.12*step(0.6,lcH(floor(cell/7.0)+1.9));if(hz>0.5&&q>0.95){hz=0.0;sm=0.6;if(h2>0.45)dec=1.0;else con=1.0;}}float lo=dec+hz;/* #110: hier en daar een berk of jeneverbes op de heide, liefst in groepjes *//* #20: ±45% loofbomen */
 float s=1.0-smoothstep(uTF,1.0,dc/(uTN*0.5*uTSp));/* Christian 8 dec: bomen groeien geleidelijk vanaf de rand, geen 'opploppen' */
 vec3 P=position*con+pB*lo+pC*ub;float shd=dot(sh,vec3(con,lo,ub)),part=dot(pt,vec3(con,lo,ub));
 float an=ub>0.5?floor(lcH(floor(cell/5.0)+2.7)*4.0)*0.7854+(h3-0.5)*0.12:h2*6.2832;/* huizen in een buurt staan evenwijdig */P.xz=mat2(cos(an),sin(an),-sin(an),cos(an))*P.xz;
 vec3 sc=vec3(0.75+0.5*h3,0.7+0.6*h1,0.75+0.5*h3)*con+vec3(1.2+0.6*h3,0.55+0.3*h1,1.2+0.6*h3)*dec+vec3(0.75+0.35*h3,0.17+0.08*h1,0.75+0.35*h3)*hz/* lage struikjes in elke heidecel (Christian 8 dec) */+vec3(0.72+0.35*h3,0.2+0.16*h1,0.72+0.35*h3)*ub;
-vec3 tp=vec3(pn.x,terrH(vec2(pn.x,-pn.y)),-pn.y)+P*vec3(uTSc.x,uTSc.y,uTSc.x)*sc*s;
-float hv=lcH(cell+31.7);vec3 cf=mix(vec3(0.17,0.33,0.2),vec3(0.24,0.4,0.22),hv)*con+mix(vec3(0.33,0.47,0.2),vec3(0.42,0.52,0.24),hv)*dec+mix(vec3(0.44,0.33,0.42),vec3(0.52,0.4,0.47),hv)*hz+(hv>0.45?vec3(0.6,0.35,0.28):vec3(0.45,0.46,0.5))*ub;
+vec3 tp=vec3(pn.x,terrH(vec2(pn.x,-pn.y)),-pn.y)+P*vec3(uTSc.x,uTSc.y,uTSc.x)*sc*s*sm;
+float hv=lcH(cell+31.7);vec3 cf=mix(vec3(0.17,0.33,0.2),vec3(0.24,0.4,0.22),hv)*con+mix(vec3(0.33,0.47,0.2),vec3(0.42,0.52,0.24),hv)*dec+mix(${HEIDE==='a'?'vec3(0.44,0.33,0.42),vec3(0.52,0.4,0.47)':HEIDE==='b'?'vec3(0.36,0.29,0.24),vec3(0.56,0.5,0.34)':'vec3(0.42,0.31,0.36),vec3(0.55,0.47,0.36)'},hv)*hz+(hv>0.45?vec3(0.6,0.35,0.28):vec3(0.45,0.46,0.5))*ub;
 vec3 cs=vec3(0.36,0.28,0.21)*(1.0-ub)+(h2>0.4?vec3(0.78,0.62,0.52):vec3(0.9,0.87,0.8))*ub;vTr=mix(cs,cf,part)*shd*(0.92+0.16*h3);
 vec4 mvPosition=viewMatrix*vec4(tp,1.0);gl_Position=projectionMatrix*mvPosition;`);
   sh.fragmentShader='varying vec3 vTr;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=vTr;\n#include <opaque_fragment>');};
