@@ -3684,10 +3684,16 @@ async def d_route_notams(a):  # #46 (22 dec): NOTAMs in de routebriefing en de P
     await a.hit('#modal [data-ac=map]'); await a.ev('()=>window.__vfr.notamLoad()'); await a.wait(1500)
     go = """()=>{const v=window.__vfr;const P=[[5.45,51.50],[5.45,51.75]].map(p=>v.proj(...p));v.RB.alt=2000;v.rbStart(...P[0]);v.rbAdd(...P[1]);v.rbShow();const N=v.rbNotams();return {n:N&&N.map(x=>[x.m.nr,x.hit]),html:v.rbBriefingHtml(),top:document.getElementById('rbValid').textContent,card:document.getElementById('rb').textContent}}"""
     r = await a.ev(go); got = dict(r['n'] or [])
-    ok(got.get('Z1/26') is True and got.get('Z2/26') is False and 'Z6/26' in got and not {'Z3/26', 'Z4/26', 'Z5/26'} & set(got), f'NOTAMs langs de route: {r["n"]}')
-    ok('3 NOTAMs langs je route' in r['top'] and '3× NOTAMs' in r['card'], f'briefing noemt ze niet: {r["top"][:120]}')
+    ok(got.get('Z1/26') is True and got.get('Z2/26') is False and 'Z6/26' in got and not {'Z3/26', 'Z4/26'} & set(got) and 'Z5/26' in got, f'NOTAMs langs de route: {r["n"]}')
+    ok('4 NOTAMs langs je route' in r['top'] and '4× NOTAMs' in r['card'] and 'landelijk' in r['html'], f'briefing noemt ze niet: {r["top"][:120]}')
     r['html'] = re.sub(r'data:image[^"]*', '', r['html'])  # base64 kan 'FAA' bevatten
     ok('Z1/26' in r['html'] and '&lt;b&gt;OP' in r['html'] and 'rond jouw hoogte' in r['html'] and 'opgehaald' in r['html'] and 'FAA' not in r['html'] and 'niet gecontroleerd' not in r['html'], 'NOTAM-tabel in de briefing klopt niet: '+str([w for w in ('Z1/26','&lt;b&gt;OP','rond jouw hoogte','opgehaald') if w not in r['html']]+[w for w in ('FAA','niet gecontroleerd') if w in r['html']]))
+    # review 22 dec: (8) NOTAM die een volgens de AIP-tijden dicht gebied activeert; (9) gebied 300 m naast de lijn; (10) landelijk apart benoemd; (11) sonde idem
+    z = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHR9')||v.LAYERS.find(g=>g.layer==='R'),was=f.active;f.active=false;const R=f.rings[0],xs=R.map(p=>p[0]),e=Math.max(...xs),ns=R.map(p=>p[1]),lo=Math.min(...ns),hi=Math.max(...ns);
+      const N={nr:'Z8/26',lo:'GND',hi:'3000FT',loFt:0,hiFt:3000,van:new Date(Date.now()-36e5).toISOString(),tot:'PERM',sched:'',e:f.ident+' ACTIVATED',ids:[f.ident]};v.NOTAM.by[f.ident]=[N];const nr=d=>{v.rbClose();v.rbStart(e+d,lo);v.rbAdd(e+d,hi);v.rbShow();return v.rbNotams().map(x=>[x.m.nr,!!x.land])};
+      const o={dicht:nr(-.05),naast:nr(.3),ver:nr(3)};o.sonde=v.notamHere(f.lp[0],f.lp[1]).includes('Z8/26');f.active=was;return o}""")
+    ok(['Z8/26', False] in z['dicht'] and ['Z8/26', False] in z['naast'] and ['Z8/26', False] not in z['ver'] and ['Z5/26', True] in z['ver'] and z['sonde'], f'NOTAM bij een dicht gebied of vlak ernaast ontbreekt: {z}')
+    await a.ev(go)
     p = await a.ev("async()=>new TextDecoder('latin1').decode(new Uint8Array(await (await window.__vfr.rbPdf()).arrayBuffer()))"); ok('Z1/26' in p and '(LIJN)' in p, 'NOTAM niet in de PDF')
     await a.ev("()=>{const v=window.__vfr;v.rbClose();v.NOTAM.st='fout'}"); r = await a.ev(go)
     ok(r['n'] is None and 'niet beschikbaar' in r['top'] and 'niet beschikbaar' in r['html'] and 'Geen luchtruim' not in r['html'], f'zonder NOTAM-lijst: {r["top"][:120]}')
@@ -3709,8 +3715,17 @@ async def d_notam_sched(a):  # #46 (22 dec): schema (regel D) van een NOTAM. Kla
         ('18 0700-20 1400', '2026-12-13T07:00', '2026-12-20T14:00', ['12-19T03:00'], ['12-17T12:00', '12-20T15:00']),
         ('11 1200-1500, 12-14 0700-1500', '2026-12-11T12:00', '2026-12-14T15:00', ['12-13T08:00'], ['12-11T08:00']),
         ('SUN 2300-THU 2259', '2026-12-01T00:00', '2027-01-31T00:00', ['12-22T12:00', '12-20T23:30'], ['12-25T12:00', '12-20T22:00']),
-        ('30 1600-0100, 31 1600-1900', '2026-12-30T16:00', '2026-12-31T19:00', ['12-31T00:30', '12-31T17:00'], ['12-31T02:00'])]
-    js = "([s,van,tot,t])=>window.__vfr.ntSched({sched:s,van:van+':00Z',tot:tot+':00Z'},+new Date('2026-'+t+':00Z'))"; bad = []
+        ('30 1600-0100, 31 1600-1900', '2026-12-30T16:00', '2026-12-31T19:00', ['12-31T00:30', '12-31T17:00'], ['12-31T02:00']),
+        # onafhankelijke review 22 dec: maand liep verkeerd door → 'buiten' terwijl hij gold
+        ('22 DEC 0700-1500, 05 JAN 0700-1500', '2026-12-22T07:00', '2027-01-05T15:00', ['12-22T08:00', '2027-01-05T10:00'], ['12-23T10:00', '2027-01-04T10:00']),
+        ('30 DEC 02 JAN 0800-1000', '2026-12-30T08:00', '2027-01-02T10:00', ['12-30T09:00', '2027-01-02T09:00'], ['12-31T09:00']),
+        ('DEC 30 0800-1000, 02 0800-1000', '2026-12-30T08:00', '2027-01-02T10:00', ['2027-01-02T09:00'], ['2027-01-01T09:00']),
+        ('DEC 31 2200-01 0400, 02 0800-1000', '2026-12-31T22:00', '2027-01-02T10:00', ['2027-01-01T03:00', '2027-01-02T09:00'], ['2027-01-01T05:00']),
+        ('DEC 20 0700-0800, DEC 30-JAN 02 0800-1000, 05 1000-1200', '2026-12-20T07:00', '2027-01-05T12:00', ['12-31T09:00', '2027-01-05T11:00'], ['12-21T07:30', '2027-01-04T11:00']),
+        ('DEC 28 30-02 0800-1000', '2026-12-28T08:00', '2027-01-02T10:00', ['12-28T09:00', '12-31T09:00', '2027-01-02T09:00'], ['12-29T09:00']),
+        ('MON 0600-MON 0500', '2026-12-01T00:00', '2027-01-31T00:00', ['12-23T12:00'], ['12-28T05:30']),
+        ('0000-2359', '2026-12-01T00:00', '2027-01-31T00:00', ['12-22T23:59'], [])]
+    js = "([s,van,tot,t])=>window.__vfr.ntSched({sched:s,van:van+':00Z',tot:tot+':00Z'},+new Date((t.length>12?t:'2026-'+t)+':00Z'))"; bad = []
     for s, van, tot, yes, no in C:
         for t in yes:
             if await a.ev(js, [s, van, tot, t]) is not True: bad.append(f'{s!r} op {t}: hoort erin')
@@ -3718,6 +3733,7 @@ async def d_notam_sched(a):  # #46 (22 dec): schema (regel D) van een NOTAM. Kla
             if await a.ev(js, [s, van, tot, t]) is not False: bad.append(f'{s!r} op {t}: hoort erbuiten')
     for s in ('MON WED THU SR MINUS15-SS PLUS15', 'EXC HOL 0800-1600', 'H24 BLA', '0800-1660'):
         if await a.ev(js, [s, '2026-12-01T00:00', '2027-01-31T00:00', '12-22T03:00']) is not None: bad.append(f'{s!r}: onleesbaar moet null zijn (= geldt)')
+    r = await a.ev("()=>{const s=window.__vfr.ntSched,t=+new Date('2026-12-22T03:00:00Z');return [s({sched:'0700-0800',van:'',tot:'PERM'},t),s({sched:'0700-0800',van:'2026-12-01T00:00:00Z',tot:'31 DEC EST'},t)]}"); ok(r == [None, None], f'onleesbare geldigheid moet null zijn: {r}')
     ok(not bad, f'NOTAM-schema fout gelezen: {bad}')
     import json as _j, datetime as _dt
     nu = _dt.datetime.now(_dt.timezone.utc); iso = lambda h: (nu + _dt.timedelta(hours=h)).strftime('%Y-%m-%dT%H:%M:%SZ'); hh = lambda h: (nu + _dt.timedelta(hours=h)).strftime('%H00')
