@@ -2,23 +2,24 @@
 
 *Bijgewerkt: 22 dec 2026 (nachtsessie). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
+## ▶ EERST DIT (Christian 22 dec)
+**#157**: Dutch MIL Info geeft in de app een klaring; het is een informatiedienst. RT-syllabus doornemen, alles nalopen. Zie BACKLOG #157 en `docs/KENNIS.md`, kopje RT.
+
 ## Live
-- **main (21 dec ±22:15, app-code 7c93eca)**, ongewijzigd. `release/2026-12-22` = deze live-versie, al bewaard.
+- **main 9852669 (22 dec)** = PR 179. Vorige versie: `release/2026-12-22`.
 
-## Klaar, wacht op één telefoontest
-- **PR 179 develop → main, testpoort groen**: #46 NOTAMs standaard aan (productie-API), #148, #140, #130 PDF, #150, #152, #128, #81-chip, #147, #155. Niet zelf live gezet: #140 (tikken) en #150 (camerahoek) raken touch. Na zijn ja: mergen, klaar (#147: geen tweede testronde).
-
-## Half af (wacht op Christians blik)
-- **PR 180 `claude/ochtend`** = develop + PR 175 landschap (`?bol=1` horizon, `?heide=a|b|c`) + PR 176 missies + PR 178 EasyVFR. Testpoort: @@180@@. Na akkoord op alles: PR 180 mergen, dan PR 179. Akkoord op een deel: alleen die losse PR op 'ready'.
+## Onderweg (Christian zei ja: live zodra de testpoort groen is)
+- **PR 180 `claude/ochtend`**: landschap, missies, EasyVFR. Groen → mergen, `release/<datum>` van main bewaren, PR develop → main.
+- **`claude/22dec-feedback`** (bouwt op PR 180): NOTAM's aantikbaar, rondere bomen, horizon standaard aan. Raakt tikken: eerst zijn blik op de [preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/22dec-feedback/index.html?fps=1). Daarna PR naar develop.
+- Tijdelijke branch `claude/relax-proef` mag weg (verwijderen lukte niet vanuit de cloud).
 
 ## ❗ Wacht op Christian
-- [Eén preview met alles](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/ochtend/index.html?fps=1): tikken op volumes tijdens het vliegen, kaart laag kantelen → "ja" = PR 179 live.
-- Zelfde link op de A55: landschap mooi én soepel? Heide a, b of c? Horizon standaard aan? Missies en EasyVFR akkoord?
+- Preview hierboven: tikken op een NOTAM, bomen, fps.
 - #88b: twee vragen in `docs/ONTWERP-88b.md`.
 - Antwoord van Tim over de kaartlink (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
-1. GitHub-ronde + akkoorden verwerken. 2. **#1 AIRAC 24 dec**: geometrie uit data/lvnl, aip_check (nu 5 verwachte afwijkingen Lelystad tegen AMDT 12), build_aiptxt, footer + README, daarna LE_OLD weg; dan opruimronde #2. 3. #13 na 23 dec live bekijken. 4. #88b.
+1. **#157**, GitHub-ronde, akkoorden verwerken. 2. **#1 AIRAC 24 dec**: geometrie uit data/lvnl, aip_check (nu 5 verwachte afwijkingen Lelystad tegen AMDT 12), build_aiptxt, footer + README, daarna LE_OLD weg; dan opruimronde #2. 3. #13 na 23 dec live bekijken. 4. #88b.
 
 ## Werkwijze
 - Weekoverzicht (Christian 19 dec): een wekelijkse sessie vat ❗ Wacht op Christian en de SP-regels in LOG voor hem samen; houd die actueel.

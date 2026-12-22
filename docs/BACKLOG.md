@@ -4,10 +4,11 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #157**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #158**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
+0. **#157 eerst** (Christian 22 dec: "als eerste oppakken in de volgende geplande sessie")
 1. **#1** AIRAC-wissel 24 dec (voorproef klaar) · 2. **#119/#153/#110/#97** landschap en horizon: Christians blik (PR 175) · 3. **#103** missies (PR 176) · 4. **#139** EasyVFR in ⚙ · 5. **#88b** campagne
 
 ## P0 — gaat altijd voor
@@ -17,6 +18,7 @@
 
 ## P1 — nu
 ### Bugs
+- **#157** · 3 SP · **EERST: Dutch MIL Info geeft in de app een klaring** — moet FIS zijn; klaring = Dutch MIL 128.355 of de toren. Gezien: ballon, 5400 ft, di 18:04, Ochten. RT-syllabus helemaal doornemen en elke eenheid en frase nalopen. Details en één tegenstrijdigheid: `docs/KENNIS.md`, kopje RT. Vangnet: geen enkele klaringsdialoog met een Info-eenheid, elk gebied en elk tijdstip. (Christian 22 dec)
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 - **#103** · 1 SP · **Volgorde en soorten missies onduidelijk** — gebouwd 22 dec volgens `docs/ONTWERP-103.md`, na 3 testers (PR 176, preview in STATUS). Open: Christians blik, dan live. Vangnet: d_mission_kinds. (Christian 8 dec)
 
@@ -38,11 +40,9 @@
 ### Epic — Nederland moet op Nederland lijken ('MSFS 2004-stijl', Christian 8 dec)
 *Stijgende lijn, niet alles tegelijk. Grens = de Samsung A55: elke stap meten met ?fps=1 en alleen houden als het binnen het fps-budget past (#101). Doel blijft begrip: herkenbare landmarks helpen de vlieger zich te oriënteren.*
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
-- **#110** · 1 SP · **Heide moet op heide lijken** — Gebouwd 22 dec (PR 175, preview in STATUS). Drie varianten: `?heide=a` bloei, `b` bruin, `c` gemengd (standaard). Open: Christian kiest. (Christian 8 dec)
 - **#113** · 1 SP · **Bomen in de verte** — onder/naast het toestel opgelost (PR 83, d_trees_around). Open: goedkope verre bomen (stippels) voorbij ±8 km. Grens: fps A55 (#101). (Christian 9 dec)
 - **#117** · 3 SP · **Efteling herkenbaar** — nu generiek kasteeltje op een schijf. Vanuit de lucht: Vonderplas + Pagode, achtbanen, Symbolica, parkeerterreinen; parkvlak uit OSM, geen bomen op paden. Lowpoly. Vangnet d_lm_size, d_no_new_gpu.
 - **#119** · 1 SP · **Landschap: bomen, huizen, masten, taxibanen, herkenningspunten** — Gebouwd 22 dec (PR 175, preview in STATUS). Samen met #109, #118, #149 en #151. Open: Christians blik en fps op de A55, dan live. Vangnet: d_landmarks_nl, d_draw_calls. (Christian 21 dec)
-- **#153** · 1 SP · **Bolling van de aarde met horizon** — Gebouwd 22 dec (PR 175, preview in STATUS). Achter `?bol=1`. Open: Christians blik en fps; daarna standaard aan en alle tests ermee draaien. Vangnet: d_horizon. (Christian 22 dec)
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
 - **#97** · 1 SP · **Vervaging in vliegen én kaart** — variant C (`docs/ONTWERP-97.md`): gevaren vervagen pas van 20–50 km, de kaart achter je kijkpunt. Gebouwd 22 dec (PR 175, preview in STATUS). `?fade=a` = zoals nu. Open: Christians blik. Vangnet: d_dist_fade. (Christian 7 en 22 dec)
