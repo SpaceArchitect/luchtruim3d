@@ -4,12 +4,11 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #161**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #162**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-0. **#157 eerst** (Christian 22 dec: "als eerste oppakken in de volgende geplande sessie")
-1. **#1** AIRAC-wissel 24 dec (voorproef klaar) · 2. **#158-#160** feedback Christian · 3. **#156** tik in ⚙ · 4. **#88b** campagne · 5. **#24** (PR 186 Boyd)
+1. **#1** AIRAC-wissel 24 dec (voorproef klaar), daarna **#2** · 2. **#161** vertrek en bestemming in de oproep · 3. **#156** tik in ⚙ · 4. **#88b** campagne · 5. **#24** (PR 186 Boyd, na 24 dec)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). **24 dec:** Lelystad-tijden schakelen vanzelf om (21 dec); daarna LE_OLD weghalen. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -18,13 +17,11 @@
 
 ## P1 — nu
 ### Bugs
-- **#157** · 3 SP · **EERST: Dutch MIL Info geeft in de app een klaring** — Info is een informatiedienst. Gezien: ballon, 5400 ft, di 18:04, Ochten. RT-syllabus helemaal doornemen en elke eenheid en frase nalopen. De AIP beslist (Christian); wat erin staat: `docs/RT-157.md`. Vangnet: geen enkele klaringsdialoog met een Info-eenheid, elk gebied en elk tijdstip. (Christian 22 dec)
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
-- **#158** · 2 SP · **Bomen verschijnen en verdwijnen in beeld** — drie lagen (dichtbij, midden, ver) groeien en krimpen tijdens het vliegen, zichtbaar bij ×30. Idee: overgang verder weg, vervagen in plaats van groeien, zelfde plekken in elke laag. Vangnet: per boomcel over 60 s vliegen hooguit één keer aan of uit binnen beeld. (Christian 22 dec, A55)
-- **#159** · 1 SP · **Oranje cirkel rond het doel valt weg onder het terrein** — bij Reusel is maar een deel van de ring te zien. Ring het reliëf laten volgen (zoals terr()) of boven de grond tekenen. Vangnet: ring overal ≥ grondhoogte, ook bij Vaals en met horizon. (Christian 22 dec, A55, screenshot)
-- **#160** · 1 SP · **Inloggen met EasyVFR is niet te vinden** — hij zag in de preview niet waar. In een preview staat de knop er alleen met `?easyvfr=1`; op luchtruim3d.nl staat hij onder NOTAMs in ⚙. Ook in de sonde bij een NOTAM aanbieden? Volgens UX-TESTEN. (Christian 22 dec)
-- **#156** · 1 SP · **Tik in ⚙ komt soms op de regel eronder** — testpoort p7: 'Verberg' tikken raakt een enkele keer het NOTAM-vinkje (4 van 24, later 0 van 24). Open: oorzaak; bij de volgende rode run staan plaats en scrollstand in de melding. Vangnet: d_relax_chip. (testpoort 22 dec)
+- **#160** · 1 SP · **Inloggen met EasyVFR is niet te vinden** — proef staat achter `?easyvfr=1&inlog=sonde`: één knop onder een NOTAM in de sonde, `docs/ONTWERP-160.md`. Open: Christians ja, dan testpanel en standaard aan. Vangnet: d_easyvfr. (Christian 22 dec)
+- **#161** · 2 SP · **Oproep voor een CTR volledig volgens ENR 1.2 §3.2.5.3** — de AIP vraagt ook vertrek- en bestemmingsveld en je route; de app noemt dat nu alleen in de uitleg. Vangnet: d_rt_info. (Claude 22 dec, bij #157)
+- **#156** · 1 SP · **Tik in ⚙ komt soms op de regel eronder** — testpoort p7: 'Verberg' tikken raakt een enkele keer het NOTAM-vinkje (4 van 24, later 0 van 24). Uitgesloten (22 dec): de NOTAM-regel zelf verschuift 'Verberg' niet. Open: oorzaak; bij de volgende rode run staan plaats en scrollstand in de melding. Vangnet: d_relax_chip. (testpoort 22 dec)
 
 ### Epic — Heel NL
 - **#15** · 1 SP · **Missies heel NL** — open: Eelde/PJA (wacht op #13 live, 23 dec). Vangnet: mission_report --fly --ids.
