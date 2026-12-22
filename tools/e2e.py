@@ -31,6 +31,8 @@ def serve():
                 self.send_response(204); self.end_headers(); return
             super().do_GET()
     if os.path.isdir(os.path.join(ROOT, 'easyvfr')): os.symlink(os.path.join(ROOT, 'easyvfr'), os.path.join(d, 'easyvfr'))  # #139: callbackpagina
+    for f in ('icons', 'manifest.webmanifest'):  # #37: app-icoon
+        if os.path.exists(os.path.join(ROOT, f)): os.symlink(os.path.join(ROOT, f), os.path.join(d, f))
     if os.path.isdir(VENDOR):  # #57: three.js uit vendor/ (de CDN-vervanging hierboven doet dan niets meer)
         try: os.symlink(VENDOR, os.path.join(d, 'vendor'))
         except OSError: shutil.copytree(VENDOR, os.path.join(d, 'vendor'))
@@ -305,6 +307,39 @@ async def d_ui_states(a):  # #6/#7 (Christian 2 dec, A55 liggend): infovak over 
             ok(m['r'] <= m['w'] + 1, f'statusregel buiten beeld: {m}')
     await a.shot('uistate_statusregel')
 EXTRA_DET.append(('UI-vakken per toestand: geen overlap, <= 1/3', d_ui_states))
+
+async def d_app_icon(a):  # #37 (OPDRACHT-23nov §J): eigen icoon in tabblad en op het beginscherm. Klasse: (1) een verwijzing naar een bestand dat er niet is of
+    # een andere maat heeft; (2) doorzichtige hoeken bij apple-touch/maskable (iPhone maakt ze zwart); (3) maskable: tekening buiten de veilige cirkel → afgesneden;
+    # (4) 'spel'/'game' in de metadata (harde regel 23 nov: webfilters zetten de site dan bij Games); (5) Chrome keurt het manifest af.
+    r = await a.ev("""async()=>{const q=s=>document.querySelector(s),abs=u=>new URL(u,location.href).href,ml=q('link[rel=manifest]');if(!ml)return {err:'geen manifest in de pagina'};
+      const res=await fetch(ml.href);if(!res.ok)return {err:'manifest '+res.status};const m=await res.json();
+      const L=m.icons.map(i=>({src:new URL(i.src,ml.href).href,sizes:i.sizes,p:i.purpose||'any'}));
+      for(const l of document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]'))L.push({src:l.href,sizes:l.getAttribute('sizes')||'',p:l.rel});
+      for(const i of L){const im=new Image();im.src=i.src;try{await im.decode()}catch(_){i.err='laadt niet';continue}
+        if(i.sizes==='any')continue;i.w=im.naturalWidth;i.h=im.naturalHeight;const c=document.createElement('canvas');c.width=i.w;c.height=i.h;const g=c.getContext('2d');g.drawImage(im,0,0);
+        const d=g.getImageData(0,0,i.w,i.h).data;let minA=255,out=0;
+        for(let y=0;y<i.h;y++)for(let x=0;x<i.w;x++){const k=4*(y*i.w+x);minA=Math.min(minA,d[k+3]);
+          if(Math.hypot(x+.5-i.w/2,y+.5-i.h/2)>.4*i.w+1){const e=4*(y*i.w);if(Math.abs(d[k]-d[e])+Math.abs(d[k+1]-d[e+1])+Math.abs(d[k+2]-d[e+2])>24)out++;}}
+        i.minA=minA;i.out=out;}
+      const meta=[document.title,...[...document.querySelectorAll('meta[content]')].map(x=>x.content),...[...document.querySelectorAll('script[type="application/ld+json"]')].map(x=>x.textContent),JSON.stringify(m)];
+      const ev=new Event('beforeinstallprompt',{cancelable:true});dispatchEvent(ev);
+      return {m,L,bad:meta.filter(t=>/\\b(spel|spell?en|spelletjes?|games?|gaming)\\b/i.test(t)),quiet:ev.defaultPrevented,start:abs(new URL(m.start_url,ml.href)),dir:abs('./')}}""")
+    ok(not r.get('err'), r.get('err'))
+    for i in r['L']:
+        ok(not i.get('err'), f'icoon {i["src"]} {i.get("err")}')
+        if i['sizes'] != 'any': ok(i['sizes'] == f'{i["w"]}x{i["h"]}', f'icoon {i["src"]}: maat {i["w"]}x{i["h"]}, opgegeven {i["sizes"]!r}')
+    P = {(i['p'], i['sizes']): i for i in r['L']}
+    for k in (('any', '192x192'), ('any', '512x512'), ('maskable', '512x512'), ('icon', 'any'), ('icon', '48x48'), ('apple-touch-icon', '180x180')): ok(k in P, f'icoon ontbreekt: {k}')
+    for k in (('maskable', '512x512'), ('apple-touch-icon', '180x180')): ok(P[k]['minA'] == 255, f'{k[0]}: doorzichtige pixels (alpha {P[k]["minA"]})')
+    ok(P[('maskable', '512x512')]['out'] == 0, f'maskable: {P[("maskable", "512x512")]["out"]} px van de tekening buiten de veilige cirkel')
+    ok(r['start'] == r['dir'], f'start_url wijst niet naar de app: {r["start"]}')
+    ok(not r['bad'], f'spel/game in de metadata: {r["bad"]}')
+    ok('ducatie' in r['m']['description'] and r['m']['lang'] == 'nl', 'manifest noemt de site niet educatief')
+    ok(r['quiet'], 'Chrome mag zelf een installatiebalk over de app leggen')
+    if a.form != 'se':  # Chrome's eigen oordeel (se draait in CI in WebKit)
+        cdp = await a.ctx.new_cdp_session(a.pg); mf = await cdp.send('Page.getAppManifest'); ok(mf.get('url') and not mf.get('errors'), f'Chrome keurt het manifest af: {mf.get("errors")}')
+        e = [x['errorId'] for x in (await cdp.send('Page.getInstallabilityErrors'))['installabilityErrors'] if x['errorId'] != 'in-incognito']; ok(not e, f'niet te installeren: {e}')
+EXTRA_DET.append(('app-icoon en manifest', d_app_icon))
 
 async def t_rotate(a):
     if a.form == 'desk': return
