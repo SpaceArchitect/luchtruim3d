@@ -25,10 +25,10 @@ jobs:
         with: {ref: "${{ github.event_name == 'push' && github.ref || 'main' }}", fetch-depth: 1}
       - name: Data ophalen
         run: git fetch -q --depth 1 origin data/lvnl:refs/remotes/origin/data/lvnl data/eaip:refs/remotes/origin/data/eaip
-      - name: Luchtruim vs. Geoportaal
+      - name: Luchtruim vs. Geoportaal   # bbox = NL_BBOX in het script (issue 133: losse bbox hier raakte verouderd)
         id: lvnl
         continue-on-error: true
-        run: python3 tools/build_airspace.py --check   # bbox = NL_BBOX in het script (issue 133: losse bbox hier raakte verouderd) 2>&1 | tee lvnl.txt; exit ${PIPESTATUS[0]}
+        run: python3 tools/build_airspace.py --check 2>&1 | tee lvnl.txt; exit ${PIPESTATUS[0]}
       - name: Frequenties vs. eAIP
         id: aip
         continue-on-error: true

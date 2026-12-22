@@ -1745,8 +1745,22 @@ async def d_data_files(a):  # #17 (4 dec): datablokken uit data/*.txt, niet meer
     tot = os.path.getsize(os.path.join(ROOT, 'index.html')) + sum(os.path.getsize(os.path.join(ROOT, 'data', k + '.txt')) for k in r['keys'])
     ok(tot < 2_000_000, f'index.html + datablokken {tot/1e6:.2f} MB (eis < 2 MB)')
 
-async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist 38/2026). Lelystad TMA 3-5 en Nieuw Milligen TMA B/C2/E: 18-22 lokaal D, anders E; C2/E boven FL065 alleen in het weekend/HOL E
+async def d_lelystad_hours(a):  # 21 dec (AMDT 13-2026): Lelystad APP alleen nog ma–vr 9–17 lokaal, niet op HOL; daarbuiten Dutch MIL 128.355. Klassen: verkeerde frequentie na de AIRAC-wissel
+    # (te vroeg of te laat omgeschakeld), Tower mee veranderd (die blijft 0600-2100), verboden/klaringgebied 'dicht' verklaard (TMA blijft altijd actief)
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    js = """([d,id,dow,hh,hol])=>{const v=window.__vfr;Date.now=()=>Date.UTC(2026,11,d,0,0,1);v.CUSTOM={dow,min:hh*60,hol};v.TIMEMODE='custom';v.applyTime();const f=v.LAYERS.find(g=>g.ident===id),i=v.AIPINFO[id];return [i.freq,f.active!==false,v.rtAdvice(f).includes(i.freq),f.cls]}"""
+    bad = []
+    for d, id_, dow, hh, hol, want in ((23, 'EHLE2T', 3, 20, False, '134.530'), (23, 'EHLE2T', 6, 12, False, '134.530'), (23, 'EHLE2T', 3, 23, False, '128.355'),
+                                       (24, 'EHLE2T', 3, 8, False, '128.355'), (24, 'EHLE2T', 3, 9, False, '134.530'), (24, 'EHLE2T', 3, 16, False, '134.530'), (24, 'EHLE2T', 3, 17, False, '128.355'),
+                                       (24, 'EHLE2T', 6, 12, False, '128.355'), (24, 'EHLE2T', 3, 12, True, '128.355'), (24, 'EHLE3', 3, 19, False, '128.355'), (24, 'EHLE3', 3, 10, False, '132.350'),
+                                       (24, 'EHMCBD', 3, 19, False, '128.355'), (24, 'EHLE1', 6, 12, False, '135.180'), (24, 'EHLE1', 3, 19, False, '135.180')):
+        r = await a.ev(js, [d, id_, dow, hh, hol])
+        if r[0] != want or not r[1] or (r[3] == 'D' and not r[2]): bad.append(f'{d} dec {id_} dag {dow} {hh}:00{" HOL" if hol else ""}: {r}, AIP {want}')
+    ok(not bad, f'Lelystad-frequenties per tijd: {bad[:5]}')
+EXTRA_DET.append(('Lelystad Arrival: tijden AMDT 13-2026', d_lelystad_hours))
+
+async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist 38/2026). Lelystad TMA 3-5 en Nieuw Milligen TMA B/C2/E: 18-22 lokaal D, anders E; C2/E boven FL065 alleen in het weekend/HOL E
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.ev("()=>{Date.now=()=>Date.UTC(2026,11,20,12)}")  # regels van vóór AMDT 13-2026
     js = """([id,dow,hh,hol])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol};v.TIMEMODE='custom';v.applyTime();const f=v.LAYERS.find(g=>g.ident===id);return f?{cls:f.cls,clr:v.needsClr(f),unit:v.AIPINFO[id]&&v.AIPINFO[id].unit,lo:f.lo,hi:f.hi}:null}"""
     cases = [('EHLE3', 2, 10, False, 'E'), ('EHLE3', 2, 19, False, 'D'), ('EHLE5', 6, 21, False, 'D'), ('EHLE4', 0, 23, False, 'E'), ('EHMCBD', 3, 12, False, 'E'),
              ('EHMCC2D', 2, 10, False, 'E'), ('EHMCC2DU', 2, 10, False, 'D'), ('EHMCC2DU', 6, 10, False, 'E'), ('EHMCC2DU', 6, 19, False, 'D'),
@@ -1757,7 +1771,8 @@ async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist
         if not r: bad.append(f'{id_}: niet gevonden'); continue
         if r['cls'] != want: bad.append(f'{id_} dag {dow} {hh}:00{" HOL" if hol else ""}: klasse {r["cls"]}, AIP zegt {want}')
         if r['clr'] != (want == 'D'): bad.append(f'{id_} {dow} {hh}:00: klaring {r["clr"]} bij klasse {want}')
-        if r['unit'] != ('Lelystad Arrival' if want == 'D' else 'Dutch MIL Info'): bad.append(f'{id_} {dow} {hh}:00: eenheid {r["unit"]} bij klasse {want}')
+        # 21 dec: D buiten 18–22 (C2/E boven FL065) = Dutch MIL (ENR 2.1); SUP noot 1 noemt Arrival alleen voor 18–22; vanaf 24 dec is Arrival dan dicht (d_lelystad_hours)
+        if r['unit'] != ('Dutch MIL Info' if want == 'E' else 'Lelystad Arrival' if 18 <= hh < 22 else 'Dutch MIL'): bad.append(f'{id_} {dow} {hh}:00: eenheid {r["unit"]} bij klasse {want}')
     lo = await a.ev(js, ['EHMCC2D', 2, 10, False]); up = await a.ev(js, ['EHMCC2DU', 2, 10, False])
     ok(lo and up and abs(lo['hi'] - 6500) < 1 and abs(up['lo'] - 6500) < 1 and abs(up['hi'] - 9500) < 1, f'C2 niet gesplitst op FL065: {lo} {up}')
     ok(not bad, f'SUP 03/2022 niet goed toegepast: {bad[:5]}')
