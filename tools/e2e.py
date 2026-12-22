@@ -2256,6 +2256,35 @@ async def d_stars(a):  # #31 (4 dec): 5 sterren (gehaald · zonder overtreding �
 
 EXTRA_DET.append(('5 sterren: elk apart', d_stars))
 
+async def d_stars_reachable(a):  # #148 (Christian 21 dec: ballonmissie van 22 dec, 5 sterren onmogelijk). Oorzaak: de generator rekende voordat de tegels met bebouwing er waren
+    # (koud Buitenpost, warm Swalmen) en planner en ster hadden elk hun eigen regel (1000 ft, 150/200 ft, omweg). Klassen: (1) koud = warm: dezelfde dagmissie, wat er ook geladen is;
+    # (2) elke gemaakte missie (dag + reeks, elk toestel) uitgevlogen met de planner-route = 5/5; (3) één regel: laag boven een dorp telt niet bij het doel (landen), wel ervoor.
+    await a.hit('#modal [data-ac=balloon]'); await a.frames(3)
+    cold = await a.ev("()=>new Promise(r=>window.__vfr.genAsync('balloon',4,m=>r([m&&m.legs.join(),Object.values(window.__vfr.TILE_ST).filter(t=>t.state==='loading').length]),20261222))")
+    ok(cold[0] and cold[1] == 0, f'dagmissie ballon gemaakt terwijl er nog tegels laden: {cold}')
+    warm = await a.ev("""async()=>{const v=window.__vfr;for(const t of v.TILES)if(!v.TILE_ST[t.id])v.tileLoad(t).on=false;while(v.TILES.some(t=>v.TILE_ST[t.id].state==='loading'))await new Promise(r=>setTimeout(r,50));
+      v.GEN.clear();v.MIS_OK.clear();const m=v.genDay('balloon',20261222);return m&&m.legs.join()}""")
+    ok(cold[0] == warm, f'dagmissie hangt af van de geladen tegels: koud {cold[0]}, warm {warm}')
+    days = [20261222 + k for k in range(0, 9)]; low, done = [], 0
+    for ac in ('balloon', 'glider', 'motor'):
+        if (await a.v('v.ACTYPE')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
+        fixed = await a.ev('(ac)=>window.__vfr.misSeries(ac).map(m=>m.id)', ac)
+        for L, seed in [(4, d) for d in (days if ac == 'balloon' else days[:4])] + [(L, 0) for L in (2, 5, 7)]:
+            # de gemaakte missie op de plek van niveau 1 van de reeks zetten: dan start ▶ hem, zoals elke andere (startplek en wind horen bij de missie)
+            mid = await a.ev("([ac,L,s,fx])=>{const v=window.__vfr,m=s?v.genDay(ac,s):v.genMission(ac,L);if(!m)return null;v.GEN.set(ac+'1',m);return m.id}", [ac, L, seed, fixed])
+            if not mid: continue
+            st = {}; await a.ev('()=>window.__vfr.RTOUT.clear()')
+            await fly_mission(a, mid, 'around', st, done=fixed); done += 1
+            if st.get('stars') != 5: low.append((mid, st.get('stars'), st.get('why'), await a.ev('()=>{const m=window.__vfr.MISSION;return m&&m.legs.join()}')))
+        await a.ev("(ac)=>window.__vfr.GEN.delete(ac+'1')", ac)
+    ok(done >= 20, f'maar {done} gemaakte missies uitgevlogen')
+    ok(not low, f'{len(low)} van {done} gemaakte missies: 5 sterren niet haalbaar met de planner-route: {low}')
+    # (3) zelfde regel in planner en app
+    r = await a.ev("""()=>{const v=window.__vfr,c=v.proj(5.478,51.44),far=[c[0]+30,c[1]];return [v.lowTown(c[0],c[1],900,far),v.lowTown(c[0],c[1],900,c),v.lowTown(c[0],c[1],1000,far),v.lowTown(c[0]+1.6,c[1],900,c),v.lowTown(c[0]+1.6,c[1],900,c,.8)]}""")
+    ok(r == [True, False, False, True, False], f'1000 ft-regel (centrum Eindhoven): {r}')
+
+EXTRA_DET.append(('5 sterren haalbaar: elke gemaakte missie', d_stars_reachable))
+
 async def d_stars_fit(a):  # #31: eindmelding met 5 sterren + redenen past, ook liggend op een telefoon; slechtste geval: alles gemist met uitleg
     await a.hit('#modal [data-ac=motor]'); await a.frames(3)
     await a.ev('()=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(v.MISSIONS.filter(x=>x.ac==="motor"&&x.id!=="lichtstad").map(x=>x.id)));v.newTask();v.MRT.push("readback zonder hoogte");v.NOTICE="";v.PAUSED=false}')
@@ -4724,7 +4753,7 @@ async def d_og_image(a):  # #58 (4 dec): het linkvoorbeeld (og:image) bestaat, i
 EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
 
 d_refuse_turn.limiet = 540  # vliegt echt (sim-tijd): ±295 s op CI, te dicht op 360
-LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
+LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_stars_reachable, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
 
 if __name__ == '__main__':
     asyncio.run(main())

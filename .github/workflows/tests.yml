@@ -86,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [d_missions_flown, d_generator, d_stars]
+        test: [d_missions_flown, d_generator, d_stars, d_stars_reachable]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
