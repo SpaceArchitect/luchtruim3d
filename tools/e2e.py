@@ -2028,7 +2028,7 @@ async def d_relief(a):  # #18/#19 (Christian 7 dec: 'glooiende landschappen'): r
     ok(r['on'] and r['chk'] and r['ts'] > 0, f'reliëf staat niet standaard aan: {r}')
     h = r['h']
     ok(60 <= h['posbank'] <= 130 and 200 <= h['vaals'] <= 330 and h['amsterdam'] <= 10 and 30 <= h['groesbeek'] <= 110, f'hoogtes kloppen niet (m): {h}')
-    bad = await a.ev("""()=>{const v=window.__vfr,bad=[],seen=new Set();const roots=[v.scene.children.find(o=>o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.widthSegments>10),v.seaGroup,v.lmGroup,...v.extraGroups(),...Object.values(v.TILE_ST).map(t=>t.group)].filter(Boolean);
+    bad = await a.ev("""()=>{const v=window.__vfr,bad=[],seen=new Set();const roots=[v.region,v.seaGroup,v.lmGroup,...v.extraGroups(),...Object.values(v.TILE_ST).map(t=>t.group)].filter(Boolean);
       for(const r of roots)r.traverse(o=>{if(!(o.isMesh||o.isLine)||!o.visible)return;for(const m of [].concat(o.material)){if(seen.has(m))continue;seen.add(m);if(!m.userData.terr)bad.push((o.name||o.type)+':'+m.type+':#'+(m.color?m.color.getHexString():''));}});
       return {n:seen.size,bad:bad.slice(0,8)}}""")
     ok(bad['n'] >= 10, f'te weinig grondmaterialen gevonden: {bad}')
@@ -3628,7 +3628,7 @@ async def d_tap_volume(a):  # #140 (Christian 19 dec, mobiel vliegend): 'tik op 
         await a.ev('''()=>new Promise(res=>{const c=window.__vfr.camera.position;let p=c.clone(),k=0,still=0;const f=()=>{const d=c.distanceTo(p);p.copy(c);still=d<1e-4?still+1:0;if(still>=8||++k>240)res();else requestAnimationFrame(f)};requestAnimationFrame(f)})''')
         # tikpunt: op de wand van het volume, 0,4 km vóór het toestel op de koers, op de vlieghoogte
         pt = await a.ev("""([id,alt])=>{const v=window.__vfr,P=v.PLANE,f=v.LAYERS.find(g=>g.ident===id),h=P.hdg*Math.PI/180;let d=0;while(d<8&&!v.featsAt(P.x+Math.sin(h)*d,P.n+Math.cos(h)*d).includes(f))d+=.05;
-          const x=P.x+Math.sin(h)*(d+.4),n=P.n+Math.cos(h)*(d+.4),V=new (v.camera.position.constructor)(x,Math.min(alt,f.hi-100)*0.0003048*v.EXAG,-n).project(v.camera);
+          const x=P.x+Math.sin(h)*(d+.4),n=P.n+Math.cos(h)*(d+.4),V=v.cvDrop(new (v.camera.position.constructor)(x,Math.min(alt,f.hi-100)*0.0003048*v.EXAG,-n)).project(v.camera);/* cvDrop: tik waar je het ziet (horizon, 22 dec) */
           return [(V.x+1)/2*innerWidth,(1-V.y)/2*innerHeight,V.z]}""", [ident, alt])
         if not pt or pt[2] > 1 or not (0 < pt[0] < await a.ev('()=>innerWidth')): bad.append(f'{ident}: tikpunt buiten beeld {pt}'); continue
         await a.tap_xy(pt[0], pt[1]); await a.frames(3)
@@ -3637,6 +3637,7 @@ async def d_tap_volume(a):  # #140 (Christian 19 dec, mobiel vliegend): 'tik op 
           const fv=vis[0]&&vis[0].object.userData.f;return {sel:v.selected&&v.selected.ident,first:h&&h.textContent,want:v.LAYERS.find(g=>g.ident===id).name,firstVis:fv&&fv.name,firstCamIn:!!(v.selected&&v.selected.camInside),all}}""", [ident, pt[0], pt[1]])
         if ident == 'EHTRA81' and alt == 1000:  # Christians eigen geval: Maas/Waal bovenaan, niet Nieuw Milligen
             if q['first'] != q['want'] or q['sel'] != ident: bad.append(f"{ident} op {alt} ft: bovenaan '{q['first']}', geselecteerd {q['sel']} (verwacht {q['want']})")
+        elif q['first'] == q['want'] and q['sel'] == ident: continue  # 22 dec: het bedoelde kleinere volume achter een grote wand kiezen is juist de bedoeling (pickBest)
         elif q['first'] != q['firstVis'] or q['firstCamIn'] or q['want'] not in q['all']:
             bad.append(f"{ident} op {alt} ft: bovenaan '{q['first']}' (eerste zichtbare treffer '{q['firstVis']}', camera erin {q['firstCamIn']}), {q['want']} in de lijst: {q['want'] in q['all']}")
         await a.ev("()=>{const b=document.querySelector('#info .close');b&&b.click()}")
@@ -4909,8 +4910,8 @@ async def d_toerist(a):  # Boyd 4 dec: toeristenmodus. Standaard uit; aan via �
     # vliegen bij Utrecht (12 km van de Domtoren): rondkijkend (koers in stappen van 15°) moet een toeristenlabel verschijnen. Recht vooruit valt het label achter het eigen toestel (vrije zone), dus niet één vaste koers
     await a.ev('()=>window.__vfr.setMode("fly","motor")'); await a.settle(); await a.frames(2)
     seen = set()
-    for h in range(0, 360, 15):
-        await a.ev('(h)=>{const v=window.__vfr,[x,n]=v.proj(5.1214,52.09065);Object.assign(v.PLANE,{x:x-3,n:n-12,alt:1500,hdg:h,bank:0,pitch:0});for(const f of v.LAYERS)v.WARNED.add(f.ident);v.NOTICE="";v.PAUSED=true;v.chase(0,true);v.hudTick()}', h); await a.frames(5)
+    for h, kx, kn in [(h, kx, kn) for kx, kn in ((3, 12), (5, 18)) for h in range(0, 360, 15)]:  # 22 dec: met de horizon staat het label iets lager; op de kleine iPhone viel het op 12 km net achter het eigen toestel
+        await a.ev('([h,kx,kn])=>{const v=window.__vfr,[x,n]=v.proj(5.1214,52.09065);Object.assign(v.PLANE,{x:x-kx,n:n-kn,alt:1500,hdg:h,bank:0,pitch:0});for(const f of v.LAYERS)v.WARNED.add(f.ident);v.NOTICE="";v.PAUSED=true;v.chase(0,true);v.hudTick()}', [h, kx, kn]); await a.frames(5)
         seen |= set(await a.v('v.labels.filter(L=>L.isToer&&L.el.style.display==="block").map(L=>L.el.textContent)'))
         if any('Domtoren' in t for t in seen): break
     if not any('Domtoren' in t for t in seen):
