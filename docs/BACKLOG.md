@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #156**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #157**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
@@ -19,6 +19,8 @@
 ### Bugs
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 - **#103** · 1 SP · **Volgorde en soorten missies onduidelijk** — gebouwd 22 dec volgens `docs/ONTWERP-103.md`, na 3 testers (PR 176, preview in STATUS). Open: Christians blik, dan live. Vangnet: d_mission_kinds. (Christian 8 dec)
+
+- **#156** · 1 SP · **Tik in ⚙ komt soms op de regel eronder** — testpoort p7: 'Verberg' tikken raakt een enkele keer het NOTAM-vinkje (4 van 24, later 0 van 24). Open: oorzaak; bij de volgende rode run staan plaats en scrollstand in de melding. Vangnet: d_relax_chip. (testpoort 22 dec)
 
 ### Epic — Heel NL
 - **#15** · 1 SP · **Missies heel NL** — open: Eelde/PJA (wacht op #13 live, 23 dec). Vangnet: mission_report --fly --ids.
