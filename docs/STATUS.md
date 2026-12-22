@@ -9,7 +9,7 @@
 - **main 9852669 (22 dec)** = PR 179. Vorige versie: `release/2026-12-22`.
 
 ## Onderweg (Christian zei ja: live zodra de testpoort groen is)
-- **PR 180 `claude/ochtend`**: landschap, missies, EasyVFR. Groen → mergen, `release/<datum>` van main bewaren, PR develop → main. Daarna in LOG de twee regels "bugregel volgt" (d_mission_kinds, d_view_yields) afmaken.
+- **PR 180 `claude/ochtend`**: landschap, missies, EasyVFR. Groen → mergen, `release/<datum>` van main bewaren, PR develop → main.
 - **`claude/22dec-feedback`** (bouwt op PR 180): NOTAM's aantikbaar, rondere bomen, horizon standaard aan. Raakt tikken: eerst zijn blik op de [preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/22dec-feedback/index.html?fps=1). Daarna PR naar develop.
 - Tijdelijke branch `claude/relax-proef` mag weg (verwijderen lukte niet vanuit de cloud).
 
