@@ -143,7 +143,7 @@ async def run(layer, name, form, fn, a):
         print(f'  … [{form}] {name}', flush=True)  # voortgang: een hangende test is in de CI-log te zien (4 dec)
         async def body(): await fn(a); await a.no_errs(name); await a.sane()
         try: await asyncio.wait_for(body(), TEST_TIMEOUT)
-        except asyncio.TimeoutError: raise AssertionError(f'test hangt: niet klaar binnen {TEST_TIMEOUT} s' + (f', laatste stap: {a.at}' if getattr(a, 'at', '') else ''))  # 18 dec (PR 152 hing zonder plek): a.at = waar de test was
+        except asyncio.TimeoutError: raise AssertionError(f'test hangt: niet klaar binnen {getattr(fn, 'limiet', TEST_TIMEOUT)} s' + (f', laatste stap: {a.at}' if getattr(a, 'at', '') else ''))  # 18 dec (PR 152 hing zonder plek): a.at = waar de test was
         RES[layer].append((form, name, 'OK', ''))
     except Exception as e:
         if BROWSER.get(form) == 'webkit' and ('only available in Chromium' in str(e) or 'cdp' in str(e).lower()):
@@ -2631,6 +2631,9 @@ async def d_labels_steady(a):  # Christian 24 nov: label Deelen CTR knippert in 
     # aan/uit springen terwijl de camera stilstaat. Langzaam uitzoomen (zoals knijpen) en na elke stap stilhouden.
     if await a.visible('#modal [data-ac=glider]'): await a.ev('()=>window.__vfr.setMode("map")'); await a.frames(3)
     await a.ev('()=>{const v=window.__vfr;v.oneMenu&&v.oneMenu(null);document.body.classList.remove("welcome")}')
+    # 21 dec: duurde ±305 s van de 360 (CI-machine iets trager → rood). Alleen labels tellen hier: de scène niet tekenen (placeLabels rekent met de camera, niet met de scène)
+    await a.ev('()=>{window.__vfr.scene.visible=false}'); await a.frames(3)
+    ok(await a.v('v.labels.filter(l=>l.show).length') >= 5, 'geen labels in beeld: de test zegt niets')
     bad = []
     for ident in ('EHDL', 'EHEH', 'EHVK'):
         await a.ev('(id)=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===id);const [x,n]=f.lp;v.controls.target.set(x,0,-n);v.camera.position.set(x,6,-n+6);v.controls.update()}', ident)
@@ -4720,6 +4723,7 @@ async def d_og_image(a):  # #58 (4 dec): het linkvoorbeeld (og:image) bestaat, i
     w, h = __import__('struct').unpack('>II', open(p, 'rb').read()[16:24]); ok((w, h) == (1200, 630), f'og.png is {w}x{h}, verwacht 1200x630')
 EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
 
+d_refuse_turn.limiet = 540  # vliegt echt (sim-tijd): ±295 s op CI, te dicht op 360
 LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
 
 if __name__ == '__main__':
