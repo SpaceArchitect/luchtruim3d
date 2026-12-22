@@ -298,6 +298,7 @@ def landmarks2(D, CL):
         put('S', t['name'], *ll(r.centroid.x, r.centroid.y), round(L * 1000), round(W * 1000), round(math.degrees(math.atan2(c[i + 1][0] - c[i][0], c[i + 1][1] - c[i][1])) % 180))
     for el in sorted(D['hoog']['elements'], key=lambda e: -_h(e.get('tags', {}))):
         t = el.get('tags', {}); h = _h(t)
+        if re.match(r'^[A-Z]{1,4}\d*[- ]?\d+([- ]\d+)?[a-z]?$', t.get('name', '')): continue  # windmolens die als gebouw getekend zijn ('GW07', 'N33-32'): die staan al in de windmolenlaag
         if 60 <= h <= 250: put('H', t.get('name', ''), *_ctr(el), h, int(t.get('building') in ('church', 'cathedral', 'chapel', 'basilica') or t.get('amenity') == 'place_of_worship'), d=.4)
     for lay, k, d in (('watertower', 'W', 1.0), ('lighthouse', 'V', 1.0), ('chimney', 'C', .5), ('cooling', 'K', .15)):
         for el in D[lay]['elements']:
