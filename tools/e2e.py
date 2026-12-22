@@ -1684,14 +1684,20 @@ async def d_menu_notice(a):  # #89 (issue 45, Christian 6 dec): met ⚙ open ver
 
 async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodus: luchtruim verborgen' bleef staan zolang relax aan was, over labels en horizon.
     # Alleen via de knoppen: toestel kiezen, dan ⚙ → Relaxmodus (6 dec KISS: het vinkje op het keuzescherm is weg). Melding eerst zichtbaar, na ±4 s weg; relax blijft aan.
-    await a.hit('#modal [data-ac=glider]'); await a.frames(3)
+    await a.hit('#modal [data-ac=glider]'); await a.frames(3); await gate_off(a)
+    # 22 dec (testpoort PR 174 p7 rood: 'relaxmodus niet aan'): de startmelding kwam na het laadscherm nog binnen en sloot ⚙ (#89) net vóór de tik → tik op de kaart. Eerst wachten tot hij er staat.
+    try: await a.pg.wait_for_function("()=>window.__vfr.NOTICE.includes('▶ = start')", timeout=15000)
+    except Exception: pass
+    await a.frames(3)
     await a.hit('#btnPanel')
     try: await a.pg.wait_for_function("()=>{const e=document.querySelector('#segShow [data-v=uit]');return e&&e.getBoundingClientRect().width>0}", timeout=3000)  # 18 dec: niet vast 300 ms (trage CI-runner)
     except Exception: pass
-    await a.hit('#segShow [data-v=uit]' if await a.visible('#segShow [data-v=uit]') else 'label[for=optRelax]'); await a.hit('#btnPanel'); await a.frames(3); await a.wait(800)  # #99: Luchtruim → Uit
+    await a.hit('#segShow [data-v=uit]' if await a.visible('#segShow [data-v=uit]') else 'label[for=optRelax]');   # #99: Luchtruim → Uit
+    # de melding staat er 4 s: meteen kijken (op een trage machine was hij al weg vóór de controle), los van het sluiten van ⚙
     vis = lambda: a.ev('()=>{const c=document.getElementById("relaxChip"),r=c.getBoundingClientRect();return getComputedStyle(c).display!=="none"&&+getComputedStyle(c).opacity>.05&&r.width>0}')
     ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"')
-    ok(await vis(), 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
+    seen = await vis(); await a.hit('#btnPanel')
+    ok(seen, 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
     await a.wait(5200); await a.frames(2)
     ok(not await vis(), 'relaxmelding staat na 6 s nog steeds over het beeld (#62)')
     ok(await a.v('v.RELAX') is True, 'relaxmodus ging uit toen de melding verdween')
@@ -3611,10 +3617,11 @@ async def d_tap_top_lit(a):  # #140 rest (Christian 21 dec: ±9 van de 10 goed, 
     for lo, la, alt, hdg in ((5.40, 51.52, 900, 180), (5.86, 51.70, 1200, 10), (4.95, 52.05, 1500, 330), (5.30, 51.62, 2500, 100)):
         await a.ev("""([lo,la,alt,hdg])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);Object.assign(v.PLANE,{x,n,alt,hdg,bank:0,pitch:0});for(const g of v.LAYERS)v.WARNED.add(g.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.NOTICE='';v.PAUSED=true;v.hudTick()}""", [lo, la, alt, hdg])
         await a.ev('''()=>new Promise(res=>{const c=window.__vfr.camera.position;let p=c.clone(),k=0,still=0;const f=()=>{const d=c.distanceTo(p);p.copy(c);still=d<1e-4?still+1:0;if(still>=8||++k>240)res();else requestAnimationFrame(f)};requestAnimationFrame(f)})''')
+        await a.frames(3)
         for fx in (.12, .35, .6, .85):
             for fy in (.3, .42, .5, .6):
                 x, y = round(W * fx), round(H * fy)
-                if not await a.ev('([x,y])=>document.elementFromPoint(x,y)===window.__vfr.renderer.domElement', [x, y]): continue
+                if not await a.ev('([x,y])=>[[0,0],[14,0],[-14,0],[0,14],[0,-14]].every(d=>document.elementFromPoint(x+d[0],y+d[1])===window.__vfr.renderer.domElement)', [x, y]): continue  # vlak naast een knop kiest de browser de knop (dikke vinger)
                 want = await a.ev("""([x,y])=>{const v=window.__vfr;v.ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},v.camera);
                   const h=v.pickHits().find(h=>{const u=h.object.userData;return u.h||(u.f&&!u.f.camInside&&!u.floor&&h.object.material.visible!==false&&(h.object.material.opacity===undefined||h.object.material.opacity>.01))});if(!h)return null;const u=h.object.userData;return u.h?['h',u.h.ident,u.h.nm]:['f',v.LAYERS.indexOf(u.f),u.f.name]}""", [x, y])
                 if not want: continue
@@ -3622,6 +3629,8 @@ async def d_tap_top_lit(a):  # #140 rest (Christian 21 dec: ±9 van de 10 goed, 
                 q = await a.ev("""()=>{const v=window.__vfr,h=document.querySelector('#info .item h4'),s=v.selected;return {vis:getComputedStyle(document.getElementById('info')).display,top:h&&h.textContent,f:s?v.LAYERS.indexOf(s):null,h:v.selHg&&v.selHg.ident,lit:s?Math.max(0,...s.meshes.filter(m=>!m.userData.floor).map(m=>m.material.visible===false?1:m.material.opacity),...s.edges.map(e=>e.material.opacity)):v.HGSEL.visible?1:0}}""")
                 good = q['vis'] == 'block' and q['top'] and want[2] in q['top'] and (q['h'] == want[1] if want[0] == 'h' else q['f'] == want[1]) and q['lit'] >= .39
                 if not good and len(bad) < 6: bad.append((alt, round(fx, 2), round(fy, 2), want, q))
+                if q['vis'] != 'block' or not await a.visible('#info .close'):
+                    bad.append((alt, x, y, want, 'sonde gaat niet open', q, await a.ev("()=>{const e=document.getElementById('info'),r=e.getBoundingClientRect(),c=e.querySelector('.close');return [e.className,e.innerHTML.length,!!c,r.x,r.y,r.width,r.height,c&&getComputedStyle(c).display,document.body.className]}"))); await a.ev('()=>window.__vfr.closeInfo&&window.__vfr.closeInfo()'); continue
                 await a.hit('#info .close'); await a.frames(1)
                 if await a.ev('()=>!!(window.__vfr.selected||window.__vfr.selHg||window.__vfr.HGSEL.visible)'): bad.append('na ✕ nog iets opgelicht')
     ok(n >= 12, f'maar {n} tikken raakten iets: test zegt niets'); ok(not bad, f'{len(bad)}+ van {n} tikken: aangeraakt ≠ bovenaan ≠ opgelicht: {bad}')
