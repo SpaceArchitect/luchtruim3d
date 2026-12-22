@@ -2,6 +2,8 @@
 
 *Bijgewerkt: 21 dec 2026 (extra sessie, 'NoLimit'). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
+> **Nacht 21 → 22 dec (Christian: 'je mag de hele nacht doorwerken'): budget 50 SP, alleen voor deze sessie; haal deze regel daarna weg.** Volgorde: PR `claude/testpoort-dubbel` (#147) mergen → #103 → #124 A3 → #109 → #110 → #118/#119. Vraag Christian vannacht niets.
+
 ## Live
 - **main 7c93eca (21 dec ±22:15)**: #124 terrein + bomen op de grond, #5 draw calls ±230, #144 naast de route, #108 zweefvelden, #146, Lelystad-tijden (schakelen 24 dec 00:00 UTC). Terugdraaien: `release/2026-12-21`.
 
