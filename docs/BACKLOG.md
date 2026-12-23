@@ -52,7 +52,6 @@
 
 ### Epic — UX-flow en spel
 - **#154** · 1 SP · **Sombrero blijft tot weer 5× tikken** — was deel van #128 (Raquel); nu 10 s. Vangnet: herladen = zelfde. (9 dec)
-- **#104** · 3 SP · **Les-link: eigen lessen terugzien en aanpassen** — 'Mijn lessen' in de lesmaker (localStorage); op elke les-link 'Aanpassen' = lesmaker met die plekken. Vangnet: maken → herladen → aanpassen → nieuwe link klopt. (Christian 8 dec)
 - **#88b** · 5 SP · **Campagne** — rondleiding → eerste vlucht → oplopend moeilijk per toestel. Ontwerp klaar: `docs/ONTWERP-88b.md` (neemt #23 mee). Open: twee vragen aan Christian, dan bouwen na #103. (Christian 6 dec)
 - **#23** · 2 SP · **Rondleiding bij het eerste bezoek** — de rondleiding staat als tegel; open: nieuw bezoek → automatisch, 'Sla over' altijd zichtbaar, gezien in localStorage. Vangnet: nieuw → rondleiding, terugkerend → keuzescherm.
 - **#24** · 5 SP · **"Wat is er veranderd?"** — `build_airspace.py` schrijft per AIRAC de gewijzigde gebieden; eerste bezoek na een nieuwe AIRAC: camera langs elk gebied met één zin. Wordt een stap in #1. Vangnet: nep-diff + lege diff.
@@ -67,7 +66,7 @@
 ### Overig
 - **#64** · 1 SP · **Mijlpaal: delen met de RT-groep** — Claude geeft een seintje als de app klaar is: eerste indruk op de telefoon goed, testpoort groen, feedbackweg (#36), disclaimer. Hele club: na heel NL en de rondleiding (#23); informatieavond feb/mrt. (Christian 3 dec)
 - **#36** · 6 SP · **Feedbackkanaal route A** — Worker → GitHub-issues, e-mail privé, "Vlieg je zelf?", + stappenplan Cloudflare/token voor Christian. (OPDRACHT-23nov §I)
-- **#37** · 3 SP · **Vindbaarheid 'educatie'** — klaar op `wip/vindbaar-28nov` (over.html, robots, sitemap, JSON-LD). **Wacht op Christians akkoord over over.html** (privacytekst). Rest: favicon, manifest. (OPDRACHT-23nov §J)
+- **#37** · 3 SP · **Vindbaarheid 'educatie'** — klaar op `wip/vindbaar-28nov` (over.html, robots, sitemap, JSON-LD). **Wacht op Christians akkoord over over.html** (privacytekst). Icoon en manifest zijn klaar (PR 185). (OPDRACHT-23nov §J)
 - **#39** · 2 SP · **Cookieloze teller** — opties naast elkaar, Christian kiest; + privacytekst. (OPDRACHT-23nov §F)
 - **#60** · 0,5 SP · **Oude branches eenmalig opruimen** — voorstel ligt bij Christian (sessiebranches eerst als tag `archief/…`); na zijn ja een eenmalige workflow, daarna houdt #2 het bij.
 - **#91** · 3 SP · **PR-strategie en concepten (outreach)** — concepten klaar voor zijn akkoord; overleg zo 13 dec (`docs/PR-STRATEGIE.md`). Niets gaat weg zonder zijn ja. (issue 43)

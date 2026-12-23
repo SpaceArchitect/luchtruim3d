@@ -3,16 +3,16 @@
 *Bijgewerkt: 23 dec 2026 (nachtsessie). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
-- **main (23 dec)** = PR 193: radioteksten volgens de AIP (#157), rustige bomen (#158), doelcirkel op het reliëf (#159), verlopen EAUP = 'ga uit van actief' (#13), missie 'Harlingen op zaterdag' (#43). Terug: `release/2026-12-23`.
+- **main (23 dec)** = PR 193: radioteksten volgens de AIP (#157), rustige bomen (#158), doelcirkel op het reliëf (#159), verlopen EAUP = 'ga uit van actief' (#13), missie 'Harlingen op zaterdag' (#43). Plus van Boyd: PR 182 (eigen lessen, #104) en PR 185 (app-icoon A, smalle balk, #37). Terug: `release/2026-12-23`.
 - EAUP/EUUP staat sinds 23 dec 00:00 vanzelf aan. Het eerste plan van de dag komt vaak pas rond 13:00 UTC; tot dan 'ga uit van actief' (#12).
 
 ## Onderweg
-- Van Boyd, groen: PR 182 (eigen lessen, #104) en 185 (app-icoon, #37) vragen om Christians blik; PR 186 (#24) pas na 24 dec: AIP-toets, dan `tools/airac_diff.py --datum 2026-12-24`.
+- Van Boyd: PR 186 (#24) pas na 24 dec. AIP-toets gedaan (nachtregel Lelystad toevoegen), dan `tools/airac_diff.py --datum 2026-12-24`.
 - Tijdelijke branch `claude/relax-proef` mag weg (verwijderen lukte niet vanuit de cloud).
 
 ## ❗ Wacht op Christian
 - **Op de A55 bekijken (live):** bomen bij ×30 (#158) en de doelcirkel bij Reusel (#159).
-- **#160** inlogknop bij een NOTAM in de sonde, ja of nee: `docs/ONTWERP-160.md`. · PR 185: icoon A, B of C. · PR 182: akkoord op de lesmaker.
+- **#160** inlogknop bij een NOTAM in de sonde, ja of nee: `docs/ONTWERP-160.md`.
 - #88b: twee vragen in `docs/ONTWERP-88b.md` · antwoord van Tim over de kaartlink (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen

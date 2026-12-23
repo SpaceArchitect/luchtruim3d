@@ -2703,8 +2703,11 @@ async def d_tilt_rotate_real(a):  # Christian 21 nov: het draaimoment staand↔l
     rng = random.Random(21)
     import time as _t
     async def hold(turn, back, ang, ms, jit=4):
-        t0 = _t.time()
-        while _t.time() - t0 < ms / 1000:
+        # 23 dec (testpoort p7, nagespeeld met CPU x14): de app ijkt pas na 6 rustige metingen; een telefoon geeft er ±60 per seconde, een trage testmachine haalde er in 1,3 s geen 6.
+        # Daarom ook een minimum aantal metingen (nog steeds veel minder dan een echte sensor).
+        t0 = _t.time(); n = 0
+        while _t.time() - t0 < ms / 1000 or n < max(3, ms / 100):
+            n += 1
             await a.ev(SEND, orient(turn + rng.uniform(-jit, jit), back + rng.uniform(-jit, jit), ang, 60)); await a.wait(35)
     async def screen(angle):
         typ = {0: 'portraitPrimary', 90: 'landscapePrimary', 270: 'landscapeSecondary'}[angle]
