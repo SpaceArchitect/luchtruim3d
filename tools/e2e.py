@@ -4780,6 +4780,33 @@ async def d_balloon_builtup(a):  # 0c (Christian 28 nov, 'Drijf naar Lent'): doe
     await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.frames(10)
     n2 = await a.v('v.NOTICE') or ''; ok('Boven bebouwing' not in n2, f'melding komt steeds terug (moet één keer zolang je laag boven de stad blijft): {n2[:120]!r}')
 
+async def d_ground_ref(a):  # #19: 1000 ft boven bebouwing (SERA.5005(f)) telde vanaf zeeniveau; in Zuid-Limburg ligt de grond tot ±1000 ft hoog, dus daar vloog je 'goed' op een paar honderd voet boven een dorp.
+    # Klassen: (1) grens = 1000 ft + maaiveld in hoog gebied, laagland ongewijzigd; (2) planner, melding, ster en routebriefing gebruiken dezelfde grens; (3) reliëf uit in ⚙ verandert de regel niet.
+    if a.form not in ('desk', 'p7'): return
+    await a.hit('#modal [data-ac=balloon]'); await a.frames(3)
+    r = await a.ev("""async()=>{const v=window.__vfr,o={bad:[]};for(const t of v.TILES)if(!v.TILE_ST[t.id])v.tileLoad(t).on=false;while(v.TILES.some(t=>v.TILE_ST[t.id].state==='loading'))await new Promise(r=>setTimeout(r,50));
+      const far=[1e4,1e4],C=[];for(const [nm,lo,la] of [['Heerlen',5.98,50.888],['Kerkrade',6.06,50.866],['Vaals',6.018,50.771],['Simpelveld',5.98,50.835],['Gulpen',5.888,50.815]]){const [x,n]=v.proj(lo,la),g=v.gndFt(x,n);if(v.nearBuilt(x,n))C.push([nm,x,n,Math.round(g)]);}
+      o.C=C;for(const [nm,x,n,g] of C){if(g<250)o.bad.push(nm+': maaiveld '+g+' ft');if(!v.lowTown(x,n,1000+g-40,far))o.bad.push(nm+': '+(960+g)+' ft niet te laag');if(v.lowTown(x,n,1000+g+40,far))o.bad.push(nm+': '+(1040+g)+' ft te laag');}
+      const [ex,en]=v.proj(5.478,51.44);o.laag=[v.gndFt(ex,en),v.lowTown(ex,en,990,far),v.lowTown(ex,en,1000,far)];
+      const chk=document.getElementById('optRelief'),c0=C[0],voor=v.gndFt(c0[1],c0[2]);chk.checked=false;chk.dispatchEvent(new Event('change'));o.uit=Math.abs(v.gndFt(c0[1],c0[2])-voor)<1;chk.checked=true;chk.dispatchEvent(new Event('change'));
+      /* ballonvluchten in Zuid-Limburg: het plan blijft overal 1000 ft boven het maaiveld van de bebouwing */const [hx,hn]=v.proj(5.95,50.86);v.GEN_AREA=[Math.round(hx),Math.round(hn)];o.gen=0;for(let L=1;L<=6;L++){const m=v.genMission('balloon',L);if(!m)continue;o.gen++;const st=v.misStart(m),g=v.MPT()[m.legs[0]],d=Math.hypot(g[0]-st.x,g[1]-st.n),W0=v.WIND;v.WIND=m.wind||null;const p=v.balloonPlan(st.x,st.n,g,d,st.alt);let mn=1e9;
+        if(p)v.balloonSim(st.x,st.n,g,d,st.alt,p[0],p[1],p[2],(x,n,al)=>{if(Math.hypot(g[0]-x,g[1]-n)>1.2&&v.nearBuilt(x,n))mn=Math.min(mn,al-v.gndFt(x,n));});v.WIND=W0;if(!p||mn<999)o.bad.push('ballon niveau '+L+' naar '+m.legs+': '+Math.round(mn)+' ft boven de grond');}v.GEN_AREA=null;return o}""")
+    ok(len(r['C']) >= 3, f"te weinig hooggelegen plaatsen met bebouwing: {r['C']}")
+    ok(not r['bad'], f"hoogte niet vanaf de grond gerekend: {r['bad'][:5]}")
+    ok(r['laag'] == [0, True, False] and r['uit'], f"laagland gewijzigd of regel hangt af van ⚙ reliëf: {r['laag']} {r['uit']}")
+    nm, x, n, g = max(r['C'], key=lambda c: c[3])
+    await a.place(x, n, 1100, 90, paused=False)
+    await a.ev('()=>{const v=window.__vfr;v.TASK="test";v.GOAL={x:v.PLANE.x+30,n:v.PLANE.n,name:"Test"};for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident)}')
+    t = ''
+    for _ in range(30):
+        await a.frames(2); t = await a.v('v.NOTICE') or ''
+        if 'bebouwing' in t: break
+    ok('Boven bebouwing' in t and 'boven zeeniveau' in t, f'{nm} op 1100 ft: geen melding of zonder uitleg over het maaiveld ({g} ft): {t[:200]!r}')
+    await a.frames(2); b = await a.ev("()=>{const e=document.querySelector('#banner .notice').getBoundingClientRect();return [e.height,innerHeight]}"); ok(b[0] < b[1] * .45, f'melding te hoog: {b}')
+    q = await a.ev("""()=>{const v=window.__vfr;v.setMode('map');v.RB.alt=1500;v.rbStart(...v.proj(5.93,50.86));v.rbAdd(...v.proj(6.05,50.87));v.rbShow();const lo=v.RB.F.lo;v.rbClose();v.rbStart(...v.proj(5.40,51.44));v.rbAdd(...v.proj(5.55,51.44));v.rbShow();const l2=v.RB.F.lo;v.rbClose();return [lo,l2]}""")
+    ok(1300 <= q[0] <= 2000 and q[1] == 1000, f'routebriefing: laagste hoogte Zuid-Limburg {q[0]} ft, Eindhoven {q[1]} ft (verwacht 1000)')
+EXTRA_DET.append(('hoogte boven de grond, niet boven zeeniveau (#19)', d_ground_ref))
+
 GL_COUNT = """()=>{const v=window.__vfr,gl=v.renderer.getContext();if(gl.__w5)return;gl.__w5=1;const C=window.__G5={on:false,n:{},F:[],D:[]};
   for(const n of ['compileShader','linkProgram','createTexture','texImage2D','texStorage2D','createBuffer','bufferData']){const f=gl[n];if(!f)continue;gl[n]=function(...x){if(C.on)C.n[n]=(C.n[n]||0)+1;return f.apply(this,x)}}
   const ra=window.requestAnimationFrame;let last=0;const tick=t=>{if(C.on){if(last)C.F.push(Math.round(t-last));C.D.push(v.renderer.info.render.calls)}last=t;ra(tick)};ra(tick);}"""
