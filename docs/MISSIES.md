@@ -30,6 +30,11 @@ Score = keerpunten + meldingen + 1,5 × klaring nodig + 1 × hoogtewissel nodig 
 - Zelfde L = zelfde missie (seed). De volgende wordt na 1,5 s alvast berekend.
 - Ballon: start bovenwinds; het hoogteplan rekent met 500 ft/min stijgen/dalen terwijl je meedrijft.
 
+## Oproepmissies (#42)
+- Elke zesde oefenvlucht van zweef en motor (`genCall`): 1 doel in een RMZ, vanaf niveau 12 twee. Missietijd zaterdag 14:00 (`t`), RMZ's in `call`.
+- RMZ's komen uit de data en moeten op dat moment actief zijn (ENR 2.2). Niet: RMZ's van de buren en Twente.
+- Start minstens 4 km vóór de RMZ. Radioster alleen als elke RMZ in `call` is opgeroepen (`misScore`).
+
 ## Tests
 - `d_missions_flown`: alle 18 vaste missies uitgevlogen via de knoppen (zweef/motor: zonder klaring, eerst geweigerd, melding weggetikt; ballon: hoogteplan).
 - `d_generator`: niveau 1–8 per toestel bestaat en loopt op; niveau 1, 4 en 8 echt uitgevlogen zonder klaring.
