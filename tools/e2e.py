@@ -1454,7 +1454,7 @@ async def d_corridor(a):  # #80 (idee Gemini via Christian 6 dec): hoogte-uitdag
     d = await a.ev("()=>{const v=window.__vfr,o=[];for(const s of [20261209,20261210,20261211,20261212])for(const ac of ['glider','motor']){const m=v.genDay(ac,s);o.push(m?m.goal.slice(0,40):null)}return o}")
     ok(any(g and g.startswith('Onder de ') for g in d), f'dagelijkse uitdaging kiest nooit een corridor: {d}')
 
-async def d_gen_lesson(a):  # #40 (23 dec): het leerdoel van een oefenvlucht was een algemene zin, gekozen op wat er op de réchte lijn ligt ('Om een klaringsgebied heen, of erover/eronder',
+async def d_generator_lesson(a):  # #40 (23 dec): het leerdoel van een oefenvlucht was een algemene zin, gekozen op wat er op de réchte lijn ligt ('Om een klaringsgebied heen, of erover/eronder',
     # op niveau 8 vaak alleen 'Lees vooruit'), ook als de route zonder klaring iets anders doet (onderdoor in plaats van eromheen), en bij klasse A 'mag niet zonder klaring' (klaring bestaat daar niet voor VFR).
     # Klasse: voor elk toestel en niveau 1–8 (plus 4 dagen) noemt het leerdoel één gebied dat op de rechte lijn ligt, met de manier waarop de route zonder klaring het oplost
     # (om / onder / over), nagerekend met een eigen sonde langs die route, en met de grens uit de data. Het aantal gebieden dat de route raakt past bij het niveau.
@@ -1493,7 +1493,7 @@ async def d_gen_lesson(a):  # #40 (23 dec): het leerdoel van een oefenvlucht was
     over = [(x['tag'], x['conf'], x['cap']) for x in r if x.get('conf') is None or x['conf'] > x['cap']]
     ok(len(over) <= 3, f'te vaak meer gebieden langs de route dan het niveau toelaat: {over}')
     print('LEERDOEL', [(x['tag'], x.get('how'), x.get('conf'), x.get('goal', '')[:70]) for x in r], flush=True)
-EXTRA_DET.append(('leerdoel uit de geplande route (#40)', d_gen_lesson))
+EXTRA_DET.append(('leerdoel uit de geplande route (#40)', d_generator_lesson))
 
 async def d_label_minsize(a):  # #81 (toegankelijkheidstester 6 dec): kaartlabels ±9–11 px. Klasse: elk zichtbaar label (kaart en vliegen) ≥ 11,5 px (hoogteschaal-tikjes uitgezonderd).
     for sel in ('#modal [data-ac=map]', '#btnMode'):
@@ -5459,7 +5459,7 @@ EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
 
 d_refuse_turn.limiet = 540  # vliegt echt (sim-tijd): ±295 s op CI, te dicht op 360
 LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_stars_reachable, d_day_variety, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
-LOGIC_ONLY.add(d_gen_lesson)  # #40
+LOGIC_ONLY.add(d_generator_lesson)  # #40; de naam begint met d_generator, zodat de CI-job "d_generator" (-k) hem meeneemt: LOGIC_ONLY-tests buiten die matrix draaien nergens
 
 if __name__ == '__main__':
     asyncio.run(main())

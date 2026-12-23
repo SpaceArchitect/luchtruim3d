@@ -39,7 +39,7 @@ Score = keerpunten + meldingen + 1,5 × klaring nodig + 1 × hoogtewissel nodig 
 
 ## Tests
 - `d_missions_flown`: alle 18 vaste missies uitgevlogen via de knoppen (zweef/motor: zonder klaring, eerst geweigerd, melding weggetikt; ballon: hoogteplan).
-- `d_gen_lesson`: per toestel niveau 1–8 en vier dagen: het leerdoel noemt een gebied op de rechte lijn, de manier (om/onder/over) klopt met een eigen sonde langs de route, de grens komt uit de data.
+- `d_generator_lesson`: per toestel niveau 1–8 en vier dagen: het leerdoel noemt een gebied op de rechte lijn, de manier (om/onder/over) klopt met een eigen sonde langs de route, de grens komt uit de data.
 - `d_generator`: niveau 1–8 per toestel bestaat en loopt op; niveau 1, 4 en 8 echt uitgevlogen zonder klaring.
 
 ## Open
