@@ -1907,6 +1907,25 @@ async def d_rmz_hours(a):  # 23 dec (gevonden bij #42): RMZ Teuge stond overdag 
     ok(all(cov(z['sa']) == cov(z['su']) == 1440 for z in r['lw']) and all(cov(z['wk']) == 1440 for z in r['h24']) and all(cov(z['wk']) == 960 for z in r['te']), f'H24 of Teuge dekt niet alle uren, winter of zomer: {r["lw"]} {r["h24"]} {r["te"]}')
 EXTRA_DET.append(('RMZ-tijden tegen ENR 2.2 (UDP, zomer)', d_rmz_hours))
 
+async def d_r_hours(a):  # 23 dec: bij 16 beperkte gebieden (R) zei de sonde alleen 'zie AIP', ook bij Oldebroek (H24 verboden), en de melding zei 'nu actief' bij gebieden die alleen via NOTAM actief worden.
+    # Klassen (ENR 5.1, met de hand overgenomen): (1) elk Nederlands R-gebied in de data heeft zijn eigen tijden; (2) nu/niet nu klopt per tijdstip; (3) nooit 'niet actief' of 'vrij'; (4) de tekst past in de korte sonde.
+    if a.form != 'desk': return
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    W = {'altijd': ['EHR3'], 'ma-do 8-24 vr 8-17': 'EHR3A EHR3B EHR4 EHR4A EHR4B EHR4C EHR4D EHR4E EHR4F EHR8 EHR8A EHR9 EHR61 EHR62 EHR63'.split(), 'ma-vr 8-17': ['EHR65'], 'udp': ['EHR66'], 'notam': 'EHR2A EHR2B EHR2C EHR49 EHR64 EHR68 EHR89'.split()}
+    r = await a.ev("""()=>{const v=window.__vfr,o=[];for(const [dow,hh,hol] of [[2,10],[2,20],[2,7],[5,16],[5,18],[6,14],[4,11,1]]){v.CUSTOM={dow,min:hh*60,hol:!!hol};v.TIMEMODE='custom';v.applyTime();for(const f of v.LAYERS)if(f.layer==='R'&&/^EH/.test(f.ident))o.push([f.ident,dow,hh,!!hol,v.rNu(f.ident),v.sondeOne(f),v.warnText(f).replace(/<[^>]+>/g,' '),v.udpNow({min:hh*60}).inUdp,(f.label?f.label.el.textContent:''),f.active!==false&&v.featsAt(...f.lp).includes(f)])}return o}""")
+    kind = {i: k for k, l in W.items() for i in l}; bad = [f'{x[0]}: niet in de tabel' for x in r if x[0] not in kind][:3]
+    for id_, dow, hh, hol, nu, so, wa, udp, lab, er in r:
+        if not er: bad.append(f'{id_} dag {dow} {hh}:00: weg uit de sonde en de planner buiten de vaste tijden')
+        k = kind.get(id_); wk = 1 <= dow <= 5
+        want = {'altijd': True, 'ma-do 8-24 vr 8-17': wk and hh >= 8 and (dow < 5 or hh < 17), 'ma-vr 8-17': wk and 8 <= hh < 17, 'udp': wk and not hol and udp, 'notam': None}.get(k)
+        if nu is not want: bad.append(f'{id_} dag {dow} {hh}:00: {nu}, AIP {want}')
+        if re.search(r'niet actief|inactief|\\bvrij\\b', so + wa + lab): bad.append(f'{id_}: zegt niet actief of vrij: {wa[:120]} | {lab}')
+        if ('nu actief' in wa) != (want is True and k != 'altijd') or (k == 'altijd') != ('altijd verboden' in wa.lower() and 'H24' in so): bad.append(f'{id_} dag {dow} {hh}:00 melding: {wa[:140]}')
+        if k != 'altijd' and 'NOTAM' not in so: bad.append(f'{id_}: NOTAM niet genoemd: {so}')
+        if len(so) > 215: bad.append(f'{id_}: sondetekst {len(so)} tekens')
+    ok(len({x[0] for x in r}) >= 20, 'te weinig R-gebieden getest'); ok(not bad, f'R-gebieden tegen ENR 5.1 ({len(bad)}x): {bad[:5]}')
+EXTRA_DET.append(('beperkte gebieden: tijden uit ENR 5.1', d_r_hours))
+
 async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist 38/2026). Lelystad TMA 3-5 en Nieuw Milligen TMA B/C2/E: 18-22 lokaal D, anders E; C2/E boven FL065 alleen in het weekend/HOL E
     await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.ev("()=>{Date.now=()=>Date.UTC(2026,11,20,12)}")  # regels van vóór AMDT 13-2026
     js = """([id,dow,hh,hol])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol};v.TIMEMODE='custom';v.applyTime();const f=v.LAYERS.find(g=>g.ident===id);return f?{cls:f.cls,clr:v.needsClr(f),unit:v.AIPINFO[id]&&v.AIPINFO[id].unit,lo:f.lo,hi:f.hi}:null}"""
