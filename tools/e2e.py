@@ -5560,6 +5560,7 @@ EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
 
 d_refuse_turn.limiet = 540  # vliegt echt (sim-tijd): ±295 s op CI, te dicht op 360
 LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_stars_reachable, d_day_variety, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
+
 LOGIC_ONLY.add(d_generator_gang); LOGIC_ONLY.add(d_generator_call)  # naam begint met d_generator: draait in de CI-job d_generator
 d_corridor.__name__ = 'd_generator_corridor'  # 23 dec (gevonden door Boyd, PR 197): stond in LOGIC_ONLY maar paste in geen enkele CI-job, dus draaide nooit in de testpoort
 
