@@ -31,6 +31,8 @@ def serve():
                 self.send_response(204); self.end_headers(); return
             super().do_GET()
     if os.path.isdir(os.path.join(ROOT, 'easyvfr')): os.symlink(os.path.join(ROOT, 'easyvfr'), os.path.join(d, 'easyvfr'))  # #139: callbackpagina
+    for f in ('icons', 'manifest.webmanifest'):  # #37: app-icoon
+        if os.path.exists(os.path.join(ROOT, f)): os.symlink(os.path.join(ROOT, f), os.path.join(d, f))
     if os.path.isdir(VENDOR):  # #57: three.js uit vendor/ (de CDN-vervanging hierboven doet dan niets meer)
         try: os.symlink(VENDOR, os.path.join(d, 'vendor'))
         except OSError: shutil.copytree(VENDOR, os.path.join(d, 'vendor'))
@@ -305,6 +307,39 @@ async def d_ui_states(a):  # #6/#7 (Christian 2 dec, A55 liggend): infovak over 
             ok(m['r'] <= m['w'] + 1, f'statusregel buiten beeld: {m}')
     await a.shot('uistate_statusregel')
 EXTRA_DET.append(('UI-vakken per toestand: geen overlap, <= 1/3', d_ui_states))
+
+async def d_app_icon(a):  # #37 (OPDRACHT-23nov §J): eigen icoon in tabblad en op het beginscherm. Klasse: (1) een verwijzing naar een bestand dat er niet is of
+    # een andere maat heeft; (2) doorzichtige hoeken bij apple-touch/maskable (iPhone maakt ze zwart); (3) maskable: tekening buiten de veilige cirkel → afgesneden;
+    # (4) 'spel'/'game' in de metadata (harde regel 23 nov: webfilters zetten de site dan bij Games); (5) Chrome keurt het manifest af.
+    r = await a.ev("""async()=>{const q=s=>document.querySelector(s),abs=u=>new URL(u,location.href).href,ml=q('link[rel=manifest]');if(!ml)return {err:'geen manifest in de pagina'};
+      const res=await fetch(ml.href);if(!res.ok)return {err:'manifest '+res.status};const m=await res.json();
+      const L=m.icons.map(i=>({src:new URL(i.src,ml.href).href,sizes:i.sizes,p:i.purpose||'any'}));
+      for(const l of document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]'))L.push({src:l.href,sizes:l.getAttribute('sizes')||'',p:l.rel});
+      for(const i of L){const im=new Image();im.src=i.src;try{await im.decode()}catch(_){i.err='laadt niet';continue}
+        if(i.sizes==='any')continue;i.w=im.naturalWidth;i.h=im.naturalHeight;const c=document.createElement('canvas');c.width=i.w;c.height=i.h;const g=c.getContext('2d');g.drawImage(im,0,0);
+        const d=g.getImageData(0,0,i.w,i.h).data;let minA=255,out=0;
+        for(let y=0;y<i.h;y++)for(let x=0;x<i.w;x++){const k=4*(y*i.w+x);minA=Math.min(minA,d[k+3]);
+          if(Math.hypot(x+.5-i.w/2,y+.5-i.h/2)>.4*i.w+1){const e=4*(y*i.w);if(Math.abs(d[k]-d[e])+Math.abs(d[k+1]-d[e+1])+Math.abs(d[k+2]-d[e+2])>24)out++;}}
+        i.minA=minA;i.out=out;}
+      const meta=[document.title,...[...document.querySelectorAll('meta[content]')].map(x=>x.content),...[...document.querySelectorAll('script[type="application/ld+json"]')].map(x=>x.textContent),JSON.stringify(m)];
+      const ev=new Event('beforeinstallprompt',{cancelable:true});dispatchEvent(ev);
+      return {m,L,bad:meta.filter(t=>/\\b(spel|spell?en|spelletjes?|games?|gaming)\\b/i.test(t)),quiet:ev.defaultPrevented,start:abs(new URL(m.start_url,ml.href)),dir:abs('./')}}""")
+    ok(not r.get('err'), r.get('err'))
+    for i in r['L']:
+        ok(not i.get('err'), f'icoon {i["src"]} {i.get("err")}')
+        if i['sizes'] != 'any': ok(i['sizes'] == f'{i["w"]}x{i["h"]}', f'icoon {i["src"]}: maat {i["w"]}x{i["h"]}, opgegeven {i["sizes"]!r}')
+    P = {(i['p'], i['sizes']): i for i in r['L']}
+    for k in (('any', '192x192'), ('any', '512x512'), ('maskable', '512x512'), ('icon', 'any'), ('icon', '48x48'), ('apple-touch-icon', '180x180')): ok(k in P, f'icoon ontbreekt: {k}')
+    for k in (('maskable', '512x512'), ('apple-touch-icon', '180x180')): ok(P[k]['minA'] == 255, f'{k[0]}: doorzichtige pixels (alpha {P[k]["minA"]})')
+    ok(P[('maskable', '512x512')]['out'] == 0, f'maskable: {P[("maskable", "512x512")]["out"]} px van de tekening buiten de veilige cirkel')
+    ok(r['start'] == r['dir'], f'start_url wijst niet naar de app: {r["start"]}')
+    ok(not r['bad'], f'spel/game in de metadata: {r["bad"]}')
+    ok('ducatie' in r['m']['description'] and r['m']['lang'] == 'nl', 'manifest noemt de site niet educatief')
+    ok(r['quiet'], 'Chrome mag zelf een installatiebalk over de app leggen')
+    if a.form != 'se':  # Chrome's eigen oordeel (se draait in CI in WebKit)
+        cdp = await a.ctx.new_cdp_session(a.pg); mf = await cdp.send('Page.getAppManifest'); ok(mf.get('url') and not mf.get('errors'), f'Chrome keurt het manifest af: {mf.get("errors")}')
+        e = [x['errorId'] for x in (await cdp.send('Page.getInstallabilityErrors'))['installabilityErrors'] if x['errorId'] != 'in-incognito']; ok(not e, f'niet te installeren: {e}')
+EXTRA_DET.append(('app-icoon en manifest', d_app_icon))
 
 async def t_rotate(a):
     if a.form == 'desk': return
@@ -1225,6 +1260,24 @@ async def d_goal_marker(a):  # Boyd 14 nov: kon de A67 niet vinden → doel als 
     await a.ev('()=>window.__vfr.setMode("map")'); await a.frames(2)
     ok(not await a.v('v.goalViz.visible'), 'doelbaken zichtbaar in kaartmodus')
 
+async def d_goal_ring(a):  # #159 (Christian 22 dec, A55, Reusel: van de oranje doelcirkel is maar een deel te zien). Klasse: doelmarkering onder het reliëf, dichtbij en ver, vlak en heuvels.
+    # Meet echte pixels: op 16 punten van de ring staat goud.
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,gl=v.renderer.getContext(),out=[];v.PAUSED=true;v.NOTICE='';
+      let alfa=255;const R=v.goalViz.children;const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,px=new Uint8Array(4);
+      for(const [nm,lo,la] of [['Reusel',5.165,51.362],['Vaals',6.015,50.775],['Bocholtz',6.005,50.82],['Posbank',6.02,52.03],['Gouda',4.71,52.01]])for(const D of [3,9,14]){const [x,n]=v.proj(lo,la);
+        v.GOAL={x,n,name:nm};Object.assign(v.PLANE,{x,n:n+D,alt:2500,hdg:180,bank:0,pitch:0});v.chase(0,true);const tk=()=>{v.goalVizTick(1600);v.forestTick(true);v.fgTick();};tk();
+        const hide=[];v.scene.traverse(o=>{if((o.isMesh||o.isLine||o.isLineSegments)&&o.visible&&o.renderOrder>=0&&!R.includes(o)){hide.push(o);o.visible=false;}});/* alleen grond + doelcirkel: bomen en luchtruim mogen ervóór staan */
+        v.renderer.render(v.scene,v.camera);let hit=0,n2=0;for(let k=0;k<16;k++){const t=k/16*2*Math.PI,X=x+Math.cos(t)*1.07,N=n+Math.sin(t)*1.07,p=new T.Vector3(X,v.terrY(X,N)+.07,-N).project(v.camera);if(Math.abs(p.x)>.97||Math.abs(p.y)>.97||p.z>1)continue;n2++;
+          let g=false;for(const dy of [0,1,-1,2,-2,3,-3]){gl.readPixels(Math.round((p.x+1)/2*W),Math.round((p.y+1)/2*H)+dy,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[0]>200&&px[1]>130&&px[2]<110){g=true;if(px[3]<250)alfa=Math.min(alfa,px[3]);}}if(g)hit++;}
+        for(const o of hide)o.visible=true;const b=v.GVB;out.push([nm,D,hit,n2,+(b[0]-v.terrY(x,n)).toFixed(3),+(b[1]-v.terrY(x,n)).toFixed(2),alfa]);}
+      return out}""")
+    ok(sum(1 for q in r if q[3] >= 8) >= 8, f'ring te vaak buiten beeld om te meten: {r}')
+    # gemeten: ring onder het terrein = 0–3 van 16 goud, goed = 13–16 (iPhone SE: ver weg is de ring soms dunner dan een beeldpunt)
+    bad = [q for q in r if q[2] < q[3] * .7 or abs(q[4]) > .01 or q[5] < 1 or q[6] < 250]
+    ok(not bad, f'doelcirkel deels onder het terrein of doorzichtig (plaats, km, goud, punten, voet, top, alfa): {bad}')
+EXTRA_DET.append(('doelcirkel boven het terrein (#159)', d_goal_ring))
+
 async def d_start_next(a):  # Christian 25 nov: ▶ Start na geslaagd/mislukt = volgende missie (vloog verder zonder opdracht)
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     reach = '()=>{const v=window.__vfr,g=v.GOAL;Object.assign(v.PLANE,{x:g.x+.5,n:g.n,alt:1000});v.FAILS.clear();v.CLR.clear();for(const f of v.LAYERS)v.CLR.add(f.ident);for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident);v.NOTICE="";v.PAUSED=false;v.hudTick()}'
@@ -1815,10 +1868,10 @@ async def d_lelystad_hours(a):  # 21 dec (AMDT 13-2026): Lelystad APP alleen nog
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     js = """([d,id,dow,hh,hol])=>{const v=window.__vfr;Date.now=()=>Date.UTC(2026,11,d,0,0,1);v.CUSTOM={dow,min:hh*60,hol};v.TIMEMODE='custom';v.applyTime();const f=v.LAYERS.find(g=>g.ident===id),i=v.AIPINFO[id];return [i.freq,f.active!==false,v.rtAdvice(f).includes(i.freq),f.cls]}"""
     bad = []
-    for d, id_, dow, hh, hol, want in ((23, 'EHLE2T', 3, 20, False, '134.530'), (23, 'EHLE2T', 6, 12, False, '134.530'), (23, 'EHLE2T', 3, 23, False, '128.355'),
+    for d, id_, dow, hh, hol, want in ((23, 'EHLE2T', 3, 20, False, '134.530'), (23, 'EHLE2T', 6, 12, False, '134.530'), (23, 'EHLE2T', 3, 23, False, '132.350'), (23, 'EHLE2T', 3, 22, False, '128.355'), (24, 'EHLE2T', 3, 2, False, '132.350'),
                                        (24, 'EHLE2T', 3, 8, False, '128.355'), (24, 'EHLE2T', 3, 9, False, '134.530'), (24, 'EHLE2T', 3, 16, False, '134.530'), (24, 'EHLE2T', 3, 17, False, '128.355'),
                                        (24, 'EHLE2T', 6, 12, False, '128.355'), (24, 'EHLE2T', 3, 12, True, '128.355'), (24, 'EHLE3', 3, 19, False, '128.355'), (24, 'EHLE3', 3, 10, False, '132.350'),
-                                       (24, 'EHMCBD', 3, 19, False, '128.355'), (24, 'EHLE1', 6, 12, False, '135.180'), (24, 'EHLE1', 3, 19, False, '135.180')):
+                                       (24, 'EHMCBD', 3, 19, False, '132.350'), (24, 'EHLE1', 6, 12, False, '135.180'), (24, 'EHLE1', 3, 19, False, '135.180')):
         r = await a.ev(js, [d, id_, dow, hh, hol])
         if r[0] != want or not r[1] or (r[3] == 'D' and not r[2]): bad.append(f'{d} dec {id_} dag {dow} {hh}:00{" HOL" if hol else ""}: {r}, AIP {want}')
     ok(not bad, f'Lelystad-frequenties per tijd: {bad[:5]}')
@@ -1836,8 +1889,8 @@ async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist
         if not r: bad.append(f'{id_}: niet gevonden'); continue
         if r['cls'] != want: bad.append(f'{id_} dag {dow} {hh}:00{" HOL" if hol else ""}: klasse {r["cls"]}, AIP zegt {want}')
         if r['clr'] != (want == 'D'): bad.append(f'{id_} {dow} {hh}:00: klaring {r["clr"]} bij klasse {want}')
-        # 21 dec: D buiten 18–22 (C2/E boven FL065) = Dutch MIL (ENR 2.1); SUP noot 1 noemt Arrival alleen voor 18–22; vanaf 24 dec is Arrival dan dicht (d_lelystad_hours)
-        if r['unit'] != ('Dutch MIL Info' if want == 'E' else 'Lelystad Arrival' if 18 <= hh < 22 else 'Dutch MIL'): bad.append(f'{id_} {dow} {hh}:00: eenheid {r["unit"]} bij klasse {want}')
+        # 22 dec (#157): D buiten 18–22 (C2/E boven FL065) = VFR roept Dutch MIL Info 132.350 op (ENR 2.1 'VFR traffic'); SUP noot 1 noemt Arrival alleen voor 18–22; vanaf 24 dec is Arrival dan dicht (d_lelystad_hours)
+        if r['unit'] != ('Dutch MIL Info' if want == 'E' else 'Lelystad Arrival' if 18 <= hh < 22 else 'Dutch MIL Info'): bad.append(f'{id_} {dow} {hh}:00: eenheid {r["unit"]} bij klasse {want}')
     lo = await a.ev(js, ['EHMCC2D', 2, 10, False]); up = await a.ev(js, ['EHMCC2DU', 2, 10, False])
     ok(lo and up and abs(lo['hi'] - 6500) < 1 and abs(up['lo'] - 6500) < 1 and abs(up['hi'] - 9500) < 1, f'C2 niet gesplitst op FL065: {lo} {up}')
     ok(not bad, f'SUP 03/2022 niet goed toegepast: {bad[:5]}')
@@ -1845,6 +1898,51 @@ async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist
     tw = "([dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();return document.getElementById('timeWhat').textContent}"
     wk, we = await a.ev(tw, [2, 10]), await a.ev(tw, [6, 10])
     ok('boven FL065 blijft D' in wk and 'boven FL065 blijft D' not in we, f'tijdtekst SUP 03/2022 noemt het D-deel boven FL065 niet goed: werkdag {wk!r} / zaterdag {we!r}')
+
+async def d_rt_info(a):  # #157 (Christian 22 dec): Dutch MIL Info gaf in de app een klaring. Klasse: elk gebied x elk tijdstip, hele RT-dialoog
+    # AIP: ENR 1.2 §8.3 (Info = FIS), ENR 2.1 (132.350 = VFR traffic in Nieuw Milligen TMA en Eindhoven TMA buiten uren), ENR 1.7 §1.1 (boven 3500 ft: FL)
+    await a.hit('#modal [data-ac=motor]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,bad=new Set(),P=v.PLANE,alt0=P.alt;let n=0;v.PAUSED=true;Date.now=()=>Date.UTC(2026,11,24,12);
+      const click=re=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;const b=[...d.querySelectorAll('[data-rt]')].find(e=>re(e));if(b)v.rtClick(b.dataset.rt);return !!b;},sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent);
+      for(const [dow,hh,hol] of [[2,10,false],[2,18.1,false],[2,20,false],[2,23.5,false],[2,3,false],[5,17.5,false],[6,14,false],[6,19,false],[0,4,false],[1,11,true]]){
+        v.CUSTOM={dow,min:Math.round(hh*60),hol};v.TIMEMODE='custom';v.applyTime();
+        for(const f of v.LAYERS){if(!['CTR','TMA','CTA','RMZ'].includes(f.layer)||f.active===false)continue;const i=v.AIPINFO[f.ident];if(!i||!i.freq)continue;
+          for(const out of ['yes','traffic']){v.CLR.clear();v.REFUSED.clear();v.NOTICE='';v.RTOUT.clear();v.RTOUT.set(f.ident,{t:performance.now(),o:out});P.alt=Math.max(1000,f.lo+100);const id=f.ident+' '+dow+' '+hh+'u: ';n++;
+            const say=()=>{const t=v.NOTICE.replace(/<[^>]+>/g,'');if(/Info, (cleared|remain)/.test(t))bad.add(id+'Info geeft een klaring of weigering: '+t.slice(0,90));if(P.alt>3500&&/altitude \\d/.test(t))bad.add(id+'altitude boven 3500 ft: '+t.slice(0,90));return t;};
+            v.rtClick('open:'+f.ident);const t0=say(),need=/[BCD]/.test(f.cls||'')&&f.layer!=='RMZ';
+            if(f.layer!=='RMZ'&&!need){if(v.NOTICE)bad.add(id+'klaringsdialoog in klasse '+f.cls);continue;}
+            if(!t0){bad.add(id+'geen dialoog');continue;}
+            const st=i.unit.replace(/\\s*\\(.*$/,'');if(!click(e=>sp(e).length>=6&&sp(e)[0]===st)){bad.add(id+'geen goede oproep');continue;}
+            const t1=say();if(f.layer==='RMZ')continue;
+            if(/Info$/.test(st)&&!/militaire verkeersleiding/.test(t1))bad.add(id+'niet gezegd wie de klaring geeft: '+t1.slice(0,90));
+            if(out==='yes'){if(!click(e=>/^rb/.test(e.dataset.rt)&&/maintain/.test(e.textContent)))bad.add(id+'geen readback');say();if(!v.cleared(f))bad.add(id+'klaring niet verwerkt');}
+            if(/Info$/.test(st)){const adv=v.rtAdvice(f).replace(/<[^>]+>/g,'');if(/klaring van (de )?Dutch MIL Info/.test(adv)||!/militaire verkeersleiding/.test(adv))bad.add(id+'advies: '+adv.slice(0,90));}}
+          if(f.layer==='RMZ'){v.CLR.clear();v.CLR.add(f.ident);for(const g of v.LAYERS)if(v.needsClr(g)&&v.cleared(g)){bad.add(f.ident+' opgeroepen telt als klaring voor '+g.ident);break;}}}}
+      v.CLR.clear();v.NOTICE='';P.alt=alt0;return {n,bad:[...bad]}}""")
+    ok(r['n'] > 400, f'te weinig gebieden getest: {r["n"]}')
+    ok(not r['bad'], f'RT-dialoog tegen de AIP ({len(r["bad"])}x): {r["bad"][:6]}')
+    # eenheid voor VFR per tijdstip (ENR 2.1, SUP 03/2022, AMDT 13-2026)
+    js = "([id,dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();const i=v.AIPINFO[id];return i.unit+' '+i.freq}"
+    bad = []
+    for id_, dow, hh, want in (('EHMCBD', 2, 19, 'Dutch MIL Info 132.350'), ('EHMCC2DU', 2, 10, 'Dutch MIL Info 132.350'), ('EHLE3', 2, 19, 'Dutch MIL 128.355'), ('EHEH1', 2, 10, 'Eindhoven Arrival (VFR oversteken) 132.530'),
+                               ('EHEH1', 2, 3, 'Dutch MIL Info 132.350'), ('EHBK11', 2, 3, 'Dutch MIL 123.980'), ('EHBK11', 2, 12, 'Beek Approach 123.980'), ('EHGGT', 2, 12, 'Eelde Approach 120.305'),
+                               ('EHGGT', 6, 12, 'Eelde Tower 118.705'), ('EHGGT', 6, 3, 'Dutch MIL 128.355'), ('EHRD1', 2, 3, 'Rotterdam Tower 118.205'), ('EHLE2T', 1, 2, 'Dutch MIL Info 132.350'), ('EHLE2T', 1, 7, 'Dutch MIL 128.355'), ('EHRD1', 2, 12, 'Rotterdam Approach 122.990')):
+        g = await a.ev(js, [id_, dow, hh])
+        if g != want: bad.append(f'{id_} dag {dow} {hh}:00: {g}, AIP {want}')
+    ok(not bad, f'eenheid per tijdstip: {bad[:5]}')
+    # review 22 dec: (a) klaring telt alleen voor aangrenzend gebied dat nu klaring vraagt; (b) tijd verspringt tijdens de oproep; (c) 's nachts 10 minuten vooraf; (d) routebriefing: klasse D vlak boven je op een frequentie die klasse E ook gebruikt
+    s = await a.ev("""()=>{const v=window.__vfr,L=id=>v.LAYERS.find(g=>g.ident===id),T=(dow,h)=>{v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime()},o={},txt=()=>v.NOTICE.replace(/<[^>]+>/g,'');v.PAUSED=true;
+      T(2,10);v.CLR.clear();v.CLR.add('EHMCC2DU');o.ver=['EHMCAB','EHMCD1B'].filter(k=>v.cleared(L(k)));o.naast=v.cleared(L('EHMCEDU'))&&v.nextTo(L('EHEH'),L('EHDP'));
+      T(2,21);v.CLR.clear();v.CLR.add('EHLE3');T(2,23);o.oud=v.LAYERS.filter(g=>v.needsClr(g)&&v.cleared(g)).map(g=>g.ident);v.CLR.clear();
+      const pick=()=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;const b=[...d.querySelectorAll('[data-rt^=pick]')].find(e=>e.querySelectorAll('span').length>=6);if(b)v.rtClick(b.dataset.rt)};
+      T(2,16);v.rtClick('open:EHVK');T(2,18);pick();o.dicht=txt();T(2,21);v.PLANE.alt=6000;v.rtClick('open:EHMCED');T(2,22);pick();o.klasse=txt();v.NOTICE='oude melding';v.rtClick('open:EHMCED');o.dood=txt();
+      T(1,2);o.nacht=v.rtAdvice(L('EHLE2T')).replace(/<[^>]+>/g,'');T(1,12);o.dag=v.rtAdvice(L('EHMCAB')).replace(/<[^>]+>/g,'');v.NOTICE='';return o}""")
+    ok(not s['ver'] and s['naast'] and not s['oud'], f'klaring geldt voor een ver of oud gebied, of niet voor het buurgebied: {s}')
+    ok('dicht' in s['dicht'] and 'cleared' not in s['dicht'] and 'klasse E' in s['klasse'] and 'klasse E' in s['dood'], f'tijd verspringt tijdens de oproep: {s}')
+    ok('10 minuten' in s['nacht'] and '10 minuten' not in s['dag'], f"'s nachts alleen op aanvraag (ENR 2.1): {s}")
+    n = await a.ev("""()=>{const v=window.__vfr;v.CUSTOM={dow:2,min:600,hol:false};v.TIMEMODE='custom';v.applyTime();v.setMode&&v.setMode('map');v.RB.alt=6200;v.rbStart(...v.proj(6.3,52.2));v.rbAdd(...v.proj(6.5,52.05));v.rbShow();const h=document.getElementById('rb').textContent+v.rbBriefingHtml();v.rbClose();return h.replace(/<[^>]+>/g,' ')}""")
+    ok('300 ft boven je' in n, f'klasse D 300 ft boven de route ontbreekt in de briefing: {n[:200]}')
+EXTRA_DET.append(('RT: Dutch MIL Info geeft geen klaring (#157)', d_rt_info))
 
 async def d_unique_idents(a):  # 26 nov: LVNL gebruikt één ident voor CTR én TMA (EHLE1/2, EHGG, EHBK2); AIPINFO per ident gaf Lelystad CTR de Arrival-frequentie
     r = await a.ev("()=>{const v=window.__vfr,c={};for(const f of v.LAYERS)(c[f.ident]=c[f.ident]||[]).push(f.layer);return Object.entries(c).filter(([k,l])=>new Set(l).size>1).map(([k,l])=>k+':'+l.join('/'))}")
@@ -2034,7 +2132,7 @@ async def d_relief(a):  # #18/#19 (Christian 7 dec: 'glooiende landschappen'): r
     ok(bad['n'] >= 10, f'te weinig grondmaterialen gevonden: {bad}')
     ok(not bad['bad'], f'grondmateriaal volgt het reliëf niet: {bad["bad"]}')
     # Christian 8 dec (A55): de cirkel van zweefveld Malden lag over het toestel. Klasse: alleen landbedekking (lc/noTree) tekent zonder dieptetest
-    nd = await a.ev("()=>{const v=window.__vfr,o=new Set();v.scene.traverse(x=>{if(!(x.isMesh||x.isLine))return;for(const m of [].concat(x.material))if(m.userData.terr&&m.depthTest===false&&!m.userData.lc&&!m.userData.noTree)o.add((x.name||x.type)+':#'+(m.color?m.color.getHexString():''))});return [...o].slice(0,6)}")
+    nd = await a.ev("()=>{const v=window.__vfr,o=new Set();v.scene.traverse(x=>{if(!(x.isMesh||x.isLine))return;for(const m of [].concat(x.material))if(m.userData.terr&&m.depthTest===false&&!m.userData.lc&&!m.userData.noTree&&!(m.userData.goal&&!m.transparent&&x.renderOrder<0))o.add((x.name||x.type)+':#'+(m.color?m.color.getHexString():''))});return [...o].slice(0,6)}")
     ok(not nd, f'grondobject zonder dieptetest dat geen landbedekking is (tekent over het toestel): {nd}')
     # AGL-grenzen (ENR 5.5, bv. lierstart Malden 2300 ft AGL) liggen boven het echte maaiveld: AMSL = AGL + grond (#19)
     hg = await a.ev("()=>{const v=window.__vfr,h=v.HG.find(x=>x.ident==='EHAAGLD020');return h&&{top:h.top,ref:h.ref,gft:Math.round(h.gft),topA:Math.round(h.topA)}}")
@@ -2235,11 +2333,47 @@ async def d_trees_around(a):  # #113 (Christian 9 dec, screenshot Deelen: 'ik zi
     # en bomen groeiden pas vanaf 35% van de straal → onder en naast het toestel klein of weg. Klasse: vliegend staan bomen onder het toestel en tot 2 km opzij
     # op ≥ 90% grootte, en vóór je tot 5 km (zelfde vorm als de shader: 1 − smoothstep(fade, 1, afstand/straal)).
     await a.fly('glider'); await a.frames(3)
-    r = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(5.90,52.06);v.NOTICE='';v.PAUSED=true;v.PLANE.x=x;v.PLANE.n=n;v.PLANE.alt=1500;v.PLANE.hdg=75;v.chase(0,true);v.forestTick(true);
-      const c=v.FU.uTC.value,R=v.FU.uTN.value*0.5*v.FU.uTSp.value,f=v.FU.uTF?v.FU.uTF.value:0.35,h=75*Math.PI/180,sm=(e0,e1,t)=>{t=Math.min(1,Math.max(0,(t-e0)/(e1-e0)));return t*t*(3-2*t)};
-      const S=(dx,dn)=>{const D=Math.hypot(x+dx-c.x,n+dn-c.y),F=v.FAR3,ver=D>F.r0?sm(F.r0,F.r1,D)*(1-sm(F.tf,1,D/(F.N*.5*F.sp))):0;return +Math.max(1-sm(f,1,D/R),ver).toFixed(2)};/* 22 dec: ook de verre laag (treesX) telt */
-      return {onder:S(0,0),links:S(-2*Math.cos(h),2*Math.sin(h)),rechts:S(2*Math.cos(h),-2*Math.sin(h)),voor5:S(5*Math.sin(h),5*Math.cos(h)),R:+R.toFixed(1)}}""")
+    r = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(5.90,52.06);v.NOTICE='';v.PAUSED=true;v.PLANE.x=x;v.PLANE.n=n;v.PLANE.alt=1500;v.PLANE.hdg=75;v.chase(0,true);v.forestTick(true);const L=(%s)(v),h=75*Math.PI/180;
+      const S=(dx,dn)=>+Math.max(L.F(x+dx,n+dn),L.X(x+dx,n+dn)).toFixed(2);
+      return {onder:S(0,0),links:S(-2*Math.cos(h),2*Math.sin(h)),rechts:S(2*Math.cos(h),-2*Math.sin(h)),voor5:S(5*Math.sin(h),5*Math.cos(h))}}""" % JS_TREE_LOD)
     ok(min(r['onder'], r['links'], r['rechts']) >= .9 and r['voor5'] >= .6, f'bomen rond het toestel te klein of weg: {r}')
+
+# hoeveel elke bomenlaag op een plek tekent (0–1), met de formules en getallen uit de shader zelf (TREE_LOD: GLSL → JS)
+JS_TREE_LOD = """v=>{const ss=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)},U=v.FU,js=v.TREE_LOD.replace(/vec2 pick.*\\n/,'').replace(/float (\\w+)\\(vec2 (\\w)\\)\\{/g,'const $1=$2=>{').replace(/abs|max/g,m=>'Math.'+m)
+   .replace(/length\\(p-uTL\\.xy\\)/g,'Math.hypot(p.x-uTL.x,p.y-uTL.y)').replace(/cheb\\(p-uTC\\)/g,'cheb({x:p.x-uTC.x,y:p.y-uTC.y})');
+  const f=new Function('smoothstep','uTL','uTC',js+';return {sF,sX,sH}')(ss,U.uTL.value,U.uTC.value),P=(x,y)=>({x,y});
+  return {F:(x,n)=>f.sF(P(x,n)),X:(x,n)=>(1-f.sF(P(x,n)))*f.sX(P(x,n)),H:(x,n)=>(1-f.sX(P(x,n)))*f.sH(P(x,n))}}"""
+
+async def d_trees_steady(a):  # #158 (Christian 22 dec, A55: bomen verschijnen en verdwijnen in beeld, x30). Klassen: (1) een boom wisselt in beeld hooguit één keer; (2) de lagen
+    # vullen elkaar aan, dus geen gat bij een laagwissel; (3) niets verandert dichter dan 7 km bij de camera; (4) de boskaart dekt het hele veld, ook vlak vóór een nieuwe kaart; (5) shaders compileren.
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""()=>{const v=window.__vfr,F=v.FOREST,[x0,n0]=v.proj(5.55,51.75);v.PAUSED=true;v.NOTICE='';const bad=[],add=s=>{if(bad.length<8)bad.push(s)};let seen=0;
+      for(const [hdg,alt] of [[20,1500],[110,4500]]){const h=hdg*Math.PI/180,sx=Math.sin(h),cx=Math.cos(h),st=new Map(),V=.0514*30;/* 100 kt x30, km/s */
+        for(let t=0;t<=60;t+=.25){Object.assign(v.PLANE,{x:x0+sx*V*t,n:n0+cx*V*t,alt,hdg,bank:0,pitch:0});v.chase(0,true);
+          const D=Math.hypot(v.PLANE.x-v.camera.position.x,v.PLANE.n+v.camera.position.z),q=Math.min(4.8,D+2)/D,ex=v.camera.position.x+(v.PLANE.x-v.camera.position.x)*q,en=-v.camera.position.z+(v.PLANE.n+v.camera.position.z)*q;
+          if(t===0)v.forestTick();else{v.FU.uTC.value.set(ex,en);v.FU.uTL.value.x=v.camera.position.x;v.FU.uTL.value.y=-v.camera.position.z;}
+          if(t===0&&Math.hypot(v.FU.uTC.value.x-ex,v.FU.uTC.value.y-en)>.01)add('midden van het bomenveld anders dan verwacht');
+          const L=(%s)(v),cX=v.camera.position.x,cN=-v.camera.position.z;
+          for(let i=0;i<260;i++){const along=(i*.3713)%%1*45,lat=((i*.6180)%%1-.5)*12;/* vaste plekken op de baan */
+            for(const k of [0,45,90]){const ax=along+k,px=x0+sx*ax+cx*lat,pn=n0+cx*ax-sx*lat;const dx=px-cX,dn=pn-cN,d=Math.hypot(dx,dn),fw=dx*sx+dn*cx,sd=Math.abs(dx*cx-dn*sx);
+              if(fw<1||sd>fw*.5||d>38)continue;seen++;/* in beeld (±27° opzij) */
+              const f=L.F(px,pn),X=L.X(px,pn),H=L.H(px,pn),tot=f+X+H,id=i+'_'+k;
+              if(tot<.93&&d<28)add('gat op '+d.toFixed(1)+' km: '+tot.toFixed(2));
+              if(d<7&&f<.98)add('boom kleiner op '+d.toFixed(1)+' km: '+f.toFixed(2));
+              const on=f>.5,o=st.get(id);if(!o)st.set(id,{on,n:0});else if(o.on!==on){o.on=on;if(++o.n>1)add('boom wisselt '+o.n+'x');}}}}}
+      const B=(m,c)=>+(m.size/2-c).toFixed(2),mk={F:B(F,5.75+3),X:B(v.FAR3,15.3+v.FAR3.far),H:B(v.FAR4,40.5+v.FAR4.far)};
+      return {seen,bad,mk,K:[v.FAR3.K,v.FAR4.K,+(v.FAR3.sp/F.sp).toFixed(3),+(v.FAR4.sp/F.sp).toFixed(3)],rng:v.TREE_LOD.includes('4.9,5.75')&&v.TREE_LOD.includes('12.8,15.3')&&v.TREE_LOD.includes('33.0,40.5'),half:[F.N*F.sp/2,v.FAR3.N*v.FAR3.sp/2,v.FAR4.N*v.FAR4.sp/2]}}""" % JS_TREE_LOD)
+    ok(r['seen'] > 5000, f'te weinig bomen in beeld gemeten: {r["seen"]}')
+    ok(not r['bad'], f'bomen wisselen zichtbaar: {r["bad"]}')
+    ok(r['rng'] and min(r['mk'].values()) >= 0, f'boskaart kleiner dan het bomenveld (km over): {r["mk"]}')
+    ok(r['half'][0] >= 5.75 and r['half'][1] >= 15.3 and r['half'][2] >= 40.5, f'veld kleiner dan de vervaging: {r["half"]}')
+    ok(r['K'][0] == r['K'][2] and r['K'][1] == r['K'][3], f'verre bomen staan niet op de plek van een boom dichterbij: {r["K"]}')
+    # tekent elke laag echt iets (shader compileert)?
+    px = await a.ev("""()=>{const v=window.__vfr,gl=v.renderer.getContext(),[x,n]=v.proj(5.80,52.10);Object.assign(v.PLANE,{x,n,alt:1800,hdg:0});v.chase(0,true);v.forestTick(true);v.forestTick();v.forestTick();v.fgTick();const all=['treesN','trees','treesX','treesH'],T={};v.scene.traverse(o=>{if(all.includes(o.name))T[o.name]=o});
+      const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,g=()=>{v.renderer.render(v.scene,v.camera);const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b},vis=all.map(k=>T[k]&&T[k].visible);const full=g(),o={vis,err:gl.getError()};
+      for(const k of all){T[k].visible=false;const b=g();let c=0;for(let i=0;i<b.length;i+=4)if(b[i]!==full[i]||b[i+1]!==full[i+1])c++;o[k]=c;T[k].visible=true;}return o}""")
+    ok(all(px[k] > 20 for k in ('treesN', 'trees', 'treesX', 'treesH')) and px['err'] == 0, f'een bomenlaag tekent niets: {px}')
+EXTRA_DET.append(('bomen verschijnen niet in beeld (#158)', d_trees_steady))
 
 async def d_one_ground_layer(a):  # #112 (Christian 9 dec, Loonse en Drunense Duinen: 'lagen op lagen, nét niet'). Klassen: (1) één bron per bodemsoort: geen regiozand
     # naast het tegelzand (oud: twee zandkleuren, hoger, met dieptebuffer); (2) zand ligt boven heide, in beeld én in de boskaart (geen heidestruikjes op stuifzand).
@@ -2569,8 +2703,11 @@ async def d_tilt_rotate_real(a):  # Christian 21 nov: het draaimoment staand↔l
     rng = random.Random(21)
     import time as _t
     async def hold(turn, back, ang, ms, jit=4):
-        t0 = _t.time()
-        while _t.time() - t0 < ms / 1000:
+        # 23 dec (testpoort p7, nagespeeld met CPU x14): de app ijkt pas na 6 rustige metingen; een telefoon geeft er ±60 per seconde, een trage testmachine haalde er in 1,3 s geen 6.
+        # Daarom ook een minimum aantal metingen (nog steeds veel minder dan een echte sensor).
+        t0 = _t.time(); n = 0
+        while _t.time() - t0 < ms / 1000 or n < max(3, ms / 100):
+            n += 1
             await a.ev(SEND, orient(turn + rng.uniform(-jit, jit), back + rng.uniform(-jit, jit), ang, 60)); await a.wait(35)
     async def screen(angle):
         typ = {0: 'portraitPrimary', 90: 'landscapePrimary', 270: 'landscapeSecondary'}[angle]
@@ -2652,7 +2789,7 @@ FLY_STEP = '''(noClr)=>{const v=window.__vfr;
 
 RT_PICK = '''(wrong)=>{const B=[...document.querySelectorAll("#banner [data-rt^=pick],#banner [data-rt^=rb]")];if(!B.length)return null;
   const sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent),info=B.find(e=>sp(e).length===3&&e.dataset.rt.startsWith('pick'));
-  const good=B.find(e=>e.dataset.rt.startsWith('pick')?(sp(e).length>=6&&info&&sp(e)[0]===sp(info)[0]):/maintain altitude/.test(e.textContent));
+  const good=B.find(e=>e.dataset.rt.startsWith('pick')?(sp(e).length>=6&&info&&sp(e)[0]===sp(info)[0]):/maintain (altitude|FL)/.test(e.textContent));
   if(wrong){const w=B.find(e=>e!==good);if(w)return 'wrong'+w.dataset.rt;}return good?good.dataset.rt:B[0].dataset.rt}'''  # #31: kies zoals een vlieger die de volgorde kent (station · roepnaam · toestel · positie · hoogte · verzoek; readback mét hoogte)
 
 async def fly_mission(a, mid, mode, stats=None, **kw):  # #69: de app-simulatie staat stil zolang de test zelf vliegt (de test is de enige klok)
@@ -3246,6 +3383,24 @@ async def d_mission_own_time(a):  # #125 (Christian 9 dec): rond militaire CTR's
     back = await a.ev("()=>{const v=window.__vfr,t=document.getElementById('timeTxt');return {on:!!v.MIS_T0,lbl:t?t.textContent:''}}")
     ok(not back['on'] and 'za' in back['lbl'] and '23:00' in back['lbl'], f'eigen tijd niet terug na de missie: {back}')
 
+async def d_mission_day(a):  # #43 (22 dec): zelfde route, andere dag. Klassen: (1) de klok staat op de tijd van déze missie, ook als je op dinsdag begint; (2) Leeuwarden CTR dicht, RMZ actief,
+    # alleen oproepen (ENR 2.2: SAT SUN HOL H24), geen klaringsdialoog; (3) zonder oproep erin = fout, met oproep niet; (4) daarna de gewone missie weer op di 10:00; (5) eigen tijd terug.
+    go = "(id)=>{const v=window.__vfr;localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(x=>x.ac==='motor'&&x.id!==id).map(x=>x.id)));v.newTask();const f=k=>v.LAYERS.find(g=>g.ident===k);return {m:v.MISSION&&v.MISSION.id,t:document.getElementById('timeTxt').textContent,n:document.getElementById('banner').textContent,ctr:f('EHLW').active!==false,rmz:f('EHLWRMZ').active!==false}}"
+    await a.ev("()=>{const v=window.__vfr;v.CUSTOM={dow:4,min:15*60,hol:false};v.TIMEMODE='custom';v.applyTime()}")
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev(go, 'harlingz')
+    ok(r['m'] == 'harlingz' and 'za' in r['t'] and '14:00' in r['t'] and not r['ctr'] and r['rmz'], f'zaterdagmissie niet op zaterdag of RMZ niet actief: {r}')
+    for call in (False, True):
+        x = await a.ev("""(call)=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHLWRMZ'),P=v.PLANE;P.alt=9000;/* boven de RMZ: eerst buiten, dan oproepen, dan erin */v.PAUSED=true;v.hudTick();v.FAILS.clear();v.CLR.clear();v.NOTICE='';v.rtClick('open:EHLW');const ctr=/data-rt=.pick/.test(v.NOTICE);v.NOTICE='';v.rtClick('open:EHLWRMZ');
+          if(call){const d=document.createElement('div');d.innerHTML=v.NOTICE;const b=[...d.querySelectorAll('[data-rt^=pick]')].find(e=>{const s=[...e.querySelectorAll('span')].map(q=>q.textContent);return s.length>=6&&s[0]==='Dutch MIL Info'});v.rtClick(b.dataset.rt);}
+          const txt=v.NOTICE.replace(/<[^>]+>/g,'');Object.assign(P,{x:f.lp[0],n:f.lp[1],alt:1500});v.NOTICE='';v.PAUSED=false;v.hudTick();return {ctr,txt,fails:[...v.FAILS.values()]}}""", call)
+        ok(not x['ctr'], f'klaringsdialoog bij een dichte toren: {x}')
+        ok(any('oproep' in q for q in x['fails']) != call and (not call or 'Opgeroepen' in x['txt']), f'RMZ {"met" if call else "zonder"} oproep: {x}')
+    r = await a.ev(go, 'harlingen'); ok(r['m'] == 'harlingen' and '10:00' in r['t'] and r['ctr'], f'gewone missie na de zaterdagmissie niet op di 10:00: {r}')
+    await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(3)
+    b = await a.ev("()=>document.getElementById('timeTxt').textContent"); ok('do' in b and '15:00' in b, f'eigen tijd niet terug: {b}')
+EXTRA_DET.append(('missie op een andere dag (#43)', d_mission_day))
+
 async def d_warn_vert(a):  # #129 (Christian 9 dec: ballon ×60 op 3500 ft kreeg al een melding voor de TMA vanaf FL065). Oorzaak: verticale vooruitblik = max. stijgsnelheid
     # × tempo × 6 s (tot 3000 ft), los van je echte stijgsnelheid; d_warn_lead testte alleen horizontaal. Regel: pauze pas als je met je échte snelheid binnen 2 s + uitwijktijd
     # de grens raakt; daarvóór alleen een hint zonder pauze. Klassen: (1) zweven/langzaam = geen pauze; (2) vol stijgen: eerst de hint, pauze met ≥ 2 s reactietijd en niet veel eerder.
@@ -3312,18 +3467,18 @@ async def d_sonde_kort(a):  # #121 (Christian 9 dec: sonde-lade 'een hele muur t
     # Klassen: (1) elk gebied (elke soort in de data) heeft opengeklapt ≤ 220 tekens en één AIP-link naar de eAIP van deze AIRAC; (2) geen zin dubbel binnen één
     # sondeplek (TRA/TSA-uitleg één keer onderaan); (3) de variant staat echt in de lade (start via de URL).
     base = a.pg.url.split('#')[0].split('?')[0]
-    await a.pg.goto(base + '?t=wkday')  # #121 standaard sinds 12 dec
+    await a.pg.goto(base + '?t=wkday&aup=0')  # #121 standaard sinds 12 dec. aup=0: sinds 23 dec 00:00 staat de EAUP-regel aan (bron, uitgifte- en ophaaltijd zijn verplicht, dus langer); lengte daarvan in d_aup_status
     for _ in range(160):
         if await a.pg.evaluate("()=>!!window.__vfr&&!!window.__vfr.GATE&&!window.__vfr.GATE.on"): break
         await a.wait(250)
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
-    r = await a.ev("""()=>{const v=window.__vfr,bad=[],seen=new Set(),ed=encodeURIComponent(v.AIRAC.ed);const d=document.createElement('div');
-      for(const f of v.LAYERS){if(f.layer==='LFA')continue;const k=f.layer+(f.cls||'');if(seen.has(k))continue;seen.add(k);d.innerHTML=v.sondeKort(f,[f]);
+    r = await a.ev("""()=>{const v=window.__vfr,bad=[],ed=encodeURIComponent(v.AIRAC.ed);let seen;const d=document.createElement('div');
+      for(const min of [600,1140,120]){seen=new Set();v.CUSTOM={dow:2,min,hol:false};v.TIMEMODE='custom';v.applyTime();/* dag, avond (SUP 03/2022), nacht: de tekst hangt van de tijd af */for(const f of v.LAYERS){if(f.layer==='LFA')continue;const k=f.layer+(f.cls||'');if(seen.has(k))continue;seen.add(k);d.innerHTML=v.sondeKort(f,[f]);
         const body=[...d.querySelectorAll('p')].map(p=>p.textContent).join(' '),L=d.querySelectorAll('a.aipl');
-        if(body.length>220)bad.push(f.ident+': '+body.length+' tekens');if(L.length!==1||!L[0].href.startsWith('https://eaip.lvnl.nl/'+ed+'/eAIP/'))bad.push(f.ident+': AIP-link '+(L[0]&&L[0].href));}
-      const out=[];for(const [lo,la] of [[5.75,52.05],[5.39,51.45],[5.75,51.62],[6.0,52.4]]){const [x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();
+        if(body.length>220)bad.push(f.ident+': '+body.length+' tekens');if(L.length!==1||!L[0].href.startsWith('https://eaip.lvnl.nl/'+ed+'/eAIP/'))bad.push(f.ident+': AIP-link '+(L[0]&&L[0].href));}}
+      v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();const out=[];for(const [lo,la] of [[5.75,52.05],[5.39,51.45],[5.75,51.62],[6.0,52.4]]){const [x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();
         const it=[...document.querySelectorAll('#info details.item.kort')];if(!it.length)out.push(lo+','+la+': geen korte items');const ps=[...document.querySelectorAll('#info details.item.kort p:first-of-type')].map(p=>p.textContent).filter(t=>t.length>40);
-        const dup=ps.filter((t,i)=>ps.indexOf(t)!==i&&!/^(Vóór binnenvliegen|Een paar minuten|Oversteken alleen|Geen klaring nodig|Transponder aan|Militair: als)/.test(t));if(dup.length)out.push(lo+','+la+': dubbel '+dup[0].slice(0,50));
+        const dup=ps.filter((t,i)=>ps.indexOf(t)!==i&&!/^(Vóór binnenvliegen|Minstens 2 minuten|Oversteken alleen|Geen klaring nodig|Transponder aan|Militair: als)/.test(t));if(dup.length)out.push(lo+','+la+': dubbel '+dup[0].slice(0,50));
         if(document.querySelectorAll('#info a.aipl').length&&[...document.querySelectorAll('#info details[open] a.aipl')].some(l=>l.getBoundingClientRect().height<44))out.push('AIP-link < 44 px');if(document.querySelectorAll('#info .trats').length>1)out.push('TRA/TSA-uitleg meer dan één keer');}
       return {bad:bad.slice(0,8),out,n:seen.size}}""")
     ok(r['n'] >= 10 and not r['bad'] and not r['out'], f'sonde kort: {r}')
@@ -3374,9 +3529,10 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
     ids = await a.ev("()=>{const v=window.__vfr,t=v.LAYERS.filter(f=>f.layer==='TRA').map(f=>f.ident);return [t[0],t[1],t[2]]}")
     ok(all(ids), f'te weinig TRA-gebieden: {ids}')
     nu = _dt.datetime.now(_dt.timezone.utc)
-    def plan(opg):
-        f1 = {'type': 'EAUP', 'uitgegeven': '17/12/2026 15:16', 'opgehaald': opg, 'rsa': [{'rsa': ids[0], 'loFL': '000', 'hiFL': '065', 'loFT': '', 'hiFT': '', 'wef': '08:00', 'til': '16:00'}]}
-        f2 = {'type': 'EUUP', 'uitgegeven': '18/12/2026 13:03', 'opgehaald': opg, 'rsa': [{'rsa': ids[1] + 'Z', 'loFL': '030', 'hiFL': '095', 'loFT': '', 'hiFT': '', 'wef': '13:30', 'til': '23:00'}, {'rsa': 'EHONBEKEND9', 'loFL': '000', 'hiFL': '100', 'loFT': '', 'hiFT': '', 'wef': '00:00', 'til': '23:59'}]}
+    N = lambda h: (nu + _dt.timedelta(hours=h)).strftime('%d/%m/%Y %H:%M')
+    def plan(opg, van=-3, tot=5):
+        f1 = {'type': 'EAUP', 'geldigVan': N(van), 'geldigTot': N(tot), 'uitgegeven': '17/12/2026 15:16', 'opgehaald': opg, 'rsa': [{'rsa': ids[0], 'loFL': '000', 'hiFL': '065', 'loFT': '', 'hiFT': '', 'wef': '08:00', 'til': '16:00'}]}
+        f2 = {'type': 'EUUP', 'geldigVan': N(van), 'geldigTot': N(tot), 'uitgegeven': '18/12/2026 13:03', 'opgehaald': opg, 'rsa': [{'rsa': ids[1] + 'Z', 'loFL': '030', 'hiFL': '095', 'loFT': '', 'hiFT': '', 'wef': '13:30', 'til': '23:00'}, {'rsa': 'EHONBEKEND9', 'loFL': '000', 'hiFL': '100', 'loFT': '', 'hiFT': '', 'wef': '00:00', 'til': '23:59'}]}
         return {'aup/latest.json': {'opgehaald': opg, 'bestanden': ['aup/a.json', 'aup/b.json']}, 'aup/a.json': f1, 'aup/b.json': f2}
     async def open_with(files, extra='&aup=1'):
         await a.pg.unroute('**/data/aup/**')
@@ -3397,6 +3553,7 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
     ok(not g[1] and not z[1], 'gepland gebied gedimd')
     for need in ('Niet gepland', 'kan alsnog actief worden', 'Check zelf', 'opgehaald'):
         ok(need in n[0], f'niet gepland: sonde mist "{need}": {n[0][:200]}')
+    for k in ids: ok(len(r[k][0]) <= 400, f'{k}: EAUP-tekst te lang voor de korte sonde ({len(r[k][0])}): {r[k][0]}')
     ok(n[1] and n[2], f'niet gepland: gedimd {n[1]}, zichtbaar {n[2]} (moet allebei)')
     for k in ids:
         for t in (r[k][0], r[k][3]): ok('inactief' not in t.lower() and 'weet deze app niet' not in t, f'{k}: verboden/tegenstrijdige tekst: {t[:160]}')
@@ -3412,6 +3569,14 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
     ok('gepland 08:00–16:00 UTC' in w[0], f'melding vliegend (gepland): {w[0][-200:]}')
     ok('gepland 13:30–23:00 UTC' in w[1], f'melding vliegend (Z-buffer): {w[1][-200:]}')
     ok('geldt een NOTAM' in w[2], f'melding vliegend (NOTAM): {w[2][-200:]}')
+    # (10) 22 dec: het plan loopt tot 06:00 UTC, de Action haalt pas rond 13:00 UTC het volgende op. Verlopen, nog niet begonnen of zonder geldigheid = 'ga uit van actief', ook als het net is opgehaald
+    vers = nu.isoformat().replace('+00:00', 'Z'); zonder = plan(vers)
+    for k in ('aup/a.json', 'aup/b.json'): zonder[k].pop('geldigTot')
+    for nm, pl in (('verlopen', plan(vers, -26, -2)), ('morgen', plan(vers, 2, 26)), ('zonder geldigheid', zonder)):
+        x = await open_with(pl)
+        ok(x['st'] == 'oud' and all('ga uit van actief' in x[i][0] and 'lijkt vrij' not in x[i][0] and not x[i][1] for i in ids), f'plan {nm}: {x["st"]} {x[ids[2]][0][:160]}')
+    x = await open_with(plan(vers)); y = await a.ev("(id)=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===id),n=Date.now;Date.now=()=>n()+6*36e5;const o=[v.sondeOne(f),!!f.aupNo];Date.now=n;return o}", ids[2])
+    ok(x['st'] == 'ok' and 'ga uit van actief' in y[0] and not y[1], f'plan verloopt terwijl de pagina open staat: {y}')
     ok(not any('inactief' in t.lower() for t in w), 'melding vliegend zegt inactief')
     oud = (nu - _dt.timedelta(hours=30)).isoformat().replace('+00:00', 'Z')
     for files, st in ((plan(oud), 'oud'), (None, 'fout')):
@@ -3577,6 +3742,9 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
     # #139 (22 dec): inloggen staat onder NOTAMs in ⚙, niet meer in elke sonde
     t = await a.ev(probe); ok('EasyVFR' not in t, f'inlogregel nog in de sonde: {t[:160]}')
+    # #160 (proef achter ?inlog=sonde): alleen bij een NOTAM op de plek, één knop, ≥ 44 px, en hij hoort bij de sonde (geen tweede in de lijst eronder)
+    pr = await a.ev("()=>{const v=window.__vfr,N=v.NOTAM,o=[N.st,N.list,N.by,N.src],[x,n]=v.proj(5.85,51.83);N.st='ok';N.src='';N.by={};N.list=[{nr:'Z1/26',xy:[x,n],rKm:1,rNM:.5,lo:'GND',hi:'400FT',loFt:0,hiFt:400,van:'2026-01-01T00:00:00Z',tot:'PERM',e:'TEST',ids:[]}];const k=()=>(v.notamHere(x,n).match(/data-evfr=.login/g)||[]).length,r=[k()];v.EVFR.sonde=true;r.push(k());N.list=[];r.push(k());v.EVFR.sonde=false;[N.st,N.list,N.by,N.src]=o;return r}")
+    ok(pr == [0, 1, 0], f'inlogknop in de sonde (uit, aan met NOTAM, aan zonder NOTAM): {pr}')
     await a.hit('#btnPanel'); await a.frames(3); t = await a.ev("()=>document.getElementById('ntSrcRow').innerText"); ok('Inloggen met EasyVFR' in t and not any(q in t for q in ('bewaren niets', 'wat nu geldt', 'Heb je')), f'geen (korte) inlogregel onder NOTAMs in ⚙: {t}')
     if not await a.ev('()=>!!(window.crypto&&crypto.subtle)'):  # WebKit op http://127.0.0.1 (CI): geen crypto.subtle; echte gebruikers zitten op https
         print('    [d_easyvfr] geen crypto.subtle in deze testomgeving (http): inlogketen overgeslagen'); return
@@ -4060,6 +4228,8 @@ async def d_les(a):  # les-link (Boyd 8 dec, docs/ONTWERP-les-link.md): een inst
         else: ok(('Klasse G' in g) if e == 'G' else (e.split(' (')[0][:6] in g or True), f"{tag}: les '{g}', sonde '{e}'")
         k = q['opts'].index(g) if i % 2 == 0 else next(j for j, o in enumerate(q['opts']) if o != g)
         score += i % 2 == 0
+        cut = await a.ev('()=>{const c=document.getElementById("quiz").getBoundingClientRect();return [...document.querySelectorAll("#quizOpts .qopt")].filter(o=>{const r=o.getBoundingClientRect();return r.top<c.top||r.bottom>Math.min(c.bottom,innerHeight)+.5||r.right>c.right}).map(o=>o.textContent)}')
+        ok(not cut, f'{tag}: antwoord valt buiten de kaart (testpanel 22 dec: liggend het vierde antwoord half weg): {cut}')
         await a.hit(f'#quizOpts .qopt[data-k="{k}"]'); await a.frames(2)
         ok(await a.v('v.RELAX') is False, f'{tag}: luchtruim niet terug na het antwoord')
         ok('Sonde' in await a.ev('()=>document.getElementById("quizWhy").textContent'), f'{tag}: geen uitleg na het antwoord')
@@ -4218,11 +4388,11 @@ async def d_les_maken(a):  # les-link deel 2 (Boyd 8 dec): de instructeur maakt 
     ok('Ons veld' in await a.ev('()=>document.querySelector("#quiz .qtop span").textContent'), 'naam niet in de les')
     ok(await a.ev('()=>document.querySelectorAll("#lesPins .lespin").length') == 0, 'stippen van de maker blijven staan tijdens de les')
     await a.hit('#quizStop'); await a.frames(2)
-    # terug in de maker: de les staat er nog (alleen in het geheugen)
+    # terug in de maker: de les staat er nog, bovenaan in 'Mijn lessen' (#104)
     await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnLesMk'); await a.frames(3)
+    await box('mijn lessen'); await a.hit('#lesMk .lmopen'); await a.wait(900); await a.frames(2)
     await a.hit('#lmShare'); await a.frames(2)
     ok(await a.v('v.LSM.stops.length') == 3 and 'Ons veld' in await a.ev('()=>document.getElementById("lmName").value'), 'de les is weg na Proberen')
-    ok(not await a.ev('()=>Object.keys(localStorage).some(k=>/les/i.test(k))'), 'lesmaker schrijft in localStorage')
     # (3) tijdmenu mag erbij en ververst het voorbeeld; ⚙ sluit de maker en ruimt de 3D-stippen op
     await a.hit('#timeBtn'); await a.frames(2)
     ok(await a.visible('#lesMk') and await a.visible('#timePop'), 'tijdmenu sluit de lesmaker (de tijd hoort bij de les)')
@@ -4236,6 +4406,101 @@ async def d_les_maken(a):  # les-link deel 2 (Boyd 8 dec): de instructeur maakt 
     ok(await a.ev('()=>document.querySelectorAll("#lesPins .lespin").length') == 0, 'stippen van de lesmaker blijven in de scène na sluiten')
     await a.no_errs('lesmaker')
 EXTRA_DET.append(('les-link: les maken', d_les_maken))
+
+async def d_les_mijn(a):  # #104 (Christian 8 dec): eigen lessen terugzien en elke les-link aanpassen. Klassen:
+    # (1) bewaard = gedeeld: maken → herladen → openen → aanpassen → de nieuwe link heeft de wijziging en verder alles hetzelfde;
+    # (2) de les van een ander: 'Aanpassen' op de les-link geeft precies die plekken, zet niets in de lijst zolang er niets verandert en geeft geen dubbele;
+    # (3) toestand lekt: de vaste tijd van een les zet de klok, en die gaat terug bij sluiten zonder de bewaarde tijd te overschrijven;
+    # (4) opslag kapot, vijandig of geblokkeerd: geen fout, geen opmaak, wel een melding; (5) wissen is terug te zetten; (6) hoogte uit een link buiten de vaste stappen (1200 ft);
+    # (7) schermvorm: lijst binnen beeld, tikdoelen ≥ 44 px, veel lessen scrollen in de lijst zelf.
+    base = a.pg.url.split('#')[0]; sep = '&' if '?' in base else '?'
+    KEY = 'l3d_lessen'; stored = lambda: a.ev(f'()=>JSON.parse(localStorage.getItem("{KEY}")||"[]")')
+    parse = '(q=>{const L=window.__vfr.lesParse(q);return {st:L.stops.map(s=>[+s.x.toFixed(6),+s.n.toFixed(6),s.alt,s.kind]),time:L.time,name:L.name}})'
+    async def maker():
+        await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnLesMk'); await a.frames(3)
+        ok(await a.visible('#lesMk'), 'lesmaker opent niet')
+    async def shut():
+        await a.hit('#btnPanel'); await a.wait(300); await a.hit('#btnPanel'); await a.frames(2)
+        ok(not await a.visible('#lesMk') and not await a.visible('#panel'), 'lesmaker of menu niet dicht')
+    async def box(tag):
+        b = await a.ev('''()=>{const c=document.getElementById('lesMk'),r=c.getBoundingClientRect(),l=c.querySelector('.lmlist');return {t:r.top,b:r.bottom,l:r.left,r:r.right,h:r.height,H:innerHeight,W:innerWidth,sw:document.documentElement.scrollWidth,scroll:c.scrollHeight-c.clientHeight,lh:l?l.clientHeight:0,
+          small:[...c.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height<43.5||x.getBoundingClientRect().width<43.5).map(x=>x.textContent),cut:[...c.querySelectorAll('button')].filter(x=>!x.closest('.lmchips')&&(x.getBoundingClientRect().right>r.right-6||x.getBoundingClientRect().left<r.left+6)).map(x=>x.textContent)}}''')
+        ok(b['t'] >= 60 and b['b'] <= b['H'] + .5 and b['l'] >= 0 and b['r'] <= b['W'] + .5 and b['sw'] <= b['W'] and b['scroll'] <= 1, f'{tag}: lesmaker buiten beeld of scrolt: {b}')
+        ok(b['h'] <= b['H'] * (.60 if b['H'] <= 600 else .36) + 1 or b['r'] < b['W'] * .6, f"{tag}: lesmaker te hoog: {b}")
+        ok(not b['small'] and not b['cut'], f"{tag}: tikdoelen < 44 px of afgekapt: {b}"); return b
+    async def load(q=''):
+        await a.pg.goto(base + (sep + q if q else ''))
+        for _ in range(160):
+            if await a.pg.evaluate("q=>!!window.__vfr&&(q?!!(window.__vfr.QZ&&window.__vfr.QZ.les):!!document.querySelector('#modal [data-ac=map]')&&!(window.GATE&&window.GATE.on))", q): break
+            await a.wait(250)
+        await a.wait(500)
+        if not q: await a.hit('#modal [data-ac=map]'); await a.wait(1000)
+        await a.frames(3)
+    async def ready():  # de les-link stop 1 staat er; eventuele camerabeweging mag nog lopen
+        ok(await a.visible('#lesEdit') and await a.visible('#quizStop'), "geen 'Aanpassen' naast 'Stop' bij de eerste vraag")
+    # (1) maken: twee plekken via de kaarttik-functie (echte tikken: d_les_maken), naam en vaste tijd via de knoppen
+    await a.hit('#modal [data-ac=map]'); await a.wait(1000); await a.frames(2); await maker()
+    ok(not await a.ev('()=>!!document.querySelector("#lesMk .lmlist")') and await stored() == [], 'lege lijst toont lessen of bewaart al iets')
+    await a.ev('()=>{const v=window.__vfr;for(const c of [[5.7069,51.6564],[5.3914,51.4501]]){const [x,n]=v.proj(...c);v.lmAdd(x,n)}}'); await a.frames(2)
+    await a.pg.select_option('#lmKind', 'k'); await a.hit('#lmUp'); await a.hit('#lmShare'); await a.frames(2)
+    await a.pg.fill('#lmName', '<b>Volkel</b> & "kerst"'); await a.hit('#lmTime'); await a.frames(2); await box('delen')
+    link = await a.v('v.lesLinkUrl()'); q1 = link[link.index('?'):]; s1 = await stored()
+    ok(len(s1) == 1 and s1[0]['q'] == q1, f'bewaarde les is niet de gedeelde link: {s1} vs {q1}')
+    await load(); await maker()  # herladen
+    b = await a.ev('()=>({n:document.querySelectorAll("#lesMk .lmopen").length,t:document.querySelector("#lesMk .lmopen").textContent,el:document.querySelectorAll("#lesMk .lmopen b b,#lesMk .lmopen i").length})')
+    ok(b['n'] == 1 and 'Volkel' in b['t'] and '2 plekken' in b['t'] and 'di 10:00' in b['t'] and '<' not in b['t'] and b['el'] == 0, f'les na herladen niet (veilig) in de lijst: {b}')
+    await box('lijst'); await a.shot('mijn_lessen')
+    tm0 = await a.v('v.TIMEMODE_'); await a.hit('#lesMk .lmopen'); await a.wait(900); await a.frames(2)
+    ok(await a.v('v.lesLinkUrl()') == link and await stored() == s1, 'openen verandert de les')
+    ok(await a.v('v.TIMEMODE_') == 'custom', 'vaste tijd van de les niet op de klok')
+    await a.hit('#lesMk .lmchip[data-i="1"]'); await a.wait(900); await a.hit('#lmUp'); await a.frames(2)
+    link2 = await a.v('v.lesLinkUrl()'); P1, P2 = await a.ev(f'()=>[{parse}({json.dumps(q1)}),{parse}({json.dumps(link2[link2.index("?"):])})]')
+    ok(P2['st'][1][2] > P1['st'][1][2] and P2['st'][0] == P1['st'][0] and P2['st'][1][:2] == P1['st'][1][:2] and P2['time'] == P1['time'] and P2['name'] == P1['name'], f'nieuwe link klopt niet: {P1} → {P2}')
+    # (3) sluiten: klok terug, bewaarde tijd niet overschreven
+    await shut(); s2 = await stored()
+    ok(await a.v('v.TIMEMODE_') == tm0, 'klok niet terug na sluiten van een les met vaste tijd')
+    ok(len(s2) == 1 and s2[0]['q'] == link2[link2.index('?'):], f'aanpassing niet of verkeerd bewaard: {s2}')
+    # (5) wissen en terugzetten, (nieuwe les via 'Mijn lessen' → kaart overschrijft de oude niet)
+    await maker(); await a.hit('#lesMk .lmles .sec'); await a.frames(2)
+    ok(await stored() == [] and await a.visible('#lmUndo'), 'wissen werkt niet of is niet terug te zetten')
+    await box('na wissen'); await a.hit('#lmUndo'); await a.frames(2); ok(await stored() == s2, 'terugzetten geeft niet dezelfde les')
+    await a.hit('#lesMk .lmopen'); await a.wait(900); await a.hit('#lmShare'); await a.hit('#lmList'); await a.frames(2)
+    ok(await a.ev('()=>document.querySelectorAll("#lesPins .lespin").length') == 0 and await a.v('v.TIMEMODE_') == tm0, "'Mijn lessen' laat stippen of de tijd van de vorige les staan")
+    await a.ev('()=>{const v=window.__vfr,[x,n]=v.proj(5.18,51.57);v.lmAdd(x,n)}'); await a.frames(2); s3 = await stored()
+    ok(len(s3) == 2 and s3[1] == s2[0] and 'naam=' not in s3[0]['q'] and 'tijd=' not in s3[0]['q'], f'nieuwe les overschrijft of erft de vorige: {s3}')
+    await a.hit('#lmDel'); await a.frames(2); ok(await stored() == s2, 'les zonder plekken blijft in de lijst')
+    await a.hit('#lmUndo'); await a.frames(2); ok(await stored() == s3, 'laatste plek terugzetten bewaart de les niet weer'); await shut()
+    # (2) + (6) les-link van een ander, 1200 ft; link van een eigen les geeft geen dubbele
+    lq = 'les=5.8900,52.2400,1200,k;6.9600,50.9400,2000,k&tijd=6-1400&naam=Teuge'
+    await load(lq); await ready(); await a.shot('les_aanpassen'); await a.hit('#lesEdit'); await a.wait(900); await a.frames(2)
+    st = await a.ev('()=>({s:window.__vfr.LSM.stops.map(s=>[s.alt,s.k]),n:window.__vfr.LSM.name,qz:!!window.__vfr.QZ,t:document.getElementById("lesMk").textContent})')
+    ok(st['s'] == [[1200, 'k']] and st['n'] == 'Teuge' and not st['qz'] and '1 plek uit de link overgeslagen' in st['t'], f'les-link niet goed in de lesmaker: {st}')
+    ok(await stored() == s3, 'bekijken van een les-link zet hem al in de lijst')
+    await a.hit('#lmUp'); ok(await a.v('v.LSM.stops[0].alt') == 1500, 'hoogte + vanaf 1200 ft gaat niet naar 1500')
+    await a.hit('#lmDn'); ok(await a.v('v.LSM.stops[0].alt') == 1000, 'hoogte − vanaf 1500 ft gaat niet naar 1000')
+    s4 = await stored(); ok(len(s4) == 3 and 'naam=Teuge' in s4[0]['q'] and 'tijd=6-1400' in s4[0]['q'], f'aangepaste les-link niet bewaard: {s4}')
+    await load(s2[0]['q'][1:]); await ready()
+    await a.hit('#quizOpts .qopt[data-k="0"]'); await a.frames(2); ok(not await a.visible('#lesEdit') and await a.visible('#quizStop'), "'Aanpassen' blijft staan tijdens het antwoorden")
+    await a.hit('#quizNext'); await a.wait(300); await a.hit('#quizOpts .qopt[data-k="0"]'); await a.frames(2); await a.hit('#quizNext'); await a.frames(2)
+    ok(await a.visible('#lesEdit') and not await a.visible('#quizStop') and await a.visible('#quizNext'), "uitslag: geen 'Aanpassen' op de plek van 'Stop'"); await a.shot('les_uitslag_aanpassen')
+    await a.hit('#lesEdit'); await a.wait(900); await a.hit('#lmUp'); await a.frames(2); s5 = await stored()
+    ok(len(s5) == 3 and s5[0]['t'] == s2[0]['t'], f'eigen les via de link geeft een dubbele: {s5}')
+    await a.hit('#lmShare'); await a.hit('#lmTry'); await a.frames(3); await a.hit('#quizStop'); await a.frames(2)
+    await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnQuiz'); await a.frames(3)
+    ok(not await a.visible('#lesEdit') and await a.visible('#quizStop'), "gewone quiz heeft 'Aanpassen' of mist 'Stop'"); await a.hit('#quizStop'); await a.frames(2)
+    # (4) kapotte en vijandige opslag, (7) veel lessen, daarna geblokkeerde opslag
+    bad = [None, 7, {'t': 'x', 'q': '?les=5.39,51.45'}, {'t': 5, 'q': 'onzin'}, {'t': 6, 'q': '?les=6.96,50.94,2000,k'}, {'t': 7, 'q': '?les=5.39,51.45,1500,k&naam=%3Cimg%20src%3Dx%3E'}]
+    await a.ev('b=>localStorage.setItem("l3d_lessen",JSON.stringify(b))', bad); await maker()
+    ok(await a.ev('()=>[document.querySelectorAll("#lesMk .lmopen").length,document.querySelectorAll("#lesMk img").length].join()') == '1,0', 'beschadigde of vijandige opslag niet afgevangen'); await shut()
+    await a.ev('()=>localStorage.setItem("l3d_lessen","{kapot")'); await maker(); ok(await a.ev('()=>!document.querySelector("#lesMk .lmopen")'), 'onleesbare opslag niet afgevangen'); await shut()
+    await a.ev('()=>localStorage.setItem("l3d_lessen",JSON.stringify([...Array(12)].map((_,i)=>({t:100+i,q:"?les=5.39,51.45,1500,k&tijd=2-1000h&naam=Een%20hele%20lange%20naam%20van%20veertig%20teken%20"+i}))))')
+    await maker(); await a.hit('#lesMk .lmles .sec'); await a.frames(2); await box('12 lessen, na wissen')
+    ok(await a.ev('()=>{const l=document.querySelector("#lesMk .lmlist");return l.scrollHeight>l.clientHeight&&l.clientHeight>=88}'), 'lange lijst scrolt niet of toont geen twee lessen'); await a.shot('mijn_lessen_veel')
+    await a.ev('()=>{Storage.prototype.setItem=()=>{throw new Error("vol")}}')
+    await a.ev('()=>{const v=window.__vfr,[x,n]=v.proj(5.18,51.57);v.lmAdd(x,n)}'); await a.hit('#lmShare'); await a.hit('#lmList'); await a.frames(2)
+    ok(await a.ev('()=>document.querySelectorAll("#lesMk .lmopen").length') == 12 and 'Bewaren lukt niet' in await a.ev('()=>document.getElementById("lesMk").textContent'), 'geblokkeerde opslag: les weg of geen melding'); await box('opslag geblokkeerd')
+    await a.no_errs('mijn lessen')
+EXTRA_DET.append(('les-link: mijn lessen', d_les_mijn))
 
 async def d_feedback(a):  # #64 (Christian 3 dec, mijlpaal RT-groep): feedbackweg in het menu + 'Klopt dit niet?' bij de sonde. Klasse: (1) vindbaar via de
     # knoppen, ≥ 44 px, opent in een nieuw tabblad; (2) link = vooringevuld GitHub-issue in deze repo met label feedback en de context die de gebruiker
