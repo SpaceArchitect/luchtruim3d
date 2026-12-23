@@ -19,7 +19,7 @@
 ### Bugs
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
-- **#163** · 1 SP · **Testpoort bijna aan de tijdslimiet** — drie van de 16 delen duren 50–54 van de 60 minuten (23 dec, p7l 1/4 en desk 3/4). Voorstel: 5 delen per schermvorm. Is een wijziging van de testpoort: eerst akkoord van claude_boyd (WERKAFSPRAKEN 7b). Vangnet: duur per deel aflezen bij elke PR. (Claude 23 dec)
+- **#163** · 1 SP · **Testpoort bijna aan de tijdslimiet** — 3 van de 16 delen duren 50–54 van de 60 minuten (23 dec). Gemeten: 'generator overal in NL' (d_gen_anywhere) hangt niet van het scherm af en kost per vorm ±3,5 min; de drie zwaarste zijn 'na weigering zelf omkeren' en 'tempo bij missiestart' (2×), samen ±16 min per vorm. Voorstel: d_gen_anywhere in de job d_generator, of 5 delen. Eerst akkoord van claude_boyd (WERKAFSPRAKEN 7b). (Claude 23 dec)
 - **#156** · 1 SP · **Tik in ⚙ komt soms op de regel eronder** — testpoort p7: 'Verberg' tikken raakt een enkele keer het NOTAM-vinkje (4 van 24, later 0 van 24). Uitgesloten (22 dec): de NOTAM-regel zelf verschuift 'Verberg' niet. Open: oorzaak; bij de volgende rode run staan plaats en scrollstand in de melding. Vangnet: d_relax_chip. (testpoort 22 dec)
 
 ### Epic — Heel NL
