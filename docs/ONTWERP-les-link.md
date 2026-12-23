@@ -59,7 +59,7 @@ De instructeur maakt de les zonder zelf een link te typen.
   De instructeur ziet dus vooraf wat de sonde zegt, en ook wanneer een vraag op die plek niet kan (dan staat erbij welke vraag de leerling krijgt).
 - **Stap 2, delen:** naam (mag leeg), vinkje 'vaste tijd' (de tijd van de klok linksboven; het tijdmenu mag open naast de lesmaker), 'Link kopiëren'.
   'Test de les' start de les zoals de leerling hem krijgt.
-- **Niets opgeslagen:** de les staat alleen in het geheugen tot de pagina sluit; opnieuw 'Les maken' openen toont hem weer.
+- **Bewaren:** elke les bewaart zichzelf, alleen op het eigen apparaat (deel 3, #104).
 
 ### Schermvormen
 - Desktop en staande telefoon: kaart onderaan, ≤ 36% van de hoogte; twee stappen (plekken / delen) in plaats van één lange kaart.
@@ -78,9 +78,24 @@ wit op #d55e00 (3,9:1; cijfer 19 px vet = grote tekst, eis 3:1) · 2.5.8 alle ti
 |---|---|
 | Maker toont iets anders dan de leerling krijgt | link → `lesParse` geeft dezelfde plekken, hoogtes, soorten, tijd en naam; voorbeeld = eigen sondeberekening = antwoord in de les |
 | Grenzen | max 8 plekken met melding, buiten Nederland geweigerd, hoogteknoppen stoppen op 500 en 9500 ft |
-| Eén menu en toestand | ⚙ sluit de maker en haalt stippen en palen weg; tijdmenu mag erbij en ververst het voorbeeld; geen localStorage |
+| Eén menu en toestand | ⚙ sluit de maker en haalt stippen en palen weg; tijdmenu mag erbij en ververst het voorbeeld |
 | Schermvorm | binnen beeld, geen scroll, hoogte per vorm, tikdoelen ≥ 44 px, gekozen stip zichtbaar naast of boven de maker en boven de labels |
 | Vijandige naam | geen opmaak in de DOM, platte tekst in de link |
+
+## Deel 3: eigen lessen terugzien en aanpassen (#104, Christian 8 dec, gebouwd 22 dec)
+- **Mijn lessen.** Heb je al een les gemaakt, dan begint de lesmaker met de lijst: tik op de kaart voor een nieuwe les, of open er een. Geen knop 'Bewaar' en geen knop 'Nieuwe les':
+  een les bewaart zichzelf bij elke wijziging. 'Wis' is terug te zetten. Vanuit Delen ga je met 'Mijn lessen' terug naar de lijst.
+- **Aanpassen.** Op elke les-link, ook die van een ander: naast 'Stop' bij de eerste vraag en in de uitslag. In de uitslag vervangt hij 'Stop', want 'Klaar' deed daar hetzelfde.
+  Een les van een ander komt pas in de lijst als je er iets aan verandert, hem test of de link kopieert. Een link van je eigen les opent je eigen les, geen kopie.
+- **Bewaard = gedeeld.** localStorage `l3d_lessen` = `[{t, q}]`: `t` is het moment van maken (alleen om lessen uit elkaar te houden), `q` is de link zelf. `lesParse` keurt dus ook een beschadigde opslag.
+  Geen account, geen server, geen ID van de gebruiker. Niet in de voortgangscode (#34): een les neem je mee via de link.
+- **Een gedeelde link verandert niet mee.** Alles zit in de URL. Na een aanpassing deel je de nieuwe link; dat staat bij Delen.
+- **Tijd.** Een les met een vaste tijd zet de klok op die tijd; bij sluiten gaat de klok terug, tenzij je zelf een andere tijd koos.
+- **WCAG 2.2 AA:** 2.5.8 tikdoelen ≥ 44 px (test) · 1.4.3 wit op #0b3a6e (11,4:1) · 4.1.2 elke 'Wis' noemt de les · 3.3.4 wissen is terug te zetten · 2.4.3 focus gaat mee naar de les, de lijst of 'Terugzetten'.
+- **Testpanel 22 dec (4 rollen, Sonnet, alleen screenshots):** leerling 7 · instructeur 7,5 · toegankelijkheid 7 · UX 7. Verwerkt: liggend viel het vierde antwoord half onder de kaartrand (bestond al:
+  de rij van 'Volgende' schoof ook vóór het antwoord 50 px omhoog en kapte de kaart af) → alleen nog na het antwoord, en vier antwoorden naast elkaar; test in `d_les` · 'Aanpassen' was te opvallend → omlijnd · uitleg korter en de zin over de gedeelde link naar Delen.
+  Open voor Chris: 'Aanpassen' ook bij de eerste vraag, of alleen in de uitslag (leerling en instructeur: alleen uitslag)? *Standaard genomen: allebei*, anders moet de instructeur eerst de hele les maken.
+- **Vangnet:** `d_les_mijn` (maken → herladen → aanpassen → nieuwe link klopt, geen dubbele, klok terug, kapotte/vijandige/geblokkeerde opslag, lange lijst, 4 vormen).
 
 ## Beslissingen voor Chris
 1. *Standaard genomen:* parameters `les`, `tijd`, `naam` (Nederlands, zoals `route`). `t=` is al van het testharnas.
@@ -130,7 +145,6 @@ het voorbeeld zegt 'Goed antwoord op di 10:00' zodat duidelijk is dat het een ui
 
 **Niet verwerkt, voor Chris (komt in elke ronde terug en houdt het cijfer rond de 7):**
 - Instructeur wil zien welke leerling wat deed. Zonder server en zonder accounts (privacyprincipe) kan dat alleen via 'Deel uitslag' van de leerling zelf.
-- Instructeur wil een les bewaren en later aanpassen. Nu: de link opnieuw openen is afspelen, niet bewerken. Vervolgidee: `?les=…&bewerk=1`.
 - Termen en lengte van de bestaande quizteksten en de disclaimer per vraag (zie boven).
 - Toegankelijkheid: kleine tekst van 13 tot 13,5 px in de bestaande quizkaart en 6 px tussen knoppen (huisstijl van `.xsbtn` en `.tourbtns`); bij 200% zoom
   niet apart getest.
