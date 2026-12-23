@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #162**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #163**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
@@ -19,7 +19,7 @@
 ### Bugs
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
-- **#160** · 1 SP · **Inloggen met EasyVFR is niet te vinden** — proef staat achter `?easyvfr=1&inlog=sonde`: één knop onder een NOTAM in de sonde, `docs/ONTWERP-160.md`. Open: Christians ja, dan testpanel en standaard aan. Vangnet: d_easyvfr. (Christian 22 dec)
+- **#162** · 1 SP · **NOTAM in de sonde korter** — het tijdschema (regel D) vult op een telefoon de halve sonde; eerst 'nu binnen/buiten het schema', de volledige tijden achter uitklappen. De tekst en de geldigheid blijven altijd zichtbaar. Volgens UX-TESTEN. Vangnet: d_notam_layer. (testpanel 23 dec)
 - **#161** · 2 SP · **Oproep voor een CTR volledig volgens ENR 1.2 §3.2.5.3** — de AIP vraagt ook vertrek- en bestemmingsveld en je route; de app noemt dat nu alleen in de uitleg. Vangnet: d_rt_info. (Claude 22 dec, bij #157)
 - **#156** · 1 SP · **Tik in ⚙ komt soms op de regel eronder** — testpoort p7: 'Verberg' tikken raakt een enkele keer het NOTAM-vinkje (4 van 24, later 0 van 24). Uitgesloten (22 dec): de NOTAM-regel zelf verschuift 'Verberg' niet. Open: oorzaak; bij de volgende rode run staan plaats en scrollstand in de melding. Vangnet: d_relax_chip. (testpoort 22 dec)
 
@@ -90,7 +90,7 @@
 
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
-- **#139** · 2 SP · **Inloggen met EasyVFR: standaard tonen** — inloggen werkt (Christian 21 dec), nog achter `?easyvfr=1`. Idee: regel onder NOTAMs in ⚙ (bron + inloggen/uitloggen) in plaats van in elke sonde; volgens UX-TESTEN, eerst laten zien. Deeplink NOTAMbriefing-kaart: vraag ligt bij Tim. Vangnet: d_easyvfr.
+- **#139** · 1 SP · **EasyVFR: link naar de NOTAMbriefing-kaart** — inloggen zelf is af (⚙ en sonde). Open: deeplink naar de kaart, vraag ligt bij Tim. Vangnet: d_easyvfr.
 - **#46** · 1 SP · **NOTAM-laag: rest** — standaard aan sinds 22 dec (productie-API). Open: obstakels (gat #105); schema met SR/SS lezen (nu: geldt altijd). Vangnet: d_notam_layer, d_notam_sched, d_route_notams.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
