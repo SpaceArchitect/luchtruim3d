@@ -27,11 +27,19 @@ Score = keerpunten + meldingen + 1,5 × klaring nodig + 1 × hoogtewissel nodig 
 - Doelen: plaatsen, herkenningspunten en velden in het kerngebied (tot 51,98° N), buiten CTR's en verboden gebieden, niet in BE/DE.
 - Niveau L: keerpunten 1 (L ≤ 2) → 2 (L ≤ 5) → 3; minstens 1 + ⌊(L−1)/2⌋ gebieden op de rechte lijn (max 4; ballon max 2);
   bij oneven L ≥ 3 liefst een route die stijgen/dalen vraagt. Vanaf L 4 noemt de briefing de gebieden niet meer.
+- **Leerdoel uit de route (#40, 23 dec):** na het kiezen loopt een sonde langs de route zonder klaring (`genTrack`) en meet per gebied op de
+  rechte lijn hoe die route het oplost: eromheen, eronderdoor of eroverheen (`genHow`). Het zwaarste wordt het ene leerdoel (hoogte gaat voor
+  omvliegen; daarna P, R, TRA/TSA, PJA/UAS, klaringsgebied, ENR 5.5-terrein), met de grens uit de data: "Onder de TMA 1 Eindhoven (C) door: daal op
+  tijd onder 1500 ft". De uitleg na afloop zegt het per gebied ("Route zonder klaring: eromheen"). Klasse A: "alleen voor IFR", nooit "zonder klaring".
+  In de missie: `dec` (ident van het leerdoel), `how` (per ident om/onder/over), `conf`, `cap`.
+- **Plafond per niveau (#40):** `genNear` telt de gebieden op de rechte lijn plus wat de route zelf raakt (binnen 1 km, of binnen 500 ft erboven of
+  eronder). Meer dan het minimum + 2 → de kandidaat is alleen reserve. Gemeten 23 dec: niveau 1–8 raakt 1–5 gebieden.
 - Zelfde L = zelfde missie (seed). De volgende wordt na 1,5 s alvast berekend.
 - Ballon: start bovenwinds; het hoogteplan rekent met 500 ft/min stijgen/dalen terwijl je meedrijft.
 
 ## Tests
 - `d_missions_flown`: alle 18 vaste missies uitgevlogen via de knoppen (zweef/motor: zonder klaring, eerst geweigerd, melding weggetikt; ballon: hoogteplan).
+- `d_gen_lesson`: per toestel niveau 1–8 en vier dagen: het leerdoel noemt een gebied op de rechte lijn, de manier (om/onder/over) klopt met een eigen sonde langs de route, de grens komt uit de data.
 - `d_generator`: niveau 1–8 per toestel bestaat en loopt op; niveau 1, 4 en 8 echt uitgevlogen zonder klaring.
 
 ## Open

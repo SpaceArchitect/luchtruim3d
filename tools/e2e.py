@@ -1445,7 +1445,7 @@ async def d_corridor(a):  # #80 (idee Gemini via Christian 6 dec): hoogte-uitdag
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,out=[];for(const ac of ['glider','motor'])for(let L=1;L<=7;L++){const m=v.genMission(ac,L);if(L%2&&L>=3)out.push(m?{ac,L,alt:m.alt,goal:m.goal}:{ac,L,miss:1});}return out}/* op volgorde, zoals de app (het vorige niveau bepaalt mee) */""")
     ok(not [x for x in r if x.get('miss')], f'generator gaf geen missie: {[x for x in r if x.get("miss")]}')
-    hi = [x for x in r if not x.get('miss') and x['alt'] == 2000 and ('Hoogte als uitweg' in x['goal'] or x['goal'].startswith('Onder de '))]
+    hi = [x for x in r if not x.get('miss') and x['alt'] == 2000 and ('Hoogte als uitweg' in x['goal'] or x['goal'].startswith(('Onder de ', 'Over de ')))]  # #40: het leerdoel noemt nu het gebied
     ok(len(hi) >= 3, f'te weinig corridor-uitdagingen op 2000 ft: {r}')
     # #80 deel 2: een deel van de corridor-uitdagingen heeft een doel bewust ónder een laag A/C/D-plafond (1000–1500 ft) met dat leerdoel; ook de dagelijkse uitdaging (elke 3e dag)
     co = [x for x in r if not x.get('miss') and x['goal'].startswith('Onder de ')]
@@ -1453,6 +1453,47 @@ async def d_corridor(a):  # #80 (idee Gemini via Christian 6 dec): hoogte-uitdag
     ok(len(co) >= 2, f'te weinig corridor-doelen onder een laag plafond: {[(x["ac"], x["L"], x.get("goal", "")[:40]) for x in r]}')
     d = await a.ev("()=>{const v=window.__vfr,o=[];for(const s of [20261209,20261210,20261211,20261212])for(const ac of ['glider','motor']){const m=v.genDay(ac,s);o.push(m?m.goal.slice(0,40):null)}return o}")
     ok(any(g and g.startswith('Onder de ') for g in d), f'dagelijkse uitdaging kiest nooit een corridor: {d}')
+
+async def d_gen_lesson(a):  # #40 (23 dec): het leerdoel van een oefenvlucht was een algemene zin, gekozen op wat er op de réchte lijn ligt ('Om een klaringsgebied heen, of erover/eronder',
+    # op niveau 8 vaak alleen 'Lees vooruit'), ook als de route zonder klaring iets anders doet (onderdoor in plaats van eromheen), en bij klasse A 'mag niet zonder klaring' (klaring bestaat daar niet voor VFR).
+    # Klasse: voor elk toestel en niveau 1–8 (plus 4 dagen) noemt het leerdoel één gebied dat op de rechte lijn ligt, met de manier waarop de route zonder klaring het oplost
+    # (om / onder / over), nagerekend met een eigen sonde langs die route, en met de grens uit de data. Het aantal gebieden dat de route raakt past bij het niveau.
+    await a.hit('#modal [data-ac=glider]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,out=[];const ins=(f,p)=>f.rings.some(r=>v.insideRing([p.x,p.n],r));
+      const chk=(m,tag)=>{if(!m)return out.push({tag,miss:1});const st=v.misStart(m),tr=v.genTrack(m,st),o={tag,goal:m.goal,dec:m.dec||null,conf:m.conf,cap:m.cap,n:tr.length,les:v.misLesson(m)};
+        if(m.dec){const hg=m.dec.startsWith('HG'),f=hg?v.HG.find(h=>'HG'+h.ident===m.dec):v.LAYERS.find(x=>x.ident===m.dec);o.how=m.how[m.dec];o.found=!!f;
+          if(f&&hg){o.nm=f.nm;o.calc=tr.some(p=>Math.hypot(f.x-p.x,f.n-p.n)<f.r)?'over':'om';o.lim=String(f.top);}
+          else if(f){let u=0,ov=0,i=0;for(const p of tr){if(!ins(f,p))continue;if(p.alt<f.lo)u++;else if(p.alt>=f.hi)ov++;else i++;}o.calc=i?'door':u&&u>=ov?'onder':ov?'over':'om';o.nm=v.short(f);o.lo=f.loTxt;o.hi=f.hiTxt;o.cls=f.cls||'';o.layer=f.layer;
+            const L=v.MPT();let p=[st.x,st.n],on=false;for(const nm of m.legs){const q=L[nm];if(v.lineAreas(p,q,m.alt).some(x=>x.ident===f.ident))on=true;p=q;}o.online=on||!!m.lc;}}
+        out.push(o);};
+      for(const ac of ['glider','motor','balloon'])for(let L=1;L<=8;L++)chk(v.genMission(ac,L),ac+L);
+      for(const s of [20261209,20261210,20261211,20261212])for(const ac of ['glider','motor'])chk(v.genDay(ac,s),ac+'d'+s);return out}""")
+    ok(not [x['tag'] for x in r if x.get('miss')], f"generator gaf geen missie: {[x['tag'] for x in r if x.get('miss')]}")
+    bad = []
+    for x in r:
+        if not x.get('dec'): continue
+        g, h = x['goal'], x.get('how')
+        if not x.get('found') or x.get('n', 0) < 5: bad.append((x['tag'], 'gebied of route ontbreekt')); continue
+        if h != x['calc'] or h not in ('om', 'onder', 'over'): bad.append((x['tag'], f"leerdoel zegt '{h}', de sonde langs de route meet '{x['calc']}'")); continue
+        if x['nm'] not in g: bad.append((x['tag'], f"leerdoel noemt {x['nm']} niet: {g}")); continue
+        word = {'om': ('Om ', 'Langs '), 'onder': ('Onder ',), 'over': ('Over ', 'Ruim over ')}[h]
+        if not g.startswith(word): bad.append((x['tag'], f"'{h}' maar het leerdoel begint anders: {g}"))
+        if 'lo' in x:
+            if not x.get('online'): bad.append((x['tag'], f"{x['nm']} ligt niet op de rechte lijn"))
+            if h == 'onder' and x['lo'] not in g: bad.append((x['tag'], f"ondergrens {x['lo']} ontbreekt: {g}"))
+            if h == 'over' and x['hi'] not in g: bad.append((x['tag'], f"bovengrens {x['hi']} ontbreekt: {g}"))
+            if x['cls'] == 'A' and 'klaring' in g: bad.append((x['tag'], f"klasse A: klaring bestaat niet voor VFR (ENR 1.4): {g}"))
+            if x['layer'] in ('TRA', 'TSA', 'R', 'PJA', 'UAS') and re.search(r'inactief|vrij\b', g): bad.append((x['tag'], f"nooit 'inactief' of 'vrij': {g}"))
+            if 'Route zonder klaring: ' not in x['les'] and 'Hoogteplan: ' not in x['les']: bad.append((x['tag'], 'uitleg na afloop zegt niet hoe de route het gebied oplost'))
+        elif x['lim'] not in g: bad.append((x['tag'], f"bovengrens van het terrein ontbreekt: {g}"))
+    ok(not bad, f'leerdoel klopt niet met de route: {bad}')
+    spec = [x for x in r if x.get('dec')]
+    ok(len(spec) >= len(r) - 2, f"te veel oefenvluchten zonder eigen leerdoel: {[(x['tag'], x.get('goal')) for x in r if not x.get('dec')]}")
+    ok(not [x for x in r if len(x.get('goal', '')) > 150], f"leerdoel te lang voor het missievak: {[(x['tag'], len(x['goal'])) for x in r if len(x.get('goal', '')) > 150]}")
+    over = [(x['tag'], x['conf'], x['cap']) for x in r if x.get('conf') is None or x['conf'] > x['cap']]
+    ok(len(over) <= 3, f'te vaak meer gebieden langs de route dan het niveau toelaat: {over}')
+    print('LEERDOEL', [(x['tag'], x.get('how'), x.get('conf'), x.get('goal', '')[:70]) for x in r], flush=True)
+EXTRA_DET.append(('leerdoel uit de geplande route (#40)', d_gen_lesson))
 
 async def d_label_minsize(a):  # #81 (toegankelijkheidstester 6 dec): kaartlabels ±9–11 px. Klasse: elk zichtbaar label (kaart en vliegen) ≥ 11,5 px (hoogteschaal-tikjes uitgezonderd).
     for sel in ('#modal [data-ac=map]', '#btnMode'):
@@ -5418,6 +5459,7 @@ EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
 
 d_refuse_turn.limiet = 540  # vliegt echt (sim-tijd): ±295 s op CI, te dicht op 360
 LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_stars_reachable, d_day_variety, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
+LOGIC_ONLY.add(d_gen_lesson)  # #40
 
 if __name__ == '__main__':
     asyncio.run(main())
