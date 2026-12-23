@@ -3741,11 +3741,11 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     await a.pg.goto(base + sep + 'easyvfr=1'); await a.wait(2500); await a.frames(3)
     if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
     # #139 (22 dec): inloggen staat onder NOTAMs in ⚙, niet meer in elke sonde
-    t = await a.ev(probe); ok('EasyVFR' not in t, f'inlogregel nog in de sonde: {t[:160]}')
-    # #160 (proef achter ?inlog=sonde): alleen bij een NOTAM op de plek, één knop, ≥ 44 px, en hij hoort bij de sonde (geen tweede in de lijst eronder)
-    pr = await a.ev("()=>{const v=window.__vfr,N=v.NOTAM,o=[N.st,N.list,N.by,N.src],[x,n]=v.proj(5.85,51.83);N.st='ok';N.src='';N.by={};N.list=[{nr:'Z1/26',xy:[x,n],rKm:1,rNM:.5,lo:'GND',hi:'400FT',loFt:0,hiFt:400,van:'2026-01-01T00:00:00Z',tot:'PERM',e:'TEST',ids:[]}];const k=()=>(v.notamHere(x,n).match(/data-evfr=.login/g)||[]).length,r=[k()];v.EVFR.sonde=true;r.push(k());N.list=[];r.push(k());v.EVFR.sonde=false;[N.st,N.list,N.by,N.src]=o;return r}")
-    ok(pr == [0, 1, 0], f'inlogknop in de sonde (uit, aan met NOTAM, aan zonder NOTAM): {pr}')
-    await a.hit('#btnPanel'); await a.frames(3); t = await a.ev("()=>document.getElementById('ntSrcRow').innerText"); ok('Inloggen met EasyVFR' in t and not any(q in t for q in ('bewaren niets', 'wat nu geldt', 'Heb je')), f'geen (korte) inlogregel onder NOTAMs in ⚙: {t}')
+    await a.ev("()=>{const N=window.__vfr.NOTAM;N.list=[];N.by={}}"); t = await a.ev(probe); ok('EasyVFR' not in t, f'inlogknop in de sonde zonder NOTAM: {t[:160]}')  # echte NOTAMs van vandaag mogen de uitslag niet bepalen
+    # #160 (Christian 23 dec: ja): alleen bij een NOTAM op de plek, één knop, ≥ 44 px, en hij hoort bij de sonde (geen tweede in de lijst eronder)
+    pr = await a.ev("()=>{const v=window.__vfr,N=v.NOTAM,o=[N.st,N.list,N.by,N.src],[x,n]=v.proj(5.85,51.83);N.st='ok';N.src='';N.by={};N.list=[{nr:'Z1/26',xy:[x,n],rKm:1,rNM:.5,lo:'GND',hi:'400FT',loFt:0,hiFt:400,van:'2026-01-01T00:00:00Z',tot:'PERM',e:'TEST',ids:[]}];const k=()=>(v.notamHere(x,n).match(/data-evfr=.login/g)||[]).length,r=[k()];N.src='easyvfr';r.push(k());N.src='';const on=v.EVFR.on;v.EVFR.on=false;r.push(k());v.EVFR.on=on;N.list=[];r.push(k());[N.st,N.list,N.by,N.src]=o;return r}")
+    ok(pr == [1, 0, 0, 0], f'inlogknop in de sonde (met NOTAM, al ingelogd, inloggen uit, zonder NOTAM): {pr}')
+    await a.hit('#btnPanel'); await a.frames(3); t = await a.ev("()=>document.getElementById('ntSrcRow').innerText"); ok('Inloggen op EasyVFR (optioneel)' in t and not any(q in t for q in ('bewaren niets', 'wat nu geldt', 'Heb je')), f'geen (korte) inlogregel onder NOTAMs in ⚙: {t}')
     if not await a.ev('()=>!!(window.crypto&&crypto.subtle)'):  # WebKit op http://127.0.0.1 (CI): geen crypto.subtle; echte gebruikers zitten op https
         print('    [d_easyvfr] geen crypto.subtle in deze testomgeving (http): inlogketen overgeslagen'); return
     await a.hit('[data-evfr=login]')
@@ -3777,6 +3777,16 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     n0 = len(seen.get('form', []))
     await a.pg.goto(base + sep + 'easyvfr=1#evfr=X&st=fout'); await a.wait(2000)
     ok(len(seen.get('form', [])) == n0 and not await a.ev("()=>!!window.__vfr.EVFR.tok"), 'tokenverzoek bij een verkeerde state')
+    # #160 (testpanel 23 dec): inloggen afgebroken → terug op dezelfde sondeplek, met de fout bij de knop (stond alleen in ⚙ en de sonde was weg)
+    await a.ev("()=>{const [x,n]=window.__vfr.proj(5.85,51.83);sessionStorage.setItem('l3d_evfr',JSON.stringify({v:'v',st:'S',back:location.href.split('#')[0],p:[x,n,'Nijmegen']}))}")
+    await a.pg.goto('about:blank'); await a.pg.goto(base + sep + 'easyvfr=1#evfr=&st=S'); await a.wait(2500)
+    for _ in range(60):  # eerst laadscherm weg, dan pas de sonde
+        if not await a.visible('#modal') and await a.visible('#info'): break
+        await a.wait(250)
+    await a.frames(3); e = await a.ev("""()=>{const v=window.__vfr,N=v.NOTAM,[x,n]=v.proj(5.85,51.83);N.st='ok';N.src='';N.by={};N.list=[{nr:'Z1/26',xy:[x,n],rKm:1,rNM:.5,lo:'GND',hi:'400FT',loFt:0,hiFt:400,van:'2026-01-01T00:00:00Z',tot:'PERM',e:'TEST',ids:[]}];
+      return {modal:document.getElementById('modal').style.display,d:Math.hypot(v.PROBE.x-x,v.PROBE.n-n),info:document.getElementById('info').textContent.slice(0,80),h:v.notamHere(x,n)}}""")
+    ok(e['modal'] == 'none' and e['d'] < .01 and 'Nijmegen' in e['info'] and 'niet gelukt' in e['h'] and 'sessie klopt niet' not in e['h'], f'afgebroken inloggen: sonde of foutmelding weg: {e}')
+    ok(len(seen.get('form', [])) == n0, 'tokenverzoek zonder code')
     await a.pg.goto(base); await a.wait(2000); await a.frames(2)
     if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
     ok('EasyVFR' not in await a.ev("()=>document.getElementById('ntSrcRow').innerText"), 'inlogknop buiten luchtruim3d.nl zonder ?easyvfr=1')
