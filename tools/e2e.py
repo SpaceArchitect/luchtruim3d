@@ -4196,6 +4196,11 @@ async def d_notam_sched(a):  # #46 (22 dec): schema (regel D) van een NOTAM. Kla
         ('DEC 31 2200-01 0400, 02 0800-1000', '2026-12-31T22:00', '2027-01-02T10:00', ['2027-01-01T03:00', '2027-01-02T09:00'], ['2027-01-01T05:00']),
         ('DEC 20 0700-0800, DEC 30-JAN 02 0800-1000, 05 1000-1200', '2026-12-20T07:00', '2027-01-05T12:00', ['12-31T09:00', '2027-01-05T11:00'], ['12-21T07:30', '2027-01-04T11:00']),
         ('DEC 28 30-02 0800-1000', '2026-12-28T08:00', '2027-01-02T10:00', ['12-28T09:00', '12-31T09:00', '2027-01-02T09:00'], ['12-29T09:00']),
+        # zon op/onder (#46, 23 dec): op 22 dec in Nederland ±07:47 en ±15:30 UTC (GEN 2.7: UDP = zon ± 15 min); in de zomer ±03:20 en ±20:00
+        ('SR-SS', '2026-12-01T00:00', '2027-01-31T00:00', ['12-22T08:00', '12-22T15:20'], ['12-22T07:20', '12-22T16:00', '12-22T03:00']),
+        ('MON WED THU SR MINUS15-SS PLUS15', '2026-12-01T00:00', '2027-01-31T00:00', ['12-23T07:35', '12-23T15:44'], ['12-22T12:00', '12-23T07:00', '12-23T16:10']),
+        ('DAILY SS-SR', '2026-06-01T00:00', '2026-07-31T00:00', ['06-22T22:00', '06-22T02:00'], ['06-22T12:00', '06-22T04:00']),
+        ('MON-FRI 0700-SS PLUS30', '2026-12-01T00:00', '2027-01-31T00:00', ['12-22T15:55'], ['12-22T16:30', '12-26T12:00']),
         ('MON 0600-MON 0500', '2026-12-01T00:00', '2027-01-31T00:00', ['12-23T12:00'], ['12-28T05:30']),
         ('0000-2359', '2026-12-01T00:00', '2027-01-31T00:00', ['12-22T23:59'], [])]
     js = "([s,van,tot,t])=>window.__vfr.ntSched({sched:s,van:van+':00Z',tot:tot+':00Z'},+new Date((t.length>12?t:'2026-'+t)+':00Z'))"; bad = []
@@ -4204,7 +4209,7 @@ async def d_notam_sched(a):  # #46 (22 dec): schema (regel D) van een NOTAM. Kla
             if await a.ev(js, [s, van, tot, t]) is not True: bad.append(f'{s!r} op {t}: hoort erin')
         for t in no:
             if await a.ev(js, [s, van, tot, t]) is not False: bad.append(f'{s!r} op {t}: hoort erbuiten')
-    for s in ('MON WED THU SR MINUS15-SS PLUS15', 'EXC HOL 0800-1600', 'H24 BLA', '0800-1660'):
+    for s in ('SR MINUS-SS BLA', 'EXC HOL 0800-1600', 'H24 BLA', '0800-1660'):
         if await a.ev(js, [s, '2026-12-01T00:00', '2027-01-31T00:00', '12-22T03:00']) is not None: bad.append(f'{s!r}: onleesbaar moet null zijn (= geldt)')
     r = await a.ev("()=>{const s=window.__vfr.ntSched,t=+new Date('2026-12-22T03:00:00Z');return [s({sched:'0700-0800',van:'',tot:'PERM'},t),s({sched:'0700-0800',van:'2026-12-01T00:00:00Z',tot:'31 DEC EST'},t)]}"); ok(r == [None, None], f'onleesbare geldigheid moet null zijn: {r}')
     ok(not bad, f'NOTAM-schema fout gelezen: {bad}')

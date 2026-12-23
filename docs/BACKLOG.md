@@ -88,7 +88,7 @@
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
 - **#139** · 1 SP · **EasyVFR: link naar de NOTAMbriefing-kaart** — inloggen zelf is af (⚙ en sonde). Open: deeplink naar de kaart, vraag ligt bij Tim. Vangnet: d_easyvfr.
-- **#46** · 1 SP · **NOTAM-laag: rest** — standaard aan sinds 22 dec (productie-API). Open: obstakels (gat #105); schema met SR/SS lezen (nu: geldt altijd). Vangnet: d_notam_layer, d_notam_sched, d_route_notams.
+- **#46** · 1 SP · **NOTAM-laag: rest** — standaard aan sinds 22 dec (productie-API). Open: obstakels (gat #105). Vangnet: d_notam_layer, d_notam_sched, d_route_notams.
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
 - **#133** BrowserStack: pas na 3 maanden → feb 2027 opnieuw (Christian); dan oude Android, oude iPhone, laptop; LOD aan prestaties koppelen (#124/#5). (issue 132)

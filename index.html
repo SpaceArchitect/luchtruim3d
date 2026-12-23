@@ -2845,12 +2845,14 @@ function notamLoad(){if(!NOTAM.on||NOTAM.src==='easyvfr')return;fetch(NOTAM_URL,
 function ntRedraw(){if(MODE==='map'&&$('info').style.display==='block'&&$('info').querySelector('.ntnote,.ntm')||MODE==='map'&&$('info').textContent.includes('worden opgehaald'))showProbe();}
 const ntT=iso=>iso==='PERM'?'tot nader order':aupHm(iso);
 const ntNow=n=>(n.tot==='PERM'||!(ntD(n.tot)<=Date.now()))&&!(ntD(n.van)-Date.now()>7*864e5);/* nu geldig of binnen 7 dagen; verder vooruit = ruis in de sonde */
-/* #46 (22 dec): schema uit regel D (UTC). ntSched(n,t) = true: t valt in het schema · false: erbuiten · null: niet te lezen (SR/SS, onbekende vorm) → dan gaat de app uit van 'geldt nu'.
+/* #46 (22 dec): schema uit regel D (UTC). ntSched(n,t) = true: t valt in het schema · false: erbuiten · null: niet te lezen (onbekende vorm) → dan gaat de app uit van 'geldt nu'.
    Vormen (ICAO): 0700-1900 · DAILY 1500-0400 · MON-FRI 0600-1700 · MON TUE 0700-1800, WED … · 12-14 0700-1500 · DEC 11 1700-2200 · 01 OCT-24 OCT 2000-0500 · 26 0700-27 1600 · SUN 2300-THU 2259. */
 const NT_WD=['SUN','MON','TUE','WED','THU','FRI','SAT'],NT_MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 /* review 22 dec: maand liep verkeerd door (05 JAN na 22 DEC gaf 'buiten' terwijl hij gold). Nu: alles eerst naar maand-dag, een dag zonder maand die terugloopt = volgende maand, en bij elke twijfel null. */
 function ntSched(n,t=Date.now()){let S=String(n.sched||'').replace(/\s+/g,' ').trim().toUpperCase();const DAY=864e5,v0=ntD(n.van),v1=n.tot==='PERM'?t+400*DAY:ntD(n.tot);
   if(isNaN(v0)||isNaN(v1))return S?null:true;if(!(v0<=t&&t<v1))return false;if(!S)return true;
+  /* #46 (23 dec): SR/SS = zon op/onder, evt. MINUS15/PLUS30. Per dag berekend voor het midden van Nederland (udpUTC); in Oost en West scheelt dat tot ±10 minuten, dus het venster is aan beide kanten 10 minuten ruimer: liever te vroeg 'geldt nu' dan te laat. */
+  {const [u0,u1]=udpUTC(new Date(t)),Z={SR:u0+15,SS:u1-15};S=S.replace(/(-?)\b(SR|SS)(?:\s*(MINUS|PLUS)\s*(\d{1,3}))?(?=\s*-|\b)/g,(q,h,z,pm,d)=>{const m=((Z[z]+(d?(pm==='PLUS'?+d:-d):0)+(h?10:-10))%1440+1440)%1440;return h+String(Math.floor(m/60)).padStart(2,'0')+String(m%60).padStart(2,'0');});}
   const MO='(?:'+NT_MO.join('|')+')',WD='(?:'+NT_WD.join('|')+')',X=(p,f)=>new RegExp(p.replace(/MO/g,MO).replace(/WD/g,WD),f);
   S=S.replace(X('\\b(\\d\\d) (MO)-(\\d\\d) (MO)\\b','g'),'$2 $1-$4 $3');if(X('^\\d\\d(?:-\\d\\d)?(?: \\d\\d(?:-\\d\\d)?)* MO\\b').test(S))S=S.replace(X('\\b(\\d\\d(?:-\\d\\d)?(?: \\d\\d(?:-\\d\\d)?)*) (MO)\\b','g'),'$2 $1');
   const mins=(q,e)=>{const h=+q.slice(0,2),m=+q.slice(2);return h>24||m>59||(h===24&&m)?NaN:(h*60+m+(e&&m===59?1:0))*6e4;},d0=x=>Math.floor(x/DAY)*DAY,Y=new Date(v0).getUTCFullYear();
