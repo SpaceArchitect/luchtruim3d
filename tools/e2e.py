@@ -3032,6 +3032,34 @@ async def d_generator_call(a):  # #42: elke 6e oefenvlucht (zweef, motor) = opro
     b = await a.ev("()=>document.getElementById('timeTxt').textContent"); ok('do' in b and '15:00' in b, f'eigen tijd niet terug na de oproepmissie: {b}')
 EXTRA_DET.append(('oproepmissies in de generator (#42)', d_generator_call))
 
+async def d_generator_gang(a):  # #41: vanaf niveau 9 is elke 6e oefenvlucht (zweef, motor) een gang van < 3 km tussen twee gebieden. Klassen: (1) nagemeten met een eigen meting (punten op de rand, niet de code van de app):
+    # breedte klopt met de tekst, de route gaat ertussendoor en blijft overal ≥ 300 m van elke grens; (2) beide gebieden beginnen (bijna) op de grond: eronderdoor telt niet; (3) uitgevlogen = 5/5 zonder klaring;
+    # (4) klok van de gebruiker staat stil; (5) niet op andere niveaus, bij de ballon of de dagmissie; (6) het rekenen gaat in kleine stapjes.
+    await a.ev("()=>{const v=window.__vfr;v.CUSTOM={dow:6,min:20*60,hol:false};v.TIMEMODE='custom';v.applyTime()}")
+    await a.hit('#modal [data-ac=motor]'); await a.frames(2)
+    r = await a.ev("""async()=>{const v=window.__vfr,o=[],L=v.MPT(),t0=document.getElementById('timeTxt').textContent;let klok=0,loop=true;const kijk=()=>{if(document.getElementById('timeTxt').textContent!==t0)klok++;if(loop)requestAnimationFrame(kijk)};kijk();
+      const rand=f=>{const P=[];for(const r of f.rings)for(let i=0,j=r.length-1;i<r.length;j=i++){const d=Math.hypot(r[i][0]-r[j][0],r[i][1]-r[j][1]),k=Math.max(1,Math.ceil(d/.03));for(let q=0;q<k;q++)P.push([r[j][0]+(r[i][0]-r[j][0])*q/k,r[j][1]+(r[i][1]-r[j][1])*q/k]);}return P},ins=(f,x,n)=>f.rings.some(r=>v.insideRing([x,n],r));
+      for(const ac of ['glider','motor'])for(const lv of [9,15,21]){const m=await new Promise(r=>v.genAsync(ac,lv,r));if(!m||!m.gang){o.push([ac+lv,'geen gang',m&&m.goal]);continue;}const st=v.misStart(m),e=[],g=L[m.legs[0]];
+        v.atMisTime(()=>{const F=m.gang.ids.map(id=>v.LAYERS.find(f=>f.ident===id)),R=F.map(rand);if(F.some(f=>f.active===false||f.lo>500))e.push('gebied dicht of niet vanaf de grond');
+          const D=(P,x,n)=>{let b=1e9;for(const p of P)b=Math.min(b,Math.hypot(p[0]-x,p[1]-n));return b};const w=D(R[0],m.gang.x,m.gang.n)+D(R[1],m.gang.x,m.gang.n);if(Math.abs(w-m.gang.w)>.15||w>=3)e.push('breedte '+w.toFixed(2)+' i.p.v. '+m.gang.w.toFixed(2));if(!m.goal.includes(m.gang.w.toFixed(1).replace('.',',')+' km'))e.push('breedte niet in de tekst');
+          for(const f of F)if(!m.goal.includes(v.short(f).replace(/^(Beperkt|Verboden)\\s+/i,'')))e.push('naam ontbreekt: '+v.short(f));
+          const pr=v.planRoute([st.x,st.n],g,st.alt,{ac,noClr:true,limit:120000});if(!pr){e.push('geen route');return;}let door=1e9,mn=[1e9,''];const W=new Map();
+          for(let k=1;k<pr.length;k++){const a=pr[k-1],b=pr[k],d=Math.hypot(b.x-a.x,b.n-a.n);if(!W.has(b.alt))W.set(b.alt,v.genWall(b.alt).map(f=>[f,rand(f)]));for(let t=0;t<=d;t+=.15){const x=a.x+(b.x-a.x)*t/(d||1),n=a.n+(b.n-a.n)*t/(d||1);const q=D(R[0],x,n)+D(R[1],x,n);door=Math.min(door,q);
+            for(const [f,P] of W.get(b.alt)){const z=ins(f,x,n)?0:D(P,x,n);if(z<mn[0])mn=[z,f.ident];}}}
+          if(door>m.gang.w+.6)e.push('route gaat niet door de gang: smalste punt '+door.toFixed(2));if(mn[0]<.29)e.push('marge '+Math.round(mn[0]*1000)+' m bij '+mn[1]);v.MIS_OK.delete(m.id);if(!v.misVerify(m,st))e.push('haalt de vlucht-check niet');},m);
+        if(m.goal.length>200||/undefined|null|Ehtra/.test(m.goal+m.brief))e.push('tekst: '+m.goal);o.push([ac+lv,e.join('; '),m.goal]);}
+      loop=false;return {o,klok,and:[['glider',3],['motor',8],['motor',10],['balloon',9]].map(([ac,lv])=>{const m=v.genMission(ac,lv);return !!(m&&m.gang)}),dag:!!(v.genDay('glider',20261225)||{}).gang}}""")
+    ok(not [x for x in r['o'] if x[1]], f"gang fout: {[x for x in r['o'] if x[1]]}")
+    ok(r['klok'] == 0, f"klok van de gebruiker versprong {r['klok']}x tijdens het maken")
+    ok(not any(r['and']) and not r['dag'], f"gang op een verkeerde plek: {r['and']} {r['dag']}")
+    ok(len({x[2] for x in r['o']}) >= 3, f"te weinig verschillende gangen: {[x[2] for x in r['o']]}")
+    for ac in ('motor', 'glider'):
+        if (await a.v('v.ACTYPE')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
+        fixed = await a.ev('(ac)=>window.__vfr.misSeries(ac).map(m=>m.id)', ac); st = {}; await a.ev('()=>window.__vfr.RTOUT.clear()')
+        await fly_mission(a, f'gen-{ac}-9', 'around', st, done=fixed + [f'gen-{ac}-{k}' for k in range(1, 9)])
+        ok(st.get('stars') == 5 and not st.get('needclr') and not st.get('opens'), f'gen-{ac}-9 door de gang: {st}')
+EXTRA_DET.append(('smalle gang in de generator (#41)', d_generator_gang))
+
 async def d_no_freeze(a):  # 25 nov: generator/vlucht-check blokkeerden de pagina seconden lang → knijpen en tijdknoppen faalden. Klasse: geen lange blokkade
     await a.hit('#modal [data-ac=glider]'); await a.frames(3)
     ms = await a.ev('()=>{const v=window.__vfr;v.MIS_OK.clear();localStorage.setItem("l3d_missies","[]");const t=performance.now();v.newTask();return performance.now()-t}')
@@ -5532,7 +5560,7 @@ EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
 
 d_refuse_turn.limiet = 540  # vliegt echt (sim-tijd): ±295 s op CI, te dicht op 360
 LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_stars_reachable, d_day_variety, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
-LOGIC_ONLY.add(d_generator_call)  # naam begint met d_generator: draait in de CI-job d_generator
+LOGIC_ONLY.add(d_generator_gang); LOGIC_ONLY.add(d_generator_call)  # naam begint met d_generator: draait in de CI-job d_generator
 d_corridor.__name__ = 'd_generator_corridor'  # 23 dec (gevonden door Boyd, PR 197): stond in LOGIC_ONLY maar paste in geen enkele CI-job, dus draaide nooit in de testpoort
 
 async def d_ci_matrix(a):  # 23 dec: klasse 'test draait nergens': elke LOGIC_ONLY-test (die de gewone shards overslaan) moet passen in een job van tests.yml

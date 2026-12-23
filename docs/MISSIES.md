@@ -35,6 +35,10 @@ Score = keerpunten + meldingen + 1,5 × klaring nodig + 1 × hoogtewissel nodig 
 - RMZ's komen uit de data en moeten op dat moment actief zijn (ENR 2.2). Niet: RMZ's van de buren en Twente.
 - Start minstens 4 km vóór de RMZ. Radioster alleen als elke RMZ in `call` is opgeroepen (`misScore`).
 
+## Smalle gangen (#41)
+- Niveau 9, 15, 21 … van zweef en motor (`genGang`), missietijd di 10:00. `gangTussen` meet de kortste afstand tussen twee gebieden (1,2–3 km, ondergrens ≤ 500 ft).
+- De planner-route gaat door de gang en blijft overal ≥ 300 m van elke grens (`genMarge`). Elk niveau begint bij een ander paar.
+
 ## Tests
 - `d_missions_flown`: alle 18 vaste missies uitgevlogen via de knoppen (zweef/motor: zonder klaring, eerst geweigerd, melding weggetikt; ballon: hoogteplan).
 - `d_generator`: niveau 1–8 per toestel bestaat en loopt op; niveau 1, 4 en 8 echt uitgevlogen zonder klaring.
