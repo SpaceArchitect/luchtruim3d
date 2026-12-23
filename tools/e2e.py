@@ -4184,7 +4184,7 @@ EXTRA_DET.append(('zweefvelden: één look', d_glidfields))
 async def d_efteling(a):  # #117 (Christian 9 dec: 'Efteling lijkt niet op de Efteling'). Klassen: generiek kasteel op een kunstmatige schijf, park niet op zijn plek of maat (elke vijver, baan en
     # parkeerplaats nagemeten tegen data/efteling.txt), te zwaar voor een telefoon, bomen op water/asfalt/onder de baan, knop Landschap laat iets staan
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
-    r = await a.ev("""()=>{const v=window.__vfr,bad=[],G=v.eftGroup;if(!G)return {bad:['geen park']};const T=v.THREE,[cx,cn]=v.proj(5.0481,51.65),o=k=>G.children.find(c=>c.name==='eft-'+k);
+    r = await a.ev("""()=>{const v=window.__vfr,bad=[],G=v.scene.getObjectByName('efteling');if(!G)return {bad:['geen park']};const T=v.THREE,[cx,cn]=v.proj(5.0481,51.65),o=k=>G.children.find(c=>c.name==='eft-'+k);
       if(Math.hypot(G.position.x-cx,G.position.z+cn)>.001)bad.push('park verschoven');if(G.children.length>3)bad.push('draw calls '+G.children.length);
       let tri=0;G.traverse(c=>{if(c.isMesh){tri+=(c.geometry.index||c.geometry.attributes.position).count/3;if(c.geometry.type==='CircleGeometry')bad.push('schijf')}});if(tri>40000)bad.push('driehoeken '+tri);
       if(G.scale.x!==1||G.scale.z!==1)bad.push('niet op ware grootte');G.updateMatrixWorld(true);
@@ -4204,7 +4204,7 @@ async def d_efteling(a):  # #117 (Christian 9 dec: 'Efteling lijkt niet op de Ef
       v.FOREST.dirty=true;v.forestTick();const F=v.FU.uFB.value,px=(a,b)=>{const q=new Uint8Array(4);v.renderer.readRenderTargetPixels(v.FOREST.rt,Math.floor((x+a/1000-F.x)/F.z*1024),Math.floor((n+b/1000-F.y)/F.z*1024),1,1,q);return [q[0],q[2]]};
       let bos=0;for(let i=-900;i<900;i+=60)for(let j=-900;j<900;j+=60)if(px(i,j)[0]>128)bos++;return {kaal:[['meer',-190,-230],['siervijver',330,60],['parkeren',-480,100],['python',350,-300]].map(([k,i,j])=>[k,...px(i,j)]),bos}}""")
     ok(all(q[1] < 128 and q[2] < 128 for q in m['kaal']), f'bomen of huizen op water, asfalt of onder de baan: {m}'); ok(m['bos'] > 100, f'geen bos rond de Efteling (boskaart leeg, test zegt niets): {m}')
-    v = await a.ev("""()=>{const v=window.__vfr,o=document.getElementById('optLm'),r=[];for(const on of [false,true]){o.checked=on;o.onchange({target:o});r.push(v.eftGroup.visible)}return r}"""); ok(v == [False, True], f'park luistert niet naar Landschap: {v}')
+    v = await a.ev("""()=>{const v=window.__vfr,o=document.getElementById('optLm'),r=[];for(const on of [false,true]){o.checked=on;o.onchange({target:o});r.push(v.scene.getObjectByName('efteling').visible)}return r}"""); ok(v == [False, True], f'park luistert niet naar Landschap: {v}')
     await a.shot('efteling')
 EXTRA_DET.append(('Efteling herkenbaar van boven (#117)', d_efteling))
 
