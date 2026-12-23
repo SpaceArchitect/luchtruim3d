@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#1** AIRAC-wissel 24 dec (voorproef klaar), daarna **#2** · 2. **#161** vertrek en bestemming in de oproep · 3. **#156** tik in ⚙ · 4. **#88b** campagne · 5. **#24** (PR 186 Boyd, na 24 dec)
+1. **#1** AIRAC-wissel 24 dec (voorproef klaar), daarna **#2** · 2. **#24** (PR 186 Boyd, na 24 dec) · 3. **#40** (PR 197 Boyd, groen), daarna **#42** en **#41** · 4. **#156** tik in ⚙ · 5. **#88b** campagne
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **24 dec 2026** (AMDT 13-2026), daarna 21 jan, 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). **24 dec:** Lelystad-tijden schakelen vanzelf om (21 dec); daarna LE_OLD weghalen. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -19,8 +19,6 @@
 ### Bugs
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
-- **#162** · 1 SP · **NOTAM in de sonde korter** — het tijdschema (regel D) vult op een telefoon de halve sonde; eerst 'nu binnen/buiten het schema', de volledige tijden achter uitklappen. De tekst en de geldigheid blijven altijd zichtbaar. Volgens UX-TESTEN. Vangnet: d_notam_layer. (testpanel 23 dec)
-- **#161** · 2 SP · **Oproep voor een CTR volledig volgens ENR 1.2 §3.2.5.3** — de AIP vraagt ook vertrek- en bestemmingsveld en je route; de app noemt dat nu alleen in de uitleg. Vangnet: d_rt_info. (Claude 22 dec, bij #157)
 - **#156** · 1 SP · **Tik in ⚙ komt soms op de regel eronder** — testpoort p7: 'Verberg' tikken raakt een enkele keer het NOTAM-vinkje (4 van 24, later 0 van 24). Uitgesloten (22 dec): de NOTAM-regel zelf verschuift 'Verberg' niet. Open: oorzaak; bij de volgende rode run staan plaats en scrollstand in de melding. Vangnet: d_relax_chip. (testpoort 22 dec)
 
 ### Epic — Heel NL

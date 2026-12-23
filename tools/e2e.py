@@ -570,7 +570,7 @@ async def d_refused(a):
     await a.frames(2)  # 9 dec (CI p7l): de plakkende knoppenrij (#93) lag over het onderste antwoord → tik kwam niet aan. Klasse: elk antwoord is op zijn midden zelf aanraakbaar
     cov = await a.ev("()=>[...document.querySelectorAll('#banner .rt')].filter(b=>{b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect();return r.height>0&&r.y+r.height*.85<innerHeight&&[.5,.85].some(f=>{const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height*f);return !(e&&b.contains(e))})}).map(b=>b.textContent.slice(0,30))")
     ok(not cov, f'antwoordknop bedekt (niet aan te tikken): {cov}')
-    good = await a.ev('()=>[...document.querySelectorAll("#banner .rt")].findIndex(b=>b.querySelectorAll("span").length===6&&!/PH-/.test(b.querySelector("span").textContent))')
+    good = await a.ev('()=>[...document.querySelectorAll("#banner .rt")].findIndex(b=>b.querySelectorAll("span").length>=6&&!/PH-/.test(b.querySelector("span").textContent))')
     await a.hit(f'#banner .rt >> nth={good}')
     for _ in range(30):  # 9 dec (PR 74/85, p7l op een trage runner): de melding volgt een frame later; wachten i.p.v. direct kijken
         if 'Geweigerd' in (await a.v('v.NOTICE') or ''): break
@@ -638,7 +638,7 @@ async def d_rmz_call(a):  # Christian 14 nov + AIP ENR 2.1/2.2: Volkel CTR dicht
         ok('eerst oproepen' in n and '132.350' in n, f'geen oproep-melding voor RMZ Volkel: {n[:90]!r}')
         if call:
             await a.hit('#banner [data-rt^=open]')
-            good = await a.ev('()=>[...document.querySelectorAll("#banner .rt")].findIndex(b=>b.querySelectorAll("span").length===6&&!/PH-/.test(b.querySelector("span").textContent))')
+            good = await a.ev('()=>[...document.querySelectorAll("#banner .rt")].findIndex(b=>b.querySelectorAll("span").length>=6&&!/PH-/.test(b.querySelector("span").textContent))')
             await a.hit(f'#banner .rt >> nth={good}')
             ok('Opgeroepen' in (await a.v('v.NOTICE') or ''), 'oproep niet bevestigd')
             await a.hit('#banner [data-rt=close]') if await a.visible('#banner [data-rt=close]') else None
@@ -1209,7 +1209,7 @@ async def d_rmz_inside_call(a):  # Christian 14 nov: in RMZ Gilze-Rijen stond 'o
     await a.place(lp[0], lp[1], 1000, 0, paused=False); await a.frames(3)
     ok(await a.visible('#banner [data-rt="open:EHGRRMZ"]'), 'geen knop Oproepen in de RMZ: ' + await a.ev('()=>document.getElementById("banner").innerText'))
     await a.hit('#banner [data-rt="open:EHGRRMZ"]')
-    good = await a.ev('()=>[...document.querySelectorAll("#banner .rt")].findIndex(b=>b.querySelectorAll("span").length===6&&!/PH-/.test(b.querySelector("span").textContent))')
+    good = await a.ev('()=>[...document.querySelectorAll("#banner .rt")].findIndex(b=>b.querySelectorAll("span").length>=6&&!/PH-/.test(b.querySelector("span").textContent))')
     await a.hit(f'#banner .rt >> nth={good}')
     ok('Opgeroepen' in (await a.v('v.NOTICE') or '') and '132.350' in (await a.v('v.NOTICE') or ''), 'oproep Dutch MIL Info 132.350 niet bevestigd')
     for _ in range(6):  # ENR 5.5-terreinen bij Gilze-Rijen geven elk één melding; die eerst wegklikken
@@ -1943,6 +1943,31 @@ async def d_rt_info(a):  # #157 (Christian 22 dec): Dutch MIL Info gaf in de app
     n = await a.ev("""()=>{const v=window.__vfr;v.CUSTOM={dow:2,min:600,hol:false};v.TIMEMODE='custom';v.applyTime();v.setMode&&v.setMode('map');v.RB.alt=6200;v.rbStart(...v.proj(6.3,52.2));v.rbAdd(...v.proj(6.5,52.05));v.rbShow();const h=document.getElementById('rb').textContent+v.rbBriefingHtml();v.rbClose();return h.replace(/<[^>]+>/g,' ')}""")
     ok('300 ft boven je' in n, f'klasse D 300 ft boven de route ontbreekt in de briefing: {n[:200]}')
 EXTRA_DET.append(('RT: Dutch MIL Info geeft geen klaring (#157)', d_rt_info))
+
+async def d_rt_cross(a):  # #161: AIP ENR 1.2 §3.2.5.3: de oproep om een CTR over te steken bevat roepnaam + type, vliegregels, vertrek- en bestemmingsveld, positie, 'request crossing' met route en hoogte.
+    # Klassen: een onderdeel ontbreekt; het veld ligt in de CTR zelf (dan steek je niet over); vertrek = bestemming; de foute keuze legt het niet uit; het past niet op het scherm.
+    await a.hit('#modal [data-ac=motor]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,bad=[],P=v.PLANE;let n=0;v.PAUSED=true;v.CUSTOM={dow:2,min:600,hol:false};v.TIMEMODE='custom';v.applyTime();const sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent);
+      const opts=()=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;return [...d.querySelectorAll('[data-rt^=pick]')].map(e=>({k:e.dataset.rt,s:sp(e)}))};
+      for(const ac of ['glider','motor','balloon']){v.setMode('fly',ac);for(const f of v.LAYERS){if(f.layer!=='CTR'||!v.needsClr(f)||!(v.AIPINFO[f.ident]||{}).freq)continue;
+        const id=ac+' '+f.ident+': ',[x,m]=f.lp;for(const [dx,dn] of [[-9,0],[7,7]]){n++;P.x=x+dx;P.n=m+dn;P.alt=1500;v.NOTICE='';v.rtClick('open:'+f.ident);const st=v.AIPINFO[f.ident].unit.replace(/\\s*\\(.*$/,''),O=opts(),g=O.find(o=>o.s.length>=6&&o.s[0]===st);
+          if(!g){bad.push(id+'geen volledige oproep');continue;}const t=g.s.join(' | ');
+          if(v.MISSION&&v.MISSION.land)continue;
+          const ft=/^from (.+) to (.+)$/.exec(g.s[3]);if(g.s[1]!=='PH-ABC'||!/VFR/.test(g.s[2])||!ft||!/^request crossing control zone (via .+|direct)$/.test(g.s[5])||!/^(altitude\\s\\d+\\sft|FL\\d{3})$/.test(g.s[6]))bad.push(id+'onderdeel ontbreekt: '+t);
+          if(ft){if(ft[1]===ft[2])bad.push(id+'vertrek = bestemming: '+t);for(const q of [ft[1],ft[2]]){const F=v.FIELDS.find(c=>c[1]===q);if(ac!=='balloon'&&!F)bad.push(id+'onbekend veld '+q);if(F&&ac!=='balloon'&&f.rings.some(r=>v.insideRing(v.proj(F[2],F[3]),r)))bad.push(id+'veld in de CTR zelf: '+t);}}
+          if(/undefined|null|NaN|</.test(t))bad.push(id+'rommel: '+t);
+          if(O.length!==3)bad.push(id+O.length+' keuzes');v.rtClick(O.find(o=>o.s.length===5).k);const w=v.NOTICE.replace(/<[^>]+>/g,' ');if(!/vertrek en bestemming/.test(w)||!/route/.test(w)||!/hoogte/.test(w))bad.push(id+'foute keuze niet uitgelegd: '+w.slice(0,120));}}}
+      v.NOTICE='';return {n,bad}}""")
+    ok(r['n'] > 40, f"te weinig CTR's getest: {r['n']}")
+    ok(not r['bad'], f"oproep CTR tegen ENR 1.2 ({len(r['bad'])}x): {r['bad'][:5]}")
+    # op het scherm: de langste oproep past, elke keuze en Sluiten zijn te bereiken en de UI blijft binnen het beeld
+    await a.ev("()=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHEH'),P=v.PLANE;v.setMode('fly','motor');P.x=f.lp[0]-9;P.n=f.lp[1]+3;P.alt=1500;v.PAUSED=true;v.rtClick('open:EHEH')}")
+    await a.frames(4); await a.wait(400)
+    os.makedirs(SHOTS, exist_ok=True); await a.pg.screenshot(path=os.path.join(SHOTS, f'rt-cross-{a.form}.png'))
+    q = await a.ev("""()=>{const n=document.querySelector('#banner .notice'),b=n.getBoundingClientRect(),o=[];for(const e of n.querySelectorAll('[data-rt]')){e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);o.push([e.dataset.rt,!!h&&(h===e||e.contains(h)),Math.round(r.height)])}return {o,b:[b.left,b.top,b.right,b.bottom].map(Math.round),w:innerWidth,h:innerHeight}}""")
+    ok(len(q['o']) == 4 and all(x[1] for x in q['o']), f'keuze of Sluiten niet te bereiken: {q}')
+    ok(q['b'][0] >= 0 and q['b'][2] <= q['w'] and (a.form == 'se' or q['b'][3] - q['b'][1] <= q['h'] * .8), f'oproep te hoog of te breed: {q}')  # kleinste iPhone scrolt binnen de balk, Sluiten blijft staan
+EXTRA_DET.append(('RT: oversteken van een CTR volledig (#161)', d_rt_cross))
 
 async def d_unique_idents(a):  # 26 nov: LVNL gebruikt één ident voor CTR én TMA (EHLE1/2, EHGG, EHBK2); AIPINFO per ident gaf Lelystad CTR de Arrival-frequentie
     r = await a.ev("()=>{const v=window.__vfr,c={};for(const f of v.LAYERS)(c[f.ident]=c[f.ident]||[]).push(f.layer);return Object.entries(c).filter(([k,l])=>new Set(l).size>1).map(([k,l])=>k+':'+l.join('/'))}")
@@ -2788,8 +2813,8 @@ FLY_STEP = '''(noClr)=>{const v=window.__vfr;
   const n0=v.NOTICE||'';let r;for(let i=0;i<8;i++){r=one(noClr);if('end' in r||r.p||r.open||r.fails.length||r.n!==n0)break;}r.drift=window.__drift;return r}'''
 
 RT_PICK = '''(wrong)=>{const B=[...document.querySelectorAll("#banner [data-rt^=pick],#banner [data-rt^=rb]")];if(!B.length)return null;
-  const sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent),info=B.find(e=>sp(e).length===3&&e.dataset.rt.startsWith('pick'));
-  const good=B.find(e=>e.dataset.rt.startsWith('pick')?(sp(e).length>=6&&info&&sp(e)[0]===sp(info)[0]):/maintain (altitude|FL)/.test(e.textContent));
+  const sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent);
+  const good=B.find(e=>e.dataset.rt.startsWith('pick')?(sp(e).length>=6&&sp(e)[0]!=='PH-ABC'):/maintain (altitude|FL)/.test(e.textContent));
   if(wrong){const w=B.find(e=>e!==good);if(w)return 'wrong'+w.dataset.rt;}return good?good.dataset.rt:B[0].dataset.rt}'''  # #31: kies zoals een vlieger die de volgorde kent (station · roepnaam · toestel · positie · hoogte · verzoek; readback mét hoogte)
 
 async def fly_mission(a, mid, mode, stats=None, **kw):  # #69: de app-simulatie staat stil zolang de test zelf vliegt (de test is de enige klok)
@@ -3664,7 +3689,9 @@ async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klass
     await a.ev("()=>{const v=window.__vfr;v.XS.a=v.proj(5.75,51.83);v.XS.b=v.proj(5.95,51.83);v.showXS()}"); await a.frames(2); await a.shot('notam_doorsnede')
     await a.ev("()=>{const v=window.__vfr;v.xsClose();const [x,n]=v.proj(5.85,51.83);v.PROBE.x=x;v.PROBE.n=n;v.showProbe()}"); await a.frames(12); await a.shot('notam_kolom')
     # tijdens het vliegen nooit nieuw GPU-werk: binnenkomende data wacht tot de volgende modewissel
-    await a.ev("()=>{const v=window.__vfr;v.setMode('fly','glider');v.notamLoad()}"); await a.wait(1500)
+    await a.ev("()=>{const v=window.__vfr;v.setMode('fly','glider');v.notamLoad()}")
+    try: await a.pg.wait_for_function('()=>window.__vfr.NOTAM.pend===true', timeout=10000)  # 23 dec: vast 1,5 s was te kort op een drukke machine; worden de volumes tijdens het vliegen gebouwd, dan blijft pend uit en is hij nog steeds rood
+    except Exception: pass
     f = await a.ev("()=>{const v=window.__vfr;return [v.NOTAM.pend,v.ntGroup.children.length]}")
     ok(f[0] is True, f'NOTAM-volumes gebouwd tijdens het vliegen: {f}')
     await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(3)
@@ -4164,6 +4191,31 @@ async def d_trees_on_ground(a):  # #124 (Christian 20 dec, 350 ft bij Best: bome
             ok(r['mx'] < lim, f'{nm} (schaal {ex}): boomvoet {r["mx"]:.1f} m van de getekende grond (grens {lim} m)')
             ok(r['grof'] < 1, f'{nm} (schaal {ex}): grove grond ligt {r["grof"]:.1f} m onder het maaiveld')
 EXTRA_DET.append(('bomen op de grond', d_trees_on_ground))
+
+async def d_notam_kort(a):  # #162 (testpanel 23 dec): het tijdschema (regel D) vulde op een telefoon de halve sonde. Klassen: lang + leesbaar = eerst 'nu binnen/buiten', tijden één tik verder;
+    # kort, onleesbaar of nog niet ingegaan = voluit (nooit een schema verstoppen dat de app niet begrijpt); tekst, nummer en geldigheid altijd zichtbaar.
+    import datetime as _dt
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    nu = _dt.datetime.now(_dt.timezone.utc); iso = lambda h: (nu + _dt.timedelta(hours=h)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    lang = 'MON TUE THU FRI 0000-2359, WED 0000-2359, SAT 0000-2359, SUN 0000-2359'; d1 = nu + _dt.timedelta(days=2); wd = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
+    buiten = ', '.join(f'{wd[(d1.weekday() + k) % 7]} 0700-1500' for k in range(4)); raar = 'MON WED THU SR MINUS15-SS PLUS15 EXC HOL AND SOME OTHER DAYS'
+    N = lambda nr, c, sc, v=-48: {'nr': nr, 'q': 'QWULW', 'lo': 'GND', 'loFt': 0, 'hi': '3000FT AMSL', 'hiFt': 3000, 'van': iso(v), 'tot': iso(200), 'sched': sc, 'e': 'UAS TEST TEKST', 'c': c, 'rNM': 1, 'ids': []}
+    async def h(route): await route.fulfill(status=200, content_type='application/json', body=json.dumps({'opgehaald': iso(0), 'notams': [N('L1/26', [51.83, 5.85], lang), N('L2/26', [52.9, 5.6], buiten), N('L3/26', [52.0, 4.6], raar), N('L4/26', [51.5, 5.0], 'DAILY 0000-2359'), N('L5/26', [52.5, 6.2], lang, 5)]}))
+    await a.pg.route('**/data/nms/**', h); b = a.pg.url.split('#')[0]; await a.pg.goto(b + ('&' if '?' in b else '?') + 'notam=1'); await a.wait(2500); await a.frames(2)
+    if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    js = "([la,lo])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();const e=document.querySelector('#info .ntnote');e.scrollIntoView({block:'center'});return {t:e.innerText.replace(/\\s+/g,' '),all:e.textContent,h:Math.round(e.getBoundingClientRect().height),dicht:!!e.querySelector('details.nttijd:not([open])')}}"
+    r = {}
+    for k, c in (('lang', [51.83, 5.85]), ('buiten', [52.9, 5.6]), ('raar', [52.0, 4.6]), ('kort', [51.5, 5.0]), ('straks', [52.5, 6.2])): r[k] = await a.ev(js, c)
+    for k, x in r.items(): ok('UAS TEST TEKST' in x['t'] and 'geldig' in x['t'] and '/26' in x['t'], f'{k}: tekst, nummer of geldigheid niet zichtbaar: {x}')
+    ok('nu binnen het schema' in r['lang']['t'] and r['lang']['dicht'] and lang in r['lang']['all'], f'lang schema niet ingeklapt of weg: {r["lang"]}')
+    ok('nu buiten het schema' in r['buiten']['t'] and r['buiten']['dicht'] and buiten in r['buiten']['all'], f'lang schema (buiten) niet ingeklapt of weg: {r["buiten"]}')
+    for k, sc in (('raar', raar), ('kort', 'DAILY 0000-2359'), ('straks', lang)): ok(sc in r[k]['t'] and not r[k]['dicht'], f'{k}: schema hoort voluit te staan: {r[k]}')
+    await a.ev(js, [51.83, 5.85])
+    if await a.visible('#info button.more[aria-expanded=false]'): await a.hit('#info button.more[aria-expanded=false]'); await a.frames(2)
+    if a.form == 'p7': await a.ev("()=>document.querySelector('#info .ntnote').scrollIntoView({block:'center'})"); os.makedirs(SHOTS, exist_ok=True); await a.pg.screenshot(path=os.path.join(SHOTS, 'notam-kort.png'))
+    await a.hit('#info details.nttijd>summary'); await a.frames(2)
+    ok(lang in await a.ev("()=>document.querySelector('#info .ntnote').innerText.replace(/\\s+/g,' ')"), 'tijden niet zichtbaar na een tik')
+EXTRA_DET.append(('NOTAM in de sonde kort (#162)', d_notam_kort))
 
 async def d_glidfields(a):  # #108 (Christian 8 dec: 'Terlet en Malden zien er heel anders uit'). Klassen: veld zonder de gezamenlijke look (of nog met een kunstmatige schijf), bos op de baan,
     # lierkabel onder de baan (Malden 21 dec), elk veld eigen draw calls
