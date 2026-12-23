@@ -1881,7 +1881,7 @@ async def d_rmz_hours(a):  # 23 dec (gevonden bij #42): RMZ Teuge stond overdag 
     # 08–20 lokaal open, de app zei 09–17. Klassen: (1) elke RMZ op elk tijdstip tegen een met de hand uit ENR 2.2 overgenomen tabel; (2) 'during/outside UDP'; (3) zomer en winter.
     if a.form != 'desk': return  # rekenwerk, hangt niet van het scherm af
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
-    r = await a.ev("""()=>{const v=window.__vfr,o=[];const u=v.udpNow({min:720});for(const [dow,hh,hol] of [[2,3],[2,5],[2,6.8],[2,8.9],[2,10],[2,12],[2,15],[2,16.7],[2,17.5],[2,19],[2,21.5],[2,23.3],[6,3],[6,7.2],[6,9.5],[6,13],[6,14],[6,16],[6,18.5],[6,20.5],[6,23],[0,9.5],[0,10.5],[1,11,1]]){
+    r = await a.ev("""()=>{const v=window.__vfr,o=[];const u=v.udpNow({min:720});for(const [dow,hh,hol] of [[2,3],[2,5],[2,6.8],[2,8.9],[2,10],[2,12],[2,15],[2,16.7],[2,17.5],[2,19],[2,21.5],[2,23.3],[6,3],[6,7.2],[6,9.5],[6,13],[6,14],[6,16],[6,18.5],[6,20.5],[6,23],[6,9.5,1],[0,9.5],[0,10.5],[1,11,1]]){
       v.CUSTOM={dow,min:Math.round(hh*60),hol:!!hol};v.TIMEMODE='custom';v.applyTime();const A={};for(const f of v.LAYERS)if(f.layer==='RMZ')A[f.ident]=f.active!==false;o.push([dow,Math.round(hh*60),!!hol,v.udpNow({min:Math.round(hh*60)}).inUdp,A]);}
       return {o,u,off:-new Date(new Date().toLocaleString('en-US',{timeZone:'UTC'})).getTime()/6e4+new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Amsterdam'})).getTime()/6e4,
         tw:[60,120].map(z=>v.hrsSched(v.AIPINFO.EHTWRMZ.hrsTxt,z)),lw:[60,120].map(z=>v.hrsSched(v.AIPINFO.EHLWRMZ.hrsTxt,z)),kd:[60,120].map(z=>v.hrsSched(v.AIPINFO.EHKDRMZ.hrsTxt,z)),te:[60,120].map(z=>v.hrsSched(v.AIPINFO.EHTERMZ.hrsTxt,z)),h24:[60,120].map(z=>v.hrsSched('AIP: H24',z))}}""")
@@ -1897,7 +1897,7 @@ async def d_rmz_hours(a):  # 23 dec (gevonden bij #42): RMZ Teuge stond overdag 
             if A.get(k) != want: bad.append(f'{k} dag {dow} {m // 60}:{m % 60:02d}{" HOL" if hol else ""}: app {A.get(k)}, ENR 2.2 {want}')
         want = 420 <= m < 1380 and not udp
         if A.get('EHTERMZ') != want: bad.append(f'EHTERMZ dag {dow} {m // 60}:{m % 60:02d}: app {A.get("EHTERMZ")}, ENR 2.2 {want} (buiten UDP)')
-        lo, hi = ((480, 1200) if not we else (540, 1200) if dow == 6 and not hol else (600, 1200)) if zomer else ((540, 1020) if not we or (dow == 6 and not hol) else (600, 1020))
+        lo, hi = ((480, 1200) if not we else (540, 1200) if dow == 6 else (600, 1200)) if zomer else ((540, 1020) if not we or dow == 6 else (600, 1020))  # za + feestdag: AIP zegt niet welke rij voorgaat → de ruimste
         want = lo <= m < hi and udp
         if A.get('EHTWRMZ') != want: bad.append(f'EHTWRMZ dag {dow} {m // 60}:{m % 60:02d}: app {A.get("EHTWRMZ")}, ENR 2.2 {want} (binnen UDP)')
     ok(not bad, f'RMZ-tijden tegen ENR 2.2 ({len(bad)}x): {bad[:6]}')
@@ -2009,6 +2009,9 @@ async def d_rt_cross(a):  # #161: AIP ENR 1.2 §3.2.5.3: de oproep om een CTR ov
       v.NOTICE='';return {n,bad}}""")
     ok(r['n'] > 40, f"te weinig CTR's getest: {r['n']}")
     ok(not r['bad'], f"oproep CTR tegen ENR 1.2 ({len(r['bad'])}x): {r['bad'][:5]}")
+    # review 23 dec: het vertrekveld schoof mee met je positie op de eerste vlucht (gewone startroute via het keuzescherm), en Lelystad CTR 1 gaf 'from Lelystad' (het veld ligt in CTR 2)
+    await a.fly('motor'); q = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,f=v.LAYERS.find(g=>g.ident==='EHRD'),o=[];v.PAUSED=true;for(const d of [0,40,80]){P.x+=d;P.n+=d;o.push(v.rtPlan(f).from);}const e=[];for(const id of ['EHLE1','EHLE2','EHBK1','EHBK3']){const g=v.LAYERS.find(q=>q.ident===id);if(!g)continue;const [x,n]=g.lp;P.x=x;P.n=n;const p=v.rtPlan(g);if([p.from,p.to].some(q=>/Lelystad/.test(q)&&/EHLE/.test(id)||/Maastricht/.test(q)&&/EHBK/.test(id)))e.push(id+': '+p.from+' > '+p.to);}return {o,e}}""")
+    ok(len(set(q['o'])) == 1 and not q['e'], f'vertrekveld schuift mee of ligt in een ander deel van de CTR: {q}')
     # op het scherm: de langste oproep past, elke keuze en Sluiten zijn te bereiken en de UI blijft binnen het beeld
     await a.ev("()=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHEH'),P=v.PLANE;v.setMode('fly','motor');P.x=f.lp[0]-9;P.n=f.lp[1]+3;P.alt=1500;v.PAUSED=true;v.rtClick('open:EHEH')}")
     await a.frames(4); await a.wait(400)
@@ -3047,6 +3050,16 @@ async def d_generator_call(a):  # #42: elke 6e oefenvlucht (zweef, motor) = opro
     # zonder oproep: radioster weg, met de reden; de rest van de score blijft
     q = await a.ev("""()=>{const v=window.__vfr,m=v.MISSION;v.FAILS.clear();v.MRT.length=0;const c=[...v.CLR];v.CLR.clear();const z=v.misScore(0);for(const x of m.call)v.CLR.add(x);const w=v.misScore(0);return {m:m.id,z:z.S[3],w:w.S[3]}}""")
     ok(q['z'][0] is False and 'niet opgeroepen' in q['z'][1] and q['w'][0] is True, f'radioster zonder oproep: {q}')
+    # review 23 dec: één oproep geldt in de app voor elke RMZ op dezelfde frequentie (label OPGEROEPEN, geen knop meer) → dan ook voor de ster
+    q = await a.ev("()=>{const v=window.__vfr,m=v.MISSION,c0=m.call;m.call=['EHWORMZ','EHGRRMZ'];v.CLR.clear();v.CLR.add('EHWORMZ');const o=[v.cleared(v.LAYERS.find(f=>f.ident==='EHGRRMZ')),v.misScore(0).S[3]];m.call=c0;return o}")
+    ok(q[0] is True and q[1][0] is True, f'app zegt opgeroepen, score niet: {q}')
+    # review 23 dec: even naar de kaart en terug = zelfde missie, dus ook haar tijd; op de kaart je eigen tijd
+    tt = "()=>[document.getElementById('timeTxt').textContent,window.__vfr.MISSION&&window.__vfr.MISSION.id,window.__vfr.LAYERS.find(f=>f.ident===window.__vfr.MISSION.call[0]).active!==false]"
+    await a.ev("(d)=>{localStorage.setItem('l3d_missies',JSON.stringify(d));window.__vfr.newTask()}", fixed + [f'gen-glider-{k}' for k in range(1, 6)]); await a.frames(3)
+    ok((await a.v('v.MISSION||{}')).get('id') == 'gen-glider-6', 'oproepmissie niet opnieuw gestart')
+    t1 = await a.ev(tt); await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(3); b = await a.ev("()=>document.getElementById('timeTxt').textContent"); ok('do' in b and '15:00' in b, f'eigen tijd niet op de kaart: {b}')
+    await a.ev("()=>{window.__vfr.PROBE.user=false}"); await a.hit('#btnMode'); await a.frames(3); t2 = await a.ev(tt)
+    ok(t1 == t2 and 'za' in t2[0] and t2[2], f'missietijd weg na kaart en terug: {t1} → {t2}')
     await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(3)
     b = await a.ev("()=>document.getElementById('timeTxt').textContent"); ok('do' in b and '15:00' in b, f'eigen tijd niet terug na de oproepmissie: {b}')
 EXTRA_DET.append(('oproepmissies in de generator (#42)', d_generator_call))
@@ -3077,6 +3090,12 @@ async def d_generator_gang(a):  # #41: vanaf niveau 9 is elke 6e oefenvlucht (zw
         fixed = await a.ev('(ac)=>window.__vfr.misSeries(ac).map(m=>m.id)', ac); st = {}; await a.ev('()=>window.__vfr.RTOUT.clear()')
         await fly_mission(a, f'gen-{ac}-9', 'around', st, done=fixed + [f'gen-{ac}-{k}' for k in range(1, 9)])
         ok(st.get('stars') == 5 and not st.get('needclr') and not st.get('opens'), f'gen-{ac}-9 door de gang: {st}')
+    # review 23 dec: dwars door een wand (Oldebroek, H24 verboden) gaf 'geslaagd, 5/5'. Elke wand van elke gang: erin = overtreding, 100 ft eronder of erboven = margester weg; ook elk ander R-gebied dat nu actief is, in elke missie
+    q = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,bad=[],W0=v.TASK;let n=0;const chk=(m,f,mk)=>{const g=v.MPT()[m.legs[0]];v.FAILS.clear();v.CLR.clear();v.NOTICE='';v.PAUSED=false;v.WARNED.clear();Object.assign(P,{x:f.lp[0],n:f.lp[1],alt:Math.max(f.lo+50,Math.min(1200,f.hi-100))});v.hudTick();v.PAUSED=false;v.hudTick();n++;if(!v.FAILS.has(f.ident))bad.push(mk+' '+f.ident+': geen overtreding')};
+      for(const ac of ['motor','glider']){v.setMode('fly',ac);const fx=v.misSeries(ac).map(m=>m.id);for(const L of [9,15,21,27,33]){const m=v.genMission(ac,L);if(!m||!m.gang)continue;v.GEN.set(ac+'1',m);localStorage.setItem('l3d_missies',JSON.stringify(fx));v.newTask();if(!v.MISSION||v.MISSION.id!==m.id){bad.push('missie '+m.id+' niet gestart');continue;}
+        for(const id of m.gang.ids)chk(m,v.LAYERS.find(f=>f.ident===id),m.id);if(L===9){chk(m,v.LAYERS.find(f=>f.ident==='EHR9'),m.id);const t=v.misLes(m);if(m.gang.ids.includes('EHR3')&&!/Oldebroek.*H24/.test(t))bad.push('uitleg Oldebroek: '+t.slice(0,200));}}v.GEN.delete(ac+'1');}
+      v.FAILS.clear();v.NOTICE='';return {n,bad}}""")
+    ok(q['n'] >= 12 and not q['bad'], f"door een verboden wand vliegen telt niet als fout ({q['n']} geprobeerd): {q['bad'][:6]}")
 EXTRA_DET.append(('smalle gang in de generator (#41)', d_generator_gang))
 
 async def d_no_freeze(a):  # 25 nov: generator/vlucht-check blokkeerden de pagina seconden lang → knijpen en tijdknoppen faalden. Klasse: geen lange blokkade
@@ -4322,8 +4341,8 @@ async def d_notam_kort(a):  # #162 (testpanel 23 dec): het tijdschema (regel D) 
     for k, c in (('lang', [51.83, 5.85]), ('buiten', [52.9, 5.6]), ('raar', [52.0, 4.6]), ('kort', [51.5, 5.0]), ('straks', [52.5, 6.2])): r[k] = await a.ev(js, c)
     for k, x in r.items(): ok('UAS TEST TEKST' in x['t'] and 'geldig' in x['t'] and '/26' in x['t'], f'{k}: tekst, nummer of geldigheid niet zichtbaar: {x}')
     ok('nu binnen het schema' in r['lang']['t'] and r['lang']['dicht'] and lang in r['lang']['all'], f'lang schema niet ingeklapt of weg: {r["lang"]}')
-    ok('nu buiten het schema' in r['buiten']['t'] and r['buiten']['dicht'] and buiten in r['buiten']['all'], f'lang schema (buiten) niet ingeklapt of weg: {r["buiten"]}')
-    for k, sc in (('raar', raar), ('kort', 'DAILY 0000-2359'), ('straks', lang)): ok(sc in r[k]['t'] and not r[k]['dicht'], f'{k}: schema hoort voluit te staan: {r[k]}')
+    ok('nu buiten het schema' in r['buiten']['t'] and 'echte tijd' in r['buiten']['t'], f'buiten het schema niet gemeld, of niet dat het om de echte tijd gaat: {r["buiten"]}')
+    for k, sc in (('buiten', buiten),('raar', raar), ('kort', 'DAILY 0000-2359'), ('straks', lang)): ok(sc in r[k]['t'] and not r[k]['dicht'], f'{k}: schema hoort voluit te staan: {r[k]}')
     await a.ev(js, [51.83, 5.85])
     if await a.visible('#info button.more[aria-expanded=false]'): await a.hit('#info button.more[aria-expanded=false]'); await a.frames(2)
     if a.form == 'p7': await a.ev("()=>document.querySelector('#info .ntnote').scrollIntoView({block:'center'})"); os.makedirs(SHOTS, exist_ok=True); await a.pg.screenshot(path=os.path.join(SHOTS, 'notam-kort.png'))
