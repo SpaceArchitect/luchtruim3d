@@ -4,7 +4,7 @@
 // Breekt het portaal (geen tabel, geen kolomkoppen, nul regels), dan exit 2: de Action wordt rood (vangnet tegen stil breken).
 const {chromium}=process.argv[2]==='--test'?{}:require('playwright');const fs=require('fs');
 const URL0='https://www.public.nm.eurocontrol.int/PUBPORTAL/gateway/spec/index.html';
-const pad=n=>String(n).padStart(2,'0'),dmy=d=>pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)+'/'+d.getUTCFullYear();
+
 /* #12 (23 dec): welke plannen? Een plan loopt van 06:00 tot 06:00 UTC. Vroeger: 'vandaag' en 'morgen' op datum, dus tussen 00:00 en 06:00 UTC ontbrak het plan dat dan geldt (dat van gisteren).
    Nu: het EAUP dat nu geldt, het EAUP dat daarna komt (staat er 's middags al: dan is het de volgende ochtend om 06:00 UTC meteen geldig, ook als GitHub de ochtendronde overslaat) en van allebei de nieuwste EUUP. */
 const ts=w=>{const m=/^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)$/.exec(w);return m?Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5]):NaN;};

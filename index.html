@@ -2820,7 +2820,7 @@ function aupLoad(){if(!AUP.on)return;const J=u=>fetch(AUP_BASE+u,{cache:'no-stor
    .catch(()=>{AUP.st='fout';aupMark();});}
 const ntAct=f=>{const N=window.__NT;return !!(N&&N.on&&N.st==='ok'&&(N.by[f.ident]||[]).some(n=>new Date(n.van)<=Date.now()&&(n.tot==='PERM'||new Date(n.tot)>Date.now())));};/* NOTAM geldt nu voor dit gebied → nooit 'lijkt vrij' */
 /* plan loopt af terwijl de pagina open staat → meteen 'ga uit van actief' */
-function aupVal(){if(AUP.st==='ok'&&!(AUP.tot>Date.now())){AUP.st='oud';aupMark();}return AUP.st;}setInterval(aupVal,60e3);
+function aupVal(){if(AUP.st==='ok'&&!(AUP.tot>Date.now())){AUP.st='oud';aupMark();aupLoad();/* #12: het plan van morgen staat er vaak al */}return AUP.st;}setInterval(aupVal,60e3);
 function aupMark(){for(const f of LAYERS)f.aupNo=AUP.st==='ok'&&(f.layer==='TRA'||f.layer==='TSA')&&!AUP.by[f.ident]&&!ntAct(f);try{update();}catch(_){}}/* niet gepland = gedimd (mag, Christian 8 dec), nooit weg of groen */
 /* #13: één korte regel voor de melding vliegend (de sonde heeft de lange tekst) */
 function aupShort(f){if(!AUP.on||!(f.layer==='TRA'||f.layer==='TSA'))return '';if(aupVal()!=='ok')return 'Geen actuele EAUP/EUUP: ga uit van actief.';const P=AUP.by[f.ident];
