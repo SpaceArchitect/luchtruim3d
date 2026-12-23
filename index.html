@@ -377,7 +377,7 @@
 <div id="loadScr" role="status" aria-live="polite"><div class="box"><span id="loadTxt">Luchtruim laden…</span><div class="bar"><i></i></div></div></div>
 <script>/* review 28 nov: start de app niet (geen WebGL, three.js niet geladen), dan na 12 s een melding i.p.v. eeuwig 'laden…' */setTimeout(()=>{if(!window.__vfr){const t=document.getElementById('loadTxt');if(t)t.textContent='Laden lukt niet. Ververs de pagina, of probeer een andere browser (WebGL nodig).';}},12000);</script>
 <div id="app"><div id="labels"></div></div>
-<div id="foot" role="contentinfo"><b>Alleen voor educatie</b> · de AIP van LVNL is leidend · LVNL CC BY 4.0<span class="fs"> (AIRAC 26 nov 2026)</span> · © OpenStreetMap</div>
+<div id="foot" role="contentinfo"><b>Alleen voor educatie</b> · de AIP van LVNL is leidend · LVNL CC BY 4.0<span class="fs"> (AIRAC 24 dec 2026)</span> · © OpenStreetMap</div>
 <header>
   <div class="title">Luchtruim in 3D · kaart &amp; vliegen</div>
   <div id="timebar"><button id="timeBtn" aria-label="Tijdstip kiezen"><svg viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5v5l3.5 2" stroke="currentColor" stroke-width="2" fill="none"/></svg> <span id="timeTxt"></span> ▾</button><div id="timeWhat"></div><div id="timePop" class="hidden"><div class="note">Luchtruim hangt af van dag en tijd (AIP). Kies:</div><button data-tm="now">Nu</button><button data-tm="wkday">Doordeweeks overdag</button><button data-tm="weekend" class="wide">Avond / weekend / feestdag</button><div class="row" style="margin-top:6px;width:100%;align-items:center;gap:10px"><select id="tDay" aria-label="Dag"><option value="1">ma</option><option value="2">di</option><option value="3">wo</option><option value="4">do</option><option value="5">vr</option><option value="6">za</option><option value="0">zo</option></select><label class="hol"><input type="checkbox" id="tHol"> Feestdag</label><b id="tClock" style="margin-left:auto;font-size:18px"></b></div><input type="range" id="tSlide" min="0" max="95" step="1" list="tTicks" aria-label="Tijd (per kwartier)"><datalist id="tTicks"><option value="28"></option><option value="32"></option><option value="36"></option><option value="67"></option><option value="68"></option></datalist><div class="ticks"><span style="left:33.7%">07–09</span><span style="left:71%">16:45–17</span></div><div id="popWhat" class="note"></div><div class="note">Lokale tijd (Nederland), UTC tussen haakjes.</div></div></div>
@@ -444,7 +444,7 @@
   <p class="note" id="pgMsg" role="status" aria-live="polite"></p>
   <h3>Over</h3>
   <p class="note" id="credits">Gemaakt door Christian (SpaceArchitect) en Boyd (Blender IT).</p>
-  <p class="note">Bronnen: luchtruim LVNL Geoportaal (CC BY 4.0, AIRAC 26 nov 2026) · kaart © OpenStreetMap-bijdragers (ODbL).</p>
+  <p class="note">Bronnen: luchtruim LVNL Geoportaal (CC BY 4.0, AIRAC 24 dec 2026) · kaart © OpenStreetMap-bijdragers (ODbL).</p>
   </details>
 </div>
 <div id="info"></div>
@@ -1618,9 +1618,9 @@ function hrsActive(inf,t){if(!inf||!inf.hrsTxt||!/^AIP:/.test(inf.hrsTxt))return
 /* #51 AIP SUP 03/2022 'Time-dependent airspace classification TMAs' (eSUP 03/2022, in force: SUP 38/2026 checklist, 12 NOV 2026).
    BTN 1700-2100 (1600-2000) UTC = 18–22 lokaal: klasse D, contact Lelystad Arrival 134.530. Daarbuiten klasse E, FIS Dutch MIL Info 132.350.
    Nieuw Milligen TMA C2/E boven FL065 (tot FL095): altijd D, behalve FRI 1600 - SUN 2300 (FRI 1500 - SUN 2200) UTC en HOL = vr 17:00 – ma 00:00 lokaal: dan E, behalve 18–22 lokaal. */
-/* 21 dec: Lelystad APP (ENR 2.1, AD 2 EHLE 2.18) is vanaf AMDT 13-2026 (24 dec 2026) alleen MON-FRI 0800-1600 (0700-1500), excluding HOL; daarvoor 0600-2100. Buiten die tijden: Dutch MIL 128.355 (ENR 2.1).
-   SUP 03/2022 noemt voor 1700-2100 UTC nog Lelystad Arrival; die is dan dicht → wij volgen ENR 2.1 (tegenstrijdig in de AIP, KENNIS). LE_OLD en leSwap mogen weg na 24 dec. */
-const LE_APP=['EHLE1T','EHLE2T','EHLE3','EHLE4','EHLE5'],LE_NEW='AIP: MON-FRI 0800-1600 (MON-FRI 0700-1500), excluding HOL',LE_OLD='AIP: 0600-2100 (0500-2000)',LE_MIL={unit:'Dutch MIL',freq:'128.355'};
+/* 21 dec: Lelystad APP (ENR 2.1, AD 2 EHLE 2.18) is sinds AMDT 13-2026 (24 dec 2026) alleen MON-FRI 0800-1600 (0700-1500), excluding HOL. Buiten die tijden: Dutch MIL 128.355 (ENR 2.1).
+   SUP 03/2022 noemt voor 1700-2100 UTC nog Lelystad Arrival; die is dan dicht → wij volgen ENR 2.1 (tegenstrijdig in de AIP, KENNIS). */
+const LE_APP=['EHLE1T','EHLE2T','EHLE3','EHLE4','EHLE5'],LE_HRS='AIP: MON-FRI 0800-1600 (MON-FRI 0700-1500), excluding HOL',LE_MIL={unit:'Dutch MIL',freq:'128.355'};
 /* 22 dec (#157, Christian: de AIP is heilig): Dutch MIL Info 132.350 is een informatiedienst (ENR 1.2 §8.3). In Nieuw Milligen TMA is het wel de frequentie voor 'VFR traffic', en ATC vraag je er aan
    ('Contact Dutch MIL Info for ATC request', ENR 2.1); wie de klaring dan uitspreekt staat er niet bij → 'de militaire verkeersleiding (MILATCC Schiphol)', nooit Info zelf (d_rt_info). */
 const isInfo=u=>/\bInfo(rmation)?$/.test((u||'').replace(/\s*\(.*$/,'')),MIL_ATC='militaire verkeersleiding (MILATCC Schiphol)',MIL_INFO={unit:'Dutch MIL Info',freq:'132.350'};
@@ -1631,7 +1631,7 @@ const TMA_SHUT={...Object.fromEntries(['EHEH1','EHEH2','EHEH3','EHEH4'].map(k=>[
 /* ENR 2.1: Dutch MIL BTN 2200-0530 (2100-0430) UTC = 23:00–06:30 lokaal 'ATC service only AVBL on request. Contact Dutch MIL Info for ATC request (10 MIN PN)' */
 const milNight=t=>t.min>=23*60||t.min<6*60+30;
 const TMA_OPEN=Object.fromEntries(Object.keys(TMA_SHUT).filter(k=>AIPINFO[k]).map(k=>[k,{unit:AIPINFO[k].unit,freq:AIPINFO[k].freq}]));
-const leHrs=()=>Date.now()>=Date.UTC(2026,11,24)?LE_NEW:LE_OLD,leOpen=t=>hrsActive({hrsTxt:leHrs()},t)!==false;
+const leOpen=t=>hrsActive({hrsTxt:LE_HRS},t)!==false;
 const SUP0322_D={unit:'Lelystad Arrival',freq:'134.530'},SUP0322_E={unit:'Dutch MIL Info',freq:'132.350'};
 const SUP0322={EHLE3:{d:SUP0322_D,e:SUP0322_E},EHLE4:{d:SUP0322_D,e:SUP0322_E},EHLE5:{d:SUP0322_D,e:SUP0322_E},EHMCBD:{d:SUP0322_D,e:SUP0322_E},
   EHMCC2D:{d:SUP0322_D,e:SUP0322_E},EHMCED:{d:SUP0322_D,e:SUP0322_E},EHMCC2DU:{d:SUP0322_D,e:SUP0322_E,up:true},EHMCEDU:{d:SUP0322_D,e:SUP0322_E,up:true}};
@@ -1649,7 +1649,7 @@ function applyTime(){const t=localTime();const wk=t.dow>=1&&t.dow<=5&&!t.hol;
     if(SUP0322[f.ident]){const c=sup0322Cls(f.ident,t);if(f.cls!==c){f.cls=c;f.color=colorOf(f);f.hatch=['P','R','D'].includes(f.layer)||c==='A';changed=true;}
       const I=AIPINFO[f.ident],U=SUP0322[f.ident];if(I)Object.assign(I,c==='E'?U.e:t.min>=18*60&&t.min<22*60&&leOpen(t)?U.d:/^EHMC/.test(f.ident)||milNight(t)?MIL_INFO:LE_MIL);}/* klasse D buiten 18–22 (C2/E boven FL065) = niet Arrival (SUP noot 1): Lelystad TMA Dutch MIL 128.355, Nieuw Milligen TMA 132.350 (VFR traffic) */
     else if(LE_APP.includes(f.ident)&&inf)Object.assign(inf,leOpen(t)?SUP0322_D:milNight(t)?MIL_INFO:LE_MIL);
-    if(LE_APP.includes(f.ident)&&inf)inf.hrsTxt=leHrs();
+    if(LE_APP.includes(f.ident)&&inf)inf.hrsTxt=LE_HRS;
     if(TMA_OPEN[f.ident]){const s=TMA_SHUT[f.ident](t,inf);Object.assign(inf,s||TMA_OPEN[f.ident]);inf.shut=s?TMA_OPEN[f.ident].unit.replace(/\s*\(.*$/,''):'';}
     if(TMZ_OFF[f.ident]!==undefined){const lo=tmzLow?1200:TMZ_OFF[f.ident];if(f.lo!==lo){f.lo=lo;f.loTxt=lo>=4500?'FL'+String(lo/100).padStart(3,'0'):lo+' ft';changed=true;}}
     if(f.label){const L=f.label;const html=f.viaRmz?`<b>${f.name.replace(/ CTR/,'')} RMZ</b> <span class="lim">${f.loTxt} – ${f.hiTxt}</span> <span class="off">CTR dicht · 📻 ${f.viaRmz.freq}</span>`:`<b>${f.name}</b> <span class="lim">${f.cls?f.cls+' · ':''}${f.loTxt} – ${f.hiTxt}</span>${f.active===false?` <span class="off">${f.layer==='CTR'||f.layer==='ATZ'?'dicht':'niet actief'}</span>`:f.layer==='R'&&typeof R_AIP!=='undefined'&&rNu(f.ident,t)===false?' <span class="off">buiten vaste tijden · check NOTAM</span>':''}`;if(L.el.innerHTML!==html){L.el.innerHTML=html;L.w=0;}}}
@@ -1675,7 +1675,7 @@ function rtAdvice(f){const i=AIPINFO[f.ident],u=i&&i.freq?`<b>${i.unit.replace(/
   return '';}
 /* #48 (4 dec): dezelfde 'Wat doe je'-tekst als in het sondepaneel ook in de naderingsmelding (één bron: rtAdvice). Zonder advies: alleen de frequentieregel. */
 function rtNote(f){const a=rtAdvice(f),i=AIPINFO[f.ident];return a?`<br><span class="rtadv">📻 ${a}</span>${i&&i.unit&&!i.freq?rtLine(i):''}`:rtLine(i);}
-function radioLine(f){const i=AIPINFO[f.ident];if(!i)return '';return `Radio: <b>${i.unit} ${i.freq}</b> · ${/^Dutch MIL/.test(i.unit)&&i.hrsTxt===leHrs()&&!leOpen(localTime())?'Lelystad Arrival is nu dicht ('+i.hrsTxt+')':i.shut?i.shut+' is nu dicht ('+(i.hrsTxt||HRS_TXT[i.hrs])+')':i.hrsTxt||HRS_TXT[i.hrs]||"tijden: zie AIP"}.${i.note?' '+i.note:''}`;}
+function radioLine(f){const i=AIPINFO[f.ident];if(!i)return '';return `Radio: <b>${i.unit} ${i.freq}</b> · ${/^Dutch MIL/.test(i.unit)&&i.hrsTxt===LE_HRS&&!leOpen(localTime())?'Lelystad Arrival is nu dicht ('+i.hrsTxt+')':i.shut?i.shut+' is nu dicht ('+(i.hrsTxt||HRS_TXT[i.hrs])+')':i.hrsTxt||HRS_TXT[i.hrs]||"tijden: zie AIP"}.${i.note?' '+i.note:''}`;}
 
 // ---------- herkenning: wegen en herkenningspunten voor de locatieregel ----------
 const ROADS=OSM.filter(r=>r[0]==='R').map(([t,ref,s])=>({ref:ref.replace(' ','').replace('E34','A67'),pts:decode(s).map(([lo,la])=>proj(lo,la))}));
@@ -2973,7 +2973,7 @@ function showProbe(){if(MODE!=='map')return;if(selected||selHg){selected=selHg=n
    (col.length?col.map(f=>sondeKort(f,col)).join('')+(col.some(f=>f.layer==='TRA'||f.layer==='TSA')?`<details class="note trats"><summary>Wat is TRA/TSA?</summary><p>${TYPE_TXT.TRA.replace(/^Tijdelijk gereserveerd gebied \(militair\)\. /,'')}</p></details>`:''):'')+
    (col.length?'':(inNL(PROBE.x,PROBE.n)?'<p>Hier ligt geen bijzonder luchtruim: klasse G.</p>':'<p>Buiten Nederland staat de luchtruimindeling (nog) niet in deze app. Kijk in de AIP van dat land.</p>'))+
    (false&&ovl.length?`<details class="ovl"><summary>Overlap: welke geldt?</summary><p>${[...new Set(ovl)].slice(0,4).join('<br>')}</p><p class="note">Vereenvoudigd: een CTR gaat voor, daarna het kleinste (meest lokale) gebied. Check de AIP.</p></details>`:'')+
-   `<p class="note">Tijdstip: ${TIMELABEL.replace(/^nu:\s*/,'')}. Bron: eAIP LVNL AIRAC 12-2026. Vereenvoudigd; controleer altijd de AIP en NOTAMs.</p><p class="fbline"><a class="fb" target="_blank" rel="noopener" href="${fbUrl('sonde')}">💬 Klopt dit niet? Meld het</a></p>`;
+   `<p class="note">Tijdstip: ${TIMELABEL.replace(/^nu:\s*/,'')}. Bron: eAIP LVNL AIRAC ${AIRAC.nr}. Vereenvoudigd; controleer altijd de AIP en NOTAMs.</p><p class="fbline"><a class="fb" target="_blank" rel="noopener" href="${fbUrl('sonde')}">💬 Klopt dit niet? Meld het</a></p>`;
   const MOB=matchMedia('(max-width:700px),(max-height:500px)').matches;// mobiel: elke nieuwe sondeplek start ingeklapt tot één regel (Christian 14 nov)
   box.classList.toggle('mini',MOB);const fr=box.querySelector('.free');
   if(MOB){fr.insertAdjacentHTML('beforeend',' <button class="more" aria-expanded="false">▾ meer</button>');const mb=fr.querySelector('.more');

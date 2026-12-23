@@ -1868,7 +1868,7 @@ async def d_lelystad_hours(a):  # 21 dec (AMDT 13-2026): Lelystad APP alleen nog
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     js = """([d,id,dow,hh,hol])=>{const v=window.__vfr;Date.now=()=>Date.UTC(2026,11,d,0,0,1);v.CUSTOM={dow,min:hh*60,hol};v.TIMEMODE='custom';v.applyTime();const f=v.LAYERS.find(g=>g.ident===id),i=v.AIPINFO[id];return [i.freq,f.active!==false,v.rtAdvice(f).includes(i.freq),f.cls]}"""
     bad = []
-    for d, id_, dow, hh, hol, want in ((23, 'EHLE2T', 3, 20, False, '134.530'), (23, 'EHLE2T', 6, 12, False, '134.530'), (23, 'EHLE2T', 3, 23, False, '132.350'), (23, 'EHLE2T', 3, 22, False, '128.355'), (24, 'EHLE2T', 3, 2, False, '132.350'),
+    for d, id_, dow, hh, hol, want in ((24, 'EHLE2T', 3, 2, False, '132.350'),
                                        (24, 'EHLE2T', 3, 8, False, '128.355'), (24, 'EHLE2T', 3, 9, False, '134.530'), (24, 'EHLE2T', 3, 16, False, '134.530'), (24, 'EHLE2T', 3, 17, False, '128.355'),
                                        (24, 'EHLE2T', 6, 12, False, '128.355'), (24, 'EHLE2T', 3, 12, True, '128.355'), (24, 'EHLE3', 3, 19, False, '128.355'), (24, 'EHLE3', 3, 10, False, '132.350'),
                                        (24, 'EHMCBD', 3, 19, False, '132.350'), (24, 'EHLE1', 6, 12, False, '135.180'), (24, 'EHLE1', 3, 19, False, '135.180')):
