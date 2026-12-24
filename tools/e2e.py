@@ -1002,12 +1002,13 @@ async def d_vfr_levels(a):  # #47 (5 dec, AIP ENR 1.7): transitiehoogte VFR 3500
 async def d_winch_xpdr(a):  # #71c (5 dec, AIP ENR 1.6): zweef met lierstart: transponder pas aan na het ontkoppelen (advies). In de landingstekst (▲ = lierstart) en bij een zweefveld met lier in de sonde; motor niet.
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     land = await a.ev('()=>window.__vfr.landText()')
-    ok('ontkoppel' in land and 'ENR 1.6' in land, f'zweef: landingstekst zonder lierstart-tip: {land[:200]}')
+    ok('advies: transponder' in land and 'ontkoppel' in land and 'ENR 1.6' in land, f'zweef: landingstekst zonder lierstart-tip: {land[:200]}')
     h = await a.ev('()=>window.__vfr.HG.find(h=>h.typ==="gld"&&!h.nowinch)')
     ok(h, 'geen zweefveld met lier in ENR 5.5')
     info = "(h)=>{const v=window.__vfr;v.setMode('map');v.PROBE.x=h.x;v.PROBE.n=h.n;v.showProbe();return document.getElementById('info').innerText}"
     t = await a.ev(info, h)
-    ok('ontkoppel' in t and 'ENR 1.6' in t, f'sonde bij zweefveld {h["nm"]} zonder lierstart-tip: {t[:240]}')
+    ok('Advies bij een lierstart' in t and 'ontkoppel' in t and 'ENR 1.6' in t,  # Christian 24 dec: advies, geen verplichting (ENR 1.6: 'are advised to')
+       f'sonde bij zweefveld {h["nm"]} zonder lierstart-tip: {t[:240]}')
     await a.ev('()=>window.__vfr.setMode("fly","motor")'); await a.frames(2)
     ok('ontkoppel' not in await a.ev('()=>window.__vfr.landText()'), 'motor krijgt de lierstart-tip')
     ok('ontkoppel' not in await a.ev(info, h), 'motor krijgt de lierstart-tip in de sonde')
