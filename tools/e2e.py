@@ -32,7 +32,7 @@ def serve():
                 self.send_response(204); self.end_headers(); return
             super().do_GET()
     if os.path.isdir(os.path.join(ROOT, 'easyvfr')): os.symlink(os.path.join(ROOT, 'easyvfr'), os.path.join(d, 'easyvfr'))  # #139: callbackpagina
-    for f in ('icons', 'manifest.webmanifest'):  # #37: app-icoon
+    for f in ('icons', 'manifest.webmanifest', 'js'):  # #37: app-icoon; #54: modules
         if os.path.exists(os.path.join(ROOT, f)): os.symlink(os.path.join(ROOT, f), os.path.join(d, f))
     if os.path.isdir(VENDOR):  # #57: three.js uit vendor/ (de CDN-vervanging hierboven doet dan niets meer)
         try: os.symlink(VENDOR, os.path.join(d, 'vendor'))
@@ -182,6 +182,21 @@ async def d_vendor_three(a):  # #57 (4 dec): three.js komt uit vendor/ in de rep
     miss = [m for m in sorted(set(_re.findall(r"three/addons/([\w/]+\.js)", html))) if not os.path.isfile(os.path.join(VENDOR, 'three-0.160.0', 'addons', m))]
     ok(not miss, f'three/addons ontbreekt in vendor/: {miss}')
 EXTRA_DET.append(('three.js uit vendor/', d_vendor_three))
+
+async def d_modules(a):  # #54 (24 dec): index.html in js/-modules. Klassen: module gewijzigd zonder nieuwe versie (bezoeker houdt tot 10 min de oude naast een verse index.html: app start niet),
+    # naam gevraagd die een module niet (meer) heeft, module dubbel geladen (twee toestanden), module die er niet hoort te zijn
+    import modules
+    html, js = modules.laad(); fout = modules.controleer(html, js)
+    ok(not fout, f'modules kloppen niet: {fout[:4]}')
+    # het vangnet zelf: elke klasse moet gemeld worden
+    n = sorted(js)[0]; imp = f"import {{bestaatNiet}} from 'app/{n}';\n"
+    ok(modules.controleer(html, {**js, n: js[n] + '//'}), 'gewijzigde module zonder nieuwe versie niet gemeld')
+    ok(modules.controleer(html, {k: v for k, v in js.items() if k != n}), 'ontbrekende module niet gemeld')
+    ok(modules.controleer(html + '\n' + imp, js), 'import van een naam die niet bestaat niet gemeld')
+    ok(modules.controleer(html, {**js, 'los': ''}), 'module buiten de importmap niet gemeld')
+    got = await a.ev('()=>performance.getEntriesByType("resource").map(r=>new URL(r.name)).filter(u=>/^\\/js\\//.test(u.pathname)).map(u=>u.pathname+u.search)')
+    ok(sorted(got) == sorted(f'/js/{k}.js?v={modules.versie(v)}' for k, v in js.items()), f'geladen modules wijken af (dubbel of niet geladen): {got}')
+EXTRA_DET.append(('modules in js/ kloppen', d_modules))
 
 # ---------------- smoke ----------------
 async def t_load(a):
@@ -1909,8 +1924,8 @@ async def d_data_files(a):  # #17 (4 dec): datablokken uit data/*.txt, niet meer
     ok(len(r['keys']) >= 8 and not r['empty'], f'datablokken ontbreken of zijn leeg: {r}')
     ok(r['inline'] == 0, f'nog {r["inline"]} ingebakken datablok(ken) in index.html')
     ok(r['layers'] > 100 and r['hg'] > 50, f'luchtruim/ENR 5.5 niet uit de data opgebouwd: {r}')
-    tot = os.path.getsize(os.path.join(ROOT, 'index.html')) + sum(os.path.getsize(os.path.join(ROOT, 'data', k + '.txt')) for k in r['keys'])
-    ok(tot < 2_000_000, f'index.html + datablokken {tot/1e6:.2f} MB (eis < 2 MB)')
+    tot = os.path.getsize(os.path.join(ROOT, 'index.html')) + sum(os.path.getsize(os.path.join(ROOT, 'data', k + '.txt')) for k in r['keys']) + sum(e.stat().st_size for e in os.scandir(os.path.join(ROOT, 'js')))
+    ok(tot < 2_000_000, f'index.html + js + datablokken {tot/1e6:.2f} MB (eis < 2 MB)')
 
 async def d_lelystad_hours(a):  # 21 dec (AMDT 13-2026): Lelystad APP alleen nog ma–vr 9–17 lokaal, niet op HOL; daarbuiten Dutch MIL 128.355. Klassen: verkeerde frequentie na de AIRAC-wissel
     # (te vroeg of te laat omgeschakeld), Tower mee veranderd (die blijft 0600-2100), verboden/klaringgebied 'dicht' verklaard (TMA blijft altijd actief)
