@@ -1584,11 +1584,13 @@ const EXCL={EHMCD1B:['EHEH1','EHEH2','EHEH3','EHEH4','EHAMS2'],EHMCD1E:['EHEH1',
   EHTMZD1:['EHDP','EHEH','EHGR','EBBL2','EDLV2','EHVK','EHAAGLD087'],EHTMZD2:['EHDP','EHEH','EHGR','EBBL2','EDLV2','EHVK','EHAAGLD087'],
   /* 24 dec: ENR 2.2 sluit bij bijna elke TMZ de CTR's erin uit (alleen TMZ D stond er al) */
   EHAATMZA:['EHLW','EHKD'],EHAATMZB2:['EHDL'],EHAATMZE:['EHDL'],EHGGTMZ:['EHGG','EHVEATZ'],EHAATMZG1:['EHWO'],EHLETMZ2:['EHLE2'],EHLETMZ3:['EHLE2'],EHBKTMZ1:['EHBK1','EHBK2','EHBK3','EHSVATZ'],EHBKTMZ2:['EHBK1','EHBK2','EHBK3','EHSVATZ'],EHRDTMZ:['EHRD'],
-  EHAMTMZ:['EHRD','EHAM','EHAM1','EHAM7','EHAM8','EHAAGLD081','EHAAGLD082','EHAAGLD083','EHAAGLD084'],
+  EHAMTMZ:['EHRD','EHAM','EHAM1','EHAM7','EHAM8']/* ENR 2.2: de zweefgebieden Castricum, Valkenburg en Hoek van Holland zijn alleen uitgezonderd 'when active'; dat weet de app niet → de TMZ blijft gelden (veilige kant) */,
   EBBL2:['EHBDATZA','EHBDATZB']/* ENR 2.1: 'ATZ and AFIZ Budel (when active) are excluded' */};
-const excludedBy=(f,list,alt)=>(EXCL[f.ident]||[]).map(id=>list.find(g=>g.ident===id&&contains(g,alt))).find(Boolean);
+/* ENR 5.5: Malden Area bestaat alleen 'FRI 1600 (1500)-MON 0800 (0700), HOL H24' = vr 17:00 t/m ma 09:00 lokaal; doordeweeks geldt TMZ D daar dus gewoon (tot 24 dec: altijd uitgezonderd) */
+const maldenOn=t=>!!t.hol||t.dow===6||t.dow===0||(t.dow===5&&t.min>=17*60)||(t.dow===1&&t.min<9*60),exOn=g=>g.ident!=='EHAAGLD087'||maldenOn(localTime());
+const excludedBy=(f,list,alt)=>(EXCL[f.ident]||[]).map(id=>list.find(g=>g.ident===id&&contains(g,alt)&&exOn(g))).find(Boolean);
 const applies=(list,alt)=>list.filter(f=>contains(f,alt)&&!excludedBy(f,list,alt));
-function effLo(f,col){let lo=f.lo;for(let k=0;k<4;k++){const ex=(EXCL[f.ident]||[]).map(id=>col.find(g=>g.ident===id&&contains(g,lo))).find(Boolean);if(!ex)break;lo=ex.hi;}return lo<f.hi?lo:null;}
+function effLo(f,col){let lo=f.lo;for(let k=0;k<4;k++){const ex=(EXCL[f.ident]||[]).map(id=>col.find(g=>g.ident===id&&contains(g,lo)&&exOn(g))).find(Boolean);if(!ex)break;lo=ex.hi;}return lo<f.hi?lo:null;}
 // Radio en tijden per luchtruim (lokale tijd)
 const AIPINFO={
   /* heel NL 26 nov: uit eAIP AMDT 12-2026 (ENR 2.1/2.2/1.2, AD 2.18), bron per regel in aipinfo_nl.jsonl; 'Nog te verifiëren' = geen frequentie gevonden. TMA met dezelfde ident als de CTR: suffix T */
@@ -2927,7 +2929,7 @@ function fbUrl(src){const ll=(x,n)=>`${(LON0+x/KX).toFixed(3)}, ${(LAT0+n/KY).to
    De lange TRA/TSA-uitleg één keer onderaan. Testpanel 11 dec: unaniem. */
 const sqkOf=fs=>fs.some(f=>f.ident==='EHAMTMZ')?'7020 + luister 124.300':'7000';/* 24 dec: TMZ Schiphol Area = 7020 en 124.300 uitluisteren (ENR 1.2 §4.2); de app zei overal 7000 */
 const tmzTxt=f=>f.ident==='EHAMTMZ'?'Transponder aan: squawk 7020 en uitluisteren op Amsterdam Information 124.300, allebei verplicht (AIP ENR 1.2). Zweefvliegtuigen zijn vrijgesteld.':f.ident==='EHAARTMZ'?'Transponder én radio verplicht (RTMZ boven zee), en een vliegplan. Zie AIP ENR 2.2.':'Transponder aan: squawk 7000, tenzij de verkeersleiding iets anders zegt.'+(TMZ_OFF[f.ident]!==undefined?' De ondergrens wisselt met de tijd.':'');
-function sondeOne(f){if(MEM[f.ident])return memTxt(f.ident);const au=typeof aupTxt==='function'?aupTxt(f):'';if(f.layer==='TRA'||f.layer==='TSA')return (isMil(f)?'Militair':'Drones')+': als het actief is (AUP/UUP of NOTAM), verboden zonder toestemming.'+(au?' '+au:'');if((f.layer==='R'||f.layer==='D')&&R_AIP[f.ident])return rTxt(f.ident)+(au?' '+au:'');if(f.ident==='EHD70')return AIPINFO.EHD70.warn;if(au)return (TYPE_TXT[typeKey(f)]||'').replace(/^([^.]*\.).*/,'$1')+' '+au;if(f.layer==='TMZ')return tmzTxt(f);const a=rtAdvice(f);if(a)return a;const t=TYPE_TXT[typeKey(f)]||'';return (t.match(/^[^.]*\./)||[t])[0];}
+function sondeOne(f){if(f.ident==='EHAAGLD087')return 'Zweefvlieggebied van vrijdag 17:00 tot maandag 09:00 en op feestdagen (AIP ENR 5.5). Alleen dan geldt TMZ D hier niet.';if(MEM[f.ident])return memTxt(f.ident);const au=typeof aupTxt==='function'?aupTxt(f):'';if(f.layer==='TRA'||f.layer==='TSA')return (isMil(f)?'Militair':'Drones')+': als het actief is (AUP/UUP of NOTAM), verboden zonder toestemming.'+(au?' '+au:'');if((f.layer==='R'||f.layer==='D')&&R_AIP[f.ident])return rTxt(f.ident)+(au?' '+au:'');if(f.ident==='EHD70')return AIPINFO.EHD70.warn;if(au)return (TYPE_TXT[typeKey(f)]||'').replace(/^([^.]*\.).*/,'$1')+' '+au;if(f.layer==='TMZ')return tmzTxt(f);const a=rtAdvice(f);if(a)return a;const t=TYPE_TXT[typeKey(f)]||'';return (t.match(/^[^.]*\./)||[t])[0];}
 /* #13 (go Christian 9 dec, tonen vanaf 23 dec): EAUP/EUUP uit de publieke EUROCONTROL-NOP (Action data-aup → branch data/aup, latest.json = de plannen van vandaag).
    CLAUDE.md grens 1: nooit 'inactief' of groen. Wel: 'niet gepland volgens … (opgehaald …), lijkt vrij, maar kan alsnog actief worden via EUUP/NOTAM'. Ontbreekt/oud (> 24 u) = ga uit van actief.
    Alle plannen van vandaag samen (EAUP + elke EUUP): staat een gebied in één ervan, dan 'gepland' (veilige kant). Z-namen (buffer, bv. EHTRA12Z) tellen voor het basisgebied. De planner blijft TRA's als actief rekenen. */
@@ -3081,9 +3083,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const g=$('g_notam'),d=document.createElement('p');d.id='ntSrcRow';d.className='note';const lg=document.querySelector('.lagen'),rw=g&&g.closest('.row');if(rw){if(lg)lg.before(rw,d);else rw.after(d);}ntPanel();$('btnPanel').addEventListener('click',()=>setTimeout(ntPanel,0));setInterval(()=>{if(!$('panel').classList.contains('hidden'))ntPanel();},1000);}
 evfrReturn();setInterval(()=>{if(EVFR.tok&&!document.hidden)evfrFetch();},30*60e3);
 
-function sondeKort(f,col){const r=aipRef(f.ident,f.layer),i=AIPINFO[f.ident],ex=EXCL[f.ident]&&col.some(g=>EXCL[f.ident].includes(g.ident));
+function sondeKort(f,col){const r=aipRef(f.ident,f.layer),i=AIPINFO[f.ident],ex=EXCL[f.ident]&&col.some(g=>EXCL[f.ident].includes(g.ident)&&exOn(g));
   return `<details class="item kort${f.lo>=BAND?' above':''}" style="border-left-color:${f.color}"><summary><span class="lim">${f.loTxt} – ${f.hiTxt}</span> ${f.name}${f.cls?' · klasse '+f.cls:''}${f.lo>=BAND?' <small>(boven jouw hoogte)</small>':''}</summary>`+
-   `<p>${sondeOne(f)}${notamFor(f)}${ex?' Het deel dat overlapt met '+col.filter(g=>EXCL[f.ident].includes(g.ident)).map(g=>g.name).join(', ')+' is uitgezonderd.':''}</p>`+
+   `<p>${sondeOne(f)}${notamFor(f)}${ex?' Het deel dat overlapt met '+col.filter(g=>EXCL[f.ident].includes(g.ident)&&exOn(g)).map(g=>g.name).join(', ')+' is uitgezonderd.':''}</p>`+
    `<p class="kl"><a class="aipl" target="_blank" rel="noopener" href="${r.url}" aria-label="Regels in de AIP, ${r.lbl}, opent in een nieuw tabblad">Regels: AIP ${r.lbl} ↗</a>${i&&i.freq?`<span class="rad"><span aria-hidden="true">📻</span> ${i.unit.replace(/\s*\(.*\)/,'')} ${i.freq} MHz</span>`:''}</p></details>`;}
 function showProbe(){if(MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(selected||selHg){selected=selHg=null;update();}oneMenu('info');const col=featsAt(PROBE.x,PROBE.n).filter(f=>f.layer!=='LFA').sort((a,b)=>a.lo-b.lo||a.hi-b.hi);
   const fl=freeLine(col,PROBE.x,PROBE.n);
