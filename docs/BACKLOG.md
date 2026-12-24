@@ -4,15 +4,15 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #169**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #172**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **PR 211** live na de UX-testen (#167, #168, #88b, #44) · 2. **#54** refactor, eerste twee modules · 3. **#164** Efteling groter? · 4. **#81** testpanel: rest · 5. **#165** twee tijdelijke obstakels
+1. **#54** refactor (PR 212 Boyd, daarna gebiedsblok en kaartbediening) · 2. **#169** routeplanner: rest van de UX-ronde · 3. **#164** Efteling groter? · 4. **#81** testpanel: rest · 5. **#170** zweefvliegtuig zakt niet
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
-- **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools en workflows, `?sonde=oud`, dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. (Christian 2 dec)
+- **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools en workflows, `?sonde=oud`, `?bediening=oud`, `?v=`-varianten, dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. (Christian 2 dec)
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
 
 ## P1 — nu
@@ -43,13 +43,13 @@
 - **#71** · 1 SP · **Vrijstellingen per toestel uit de AIP: rest** — open: paraglider/paramotor-vrijstelling TMZ (ENR 1.2 §4), pas als die toestellen er zijn. Vangnet: per regel een test zoals d_tmz_glider_free.
 
 ### Epic — UI: less is more
-- **#167** · 1 SP · **Eén beeldtaal: UX-test** — gebouwd op PR 211; bevindingen van de UX-testen van 24 dec verwerken, dan live. Vangnet: d_beeldtaal. (Christian 24 dec)
-- **#168** · 2 SP · **Kaart bedienen zoals Google Maps: UX-test** — gebouwd op PR 211 (vingers en muis). Moet mee in de UX-testen van 24 dec en de eerstvolgende livegang. Testers proberen ook `?bediening=oud`; vinden ze de nieuwe niets, dan terugdraaien (constante MAPS). Doel = zo intuïtief mogelijk. Vangnet: d_maps_gebaren. (Christian 24 dec)
+- **#169** · 3 SP · **Routeplanner: rest van de UX-ronde** — open: de omweg (blauw) kun je niet overnemen; 'Kan het zonder klaring?' verschijnt ook als er geen klaring nodig is; ✕ gooit je route weg en 'Vorige route' vergeet de hoogte; kniebord zonder frequentie bij TRA's; geen uitleg bij de lijnkleuren. Eerst varianten (UX-TESTEN). Vangnet: d_route_in_beeld. (spelers 24 dec)
+- **#170** · 3 SP · **Zweefvliegtuig zakt niet en klimt vanzelf** — alle zeven instructeurs in de missies vonden dit leerzaam fout; de Eerste vlucht zegt nu 'vereenvoudigd'. Thermiek staat bij 'niet doen'; alleen een vaste daalsnelheid kan wel. Eerst Christian. (spelers 24 dec)
+- **#171** · 2 SP · **Rust en tekst tijdens het vliegen** — open: koersband zonder 'koers' leest als tijdbalk, tempo springt van ×2 naar ×10 na de Eerste vlucht, '✓ VRIJ' naast TMZ, 'UDP' en 'sqk' onuitgelegd, 'TMA E E' (naam plus klasse), modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. (spelers 24 dec)
 - **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, jargon in de sonde; daarna testpanel opnieuw.
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
 ### Epic — UX-flow en spel
-- **#88b** · 1 SP · **Campagne: Christians blik** — gebouwd volgens de voorstellen in `docs/ONTWERP-88b.md`: 'Begin hier' op de startpagina voor nieuwe bezoekers, daarna 'Eerste vlucht' (4–5 oefeningen) en dan de eerste missie. Open: Christian bekijkt het in de preview, vóór het live gaat. (Christian 6 dec)
 - **#27** · 10 SP · **Toestel = sonde ('Streetview-mannetje')** — toestel neerzetten en overal om je heen kijken; eerst mock/screenshots. (Christian 1 dec)
 - **#33** · 6 SP · **Hangaar** — toestel + livery kiezen (vlieggedrag identiek), livery's vrijspelen met sterren, hoedjes aan/uit.
 - **#78** · 6 SP · **Scorebord uitdaging van vandaag** — nickname per inzending, geen IP's bewaren, woordenlijst LDNOOBW in de Worker + meldknop, missie van de dag vastleggen bij eerste opvraag. Via de Worker van #36. (Christian 5 dec)
@@ -72,7 +72,6 @@
 
 ### Epic — generator v2 (v1: docs/MISSIES.md)
 *Alleen missies die de vlucht-check halen; nooit generatorwerk tijdens het vliegen.*
-- **#44** · 1 SP · **Wind voor zweef/motor: Christians blik** — zijwindmissies gebouwd in de campagne-PR; hij bekijkt ze in de preview. Vangnet: d_generator_wind.
 
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*

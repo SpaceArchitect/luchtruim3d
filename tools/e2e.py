@@ -2088,6 +2088,7 @@ async def d_vrp(a):  # 24 dec: VFR-meldpunten van alle velden (AD 2). Klassen: (
 EXTRA_DET.append(('VFR-meldpunten van alle velden', d_vrp))
 
 async def d_obstakels(a):  # #166: hoge obstakels (ENR 5.4). Klassen: (1) melding vóór je er bent, alleen als je te laag vliegt, één keer per nadering, ook voor de ballon (die drijft, niet zijn neus achterna); (2) planner en start mijden ze;
+    z = await a.ev("()=>{const v=window.__vfr;return [v.OB.length,v.labels.filter(L=>L.isOb).length,v.OB.filter(o=>!v.labels.some(L=>L.isOb&&L.el.textContent.includes(o.nm))).map(o=>o.nm).slice(0,3)]}"); ok(z[0] == z[1] and not z[2], f'hoog obstakel zonder naam (Christian 24 dec: "wat zijn die bruine torens?"): {z}')
     # (3) routebriefing en sonde noemen ze met de top; (4) hooguit één tekenobject; (5) windpark: ook tussen de molens.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,o={},T=v.OB.find(q=>q.id==='100'),S=v.OB.find(q=>q.id==='171');o.n=v.OB.length;o.top=[T.top,S.top];let k=0;v.scene.traverse(q=>{if(q.name==='obstakels')k++});o.k=k;
@@ -4135,6 +4136,7 @@ async def d_stuur_verder(a):  # UX-ronde 24 dec: 6 van 12 testers stuurden tijde
         ok(await a.v('v.PAUSED&&!!v.NOTICE'), 'knop al ingedrukt: waarschuwing weg zonder dat je hem zag'); await druk(False); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), 'loslaten sluit de waarschuwing')
         h = await a.v('v.PLANE.hdg'); await druk(True); await a.frames(8); await druk(False)
         ok(not await a.v('v.PAUSED') and abs((await a.v('v.PLANE.hdg') - h + 540) % 360 - 180) > .5, 'sturen tijdens een waarschuwing vliegt niet door')
+        await a.ev(zet); await druk(True); await a.wait(1600); await a.frames(3); await druk(False); ok(not await a.v('v.PAUSED'), 'vlak na de melding gedrukt en vastgehouden: er gebeurt niets (speler P3)')
         await a.ev("()=>{const v=window.__vfr;v.rtClick('open:EHEH')}"); await a.wait(1000); n = await a.v('v.NOTICE'); await a.ev('()=>{window.__vfr.PAUSED=true}'); await druk(True); await a.frames(3); await druk(False)
         ok(await a.v('v.PAUSED') and await a.v('v.NOTICE') == n, 'sturen tikt een radiokeuze weg')
 EXTRA_DET.append(('sturen tijdens een waarschuwing vliegt door', d_stuur_verder))
@@ -4175,7 +4177,9 @@ async def d_route_in_beeld(a):  # UX-ronde 24 dec (4 van 4 routetesters): geen p
     z = await a.ev("()=>{const v=window.__vfr,o=v.RB.objs.filter(m=>m.visible&&m.renderOrder>=1600);return {n:o.length,wit:o.some(m=>m.material.color.getHex()===0xffffff),op:o.every(m=>!m.material.depthTest)}}"); ok(z['n'] and z['wit'] and z['op'], f'route ligt niet zichtbaar boven het luchtruim: {z}')
     await a.ev("()=>{const v=window.__vfr;v.rbClose();v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow()}"); await a.wait(600); await a.settle(); mis = []
     for i in range(await a.ev("()=>window.__vfr.G.S.length")):
-        await a.ev("(i)=>window.__vfr.gGoto(i,true)", i); await a.frames(2)
+        await a.ev("(i)=>window.__vfr.gGoto(i,true)", i); await a.wait(1000); await a.frames(4)
+        o = await a.ev("()=>{const v=window.__vfr,A=v.acRect();if(!A||!v.RB.mk||!v.RB.mk.visible)return 'geen toestel in beeld';const p=v.RB.mk.position.clone().project(v.camera),X=(p.x+1)/2*innerWidth,Y=(1-p.y)/2*innerHeight;if(X<A[0]-5||X>A[2]+5||Y<A[1]-5||Y>A[3]+5)return 'vrije zone ligt niet om het toestel van de briefing';for(const l of v.labels){if(l.el.style.display!=='block'||l.isPin)continue;const b=l.el.getBoundingClientRect();if(b.left<A[2]&&b.right>A[0]&&b.top<A[3]&&b.bottom>A[1])return l.el.textContent.slice(0,40)}return ''}")
+        ok(not o, f'stop {i + 1}: label over het toestel: {o}')  # Christian 24 dec: 'Modelvliegen Rosmalen'
         t = await a.ev("""()=>{const q=document.getElementById('rb').getBoundingClientRect(),b=[...document.querySelectorAll('#rb .gwhyb')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(h===e||e.contains(h))&&r.bottom<=q.bottom+1});return b.some(Boolean)?'':document.querySelector('#rb .gbody').innerText.slice(0,90)}""")
         if t: mis.append(f'stop {i + 1}: {t}')
     ok(not mis, f"'Wat doe je?' niet bereikbaar: {mis[:3]}")
