@@ -2031,6 +2031,28 @@ async def d_aip_volledig(a):  # 24 dec (losse AIP-toets, AMDT 13-2026). Klassen:
     bad = [x[0] for x in r['tmz'] if x[1] != x[2] or 'A+C' in x[1] or 'mode S' not in x[1] or (x[0] == 'EHAMTMZ') != ('7020' in x[1])]; ok(not bad, f'TMZ: melding en sonde verschillen of geen mode S: {bad}')
     ok(r['le'][0] > 5 and r['le'][1] == 0, f"Schiphol TMA 1 telt binnen Lelystad TMA 2: {r['le']}"); ok('1500 ft' in r['lab'] and 'dicht' in r['lab'], f"label Lelystad CTR dicht: {r['lab']}")
     ok(r['freq'] == ['134.480', '129.405'], f"frequentie Kleine-Brogel, Niederrhein (ENR 2.1): {r['freq']}")
+
+async def d_aip_vrij(a):  # 24 dec (losse review op de AIP-correcties). Klassen: (1) 'vrij' of 'klaring nodig' waar de AIP iets anders zegt (ATZ Budel, gevaarlijke gebieden, beperkt gebied); (2) een klaring telt alleen bij de toren
+    # die hem gaf (De Peel: twee torens); (3) NOTAM-gebied overal hetzelfde: sonde, briefing, les; (4) briefing hangt niet af van de vorige sonde; (5) afgekapte zin na 'ENR 2.'.
+    if a.form != 'desk': return
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,o={},F=id=>v.LAYERS.find(f=>f.ident===id),T=(dow,h)=>{v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime()},plain=h=>h.replace(/<[^>]+>/g,' ');T(2,10);
+      const FL=(lo,la)=>{const [x,n]=v.proj(lo,la);return plain(v.freeLine(v.featsAt(x,n).filter(f=>f.layer!=='LFA'),x,n).txt)},ST=(lo,la,alt)=>{const [x,n]=v.proj(lo,la);return plain(v.status(v.applies(v.featsAt(x,n),alt),x,n).tags.join(' '))};
+      o.budel=[FL(5.6,51.255),ST(5.6,51.255,500),v.planNo(F('EHBDATZA'))];o.d=v.LAYERS.filter(f=>f.layer==='D'&&v.R_AIP[f.ident]&&v.inNL(...f.lp)&&f.lo<5500).map(d=>[d.ident,plain(v.freeLine(v.featsAt(...d.lp),...d.lp).txt),plain(v.status(v.applies(v.featsAt(...d.lp),d.lo+100),...d.lp).tags.join(' '))]);
+      o.sup=FL(6.17,52.6);T(6,14);o.supZa=FL(6.17,52.6);T(2,10);
+      o.zin=v.LAYERS.map(f=>f.ident+': '+plain(v.sondeOne(f)).trim()).filter(t=>/(ENR|AD)( 2)? ?\\d*\\.$/.test(t));
+      const it=(id,kind='warn')=>({key:id,f:F(id),kind,what:''});o.act=['EHR3','EHSUP28','EHTRA83','EHTSA50','EHTRA10B'].map(k=>v.gCat(it(k)).v+' | '+v.gAction(it(k)));
+      o.les=plain(v.misLesson({teach:['EHTRA83','EHTSA50'],les:'EHTRA83',ac:'motor'}));
+      const vk=F('EHVK').lp;v.CLR.clear();v.AIPINFO.EHDP.freq='136.080';v.CLRF.EHDP='131.005';v.CLR.add('EHDP');o.vk=v.cleared(F('EHVK'));v.CLRF.EHDP='136.080';o.vk2=v.cleared(F('EHVK'));v.CLR.clear();delete v.CLRF.EHDP;
+      const near=p=>{const [px,pn]=v.proj(...p);v.PROBE.x=px;v.PROBE.n=pn;v.showProbe();const b=F('EHDP').rings[0].bb,P=[],x=b[2]+.4;for(let n=b[1]-3;n<b[3]+3;n+=.25)P.push({x,n,d:n-b[1]+3,nl:true,col:v.featsAt(x,n).filter(g=>g.layer!=='LFA')});const R=v.rbAnalyze(P,1500,'motor');return (R.items||R).filter(i=>i.f&&i.f.ident==='EHDP').map(i=>i.txt+(i.rt?i.rt.unit:'-')).join('|')};
+      o.near=[near([5.93,51.62]),near([5.60,51.40])];return o}""")
+    ok('alleen van en naar Budel' in r['budel'][0] and 'VRIJ' not in r['budel'][1] and r['budel'][2], f"ATZ Budel: {r['budel']}"); ok(not [d for d in r['d'] if 'gevaarlijk gebied' not in d[1] or 'VRIJ' in d[2]], f"D-gebied: {r['d'][:3]}")
+    ok('Klaring' not in r['sup'] and 'nu verboden' in r['sup'] and 'Klaring' not in r['supZa'] and 'als het actief is' in r['supZa'], f"SUP-gebied: {r['sup']} | {r['supZa']}")
+    ok(not r['zin'], f"afgekapte zin: {r['zin'][:4]}"); ok('eromheen' in r['act'][0] and 'eromheen' in r['act'][1] and not any('AUP' in x for x in r['act'][:4]) and 'AUP' in r['act'][4], f"briefing: {r['act']}")
+    ok('AUP' not in r['les'] and 'NOTAM' in r['les'], f"les: {r['les'][:300]}"); ok(r['vk'] is False and r['vk2'] is True, f"klaring De Peel telt voor Volkel: van Eindhoven {r['vk']}, van Volkel {r['vk2']}")
+    ok(r['near'][0] and r['near'][0] == r['near'][1], f"briefing naast De Peel hangt af van de sonde: {r['near']}")
+EXTRA_DET.append(('AIP: nooit vrij waar het niet zo is', d_aip_vrij))
+
 EXTRA_DET.append(('AIP compleet: volumes buiten het Geoportaal, SUP, NOTAM-gebieden', d_aip_volledig))
 
 async def d_tma_weekend(a):  # 24 dec (#165): Nieuw Milligen TMA A en C1 zijn in het weekend en op feestdagen klasse E t/m FL095 (ENR 2.1). De app vroeg dan een klaring boven FL065. Klasse: de grens E/B schuift op de juiste tijd, zonder gat of overlap, en komt terug.
@@ -3767,7 +3789,7 @@ async def d_sonde_kort(a):  # #121 (Christian 9 dec: sonde-lade 'een hele muur t
         if(body.length>220)bad.push(f.ident+': '+body.length+' tekens');if(L.length!==1||!L[0].href.startsWith('https://eaip.lvnl.nl/'+ed+'/eAIP/'))bad.push(f.ident+': AIP-link '+(L[0]&&L[0].href));}}
       v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();const out=[];for(const [lo,la] of [[5.75,52.05],[5.39,51.45],[5.75,51.62],[6.0,52.4]]){const [x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();
         const it=[...document.querySelectorAll('#info details.item.kort')];if(!it.length)out.push(lo+','+la+': geen korte items');const ps=[...document.querySelectorAll('#info details.item.kort p:first-of-type')].map(p=>p.textContent).filter(t=>t.length>40);
-        const dup=ps.filter((t,i)=>ps.indexOf(t)!==i&&!/^(Vóór binnenvliegen|Minstens 2 minuten|Oversteken alleen|Geen klaring nodig|Transponder aan|Militair: als)/.test(t));if(dup.length)out.push(lo+','+la+': dubbel '+dup[0].slice(0,50));
+        const dup=ps.filter((t,i)=>ps.indexOf(t)!==i&&!/^(Vóór binnenvliegen|Minstens 2 minuten|Oversteken alleen|Geen klaring nodig|Transponder (aan|\\(mode S\\))|Militair: )/.test(t));if(dup.length)out.push(lo+','+la+': dubbel '+dup[0].slice(0,50));
         if(document.querySelectorAll('#info a.aipl').length&&[...document.querySelectorAll('#info details[open] a.aipl')].some(l=>l.getBoundingClientRect().height<44))out.push('AIP-link < 44 px');if(document.querySelectorAll('#info .trats').length>1)out.push('TRA/TSA-uitleg meer dan één keer');}
       return {bad:bad.slice(0,8),out,n:seen.size}}""")
     ok(r['n'] >= 10 and not r['bad'] and not r['out'], f'sonde kort: {r}')
@@ -4226,7 +4248,7 @@ async def d_cam_above_ground(a):  # #150 (Christian 21 dec, A55): kijkhoek laag 
 async def d_aip_links_fly(a):  # #152 (Christian 21 dec): 'zowel in kaart als vliegen directe klikbare links naar de juiste paragraaf in de AIP'. Klasse: elk volume en elk terrein linkt naar een echte
     # alinea (tekstfragment of anker) van de geldende AIRAC; elke melding over een gebied en elke regel in de tiklijst heeft die link; erop tikken vliegt niet verder.
     r = await a.ev("""()=>{const v=window.__vfr,o=[],ed=encodeURIComponent(v.AIRAC.ed);const chk=(id,l)=>{const r=v.aipRef(id,l);if(!r.url.startsWith('https://eaip.lvnl.nl/'+ed+'/eAIP/'))o.push(id+' verkeerde editie');else if(!r.url.includes('#'))o.push(id)};
-      for(const f of v.LAYERS)if(!/^EHTSA(1[6-9]|2[0-8])[AB]?$|^EHAASFLA/.test(f.ident))chk(f.ident,f.layer);for(const h of v.HG)chk(h.ident,'GLD');return o}""")  # herdenkings-TSA's 16–28 en EHAASFLA staan niet per naam op ENR 5.2 (AIRAC 12-2026): link naar de pagina
+      for(const f of v.LAYERS)if(!/^EHTSA(1[6-9]|2[0-8])[AB]?$|^EHAASFLA|^EHSUP/.test(f.ident))chk(f.ident,f.layer);for(const h of v.HG)chk(h.ident,'GLD');return o}""")  # herdenkings-TSA's 16–28 en EHAASFLA staan niet per naam op ENR 5.2 (AIRAC 12-2026): link naar de pagina
     ok(not r, f'geen directe AIP-alinea voor: {r[:8]}')
     r = await a.ev("""()=>{const v=window.__vfr,o=[],D=new DOMParser(),seen=new Set();for(const f of v.LAYERS){if(!['P','R','PJA','UAS','TRA','TSA'].includes(f.layer)||seen.has(f.layer))continue;seen.add(f.layer);const l=D.parseFromString(v.warnText(f),'text/html').querySelectorAll('a.aipl');
       if(l.length!==1||l[0].getAttribute('href')!==v.aipRef(f.ident,f.layer).url)o.push(f.ident);}const h=v.HG[0];if(D.parseFromString(v.hgWarn(h),'text/html').querySelectorAll('a.aipl').length!==1+h.shared.length)o.push('terrein '+h.ident);return o}""")
