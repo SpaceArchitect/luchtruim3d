@@ -1984,6 +1984,9 @@ async def d_aip_nl(a):  # 24 dec (losse review): teksten en regels die later voo
         if(f.layer==='TMZ'){const s=f.ident==='EHAMTMZ'?/7020.*124\\.300/:f.ident==='EHAARTMZ'?/radio/:/7000/;if(!s.test(t)||(f.ident==='EHAMTMZ'&&/7000/.test(t)))bad.push(f.ident+': '+t.slice(0,90));}
         if(f.layer==='CLIMB'&&(!/para/i.test(t)||/zweefvliegers/.test(t)))bad.push(f.ident+': '+t.slice(0,90));if(/^EHAASFLA/.test(f.ident)&&(!/noodlanding/i.test(t)||/ilitair/.test(t)))bad.push(f.ident+': '+t.slice(0,90));
         if(/^EHSLFAG/.test(f.ident)&&!/nachts/.test(v.TYPE_TXT.LFA))bad.push('GLV-tijden');if(f.layer==='D'&&!/(verboden|altijd)/.test(t))bad.push(f.ident+': '+t.slice(0,90));if(f.layer==='ATZ'&&!/(blijf er dan buiten|alleen voor verkeer van en naar)/.test(t))bad.push(f.ident+': '+t.slice(0,90));}
+      const mem=v.LAYERS.filter(f=>/^EHTSA(1[6-9]|2[0-478])[AB]?$/.test(f.ident));if(mem.length!==12)bad.push('herdenkingsgebieden: '+mem.length);v.AUP.on=true;for(const f of mem){const t=plain(v.sondeKort(f,[f]))+' '+so(f.ident);if(!/Herdenking: verboden op/.test(t)||/ilitair|\\(mil|lijkt vrij|niet gepland/.test(t)||(v.AIPREF[f.ident]||{}).page!=='ENR 2.2'||f.aupNo)bad.push(f.ident+': '+t.slice(0,160));}
+        if(!/drones/i.test(so('EHTSA67'))||/ilitair/.test(so('EHTSA67')))bad.push('EHTSA67: '+so('EHTSA67').slice(0,90));for(const f of v.LAYERS)if(['TRA','TSA'].includes(f.layer)&&!mem.includes(f)&&f.ident!=='EHTSA67'&&!/ilitair/.test(so(f.ident)))bad.push(f.ident+' niet militair');
+      const pj=v.LAYERS.filter(f=>f.layer==='PJA');for(const f of pj)if(!/Operator: .{4}/.test((v.AIPINFO[f.ident]||{}).warn||'')||!v.AIPINFO[f.ident].warn.includes('tot '+f.hiTxt+':'))bad.push(f.ident+': geen operator of andere bovengrens ('+f.hiTxt+')');if(pj.length<21)bad.push('PJA '+pj.length);
       const at=(d,h,id)=>{T(d,h);return F(id).active!==false};const u=h=>v.udpNow({min:h*60}).inUdp;for(const [id,d,h,w] of [['EHTEATZ',2,12,!u(12)],['EHTEATZ',2,7.5,!u(7.5)],['EHBDATZA',2,12,u(12)],['EHBDATZA',2,3,false],['EHVEATZ',6,12,u(12)],['EHVEATZ',2,23.5,false],['EHSVATZ',2,12,u(12)]])if(at(d,h,id)!==w)bad.push(id+' dag '+d+' '+h+'u: actief moet '+w);
       T(2,12);for(const id of ['EHBDRMZA','EHBDRMZB'])if(!v.rmzLive(F(id))||v.AIPINFO[id].freq!=='122.155')bad.push(id+' geen oproep op 122.155');{const f=F('EHBDATZA'),c=v.featsAt(...f.lp);if(v.applies(c,500).some(g=>g.ident==='EBBL2'))bad.push('Kleine-Brogel CTR 2 geldt in ATZ Budel');}
       const pg=id=>(v.AIPREF[id]||{}).page;for(const f of v.LAYERS)if(/^EHAASFLA/.test(f.ident)&&pg(f.ident)!=='ENR 5.5')bad.push(f.ident+' verwijst naar '+pg(f.ident));T(2,10);return {n,bad}}""", X)
@@ -1992,6 +1995,15 @@ async def d_aip_nl(a):  # 24 dec (losse review): teksten en regels die later voo
     h = await a.ev("""()=>{const v=window.__vfr,o=[];v.setMode('fly','motor');v.PAUSED=true;v.NOTICE='';const p=v.proj(4.65,52.13);Object.assign(v.PLANE,{x:p[0],n:p[1],alt:1000});v.hudTick();o.push(document.getElementById('banner').textContent);const f=v.LAYERS.find(q=>q.ident==='EHALCLIMB1');Object.assign(v.PLANE,{x:f.lp[0]+5,n:f.lp[1]+2,alt:1000});v.hudTick();o.push(document.getElementById('banner').textContent,v.INSIDE.map(q=>q.ident).join());return o}""")
     ok('7020' in h[0] and '7000' not in h[0], f'HUD TMZ Schiphol Area: {h[0][:160]}'); ok('ZWEEFGEBIED' not in h[1], f'HUD klimgebied: {h[1][:160]} ({h[2]})')
 EXTRA_DET.append(('AIP-teksten en uitzonderingen heel NL', d_aip_nl))
+
+async def d_tma_weekend(a):  # 24 dec (#165): Nieuw Milligen TMA A en C1 zijn in het weekend en op feestdagen klasse E t/m FL095 (ENR 2.1). De app vroeg dan een klaring boven FL065. Klasse: de grens E/B schuift op de juiste tijd, zonder gat of overlap, en komt terug.
+    if a.form != 'desk': return
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,bad=[],F=id=>v.LAYERS.find(f=>f.ident===id);let n=0;for(const [d,m,hol,wk] of [[2,600,0,0],[5,1019,0,0],[5,1020,0,1],[6,720,0,1],[0,1439,0,1],[1,0,0,0],[4,720,1,1],[3,720,0,0]]){v.CUSTOM={dow:d,min:m,hol:!!hol};v.TIMEMODE='custom';v.applyTime();
+      for(const k of ['EHMCA','EHMCC1']){n++;const E=F(k+'E'),B=F(k+'B'),w=wk?9500:6500,at=[d,m,hol].join('/');if(E.hi!==w||B.lo!==w||E.hiTxt!==B.loTxt||E.hiTxt!==(wk?'FL095':'FL065'))bad.push(k+' '+at+': E t/m '+E.hiTxt+', B vanaf '+B.loTxt);
+        const g=v.governing(v.applies(v.featsAt(...E.lp),8000));if(!g||g.cls!==(wk?'E':'B'))bad.push(k+' '+at+' op 8000 ft: '+(g&&g.ident+' '+g.cls));}}v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();return {n,bad}}""")
+    ok(r['n'] == 16 and not r['bad'], f"Nieuw Milligen TMA A/C1 weekend: {r['bad'][:6]}")
+EXTRA_DET.append(('Nieuw Milligen TMA A/C1: weekend klasse E t/m FL095', d_tma_weekend))
 
 async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist 38/2026). Lelystad TMA 3-5 en Nieuw Milligen TMA B/C2/E: 18-22 lokaal D, anders E; C2/E boven FL065 alleen in het weekend/HOL E
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
