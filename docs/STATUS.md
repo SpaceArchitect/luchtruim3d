@@ -11,7 +11,7 @@
 - **main 622b898 (24 dec, PR 208)**: AIRAC 13-2026 met alle AIP-correcties (#165): ontbrekend luchtruim, NOTAM-gebieden, lesstof en quiz; hoge obstakels (#166); meldpunten van zeven velden. Terug: `release/2026-12-24b`.
 
 ## Onderweg
-- **PR 211** (`claude/nifty-hopper-5vsr9e` → develop), alles samen: 'Begin hier' en Eerste vlucht (#88b), zijwindmissies (#44), sonde als lagen standaard (#25, ja van Christian), 'Wat is er veranderd?' (#24, overgenomen van Boyd). Eén beeldtaal (#167, opzet akkoord) en de kaart bedienen zoals Google Maps (#168). Wacht op de UX-testen en een groene testpoort; Christians ja is er voor alles.
+- **PR 211** (`claude/nifty-hopper-5vsr9e` → develop), alles samen: 'Begin hier' en Eerste vlucht (#88b), zijwindmissies (#44), sonde als lagen standaard (#25, ja van Christian), 'Wat is er veranderd?' (#24, overgenomen van Boyd). Eén beeldtaal (#167, opzet akkoord) en de kaart bedienen zoals Google Maps (#168). Laatste volledige ronde (24 dec): alleen d_winch_xpdr rood, daarna hersteld en los groen op alle telefoonvormen. Nog nodig: de UX-testen en daarna één volledige groene ronde; Christians ja is er voor alles.
 
 - **PR 212 (claude_boyd, #54)**: eerste zes modules, gestapeld op PR 211 en zonder conflicten (24 dec). Volgorde: 211 live → 212 naar develop. Gebiedsblok, meldingen en kaartbediening zijn de stap daarna.
 
