@@ -2927,7 +2927,8 @@ function aupTxt(f){if(!AUP.on||!aupN(f)||!['TRA','TSA','R','D'].includes(f.layer
   const dag=TIMEMODE!=='now'?' Dit plan geldt voor vandaag, niet voor de gekozen tijd.':'';
   if(AUP.st==='laden')return mil?'EAUP/EUUP wordt opgehaald…':'';
   if(AUP.st!=='ok')return mil?`Geen actuele EAUP/EUUP (${AUP.st==='oud'?'laatst opgehaald '+aupHm(AUP.opg):'niet op te halen'}): ga uit van actief. Check zelf vóór vertrek (NOP, NOTAMs).`:'';
-  if(P){const last=P.reduce((a,b)=>a.uit>b.uit?a:b);return `Gepland actief volgens ${last.type} van ${aupHm(last.uit)}: ${P.map(p=>`${p.wef}–${p.til} UTC, ${p.lo}–${p.hi}`).filter((x,i,a)=>a.indexOf(x)===i).join('; ')}.${dag} ${src}`;}
+  if(P){/* 24 dec: een EUUP herhaalt het hele plan vanaf zijn begintijd (gemeten over 12 dagen); hetzelfde blok stond er dan twee keer, met een andere begintijd */const uniek=P.filter(p=>!P.some(q=>q!==p&&q.til===p.til&&q.lo===p.lo&&q.hi===p.hi&&q.wef!==p.wef&&q.uit<p.uit));
+   const last=P.reduce((a,b)=>a.uit>b.uit?a:b);return `Gepland actief volgens ${last.type} van ${aupHm(last.uit)}: ${uniek.map(p=>`${p.wef}–${p.til} UTC, ${p.lo}–${p.hi}`).filter((x,i,a)=>a.indexOf(x)===i).join('; ')}.${dag} ${src}`;}
   if(!mil)return '';const last=AUP.plans[AUP.plans.length-1];
   if(ntAct(f))return `Niet gepland volgens ${AUP.plans.map(p=>p.type).filter((x,i,a)=>a.indexOf(x)===i).join('/')} van ${aupHm(last.uit)}, maar er geldt nu een NOTAM voor dit gebied (zie hieronder): ga uit van actief.${dag} ${src}`;
   return `Niet gepland volgens ${AUP.plans.map(p=>p.type).filter((x,i,a)=>a.indexOf(x)===i).join('/')} van ${aupHm(last.uit)}: lijkt vrij, maar kan alsnog actief worden via EUUP/NOTAM. Check zelf vóór vertrek.${dag} ${src}`;}

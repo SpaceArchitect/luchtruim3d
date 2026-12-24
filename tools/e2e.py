@@ -2017,7 +2017,7 @@ async def d_aip_volledig(a):  # 24 dec (losse AIP-toets, AMDT 13-2026). Klassen:
       o.punt=[G(3.89,51.256,6000),G(3.83,51.33,6000),G(3.89,51.256,5000),G(5.711,50.777,2200),G(5.711,50.777,3000),G(5.711,50.777,7000),G(5.711,50.777,1500),G(5.70,50.86,2200)];
       const s=F('EHSUP28');o.sup=[[1,0],[4,23],[5,1],[0,23]].map(([d,h])=>{T(d,h);return v.rNu('EHSUP28')});o.supTxt=v.sondeOne(s);T(2,12);o.supWarn=plain(v.warnText(s));o.supHi=[s.hi,s.hiTxt,v.applies(v.featsAt(...v.proj(6.17,52.6)),400).includes(s),v.applies(v.featsAt(...v.proj(6.17,52.6)),600).includes(s)];
       const A=v.AUP,on=A.on;A.on=true;A.st='ok';A.tot=Date.now()+36e5;A.by={};A.opg=new Date().toISOString();A.plans=[{type:'EAUP',uit:A.opg}];v.aupMark();o.aup=v.LAYERS.filter(f=>['TRA','TSA'].includes(f.layer)&&/^EH/.test(f.ident)).map(f=>[f.ident,v.sondeOne(f),!!f.aupNo,plain(v.warnText(f))]);
-      A.by={EHTSA85:[{wef:'08:00',til:'16:00',lo:'FL000',hi:'FL065',type:'EAUP',uit:A.opg}]};o.plan=v.sondeOne(F('EHTSA85'));A.on=on;A.st='laden';A.by={};A.plans=[];v.aupMark();
+      A.by={EHTSA85:[{wef:'08:00',til:'16:00',lo:'FL000',hi:'FL065',type:'EAUP',uit:A.opg}]};o.plan=v.sondeOne(F('EHTSA85'));A.by.EHTSA85.push({...A.by.EHTSA85[0],wef:'12:00',type:'EUUP',uit:new Date(Date.now()+1e3).toISOString()});o.plan2=v.sondeOne(F('EHTSA85'));A.on=on;A.st='laden';A.by={};A.plans=[];v.aupMark();
       o.tmz=v.LAYERS.filter(f=>f.layer==='TMZ').map(f=>[f.ident,v.rtAdvice(f),v.sondeOne(f)]);
       const L=F('EHLE2T'),X=[];const b=L.rings[0].bb;for(let i=1;i<20;i++)for(let j=1;j<20;j++){const p=[b[0]+(b[2]-b[0])*i/20,b[1]+(b[3]-b[1])*j/20],c=v.featsAt(...p);if(c.includes(L)&&c.includes(F('EHAM1')))X.push(v.applies(c,3000).includes(F('EHAM1')));}o.le=[X.length,X.filter(Boolean).length];
       T(2,23);o.lab=F('EHLE2').label.el.textContent;T(2,12);o.freq=['EBBL2','EDLV2'].map(k=>v.AIPINFO[k].freq);return o}""")
@@ -2027,7 +2027,7 @@ async def d_aip_volledig(a):  # 24 dec (losse AIP-toets, AMDT 13-2026). Klassen:
     ok(r['supHi'] == [500, '500 ft AGL', True, False], f"SUP-hoogte: {r['supHi']}")
     AUP = {'EHTRA10A', 'EHTRA10B', 'EHTRA12', 'EHTRA12A', 'EHTRA15', 'EHTRA15A', 'EHTRA80'}; ok(len(r['aup']) > 25, 'te weinig TRA/TSA')
     bad = [x[0] for x in r['aup'] if (x[0] in AUP) != x[2] or (x[0] not in AUP and (re.search('lijkt vrij|EAUP|AUP/UUP', x[1] + x[3]))) or (x[0] in AUP and 'lijkt vrij' not in x[1])]
-    ok(not bad, f"EAUP-tekst bij een gebied dat alleen via NOTAM actief wordt (of andersom): {bad} {[x for x in r['aup'] if x[0] in bad][:2]}"); ok('08:00' in r['plan'], f"gepland in het EAUP, maar niet getoond: {r['plan']}")
+    ok(not bad, f"EAUP-tekst bij een gebied dat alleen via NOTAM actief wordt (of andersom): {bad} {[x for x in r['aup'] if x[0] in bad][:2]}"); ok('08:00' in r['plan2'] and '12:00–' not in r['plan2'] and 'EUUP' in r['plan2'], f"zelfde blok dubbel na een EUUP: {r['plan2']}"); ok('08:00' in r['plan'], f"gepland in het EAUP, maar niet getoond: {r['plan']}")
     bad = [x[0] for x in r['tmz'] if x[1] != x[2] or 'A+C' in x[1] or 'mode S' not in x[1] or (x[0] == 'EHAMTMZ') != ('7020' in x[1])]; ok(not bad, f'TMZ: melding en sonde verschillen of geen mode S: {bad}')
     ok(r['le'][0] > 5 and r['le'][1] == 0, f"Schiphol TMA 1 telt binnen Lelystad TMA 2: {r['le']}"); ok('1500 ft' in r['lab'] and 'dicht' in r['lab'], f"label Lelystad CTR dicht: {r['lab']}")
     ok(r['freq'] == ['134.480', '129.405'], f"frequentie Kleine-Brogel, Niederrhein (ENR 2.1): {r['freq']}")
