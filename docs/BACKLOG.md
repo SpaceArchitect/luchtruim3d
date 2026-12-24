@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **PR 206** afronden (blik Christian, akkoord Boyd) · 2. **#24** (PR 186 Boyd) · 3. **#164** Efteling groter? · 4. **#156** tik in ⚙ · 5. **#81** testpanel: rest
+1. **PR 206** afronden (#88b, #44: blik Christian, akkoord Boyd) · 2. **#24** (PR 186 Boyd) · 3. **#25** sonde als lagen, na Christians ja · 4. **#164** Efteling groter? · 5. **#81** testpanel: rest
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -72,6 +72,7 @@
 
 ### Epic — generator v2 (v1: docs/MISSIES.md)
 *Alleen missies die de vlucht-check halen; nooit generatorwerk tijdens het vliegen.*
+- **#44** · 1 SP · **Wind voor zweef/motor: Christians blik** — zijwindmissies gebouwd in PR 206; hij bekijkt ze in de preview. Vangnet: d_generator_wind.
 
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*

@@ -2065,12 +2065,24 @@ async def d_aip_lesstof(a):  # 24 dec (losse toets van de lesstof). Klassen: (1)
       o.bad=bad;v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();const plain=h=>h.replace(/<[^>]+>/g,' ');o.gouda=plain(v.misLesson(v.MISSIONS.find(m=>m.id==='gouda')));
       o.lier=[];for(const h of v.HG.filter(h=>(h.typ==='gld'||h.typ==='hg')&&v.inNL(h.x,h.n))){const P=[];for(let k=-20;k<=20;k++)P.push({x:h.x+1.5,n:h.n+k*.2,d:(k+20)*.2,nl:true,col:[]});const R=v.rbAnalyze(P,1000,'motor');const it=(R.items||R).some(i=>i.key==='HG'+h.ident);if(it!==(!h.nowinch||h.r>1.2))o.lier.push(h.nm+' '+it);}
       v.RB.ac='motor';o.lvl=[];for(const [dx,dn] of [[30,5],[5,30],[-30,5],[-5,-30]]){v.RB.pts=[[0,0],[dx,dn]];const all=[];for(let a=500;a<=6500;a+=100)all.push(a);for(const vraag of [6500,5500,4500])o.lvl.push([dx,vraag,v.rbSuggest({free:all},vraag),v.rbSuggest({free:all.filter(a=>a>3500)},vraag)]);}v.RB.pts=[];
-      v.setMode('fly','motor');v.PAUSED=true;const E=v.LAYERS.find(f=>f.ident==='EHGG');Object.assign(v.PLANE,{x:E.lp[0],n:E.rings[0].bb[1]-3,alt:2200,hdg:0});o.rt='';for(let k=0;k<30&&!/cleared to/.test(o.rt);k++){v.RTOUT.clear();v.rtClick('open:EHGG');for(let j=0;j<3;j++){v.rtClick('pick:'+j);if(/cleared to|remain outside/.test(v.NOTICE))break;}o.rt=plain(v.NOTICE);v.rtClick('close');}return o}""")
+      v.setMode('fly','motor');v.PAUSED=true;const E=v.LAYERS.find(f=>f.ident==='EHGG');Object.assign(v.PLANE,{x:E.lp[0],n:E.rings[0].bb[1]-3,alt:2200,hdg:0});o.pos=[];for(let k=0;k<400;k++){const t=v.posRT(-90+Math.random()*180,-60+Math.random()*250);if(/\\bkm\\b/.test(t))o.pos.push(t);}o.rt='';for(let k=0;k<30&&!/cleared to/.test(o.rt);k++){v.RTOUT.clear();v.rtClick('open:EHGG');for(let j=0;j<3;j++){v.rtClick('pick:'+j);if(/cleared to|remain outside/.test(v.NOTICE))break;}o.rt=plain(v.NOTICE);v.rtClick('close');}return o}""")
     ok(r['n'] > 5000 and r['A'] > 100, f"te weinig plekken: {r['n']}, klasse A {r['A']}"); ok(not r['bad'], f"quizantwoord tegen de AIP ({len(r['bad'])} van {r['n']}): {r['bad'][:5]}")
     ok('geen VFR (klasse A)' in r['gouda'] and 'klaring nodig (klasse A)' not in r['gouda'], f"uitleg Gouda: {r['gouda'][:300]}"); ok(not r['lier'], f"lierkabel op 1,5 km: {r['lier'][:5]}")
+    ok(not r['pos'], f"positie op de radio in km (GEN 2.1: NM): {r['pos'][:3]}")
     fout = [x for x in r['lvl'] for a in x[2:] if a is not None and a > 3500 and a not in ((5500, 7500) if x[0] > 0 else (4500, 6500))]; ok(not fout, f'kruisniveau past niet bij de koers: {fout[:4]}')
     ok(re.search(r'maintain altitude\s1500\sft', r['rt']) and '2200' not in r['rt'], f"Eelde, hoogste VFR-hoogte 1500 ft: {r['rt'][:300]}")
 EXTRA_DET.append(('AIP: quiz, uitleg en briefing', d_aip_lesstof))
+
+async def d_vrp(a):  # 24 dec: VFR-meldpunten van alle velden (AD 2). Klassen: (1) elk veld met punten in de data staat op de kaart, op het reliëf; (2) in de oproep alleen punten van het veld dat je oproept (MIKE is er vier keer);
+    # (3) label leesbaar van dichtbij, niet dubbel; (4) weinig tekenwerk: alle driehoeken samen één mesh.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,k=Object.keys(v.VRP).filter(q=>q!=='EHEH'),P=(x,st)=>v.posRT(v.VRP[x][0]+.3,v.VRP[x][1],st);let m=0;v.scene.traverse(o=>{if(o.isMesh&&o.parent&&o.parent.children.length<20&&o.material&&o.material.color&&o.material.color.getHex()===0x1d4f91)m++});
+      return {n:k.length,velden:[...new Set(k.map(q=>q.includes(':')?q.slice(0,4):'EHEH'))].sort(),rt:[P('MIKE','Eindhoven Tower'),P('EHRD:MIKE','Rotterdam Tower'),P('EHLE:MIKE','Lelystad Tower'),P('EHRD:MIKE','Eindhoven Tower'),P('EHBK:BRAVO','Dutch MIL Info')],m}}""")
+    ok(r['n'] >= 40 and r['velden'] == ['EHAM', 'EHBK', 'EHEH', 'EHGG', 'EHLE', 'EHRD', 'EHSE'], f'meldpunten: {r}'); ok(r['rt'][:3] == ['overhead MIKE'] * 3 and 'MIKE' not in r['rt'][3] and 'BRAVO' not in r['rt'][4], f"positie in de oproep: {r['rt']}")
+    ok(r['m'] <= 2, f"{r['m']} losse driehoeken: niet samengevoegd")
+    q = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.VRP['EHBK:SIERRA'],c=v.controls;c.target.set(x,v.terrY(x,n),-n);v.camera.position.set(x,v.terrY(x,n)+4,-n+6);c.update();v.camera.updateMatrixWorld();return 1}"""); await a.frames(4)
+    t = await a.ev("()=>[...document.querySelectorAll('.lbl.vrp')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.textContent)"); ok(any('SIERRA' in x for x in t), f'label SIERRA bij Maastricht niet te zien: {t}'); await a.shot('vrp')
+EXTRA_DET.append(('VFR-meldpunten van alle velden', d_vrp))
 
 async def d_sonde_lagen(a):  # #25: sonde als lagen (?sonde=lagen). Klassen: (1) de lagen sluiten aan van grond tot 10.000 ft, overal in Nederland; (2) laag en regel erboven ('vrij tot') spreken elkaar niet tegen;
     # (3) elke laag zegt wat je doet; (4) tikken klapt open en toont elk gebied van die laag; (5) paneel past, zonder horizontaal scrollen, tikdoel ≥ 44 px; (6) zonder parameter verandert er niets.
