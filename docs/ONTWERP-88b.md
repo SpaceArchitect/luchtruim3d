@@ -31,3 +31,18 @@ De campagne is dus geen nieuw scherm, maar **twee regels bovenaan Mijn missies**
 
 ## Schatting
 ±5 SP: 0a/0b en 'Begin hier' 1, Eerste vlucht 2, volgorde 0,5, tests en testers 1,5.
+
+# UX-ronde 24 dec (PR 211): testers spelen de app echt
+
+**Werkwijze.** Testers (Sonnet-subagents) bedienen de app via `tools/speel.py`: ze zien alleen schermafbeeldingen, en tikken, slepen en houden knoppen vast. Ze krijgen een doel en geen uitleg, en zien code, ontwerp en onze mening niet. De tijd staat stil terwijl ze nadenken. Trillende hand = elke tik wijkt tot 9 px af; slechtziend = onscherp beeld. Elke variant krijgt nieuwe testers.
+
+**Vooraf vastgelegd (vóór de eerste tester):**
+| Onderdeel | Varianten | Doel voor de tester | Goed als |
+|---|---|---|---|
+| #88b vraag 1 | Eerste vlucht vliegen (A) · kaartje met uitleg (B, `?start=kaart`) | haal je eerste missie | 3 van 4 halen hem; anders telt: minste overtredingen en verkeerde tikken |
+| #88b vraag 2 | knop 'Begin hier' (A) · rondleiding start vanzelf (C, `?start=auto`) | idem | 3 van 4 zien de rondleiding uit; niemand zoekt hoe hij weg moet |
+| #168 kaart | nieuw · oud (`?bediening=oud`) | zes kaartopdrachten | nieuw minstens even veel gehaald als oud, met niet meer handelingen |
+| #25, #167 sonde | tijdens de kaartopdrachten | drie vragen met één goed antwoord | 3 van 4 goed per vraag |
+| #167 briefing en meldingen, #44 zijwind, #24 nieuws | één versie | missie vliegen, route maken, nieuws lezen | 3 van 4 begrijpen wat ze moeten doen |
+
+Wat testers doen telt zwaarder dan wat ze zeggen. Geen duidelijk verschil = de eenvoudigste variant.
