@@ -2464,6 +2464,23 @@ async def d_contrast(a):  # #111 (Christian 9 dec, screenshot: sonde bij Vught '
     await a.fly('glider'); await a.frames(4); await scan('vliegen')
     ok(not bad, f'tekst onder WCAG-contrast (4,5:1): {bad}')
 
+RAND_JS = """()=>{const rgb=c=>{const m=c.match(/[\\d.]+/g).map(Number);return m.length<4?[...m,1]:m},mix=(a,b)=>[0,1,2].map(i=>a[i]*a[3]+b[i]*(1-a[3])),L=c=>{const f=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*f[0]+.7152*f[1]+.0722*f[2]},C=(a,b)=>{const x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  const bg=e=>{const st=[];for(;e;e=e.parentElement){const c=rgb(getComputedStyle(e).backgroundColor);if(c[3]>0){st.push(c);if(c[3]===1)break;}}let r=[255,255,255];for(const c of st.reverse())r=mix(c,r);return r};
+  const o=[];for(const e of document.querySelectorAll('input:not([type=range]):not([type=checkbox]):not([type=radio]),select,.seg,button')){const q=e.getBoundingClientRect(),s=getComputedStyle(e);if(q.width<8||q.height<8||s.visibility==='hidden'||e.closest('.hidden,[hidden]'))continue;if(e.tagName==='BUTTON'&&(e.closest('.seg')||e.textContent.trim()))continue;/* een knop met tekst herken je aan zijn tekst */
+    const out=bg(e.parentElement),fill=C(bg(e),out),bw=parseFloat(s.borderTopWidth),bd=bw?C(mix(rgb(s.borderTopColor),out),out):1;if(Math.max(fill,bd)<3)o.push((e.id||e.className||e.tagName)+' '+Math.max(fill,bd).toFixed(2));}return [...new Set(o)]}"""
+
+async def d_rand_contrast(a):  # #98 (WCAG 1.4.11): rand of vlak van invoervelden, keuzelijsten en segmenten >= 3:1 tegen de achtergrond (standaardstijl, zonder hoog contrast)
+    bad = {}
+    async def scan(w):
+        r = await a.ev(RAND_JS)
+        if r: bad[w] = r
+    await a.hit('#modal [data-ac=map]'); await a.frames(3); await scan('kaart')
+    await a.hit('#btnPanel'); await a.frames(2); await a.ev("()=>{document.getElementById('moreSet').open=true}"); await a.frames(2); await scan('⚙'); await a.hit('#btnPanel'); await a.frames(2)
+    if await a.visible('#timeBtn'): await a.hit('#timeBtn'); await a.frames(2); await scan('klok'); await a.hit('#timeBtn'); await a.frames(2)
+    await a.fly('glider'); await a.frames(3); await scan('vliegen')
+    ok(not bad, f'rand onder 3:1 (WCAG 1.4.11): {bad}')
+EXTRA_DET.append(('randen van bediening >= 3:1 (#98)', d_rand_contrast))
+
 async def d_alt_choice_fl(a):  # issue 129 (Christian 10 dec): ⚙ 'Ik vlieg tot' toonde '4500 ft'; boven de VFR-transitiehoogte (3500 ft, AIP ENR 1.7 §1.1) is dat FL045.
     # Ook de routeplanner zette 4500/5500 in ft (grens stond op 6000). Klasse: elke hoogtekeuze in de UI (band-knoppen, bandkeuze, routeplanner) boven 3500 = FLxxx, eronder ft.
     bad = await a.ev("""()=>{const v=window.__vfr,o=[];const chk=(val,txt,w)=>{const n=+val;if(!n)return;const fl=/FL\\d{3}/.test(txt),ft=/\\d\\s*ft/.test(txt);if(n>3500?!fl||ft:!ft||fl)o.push(w+': '+val+' → '+txt.trim())};
