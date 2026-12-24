@@ -14,12 +14,14 @@
 - Eerder die nacht: Efteling op ware grootte, leerdoel past bij je route
 
 ## Live zetten: even gestopt
-- Op jouw verzoek gaat er niets live tot de sessie van vanmiddag klaar is met de UX-testen.
+- Op jouw verzoek gaat er niets live tot de sessie van vanmiddag klaar is met de UX-testen. Daarna gaat alles gelijk live (jouw ja).
+
+## Alvast bekijken (hoeft niet)
+- **[Kaart zoals Google Maps](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html)**, op je telefoon: één vinger schuift, knijpen zoomt, twee vingers draaien of kantelen, dubbeltik zoomt in, tik op het kompas = noorden boven. Gaat live na de UX-testen.
+- **[Eerste vlucht](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html)**, in een incognitotabblad: **Begin hier** → rondleiding → Eerste vlucht. Gaat live na de UX-testen.
+- **[Zijwind langs Vught](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html?missie=zijvught)**: stuur 14° naar links, tot de oranje streep op je doel wijst. Gaat live na de UX-testen.
 
 ## Wacht op jou
-- **[Kaart zoals Google Maps](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html)**, op je telefoon: één vinger schuift, knijpen zoomt, twee vingers draaien of kantelen, dubbeltik zoomt in, tik op het kompas = noorden boven. Voelt het goed?
-- **[Eerste vlucht](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html)**, in een incognitotabblad: **Begin hier** → rondleiding → Eerste vlucht. Mag dit live?
-- **[Zijwind langs Vught](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html?missie=zijvught)**: stuur 14° naar links, tot de oranje streep op je doel wijst. Mag dit live?
 - **Efteling**: blikvangers groter of zo laten?
 - **Kijk op je telefoon**: bomen bij ×30, en de doelcirkel bij Reusel
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari

@@ -43,7 +43,7 @@
 
 ### Epic — UI: less is more
 - **#167** · 1 SP · **Eén beeldtaal: UX-test** — gebouwd op PR 211; bevindingen van de UX-testen van 24 dec verwerken, dan live. Vangnet: d_beeldtaal. (Christian 24 dec)
-- **#168** · 2 SP · **Kaart bedienen zoals Google Maps: UX-test** — gebouwd op PR 211 (vingers en muis). Moet mee in de UX-testen van 24 dec en de eerstvolgende livegang; Christian test op zijn telefoon vóór live (raakt touch). Vangnet: d_maps_gebaren. (Christian 24 dec)
+- **#168** · 2 SP · **Kaart bedienen zoals Google Maps: UX-test** — gebouwd op PR 211 (vingers en muis). Moet mee in de UX-testen van 24 dec en de eerstvolgende livegang. Live mag direct na de UX-testen (ja van Christian). Vangnet: d_maps_gebaren. (Christian 24 dec)
 - **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, jargon in de sonde; daarna testpanel opnieuw.
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
