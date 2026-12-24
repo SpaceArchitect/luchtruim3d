@@ -2053,6 +2053,23 @@ async def d_aip_vrij(a):  # 24 dec (losse review op de AIP-correcties). Klassen:
     ok(r['near'][0] and r['near'][0] == r['near'][1], f"briefing naast De Peel hangt af van de sonde: {r['near']}")
 EXTRA_DET.append(('AIP: nooit vrij waar het niet zo is', d_aip_vrij))
 
+async def d_sonde_lagen(a):  # #25: sonde als lagen (?sonde=lagen|balk). Klassen: (1) de lagen sluiten aan van grond tot 10.000 ft, overal in Nederland; (2) laag en regel erboven ('vrij tot') spreken elkaar niet tegen;
+    # (3) elke laag zegt wat je doet; (4) tikken klapt open en toont elk gebied van die laag; (5) paneel past, zonder horizontaal scrollen, tikdoel ≥ 44 px; (6) zonder parameter verandert er niets.
+    ok(await a.ev("()=>!document.body.classList.contains('sondeV')"), 'lagen staan aan zonder parameter')
+    base = a.pg.url.split('#')[0]; await a.pg.goto(base + '&sonde=balk'); await a.wait(1800); await a.frames(2); await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,bad=[];let n=0;for(let i=0;i<60;i++)for(let j=0;j<60;j++){const [x,y]=v.proj(3.4+3.8*i/59,50.75+2.75*j/59);if(!v.inNL(x,y))continue;n++;const c=v.featsAt(x,y).filter(f=>f.layer!=='LFA'),L=v.lagen(c),w=i+','+j;
+      if(L[0].b!==10000||L[L.length-1].a!==0||L.some((l,k)=>k&&l.b!==L[k-1].a))bad.push(w+' gat: '+L.map(l=>l.a+'-'+l.b));const s=v.freeStop(c),R=[...L].reverse(),e=R.find(l=>v.laagDoe(l).some(q=>/klaring$|^Verboden$|VFR mag|verboden$|Verboden als/.test(q[1])&&q[1]!=='Geen klaring nodig')&&(l.o.some(f=>'PR'.includes(f.layer))||(l.g&&'ABCD'.includes(l.g.cls))));
+      if((s?s.a:-1)!==(e?e.a:-1)&&!(s&&e&&Math.abs(s.a-e.a)<=50))bad.push(w+' vrij tot '+(s&&s.a)+', laag '+(e&&e.a));if(L.some(l=>!v.laagDoe(l).length))bad.push(w+' laag zonder advies');}return {n,bad}}""")
+    ok(r['n'] > 1000 and not r['bad'], f"lagen ({r['n']} plekken, {len(r['bad'])} fout): {r['bad'][:5]}")
+    await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.92,52.06);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await a.frames(2)
+    if await a.visible('#info .more'): await a.hit('#info .more'); await a.frames(2)
+    m = await a.ev("()=>{const b=document.getElementById('info'),L=[...b.querySelectorAll('.lg')],r=b.getBoundingClientRect(),g=b.querySelector('.gr').getBoundingClientRect();return {n:L.length,h:Math.min(...L.map(e=>e.querySelector('summary').offsetHeight)),over:b.scrollWidth-b.clientWidth,in:r.left>=0&&r.right<=innerWidth,svg:!!b.querySelector('.lgn svg'),tape:getComputedStyle(document.getElementById('tape')).display,gr:g.bottom<=r.bottom+2}}")
+    ok(m['n'] >= 3 and m['h'] >= 44 and m['over'] <= 0 and m['in'] and m['svg'] and m['tape'] == 'none', f'paneel: {m}')
+    if a.form != 'desk': ok(m['gr'], f'onderste laag niet meteen in beeld: {m}')
+    await a.hit('#info .lg:last-of-type>summary'); await a.frames(2)
+    q = await a.ev("()=>{const L=[...document.querySelectorAll('#info .lg')],l=L[L.length-1];return [l.open,l.querySelectorAll('.bin .kort').length,L.filter(e=>e.open).length]}"); ok(q[0] and q[1] >= 1 and q[2] == 1, f'openklappen: {q}')
+EXTRA_DET.append(('sonde als lagen (#25)', d_sonde_lagen))
+
 EXTRA_DET.append(('AIP compleet: volumes buiten het Geoportaal, SUP, NOTAM-gebieden', d_aip_volledig))
 
 async def d_tma_weekend(a):  # 24 dec (#165): Nieuw Milligen TMA A en C1 zijn in het weekend en op feestdagen klasse E t/m FL095 (ENR 2.1). De app vroeg dan een klaring boven FL065. Klasse: de grens E/B schuift op de juiste tijd, zonder gat of overlap, en komt terug.
