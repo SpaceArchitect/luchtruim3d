@@ -39,6 +39,7 @@
 *Stijgende lijn, niet alles tegelijk. Grens = de Samsung A55: elke stap meten met ?fps=1 en alleen houden als het binnen het fps-budget past (#101). Doel blijft begrip: herkenbare landmarks helpen de vlieger zich te oriënteren.*
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
 - **#164** · 1 SP · **Efteling: blikvangers groter?** — het park staat op ware grootte; van ver valt het minder op dan andere herkenningspunten (×3). Voorstel: alleen Pagode, Vijf Zintuigen, Symbolica en Fata Morgana ×3. Christian twijfelt: eerst voor/na op 2 en 5 km laten zien. Vangnet: d_efteling, d_lm_size. (Christian 24 dec)
+- **#165** · 2 SP · **AIP heel NL: laatste verschillen** — uit de losse review van 24 dec: (1) Nieuw Milligen TMA A en C1 zijn in het weekend klasse E t/m FL095 (vr 17:00 – ma 00:00 en HOL); (2) De Peel onder Volkel hoort bij Volkel TWR 136.080; (3) tijden Malden; (4) TSA 67 is voor drones, TSA 16A–28 voor herdenkingen; (5) van 7 springgebieden ontbreekt de gebruiker. Eerst elk punt in de AIP nalezen. Vangnet: uitbreiding van d_aip_nl. (24 dec)
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
 - **#71** · 1 SP · **Vrijstellingen per toestel uit de AIP: rest** — open: paraglider/paramotor-vrijstelling TMZ (ENR 1.2 §4), pas als die toestellen er zijn. Vangnet: per regel een test zoals d_tmz_glider_free.
@@ -50,7 +51,7 @@
 
 ### Epic — UX-flow en spel
 - **#154** · 1 SP · **Sombrero blijft tot weer 5× tikken** — was deel van #128 (Raquel); nu 10 s. Vangnet: herladen = zelfde. (9 dec)
-- **#88b** · 5 SP · **Campagne** — rondleiding → eerste vlucht → oplopend moeilijk per toestel. Ontwerp klaar: `docs/ONTWERP-88b.md` (neemt #23 mee). Open: twee vragen aan Christian, dan bouwen na #103. (Christian 6 dec)
+- **#88b** · 1 SP · **Campagne: Christians blik** — gebouwd volgens de voorstellen in `docs/ONTWERP-88b.md`: 'Begin hier' op de startpagina voor nieuwe bezoekers, daarna 'Eerste vlucht' (4–5 oefeningen) en dan de eerste missie. Open: Christian bekijkt het in de preview, vóór het live gaat. (Christian 6 dec)
 - **#23** · 2 SP · **Rondleiding bij het eerste bezoek** — de rondleiding staat als tegel; open: nieuw bezoek → automatisch, 'Sla over' altijd zichtbaar, gezien in localStorage. Vangnet: nieuw → rondleiding, terugkerend → keuzescherm.
 - **#24** · 5 SP · **"Wat is er veranderd?"** — `build_airspace.py` schrijft per AIRAC de gewijzigde gebieden; eerste bezoek na een nieuwe AIRAC: camera langs elk gebied met één zin. Wordt een stap in #1. Vangnet: nep-diff + lege diff.
 - **#25** · 5 SP · **Sonde-info anders tonen** — kolomdiagram 'Boven de sonde' is verwarrend (Christian 1 dec). Varianten: lijst boven→onder met één hoogtebalk, of profiel in de 3D-scène. Christian kiest.

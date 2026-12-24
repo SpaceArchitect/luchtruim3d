@@ -59,7 +59,7 @@ def main():
         if L in ('CTR', 'ATZ') and ic in ad:
             page, anchor = f'AD 2 {ic} 1', 'AD2.17_TITLE'
         else:
-            page, anchor = PAGE.get(L, 'ENR 2.1'), ''
+            page, anchor = 'ENR 5.5' if ident.startswith('EHAASFLA') else PAGE.get(L, 'ENR 2.1'), ''
         t = text(page) or ''
         nm = re.sub(r'\s+\d+[A-Z]?$', '', name).strip()
         base = re.sub(r'^(RMZ|TMZ|ATZ)\s+', '', nm)

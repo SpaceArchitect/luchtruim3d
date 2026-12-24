@@ -355,7 +355,7 @@ async def t_rotate(a):
 
 # ---------------- deterministisch (D2) ----------------
 JS_FIND = '''(ident)=>{const v=window.__vfr;const f=v.LAYERS.find(g=>g.ident===ident);return f?{lp:f.lp,lo:f.lo,hi:f.hi,layer:f.layer}:null}'''
-JS_FREE_EDGE = '''([ident,out,alt])=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===ident);for(let h=0;h<360;h+=5){const a=h*Math.PI/180;for(let d=0;d<40;d+=.05){const x=f.lp[0]+Math.sin(a)*d,n=f.lp[1]+Math.cos(a)*d;if(!v.featsAt(x,n).includes(f)){let ok=true;for(let k=.2;k<=out+.5;k+=.2){const fs=v.featsAt(x+Math.sin(a)*k,n+Math.cos(a)*k).filter(g=>g.lo<=alt&&g.hi>alt&&g.active!==false&&["CTR","TMA","CTA","P","R","RMZ","PJA","UAS","TRA","TSA"].includes(g.layer));if(fs.length){ok=false;break}}if(ok)return [x+Math.sin(a)*out,n+Math.cos(a)*out,(h+180)%360];break}}}return null}'''
+JS_FREE_EDGE = '''([ident,out,alt])=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===ident);for(let h=0;h<360;h+=5){const a=h*Math.PI/180;for(let d=0;d<40;d+=.05){const x=f.lp[0]+Math.sin(a)*d,n=f.lp[1]+Math.cos(a)*d;if(!v.featsAt(x,n).includes(f)){let ok=[.2,.6,1].every(k=>{const c=v.featsAt(x-Math.sin(a)*k,n-Math.cos(a)*k);return c.includes(f)&&(alt<f.lo||alt>=f.hi||v.applies(c,alt).includes(f))/* 24 dec: het gebied moet daar ook gelden (ATZ Budel ligt in EBBL2, maar is uitgezonderd) */});for(let k=.2;k<=out+.5;k+=.2){const fs=v.featsAt(x+Math.sin(a)*k,n+Math.cos(a)*k).filter(g=>g.lo<=alt&&g.hi>alt&&g.active!==false&&["CTR","TMA","CTA","P","R","RMZ","PJA","UAS","TRA","TSA"].includes(g.layer));if(fs.length){ok=false;break}}if(ok)return [x+Math.sin(a)*out,n+Math.cos(a)*out,(h+180)%360];break}}}return null}'''
 JS_EDGE = '''([ident,hdg,alt])=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===ident),h=hdg*Math.PI/180;let x=f.lp[0],n=f.lp[1];
   for(let d=0;d<40;d+=.05){const ax=f.lp[0]+Math.sin(h)*d,an=f.lp[1]+Math.cos(h)*d;if(!v.featsAt(ax,an).includes(f))return [ax,an]}return null}'''
 
@@ -1967,6 +1967,26 @@ async def d_r_hours(a):  # 23 dec: bij 16 beperkte gebieden (R) zei de sonde all
     ok(len({x[0] for x in r}) >= 20, 'te weinig R-gebieden getest'); ok(not bad, f'R-gebieden tegen ENR 5.1 ({len(bad)}x): {bad[:5]}')
 EXTRA_DET.append(('beperkte gebieden: tijden uit ENR 5.1', d_r_hours))
 
+async def d_aip_nl(a):  # 24 dec (losse review): teksten en regels die later voor heel Nederland zijn toegevoegd, waren niet per soort met de AIP vergeleken. Klassen: (1) TMZ geldt niet in de gebieden die ENR 2.2 uitsluit; (2) squawk per TMZ
+    # (Schiphol Area: 7020 + 124.300, ENR 1.2 §4.2); (3) klimgebied = paravliegtuigen, noodlandingsgebied = lesvliegtuigen, laagvliegtijden per soort; (4) D-gebieden 'verboden als actief'; (5) ATZ-tijden en -tekst; (6) Budel: frequentie; (7) AIP-pagina klopt met de soort.
+    if a.form != 'desk': return
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    X = {'EHAATMZA': 'EHLW EHKD', 'EHAATMZB2': 'EHDL', 'EHAATMZE': 'EHDL', 'EHGGTMZ': 'EHGG', 'EHAATMZG1': 'EHWO', 'EHLETMZ2': 'EHLE2', 'EHLETMZ3': 'EHLE2', 'EHBKTMZ1': 'EHBK1 EHBK2 EHBK3', 'EHRDTMZ': 'EHRD', 'EHAMTMZ': 'EHRD EHAM', 'EHTMZD1': 'EHDP EHEH EHGR EHVK'}
+    r = await a.ev("""(X)=>{const v=window.__vfr,bad=[],F=id=>v.LAYERS.find(f=>f.ident===id),plain=h=>h.replace(/<[^>]+>/g,' ');let n=0;v.ACTYPE;v.setMode('fly','motor');v.setMode('map');const T=(dow,h)=>{v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime()};T(2,10);
+      for(const t in X)for(const c of X[t].split(' ')){const f=F(c),z=F(t);if(!f||!z){bad.push('mist '+c+'/'+t);continue;}const b=f.rings[0].bb;let k=0;for(let i=0;i<24;i++)for(let j=0;j<24;j++){const x=b[0]+(b[2]-b[0])*(i+.5)/24,y=b[1]+(b[3]-b[1])*(j+.5)/24;const col=v.featsAt(x,y);if(!col.includes(f)||!col.includes(z))continue;for(const h of [600,1300,2000,2900]){if(h>=f.hi||h<z.lo||h>=z.hi)continue;k++;n++;if(v.applies(col,h).includes(z)){bad.push(t+' geldt in '+c+' op '+h+' ft');i=j=99;break;}}}}
+      const so=id=>plain(v.sondeOne(F(id)));for(const f of v.LAYERS){const t=plain(v.sondeOne(f));if(/undefined|null/.test(t)||!t.trim())bad.push(f.ident+': lege of kapotte tekst');
+        if(f.layer==='TMZ'){const s=f.ident==='EHAMTMZ'?/7020.*124\\.300/:f.ident==='EHAARTMZ'?/radio/:/7000/;if(!s.test(t)||(f.ident==='EHAMTMZ'&&/7000/.test(t)))bad.push(f.ident+': '+t.slice(0,90));}
+        if(f.layer==='CLIMB'&&(!/para/i.test(t)||/zweefvliegers/.test(t)))bad.push(f.ident+': '+t.slice(0,90));if(/^EHAASFLA/.test(f.ident)&&(!/noodlanding/i.test(t)||/ilitair/.test(t)))bad.push(f.ident+': '+t.slice(0,90));
+        if(/^EHSLFAG/.test(f.ident)&&!/nachts/.test(v.TYPE_TXT.LFA))bad.push('GLV-tijden');if(f.layer==='D'&&!/(verboden|altijd)/.test(t))bad.push(f.ident+': '+t.slice(0,90));if(f.layer==='ATZ'&&!/(blijf er dan buiten|alleen voor verkeer van en naar)/.test(t))bad.push(f.ident+': '+t.slice(0,90));}
+      const at=(d,h,id)=>{T(d,h);return F(id).active!==false};const u=h=>v.udpNow({min:h*60}).inUdp;for(const [id,d,h,w] of [['EHTEATZ',2,12,!u(12)],['EHTEATZ',2,7.5,!u(7.5)],['EHBDATZA',2,12,u(12)],['EHBDATZA',2,3,false],['EHVEATZ',6,12,u(12)],['EHVEATZ',2,23.5,false],['EHSVATZ',2,12,u(12)]])if(at(d,h,id)!==w)bad.push(id+' dag '+d+' '+h+'u: actief moet '+w);
+      T(2,12);for(const id of ['EHBDRMZA','EHBDRMZB'])if(!v.rmzLive(F(id))||v.AIPINFO[id].freq!=='122.155')bad.push(id+' geen oproep op 122.155');{const f=F('EHBDATZA'),c=v.featsAt(...f.lp);if(v.applies(c,500).some(g=>g.ident==='EBBL2'))bad.push('Kleine-Brogel CTR 2 geldt in ATZ Budel');}
+      const pg=id=>(v.AIPREF[id]||{}).page;for(const f of v.LAYERS)if(/^EHAASFLA/.test(f.ident)&&pg(f.ident)!=='ENR 5.5')bad.push(f.ident+' verwijst naar '+pg(f.ident));T(2,10);return {n,bad}}""", X)
+    ok(r['n'] > 300, f"te weinig plekken getest: {r['n']}"); ok(not r['bad'], f"tegen de AIP ({len(r['bad'])}x): {r['bad'][:8]}")
+    # vliegend: HUD bij de TMZ Schiphol Area en in een klimgebied
+    h = await a.ev("""()=>{const v=window.__vfr,o=[];v.setMode('fly','motor');v.PAUSED=true;v.NOTICE='';const p=v.proj(4.65,52.13);Object.assign(v.PLANE,{x:p[0],n:p[1],alt:1000});v.hudTick();o.push(document.getElementById('banner').textContent);const f=v.LAYERS.find(q=>q.ident==='EHALCLIMB1');Object.assign(v.PLANE,{x:f.lp[0]+5,n:f.lp[1]+2,alt:1000});v.hudTick();o.push(document.getElementById('banner').textContent,v.INSIDE.map(q=>q.ident).join());return o}""")
+    ok('7020' in h[0] and '7000' not in h[0], f'HUD TMZ Schiphol Area: {h[0][:160]}'); ok('ZWEEFGEBIED' not in h[1], f'HUD klimgebied: {h[1][:160]} ({h[2]})')
+EXTRA_DET.append(('AIP-teksten en uitzonderingen heel NL', d_aip_nl))
+
 async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist 38/2026). Lelystad TMA 3-5 en Nieuw Milligen TMA B/C2/E: 18-22 lokaal D, anders E; C2/E boven FL065 alleen in het weekend/HOL E
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     js = """([id,dow,hh,hol])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol};v.TIMEMODE='custom';v.applyTime();const f=v.LAYERS.find(g=>g.ident===id);return f?{cls:f.cls,clr:v.needsClr(f),unit:v.AIPINFO[id]&&v.AIPINFO[id].unit,lo:f.lo,hi:f.hi}:null}"""
@@ -2984,11 +3004,13 @@ async def d_missions_flown(a, acs=('motor',), part=None):  # part=(i,n): elke n-
         ok(ser[0][1] == 1 and [l for _, l, _ in ser] == sorted(l for _, l, _ in ser), f'{ac}: reeks loopt niet op van makkelijk naar pittig: {ser}')
     ok(len(await a.v('Object.keys(v.misStars())')) >= 1, 'sterren niet opgeslagen')
 
-async def d_missions_flown_motor1(a): await d_missions_flown(a, ('motor',), (0, 2))
-async def d_missions_flown_motor2(a): await d_missions_flown(a, ('motor',), (1, 2))
+async def d_missions_flown_motor1(a): await d_missions_flown(a, ('motor',), (0, 3))
+async def d_missions_flown_motor2(a): await d_missions_flown(a, ('motor',), (1, 3))
+async def d_missions_flown_motor3(a): await d_missions_flown(a, ('motor',), (2, 3))  # 24 dec: een windmissie erbij, twee delen kwamen lokaal tegen de 360 s aan
 async def d_missions_flown_glider(a): await d_missions_flown(a, ('glider',))
 async def d_missions_flown_balloon(a): await d_missions_flown(a, ('balloon',))
 EXTRA_DET.append(('missies echt uitvliegen (motor, deel 2)', d_missions_flown_motor2))
+EXTRA_DET.append(('missies echt uitvliegen (motor, deel 3)', d_missions_flown_motor3))
 EXTRA_DET.append(('missies echt uitvliegen (zweef)', d_missions_flown_glider))
 EXTRA_DET.append(('missies echt uitvliegen (ballon)', d_missions_flown_balloon))
 
@@ -3168,6 +3190,52 @@ async def d_generator_wind(a):  # #44: wind voor zweef en motor in de zijwindmis
     await a.ev("()=>{const v=window.__vfr;v.setMode('map')}"); await a.frames(2); await a.ev("()=>{const v=window.__vfr;v.setMode('fly','motor');localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(m=>m.id!=='tmam').map(m=>m.id)));v.newTask()}"); await a.frames(2)
     ok(await a.v('v.WIND') is None and ' kt' not in await a.ev("()=>document.getElementById('loc').textContent") and not await a.ev("()=>window.__vfr.scene.getObjectByName('windLine').visible"), 'wind blijft hangen na een windmissie')
 EXTRA_DET.append(('zijwind voor zweef en motor (#44)', d_generator_wind))
+
+async def d_first_flight(a):  # #88b: Begin hier → rondleiding → Eerste vlucht → missie 1. Klassen: (1) de hele weg via de knoppen, op elke schermvorm; (2) een opdracht telt pas als je hem doet; (3) geen enkele melding of gebied onderweg;
+    # (4) wie al een missie haalde ziet er niets van en niets gaat op slot; (5) weglopen (kaart, Esc, ander toestel) laat geen klok, tempo of opdracht hangen; (6) alle drie de toestellen.
+    async def stap(k, tot, n=400):
+        await a.ev("(k)=>{const v=window.__vfr;for(const q of ['arrowright','arrowleft','arrowup','arrowdown'])v.keys[q]=false;if(k)v.keys[k]=true}", k)
+        for _ in range(n):
+            await a.frames(1); r = await a.ev("()=>{const v=window.__vfr;return {i:v.EV&&v.EV.i,n:v.NOTICE||'',f:[...v.FAILS.keys()],in:v.INSIDE.filter(f=>f.layer!=='TMZ'&&f.cls!=='E').map(f=>f.ident)/* klasse E: niets te doen */}}")
+            if r['in'] or r['f'] or (r['n'] and 'Je kunt vliegen' not in r['n']): return r
+            if r['i'] != tot: return r
+        return {'vast': tot, **r}
+    tijd = "()=>document.getElementById('timeTxt').textContent"
+    await a.ev("()=>{const v=window.__vfr;v.CUSTOM={dow:4,min:15*60,hol:false};v.TIMEMODE='custom';v.applyTime()}"); t0 = await a.ev(tijd)
+    ok('Begin hier' in await a.ev("()=>document.querySelector('#modal [data-tile=tour]').textContent"), 'nieuwe bezoeker ziet geen Begin hier')
+    await a.hit('#modal [data-tile=tour]'); await a.frames(2)
+    for _ in range(12):
+        if not await a.visible('#tour'): break
+        b = await a.ev("()=>document.getElementById('tourNext').textContent"); await a.hit('#tourNext'); await a.frames(1)
+    ok('Eerste vlucht' in b, f'laatste knop van de rondleiding: {b}'); ok(await a.visible('#modal [data-ac=motor]') and not await a.visible('#modal .card[data-ac=map]'), 'geen toestelkeuze na de rondleiding')
+    await a.hit('#modal [data-ac=motor]'); await a.frames(2); await gate_off(a); await a.frames(3)
+    n = await a.v('v.NOTICE') or ''; ok('Eerste vlucht' in n and '▶ = start' in n, f'eerste vlucht start niet: {n[:120]}'); await a.shot('eerste_vlucht')
+    await a.hit('#btnPause'); await a.frames(2)
+    # niets doen = blijft op opdracht 1
+    r = await stap(None, 0, 8); ok(r.get('vast') == 0, f'opdracht 1 telt zonder iets te doen: {r}')
+    r = await stap('arrowleft', 0, 8); ok(r.get('vast') == 0, f'verkeerde kant op telt: {r}')
+    for k, i in (('arrowright', 0), ('arrowleft', 1), ('arrowup', 2), ('arrowdown', 3)):
+        r = await stap(k, i); ok(r['i'] == i + 1 and not r['n'] and not r['f'] and not r['in'], f'opdracht {i + 1} ({k}): {r}')
+        t = await a.ev("()=>document.getElementById('banner').textContent"); ok(f'{i + 2}/5' in t, f'missievak volgt niet: {t[:120]}')
+    b = await a.ev("()=>{const e=document.getElementById('banner').getBoundingClientRect();return [e.left,e.right,e.height,innerWidth,innerHeight]}"); ok(b[0] >= 0 and b[1] <= b[3] and b[2] < b[4] / 3, f'missievak te groot: {b}'); await a.shot('eerste_vlucht_stap')
+    await a.ev("()=>{for(const q in window.__vfr.keys)window.__vfr.keys[q]=false}")
+    await a.hit('#btnPause'); await a.frames(3); ok(await a.v('v.PAUSED') and await a.v('!!v.EV'), 'stilzetten werkt niet of telt al als klaar'); await a.hit('#btnPause'); await a.frames(4)
+    n = await a.v('v.NOTICE') or ''; ok('Je kunt vliegen' in n, f'geen afsluiting: {n[:120]}'); ok(await a.ev(tijd) == t0, 'eigen tijd niet terug'); ok(await a.v('v.startGet().r') and await a.v('v.startGet().v'), 'niet onthouden')
+    await a.hit('#btnPause'); await a.frames(2); await gate_off(a); await a.frames(3)
+    ok(await a.v('v.MISSION&&v.MISSION.id') == await a.v("v.misSeries('motor')[0].id") and not await a.v('v.EV'), 'na de eerste vlucht niet naar missie 1')
+    # andere toestellen: zelfde weg, en weglopen
+    for ac in (('glider', 'balloon') if a.form == 'desk' else ()):  # zelfde rekenwerk op elke vorm; de knoppen en het beeld hierboven op alle vier
+        await a.ev("(ac)=>window.__vfr.evStart(ac)", ac); await a.frames(2); await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}")
+        K = ['arrowup', 'arrowdown'] if ac == 'balloon' else ['arrowright', 'arrowleft', 'arrowup', 'arrowdown']
+        for i, k in enumerate(K):
+            r = await stap(k, i); ok(r['i'] == i + 1 and not r['n'] and not r['in'], f'{ac} opdracht {i + 1}: {r}')
+        await a.ev("()=>{for(const q in window.__vfr.keys)window.__vfr.keys[q]=false}"); await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(2)
+        ok(not await a.v('v.EV') and await a.ev(tijd) == t0, f'{ac}: weglopen naar de kaart laat iets hangen')
+    # bestaande speler: geen Begin hier, geen extra regels
+    for st, nieuw in (({}, True), ({'l3d_missies': '["vught"]'}, False), ({'l3d_sterren': '{"tmam":3}'}, False)):
+        q = await a.ev("(st)=>{const v=window.__vfr;for(const k of ['l3d_missies','l3d_sterren','l3d_start'])localStorage.removeItem(k);for(const k in st)localStorage.setItem(k,st[k]);document.getElementById('btnHome').click();const h=document.querySelector('#modal [data-tile=tour]').textContent.trim();document.querySelector('[data-mlopen]').click();const n=document.querySelectorAll('#mlRows [data-start]').length;document.getElementById('mlX').click();return [h,n]}", st)
+        ok(q == (['Begin hier', 2] if nieuw else ['Rondleiding', 0]), f'startscherm bij {st}: {q}')
+EXTRA_DET.append(('beginnen: rondleiding en eerste vlucht (#88b)', d_first_flight))
 
 async def d_no_freeze(a):  # 25 nov: generator/vlucht-check blokkeerden de pagina seconden lang → knijpen en tijdknoppen faalden. Klasse: geen lange blokkade
     await a.hit('#modal [data-ac=glider]'); await a.frames(3)
@@ -5728,6 +5796,7 @@ EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
 
 d_refuse_turn.limiet = 540  # vliegt echt (sim-tijd): ±295 s op CI, te dicht op 360
 LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_stars_reachable, d_day_variety, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
+LOGIC_ONLY |= {d_missions_flown_motor1, d_missions_flown_motor2, d_missions_flown_motor3}  # 24 dec: stonden er niet in, dus draaiden op alle 4 schermvormen (≈ 15 min testpoort voor niets)
 LOGIC_ONLY.add(d_generator_lesson)  # #40; de naam begint met d_generator, zodat de CI-job "d_generator" (-k) hem meeneemt: LOGIC_ONLY-tests buiten die matrix draaien nergens
 
 LOGIC_ONLY.add(d_generator_wind); LOGIC_ONLY.add(d_generator_gang); LOGIC_ONLY.add(d_generator_call)  # naam begint met d_generator: draait in de CI-job d_generator
