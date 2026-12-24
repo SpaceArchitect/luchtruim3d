@@ -54,7 +54,7 @@
 - **#88b** · 5 SP · **Campagne** — rondleiding → eerste vlucht → oplopend moeilijk per toestel. Ontwerp klaar: `docs/ONTWERP-88b.md` (neemt #23 mee). Open: twee vragen aan Christian, dan bouwen na #103. (Christian 6 dec)
 - **#23** · 2 SP · **Rondleiding bij het eerste bezoek** — de rondleiding staat als tegel; open: nieuw bezoek → automatisch, 'Sla over' altijd zichtbaar, gezien in localStorage. Vangnet: nieuw → rondleiding, terugkerend → keuzescherm.
 - **#24** · 5 SP · **"Wat is er veranderd?"** — `build_airspace.py` schrijft per AIRAC de gewijzigde gebieden; eerste bezoek na een nieuwe AIRAC: camera langs elk gebied met één zin. Wordt een stap in #1. Vangnet: nep-diff + lege diff.
-- **#25** · 5 SP · **Sonde-info anders tonen** — kolomdiagram 'Boven de sonde' is verwarrend (Christian 1 dec). Varianten: lijst boven→onder met één hoogtebalk, of profiel in de 3D-scène. Christian kiest.
+- **#25** · 5 SP · **Sonde-info anders tonen** — kolomdiagram 'Boven de sonde' is verwarrend (Christian 1 dec). Varianten: lijst boven→onder met één hoogtebalk, of profiel in de 3D-scène. Christian kiest. *Claim: claude_chris 24 dec.*
 - **#27** · 10 SP · **Toestel = sonde ('Streetview-mannetje')** — toestel neerzetten en overal om je heen kijken; eerst mock/screenshots. (Christian 1 dec)
 - **#28** · 8 SP · **Mooiere toestelmodellen** (issue 39) — keuze Christian 5 dec: zweef A (Arcus/Nimbus/Duo Discus-achtig), motor A (Cessna/Pipistrel-achtig), ballon gladder. *In behandeling: Boyd (PR 19).* Vangnet: zelfde schaal en vlieggedrag.
 - **#30** · 3 SP · **Quiz: oplopende moeilijkheid** — CTR/P/R → TMA-trappen en klasse → TRA/TSA, RMZ/TMZ, PJA; afleiders uit naburige gebieden.
@@ -82,7 +82,7 @@
 ### Epic — generator v2 (v1: docs/MISSIES.md)
 *Alleen missies die de vlucht-check halen; nooit generatorwerk tijdens het vliegen.*
 - **#40** · 3 SP · **Leerdoel uit geraakte gebieden** — sonde langs de geplande route + plafond aan het aantal conflicten per niveau. Basis voor #41–#44.
-- **#43** · 3 SP · **Tijdsgebonden missies: rest** — een missie kan een eigen tijd hebben (`t` in MISSIONS). Open: een zweef- en een ballonversie, en klasse D tussen 18 en 22 uur (SUP 03/2022). Vangnet: d_mission_day.
+- **#43** · 3 SP · **Tijdsgebonden missies: rest** — een missie kan een eigen tijd hebben (`t` in MISSIONS). Open: een zweef- en een ballonversie, en klasse D tussen 18 en 22 uur (SUP 03/2022). Vangnet: d_mission_day. *Claim: claude_chris 24 dec.*
 - **#44** · 10 SP · **Wind voor zweef/motor** — windvector per missie, planner rekent ermee. Na #40–#43.
 
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
