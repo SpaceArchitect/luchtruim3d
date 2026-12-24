@@ -3864,7 +3864,7 @@ if(RB_Q)setTimeout(rbFromUrl,300);
 // Terreinen uit AIP ENR 5.5 (tools/build_enr55.py → blok #enr55): scherm/delta (lier), zweefvliegen (lierstart), modelvliegen, ULV.
 // Christian 21 nov: hoogte tonen als cilinder (GND–bovengrens, ware straal). Gevaren gaan voor.
 const HGT={hg:{c:0x7a3ea8,icon:'🪁',lbl:'Lier',what:'Lierterrein',txt:'scherm- en deltavliegers met lierkabels, tot ±1 NM rond het terrein'},
-  gld:{c:0x009e73,icon:'🪢',lbl:'Lierstart',what:'Zweefvliegveld',txt:'lierstarts: staalkabel en zweefvliegtuigen'},
+  gld:{c:0x009e73,icon:'🪢',lbl:'Lierstart',what:'Zweefvliegveld',txt:'lierstarts: staalkabel (tot ±1 NM rond het veld) en zweefvliegtuigen'},
   uas:{c:0xd55e00,icon:'🛸',lbl:'Modelvliegen',what:'Modelvliegterrein',txt:'modelvliegtuigen en drones'},
   ulm:{c:0xe69f00,icon:'🛺',lbl:'ULV',what:'ULV-terrein',txt:'ultralichte vliegtuigen starten en landen'}};
 const HG=DATA.enr55.trim().split('\n').map(l=>{const [typ,nm,ident,lo,la,r,top,ref,op,com,nw]=l.split('|');const [x,n]=proj(+lo,+la);
