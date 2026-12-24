@@ -4059,7 +4059,7 @@ async def d_warn_vert(a):  # #129 (Christian 9 dec: ballon ×60 op 3500 ft kreeg
         if gap is not None:
             ok(hint, f'{label}: geen hint vóór de pauze')
             cA = await a.ev('(id)=>(window.__vfr.LAYERS.find(f=>f.ident===id)||{}).cls', ident)
-            ok(('klasse A' in vn) if cA == 'A' else ('klaring' in vn), f'{label}: melding voor {ident} (klasse {cA}) zegt {vn[:120]!r}: klasse A = verboden voor VFR, geen klaring')
+            ok(('Klasse A ' in vn and 'VFR mag hier niet' in vn and '>nodig<' not in vn) if cA == 'A' else ('>nodig<' in vn), f'{label}: melding voor {ident} (klasse {cA}) zegt {vn[:600]!r}: klasse A = verboden voor VFR, geen klaring')
             ok(gap >= rate * 2 - 1 and gap <= rate * 2.25 + 500 / 60 * 6 + rate * 0.6 + 60, f'{label}: pauze {gap:.0f} ft onder de grens, verwacht ±{rate*2:.0f}–{rate*2+50+rate*.6:.0f} ft (2 s + uitwijken)')
 
 async def d_esc(a):  # #122 (Christian 9 dec: 'Esc is terug naar home'). Klassen: (1) Esc sluit alleen het bovenste venster (⚙, sonde), niet meteen alles;
