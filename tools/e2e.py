@@ -231,7 +231,9 @@ async def t_modebtn(a):
         b = await a.pg.locator('#btnMode').bounding_box()
         ok(b['height'] < 52, f'modusknop over twee regels (h={b["height"]:.0f})')
         txt = (await a.pg.locator('#btnMode').inner_text()).strip()
-        ok(txt in ('→ Kaart', '→ Vliegen'), f'modusknop tekst {txt!r}')
+        if a.form == 'se' and not txt:  # 24 dec: op 320 px een ✈, zodat 🧭 in de balk past
+            i = await a.ev("()=>{const b=document.getElementById('btnMode'),r=b.getBoundingClientRect();return [getComputedStyle(b,'::before').content,b.getAttribute('aria-label'),r.width]}"); ok('✈' in i[0] and i[1] == 'Vliegen' and i[2] >= 44, f'modusknop zonder icoon of naam: {i}')
+        else: ok(txt in ('→ Kaart', '→ Vliegen'), f'modusknop tekst {txt!r}')
         await a.hit('#btnMode')
 
 async def t_one_menu(a):
@@ -4151,7 +4153,7 @@ async def d_grote_steden(a):  # UX-ronde 24 dec: 's-Hertogenbosch had op geen en
               for(let i=0;i<4;i++)await new Promise(q=>requestAnimationFrame(q));return L.el.style.display==='block'}""", [nm, h])
             if r is None: n = 9; break  # staat niet in de lijst
             n += r
-        if n < (1 if a.form == 'se' else 2) and not (a.form == 'se' and nm == 'Utrecht'): mis.append(f'{nm} {n}/3')  # 320 px: boven Utrecht vullen de luchtruimlabels het scherm, die gaan voor
+        if n < (1 if a.form in ('se', 'p7l') else 2) and not (a.form == 'se' and nm == 'Utrecht'): mis.append(f'{nm} {n}/3')  # laag of smal scherm: luchtruimlabels gaan voor, dus van dichtbij moet het lukken
     ok(not mis, f'grote stad zonder naam op de kaart: {mis}')
 EXTRA_DET.append(('grote steden hebben op de kaart een naam', d_grote_steden))
 
