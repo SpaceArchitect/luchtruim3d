@@ -3139,6 +3139,36 @@ async def d_generator_gang(a):  # #41: vanaf niveau 9 is elke 6e oefenvlucht (zw
     ok(q['n'] >= 12 and not q['bad'], f"door een verboden wand vliegen telt niet als fout ({q['n']} geprobeerd): {q['bad'][:6]}")
 EXTRA_DET.append(('smalle gang in de generator (#41)', d_generator_gang))
 
+async def d_generator_wind(a):  # #44: wind voor zweef en motor in de zijwindmissies. Klassen: (1) grondkoers en grondsnelheid kloppen met een eigen vectorsom; (2) neus op de rechte lijn = het gebied in, opsturen = veilig en op het doel (gevlogen met
+    # de echte sim); (3) de waarschuwing kijkt langs de grondkoers; (4) na de waarschuwing kun je nog omkeren, ook met de wind mee; (5) zonder windmissie en voor de ballon verandert niets; (6) oranje lijn en windtekst in beeld;
+    # (7) met de planner-route 5/5; (8) klok en wind van de gebruiker terug.
+    await a.hit('#modal [data-ac=motor]'); await a.frames(2)
+    r = await a.ev("""async()=>{const v=window.__vfr,P=v.PLANE,bad=[],o=[];let n=0;v.SIM_HOLD=true;const D=Math.PI/180;
+      for(const ac of ['motor','glider']){v.setMode('fly',ac);const kt=ac==='motor'?100:55;for(const [h,f,k] of [[0,270,20],[90,90,15],[200,310,25],[355,5,10]]){v.WIND={f0:f,f1:f,k0:k,k1:k};const g=v.grond(h,kt,1000),x=Math.sin(h*D)*kt-Math.sin(f*D)*k,y=Math.cos(h*D)*kt-Math.cos(f*D)*k,t=(Math.atan2(x,y)/D+360)%360;if(Math.abs(((g.trk-t+540)%360)-180)>.01||Math.abs(g.gs-Math.hypot(x,y))>.01)bad.push('vectorsom '+[ac,h,f,k])}
+        v.WIND=null;const g=v.grond(123,kt,1000);if(Math.abs(g.trk-123)>.01||Math.abs(g.gs-kt)>.01)bad.push('windstil klopt niet');}
+      const L=v.MPT(),fix=v.MISSIONS.filter(m=>m.start),gen=[];for(const ac of ['motor','glider'])for(const lv of [10,16,22,28]){const m=await new Promise(q=>v.genAsync(ac,lv,q));if(!m||!m.wind)bad.push(ac+lv+' geen windmissie');else gen.push(m);}
+      const vlieg=(m,st,corr)=>{/* echte sim, 0,1 s stappen op ×10; corr = opsturen, anders neus op de rechte lijn */const g=L[m.legs[0]],f=v.LAYERS.find(q=>q.ident===(m.zijwind?m.zijwind.id:m.teach[0]));v.setMode('fly',m.ac);v.setTempo(3);v.WIND=m.wind;Object.assign(P,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg,bank:0,pitch:0});for(const k in v.keys)v.keys[k]=false;let er=false,mn=1e9;
+        for(let i=0;i<4000;i++){if(corr){const w=Math.atan2(g[0]-P.x,g[1]-P.n)/D;let b=0,be=1e9;for(let c=-40;c<=40;c++){const q=Math.abs(((v.grond((w+c+360)%360,m.ac==='motor'?100:55,P.alt).trk-w+540)%360)-180);if(q<be){be=q;b=c;}}P.hdg=(w+b+360)%360;}
+          v.sim(.1);const d=Math.hypot(g[0]-P.x,g[1]-P.n);mn=Math.min(mn,d);if(f.lo<=P.alt&&f.hi>P.alt&&f.rings.some(R=>v.insideRing([P.x,P.n],R)))er=true;if(d<1.2||d>mn+4)break;}return {er,mn};};
+      for(const m of [...fix,...gen]){n++;const st=v.misStart(m);if(!st){bad.push(m.id+': geen start');continue;}v.atMisTime(()=>{if(!v.misVerify(m,st))bad.push(m.id+': haalt de vlucht-check niet');const z=vlieg(m,st,false),c=vlieg(m,st,true);if(!z.er)bad.push(m.id+': zonder opsturen drijf je er niet in');if(c.er||c.mn>1.5)bad.push(m.id+': met opsturen '+JSON.stringify(c));
+          /* waarschuwing langs de grondkoers: vlak bij de grens, neus op de rechte lijn */const f=v.LAYERS.find(q=>q.ident===(m.zijwind?m.zijwind.id:m.teach[0]));v.setMode('fly',m.ac);v.setTempo(3);v.WIND=m.wind;Object.assign(P,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg});v.NOTICE='';v.PAUSED=false;v.GOAL=null;let zag=false;
+          for(let i=0;i<4000&&!zag;i++){v.sim(.05);if(f.rings.some(R=>v.insideRing([P.x,P.n],R)))break;for(const q of v.LAYERS)if(q!==f)v.WARNED.add(q.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);v.WARNED.delete(f.ident);v.NOTICE='';v.PAUSED=false;v.hudTick();if(v.NOTICE&&v.PAUSED)zag=true;}
+          if(!zag)bad.push(m.id+': geen waarschuwing vóór '+f.ident);else for(const fr of [1,.5])for(const kant of [1,-1]){const s0=[P.x,P.n,P.hdg];/* 2 s reactie, dan wegdraaien (de windkant op is de korte weg; de andere kant moet ook kunnen) tot je 120° om bent */let er=false;v.NOTICE='';v.PAUSED=false;for(let i=0;i<20;i++)v.sim(.1);v.keys[kant>0?'tr':'tl']=true;v.TAX.r=kant*fr;const h0=P.hdg;let ged=0,hp=P.hdg;for(let i=0;i<400&&ged<120;i++){v.sim(.05);ged+=Math.abs(((P.hdg-hp+540)%360)-180);hp=P.hdg;if(f.rings.some(R=>v.insideRing([P.x,P.n],R)))er=true;}
+            v.keys.tr=v.keys.tl=false;v.TAX.r=0;[P.x,P.n,P.hdg]=s0;const weg=((m.zijwind?m.zijwind.rel:m.wind.f0-st.hdg)+540)%360-180;if(er&&Math.sign(weg)===kant)bad.push(m.id+': omkeren lukt niet ('+(fr===1?'vol':'half')+')');}},m);}
+      const and=[['motor',9],['glider',11],['balloon',10]].map(([ac,lv])=>{const m=v.genMission(ac,lv);return !!(m&&m.zijwind)});v.WIND=null;v.SIM_HOLD=false;return {n,bad,and,dag:!!(v.genDay('motor',20261224)||{}).zijwind}}""")
+    ok(r['n'] >= 9 and not r['bad'], f"zijwind ({r['n']} missies): {r['bad'][:6]}")
+    ok(not any(r['and']) and not r['dag'], f"zijwind op een verkeerde plek: {r['and']} {r['dag']}")
+    for mid, ac in (('zijvught', 'motor'), ('zijolde', 'glider')):
+        if (await a.v('v.ACTYPE')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
+        st = {}; await a.ev('()=>window.__vfr.RTOUT.clear()'); await fly_mission(a, mid, 'around', st)
+        ok(st.get('stars') == 5 and not st.get('needclr'), f'{mid} met de planner-route: {st}')
+    await a.ev("()=>{const v=window.__vfr;localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(m=>m.id!=='zijolde').map(m=>m.id)));v.newTask()}"); await a.frames(3)
+    u = await a.ev("()=>{const v=window.__vfr;return {m:v.MISSION&&v.MISSION.id,loc:document.getElementById('loc').textContent,w:!!v.WIND,lijn:(o=>{if(!o||!o.visible)return null;const g=v.grond(),p=new v.THREE.Vector3(0,0,-1).applyMatrix4((o.updateMatrixWorld(true),o.matrixWorld));return Math.abs(((Math.atan2(p.x-v.PLANE.x,-p.z-v.PLANE.n)*180/Math.PI-g.trk+540)%360)-180)<.5&&o.position.y<.2})(v.scene.getObjectByName('windLine'))}}")
+    ok(u['m'] == 'zijolde' and u['w'] and '14 kt' in u['loc'] and u['lijn'], f'wind niet in beeld: {u}')
+    await a.ev("()=>{const v=window.__vfr;v.setMode('map')}"); await a.frames(2); await a.ev("()=>{const v=window.__vfr;v.setMode('fly','motor');localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(m=>m.id!=='tmam').map(m=>m.id)));v.newTask()}"); await a.frames(2)
+    ok(await a.v('v.WIND') is None and ' kt' not in await a.ev("()=>document.getElementById('loc').textContent") and not await a.ev("()=>window.__vfr.scene.getObjectByName('windLine').visible"), 'wind blijft hangen na een windmissie')
+EXTRA_DET.append(('zijwind voor zweef en motor (#44)', d_generator_wind))
+
 async def d_no_freeze(a):  # 25 nov: generator/vlucht-check blokkeerden de pagina seconden lang → knijpen en tijdknoppen faalden. Klasse: geen lange blokkade
     await a.hit('#modal [data-ac=glider]'); await a.frames(3)
     ms = await a.ev('()=>{const v=window.__vfr;v.MIS_OK.clear();localStorage.setItem("l3d_missies","[]");const t=performance.now();v.newTask();return performance.now()-t}')
@@ -5700,7 +5730,7 @@ d_refuse_turn.limiet = 540  # vliegt echt (sim-tijd): ±295 s op CI, te dicht op
 LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_stars_reachable, d_day_variety, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
 LOGIC_ONLY.add(d_generator_lesson)  # #40; de naam begint met d_generator, zodat de CI-job "d_generator" (-k) hem meeneemt: LOGIC_ONLY-tests buiten die matrix draaien nergens
 
-LOGIC_ONLY.add(d_generator_gang); LOGIC_ONLY.add(d_generator_call)  # naam begint met d_generator: draait in de CI-job d_generator
+LOGIC_ONLY.add(d_generator_wind); LOGIC_ONLY.add(d_generator_gang); LOGIC_ONLY.add(d_generator_call)  # naam begint met d_generator: draait in de CI-job d_generator
 d_corridor.__name__ = 'd_generator_corridor'  # 23 dec (gevonden door Boyd, PR 197): stond in LOGIC_ONLY maar paste in geen enkele CI-job, dus draaide nooit in de testpoort
 
 async def d_ci_matrix(a):  # 23 dec: klasse 'test draait nergens': elke LOGIC_ONLY-test (die de gewone shards overslaan) moet passen in een job van tests.yml
