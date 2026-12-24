@@ -14,7 +14,7 @@
 - Eerder die nacht: Efteling op ware grootte, leerdoel past bij je route
 
 ## Live zetten: even gestopt
-- Op jouw verzoek gaat er niets live tot de sessie van vanmiddag klaar is met de UX-testen. Daarna gaat alles gelijk live (jouw ja).
+- Op jouw verzoek gaat er niets live tot de sessie van 13:30 klaar is met de UX-testen. Daarna gaat alles gelijk live (jouw ja).
 
 ## Alvast bekijken (hoeft niet)
 - **[Kaart zoals Google Maps](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html)**, op je telefoon: één vinger schuift, knijpen zoomt, twee vingers draaien of kantelen, dubbeltik zoomt in, tik op het kompas = noorden boven. Gaat live na de UX-testen.
@@ -29,3 +29,4 @@
 ## Onderweg
 - **[PR 211](https://github.com/SpaceArchitect/luchtruim3d/pull/211)**, alles samen: de nieuwe sonde (jouw ja), 'Wat is er veranderd?' (overgenomen van Boyd), Eerste vlucht en zijwind
 - **Eén stijl** voor kaart, routeplanner en vliegen: jouw akkoord op de opzet; gebouwd, gaat mee in de UX-testen
+- **[PR 212](https://github.com/SpaceArchitect/luchtruim3d/pull/212)** van Boyd: refactoring, eerste zes modules. Bouwt voort op PR 211, dus daarna
