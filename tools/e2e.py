@@ -3221,10 +3221,11 @@ EXTRA_DET.append(('zijwind voor zweef en motor (#44)', d_generator_wind))
 
 async def d_first_flight(a):  # #88b: Begin hier → rondleiding → Eerste vlucht → missie 1. Klassen: (1) de hele weg via de knoppen, op elke schermvorm; (2) een opdracht telt pas als je hem doet; (3) geen enkele melding of gebied onderweg;
     # (4) wie al een missie haalde ziet er niets van en niets gaat op slot; (5) weglopen (kaart, Esc, ander toestel) laat geen klok, tempo of opdracht hangen; (6) alle drie de toestellen.
-    async def stap(k, tot, n=400):
+    async def stap(k, tot, n=None):  # n beeldjes, anders 60 s: het beeldtempo verschilt per machine
         await a.ev("(k)=>{const v=window.__vfr;for(const q of ['arrowright','arrowleft','arrowup','arrowdown'])v.keys[q]=false;if(k)v.keys[k]=true}", k)
-        for _ in range(n):
-            await a.frames(1); r = await a.ev("()=>{const v=window.__vfr;return {i:v.EV&&v.EV.i,n:v.NOTICE||'',f:[...v.FAILS.keys()],in:v.INSIDE.filter(f=>f.layer!=='TMZ'&&f.cls!=='E').map(f=>f.ident)/* klasse E: niets te doen */}}")
+        t1 = time.time() + 60; j = 0
+        while (j < n) if n else time.time() < t1:
+            j += 1; await a.frames(1); r = await a.ev("()=>{const v=window.__vfr;return {i:v.EV&&v.EV.i,n:v.NOTICE||'',f:[...v.FAILS.keys()],in:v.INSIDE.filter(f=>f.layer!=='TMZ'&&f.cls!=='E').map(f=>f.ident)/* klasse E: niets te doen */}}")
             if r['in'] or r['f'] or (r['n'] and 'Je kunt vliegen' not in r['n']): return r
             if r['i'] != tot: return r
         return {'vast': tot, **r}
