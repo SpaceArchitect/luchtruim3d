@@ -2121,6 +2121,19 @@ async def d_sonde_lagen(a):  # #25: sonde als lagen (standaard; ?sonde=oud = de 
     q = await a.ev("()=>{const L=[...document.querySelectorAll('#info .lg')],l=L[L.length-1];return [l.open,l.querySelectorAll('.bin .kort').length,L.filter(e=>e.open).length]}"); ok(q[0] and q[1] >= 1 and q[2] == 1, f'openklappen: {q}')
 EXTRA_DET.append(('sonde als lagen (#25)', d_sonde_lagen))
 
+async def d_drift_stijl(a):  # Christian 24 dec: ballon had een dunne stippellijn in de lucht, het vliegtuig een oranje strook op de grond. Klasse: 'hier ga je echt heen' ziet er bij elk toestel hetzelfde uit
+    # (zelfde object, op de grond, langs de echte grondkoers, streepjes op het scherm overal ongeveer even breed), en zonder wind heeft een vliegtuig geen lijn.
+    J = """()=>{const v=window.__vfr,o=v.scene.getObjectByName('driftLine');let n=0;v.scene.traverse(q=>{if(q.name==='driftLine')n++});if(!o.visible)return {vis:false,n};v.chase(0,true);v.camera.updateMatrixWorld();o.updateMatrixWorld(true);const p=o.geometry.attributes.position,c=o.geometry.drawRange.count,
+      P=i=>new v.THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld),B=(i)=>{const a=P(i).project(v.camera),b=P(i+1).project(v.camera);return Math.abs(a.x-b.x)*innerWidth/2},A=P(0),Z=P(c-4),trk=v.ACTYPE==='balloon'?v.windAt(v.PLANE.alt).from+180:v.grond().trk;
+      return {vis:true,n,y:o.position.y,d:Math.abs(((Math.atan2(Z.x-A.x,-(Z.z-A.z))*180/Math.PI-trk+900)%360)-180),w:[B(0),B(c-6)],col:o.material.color.getHex(),k:c/6}}"""
+    for ac in ('motor', 'glider', 'balloon'):
+        await a.fly(ac)
+        for wind in (1, 0):
+            await a.ev("([ac,w])=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;v.WIND=w?{f0:290,f1:290,k0:24,k1:24}:null;for(const f of v.LAYERS)v.WARNED.add(f.ident);const [x,n]=v.proj(5.1322,51.5952);Object.assign(v.PLANE,{x,n,alt:1000,hdg:ac==='balloon'?(v.windAt(1000).from+180)%360:100,bank:0});v.NOTICE='';v.PAUSED=true}", [ac, wind]); await a.frames(3); r = await a.ev(J)
+            if ac != 'balloon' and not wind: ok(not r['vis'], f'{ac}: lijn zonder wind'); continue
+            ok(r['vis'] and r['n'] == 1 and r['y'] < .2 and r['d'] < 1 and r['col'] == 0xd9480f and r['k'] >= 3, f'{ac}: {r}'); ok(.55 < r['w'][1] / r['w'][0] < 1.8, f"{ac}: streepjes niet even breed op het scherm: {r['w']}")
+EXTRA_DET.append(('grondkoers: zelfde lijn voor elk toestel', d_drift_stijl))
+
 async def d_label_rand(a):  # #81 (testpanel 6 dec): labels half buiten beeld ('HENEN/GREBBEBERG grond – FL055'). Klasse: elk label staat helemaal in beeld of is er niet, op elke vorm, in kaart en vlucht, ook tijdens draaien.
     J = "()=>{const o=[];let n=0;for(const e of document.querySelectorAll('#labels .lbl')){if(getComputedStyle(e).display==='none'||e.classList.contains('tick'))continue;n++;const r=e.getBoundingClientRect();const k=document.getElementById('north'),q=k&&getComputedStyle(k).display!=='none'&&k.getBoundingClientRect();if(q&&!e.classList.contains('pin')&&r.left<q.right-1&&r.right>q.left+1&&r.top<q.bottom-1&&r.bottom>q.top+1)o.push('onder het kompas: '+e.textContent.slice(0,30));if(r.left<-.5||r.right>innerWidth+.5)o.push(e.textContent.slice(0,30)+' '+Math.round(r.left)+'..'+Math.round(r.right));}return [n,o]}"
     await a.hit('#modal [data-ac=map]'); await a.frames(3); bad = []; tot = 0
@@ -3376,10 +3389,10 @@ async def d_generator_wind(a):  # #44: wind voor zweef en motor in de zijwindmis
         st = {}; await a.ev('()=>window.__vfr.RTOUT.clear()'); await fly_mission(a, mid, 'around', st)
         ok(st.get('stars') == 5 and not st.get('needclr'), f'{mid} met de planner-route: {st}')
     await a.ev("()=>{const v=window.__vfr;localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(m=>m.id!=='zijolde').map(m=>m.id)));v.newTask()}"); await a.frames(3)
-    u = await a.ev("()=>{const v=window.__vfr;return {m:v.MISSION&&v.MISSION.id,loc:document.getElementById('loc').textContent,w:!!v.WIND,lijn:(o=>{if(!o||!o.visible)return null;const g=v.grond(),p=new v.THREE.Vector3(0,0,-1).applyMatrix4((o.updateMatrixWorld(true),o.matrixWorld));return Math.abs(((Math.atan2(p.x-v.PLANE.x,-p.z-v.PLANE.n)*180/Math.PI-g.trk+540)%360)-180)<.5&&o.position.y<.2})(v.scene.getObjectByName('windLine'))}}")
+    u = await a.ev("()=>{const v=window.__vfr;return {m:v.MISSION&&v.MISSION.id,loc:document.getElementById('loc').textContent,w:!!v.WIND,lijn:(o=>{if(!o||!o.visible)return null;const g=v.grond(),p=new v.THREE.Vector3(0,0,-1).applyMatrix4((o.updateMatrixWorld(true),o.matrixWorld));return Math.abs(((Math.atan2(p.x-v.PLANE.x,-p.z-v.PLANE.n)*180/Math.PI-g.trk+540)%360)-180)<.5&&o.position.y<.2})(v.scene.getObjectByName('driftLine'))}}")
     ok(u['m'] == 'zijolde' and u['w'] and '14 kt' in u['loc'] and u['lijn'], f'wind niet in beeld: {u}')
     await a.ev("()=>{const v=window.__vfr;v.setMode('map')}"); await a.frames(2); await a.ev("()=>{const v=window.__vfr;v.setMode('fly','motor');localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(m=>m.id!=='tmam').map(m=>m.id)));v.newTask()}"); await a.frames(2)
-    ok(await a.v('v.WIND') is None and ' kt' not in await a.ev("()=>document.getElementById('loc').textContent") and not await a.ev("()=>window.__vfr.scene.getObjectByName('windLine').visible"), 'wind blijft hangen na een windmissie')
+    ok(await a.v('v.WIND') is None and ' kt' not in await a.ev("()=>document.getElementById('loc').textContent") and not await a.ev("()=>window.__vfr.scene.getObjectByName('driftLine').visible"), 'wind blijft hangen na een windmissie')
 EXTRA_DET.append(('zijwind voor zweef en motor (#44)', d_generator_wind))
 
 async def d_first_flight(a):  # #88b: Begin hier → rondleiding → Eerste vlucht → missie 1. Klassen: (1) de hele weg via de knoppen, op elke schermvorm; (2) een opdracht telt pas als je hem doet; (3) geen enkele melding of gebied onderweg;
