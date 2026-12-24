@@ -39,8 +39,8 @@ De campagne is dus geen nieuw scherm, maar **twee regels bovenaan Mijn missies**
 **Vooraf vastgelegd (vóór de eerste tester):**
 | Onderdeel | Varianten | Doel voor de tester | Goed als |
 |---|---|---|---|
-| #88b vraag 1 | Eerste vlucht vliegen (A) · kaartje met uitleg (B, `?start=kaart`) | haal je eerste missie | 3 van 4 halen hem; anders telt: minste overtredingen en verkeerde tikken |
-| #88b vraag 2 | knop 'Begin hier' (A) · rondleiding start vanzelf (C, `?start=auto`) | idem | 3 van 4 zien de rondleiding uit; niemand zoekt hoe hij weg moet |
+| #88b vraag 1 | Eerste vlucht vliegen (A) · kaartje met uitleg (B, `?v=kaart`) | haal je eerste missie | 3 van 4 halen hem; anders telt: minste overtredingen en verkeerde tikken |
+| #88b vraag 2 | knop 'Begin hier' (A) · rondleiding start vanzelf (C, `?v=auto`) | idem | 3 van 4 zien de rondleiding uit; niemand zoekt hoe hij weg moet |
 | #168 kaart | nieuw · oud (`?bediening=oud`) | zes kaartopdrachten | nieuw minstens even veel gehaald als oud, met niet meer handelingen |
 | #25, #167 sonde | tijdens de kaartopdrachten | drie vragen met één goed antwoord | 3 van 4 goed per vraag |
 | #167 briefing en meldingen, #44 zijwind, #24 nieuws | één versie | missie vliegen, route maken, nieuws lezen | 3 van 4 begrijpen wat ze moeten doen |

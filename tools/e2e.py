@@ -4080,6 +4080,52 @@ async def d_warn_vert(a):  # #129 (Christian 9 dec: ballon ×60 op 3500 ft kreeg
             ok(('Klasse A ' in vn and 'VFR mag hier niet' in vn and '>nodig<' not in vn) if cA == 'A' else ('>nodig<' in vn), f'{label}: melding voor {ident} (klasse {cA}) zegt {vn[:600]!r}: klasse A = verboden voor VFR, geen klaring')
             ok(gap >= rate * 2 - 1 and gap <= rate * 2.25 + 500 / 60 * 6 + rate * 0.6 + 60, f'{label}: pauze {gap:.0f} ft onder de grens, verwacht ±{rate*2:.0f}–{rate*2+50+rate*.6:.0f} ft (2 s + uitwijken)')
 
+async def d_uitleg_klopt(a):  # UX-ronde 24 dec (A2, B2, C2): de Eerste vlucht zei op de computer 'klim met pijltje omhoog', maar die toets duwt de neus omlaag. d_first_flight zag het niet: die zette v.keys zelf.
+    # Klasse: elke knop die de oefening noemt, doet wat er staat, met een ECHTE toets of een ECHTE vinger op de knop. Elk toestel.
+    for ac in (('motor', 'glider', 'balloon') if a.form == 'desk' else ('motor',)):
+        await a.ev("(ac)=>{const m=document.getElementById('modal');m.style.display='none';document.body.classList.remove('welcome');window.__vfr.evStart(ac)}", ac); await a.frames(2); await gate_off(a)
+        if await a.ev("()=>!!document.getElementById('keycard')"): await a.pg.keyboard.press('Escape'); await a.frames(1)
+        await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}")
+        async with a.ongetekend():
+            for woord, veld, teken in ((('rechts', 'hdg', 1), ('links', 'hdg', -1)) if ac != 'balloon' else ()) + (('Klim', 'alt', 1), ('Daal', 'alt', -1)):
+                i = await a.ev("(w)=>{const v=window.__vfr;for(let i=0;i<5;i++){v.EV.i=i;v.evTaak();if(v.TASK.includes(w))return i}return -1}", woord); t = await a.v('v.TASK')
+                pijl = next((q for q in '←→↑↓' if q in t.split('(')[-1]), None); ok(i >= 0 and pijl, f'{ac}: geen toets genoemd bij {woord}: {t}')
+                k = {'←': 'ArrowLeft', '→': 'ArrowRight', '↑': 'ArrowUp', '↓': 'ArrowDown'}[pijl]; v0 = await a.v(f'v.PLANE.{veld}')
+                await a.ev("()=>{Object.assign(window.__vfr.PLANE,{vs:0,heat:0})}"); v0 = await a.v(f'v.PLANE.{veld}')  # ballon: geen restwarmte van de vorige oefening
+                if a.form == 'desk': await a.pg.keyboard.down(k); await a.frames(12 if ac != 'balloon' else 40); await a.pg.keyboard.up(k)
+                else: await a.hold(f'#ctrl [data-k={k.lower()}]', 600, 8)
+                d = await a.v(f'v.PLANE.{veld}') - v0; d = (d + 540) % 360 - 180 if veld == 'hdg' else d
+                ok(d * teken > .5, f'{ac}: "{t}" doet het omgekeerde of niets ({veld} {d:+.1f})')
+EXTRA_DET.append(('uitleg klopt met de echte toets of knop', d_uitleg_klopt))
+
+async def d_doel_richting(a):  # UX-ronde 24 dec (8 van 12 testers): doel buiten beeld en nergens een richting. De pijl viel weg in een verborgen stuk van de opdrachttekst.
+    # Klasse: in elke vaste missie staan pijl en afstand zichtbaar in de opdrachtregel, ook bij de langste naam op het smalste scherm.
+    await a.fly('glider'); await a.hit('#btnPause'); await a.frames(2)
+    lang = await a.ev("()=>{const v=window.__vfr;return v.MISSIONS.map(m=>m.id)}"); mis = []
+    async with a.ongetekend():
+        for i in lang[::1 if a.form == 'se' else 6]:
+            r = await a.ev(r"""(id)=>{const v=window.__vfr,ac=v.MISSIONS.find(m=>m.id===id).ac;if(v.ACTYPE!==ac)v.setMode('fly',ac);v.kiesMissie({ac,id});v.newTask();if(v.MISSION.id!==id)return 'andere missie: '+v.MISSION.id;v.NOTICE='';v.PAUSED=true;v.hudTick();v.hudTick();
+              const e=document.querySelector('#banner .gd'),b=document.getElementById('banner').getBoundingClientRect();if(!e)return 'geen pijl';const q=e.getBoundingClientRect();
+              return q.width<30||q.right>b.right+1||q.left<b.left||!/[⬅⬆⬇➡↖↗↘↙] nog [\d,]+ km/.test(e.textContent)?e.textContent+' '+[q.left,q.right,b.right].map(Math.round):''}""", i)
+            if r: mis.append(f'{i}: {r}')
+    ok(not mis, f'richting naar het doel niet zichtbaar: {mis[:5]} ({len(mis)}x)')
+EXTRA_DET.append(('richting en afstand naar het doel altijd zichtbaar', d_doel_richting))
+
+async def d_melding_leestijd(a):  # UX-ronde 24 dec (A1, A3, B1): na elke '▶ verder' kwam dezelfde TMZ-melding 10-20 ft hoger terug; je kwam nooit door de 1200 ft. Oorzaak: 'langer dan 4 s niet gezien' telde de leestijd in de pauze mee.
+    # Klasse: elke melding boven of onder je. Lezen (5 s) en verder klimmen, ook als je even loslaat, geeft die melding niet nog eens.
+    await a.fly('glider'); await a.hit('#btnPause'); await a.frames(2)
+    async with a.ongetekend():
+        for ronde in range(2):
+            await a.ev("()=>{window.__vfr.keys['arrowup']=true}"); t1 = time.time() + 40
+            while time.time() < t1 and not await a.v('v.PAUSED&&!!v.NOTICE') and await a.v('v.PLANE.alt') < 1250: await a.frames(2)
+            await a.ev("()=>{window.__vfr.keys['arrowup']=false}")
+            n, h = await a.v('v.NOTICE') or '', await a.v('v.PLANE.alt')
+            if ronde: ok('TMZ' not in n, f'zelfde TMZ-melding opnieuw op {h:.0f} ft, na 5 s lezen: {n[:140]}'); break
+            ok('TMZ' in n and h < 1200, f'geen TMZ-melding vóór 1200 ft ({h:.0f} ft): {n[:140]}')
+            await a.wait(5000); await a.hit('#btnPause'); await a.wait(1200)  # leest, tikt ▶, en pakt daarna pas weer de knop
+            ok(not await a.v('v.PAUSED'), 'vlucht loopt niet door na ▶')
+EXTRA_DET.append(('melding boven je komt na het lezen niet terug', d_melding_leestijd))
+
 async def d_esc(a):  # #122 (Christian 9 dec: 'Esc is terug naar home'). Klassen: (1) Esc sluit alleen het bovenste venster (⚙, sonde), niet meteen alles;
     # (2) niets open → startscherm, vliegend gepauzeerd; (3) in een invoerveld doet Esc niets; (4) missieoverzicht: Esc sluit alleen dat.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)

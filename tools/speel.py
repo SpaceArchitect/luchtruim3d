@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Speelbank: laat een tester (mens of subagent) de app echt bedienen via schermafbeeldingen, tikken en toetsen. Zie docs/UX-TESTEN.md.
 
-  python tools/speel.py start <map> --vorm desk|p7|p7l|se [--url '?start=kaart'] [--poort N] [--tril PX] [--wazig PX] [--nieuws]     start een nieuwe speler (leeg geheugen) op de achtergrond
+  python tools/speel.py start <map> --vorm desk|p7|p7l|se [--url '?v=kaart'] [--poort N] [--tril PX] [--wazig PX] [--nieuws]     start een nieuwe speler (leeg geheugen) op de achtergrond
   python tools/speel.py <map> kijk                          schermafbeelding
   python tools/speel.py <map> tik X Y                       tik of klik
   python tools/speel.py <map> dubbeltik X Y
@@ -110,7 +110,7 @@ async def dienst(map_, vorm, url, poort, tril=0, wazig=0, nieuws=False):
                             from PIL import Image, ImageFilter
                             Image.open(png).convert('RGB').filter(ImageFilter.GaussianBlur(wazig)).save(png)
                         s = await pg.evaluate(STAND)
-                        with open(os.path.join(map_, 'log.jsonl'), 'a') as h: h.write(json.dumps({'n': n, 'doe': c, 'fout': fout, 'js': fouten[:], **s}, ensure_ascii=False) + '\n')
+                        with open(os.path.join(map_, 'log.jsonl'), 'a', encoding='utf-8', errors='replace') as h: h.write(json.dumps({'n': n, 'doe': c, 'fout': fout, 'js': fouten[:], **s}, ensure_ascii=False) + '\n')
                         uit = png + (f'  LET OP: {fout}' if fout else '')
             except Exception as e: uit = f'fout: {e}'
             wr.write((uit + '\n').encode()); await wr.drain(); wr.close()
