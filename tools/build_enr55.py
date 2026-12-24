@@ -5,7 +5,7 @@ modelvliegen (UAS) en ULV. Per terrein: positie, straal, bovengrens (GND–top) 
 
 Gebruik:
   git fetch origin data/eaip
-  python tools/build_enr55.py [--bbox 4.75,51.2,6.25,52.15] [--check]
+  python tools/build_enr55.py [--bbox 3.2,50.7,7.3,53.55] [--check]
 
 Bron: AIP ENR 5.5 (eAIP-spiegel op branch data/eaip). De AIP is leidend.
 """
@@ -62,7 +62,7 @@ def parse(t):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--bbox', default='4.75,51.2,6.25,52.15')
+    ap.add_argument('--bbox', default='3.2,50.7,7.3,53.55')
     ap.add_argument('--src', default=None, help='pad naar EH-ENR_5.5-en-GB.html (standaard: branch data/eaip)')
     ap.add_argument('--check', action='store_true', help='alleen tonen, data/enr55.txt niet aanpassen')
     a = ap.parse_args()

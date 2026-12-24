@@ -3,7 +3,9 @@ name: data-aup
 # (tonen vanaf 23 dec, #13). Ritme: EAUP van morgen na ±16 UTC, EUUP's hooguit 1×/uur overdag. Raakt main/live niet.
 # Vangnet: fetch_aup.js exit 2 als het portaal geen tabel/kolommen/regels geeft (stil breken = rode run); check_aup.py meldt onbekende gebiedsnamen.
 on:
-  schedule: [{cron: '20 6-20 * * *'}]
+  # #12 (23 dec): GitHub slaat veel geplande rondes over (het eerste plan kwam vaak pas 12:20-14:30 UTC). Het nieuwe plan geldt vanaf 06:00 UTC, dus 's ochtends extra kansen;
+  # de eerste stap slaat een ronde over als er minder dan 50 minuten geleden is opgehaald (afspraak: hooguit 1x per uur).
+  schedule: [{cron: '20 6-20 * * *'}, {cron: '7 6-9 * * *'}, {cron: '41 6-9 * * *'}, {cron: '13 0-5/2 * * *'}]
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,14 +16,28 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - id: vers
+        name: Minder dan 50 minuten geleden al opgehaald?
+        run: |
+          git fetch -q --depth 1 origin data/aup && git show FETCH_HEAD:aup/latest.json > /tmp/latest.json || echo '{}' > /tmp/latest.json
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, datetime as d
+          try: m = (d.datetime.now(d.timezone.utc) - d.datetime.fromisoformat(json.load(open('/tmp/latest.json'))['opgehaald'].replace('Z', '+00:00'))).total_seconds() / 60
+          except Exception: m = 1e9
+          print('skip=' + ('true' if m < 50 else 'false'))
+          EOF
       - name: Playwright
+        if: steps.vers.outputs.skip != 'true'
         run: npm i -s playwright@1.49.1 && npx -y playwright@1.49.1 install --with-deps chromium
       - name: EAUP/EUUP ophalen
-        run: node tools/fetch_aup.js
+        if: steps.vers.outputs.skip != 'true'
+        run: node tools/fetch_aup.js --test && node tools/fetch_aup.js
       - name: Namen koppelen aan volumes
+        if: steps.vers.outputs.skip != 'true'
         continue-on-error: true
         run: python3 tools/check_aup.py aup/*.json | tee aup/check.txt
       - name: Naar branch data/aup (geschiedenis blijft)
+        if: steps.vers.outputs.skip != 'true'
         run: |
           git config user.name "luchtruim3d-bot"; git config user.email "bot@luchtruim3d.nl"
           mkdir -p /tmp/a && cp aup/* /tmp/a/ && rm -rf aup
