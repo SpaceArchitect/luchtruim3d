@@ -6,7 +6,7 @@ Gemaakt door Christian (SpaceArchitect) en Boyd (Blender IT).
 
 **⚠ Alleen voor educatie, niet voor vluchtvoorbereiding. De AIP van LVNL is leidend.**
 
-- Luchtruim: LVNL VFR chart (geoservices.lvnl.nl), AIRAC 12-2026 (26 nov 2026), bijgeknipt en vereenvoudigd.
+- Luchtruim: LVNL VFR chart (geoservices.lvnl.nl), AIRAC 13-2026 (24 dec 2026), bijgeknipt en vereenvoudigd.
 - Kaart: © OpenStreetMap-bijdragers (ODbL).
 - Techniek: één statische pagina (`index.html`) met three.js 0.160 via jsDelivr.
 
