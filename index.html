@@ -476,7 +476,7 @@
 
 <script type="module">
 /* #17 (4 dec): datablokken staan in data/*.txt i.p.v. ingebakken in index.html (kleinere diffs, minder merge-conflicten). Eén keer laden vóór de rest; no-cache = altijd de versie die bij deze index.html hoort (ETag, goedkoop). */
-const DATA_IDS=["enr55", "aiptxt", "airspace", "borders", "osm", "nl", "rwdata", "pwdata", "areadata", "toerisme", "plaatsen", "zee",'zweef'];
+const DATA_IDS=["enr55", "aiptxt", "airspace", "borders", "osm", "nl", "rwdata", "pwdata", "areadata", "toerisme", "plaatsen", "zee",'zweef','efteling'];
 const DATA=Object.fromEntries(await Promise.all(DATA_IDS.map(async k=>{const r=await fetch('data/'+k+'.txt',{cache:'no-cache'});if(!r.ok)throw new Error('data/'+k+'.txt: '+r.status);return [k,await r.text()];})).catch(e=>{const t=document.getElementById('loadTxt');if(t)t.textContent='Kaartgegevens niet geladen. Controleer je verbinding en herlaad de pagina.';throw e;}));
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1086,7 +1086,7 @@ transformed.xz*=uWS;`);};m.customProgramCacheKey=()=>'wt'+(rot?1:0);
   if(N){mk(mast,false);mk(mergeGeometries(bl),true);}}
  mergeStatic(pwGroup);}
 let LM_ON=true,RELAX=false,HC=false;const LM_NEAR=35;// km camera-afstand waarbinnen labels van herkenningspunten op de kaart verschijnen
-function lmMinSize(){const S=Math.max(1,EXAG/2);if(pwGroup.visible){pwGroup.scale.y=S;WTB.u.uWS.value=S;WTB.u.uWR.value=(WTB.u.uWR.value+.03)%(2*Math.PI);}if(!LM_ON)return;const H=innerHeight,P=document.body.classList.contains('big')?22:14,base=Math.max(1,EXAG/2),t=2*Math.tan(camera.fov*Math.PI/360);
+function lmMinSize(){const S=Math.max(1,EXAG/2);eftGroup.scale.y=S;if(pwGroup.visible){pwGroup.scale.y=S;WTB.u.uWS.value=S;WTB.u.uWR.value=(WTB.u.uWR.value+.03)%(2*Math.PI);}if(!LM_ON)return;const H=innerHeight,P=document.body.classList.contains('big')?22:14,base=Math.max(1,EXAG/2),t=2*Math.tan(camera.fov*Math.PI/360);
   for(const g of lmGroup.children){const d=camera.position.distanceTo(g.position);g.scale.setScalar(Math.min(g.userData.bridge?base:base*3,Math.max(g.userData.bridge?1:base,P*t*d/(0.1*H))));}}/* brug dichtbij op ware grootte (×1), ver weg hooguit ×base *//* Christian 26 nov: bruggen werden op 80 km ×30 (een plaat van 21 km over het scherm). Plafond: brug nooit groter dan schaal 'base' (±2 km), andere punten ×3; ver weg vertelt het label het */
 function ribbon(pts,w,y,color,order){
   const P=pts,pos=[],idx=[];
@@ -1373,12 +1373,7 @@ const LM={
     // tribunes: schuin oplopend (rood) + buitengevel (grijs) + dak (licht)
     for(const s of [-1,1]){B(R,.2,.003,.05,0,.014,s*.06,s*.55);B(G,.21,.03,.006,0,.015,s*.082);B(W,.21,.003,.022,0,.031,s*.074);
       B(R,.05,.003,.13,s*.083,.014,0,0,-s*.55);B(G,.006,.03,.17,s*.106,.015,0);B(W,.022,.003,.17,s*.098,.031,0);}}},
-  'Efteling':{icon:'🏰',build:g=>{const wall=new THREE.MeshBasicMaterial({color:0xe9dcc0}),roof=new THREE.MeshBasicMaterial({color:0xb8372f}),park=new THREE.MeshBasicMaterial({color:0x3f6b3a});
-    const p=new THREE.Mesh(new THREE.CircleGeometry(.17,32),park);p.rotation.x=-Math.PI/2;p.position.y=.002;g.add(p);
-    const k=new THREE.Mesh(new THREE.BoxGeometry(.08,.016,.08),wall);k.position.y=.008;g.add(k);
-    for(const [dx,dz,h,r] of [[-.04,-.04,.026,.012],[.04,-.04,.026,.012],[-.04,.04,.026,.012],[.04,.04,.026,.012],[0,0,.04,.02]]){
-      const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),wall);t.position.set(dx,h/2,dz);g.add(t);
-      const c=new THREE.Mesh(new THREE.ConeGeometry(r*1.25,.03,12),roof);c.position.set(dx,h+.015,dz);g.add(c);}}},
+  'Efteling':{icon:'🏰',build:()=>{}},/* #117: het park zelf staat in eftGroup, op ware grootte */
   'Stuw en brug Grave':{icon:'🌉',build:g=>{// brug N324 (N-Z) over de Maas met stuw (20 jukken) en sluis ernaast
     const d=new THREE.MeshBasicMaterial({color:0x5b6168}),p=new THREE.MeshBasicMaterial({color:0x9aa1a8});
     const deck=new THREE.Mesh(new THREE.BoxGeometry(.06,.012,.42),d);deck.position.y=.02;g.add(deck);
@@ -1419,11 +1414,44 @@ const zweefGroup=new THREE.Group();scene.add(zweefGroup);
   {const [x,n]=at(.09,.15);doos(x,n,.03,.012,.06,rot,0x9aa3ab);doos(x,n,.032,.004,.062,rot,0x8a4a3c,.018);}}
  if(gras.length){const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,depthWrite:false});m.userData.noTree=2;const g=new THREE.Mesh(mergeGeometries(gras),m);g.renderOrder=-.2;g.userData.gras=true;zweefGroup.add(g);}
  if(spul.length)zweefGroup.add(new THREE.Mesh(mergeGeometries(spul),new THREE.MeshBasicMaterial({vertexColors:true})));}
+/* #117 (Christian 9 dec: 'Efteling lijkt niet op de Efteling'): het park zoals je het van boven ziet, op ware grootte uit OSM (data/efteling.txt, tools/build_efteling.py): vijvers, parkeerterreinen,
+   gebouwen en achtbanen. Hoogtes ×EXAG/2 zoals de andere herkenningspunten. Geen eigen ondergrond: het bos uit de tegels loopt gewoon door, alleen water, asfalt, daken en een strook langs de banen gummen bomen uit.
+   Vier gebouwen hebben een eigen vorm (Pagode, Huis van de Vijf Zintuigen, Symbolica, Fata Morgana); vorm, kleuren en het hoogteverloop van de banen zijn vereenvoudigd. Samen 3 draw calls. */
+const eftGroup=new THREE.Group();eftGroup.name='efteling';scene.add(eftGroup);
+{const [cx,cn]=(l=>proj(+l[2],+l[3]))(OSM.find(l=>l[0]==='L'&&l[1]==='Efteling')),kleur=(g,c)=>{g=g.index?g.toNonIndexed():g;for(const a of Object.keys(g.attributes))if(a!=='position')g.deleteAttribute(a);const k=new THREE.Color(c),n=g.attributes.position.count,C=new Float32Array(n*3);for(let i=0;i<n;i++)C.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(C,3));return g;};
+ const water=[],gras=[],vlak=[],bouw=[],R=s=>s.split(' ').map(p=>p.split(',').map(v=>v/1000)),plat=g=>g.rotateX(-Math.PI/2);
+ const shape=s=>{const [o,...h]=s.split(';').map(r=>R(r).map(p=>new THREE.Vector2(p[0],p[1]))),S=new THREE.Shape(o);for(const q of h)S.holes.push(new THREE.Path(q));return S;};
+ const strook=(P,w)=>{const o=[];for(let i=1;i<P.length;i++){const [ax,an]=P[i-1],[bx,bn]=P[i],L=Math.hypot(bx-ax,bn-an)||1,ux=(bx-ax)/L*w/2,un=(bn-an)/L*w/2,q=[[ax-un-ux,an+ux-un],[ax+un-ux,an-ux-un],[bx+un+ux,bn-ux+un],[bx-un+ux,bn+ux+un]];for(const k of [0,1,2,0,2,3])o.push(q[k][0],0,-q[k][1]);}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o,3));return g;};
+ const cyl=(x,n,r0,r1,y,h,c,s=8)=>bouw.push([new THREE.CylinderGeometry(r1,r0,h,s).translate(x,y+h/2,-n),c]),doos=(x,n,w,h,l,c,y=0,rot=0)=>bouw.push([new THREE.BoxGeometry(w,h,l).translate(0,y+h/2,0).rotateY(rot).translate(x,0,-n),c]);
+ const punt=(x,n,r,h,c,y=0,s=8)=>bouw.push([new THREE.LatheGeometry([[r,0],[r*.62,h*.22],[r*.3,h*.5],[r*.1,h*.78],[0,h]].map(p=>new THREE.Vector2(...p)),s).translate(x,y,-n),c]);/* holle punt: rieten dak, torenspits */
+ const koepel=(x,n,r,y,c)=>{bouw.push([new THREE.SphereGeometry(r,10,5,0,Math.PI*2,0,Math.PI/2).translate(x,y,-n),c]);cyl(x,n,r*.12,0,y+r*.95,r*.7,0xd9b23c,5);};
+ const DAK={'Vogel Rok':0x2f5f8f,'Droomvlucht':0x4f6f5a,'Carnaval Festival':0xb5563c,'De Vliegende Hollander':0x6b4a35,'Station De Oost':0x8a4a3c,'Raveleijn':0x8a4a3c},mid=P=>P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);
+ for(const l of DATA.efteling.split('\n')){const [k,nm,a,b]=l.split('|');
+  if(k==='W'){water.push(plat(new THREE.ShapeGeometry(shape(a))));if(/Siervijver|Fantasie/.test(nm)){const P=R(a.split(';')[0]);gras.push(strook([...P,P[0]],.05));}/* open oever */}
+  else if(k==='P'){vlak.push(kleur(plat(new THREE.ShapeGeometry(shape(a))),0x8d9298));
+   /* rijen auto's: lichte strepen om de 32 m, dwars geknipt op de rand (oneven-evenregel) */const P=R(a),lo=Math.min(...P.map(p=>p[1])),hi=Math.max(...P.map(p=>p[1]));for(let n=lo+.016;n<hi;n+=.032){const X=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length];if((p[1]>n)!==(q[1]>n))X.push(p[0]+(n-p[1])/(q[1]-p[1])*(q[0]-p[0]));});X.sort((u,v)=>u-v);for(let i=0;i+1<X.length;i+=2)if(X[i+1]-X[i]>.03)vlak.push(kleur(strook([[X[i]+.012,n],[X[i+1]-.012,n]],.009),0xc9ced3));}}
+  else if(k==='B'){const P=R(b),[mx,mn]=mid(P);gras.push(strook([...P,P[0]],.06));vlak.push(kleur(strook([...P,P[0]],.016),0xd8cdb0));
+   if(nm==='Pagode'){/* tempel op een arm, 45 m hoog (nl.wikipedia); twee keer zo breed getekend, net als de andere herkenningspunten dikker dan echt */cyl(mx,mn,.02,.02,0,.003,0xb8b2a4,14);cyl(mx,mn,.007,.005,.003,.032,0xf0ece2,8);cyl(mx,mn,.026,.026,.034,.002,0xb8372f,14);cyl(mx,mn,.016,.016,.036,.003,0xf0e6cf);cyl(mx,mn,.03,.009,.0385,.003,0xd9a032);cyl(mx,mn,.006,0,.0415,.004,0xd9a032,6);}
+   else if(/Zintuigen/.test(nm)){/* rieten dak met vijf punten; hoogste punt uit OSM */const h=+a/1000,r=.03;for(const [dx,dn,q,t] of [[0,0,1,1],[-.028,.005,.8,.72],[.028,.005,.8,.72],[-.014,-.02,.75,.6],[.016,-.02,.75,.6]])punt(mx+dx,mn+dn,r*q,h*t,dx||dn?0x9c8459:0xa98f60);}
+   else{const h=(+a||9)/1000,s=shape(b);bouw.push([plat(new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false})),0xd9c8a8],[plat(new THREE.ExtrudeGeometry(s,{depth:.0012,bevelEnabled:false})).translate(0,h,0),DAK[nm]||0x7a5a4a]);
+    if(nm==='De Vliegende Hollander')cyl(mx,mn,.006,0,h,.008,0x3b4046,4);}}
+  else if(k==='X'){const [[x,n]]=R(a);gras.push(strook([[x-.04,n],[x+.04,n]],.12));vlak.push(kleur(strook([[x-.026,n],[x+.026,n]],.06),0xd8cdb0));
+   if(nm==='Symbolica'){doos(x,n,.05,.012,.034,0xe6d3b1);doos(x,n,.052,.002,.036,0x3f7f7a,.012);for(const [dx,dn,h] of [[-.024,-.016,.02],[.024,-.016,.02],[-.024,.016,.02],[.024,.016,.02],[0,-.012,.027]]){cyl(x+dx,n+dn,.0045,.0045,0,h,0xe6d3b1);punt(x+dx,n+dn,.006,.012,0x3f7f7a,h);}}
+   else{doos(x,n,.056,.01,.04,0xf0e6cf);koepel(x,n,.011,.01,0x3d8fb0);for(const [dx,dn] of [[-.02,.012],[.02,.012],[-.02,-.012],[.02,-.012]])koepel(x+dx,n+dn,.0055,.01,0xd9b23c);for(const dx of [-.027,.027]){cyl(x+dx,n+.02,.002,.0017,0,.026,0xf0e6cf,6);punt(x+dx,n+.02,.003,.006,0x3d8fb0,.026,6);}}}
+  else if(k==='S'){const P=R(a),c={'Python':0xd2452f,'Baron 1898':0x4a4f55,'Joris en de Draak':0xe3cda0,'De Vliegende Hollander':0x5b6f7a}[nm]||0x3f7fc0,o=[];gras.push(strook(P,.06));vlak.push(kleur(strook(P,.018),0xd8cdb0));
+   for(let i=1;i<P.length;i++){const [ax,an,ah]=P[i-1],[bx,bn,bh]=P[i],L=Math.hypot(bx-ax,bn-an)||1,ux=(bx-ax)/L*.0022,un=(bn-an)/L*.0022,Q=[[ax-un,ah,an+ux],[ax+un,ah,an-ux],[bx+un,bh,bn-ux],[bx-un,bh,bn+ux]],V=[[ax,ah,an],[ax,ah-.0022,an],[bx,bh-.0022,bn],[bx,bh,bn]];for(const q of [Q,V])for(const j of [0,1,2,0,2,3])o.push(q[j][0],q[j][1],-q[j][2]);}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o,3));bouw.push([g,c]);
+   let w=0;for(let i=1;i<P.length;i++){w+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(w>.012&&P[i][2]>.004){w=0;doos(P[i][0],P[i][1],.0009,P[i][2],.0009,nm==='Joris en de Draak'?0xc9ad78:0xe8eaec);}}}}
+ const mat=o=>{const m=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,...o});return m;},M=(g,m,o,nm)=>{const q=new THREE.Mesh(g,m);q.renderOrder=o;q.name=nm;eftGroup.add(q);};
+ const mv=mat({vertexColors:true,depthWrite:false}),mw=mat({color:0x5f9fd8,depthWrite:false});mv.userData.noTree=mw.userData.noTree=2;
+ vlak.unshift(...gras.map(g=>kleur(g,0xb4d391)));/* open terrein rond water, gebouwen en banen: anders verstopt het (te groot getekende) bos alles */
+ M(mergeGeometries(vlak),mv,-.21,'eft-vlak');M(mergeGeometries(water.map(g=>{g=g.toNonIndexed();for(const a of ['normal','uv'])g.deleteAttribute(a);return g;})),mw,-.2,'eft-water');M(vcGeo(bouw),mat({vertexColors:true}),0,'eft-bouw');eftGroup.position.set(cx,0,-cn);}
 const LM_EDGE=new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6});/* 4 dec (#5): gedeeld randmateriaal → flattenGroup voegt samen */
 for(const [t,name,lo,la] of OSM){if(t!=='L'||!LM[name])continue;const [x,n]=proj(+lo,+la);const g=new THREE.Group();LM[name].build(g);
   g.traverse(o=>{if(o.isMesh)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),LM_EDGE));});
   g.position.set(x,0,-n);flattenGroup(g);lmGroup.add(g);
-  {const LL=addLabel(LM[name].icon+' '+name.replace('kathedraal',''),'lm',()=>new THREE.Vector3(x,.26*EXAG+.15,-n),2);LL.isLm=true;}}
+  {const LL=addLabel(LM[name].icon+' '+name.replace('kathedraal',''),'lm',()=>new THREE.Vector3(x,(name==='Efteling'?.03:.26)*EXAG+.15,-n),2);LL.isLm=true;}}/* Efteling: lage gebouwen op ware grootte, dus het label vlak boven het park */
 // Snelwegbruggen over grote rivieren (Christian 21 nov: "bij Maas en Waal mis ik bruggen"): berekend als kruising snelweg × rivier uit de OSM-data.
 // Rivieren zijn in OSM bij bruggen opgeknipt: losse stukken van dezelfde rivier worden eerst verbonden (gat < 0,04°).
 const BRIDGES=(()=>{const big=/^(Maas|Waal|Nederrijn|Lek|Bergsche Maas|Amer|Boven-Rijn|IJssel|Afgedamde Maas|Pannerdensch Kanaal)$/;
@@ -1509,7 +1537,7 @@ function toerScale(){if(!TOER_ON)return;const H=innerHeight,P=document.body.clas
 function setToer(on){TOER_ON=!!on;toerGroup.visible=TOER_ON;const cb=$('optTour');if(cb)cb.checked=TOER_ON;for(const L of TOER_LBL)L.w=0;try{localStorage.setItem('vfr3d_toer',TOER_ON?'1':'0')}catch(_){}}
 $('optTour').onchange=e=>setToer(e.target.checked);
 try{if(/[?&]toerist=1/.test(location.search)||localStorage.getItem('vfr3d_toer')!=='0')setToer(true);/* Christian 5 dec: toeristenmodus standaard aan */}catch(_){}
-$('optRelief').onchange=e=>{RELIEF=e.target.checked;terrSet();};$('optLm').onchange=e=>{LM_ON=e.target.checked;lmGroup.visible=LM_ON;rwGroup.visible=LM_ON;areaGroup.visible=LM_ON;pwGroup.visible=LM_ON;};$('optPw').onchange=e=>{pwGroup.visible=e.target.checked;};$('optRelax').onchange=e=>setRelax(e.target.checked);$('optHC').onchange=e=>{HC=e.target.checked;update();document.body.classList.toggle('hc',HC);for(const L of labels)L.w=0;try{localStorage.setItem('vfr3d_hc',HC?'1':'0')}catch(_){}};
+$('optRelief').onchange=e=>{RELIEF=e.target.checked;terrSet();};$('optLm').onchange=e=>{LM_ON=e.target.checked;lmGroup.visible=eftGroup.visible=LM_ON;rwGroup.visible=LM_ON;areaGroup.visible=LM_ON;pwGroup.visible=LM_ON;};$('optPw').onchange=e=>{pwGroup.visible=e.target.checked;};$('optRelax').onchange=e=>setRelax(e.target.checked);$('optHC').onchange=e=>{HC=e.target.checked;update();document.body.classList.toggle('hc',HC);for(const L of labels)L.w=0;try{localStorage.setItem('vfr3d_hc',HC?'1':'0')}catch(_){}};
 $('optBig').onchange=e=>{document.body.classList.toggle('big',e.target.checked);for(const L of labels)L.w=0;try{localStorage.setItem('vfr3d_big',e.target.checked?'1':'0')}catch(_){}};
 $('btnBig').onclick=()=>{if($('a11y').classList.contains('hidden'))oneMenu('a11y');$('a11y').classList.toggle('hidden');$('a11yBig').checked=$('optBig').checked;$('a11yHC').checked=$('optHC').checked;};$('a11yBig').onchange=e=>{$('optBig').checked=e.target.checked;$('optBig').onchange({target:$('optBig')});};$('a11yHC').onchange=e=>{$('optHC').checked=e.target.checked;$('optHC').onchange({target:$('optHC')});};try{if(localStorage.getItem('vfr3d_hc')==='1'){$('optHC').checked=true;$('optHC').onchange({target:$('optHC')});}}catch(_){}
 try{if(localStorage.getItem('vfr3d_big')==='1'||(localStorage.getItem('vfr3d_big')===null&&parseFloat(getComputedStyle(document.documentElement).fontSize)>18)){$('optBig').checked=true;$('optBig').onchange({target:$('optBig')});}}catch(_){};
@@ -3838,7 +3866,7 @@ const WL={lock:null,busy:false,n:0};setInterval(()=>{const want=MODE==='fly'&&!d
 /* 26 nov (stotter A55, 112 ms bij ▶): shaders van alles wat later pas in beeld komt (doel, schaduw, verre volumes) bij het laden al compileren, ook wat nu verborgen is; anders compileert de GPU midden in de vlucht */
 function warmGPU(){try{/* stotter-d: echt tekenen (1×1 px, alles zichtbaar, geen culling) bij het laden, zodat de GPU-pipelines (ANGLE/Vulkan) al bestaan vóór ▶ */const hid=[],cul=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true;}if(o.frustumCulled){cul.push(o);o.frustumCulled=false;}});try{for(const o of hid.concat(cul))for(const m of [].concat(o.material||[]))for(const k of ['map','alphaMap'])if(m[k]&&m[k].isTexture)renderer.initTexture(m[k]);/* 4 dec (#5): elke textuur vooraf naar de GPU */renderer.setScissorTest(true);renderer.setScissor(0,0,1,1);renderer.render(scene,camera);}finally{renderer.setScissorTest(false);for(const o of hid)o.visible=false;for(const o of cul)o.frustumCulled=true;}}catch(_){}/* review 28 nov: herstel altijd, ook als render gooit */}
 /* 4 dec (#5): eerst alle shaders parallel laten compileren (compileAsync: KHR_parallel_shader_compile, hoofdthread blijft vrij), dán de echte warmGPU-render; het laadscherm wacht hierop (max 4 s) */
-function terrAll(){terrTree(region);terrTree(areaGroup);terrTree(seaGroup);terrTree(rwGroup);terrTree(ribGroup);terrTree(lmGroup);terrTree(pwGroup);terrTree(toerGroup);terrTree(vrpGroup);terrTree(zweefGroup);for(const t of Object.values(TILE_ST))if(t.group)terrTree(t.group);}
+function terrAll(){terrTree(region);terrTree(areaGroup);terrTree(seaGroup);terrTree(rwGroup);terrTree(ribGroup);terrTree(lmGroup);terrTree(pwGroup);terrTree(toerGroup);terrTree(vrpGroup);terrTree(zweefGroup);terrTree(eftGroup);for(const t of Object.values(TILE_ST))if(t.group)terrTree(t.group);}
 function warmAll(done){terrAll();try{forestTick(true);}catch(e){console.warn(e);}let fin=false;const end=()=>{if(fin)return;fin=true;try{warmGPU();}finally{done();}};try{renderer.compile(scene,camera);}catch(_){}end();}
 /* 1 dec (0h stap 3): ook na elke 'Missie klaarzetten' (nieuwe doel-, route- en waarschuwingsobjecten), onder het laadscherm */
 sombAttach();

@@ -4407,6 +4407,33 @@ async def d_glidfields(a):  # #108 (Christian 8 dec: 'Terlet en Malden zien er h
     ok(m[0] < 128 and m[1] < 128, f'bomen op de baan van Malden: {m}'); ok(m[2] > 20, f'geen bos rond Malden (boskaart leeg, test zegt niets): {m}')
 EXTRA_DET.append(('zweefvelden: één look', d_glidfields))
 
+async def d_efteling(a):  # #117 (Christian 9 dec: 'Efteling lijkt niet op de Efteling'). Klassen: generiek kasteel op een kunstmatige schijf, park niet op zijn plek of maat (elke vijver, baan en
+    # parkeerplaats nagemeten tegen data/efteling.txt), te zwaar voor een telefoon, bomen op water/asfalt/onder de baan, knop Landschap laat iets staan
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,bad=[],G=v.scene.getObjectByName('efteling');if(!G)return {bad:['geen park']};const T=v.THREE,[cx,cn]=v.proj(5.0481,51.65),o=k=>G.children.find(c=>c.name==='eft-'+k);
+      if(Math.hypot(G.position.x-cx,G.position.z+cn)>.001)bad.push('park verschoven');if(G.children.length>3)bad.push('draw calls '+G.children.length);
+      let tri=0;G.traverse(c=>{if(c.isMesh){tri+=(c.geometry.index||c.geometry.attributes.position).count/3;if(c.geometry.type==='CircleGeometry')bad.push('schijf')}});if(tri>40000)bad.push('driehoeken '+tri);
+      if(G.scale.x!==1||G.scale.z!==1)bad.push('niet op ware grootte');G.updateMatrixWorld(true);
+      const rc=new T.Raycaster(),hit=(m,x,n)=>{rc.set(new T.Vector3(cx+x/1000,5,-cn-n/1000),new T.Vector3(0,-1,0));const h=rc.intersectObject(m);return h.length?(5-h[0].distance)/G.scale.y*1000:null};
+      const L=v.DATA.efteling.split('\\n').filter(l=>/^[WPBSX]\\|/.test(l)).map(l=>l.split('|')),pt=s=>s.split(';')[0].split(' ').map(p=>p.split(',').map(Number));
+      /* een punt net binnen de rand, ook bij een grillige vijver */const bin=P=>{const ins=(x,n)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>n)!==(P[j][1]>n)&&x<(P[j][0]-P[i][0])*(n-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c;return c};
+        for(let i=0;i<P.length;i++){const [a,b]=[P[i],P[(i+1)%P.length]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<6)continue;for(const s of [1.5,-1.5]){const q=[(a[0]+b[0])/2-(b[1]-a[1])/l*s,(a[1]+b[1])/2+(b[0]-a[0])/l*s];if(ins(...q))return q;}}return null};
+      let n=0;for(const [k,nm,a,b] of L){if(k==='W'||k==='P'){const q=bin(pt(a));if(q){n++;if(hit(o(k==='W'?'water':'vlak'),...q)===null)bad.push(k+' '+nm+' ontbreekt op '+q)}}
+        if(k==='S'){n++;const P=pt(a),i=P.length>>1,A=P[i-1],B=P[i],[x,y,h]=[0,1,2].map(q=>(A[q]+B[q])/2)/* midden van een stuk: precies op het eindpunt mist de straal */;let m=null;for(const [i,j] of [[0,0],[.5,0],[0,.5],[-.5,0],[0,-.5]])m=Math.max(m,hit(o('bouw'),x+i,y+j));if(!m||m<h-3)bad.push('spoor '+nm+' '+m+' i.p.v. '+h)}
+        if(k==='B'){n++;const q=bin(pt(b));if(q&&hit(o('bouw'),...q)===null)bad.push('gebouw '+nm)}}
+      const top=(x,n)=>{let m=0;for(let i=-24;i<=24;i+=1)for(let j=-24;j<=24;j+=1)m=Math.max(m,hit(o('bouw'),x+i,n+j)||0);return m};
+      const pag=top(181,48),huis=top(-305,-55);if(pag<43||pag>48)bad.push('Pagode '+pag);if(huis<36||huis>46)bad.push('Huis v.d. Vijf Zintuigen '+huis);
+      const mx=k=>Math.max(...L.filter(l=>l[0]==='S'&&l[1]===k).flatMap(l=>pt(l[2]).map(p=>p[2])));for(const [k,h] of [['Python',29],['Baron 1898',30],['Joris en de Draak',25]])if(Math.abs(mx(k)-h)>3)bad.push(k+' '+mx(k)+' m i.p.v. '+h);
+      return {bad:bad.slice(0,8),n,tri}}""")
+    ok(not r['bad'] and r['n'] > 100, f'Efteling: {r}')
+    m = await a.ev("""async()=>{const v=window.__vfr,[x,n]=v.proj(5.0481,51.65);v.controls.target.set(x,0,-n);v.camera.position.set(x,2,-n+2);v.controls.update();v.tileTick([x,n]);for(let i=0;i<80;i++){await new Promise(r=>setTimeout(r,250));if(Object.values(v.TILE_ST).every(t=>t.state!=='loading')&&i>8)break;}
+      v.FOREST.dirty=true;v.forestTick();const F=v.FU.uFB.value,px=(a,b)=>{const q=new Uint8Array(4);v.renderer.readRenderTargetPixels(v.FOREST.rt,Math.floor((x+a/1000-F.x)/F.z*1024),Math.floor((n+b/1000-F.y)/F.z*1024),1,1,q);return [q[0],q[2]]};
+      let bos=0;for(let i=-900;i<900;i+=60)for(let j=-900;j<900;j+=60)if(px(i,j)[0]>128)bos++;return {kaal:[['meer',-190,-230],['siervijver',330,60],['parkeren',-480,100],['python',350,-300]].map(([k,i,j])=>[k,...px(i,j)]),bos}}""")
+    ok(all(q[1] < 128 and q[2] < 128 for q in m['kaal']), f'bomen of huizen op water, asfalt of onder de baan: {m}'); ok(m['bos'] > 100, f'geen bos rond de Efteling (boskaart leeg, test zegt niets): {m}')
+    v = await a.ev("""()=>{const v=window.__vfr,o=document.getElementById('optLm'),r=[];for(const on of [false,true]){o.checked=on;o.onchange({target:o});r.push(v.scene.getObjectByName('efteling').visible)}return r}"""); ok(v == [False, True], f'park luistert niet naar Landschap: {v}')
+    await a.shot('efteling')
+EXTRA_DET.append(('Efteling herkenbaar van boven (#117)', d_efteling))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
