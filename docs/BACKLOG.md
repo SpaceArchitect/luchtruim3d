@@ -8,11 +8,11 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **Campagne-PR** afronden (#88b, #44: blik Christian) · 2. **#24** (PR 186 Boyd) · 3. **#25** sonde als lagen, na Christians ja · 4. **#164** Efteling groter? · 5. **#81** testpanel: rest
+1. **Campagne-PR** live (#88b, #44: blik Christian) · 2. **#164** Efteling groter? · 3. **#81** testpanel: rest · 4. **#165** twee tijdelijke obstakels · 5. **#156** tik in ⚙
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
-- **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools en workflows, dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. (Christian 2 dec)
+- **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools en workflows, `?sonde=oud`, dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. (Christian 2 dec)
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
 
 ## P1 — nu
@@ -47,8 +47,6 @@
 
 ### Epic — UX-flow en spel
 - **#88b** · 1 SP · **Campagne: Christians blik** — gebouwd volgens de voorstellen in `docs/ONTWERP-88b.md`: 'Begin hier' op de startpagina voor nieuwe bezoekers, daarna 'Eerste vlucht' (4–5 oefeningen) en dan de eerste missie. Open: Christian bekijkt het in de preview, vóór het live gaat. (Christian 6 dec)
-- **#24** · 5 SP · **"Wat is er veranderd?"** — `build_airspace.py` schrijft per AIRAC de gewijzigde gebieden; eerste bezoek na een nieuwe AIRAC: camera langs elk gebied met één zin. Wordt een stap in #1. Vangnet: nep-diff + lege diff.
-- **#25** · 1 SP · **Sonde als lagen: Christians ja** — gebouwd achter `?sonde=lagen`: per hoogte wat er geldt en wat je doet, in plaats van lijst plus kolom 'Boven de sonde'. Testpanel 24 dec: 8 tegen 4. Na zijn ja: standaard aan, oude lijst en kolom in de kaart weg. Vangnet: d_sonde_lagen. (Christian 1 dec)
 - **#27** · 10 SP · **Toestel = sonde ('Streetview-mannetje')** — toestel neerzetten en overal om je heen kijken; eerst mock/screenshots. (Christian 1 dec)
 - **#33** · 6 SP · **Hangaar** — toestel + livery kiezen (vlieggedrag identiek), livery's vrijspelen met sterren, hoedjes aan/uit.
 - **#78** · 6 SP · **Scorebord uitdaging van vandaag** — nickname per inzending, geen IP's bewaren, woordenlijst LDNOOBW in de Worker + meldknop, missie van de dag vastleggen bij eerste opvraag. Via de Worker van #36. (Christian 5 dec)

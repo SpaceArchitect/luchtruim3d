@@ -88,6 +88,8 @@ if nt < 30: bad += 1; print(f'AFWIJKING   ENR 5.2: maar {nt} TRA/TSA gelezen (op
 from build_vrp import verschil  # 24 dec: VFR-meldpunten van alle velden (AD 2)
 vn, vw, vt = verschil()
 if vn or vw or vt < 40: bad += 1; print(f'AFWIJKING   VFR-meldpunten: {vt} in de AIP, nieuw of gewijzigd {vn}, vervallen {vw}')
+wz = open(os.path.join(ROOT, 'data', 'wijzigingen.txt'), encoding='utf-8').read().split('|')[1]  # #24: 'Wat is er veranderd?' hoort bij de AIRAC die nu geldt
+if wz not in meta: bad += 1; print(f'AFWIJKING   data/wijzigingen.txt is van AIRAC {wz} → tools/airac_diff.py, en tijden/frequenties als hand-regel (tools/aip_changes.py)')
 import build_obstakels  # #166: hoge obstakels (ENR 5.4)
 on, ow, ot = build_obstakels.verschil()
 if on or ow or ot < 350: bad += 1; print(f'AFWIJKING   obstakels ENR 5.4: {ot} in de AIP, nieuw of gewijzigd {len(on)}, vervallen {len(ow)} → tools/build_obstakels.py --write')
