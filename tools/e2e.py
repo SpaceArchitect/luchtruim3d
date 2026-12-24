@@ -2850,7 +2850,11 @@ async def d_tilt_analog(a):  # Christian 21 nov: geleidelijke bocht/klim i.p.v. 
         rates.append(((h1 - h0 + 540) % 360) - 180)
     ok(0 < rates[0] < rates[1] * 0.7, f'draaisnelheid niet evenredig: 14°→{rates[0]:.1f}°, 34°→{rates[1]:.1f}°')
 
-async def d_missions(a):  # Christian 21 nov: interessantere missies; elk rond een echt conflict, oplosbaar, met les achteraf
+async def d_missions(a):
+    async with a.ongetekend(): await _missions(a)
+    await a.shot('missions')
+
+async def _missions(a):  # Christian 21 nov: interessantere missies; elk rond een echt conflict, oplosbaar, met les achteraf
     await a.hit('#modal [data-ac=glider]'); await a.frames(3)
     ms = await a.ev('()=>window.__vfr.MISSIONS.map(m=>({id:m.id,ac:m.ac,legs:m.legs.length,st:window.__vfr.misStart(m)}))')
     ok(len(ms) >= 6, f'te weinig missies: {len(ms)}')
@@ -2875,9 +2879,8 @@ async def d_missions(a):  # Christian 21 nov: interessantere missies; elk rond e
     for m in ms:
         if m['ac'] != 'balloon': continue
         plan = await a.ev('''(id)=>{const v=window.__vfr,m=v.MISSIONS.find(x=>x.id===id),st=v.misStart(m),L={};for(const f of v.TASKF)if(f.t==="L")L[f.name]=f.pts[0];
-          const g=v.MPT()[m.legs[0]];const W=v.windAt;return v.balloonPlan(st.x,st.n,g,Math.hypot(g[0]-st.x,g[1]-st.n))}''', m['id'])
+          const g=v.MPT()[m.legs[0]],W0=v.WIND;v.WIND=m.wind||null;/* wind van deze missie, zoals misStart: anders bleef de zijwind van de vorige staan (#44) */try{return v.balloonPlan(st.x,st.n,g,Math.hypot(g[0]-st.x,g[1]-st.n),st.alt)}finally{v.WIND=W0}}''', m['id'])
         ok(plan or m['id'] == 'boost', f'ballonmissie {m["id"]}: geen hoogteplan haalt het doel')
-    await a.shot('missions')
 
 async def d_tilt_rotate_real(a):  # Christian 21 nov: het draaimoment staand↔liggend; echte draai, vertraagde schermstand, trillende hand
     if not a.touch or a.form == 'p7l': return
