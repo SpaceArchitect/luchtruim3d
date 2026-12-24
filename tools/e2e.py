@@ -2084,6 +2084,25 @@ async def d_vrp(a):  # 24 dec: VFR-meldpunten van alle velden (AD 2). Klassen: (
     t = await a.ev("()=>[...document.querySelectorAll('.lbl.vrp')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.textContent)"); ok(any('SIERRA' in x for x in t), f'label SIERRA bij Maastricht niet te zien: {t}'); await a.shot('vrp')
 EXTRA_DET.append(('VFR-meldpunten van alle velden', d_vrp))
 
+async def d_obstakels(a):  # #166: hoge obstakels (ENR 5.4). Klassen: (1) melding vóór je er bent, alleen als je te laag vliegt, één keer per nadering, ook voor de ballon (die drijft, niet zijn neus achterna); (2) planner en start mijden ze;
+    # (3) routebriefing en sonde noemen ze met de top; (4) hooguit één tekenobject; (5) windpark: ook tussen de molens.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,o={},T=v.OB.find(q=>q.id==='100'),S=v.OB.find(q=>q.id==='171');o.n=v.OB.length;o.top=[T.top,S.top];let k=0;v.scene.traverse(q=>{if(q.name==='obstakels')k++});o.k=k;
+      const W=v.OB.find(q=>q.soort==='windpark'&&q.pts.length>=3),m=[(W.pts[0][0]+W.pts[1][0])/2,(W.pts[0][1]+W.pts[1][1])/2];o.w=v.obDist(W,...m);
+      const P=[];for(let k=-20;k<=20;k++)P.push({x:T.x+.3,n:T.n+k*.25,d:(k+20)*.25,nl:true,col:[]});const f=alt=>{const R=v.rbAnalyze(P.map(p=>({...p})),alt,'motor');return (R.items||R).filter(i=>i.key==='OB100').map(i=>v.gCat(i).v+' | '+v.gAction(i)+' | '+i.txt.replace(/<[^>]+>/g,''))};o.rb=[f(1000),f(2500)];
+      v.PROBE.x=T.x+.2;v.PROBE.n=T.n;v.PROBE.user=true;v.showProbe();o.sonde=document.getElementById('info').textContent;
+      const R=v.planRoute([T.x,T.n-7],[T.x,T.n+7],1000,{ac:'motor'});o.route=R?Math.min(...R.slice(1).map((p,i)=>{const a=R[i];let d=9;for(let t=0;t<=1;t+=.05)d=Math.min(d,Math.hypot(a.x+(p.x-a.x)*t-T.x,a.n+(p.n-a.n)*t-T.n));return d})):null;o.vrij=v.misFree(T.x+.5,T.n,1000);return o}""")
+    ok(r['n'] > 380 and r['top'] == [1234, 1033] and r['k'] == 1 and r['w'] < .05, f"obstakeldata: {r['n']} {r['top']} {r['k']} {r['w']}")
+    ok(len(r['rb'][0]) == 1 and '1234 ft' in r['rb'][0][0] and 'eromheen' in r['rb'][0][0] and not r['rb'][1], f"routebriefing: {r['rb']}"); ok('Toren Lopik' in r['sonde'] and '1234 ft' in r['sonde'], f"sonde: {r['sonde'][:200]}"); ok(not r['vrij'], 'start vlak naast de toren')
+    ok(r['route'] is None or r['route'] > .55, f"planner gaat langs de toren op {r['route']} km")
+    for ac, alt, want in (('motor', 1000, True), ('motor', 1800, False), ('balloon', 1000, True)):
+        await a.fly(ac); await a.ev('()=>{const v=window.__vfr;v.misTimeOff();v.WIND=null}')
+        q = await a.ev("""([alt])=>new Promise(res=>{const v=window.__vfr,T=v.OB.find(q=>q.id==='100'),b=v.ACTYPE==='balloon',h=b?(v.windAt(alt).from+180)%360:0,R=h*Math.PI/180;v.PAUSED=true;Object.assign(v.PLANE,{x:T.x-Math.sin(R)*2.4,n:T.n-Math.cos(R)*2.4,alt,hdg:b?(h+90)%360:h,bank:0,pitch:0,vs:0,heat:0});
+          v.WARNED.clear();for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.WARNED.add('BUILT');v.GOAL=null;v.NOTICE='';v.PAUSED=false;let k=0;const f=()=>{if(v.PAUSED||++k>40)res([v.PAUSED,(v.NOTICE||'').replace(/<[^>]+>/g,''),Math.hypot(v.PLANE.x-T.x,v.PLANE.n-T.n)]);else requestAnimationFrame(f)};requestAnimationFrame(f)})""", [alt])
+        got = bool(q[0]) and 'Toren Lopik' in q[1]; ok(got == want, f'{ac} op {alt} ft: melding {got}, verwacht {want}: {q}')
+        if want: ok(q[2] > .6 and '1234 ft' in q[1], f'{ac}: te laat of zonder top: {q}')
+EXTRA_DET.append(('hoge obstakels uit ENR 5.4 (#166)', d_obstakels))
+
 async def d_sonde_lagen(a):  # #25: sonde als lagen (?sonde=lagen). Klassen: (1) de lagen sluiten aan van grond tot 10.000 ft, overal in Nederland; (2) laag en regel erboven ('vrij tot') spreken elkaar niet tegen;
     # (3) elke laag zegt wat je doet; (4) tikken klapt open en toont elk gebied van die laag; (5) paneel past, zonder horizontaal scrollen, tikdoel ≥ 44 px; (6) zonder parameter verandert er niets.
     ok(await a.ev("()=>!document.body.classList.contains('sondeV')"), 'lagen staan aan zonder parameter')
