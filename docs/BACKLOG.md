@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **Campagne-PR** live (#88b, #44: blik Christian) · 2. **#164** Efteling groter? · 3. **#81** testpanel: rest · 4. **#165** twee tijdelijke obstakels · 5. **#156** tik in ⚙
+1. **PR 211** live na de UX-testen (#167, #168, #88b, #44) · 2. **#54** refactor, eerste twee modules · 3. **#164** Efteling groter? · 4. **#81** testpanel: rest · 5. **#165** twee tijdelijke obstakels
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -16,6 +16,7 @@
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
 
 ## P1 — nu
+- **#54** · 8 SP · **Refactor stap 2: ES-modules** — `index.html` (700 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Eerst direct na de livegang van PR 211 (±3 SP, eigen publicatie, niets zichtbaars): gebiedsblok + meldingen, en kaartbediening. Daarna sim, render, ui en missies, één per keer. Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
 ### Bugs
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
@@ -65,7 +66,6 @@
 
 ## P3 — koers en groter werk
 - **#143** · 3 SP · **Sturen met de muis (desktop)** — naast de pijltjes: muis = stuur, toetsen voor opties. Eerst varianten (UX-TESTEN). (Maxwell 17 dec)
-- **#54** · 8 SP · **Refactor stap 2: ES-modules** — `js/`-modules (sim, render, ui, missies, meldingen), native `type="module"`, geen bundler; per module wanneer een story dat deel raakt. Vangnet: suite groen per stap.
 - **#100** · 4 SP · **Akkers en grasland uit OSM** — lage prio ('biljardbord is prima'): echte percelen (farmland/meadow/orchard) per tegel, gedempt. Eerst grootte meten. Vangnet: d_landcover. (Christian 8 dec)
 - **#47** · 5 SP · **Transition level uit het actuele weer** — TA 3500 ft VFR, TL ≥ 4000 ft elk uur (ENR 1.7). Te verifiëren: tabel QNH → TL en een loginvrije QNH-bron. (Christian 28 nov)
 - **#49** · 5 SP · **Ballon realistischer** — traagheid (±10 s vertraging), planner rekent ermee; spike AIP/SERA over ballonvaren en dagdeel. Vangnet: alle ballonmissies gehaald.

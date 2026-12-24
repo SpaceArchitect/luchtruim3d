@@ -17,7 +17,7 @@
 - Antwoord van Tim over de kaartlink (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
-1. UX-testen op PR 211, mét #167 en #168. 2. Bevindingen verwerken, dan live. 3. #164. 4. #81. 5. #165.
+1. UX-testen op PR 211, mét #167 en #168. 2. Bevindingen verwerken, dan live. 3. #54: eerste twee modules (gebiedsblok + meldingen, kaartbediening). 4. #164. 5. #81. 6. #165.
 
 ## Werkwijze
 - Concept-PR's draaien geen testpoort: start `tests.yml` handmatig op de branch (workflow_dispatch).
