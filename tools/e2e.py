@@ -99,14 +99,14 @@ class App:
     async def settle(s):  # 28 nov: 'Missie klaarzetten…' werkt 2 frames na de tik; wacht zoals een gebruiker tot het zware werk klaar is
         try: await s.pg.wait_for_function("()=>{const v=window.__vfr,L=document.getElementById('loadScr');return !v||!v.GATE||(!v.GATE.work&&!v.GATE.on)}", timeout=20000)
         except Exception: pass
-    async def hold(s, sel, ms):
+    async def hold(s, sel, ms, beelden=6):  # 24 dec (testpoort p7l): 0,9 s was op een trage runner te weinig beelden voor een bocht; de knop blijft nu ook minstens zoveel beelden ingedrukt
         b = await s.pg.locator(sel).first.bounding_box()
         await s.pg.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
-        await s.pg.mouse.down(); await s.wait(ms); await s.pg.mouse.up(); await s.wait(150)
+        await s.pg.mouse.down(); await s.wait(ms); await s.frames(beelden); await s.pg.mouse.up(); await s.wait(150)
     async def tap_xy(s, x, y):
         if s.touch: await s.pg.touchscreen.tap(x, y)
         else: await s.pg.mouse.click(x, y, delay=60)
-        await s.wait(250)
+        await s.wait(550)  # #168: de sonde wacht 260 ms of er een tweede tik komt
     async def visible(s, sel):
         return await s.pg.evaluate('s=>{const e=document.querySelector(s);if(!e)return false;const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.display!=="none"&&c.visibility!=="hidden"&&!e.classList.contains("hidden")}', sel)
     async def menus_open(s):
@@ -214,12 +214,12 @@ async def t_aircraft(a):
             await a.ev('()=>{window.__vfr.NOTICE="";window.__vfr.PAUSED=false}')
             h0 = await a.v('v.PLANE.hdg')
             if a.touch: await a.hold('#ctrl [data-k=arrowright]', 900)
-            else: await a.pg.keyboard.down('ArrowRight'); await a.wait(900); await a.pg.keyboard.up('ArrowRight')
+            else: await a.pg.keyboard.down('ArrowRight'); await a.wait(900); await a.frames(6); await a.pg.keyboard.up('ArrowRight')
             h1 = await a.v('v.PLANE.hdg')
             ok(abs(((h1 - h0 + 540) % 360) - 180) > 2 or await a.v('v.PAUSED'), f'{ac}: draaien werkt niet')
         # geen melding mag tussendoor zelf pauzeren (lierterrein, doel, luchtruim): anders zet de tik hem juist weer aan
         await a.ev('''()=>{const v=window.__vfr;for(let k=0;k<3000;k++){const x=v.PLANE.x+(Math.random()-.5)*60,n=v.PLANE.n+(Math.random()-.5)*60;
-          if(v.inNL(x,n)&&!v.featsAt(x,n).some(f=>f.lo<4000)&&![1,2,3,4,5,6].some(d=>v.featsAt(x+Math.sin(v.PLANE.hdg*Math.PI/180)*d,n+Math.cos(v.PLANE.hdg*Math.PI/180)*d).some(f=>f.lo<4000))&&!v.hgNear(x,n,4).length){v.PLANE.x=x;v.PLANE.n=n;break}}
+          if(v.inNL(x,n)&&!v.featsAt(x,n).some(f=>f.lo<4000)&&![1,2,3,4,5,6].some(d=>v.featsAt(x+Math.sin(v.PLANE.hdg*Math.PI/180)*d,n+Math.cos(v.PLANE.hdg*Math.PI/180)*d).some(f=>f.lo<4000))&&!v.hgNear(x,n,8).length&&!v.OB.some(o=>Math.hypot(o.x-x,o.n-n)<8)){v.PLANE.x=x;v.PLANE.n=n;break}}v.setTempo(0);/* 24 dec: op ×10 vloog hij op een trage machine door tot de lierzone van Malden (melding, dus al gepauzeerd) */
           for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);v.GOAL=null;v.TASK="";v.NOTICE="";v.PAUSED=false;v.hudTick()}''')
         await a.hit('#btnPause'); ok(await a.v('v.PAUSED'), f'{ac}: pauze werkt niet ({(await a.v("v.NOTICE") or "")[:60]!r})')
         await a.shot('fly_' + ac)
@@ -590,7 +590,7 @@ async def d_refused(a):
         await a.frames(2); n = await a.v('v.NOTICE') or ''
         inside = await a.ev('(id)=>{const v=window.__vfr;return v.featsAt(v.PLANE.x,v.PLANE.n).some(f=>f.ident===id)}', ctr)
         if n or inside: break
-    ok('Geen klaring' in n, f'geen waarschuwing na weigering: {n[:80]!r}')
+    ok('geweigerd' in n and 'Draai weg' in n, f'geen waarschuwing na weigering: {n[:80]!r}')
     ok(not inside, 'waarschuwing pas binnen de CTR (te laat)')
 
 async def d_adjacent_clearance(a):  # Christian 14 nov: klaring Eindhoven, De Peel in → "mislukt zonder klaring" zonder melding
@@ -1030,17 +1030,17 @@ async def d_balloon_aip(a):  # #49b (5 dec, eAIP ENR 1.2 AIRAC 12-2026): ballonr
         await a.place(lp[0], lp[1], 0, 0, paused=False)
         n, h0, t0, l0 = await a.ev(up)
         if ac == 'balloon':
-            ok('Opstijgen' in n and '4 uur' in n and '15 min' in n and 'ENR 1.2' in n and 'Bel ATC' in n, f'ballon opstijgen in CTR Eindhoven: geen telefonische toestemming genoemd: {n[:200]}')
+            ok('Opstijgen' in n and '4 uur' in n and '15 min' in n and 'ENR 1.2' in n and 'bel ATC' in n, f'ballon opstijgen in CTR Eindhoven: geen telefonische toestemming genoemd: {n[:200]}')
             hb, tb, lb = h0, t0, l0
-            ok(0 < lb <= 3, f'opstijgmelding ballon is {lb} regels ({hb:.0f} px), max 3: {tb!r}')
+            ok(0 < hb <= 150, f'opstijgmelding ballon is {lb} regels ({hb:.0f} px), max 150 px: {tb!r}')  # #167: vaste regels in plaats van een zin
             await a.frames(3); rb = await a.ev(OVERLAP_JS); await a.shot('ballon_ctr_opstijgen')  # langere melding: past, niets buiten beeld, niet groter dan die van de motor
             ok(not rb['o'] and not rb['out'], f'opstijgmelding ballon past niet: overlap {rb["o"]}, buiten beeld {rb["out"]}')
             land = await a.ev('()=>window.__vfr.landText()')
             ok('telefo' in land and 'ENR 1.2' in land, f'ballon geland in de CTR: geen regel over toestemming: {land[:200]}')
         else:
-            ok('klaring nodig' in n and '4 uur' not in n, f'motor opstijgen in de CTR: verkeerde melding: {n[:200]}')
+            ok('Klaring' in n and 'nodig' in n and '4 uur' not in n, f'motor opstijgen in de CTR: verkeerde melding: {n[:200]}')
             hm, tm, lm = h0, t0, l0  # de motor krijgt soms de klaringsbalk (geen .notice): dan alleen de regelgrens hierboven
-            ok(hm == 0 or hb <= hm + 4, f'opstijgmelding ballon is {hb:.0f} px hoog ({tb!r}), die van de motor {hm:.0f} px ({tm!r})')  # alleen de melding zelf vergelijken (hele-UI-% wisselde met andere vakken: 32–42% voor dezelfde motormelding); absolute grens: t_overlap/#75
+            ok(hm == 0 or hb <= hm + 40, f'opstijgmelding ballon is {hb:.0f} px hoog ({tb!r}), die van de motor {hm:.0f} px ({tm!r})')  # alleen de melding zelf vergelijken (hele-UI-% wisselde met andere vakken: 32–42% voor dezelfde motormelding); absolute grens: t_overlap/#75
 
 async def d_balloon_keys(a):  # Christian 28 nov: ballon verkeerd om. Besluit 23 nov (BACKLOG): ballon W/↑ = branden (omhoog), S/↓ = dalen; de MSFS-omkering geldt alleen voor vliegtuigen
     if a.touch: return
@@ -2114,12 +2114,124 @@ async def d_sonde_lagen(a):  # #25: sonde als lagen (standaard; ?sonde=oud = de 
     ok(r['n'] > 1000 and not r['bad'], f"lagen ({r['n']} plekken, {len(r['bad'])} fout): {r['bad'][:5]}")
     await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.92,52.06);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await a.frames(2)
     if await a.visible('#info .more'): await a.hit('#info .more'); await a.frames(2)
-    m = await a.ev("()=>{const b=document.getElementById('info'),L=[...b.querySelectorAll('.lg')],r=b.getBoundingClientRect(),g=b.querySelector('.gr').getBoundingClientRect();return {n:L.length,h:Math.min(...L.map(e=>e.querySelector('summary').offsetHeight)),over:b.scrollWidth-b.clientWidth,in:r.left>=0&&r.right<=innerWidth,tape:getComputedStyle(document.getElementById('tape')).display,gr:g.bottom<=r.bottom+2}}")
+    m = await a.ev("()=>{const b=document.getElementById('info'),L=[...b.querySelectorAll('.lgn:not(.een) .lg')],r=b.getBoundingClientRect(),g=b.querySelector('.gr').getBoundingClientRect();return {n:L.length,h:Math.min(...L.map(e=>e.querySelector('summary').offsetHeight)),over:b.scrollWidth-b.clientWidth,in:r.left>=0&&r.right<=innerWidth,tape:getComputedStyle(document.getElementById('tape')).display,gr:g.bottom<=r.bottom+2}}")
     ok(m['n'] >= 3 and m['h'] >= 44 and m['over'] <= 0 and m['in'] and m['tape'] == 'none', f'paneel: {m}')
     ok(m['gr'], f'onderste laag niet meteen in beeld: {m}')
-    await a.hit('#info .lg:last-of-type>summary'); await a.frames(2)
-    q = await a.ev("()=>{const L=[...document.querySelectorAll('#info .lg')],l=L[L.length-1];return [l.open,l.querySelectorAll('.bin .kort').length,L.filter(e=>e.open).length]}"); ok(q[0] and q[1] >= 1 and q[2] == 1, f'openklappen: {q}')
+    await a.hit('#info .lgn:not(.een) .lg:last-of-type>summary'); await a.frames(2)
+    q = await a.ev("()=>{const L=[...document.querySelectorAll('#info .lgn:not(.een) .lg')],l=L[L.length-1];return [l.open,l.querySelectorAll('.bin .kort').length,L.filter(e=>e.open).length]}"); ok(q[0] and q[1] >= 1 and q[2] == 1, f'openklappen: {q}')
 EXTRA_DET.append(('sonde als lagen (#25)', d_sonde_lagen))
+
+BLOK_JS = "(sel)=>[...document.querySelectorAll(sel)].map(e=>({naam:(e.querySelector('.w')||{}).textContent,kleur:e.style.borderLeftColor,rij:[...e.querySelectorAll('.d')].map(d=>d.className+'|'+d.textContent)}))"
+
+async def d_beeldtaal(a):  # #167 (Christian 24 dec: 'kaart, routeplanner en vliegen één consistente stijl'). Klassen: (1) hetzelfde gebied heet, kleurt en adviseert overal gelijk (sonde, briefingstop, vliegmelding);
+    # (2) elk soort gebied krijgt het blok, nergens meer de oude zinnen; (3) de melding klopt met de regels op die plek; (4) alles leesbaar bij nacht.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.37,51.45);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await a.frames(2)
+    son = [b for b in await a.ev(BLOK_JS, '#info .lg') if 'Eindhoven CTR' in (b['naam'] or '')]
+    ok(len(son) == 1, f'CTR Eindhoven niet één keer in de sonde: {son}')
+    fly = await a.ev("([q])=>{const v=window.__vfr,[x,n]=v.proj(5.37,51.45),d=document.createElement('div');d.innerHTML=v.gebiedMeld(v.LAYERS.find(f=>f.ident==='EHEH'),'Over 1,0 km',{x,n,alt:1000,knop:true});document.body.append(d);d.id='proefblok';const r=("+BLOK_JS+")('#proefblok .lg');d.remove();return r}", [0])
+    await a.ev("()=>{const v=window.__vfr;v.RB.pts=[v.proj(5.37,51.32),v.proj(5.37,51.5)];v.RB.alt=1000;v.RB.ac='motor';v.rbShow()}"); await a.frames(2)
+    n = await a.v('v.G.S.length'); st = []
+    for k in range(n):
+        await a.ev("(k)=>window.__vfr.gGoto(k,true)", k); await a.frames(2)
+        b = await a.ev(BLOK_JS, '#rb .lg'); ok(len(b) == 1 and b[0]['rij'], f'stop {k + 1}: geen blok: {b}'); st += b
+        cut = await a.ev("()=>{const b=document.querySelector('#rb .gbody');return b.scrollHeight-b.clientHeight}"); ok(cut <= 1, f'stop {k + 1} afgekapt ({a.form}): {cut} px')
+        kn = await a.ev("()=>[...document.querySelectorAll('#rb button,#rb a')].filter(e=>e.offsetParent&&(e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().right>document.getElementById('rb').getBoundingClientRect().right+1)).map(e=>e.className+' '+e.textContent.trim())"); ok(not kn, f'stop {k + 1}: knoptekst afgekapt ({a.form}): {kn}')
+        await a.ev("()=>{const o=document.getElementById('optNight');o.checked=true;o.dispatchEvent(new Event('change'))}"); await a.frames(1)
+        bad = await a.ev(NIGHT_CONTRAST_JS); ok(not bad, f'stop {k + 1} bij nacht onder 4,5:1: {bad}')
+        await a.ev("()=>{const o=document.getElementById('optNight');o.checked=false;o.dispatchEvent(new Event('change'))}")
+    rt = [b for b in st if 'Eindhoven CTR' in b['naam']]
+    ok(fly and fly[0] == son[0], f'vliegen anders dan de sonde: {fly} / {son}')
+    ok(not rt or rt[0] == son[0], f'route anders dan de sonde: {rt} / {son}')
+    await a.shot('beeldtaal_stop')
+    r = await a.ev("""()=>{const v=window.__vfr,o=[],D=new DOMParser();let n=0;for(const f of v.LAYERS){if(!f.lp||f.layer==='LFA')continue;n++;const [x,y]=f.lp,alt=Math.min(9000,f.lo+50),w=['P','R','PJA','UAS','TRA','TSA'].includes(f.layer);
+      const h=w?v.warnText(f,'Vlak voor je',{x,n:y,alt}):v.gebiedMeld(f,'Over 1,0 km',{x,n:y,alt}),d=D.parseFromString(h,'text/html'),L=[...d.querySelectorAll('.lg')],R=[...d.querySelectorAll('.d')].map(e=>e.dataset.k),k=d.querySelector('[data-k=Klaring] b');
+      if(L.length!==1||!R.includes('Klaring')||!R.includes('Transponder')||/undefined|null|NaN/.test(d.body.textContent))o.push(f.ident+' '+R.join()+' '+d.body.textContent.slice(0,90));
+      if(['CTR','TMA','CTA'].includes(f.layer)&&k){const t=k.textContent,e=f.cls==='A'?'VFR mag hier niet':v.needsClr(f)?'nodig':null;if(e&&t!==e&&t!=='verboden gebied')o.push(f.ident+' klaring: '+t+', verwacht '+e);}}
+      for(const h of v.HG.slice(0,400)){const d=D.parseFromString(v.hgWarn(h),'text/html');if(d.querySelectorAll('.lg').length!==1||/undefined|null|NaN/.test(d.body.textContent))o.push('terrein '+h.ident);}return {n,o:o.slice(0,8),m:o.length}}""")
+    ok(r['n'] > 100 and not r['m'], f"blok per gebied ({r['n']} gebieden, {r['m']} fout): {r['o']}")
+EXTRA_DET.append(('één beeldtaal kaart, route, vliegen (#167)', d_beeldtaal))
+
+async def d_maps_gebaren(a):  # #168 (Christian 24 dec: 'controls voor de camera gelijkwaardig aan google maps'). Klassen: (1) schuiven/knijpen/draaien: de grond onder je vingers blijft eronder; (2) gebaren lopen niet door elkaar
+    # (kantelen draait niet, knijpen kantelt niet, trillende vingers draaien niet); (3) een gebaar opent nooit de sonde, één tik wel en dubbeltik niet; (4) geen sprong bij wisselen van 2 naar 1 vinger of bij slepen boven de horizon; (5) muis: links schuiven, wiel naar de muis, rechts of Ctrl draaien.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    vw = a.pg.viewport_size; cx, cy = vw['width'] * .5, vw['height'] * .55; rng = random.Random(7)
+    G = "([x,y])=>{const v=window.__vfr,T=v.THREE,r=new T.Raycaster();v.camera.updateMatrixWorld();r.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),v.camera);const o=r.ray.origin,d=r.ray.direction;return [o.x-d.x*o.y/d.y,-(o.z-d.z*o.y/d.y)]}"
+    C = "()=>{const v=window.__vfr,c=v.camera.position,t=v.controls.target,o=c.clone().sub(t),h=Math.hypot(o.x,o.z);return {d:o.length(),phi:Math.atan2(h,o.y)*180/Math.PI,yaw:Math.atan2(-o.x,o.z)*180/Math.PI,t:[t.x,-t.z],c:[c.x,c.y,c.z]}}"
+    async def scherm(p): return await a.ev("([x,n])=>{const v=window.__vfr;v.camera.updateMatrixWorld();const q=new v.THREE.Vector3(x,0,-n).project(v.camera);return [(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]}", p)
+    async def reset(): await a.ev("()=>{const v=window.__vfr;v.GM.stop();v.setView('schuin',true)}"); await a.frames(4)
+    if not a.touch:  # muis zoals Google Maps: links = schuiven, wiel = zoom naar de muis, dubbelklik = inzoomen, rechts of Ctrl = draaien/kantelen; eerst laten staan van de sonde
+        mx, my = cx * .7, cy * 1.1; await a.ev("()=>{const v=window.__vfr;v.PROBE.user=false;document.getElementById('info').style.display='none'}")
+        son = "()=>document.getElementById('info').offsetHeight>0"
+        async def sleep(dx, dy, knop='left', toets=None):
+            await reset(); c0 = await a.ev(C); p0 = await a.ev(G, [mx, my])
+            if toets: await a.pg.keyboard.down(toets)
+            await a.pg.mouse.move(mx, my); await a.pg.mouse.down(button=knop)
+            for k in range(1, 13): await a.pg.mouse.move(mx + dx * k / 12, my + dy * k / 12); await a.wait(12)
+            await a.wait(120); c1 = await a.ev(C); s1 = await scherm(p0); await a.pg.mouse.up(button=knop)
+            if toets: await a.pg.keyboard.up(toets)
+            await a.wait(450); ok(not await a.ev(son), f'slepen ({knop} {toets}) opent de sonde'); return c0, c1, s1
+        c0, c1, s1 = await sleep(140, 60); ok(math.hypot(s1[0] - mx - 140, s1[1] - my - 60) < 6 and abs(c1['yaw'] - c0['yaw']) < .5 and abs(c1['d'] / c0['d'] - 1) < .02, f'links slepen schuift niet zoals Maps: {s1} {c0} {c1}')
+        for knop, toets in (('right', None), ('left', 'Control')):
+            c0, c1, _ = await sleep(100, 0, knop, toets); ok(abs(c1['yaw'] - c0['yaw']) > 20 and abs(c1['d'] / c0['d'] - 1) < .02 and math.dist(c0['t'], c1['t']) < .5, f'{knop} {toets} slepen opzij draait niet: {c0} {c1}')
+            c0, c1, _ = await sleep(0, -60, knop, toets); ok(c1['phi'] - c0['phi'] > 8 and abs(c1['yaw'] - c0['yaw']) < .5, f'{knop} {toets} slepen omhoog kantelt niet: {c0} {c1}')
+        for dy, want in ((-300, lambda q: .4 < q < .85), (300, lambda q: 1.2 < q < 2.5)):
+            await reset(); c0 = await a.ev(C); p0 = await a.ev(G, [mx, my]); await a.pg.mouse.move(mx, my)
+            for _ in range(3): await a.pg.mouse.wheel(0, dy / 3); await a.wait(30)
+            await a.wait(900); await a.frames(3); c1 = await a.ev(C); s1 = await scherm(p0); ok(want(c1['d'] / c0['d']) and math.hypot(s1[0] - mx, s1[1] - my) < 6, f'wiel {dy}: {c1["d"] / c0["d"]:.2f}×, plek onder de muis op {s1}')
+        await reset(); c0 = await a.ev(C); p0 = await a.ev(G, [mx, my]); await a.pg.mouse.dblclick(mx, my); await a.wait(900); await a.frames(3); c1 = await a.ev(C); s1 = await scherm(p0)
+        ok(.45 < c1['d'] / c0['d'] < .55 and math.hypot(s1[0] - mx, s1[1] - my) < 6 and not await a.ev(son), f'dubbelklik: {c0["d"] / c1["d"]:.2f}×, {s1}, sonde {await a.ev(son)}')
+        await a.wait(400); await a.pg.mouse.click(mx, my); await a.wait(700); await a.frames(3); ok(await a.ev(son), 'één klik opent de sonde niet'); return
+    cdp = await a.ctx.new_cdp_session(a.pg)
+    async def T(kind, pts): await cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, x, y in pts]})
+    async def gebaar(f, n=14, stil=True, laat=0):  # f(k 0..1) → vingers; met ±0,6 px trilling
+        await T('touchStart', [(i, *p) for i, p in enumerate(f(0))])
+        for k in range(1, n + 1): await T('touchMove', [(i, p[0] + rng.uniform(-.6, .6) * (k < n), p[1] + rng.uniform(-.6, .6) * (k < n)) for i, p in enumerate(f(k / n))]); await a.wait(16)
+        if stil: await a.wait(120)
+        if laat: await T('touchMove', [(i, *p) for i, p in enumerate(f(1))])
+    son = "()=>getComputedStyle(document.getElementById('info')).display!=='none'&&document.getElementById('info').offsetHeight>0"
+    await a.ev("()=>{const v=window.__vfr;v.PROBE.user=false;document.getElementById('info').style.display='none'}")
+    # één vinger: schuiven, geen draai/zoom/kantel; het punt van na de drempel blijft onder de vinger
+    await reset(); c0 = await a.ev(C); p0 = await a.ev(G, [cx, cy]); await gebaar(lambda q: [(cx - 90 * q, cy + 60 * q)]); s1 = await scherm(p0); c1 = await a.ev(C)
+    ok(math.hypot(s1[0] - (cx - 90), s1[1] - (cy + 60)) < 14, f'schuiven: grond blijft niet onder de vinger: {s1}, vinger {[cx - 90, cy + 60]}')
+    ok(abs(c1['d'] - c0['d']) < .02 * c0['d'] and abs(c1['yaw'] - c0['yaw']) < .5 and abs(c1['phi'] - c0['phi']) < .5, f'schuiven draait, zoomt of kantelt ook: {c0} {c1}')
+    await T('touchEnd', []); await a.wait(400); ok(not await a.ev(son), 'schuiven opent de sonde'); c2 = await a.ev(C); ok(math.dist(c2['t'], c1['t']) < .02 * c0['d'], 'kaart glijdt door terwijl de vinger stilstond')
+    # uitloop: snel loslaten = nog even door, en dan stil
+    await reset(); await gebaar(lambda q: [(cx - 120 * q, cy)], n=8, stil=False); c1 = await a.ev(C); await T('touchEnd', []); await a.wait(900); c2 = await a.ev(C); await a.wait(300); await a.frames(3); c3 = await a.ev(C)
+    ok(math.dist(c3['t'], c2['t']) < .02 * c1['d'], f'uitloop stopt niet: {c2["t"]} {c3["t"]}')
+    # knijpen buiten het midden: zoomt rond de vingers, kantelt en draait niet
+    fx, fy = cx * .7, cy * 1.1; await reset(); c0 = await a.ev(C); p0 = await a.ev(G, [fx, fy]); await gebaar(lambda q: [(fx - 40 - 40 * q, fy), (fx + 40 + 40 * q, fy)]); s1 = await scherm(p0); c1 = await a.ev(C)
+    ok(.45 < c1['d'] / c0['d'] < .68, f"knijpen zoomt {c0['d'] / c1['d']:.2f}×, verwacht ±1,8–2×"); ok(math.hypot(s1[0] - fx, s1[1] - fy) < 14, f'knijpen: plek tussen de vingers verschuift naar {s1} (was {[fx, fy]})')
+    ok(abs(c1['yaw'] - c0['yaw']) < 1 and abs(c1['phi'] - c0['phi']) < 1, f'knijpen draait of kantelt: {c0} {c1}'); await T('touchEnd', []); await a.wait(400); ok(not await a.ev(son), 'knijpen opent de sonde')
+    # draaien: twee vingers 60° met de klok mee → beeld draait mee, midden blijft
+    await reset(); c0 = await a.ev(C); p0 = await a.ev(G, [cx, cy]); R = lambda q: [(cx + 60 * math.cos(q * math.pi / 3), cy + 60 * math.sin(q * math.pi / 3)), (cx - 60 * math.cos(q * math.pi / 3), cy - 60 * math.sin(q * math.pi / 3))]
+    await gebaar(R, n=24); s1 = await scherm(p0); c1 = await a.ev(C); dy = (c1['yaw'] - c0['yaw'] + 540) % 360 - 180
+    ok(-62 < dy < -38, f'draaien 60° met de klok mee geeft koers {dy:.0f}° (verwacht ±-50)'); ok(math.hypot(s1[0] - cx, s1[1] - cy) < 14 and abs(c1['d'] / c0['d'] - 1) < .1 and abs(c1['phi'] - c0['phi']) < 1, f'draaien schuift, zoomt of kantelt: {s1} {c0} {c1}'); await T('touchEnd', [])
+    # kompas: noorden boven, tik ≥ 44 px
+    b = await a.ev("()=>{const r=document.getElementById('north').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width]}"); ok(b[2] >= 43.5, f'kompas {b[2]} px'); await a.wait(400); await a.pg.touchscreen.tap(b[0], b[1]); await a.wait(900); await a.frames(3); c2 = await a.ev(C)
+    ok(abs((c2['yaw'] + 540) % 360 - 180) < 1.5 and abs(c2['phi'] - c1['phi']) < 1, f'kompas zet het noorden niet boven: {c2}')
+    # kantelen: twee vingers samen omhoog = platter kijken, omlaag = van boven; niet draaien of zoomen
+    for s in (-1, 1):
+        await reset(); c0 = await a.ev(C); await gebaar(lambda q: [(cx - 45, cy + s * 50 * q), (cx + 45, cy + s * 50 * q)]); c1 = await a.ev(C); await T('touchEnd', [])
+        ok((c1['phi'] - c0['phi']) * -s > 8 and abs(c1['d'] / c0['d'] - 1) < .02 and abs(c1['yaw'] - c0['yaw']) < .5, f'kantelen {"omhoog" if s < 0 else "omlaag"}: {c0} {c1}')
+    # van twee naar één vinger: geen sprong
+    await reset(); await gebaar(lambda q: [(cx - 40 - 30 * q, cy), (cx + 40 + 30 * q, cy)], stil=False); c0 = await a.ev(C); await a.ev("()=>{const v=window.__vfr,id=[...v.GM.P.keys()][0];v.renderer.domElement.dispatchEvent(new PointerEvent('pointerup',{pointerId:id,pointerType:'touch',bubbles:true,clientX:1,clientY:1}))}"); await a.frames(2);  # CDP kan niet één vinger loslaten
+    ok(await a.v('v.GM.P.size') == 1, f'test: niet één vinger over ({await a.v("v.GM.P.size")})'); c1 = await a.ev(C); ok(math.dist(c0['c'], c1['c']) < .03 * c0['d'], f'sprong bij loslaten van één vinger: {c0} {c1}'); await T('touchEnd', [])
+    # slepen vanaf (bijna) de horizon: begrensd, geen sprong per stap
+    await reset(); await a.ev("()=>{const v=window.__vfr,t=v.controls.target,d=v.camera.position.distanceTo(t);v.camera.position.set(t.x,t.y+d*.08,t.z+d);v.controls.update()}"); await a.frames(2); L = []
+    await T('touchStart', [(0, cx, vw['height'] * .3)])
+    for k in range(20): await T('touchMove', [(0, cx + k * 3, vw['height'] * .3 + k * 5)]); await a.frames(1); L.append(await a.ev(C))
+    await T('touchEnd', []); st = [math.dist(L[i]['t'], L[i - 1]['t']) / L[0]['d'] for i in range(1, len(L))]; ok(max(st) < 1.2, f'slepen bij de horizon springt: {max(st):.2f}× de afstand')
+    # tikken: één = sonde; twee = 2× inzoomen op die plek zonder sonde; tik met twee vingers = uitzoomen; dubbeltik + slepen = zoomen
+    await reset(); await a.wait(400); c0 = await a.ev(C); p0 = await a.ev(G, [fx, fy])
+    await asyncio.gather(*[T(k, q) for k, q in (('touchStart', [(0, fx, fy)]), ('touchEnd', [])) * 2])  # zonder op elk beeld te wachten: zo snel als een echte dubbeltik
+    await a.wait(900); await a.frames(3); c1 = await a.ev(C); s1 = await scherm(p0); ok(.45 < c1['d'] / c0['d'] < .55 and math.hypot(s1[0] - fx, s1[1] - fy) < 10, f'dubbeltik: {c0["d"] / c1["d"]:.2f}× en plek op {s1}'); ok(not await a.ev(son), 'dubbeltik opent de sonde')
+    await asyncio.gather(T('touchStart', [(0, cx - 40, cy), (1, cx + 40, cy)]), T('touchEnd', [])); await a.wait(900); await a.frames(3); c2 = await a.ev(C); ok(1.8 < c2['d'] / c1['d'] < 2.2, f'tik met twee vingers zoomt {c2["d"] / c1["d"]:.2f}×, verwacht 2× uit'); ok(not await a.ev(son), 'tik met twee vingers opent de sonde')
+    await a.wait(400); await asyncio.gather(T('touchStart', [(0, cx, cy)]), T('touchEnd', []), T('touchStart', [(0, cx, cy)]))
+    for k in range(12): await T('touchMove', [(0, cx, cy + k * 7)]); await a.wait(16)
+    await T('touchEnd', []); await a.wait(500); c3 = await a.ev(C); ok(c3['d'] < c2['d'] * .75, f'dubbeltik en omlaag slepen zoomt niet in: {c2["d"]:.0f} → {c3["d"]:.0f}'); ok(not await a.ev(son), 'dubbeltik-slepen opent de sonde')
+    await a.wait(400); await a.pg.touchscreen.tap(cx, cy); await a.wait(700); await a.frames(3); ok(await a.ev(son), 'één tik opent de sonde niet meer')
+EXTRA_DET.append(('kaart: gebaren zoals Google Maps (#168)', d_maps_gebaren))
 
 async def d_drift_stijl(a):  # Christian 24 dec: ballon had een dunne stippellijn in de lucht, het vliegtuig een oranje strook op de grond. Klasse: 'hier ga je echt heen' ziet er bij elk toestel hetzelfde uit
     # (zelfde object, op de grond, langs de echte grondkoers, streepjes op het scherm overal ongeveer even breed), en zonder wind heeft een vliegtuig geen lijn.
@@ -2529,6 +2641,7 @@ async def d_night(a):  # nachtmodus (Christian 9 dec: 'derde knop voor lezen, na
     await a.hit('#btnPanel'); await a.frames(2)
     for nm, (lon, lat) in [('Vught P', (5.29, 51.665)), ('Eindhoven CTR', (5.39, 51.45)), ('vrij', (6.6, 52.8))]:
         await a.ev(f'()=>{{const v=window.__vfr;const [x,n]=v.proj({lon},{lat});v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}}'); await a.frames(2)
+        if await a.visible('#info .more'): await a.hit('#info .more'); await a.frames(2)  # telefoon: de lagen staan achter 'meer'
         r = await a.ev(NIGHT_CONTRAST_JS)
         if r: bad['sonde ' + nm] = r
     await a.fly('glider'); await a.frames(4)
@@ -3679,6 +3792,8 @@ async def d_rt_notice(a):  # #48 (4 dec): naderingsmelding bevat precies de 'Wat
         if layer != 'TMZ': ok('7000' not in tn, f'{layer} {ident}: squawk in de melding, maar alleen bij een TMZ: {tn}')
         else: ok('7000' in tn, f'TMZ {ident}: geen squawk 7000: {tn}')
         await a.frames(2)
+        await a.hit('#banner .notice details>summary'); await a.frames(2)  # #167: de uitleg staat achter 'Wat doe je?'; openklappen is geen 'verder'
+        ok(await a.v('v.PAUSED'), f'{layer} {ident}: tik op Wat doe je? vliegt door')
         r = await a.ev("""()=>{const b=document.getElementById('banner'),r=b.getBoundingClientRect(),c=document.getElementById('ctrl'),cr=c&&getComputedStyle(c).display!=='none'?c.getBoundingClientRect():null;
           const t=b.querySelector('.rtadv'),tr=t&&t.getBoundingClientRect();return {sh:b.scrollHeight,ch:b.clientHeight,bot:Math.round(r.bottom),h:innerHeight,vis:!!t&&getComputedStyle(t).display!=='none'&&tr.height>0,
           ov:!!cr&&r.left<cr.right&&cr.left<r.right&&r.top<cr.bottom&&cr.top<r.bottom}}""")

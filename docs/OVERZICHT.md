@@ -13,7 +13,11 @@
 - **Labels** staan nooit meer half buiten beeld · de sombrero blijft tot je weer 5× tikt
 - Eerder die nacht: Efteling op ware grootte, leerdoel past bij je route
 
+## Live zetten: even gestopt
+- Op jouw verzoek gaat er niets live tot de sessie van vanmiddag klaar is met de UX-testen.
+
 ## Wacht op jou
+- **[Kaart zoals Google Maps](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html)**, op je telefoon: één vinger schuift, knijpen zoomt, twee vingers draaien of kantelen, dubbeltik zoomt in, tik op het kompas = noorden boven. Voelt het goed?
 - **[Eerste vlucht](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html)**, in een incognitotabblad: **Begin hier** → rondleiding → Eerste vlucht. Mag dit live?
 - **[Zijwind langs Vught](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html?missie=zijvught)**: stuur 14° naar links, tot de oranje streep op je doel wijst. Mag dit live?
 - **Efteling**: blikvangers groter of zo laten?
@@ -22,3 +26,4 @@
 
 ## Onderweg
 - **[PR 211](https://github.com/SpaceArchitect/luchtruim3d/pull/211)**, alles samen: de nieuwe sonde (jouw ja), 'Wat is er veranderd?' (overgenomen van Boyd), Eerste vlucht en zijwind
+- **Eén stijl** voor kaart, routeplanner en vliegen: jouw akkoord op de opzet; gebouwd, gaat mee in de UX-testen
