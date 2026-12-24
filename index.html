@@ -993,7 +993,9 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.data
    dubbeltik = inzoomen op die plek · dubbeltik en vasthouden, dan slepen = zoomen met één vinger · tik met twee vingers = uitzoomen · kompas = noorden boven.
    Muis (Christian 24 dec: 'ook net als Google Maps'): links slepen = schuiven · scrollen of knijpen op het trackpad = zoomen naar de muis · dubbelklik = inzoomen ·
    rechts slepen, of Ctrl/Shift + slepen = draaien (opzij) en kantelen (op en neer). Vliegen: ongewijzigd (rondkijken). OrbitControls houdt alleen de grenzen en het bijwerken over. */
-controls.touches={ONE:null,TWO:null};controls.mouseButtons={LEFT:null,MIDDLE:null,RIGHT:null};controls.enableZoom=false;
+/* UX-test 24 dec: ?bediening=oud = de vorige bediening. Vinden testers die intuïtiever, dan draait Christian het graag terug: keer deze ene regel om */
+const MAPS=!/[?&]bediening=oud\b/.test(location.search);
+if(MAPS){controls.touches={ONE:null,TWO:null};controls.mouseButtons={LEFT:null,MIDDLE:null,RIGHT:null};controls.enableZoom=false;}
 const GM=(()=>{const P=new Map(),el=renderer.domElement,v3=()=>new THREE.Vector3(),gr=new THREE.Raycaster(),up=new THREE.Vector3(0,1,0);let g=null,fl=0,tikT=0,tikE=null,vorig=null,anim=0;
   const vd=()=>camera.position.distanceTo(controls.target);
   /* grondpunt onder een plek op het scherm; bij of boven de horizon: een vast, ver punt in die richting (geen sprongen) */
@@ -1010,7 +1012,7 @@ const GM=(()=>{const P=new Map(),el=renderer.domElement,v3=()=>new THREE.Vector3
   const hoek=a=>Math.atan2(Math.sin(a),Math.cos(a));
   function begin(t0){if(P.size===1){const p=[...P.values()][0];g={k:'een',A:grond0(p.x,p.y),x0:p.x,y0:p.y,los:false,V:[[performance.now(),p.x,p.y]]};}
     else if(P.size===2){const t=twee();g={k:'twee',s:t,l:t,A:grond0(t.x,t.y),soort:'',draait:false,t0,max:0};}else g=null;}
-  el.addEventListener('pointerdown',e=>{if(MODE!=='map')return;const muis=e.pointerType!=='touch';stop();if(muis||e.isPrimary)P.clear();/* een vinger die nooit 'los' meldde, telt niet meer mee */VIEW_N++;camTween=null;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2)GM.meer=true;else if(P.size===1)GM.meer=false;begin(e.timeStamp);
+  el.addEventListener('pointerdown',e=>{if(MODE!=='map'||!MAPS)return;const muis=e.pointerType!=='touch';stop();if(muis||e.isPrimary)P.clear();/* een vinger die nooit 'los' meldde, telt niet meer mee */VIEW_N++;camTween=null;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2)GM.meer=true;else if(P.size===1)GM.meer=false;begin(e.timeStamp);
     if(muis&&(e.button||e.ctrlKey||e.shiftKey||e.metaKey)){g={k:'muis',x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};GM.meer=true;return;}
     if(P.size===1&&vorig&&e.timeStamp-vorig.t<300&&Math.hypot(e.clientX-vorig.x,e.clientY-vorig.y)<40){clearTimeout(tikT);tikE=null;g={k:'dubbel',x0:e.clientX,y0:e.clientY,y:e.clientY,A:grond0(e.clientX,e.clientY),t0:performance.now(),sleept:false};}});
   addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p||!g||MODE!=='map')return;p.x=e.clientX;p.y=e.clientY;
@@ -1023,7 +1025,7 @@ const GM=(()=>{const P=new Map(),el=renderer.domElement,v3=()=>new THREE.Vector3
     if(g.soort==='kantel'){kantel(-(t.y-g.l.y)*.5*Math.PI/180);g.l=t;return;}
     zoom(g.A,g.l.d/t.d);let a=hoek(t.h-g.l.h);if(!g.draait){const tot=hoek(t.h-g.h0);if(Math.abs(tot)>.14){g.draait=true;}a=0;}if(a)draai(g.A,a);pak(g.A,t.x,t.y);g.l=t;});
   /* scrollen: rustig naar het doel toe (muiswiel = grote stappen, trackpad = kleine) */let wz=0,wA=null,wr=0;
-  el.addEventListener('wheel',e=>{if(MODE!=='map')return;e.preventDefault();stop();VIEW_N++;camTween=null;const px=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);wz+=Math.max(-160,Math.min(160,px))*(e.ctrlKey?.008:.0022);wA=grond0(e.clientX,e.clientY);
+  el.addEventListener('wheel',e=>{if(MODE!=='map'||!MAPS)return;e.preventDefault();stop();VIEW_N++;camTween=null;const px=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);wz+=Math.max(-160,Math.min(160,px))*(e.ctrlKey?.008:.0022);wA=grond0(e.clientX,e.clientY);
     if(!wr){let t0=performance.now();(function st(){const t=performance.now(),k=REDUCED?1:1-Math.exp(-(t-t0+8)/70),d=wz*k;t0=t;wz-=d;if(MODE==='map')zoom(wA,Math.exp(d));if(Math.abs(wz)>.002&&MODE==='map')wr=requestAnimationFrame(st);else{wr=0;wz=0;}})();}},{passive:false});
   function los(e,weg){if(!P.delete(e.pointerId))return;const q=g;if(P.size===1){/* twee → één vinger: rustig verder schuiven */if(q&&q.k==='twee'&&!weg&&q.max<10&&e.timeStamp-q.t0<300)GM.uit=true;begin(e.timeStamp);if(g){g.los=true;}return;}
     if(P.size)return;g=null;if(weg||!q||MODE!=='map'){GM.uit=false;return;}
@@ -1044,7 +1046,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{down.x=e.clientX;down.y=e
    dan raakte die klik het ✕ van dat nieuwe paneel en ging het meteen weer dicht. Een klik buiten het canvas vlak na een tik op het canvas is zo'n spookklik: negeren. */
 let TAP_T=0;addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)TAP_T=0;},true);/* nieuwe echte aanraking elders = geen spookklik */addEventListener('click',e=>{if(performance.now()-TAP_T<500&&e.target!==renderer.domElement){e.stopPropagation();e.preventDefault();TAP_T=0;}},true);
 renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerType==='touch')TAP_T=performance.now();if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)return;
-  if(MODE==='map'){GM.tik(e);return;}
+  if(MODE==='map'){if(MAPS)GM.tik(e);else probeAt(e);return;}
   ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),camera);
   const hits=pickHits();
   const fs=[...new Set(hits.map(h=>h.object.userData.f))].filter(Boolean);// S1 fuzz: meshes zonder luchtruim (bv. onderplaat) gaven een crash

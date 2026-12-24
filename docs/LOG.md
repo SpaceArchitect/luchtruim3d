@@ -525,3 +525,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 24 dec: gevolg: de sonde opent 260 ms na een tik, omdat een tweede tik inzoomen betekent.
 - 24 dec (Christian): **alles in PR 211 mag na de UX-testen gelijk live**, ook Eerste vlucht (#88b), zijwind (#44) en de kaartbediening (#168), zonder eigen telefoontest: het raakt het kantelen niet.
 - 24 dec (Christian): refactor #54 van P3 naar P1, direct na de livegang van PR 211. Reden: hetzelfde stond op drie plekken anders in de code (#167) en de nieuwe sonde miste nachtkleuren.
+- 24 dec (Christian): #168 mag terug als UX-testers de nieuwe bediening niets vinden; het doel is zo intuïtief mogelijk. Daarom vergelijken met `?bediening=oud`.

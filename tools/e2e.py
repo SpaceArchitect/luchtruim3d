@@ -2233,6 +2233,16 @@ async def d_maps_gebaren(a):  # #168 (Christian 24 dec: 'controls voor de camera
     await a.wait(400); await a.pg.touchscreen.tap(cx, cy); await a.wait(700); await a.frames(3); ok(await a.ev(son), 'één tik opent de sonde niet meer')
 EXTRA_DET.append(('kaart: gebaren zoals Google Maps (#168)', d_maps_gebaren))
 
+async def d_bediening_oud(a):  # #168: de vorige bediening blijft bereikbaar voor de UX-test en om terug te draaien (?bediening=oud): slepen draait, één tik = meteen sonde
+    b = await a.ctx.new_page(); await b.goto(a.pg.url.split('#')[0] + '&bediening=oud')
+    await b.wait_for_function("()=>window.__vfr&&document.querySelector('#modal [data-ac=map]')&&document.querySelector('#modal [data-ac=map]').offsetParent&&!(window.__vfr.GATE&&window.__vfr.GATE.on)", timeout=60000); await b.click('#modal [data-ac=map]'); await b.wait_for_timeout(1200)
+    J = "()=>{const v=window.__vfr,c=v.camera.position,t=v.controls.target;return [Math.atan2(c.x-t.x,c.z-t.z)*180/Math.PI,t.x,t.z]}"; vw = b.viewport_size; x, y = vw['width'] * .5, vw['height'] * .5
+    c0 = await b.evaluate(J); await b.mouse.move(x, y); await b.mouse.down()
+    for k in range(1, 11): await b.mouse.move(x + k * 8, y); await b.wait_for_timeout(16)
+    await b.mouse.up(); await b.wait_for_timeout(900); c1 = await b.evaluate(J); await b.close()
+    ok(abs(c1[0] - c0[0]) > 5 and math.dist(c0[1:], c1[1:]) < .5, f'?bediening=oud draait niet zoals voorheen: {c0} {c1}')
+EXTRA_DET.append(('kaart: vorige bediening (?bediening=oud)', d_bediening_oud))
+
 async def d_drift_stijl(a):  # Christian 24 dec: ballon had een dunne stippellijn in de lucht, het vliegtuig een oranje strook op de grond. Klasse: 'hier ga je echt heen' ziet er bij elk toestel hetzelfde uit
     # (zelfde object, op de grond, langs de echte grondkoers, streepjes op het scherm overal ongeveer even breed), en zonder wind heeft een vliegtuig geen lijn.
     J = """()=>{const v=window.__vfr,o=v.scene.getObjectByName('driftLine');let n=0;v.scene.traverse(q=>{if(q.name==='driftLine')n++});if(!o.visible)return {vis:false,n};v.chase(0,true);v.camera.updateMatrixWorld();o.updateMatrixWorld(true);const p=o.geometry.attributes.position,c=o.geometry.drawRange.count,

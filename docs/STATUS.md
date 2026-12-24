@@ -5,6 +5,7 @@
 ## ⛔ Eerst UX-testen, dan alles live (Christian 24 dec)
 - Niets publiceren tot de sessie van vanmiddag klaar is met de UX-testen op PR 211 (concept tot dan).
 - Daarna mag **alles in PR 211 gelijk live**, zonder nieuwe vraag aan Christian: bevindingen verwerken → 'ready for review' → testpoort groen → `release/<datum>` → main. Ook #168: hij hoeft niet eerst zelf op zijn telefoon te testen.
+- **#168 is een echte keuze in de UX-test:** laat testers dezelfde opdrachten doen met de nieuwe bediening en met `?bediening=oud`. Vinden ze de nieuwe niets, dan terugdraaien (`MAPS` in index.html, plus d_maps_gebaren). Doel: zo intuïtief mogelijk.
 
 ## Live
 - **main 622b898 (24 dec, PR 208)**: AIRAC 13-2026 met alle AIP-correcties (#165): ontbrekend luchtruim, NOTAM-gebieden, lesstof en quiz; hoge obstakels (#166); meldpunten van zeven velden. Terug: `release/2026-12-24b`.
