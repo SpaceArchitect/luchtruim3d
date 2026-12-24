@@ -5163,7 +5163,8 @@ async def d_label_near_air(a):  # 0j (Christian 1 dec, A55): 'ik moet er bovenop
             if(!f.near)return id+' '+b+'°: 3 km buiten de rand niet "dichtbij"';}return ''}""", ident)
         if r: bad.append(r)
     await a.hit('#btnMode'); await a.frames(3); await a.wait(600)
-    for ident in ('EHEH', 'EHVK'):
+    for ident, breed in (('EHEH', 0), ('EHVK', 0), ('EHEH', 1)):
+        if breed: await a.pg.add_style_tag(content='.lbl{letter-spacing:.9px}'); await a.ev("()=>{for(const f of window.__vfr.LAYERS)if(f.label)f.label.w=0}")  # 24 dec: WebKit zet de tekst breder; dan paste het CTR-label op 320 px niet naast het kompas
         r = await a.ev("""(id)=>new Promise(res=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===id),L=f.label,p=L.pos3();
           const dir=new v.THREE.Vector3(p.x,0,p.z).normalize().multiplyScalar(-1);if(!isFinite(dir.x))dir.set(1,0,0);
           const c=p.clone().setY(0).addScaledVector(dir,-30);c.y=4;v.camera.position.copy(c);v.controls.target.copy(c.clone().addScaledVector(dir,6).setY(2.6));v.controls.update();
