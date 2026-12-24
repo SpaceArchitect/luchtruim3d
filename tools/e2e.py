@@ -6,6 +6,7 @@ Vereist:  playwright (python). three.js 0.160 staat sinds 4 dec in vendor/.
 Alle bediening gaat via echte klikken/tikken (Playwright mouse/touchscreen/keyboard of CDP-touch),
 nooit element.click(). Alleen de opzet van een scenario (positie, doel) gebeurt via window.__vfr.
 """
+import contextlib
 import asyncio, json, time, math, os, random, re, shutil, sys, tempfile, threading, http.server, functools, argparse
 from playwright.async_api import async_playwright
 
@@ -63,6 +64,11 @@ class App:
     async def ev(s, js, arg=None): return await s.pg.evaluate(js, arg)
     async def v(s, expr): return await s.pg.evaluate('()=>{const v=window.__vfr;return ' + expr + '}')
     async def wait(s, ms): await s.pg.wait_for_timeout(ms)
+    @contextlib.asynccontextmanager
+    async def ongetekend(s):  # #163 (24 dec): tests van pure vlieglogica tekenen de 3D-scène niet. Zonder GPU duurt een frame 0,2-0,9 s en de app begrenst een tijdstap op 0,1 s: de vlucht liep dan tot 9x trager dan echt. Simulatie, meldingen, knoppen en HUD blijven echt; zo loopt het beeldtempo juist zoals op een telefoon.
+        await s.ev('()=>{window.__vfr.scene.visible=false}')
+        try: yield
+        finally: await s.ev('()=>{window.__vfr.scene.visible=true}')
     async def frames(s, n=3):  # wacht n echte animatieframes
         await s.pg.evaluate('n=>new Promise(r=>{let k=0;const f=()=>++k>=n?r():requestAnimationFrame(f);requestAnimationFrame(f)})', n)
     async def hit(s, sel):  # echte klik of tik in het midden van het element
@@ -2932,7 +2938,8 @@ RT_PICK = '''(wrong)=>{const B=[...document.querySelectorAll("#banner [data-rt^=
 
 async def fly_mission(a, mid, mode, stats=None, **kw):  # #69: de app-simulatie staat stil zolang de test zelf vliegt (de test is de enige klok)
     await a.ev('()=>{window.__vfr.SIM_HOLD=true}')
-    try: return await _fly_mission(a, mid, mode, stats, **kw)
+    try:
+        async with a.ongetekend(): return await _fly_mission(a, mid, mode, stats, **kw)
     finally: await a.ev('()=>{window.__vfr.SIM_HOLD=false}')
 
 async def _fly_mission(a, mid, mode, stats=None, done=None, rtwrong=0, altoff=0, lowtown=False, detour=0):  # één missie écht uitvliegen met de 3D-routeplanner, alleen knoppen die de app laat zien
@@ -4899,7 +4906,10 @@ async def d_feedback(a):  # #64 (Christian 3 dec, mijlpaal RT-groep): feedbackwe
         ok('5.390' in body and '51.450' in body, 'sonde: coördinaten ontbreken')
     await a.shot('feedback_sonde')
 
-async def d_tempo_start(a, acs=('glider',), part=(0, 2)):  # 18 dec: zweef standaard deel 1 van 2 (deel 2: d_tempo_start_glider2)
+async def d_tempo_start(a, acs=('glider',), part=(0, 2)):
+    async with a.ongetekend(): await _tempo_start(a, acs, part)
+
+async def _tempo_start(a, acs, part):  # 18 dec: zweef standaard deel 1 van 2 (deel 2: d_tempo_start_glider2)
   # part=(i,n): elke n-de missie (8 dec: met het 3D-landschap tekent SwiftShader in CI trager, motor > 360 s → gesplitst).  # #8 (4 dec): geen tempoverlaging meer bij de start → toets op het standaardtempo (×10, ballon ×30); daarboven geeft de app direct de gewone waarschuwing. 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóór EHP29 → omkeren onmogelijk → direct mislukt). Klasse: elke vaste missie,
     # elk toestel, op het hoogste tempo starten → (1) de omkeerafstand past vóór het eerste gebied op de koers; (2) zweef/motor: écht vliegen, bij de
     # eerste melding ▶, 2 s reactie, dan vol omdraaien → geen overtreding (een TRA als leerdoel mag je in). Alleen wat de gebruiker kan (▶, stuurknop), geen teleport.
@@ -5127,7 +5137,10 @@ async def d_defaults_toer_hats(a):  # Christian 5 dec: toeristenmodus standaard 
     ok(r['toer'] and r['tcb'], f'toeristenmodus niet standaard aan: {r}')
     ok(r['apr'] or not r['somb'], f'sombrero staat zonder easter egg op het toestel: {r}')
 
-async def d_gen_anywhere(a):  # #50 (Christian 5 dec: '6 km rechtuit vliegen is saai; de generator verzint voor iedere willekeurige locatie in NL een opdracht').
+async def d_gen_anywhere(a):
+    async with a.ongetekend(): await _gen_anywhere(a)
+
+async def _gen_anywhere(a):  # #50 (Christian 5 dec: '6 km rechtuit vliegen is saai; de generator verzint voor iedere willekeurige locatie in NL een opdracht').
     # Klasse: vanaf de sonde op verspreide plekken in heel NL → een gegenereerde uitdaging (niveau, leerdoel, ≥ 1 conflictgebied) rond die plek; alleen via de knoppen.
     PLACES = [('Leeuwarden', 5.79, 53.15), ('Groningen', 6.56, 53.2), ('Zeeland', 3.85, 51.5), ('Den Helder', 4.78, 52.9), ('Enschede', 6.85, 52.22)]
     bad, ok_n = [], 0
@@ -5231,7 +5244,10 @@ async def d_smooth_flight(a):  # 28 nov (Christian: 'na het laadscherm nimmer ha
         if r['max'] > max(40, 4 * r['med']): bad.append(f"{ac}: frame {r['max']:.0f} ms (mediaan {r['med']:.1f}, {r['n']} frames)")
     ok(not bad, f'haperen tijdens het vliegen: {bad}')
 
-async def d_refuse_turn(a):  # Christian 28 nov (×10, motor, De Peel): klaring geweigerd → geen ruimte meer om zelf om te keren → steeds per ongeluk de CTR in.
+async def d_refuse_turn(a):
+    async with a.ongetekend(): await _refuse_turn(a)
+
+async def _refuse_turn(a):  # Christian 28 nov (×10, motor, De Peel): klaring geweigerd → geen ruimte meer om zelf om te keren → steeds per ongeluk de CTR in.
     # Klasse: na de waarschuwing + weigering moet je, met alleen de stuurknop (vol of half = kantelen), altijd buiten kunnen blijven. ×1 en ×10
     await a.fly('motor'); bad = []
     for tempo_i, frac in ((0, 1.0), (3, 1.0), (3, 0.5)):
