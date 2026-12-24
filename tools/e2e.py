@@ -2103,13 +2103,12 @@ async def d_obstakels(a):  # #166: hoge obstakels (ENR 5.4). Klassen: (1) meldin
         if want: ok(q[2] > .6 and '1234 ft' in q[1], f'{ac}: te laat of zonder top: {q}')
 EXTRA_DET.append(('hoge obstakels uit ENR 5.4 (#166)', d_obstakels))
 
-async def d_sonde_lagen(a):  # #25: sonde als lagen (?sonde=lagen). Klassen: (1) de lagen sluiten aan van grond tot 10.000 ft, overal in Nederland; (2) laag en regel erboven ('vrij tot') spreken elkaar niet tegen;
-    # (3) elke laag zegt wat je doet; (4) tikken klapt open en toont elk gebied van die laag; (5) paneel past, zonder horizontaal scrollen, tikdoel ≥ 44 px; (6) zonder parameter verandert er niets.
-    ok(await a.ev("()=>!document.body.classList.contains('sondeV')"), 'lagen staan aan zonder parameter')
-    base = a.pg.url.split('#')[0]; await a.pg.goto(base + '&sonde=lagen'); await a.wait(1800); await a.frames(2); await a.hit('#modal [data-ac=map]'); await a.frames(2)
+async def d_sonde_lagen(a):  # #25: sonde als lagen (standaard; ?sonde=oud = de vorige). Klassen: (1) de lagen sluiten aan van grond tot 10.000 ft, overal in Nederland; (2) laag en regel erboven ('vrij tot') spreken elkaar niet tegen;
+    # (3) elke laag zegt wat je doet; (4) tikken klapt open en toont elk gebied van die laag; (5) paneel past, zonder horizontaal scrollen, tikdoel ≥ 44 px; (6) elke laag dezelfde regels in dezelfde volgorde (Christian 24 dec).
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,bad=[];let n=0;for(let i=0;i<60;i++)for(let j=0;j<60;j++){const [x,y]=v.proj(3.4+3.8*i/59,50.75+2.75*j/59);if(!v.inNL(x,y))continue;n++;const c=v.featsAt(x,y).filter(f=>f.layer!=='LFA'),L=v.lagen(c),w=i+','+j;
-      if(L[0].b!==10000||L[L.length-1].a!==0||L.some((l,k)=>k&&l.b!==L[k-1].a))bad.push(w+' gat: '+L.map(l=>l.a+'-'+l.b));const s=v.freeStop(c),R=[...L].reverse(),e=R.find(l=>v.laagDoe(l).some(q=>/klaring$|^Verboden$|VFR mag|verboden$|Verboden als/.test(q[1])&&q[1]!=='Geen klaring nodig')&&(l.o.some(f=>'PR'.includes(f.layer))||(l.g&&'ABCD'.includes(l.g.cls))));
-      if((s?s.a:-1)!==(e?e.a:-1)&&!(s&&e&&Math.abs(s.a-e.a)<=50))bad.push(w+' vrij tot '+(s&&s.a)+', laag '+(e&&e.a));if(L.some(l=>!v.laagDoe(l).length))bad.push(w+' laag zonder advies');}return {n,bad}}""")
+      if(L[0].b!==10000||L[L.length-1].a!==0||L.some((l,k)=>k&&l.b!==L[k-1].a))bad.push(w+' gat: '+L.map(l=>l.a+'-'+l.b));const s=v.freeStop(c),R=[...L].reverse(),e=R.find(l=>v.laagDoe(l).some(q=>/^nodig$|^verboden gebied$|VFR mag|verboden/.test(q[2]))&&(l.o.some(f=>'PR'.includes(f.layer))||(l.g&&'ABCD'.includes(l.g.cls))));
+      if((s?s.a:-1)!==(e?e.a:-1)&&!(s&&e&&Math.abs(s.a-e.a)<=50))bad.push(w+' vrij tot '+(s&&s.a)+', laag '+(e&&e.a));if(L.some(l=>{const k=v.laagDoe(l).map(q=>q[1]);return k[0]!=='Klaring'||k[1]!=='Transponder'||k.slice(2).some(q=>q!=='Let op')}))bad.push(w+' andere volgorde');}return {n,bad}}""")
     ok(r['n'] > 1000 and not r['bad'], f"lagen ({r['n']} plekken, {len(r['bad'])} fout): {r['bad'][:5]}")
     await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.92,52.06);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await a.frames(2)
     if await a.visible('#info .more'): await a.hit('#info .more'); await a.frames(2)
