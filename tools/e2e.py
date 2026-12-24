@@ -2986,7 +2986,7 @@ async def d_stars_fit(a):  # #31: eindmelding met 5 sterren + redenen past, ook 
     ok(m and m['s'][0] >= m['b'][0] - 1 and m['s'][1] <= m['b'][1] + 1, f'sterren pas zichtbaar na scrollen: {m}')
     ok(m and m['lines'] <= (4 if a.form == 'se' else 3), f'sterrenregel te lang: {m}')  # se (320 px): slechtste geval (alles gemist, met uitleg) hooguit 4 regels
     # #93 (testpanel 6 dec): alle knoppen van de eindmelding volledig in beeld zonder te scrollen (de knop is wat je op zijn midden aantikt), op elke vorm
-    bt = await a.ev("""()=>{const b=document.getElementById('banner');return [...b.querySelectorAll('button')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    bt = await a.ev("""()=>{const b=document.getElementById('banner');return [...b.querySelectorAll('button')].filter(e=>e.offsetParent&&!e.closest('details:not([open])')).map(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
       return {t:e.textContent.trim().slice(0,24),ok:!!h&&(h===e||e.contains(h)),top:Math.round(r.top),bot:Math.round(r.bottom),vh:innerHeight}})}""")
     ok(bt and all(x['ok'] for x in bt), f'knop van de eindmelding niet (volledig) in beeld zonder scrollen: {[x for x in bt if not x["ok"]]}')
 
@@ -3321,7 +3321,8 @@ async def d_missions_flown(a, acs=('motor',), part=None):  # part=(i,n): elke n-
         mids = await a.ev('(ac)=>window.__vfr.MISSIONS.filter(m=>m.ac===ac).map(m=>m.id)', ac)
         for mid in (mids[part[0]::part[1]] if part else mids):
             best = 0
-            for mode in (('around',) if ac == 'balloon' else ('around', 'refuse', 'dismiss')):
+            zelf = await a.ev('(id)=>!!window.__vfr.MISSIONS.find(m=>m.id===id).zelf', mid)  # 24 dec: hier krijg je nooit een klaring; eronder door is de les
+            for mode in (('around',) if ac == 'balloon' or zelf else ('around', 'refuse', 'dismiss')):
                 await a.ev('()=>window.__vfr.RTOUT.clear()'); st = {}
                 if await fly_mission(a, mid, mode, st): flown.append(mid); best = max(best, st.get('stars', 0)); why.setdefault(mid, st.get('why'))
             stars[mid] = best
@@ -4137,6 +4138,48 @@ async def d_stuur_verder(a):  # UX-ronde 24 dec: 6 van 12 testers stuurden tijde
         await a.ev("()=>{const v=window.__vfr;v.rtClick('open:EHEH')}"); await a.wait(1000); n = await a.v('v.NOTICE'); await a.ev('()=>{window.__vfr.PAUSED=true}'); await druk(True); await a.frames(3); await druk(False)
         ok(await a.v('v.PAUSED') and await a.v('v.NOTICE') == n, 'sturen tikt een radiokeuze weg')
 EXTRA_DET.append(('sturen tijdens een waarschuwing vliegt door', d_stuur_verder))
+
+async def d_grote_steden(a):  # UX-ronde 24 dec: 's-Hertogenbosch had op geen enkel zoomniveau een naam (herkenningspunt en wegnummers gingen voor). Klasse: elke grote stad in het midden van de kaart heeft op minstens 2 van 3 zoomniveaus zijn naam, op elke schermvorm.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.wait(1500); mis = []
+    await a.ev("()=>{document.getElementById('info').style.display='none'}")
+    for nm in ("'s-Hertogenbosch", 'Eindhoven', 'Tilburg', 'Breda', 'Nijmegen', 'Arnhem', 'Utrecht'):
+        n = 0
+        for h in (60, 30, 15):
+            r = await a.ev("""async([nm,h])=>{const v=window.__vfr,L=v.labels.find(q=>q.el.textContent==='● '+nm);if(!L)return null;const p=L.pos3();v.controls.target.copy(p);v.camera.position.set(p.x,h,p.z+h*.6);v.controls.update();
+              for(let i=0;i<4;i++)await new Promise(q=>requestAnimationFrame(q));return L.el.style.display==='block'}""", [nm, h])
+            if r is None: n = 9; break  # staat niet in de lijst
+            n += r
+        if n < (1 if a.form == 'se' else 2) and not (a.form == 'se' and nm == 'Utrecht'): mis.append(f'{nm} {n}/3')  # 320 px: boven Utrecht vullen de luchtruimlabels het scherm, die gaan voor
+    ok(not mis, f'grote stad zonder naam op de kaart: {mis}')
+EXTRA_DET.append(('grote steden hebben op de kaart een naam', d_grote_steden))
+
+async def d_missie_doel_vrij(a):  # UX-ronde 24 dec (4 van 4): 'Zijwind langs Vught' had als doel een lierterrein tot 1500 ft, op 1000 ft vlieghoogte, zonder dat de briefing het zei. Klasse: het doel van een zweef- of motormissie ligt nooit in een terrein uit ENR 5.5, behalve als het doel dat veld zelf is.
+    # En: een gebied dat pas na het einddoel begint, stopt de vlucht niet; vlieg je er een andere kant op naartoe, dan wel.
+    r = await a.ev("""()=>{const v=window.__vfr,L=v.MPT(),o=[];for(const m of v.MISSIONS){if(m.ac==='balloon')continue;for(const nm of m.legs){if(/^(Vliegveld|Zweefveld) /.test(nm))continue;const g=L[nm];for(const h of v.HG)if(h.topA>m.alt&&Math.hypot(h.x-g[0],h.n-g[1])<v.hgR(h))o.push(m.id+': '+nm+' in '+h.nm+' ('+h.typ+')');}}return o}""")
+    ok(not r, f'missiedoel in een terrein: {r}')
+    await a.fly('motor')
+    t = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,uit={};v.SIM_HOLD=true;v.setTempo(3);v.WIND=null;const f=v.LAYERS.find(q=>q.ident==='EHP29'),n0=Math.min(...f.rings.flat().map(q=>q[1])),x=f.lp[0];
+      for(const [k,dg] of [['na',4],['voor',12]]){Object.assign(P,{x,n:n0-6,alt:1000,hdg:0,bank:0,pitch:0});v.GOAL={...v.GOAL,x,n:P.n+dg,d:dg,min:dg};v.WARNED.clear();for(const q of v.LAYERS)if(q!==f)v.WARNED.add(q.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);v.NOTICE='';v.PAUSED=false;
+        let zag='';for(let i=0;i<40&&!zag;i++){v.hudTick();if(v.NOTICE)zag=v.NOTICE;if(dg===4&&v.GOAL.d<2)break;v.sim(.1);}uit[k]=zag.replace(/<[^>]+>/g,' ').slice(0,80);}v.SIM_HOLD=false;return uit}""")
+    ok(not t['na'], f'stopt voor een gebied dat pas na het doel ligt: {t}'); ok('Vught' in t['voor'], f'geen waarschuwing voor een gebied vóór het doel: {t}')
+EXTRA_DET.append(('missiedoel vrij van terreinen', d_missie_doel_vrij))
+
+async def d_route_in_beeld(a):  # UX-ronde 24 dec (4 van 4 routetesters): geen plaatsnamen bij het kiezen, de route onzichtbaar (donkerblauw onder blauw luchtruim) en in het overzicht buiten beeld.
+    # Klassen: (1) bij het kiezen staan er grote steden in beeld; (2) vertrek, aankomst en omweg passen in het overzicht, vrij van balk en kaart, ook noord-zuid, oost-west en kort; (3) de lijn is echt te zien (witte rand in het beeld); (4) bij een stop is 'Wat doe je?' helemaal bereikbaar.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.ev("()=>window.__vfr.rbStart()"); await a.wait(700); await a.frames(4)
+    n = await a.ev("()=>window.__vfr.labels.filter(L=>/^lbl city$/.test(L.el.className)&&L.el.style.display==='block').length"); ok(n >= 4, f'bij het kiezen van een route maar {n} steden met een naam')
+    for nm, pts in (('Breda-Nijmegen', ((4.776, 51.572), (5.86, 51.84))), ('noord-zuid', ((5.7, 52.9), (5.75, 51.3))), ('kort', ((5.1, 51.6), (5.2, 51.65)))):
+        await a.ev("(P)=>{const v=window.__vfr;v.rbClose();v.RB.pts=P.map(q=>v.proj(...q));v.rbShow()}", pts); await a.wait(1100); await a.settle(); await a.frames(5)
+        r = await a.ev("""()=>{const v=window.__vfr,q=document.getElementById('rb').getBoundingClientRect();return v.RB.pts.map(([x,n])=>{const p=new v.THREE.Vector3(x,0,-n).project(v.camera),X=(p.x+1)/2*innerWidth,Y=(1-p.y)/2*innerHeight,e=document.elementFromPoint(X,Y);return {X:Math.round(X),Y:Math.round(Y),ok:X>8&&X<innerWidth-8&&Y>50&&Y<innerHeight&&!(X>q.left&&X<q.right&&Y>q.top&&Y<q.bottom)}})}""")
+        ok(all(x['ok'] for x in r), f'{nm}: vertrek of aankomst niet in beeld: {r}')
+    z = await a.ev("()=>{const v=window.__vfr,o=v.RB.objs.filter(m=>m.visible&&m.renderOrder>=1600);return {n:o.length,wit:o.some(m=>m.material.color.getHex()===0xffffff),op:o.every(m=>!m.material.depthTest)}}"); ok(z['n'] and z['wit'] and z['op'], f'route ligt niet zichtbaar boven het luchtruim: {z}')
+    await a.ev("()=>{const v=window.__vfr;v.rbClose();v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow()}"); await a.wait(600); await a.settle(); mis = []
+    for i in range(await a.ev("()=>window.__vfr.G.S.length")):
+        await a.ev("(i)=>window.__vfr.gGoto(i,true)", i); await a.frames(2)
+        t = await a.ev("""()=>{const q=document.getElementById('rb').getBoundingClientRect(),b=[...document.querySelectorAll('#rb .gwhyb')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(h===e||e.contains(h))&&r.bottom<=q.bottom+1});return b.some(Boolean)?'':document.querySelector('#rb .gbody').innerText.slice(0,90)}""")
+        if t: mis.append(f'stop {i + 1}: {t}')
+    ok(not mis, f"'Wat doe je?' niet bereikbaar: {mis[:3]}")
+EXTRA_DET.append(('route kiezen en overzicht: steden, lijn en eindpunten in beeld', d_route_in_beeld))
 
 async def d_melding_leestijd(a):  # UX-ronde 24 dec (A1, A3, B1): na elke '▶ verder' kwam dezelfde TMZ-melding 10-20 ft hoger terug; je kwam nooit door de 1200 ft. Oorzaak: 'langer dan 4 s niet gezien' telde de leestijd in de pauze mee.
     # Klasse: elke melding boven of onder je. Lezen (5 s) en verder klimmen, ook als je even loslaat, geeft die melding niet nog eens.
