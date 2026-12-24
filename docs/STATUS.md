@@ -1,25 +1,23 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 24 dec 2026 (nacht). Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
+*Bijgewerkt: 24 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
-- **main a569d68 (24 dec)** = PR 198: RMZ-tijden (ENR 2.2) en R-tijden (ENR 5.1), CTR-oproep (#161), NOTAM-schema (#162, #46), oproepmissies (#42), smalle gangen (#41), hoogte boven de grond (#19). Terug: `release/2026-12-23c`.
-- EAUP/EUUP staat vanzelf aan; tot het plan van de dag binnen is 'ga uit van actief' (#12).
+- **AIRAC 13-2026 (24 dec)** met alle AIP-correcties van PR 207: ontbrekend luchtruim, NOTAM-gebieden, lesstof en quiz, meldpunten van alle velden. Terug: `release/2026-12-24b`.
 
 ## Onderweg
-- **PR van `claude/nifty-hopper-4ei8ht`** → develop: AIRAC 13-2026 (geen grenzen gewijzigd) en vroegere EAUP-rondes (#12). Daarna develop → main.
-- **PR 197 (Boyd, #40)**: groen, AIP-toets akkoord; auto-modus liet een sessie hem niet mergen.
-- **PR 199 (Boyd, #117 Efteling)**: draait of klaar; geen AIP-inhoud. Botst op één regel met PR 186.
-- **PR 186 (Boyd, #24)**: kan nu. Nachtregel Lelystad toevoegen, dan `tools/airac_diff.py --datum 2026-12-24`.
+- **PR 206** (`claude/nifty-hopper-4ei8ht`): 'Begin hier' en Eerste vlucht (#88b), zijwindmissies (#44). Wacht op Christians blik en akkoord Boyd (7b: motormissies in LOGIC_ONLY). Botst met `develop`; zie de comment in de PR.
+- **PR 186 (Boyd, #24)**: kan nu. De vijf volumes uit PR 207 overslaan in `wijzigingen.txt`: die ontbraken bij ons en zijn niet nieuw in de AIP.
 
 ## ❗ Wacht op Christian
-- PR 197 van Boyd mergen.
-- **Op de A55 bekijken (live):** bomen bij ×30 (#158) en de doelcirkel bij Reusel (#159).
-- #88b: twee vragen in `docs/ONTWERP-88b.md` · antwoord van Tim over de kaartlink (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
+- **Sonde als lagen (#25)**: `luchtruim3d.nl/?sonde=lagen`, dan Kaart en een plek aantikken. Ja = standaard aan.
+- **Preview PR 206**: Begin hier → Eerste vlucht, en de zijwindmissies.
+- **Efteling**: blikvangers groter of niet (#164) · op de A55: bomen bij ×30 (#158), doelcirkel bij Reusel (#159).
+- Antwoord van Tim over de kaartlink (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
-1. **#2 opruimronde.** 2. PR 186 en 199. 3. #163 testpoort bijna aan de tijdslimiet. 4. #156. 5. #88b.
+1. PR 206 → live. 2. PR 186. 3. #25 na zijn ja. 4. #164. 5. #81.
 
 ## Werkwijze
-- Werkbranch → PR naar develop (testpoort ±60–90 min) → mergen bij groen → `release/<datum>` → PR develop→main (geen tweede testronde, #147).
-- Bundel pushes. 1 SP ≈ 10 M tokens. Alles wat 'geldt nu niet' zegt: eerst een losse review.
+- Werkbranch → PR naar develop (testpoort ±45 min) → mergen bij groen → `release/<datum>` → PR develop→main (geen tweede testronde, #147).
+- AIP-fouten nooit in één PR met iets waar Christian eerst naar moet kijken. Lesstof en 'geldt nu niet': eerst een losse review.

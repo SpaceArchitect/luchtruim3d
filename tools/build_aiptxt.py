@@ -59,8 +59,9 @@ def main():
         if L in ('CTR', 'ATZ') and ic in ad:
             page, anchor = f'AD 2 {ic} 1', 'AD2.17_TITLE'
         else:
-            page, anchor = PAGE.get(L, 'ENR 2.1'), ''
+            page, anchor = 'ENR 5.5' if ident.startswith('EHAASFLA') else 'ENR 2.2' if re.fullmatch(r'EHTSA(1[6-9]|2[0-478])[AB]?', ident) else PAGE.get(L, 'ENR 2.1'), ''
         t = text(page) or ''
+        if ident == 'EHSUP28': out.append(f'{ident}|ENR 5.1||'); continue  # tijdelijk gebied: staat in AIP SUP 28/2026, niet in ENR 5.1
         nm = re.sub(r'\s+\d+[A-Z]?$', '', name).strip()
         base = re.sub(r'^(RMZ|TMZ|ATZ)\s+', '', nm)
         if L in ('CTR', 'TMA', 'CTA', 'RMZ', 'TMZ', 'ATZ'):  # naam eerst: de ICAO-code staat overal op de pagina (eerste treffer = bovenaan)

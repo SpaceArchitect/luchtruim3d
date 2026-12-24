@@ -23,6 +23,36 @@ NL_BBOX = '3.2,50.7,7.3,53.55'  # = de bbox waarmee data/airspace.txt (heel NL, 
 IDENT_MAP = {'EHDPD': 'EHDP'}  # oude namen behouden (missies, AIPINFO)
 
 
+# 24 dec: volumes die wel in de eAIP staan maar niet in het Geoportaal (losse AIP-toets). De app zei daar 'vrij' of 'klasse G'. Met de hand overgenomen uit
+# ENR 2.1 en AIP SUP 28/2026; 'GRENS' = langs de Nederlands-Belgische grens (uit de FIR-ring). aip_check.py bewaakt dat ENR 2.1 compleet is en dat dit nog klopt.
+G = 'GRENS'
+EAIP_EXTRA = [
+    ('CTA', 'EHL179', 'AWY L179', 'A', 55, 'FL', 'STD', 195, 'FL', 'STD', ['514245N 0021001E', '512531N 0032419E', '511610N 0040651E', G, '512223N 0032147E', '513000N 0020000E']),
+    ('TMA', 'EBLG2', 'LIEGE TMA TWO', 'C', 2000, 'FT', 'MSL', 2500, 'FT', 'MSL', ['504724N 0054146E', '504611N 0054446E', G]),
+    ('TMA', 'EBLG1', 'LIEGE TMA ONE', 'C', 2500, 'FT', 'MSL', 55, 'FL', 'STD', ['504724N 0054146E', '504611N 0054446E', G]),
+    ('CTA', 'EBEAST4A', 'BRUSSELS CTA EAST FOUR A', 'C', 55, 'FL', 'STD', 95, 'FL', 'STD', ['504724N 0054146E', '504611N 0054446E', G]),
+    ('R', 'EHSUP28', 'MEPPEL-ZWOLLE DRONES', '', 0, 'FT', 'SFC', 500, 'FT', 'SFC', ['523032N 0060546E', '522953N 0060958E', '524154N 0061501E', '524228N 0061045E']),
+]
+
+
+def dms(s):
+    a, b = s.split()
+    return (int(b[:3]) + int(b[3:5]) / 60 + int(b[5:7]) / 3600, int(a[:2]) + int(a[2:4]) / 60 + int(a[4:6]) / 3600)
+
+
+def extra(src):
+    fir = next(f for f in json.load(open(os.path.join(src, 'airspace_0_FIR.geojson')))['features'] if f['properties']['Designator'] == 'EHAA')['geometry']['coordinates'][0][:-1]
+    near = lambda q: min(range(len(fir)), key=lambda i: ((fir[i][0] - q[0]) * .63) ** 2 + (fir[i][1] - q[1]) ** 2)
+    for layer, ident, name, cls, *lim, pts in EAIP_EXTRA:
+        ring = []
+        for k, q in enumerate(pts):
+            if q != G: ring.append(dms(q)); continue
+            i, j, n = near(ring[-1]), near(dms(pts[(k + 1) % len(pts)])), len(fir)
+            step = 1 if (j - i) % n <= (i - j) % n else -1  # de korte kant van de ring = langs de grens
+            while i != j: ring.append(tuple(fir[i][:2])); i = (i + step) % n
+        yield '|'.join(map(str, [layer, ident, name, 'RAS', cls, *lim, enc(simplify(ring + [ring[0]], 0.0004 if ident.startswith('EB') else 0.0008))]))
+
+
 def load_geojson():
     d = tempfile.mkdtemp()
     subprocess.run(f'git -C "{ROOT}" archive origin/data/lvnl lvnl | tar -x -C "{d}"', shell=True, check=True)
@@ -79,9 +109,10 @@ def main():
     # LVNL gebruikt soms één ident voor CTR én TMA (EHLE1, EHLE2, EHGG, EHBK2): AIPINFO is per ident → TMA krijgt suffix 'T' (26 nov)
     ctr_ids = {l.split('|')[1] for l in lines if l.startswith('CTR|')}
     lines = [('TMA|' + l.split('|')[1] + 'T|' + l.split('|', 2)[2]) if l.startswith('TMA|') and l.split('|')[1] in ctr_ids else l for l in lines]
+    lines += extra(src)
     import datablok  # #17: data/airspace.txt
     cur = datablok.read('airspace').strip().split('\n')
-    foreign = [l for l in cur if re.match(r'^[A-Z]+\|(EB|ED)', l)]
+    foreign = [l for l in cur if re.match(r'^[A-Z]+\|(EB|ED)', l) and l.split('|')[1] not in {e[1] for e in EAIP_EXTRA}]
     new_ids = {l.split('|')[1] for l in lines}; cur_ids = {l.split('|')[1] for l in cur}
     print(f'Geoportaal: {len(lines)} volumes in bbox · huidig: {len(cur)} · buitenland behouden: {len(foreign)}')
     print('nieuw:', sorted(new_ids - cur_ids)); print('verdwijnt:', sorted(cur_ids - new_ids - {l.split("|")[1] for l in foreign}))

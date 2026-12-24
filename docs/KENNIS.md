@@ -21,8 +21,9 @@
   ATS-eenheid = Eindhoven Tower 131.005 → **de CTR in = eerst Tower**; Eindhoven Arrival 132.530 alleen voor 'VFR traffic crossing Eindhoven TMA';
   Tower: 'Outside OPR HR contact Dutch MIL Info 132.350'. ENR 2.2: RMZ Eindhoven en RMZ De Peel GND–3000 ft AMSL, 2300–0600 UTC (zomer 2200–0500),
   Dutch MIL Info 132.350 → buiten de openingstijden is de CTR niet actief en geldt de RMZ.
-- **Nog te verifiëren (uit BACKLOG 9 dec):** TRA/TSA-activering (nu altijd actief gerekend, #11–#13) · Malden: model- en zweefvliegen nooit tegelijk (lokale afspraak) · Nistelrode: zweef + lier, gelijktijdigheid onbekend · ballon boven bebouwing: SERA.5005(f), NL-uitwerking na te gaan.
+- **Nog te verifiëren (uit BACKLOG 9 dec):** Malden: model- en zweefvliegen nooit tegelijk · Nistelrode: zweef + lier, gelijktijdigheid onbekend · ballon boven bebouwing: SERA.5005(f), NL-uitwerking na te gaan.
 - **eAIP lezen:** vervallen tekst staat nog in de HTML (`deletedAIRAC`) → altijd `clean()` uit `tools/aip_changes.py` (script = lijst wijzigingen).
+- **Alleen in ENR 2.1, niet in het Geoportaal:** AWY L179, Liège TMA 1/2, Brussels CTA East 4A → `EAIP_EXTRA`.
 - **Tegenstrijdig in de AIP (vanaf AMDT 13-2026, 24 dec):** Lelystad APP sluit 1600 UTC, SUP 03/2022 noemt hem nog voor 1700-2100. App volgt ENR 2.1 (Dutch MIL 128.355). Navragen bij LVNL.
 - **Nog te verifiëren:** Niederrhein TMZ (squawk 6101 + Langen Radar 119.110? bron was een AI-overzicht → DFS-AIP, niet in de LVNL-spiegel).
 
