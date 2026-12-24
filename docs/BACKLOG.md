@@ -42,7 +42,7 @@
 - **#71** · 1 SP · **Vrijstellingen per toestel uit de AIP: rest** — open: paraglider/paramotor-vrijstelling TMZ (ENR 1.2 §4), pas als die toestellen er zijn. Vangnet: per regel een test zoals d_tmz_glider_free.
 
 ### Epic — UI: less is more
-- **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, ✕ bij toestel wisselen op 320 px, jargon in de sonde; daarna testpanel opnieuw.
+- **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, jargon in de sonde; daarna testpanel opnieuw.
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
 ### Epic — UX-flow en spel
