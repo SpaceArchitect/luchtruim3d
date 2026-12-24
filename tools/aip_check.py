@@ -85,6 +85,9 @@ for i in sorted(a for a in air if re.match(r'EHT(RA|SA)', a)):
     nt += 1
     if ('AUP' in m.group(2)) != bool(aup.search(i)): bad += 1; print(f'AFWIJKING   {i:9} AIP: Activated by {m.group(2)}')
 if nt < 30: bad += 1; print(f'AFWIJKING   ENR 5.2: maar {nt} TRA/TSA gelezen (opmaak veranderd?)')
+from build_vrp import verschil  # 24 dec: VFR-meldpunten van alle velden (AD 2)
+vn, vw, vt = verschil()
+if vn or vw or vt < 40: bad += 1; print(f'AFWIJKING   VFR-meldpunten: {vt} in de AIP, nieuw of gewijzigd {vn}, vervallen {vw}')
 print(f'ENR 2.1: {len(want)} volumes, {len(gap)} ontbreken · {len(EAIP_EXTRA)} met de hand overgenomen · {nt} TRA/TSA op activering')
 print(re.search(r'"edition": "([^"]+)"', meta).group(1), '·', len(info), 'frequenties en', nh, 'tijden gecontroleerd,', bad, 'afwijkingen')
 sys.exit(1 if bad else 0)
