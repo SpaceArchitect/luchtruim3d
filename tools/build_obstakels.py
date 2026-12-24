@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Hoge obstakels (≥ 328 ft boven de grond) uit de eAIP, ENR 5.4 → data/obstakels.txt (#166).
+"""Hoge obstakels (≥ 328 ft boven de grond) uit de eAIP → data/obstakels.txt: ENR 5.4 (#166) en de tijdelijke obstakels uit de geldende AIP SUP's (#165).
 
     git fetch origin data/eaip
     python3 tools/build_obstakels.py --check | --write
 
-Regel: id|plaats|soort|top in ft AMSL|hoogte in ft AGL|lon,lat;lon,lat;…   (windparken: elk hoekpunt of elke molen die de AIP noemt)
+Regel: id|plaats|soort|top in ft AMSL|hoogte in ft AGL|lon,lat;lon,lat;…[|map van de SUP]   (windparken: elk hoekpunt of elke molen die de AIP noemt)
+SUP: elke SUP met een kop 'OBSTACLE DATA' die in de spiegel staat (= geldend). Lager dan 328 ft telt niet mee; een looptijd 'Until end of …' die voorbij is ook niet.
 Alleen land en binnenwater in het kaartgebied; de windparken op de Noordzee en regels zonder hoogte boven de grond ('466 / -') krijgen de top als hoogte.
 """
 import html, os, re, subprocess, sys
@@ -32,13 +33,54 @@ def aip():
     return out, over
 
 
+MND = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split()
+
+
+def git(*a): return subprocess.run(['git', *a], cwd=ROOT, capture_output=True, check=True).stdout.decode('utf-8', 'replace')
+
+
+def sup_obstakels(naam, t, datum):
+    """Obstakels ≥ 328 ft uit één SUP. t = HTML, datum = 'jjjj-mm-dd' van de AIRAC. Geeft (regels, melding of None)."""
+    t = re.sub(r'<(script|style).*?</\1>', '', t, flags=re.S); t = re.sub(r'</(tr|p|div|h\d|li|td|th)>', '\n', t)
+    t = '\n'.join(x for x in (re.sub(r'\s+', ' ', q).strip() for q in html.unescape(re.sub(r'<[^>]+>', ' ', t)).split('\n')) if x)
+    m = re.search(r'\n1 OBSTACLE DATA\n(.*?)\n2 [A-Z]', t, re.S)
+    if not m: return [], None
+    nr = re.match(r'(\d\d)-(\d{4})', naam); kop = t[:m.start()].split('\n')[-1]; blok = m[1]
+    pl = re.search(r'OBSTACLES? ([A-Z][A-Z ]+)$', kop); pl = pl[1].title() if pl else 'Schiphol' if '(EHAM)' in kop else kop.split('(')[0].split('/')[0].strip().title()
+    tot = re.search(r'Until end of\s+([A-Z]{3}) (\d{4})', blok)
+    out, vorig = [], 0
+    for h in re.finditer(r'(?:^|\n)(\d{2,4})(?: ?/ ?|\n)(\d{2,4}|-)(?=\n|$)', blok):
+        deel = blok[vorig:h.start()]; vorig = h.end()
+        P = [(int(e[:3]) + int(e[3:5]) / 60 + float(e[5:]) / 3600, int(n[:2]) + int(n[2:4]) / 60 + float(n[4:]) / 3600) for n, e in re.findall(r'\b(\d{6}(?:\.\d+)?)N (\d{7}(?:\.\d+)?)E', deel)]
+        agl = h[2] if h[2] != '-' else h[1]
+        if int(agl) < 328: continue
+        if not P: return out, f'SUP {nr[1]}/{nr[2]}: hoogte {h[1]} ft zonder leesbare plek'
+        if not all(3.3 <= x <= 7.3 and 50.7 <= y <= 53.6 for x, y in P): continue
+        soort = next((nl for en, nl in (('crane', 'kraan'), ('platform', 'platform'), ('rig', 'platform'), ('mast', 'mast'), ('tower', 'toren')) if re.search(rf'\b{en}s?\b', deel, re.I)), 'obstakel')
+        out.append('|'.join([f'S{nr[1]}{nr[2][2:]}{chr(97 + len(out))}', pl, soort, h[1], agl, ';'.join(f'{x:.4f},{y:.4f}' for x, y in P), naam]))
+    if out and tot and f'{tot[2]}-{MND.index(tot[1]) + 1:02d}' < datum[:7]: return [], f'SUP {nr[1]}/{nr[2]} {pl}: looptijd voorbij (eind {tot[1]} {tot[2]}), niet overgenomen; hij staat nog wel in de AIP: check NOTAM'
+    return out, None
+
+
+def sups():
+    F = [f for f in git('ls-tree', '--name-only', REF, 'eaip/').split() if re.search(r'eSUP_\d\d-\d{4}.*__EH-SUP-en', f)]; datum = re.search(r'"effective": "([^"]+)"', git('show', f'{REF}:eaip/meta.json'))[1]
+    out, meld = [], []
+    for f in F:
+        r, m = sup_obstakels(re.search(r'eSUP_(.*?)__', f)[1], git('show', f'{REF}:{f}'), datum); out += r; meld += [m] if m else []
+    return out, meld, len(F)
+
+
+def alles():
+    a, over = aip(); s, meld, _ = sups(); return a + s, over, meld
+
+
 def verschil():
-    a, _ = aip(); b = open(PAD, encoding='utf-8').read().strip().split('\n') if os.path.exists(PAD) else []
+    a, *_ = alles(); b = open(PAD, encoding='utf-8').read().strip().split('\n') if os.path.exists(PAD) else []
     return sorted(set(a) - set(b)), sorted(set(b) - set(a)), len(a)
 
 
 if __name__ == '__main__':
-    a, over = aip()
+    a, over, meld = alles()
     if '--write' in sys.argv: open(PAD, 'w', encoding='utf-8', newline='\n').write('\n'.join(a) + '\n')
-    n, w, t = verschil(); print(f'ENR 5.4: {t} obstakels ({over} overgeslagen: Noordzee of geen plek) · nieuw of gewijzigd {len(n)} · vervallen {len(w)}'); [print('  ', x[:120]) for x in n[:5] + w[:5]]
+    n, w, t = verschil(); print(*meld, sep='\n') if meld else None; print(f'ENR 5.4 + SUP: {t} obstakels, waarvan {sum(x.startswith("S") for x in a)} tijdelijk ({over} overgeslagen: Noordzee of geen plek) · nieuw of gewijzigd {len(n)} · vervallen {len(w)}'); [print('  ', x[:120]) for x in n[:5] + w[:5]]
     sys.exit(1 if n or w else 0)

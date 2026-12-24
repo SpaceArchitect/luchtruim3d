@@ -2120,6 +2120,29 @@ async def d_obstakels(a):  # #166: hoge obstakels (ENR 5.4). Klassen: (1) meldin
         if want: ok(q[2] > .6 and '1234 ft' in q[1], f'{ac}: te laat of zonder top: {q}')
 EXTRA_DET.append(('hoge obstakels uit ENR 5.4 (#166)', d_obstakels))
 
+async def d_obstakels_tijdelijk(a):  # #165 (24 dec): tijdelijke obstakels uit de AIP SUP's. Klassen: (1) SUP met een obstakel >= 328 ft gemist of verkeerd gelezen (twee schrijfwijzen van ELEV/HGT, hoogte per kraan, lager = niet, looptijd voorbij = niet);
+    # (2) in de app niet als tijdelijk herkenbaar, of de link wijst naar ENR 5.4, waar hij niet in staat
+    import build_obstakels as bo
+    sup = lambda rij, kop='TEMPORARY OBSTACLES RILLAND': f'<p>{kop}</p><p>1 OBSTACLE DATA</p>' + ''.join(f'<p>{x}</p>' for x in rij) + '<p>2 DOCUMENT CONTROL</p>'
+    lees = lambda rij, **k: bo.sup_obstakels('12-2026_2026_04_02', sup(rij, **k), '2026-12-24')
+    r, _ = lees(['H24', 'Crane', '512325N 0041524E', '515 / 508', 'OBST/R', 'Crane', '512320N 0041544E', '520 / 513'])
+    ok([x.split('|')[:5] for x in r] == [['S1226a', 'Rilland', 'kraan', '515', '508'], ['S1226b', 'Rilland', 'kraan', '520', '513']], f'twee kranen: {r}')
+    r, m = lees(['Until end of', 'NOV 2025', '3 mobile rigs', '512825N 0034311E', '558', '-']); ok(not r and m and 'looptijd voorbij' in m, f'looptijd voorbij: {r} {m}')
+    r, m = lees(['Until end of', 'JAN 2027', '3 mobile rigs', '512825N 0034311E', '558', '-']); ok(len(r) == 1 and '|platform|558|558|' in r[0] and not m, f'loopt nog: {r} {m}')
+    r, _ = lees(['H24', 'crane', '521842.2N 0045636.7E', '306/318', 'Flag']); ok(not r, f'lager dan 328 ft: {r}')
+    r, m = lees(['H24', 'crane', 'zie kaart', '535/537', 'Flag']); ok(not r and m, 'hoogte zonder plek niet gemeld')
+    T = [l.split('|') for l in open(os.path.join(ROOT, 'data', 'obstakels.txt'), encoding='utf-8').read().split('\n') if l.startswith('S')]
+    if not T: return  # alle tijdelijke obstakels zijn vervallen: geldig
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    for id, pl, soort, top, hgt, P, map_ in T:
+        q = await a.ev("""([id])=>{const v=window.__vfr,o=v.OB.find(q=>q.id===id);if(!o)return null;v.PROBE.x=o.x+.05;v.PROBE.n=o.n;v.PROBE.user=true;v.showProbe();const L=[...document.querySelectorAll('#info .hgnote')].filter(e=>e.textContent.includes(o.nm));
+          const W=[];for(let k=-20;k<=20;k++)W.push({x:o.x+.2,n:o.n+k*.25,d:(k+20)*.25,nl:true,col:[]});const R=v.rbAnalyze(W,o.top,'motor');return {nm:o.nm,t:L.map(e=>e.textContent).join(' '),h:L.flatMap(e=>[...e.querySelectorAll('a')].map(x=>x.href)),rb:(R.items||R).filter(i=>i.key==='OB'+id).map(i=>i.txt.replace(/<[^>]+>/g,'')),vrij:v.misFree(o.x+.3,o.n,Math.min(o.top,1000))}}""", [id])
+        nr = f'SUP {map_[:7].replace("-", "/")}'
+        ok(q and '(tijdelijk)' in q['nm'] and pl in q['nm'], f'{id}: niet in de app of niet als tijdelijk herkenbaar: {q}')
+        ok(f'{top} ft' in q['t'] and nr in q['t'] and any(f'/eSUP/{map_}/' in h for h in q['h']), f'{id}: sonde zonder top of met de verkeerde bron: {q}')
+        ok(len(q['rb']) == 1 and nr in q['rb'][0] and not q['vrij'], f'{id}: briefing of startplek: {q}')
+EXTRA_DET.append(('tijdelijke obstakels uit de AIP SUP (#165)', d_obstakels_tijdelijk))
+
 async def d_sonde_lagen(a):  # #25: sonde als lagen (standaard; ?sonde=oud = de vorige). Klassen: (1) de lagen sluiten aan van grond tot 10.000 ft, overal in Nederland; (2) laag en regel erboven ('vrij tot') spreken elkaar niet tegen;
     # (3) elke laag zegt wat je doet; (4) tikken klapt open en toont elk gebied van die laag; (5) paneel past, zonder horizontaal scrollen, tikdoel ≥ 44 px; (6) elke laag dezelfde regels in dezelfde volgorde (Christian 24 dec).
     await a.hit('#modal [data-ac=map]'); await a.frames(2)

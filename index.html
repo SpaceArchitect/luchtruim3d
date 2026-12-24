@@ -3013,7 +3013,7 @@ function showProbe(){if(MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(selected|
   const ovl=[];for(let a=0;a<CAP;a+=500){const c=applies(col,a).filter(f=>CTRL.includes(f.layer));if(c.length>1){const g=governing(c);ovl.push(`${fmtAlt(a)}: ${c.map(f=>f.name+' ('+f.cls+')').join(' + ')} → hier telt ${g.name}`);}}
   const PB='<div class="pbtns"><button class="xsbtn" id="xsStart">📏 Doorsnede vanaf hier</button><button class="xsbtn" id="rbStart">🧭 Route vanaf hier</button></div>';
   /* NOTAMs, terreinen en obstakels: onder de lagen, zodat de lagen altijd op dezelfde plek beginnen */const EX=`${(()=>{const h=hgNear(PROBE.x,PROBE.n,2)[0];return h?`<div class="hgnote">${terreinBlok(h,'Dichtbij')}<p>${winchNote(h)} ${[h,...h.shared].map(g=>{const r=aipRef(g.ident,'GLD');return `<a class="aipl" target="_blank" rel="noopener" href="${r.url}">Regels: AIP ${r.lbl} ↗</a>`}).join(' ')}</p></div>`:''})()}
-   ${obNear(PROBE.x,PROBE.n,1,0).slice(0,2).map(o=>`<div class="hgnote">${obBlok(o,'Binnen 1 km')}<p><a class="aipl" target="_blank" rel="noopener" href="${aipRef('OB'+o.id,'OB').url}">AIP ENR 5.4 ↗</a></p></div>`).join('')}
+   ${obNear(PROBE.x,PROBE.n,1,0).slice(0,2).map(o=>`<div class="hgnote">${obBlok(o,'Binnen 1 km')}<p><a class="aipl" target="_blank" rel="noopener" href="${aipRef('OB'+o.id,'OB').url}">AIP ${aipRef('OB'+o.id,'OB').lbl} ↗</a></p></div>`).join('')}
    ${notamHere(PROBE.x,PROBE.n)}`;
   const box=$('info');
   box.innerHTML=`<button class="close" aria-label="Sluiten">✕</button><h4 class="ptitle">Sonde: ${PROBE.name}</h4>
@@ -3584,7 +3584,7 @@ function rbAnalyze(P,alt,ac){const items=new Map(),add=(key,f,kind,s,what,txt)=>
       else if(/^EHBDATZ/.test(f.ident)){add(f.ident,f,'warn',s,'alleen van en naar Budel',TYPE_TXT.ATZB);s.bad=true;}
       else if(['D','ATZ','GLD','CLIMB'].includes(f.layer)&&((s.att=s.att||f.layer==='D'||f.layer==='ATZ')||true))add(f.ident,f,f.layer==='D'?'warn':'info',s,{D:'gevaarlijk gebied',ATZ:'verkeerszone',GLD:'zweefvliegen',CLIMB:'klimgebied paravliegtuigen'}[f.layer],TYPE_TXT[typeKey(f)]||'');}
     for(const h of hgNear(s.x,s.n,4))if(Math.hypot(h.x-s.x,h.n-s.n)<hgR(h)+.3&&alt<=h.topA+500){const T=HGT[h.typ];s.att=true;add('HG'+h.ident,{name:h.nm,color:'#'+T.c.toString(16).padStart(6,'0')},'warn',s,T.what.toLowerCase()+' '+h.lim,`${T.txt}, ${h.lim} (AIP ENR 5.5).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}`);}
-    for(const o of obNear(s.x,s.n,OB_KM,alt-500)){s.att=true;add('OB'+o.id,{name:o.nm,color:'#a3271c',ident:'OB'+o.id,layer:'OB'},'warn',s,'top '+o.top+' ft',`${obTxt(o)}, binnen ${String(OB_KM).replace('.',',')} km van je route (AIP ENR 5.4).${o.top>=alt?' Hoger dan jij vliegt: plan eromheen of kies een hogere hoogte.':''}`);}/* #166 */
+    for(const o of obNear(s.x,s.n,OB_KM,alt-500)){s.att=true;add('OB'+o.id,{name:o.nm,color:'#a3271c',ident:'OB'+o.id,layer:'OB'},'warn',s,'top '+o.top+' ft',`${obTxt(o)}, binnen ${String(OB_KM).replace('.',',')} km van je route (AIP ${aipRef('OB'+o.id,'OB').lbl}).${o.top>=alt?' Hoger dan jij vliegt: plan eromheen of kies een hogere hoogte.':''}`);}/* #166 */
     if(s.bad)bad.push(s.d);}
   for(const e of rbNear(P,alt,[...items.values()]))items.set(e.key,e);
   return {items:[...items.values()].sort((p,q)=>RB_KIND[p.kind].o-RB_KIND[q.kind].o||p.segs[0][0]-q.segs[0][0]),bad};}
@@ -3657,6 +3657,7 @@ const AIP_PAGE={OB:'ENR 5.4',LFA:'ENR 5.2',CTR:'ENR 2.1',TMA:'ENR 2.1',CTA:'ENR 
 function aipA(f,pre=' · '){if(!f||!f.ident)return '';const r=aipRef(f.ident,f.layer||'GLD');return `${pre}<a class="aipl nta" target="_blank" rel="noopener" href="${r.url}" aria-label="Regels in de AIP, ${r.lbl}, opent in een nieuw tabblad">AIP ${r.lbl} ↗</a>`;}
 const aipP=(f,l)=>{const r=aipRef(f.ident,l||f.layer);return `<p class="kl"><a class="aipl" target="_blank" rel="noopener" href="${r.url}" aria-label="Regels in de AIP, ${r.lbl}, opent in een nieuw tabblad">Regels: AIP ${r.lbl} ↗</a></p>`;};
 function aipRef(ident,layer){const r=AIPREF[ident]||AIPREF[String(ident).replace(/U$/,'')]/* EHMCC2DU, EHMCEDU: bovenste deel van een gesplitst gebied */||{page:AIP_PAGE[layer]||'ENR 2.1',anchor:'',text:''},enc=t=>encodeURIComponent(t).replace(/-/g,'%2D');
+  if(r.sup)return {lbl:r.page,url:'https://eaip.lvnl.nl/'+encodeURIComponent(AIRAC.ed)+'/eSUP/'+r.sup+'/EH-SUP-en-GB.html',text:''};
   const url='https://eaip.lvnl.nl/'+encodeURIComponent(AIRAC.ed)+'/eAIP/'+encodeURIComponent('EH-'+r.page+'-en-GB.html')+(r.anchor||r.text?'#'+(r.anchor||''):'')+(r.text?':~:text='+enc(r.text):'');
   const ad=r.page.match(/^AD 2 (EH[A-Z]{2})/);return {lbl:ad?'AD 2.17 '+ad[1]:r.page,url,text:r.text};}
 const ICO={/* lijn-iconen (eigen tekening, 24×24, stroke = currentColor) */
@@ -3867,8 +3868,9 @@ const obBlok=(o,pre,extra='')=>blok('#a3271c',pre,`top ${o.top} ft (AMSL)`,o.nm,
 function hgWarn(h){return `${GK}${terreinBlok(h)}<small>mogelijk actief tijdens de UDP (daglichtperiode) · ▶ = verder${[h,...h.shared].map(g=>aipA({ident:g.ident,layer:'GLD'})).join('')}</small>`;}
 /* #166 (24 dec): hoge obstakels uit ENR 5.4 (≥ 328 ft boven de grond; tools/build_obstakels.py). De Gerbrandytoren (1234 ft) en de toren bij Smilde (1033 ft) steken boven de gewone vlieghoogte uit, en niets waarschuwde.
    Meer punten = windpark of lijn: afstand tot de lijn ertussen, of 0 erbinnen (vereenvoudigd). Eén lijnobject voor alle toppen (één draw call), klaar bij het laden. */
-var OB=(DATA.obstakels||'').trim().split('\n').filter(Boolean).map(l=>{const [id,pl,soort,top,hgt,P]=l.split('|'),pts=P.split(';').map(q=>proj(...q.split(',').map(Number)));
-  return {id,nm:soort[0].toUpperCase()+soort.slice(1)+' '+pl.replace(/^([^,]+), (Windpark .*)$/,'$2'),soort,top:+top,hgt:+hgt,pts,x:pts.reduce((a,q)=>a+q[0],0)/pts.length,n:pts.reduce((a,q)=>a+q[1],0)/pts.length};}).map(o=>({...o,r:Math.max(...o.pts.map(q=>Math.hypot(q[0]-o.x,q[1]-o.n)))}));
+var OB=(DATA.obstakels||'').trim().split('\n').filter(Boolean).map(l=>{const [id,pl,soort,top,hgt,P,sup]=l.split('|'),pts=P.split(';').map(q=>proj(...q.split(',').map(Number)));
+  if(sup)AIPREF['OB'+id]={page:'SUP '+sup.slice(0,7).replace('-','/'),sup};/* #165: tijdelijk obstakel, bron is de SUP en niet ENR 5.4 */
+  return {id,nm:soort[0].toUpperCase()+soort.slice(1)+' '+pl.replace(/^([^,]+), (Windpark .*)$/,'$2')+(sup?' (tijdelijk)':''),soort,top:+top,hgt:+hgt,pts,x:pts.reduce((a,q)=>a+q[0],0)/pts.length,n:pts.reduce((a,q)=>a+q[1],0)/pts.length};}).map(o=>({...o,r:Math.max(...o.pts.map(q=>Math.hypot(q[0]-o.x,q[1]-o.n)))}));
 const OB_KM=.6;
 function obDist(o,x,n){const c=Math.hypot(o.x-x,o.n-n)-o.r;if(c>6)return c;let d=1e9;for(let i=0;i<o.pts.length;i++){d=Math.min(d,Math.hypot(o.pts[i][0]-x,o.pts[i][1]-n));if(i)d=Math.min(d,segDist([x,n],o.pts[i-1],o.pts[i]));}return o.soort==='windpark'&&o.pts.length>3&&insideRing([x,n],o.pts)?0:d;}
 function obNear(x,n,km,alt){return OB.filter(o=>o.top>=alt&&obDist(o,x,n)<km).sort((a,b)=>b.top-a.top);}
