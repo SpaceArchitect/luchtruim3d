@@ -2154,7 +2154,7 @@ EXTRA_DET.append(('één beeldtaal kaart, route, vliegen (#167)', d_beeldtaal))
 
 async def d_maps_gebaren(a):  # #168 (Christian 24 dec: 'controls voor de camera gelijkwaardig aan google maps'). Klassen: (1) schuiven/knijpen/draaien: de grond onder je vingers blijft eronder; (2) gebaren lopen niet door elkaar
     # (kantelen draait niet, knijpen kantelt niet, trillende vingers draaien niet); (3) een gebaar opent nooit de sonde, één tik wel en dubbeltik niet; (4) geen sprong bij wisselen van 2 naar 1 vinger of bij slepen boven de horizon; (5) muis: links schuiven, wiel naar de muis, rechts of Ctrl draaien.
-    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.ev("()=>{window.__PC=0;addEventListener('pointercancel',()=>window.__PC++,true)}")
     vw = a.pg.viewport_size; cx, cy = vw['width'] * .5, vw['height'] * .55; rng = random.Random(7)
     G = "([x,y])=>{const v=window.__vfr,T=v.THREE,r=new T.Raycaster();v.camera.updateMatrixWorld();r.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),v.camera);const o=r.ray.origin,d=r.ray.direction;return [o.x-d.x*o.y/d.y,-(o.z-d.z*o.y/d.y)]}"
     C = "()=>{const v=window.__vfr,c=v.camera.position,t=v.controls.target,o=c.clone().sub(t),h=Math.hypot(o.x,o.z);return {d:o.length(),phi:Math.atan2(h,o.y)*180/Math.PI,yaw:Math.atan2(-o.x,o.z)*180/Math.PI,t:[t.x,-t.z],c:[c.x,c.y,c.z]}}"
@@ -2230,6 +2230,13 @@ async def d_maps_gebaren(a):  # #168 (Christian 24 dec: 'controls voor de camera
     await a.wait(400); await asyncio.gather(T('touchStart', [(0, cx, cy)]), T('touchEnd', []), T('touchStart', [(0, cx, cy)]))
     for k in range(12): await T('touchMove', [(0, cx, cy + k * 7)]); await a.wait(16)
     await T('touchEnd', []); await a.wait(500); c3 = await a.ev(C); ok(c3['d'] < c2['d'] * .75, f'dubbeltik en omlaag slepen zoomt niet in: {c2["d"]:.0f} → {c3["d"]:.0f}'); ok(not await a.ev(son), 'dubbeltik-slepen opent de sonde')
+    # trage telefoon: hetzelfde gebaar in één grote stap geeft (bijna) hetzelfde resultaat (24 dec, testpoort p7l: de eerste stap ging verloren)
+    async def in1(f): await reset(); c = await a.ev(C); await gebaar(f, n=1); c1 = await a.ev(C); await T('touchEnd', []); await a.wait(350); return c, c1
+    c0, c1 = await in1(lambda q: [(cx - 40 - 40 * q, cy), (cx + 40 + 40 * q, cy)]); ok(.45 < c1['d'] / c0['d'] < .55, f'knijpen in één stap: {c0["d"] / c1["d"]:.2f}×, verwacht 2×')
+    c0, c1 = await in1(lambda q: [(cx - 45, cy + 50 * q), (cx + 45, cy + 50 * q)]); ok(c0['phi'] - c1['phi'] > 8 and abs(c1['d'] / c0['d'] - 1) < .02, f'kantelen in één stap: {c0} {c1}')
+    await reset(); await a.wait(400); c0 = await a.ev(C); await asyncio.gather(T('touchStart', [(0, cx, cy)]), T('touchEnd', []), T('touchStart', [(0, cx, cy)])); await T('touchMove', [(0, cx, cy + 84)]); await a.wait(200); await T('touchEnd', []); await a.wait(300); c1 = await a.ev(C)
+    ok(c1['d'] < c0['d'] * .6, f'dubbeltik en slepen in één stap: {c0["d"]:.0f} → {c1["d"]:.0f}')
+    ok(not await a.ev('()=>window.__PC'), 'de browser brak een gebaar zelf af (pointercancel)')
     await a.wait(400); await a.pg.touchscreen.tap(cx, cy); await a.wait(700); await a.frames(3); ok(await a.ev(son), 'één tik opent de sonde niet meer')
 EXTRA_DET.append(('kaart: gebaren zoals Google Maps (#168)', d_maps_gebaren))
 
