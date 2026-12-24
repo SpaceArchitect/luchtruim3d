@@ -6,7 +6,7 @@
 - **main 622b898 (24 dec, PR 208)**: AIRAC 13-2026 met alle AIP-correcties (#165): ontbrekend luchtruim, NOTAM-gebieden, lesstof en quiz; hoge obstakels (#166); meldpunten van zeven velden. Terug: `release/2026-12-24b`.
 
 ## Onderweg
-- **PR van `claude/nifty-hopper-5vsr9e`** (vervangt PR 206): 'Begin hier' en Eerste vlucht (#88b), zijwindmissies (#44), met `develop` erin. Wacht op Christians blik en akkoord Boyd (7b: motormissies in LOGIC_ONLY).
+- **PR van `claude/nifty-hopper-5vsr9e`** (vervangt PR 206): 'Begin hier' en Eerste vlucht (#88b), zijwindmissies (#44), met `develop` erin. Wacht alleen nog op Christians blik; de testwijziging (7b) mag van hem zonder Boyd.
 - **PR 186 (Boyd, #24)**: kan nu. De vijf volumes uit PR 207 overslaan in `wijzigingen.txt`: die ontbraken bij ons en zijn niet nieuw in de AIP.
 
 ## ❗ Wacht op Christian

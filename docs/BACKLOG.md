@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **Campagne-PR** afronden (#88b, #44: blik Christian, akkoord Boyd) · 2. **#24** (PR 186 Boyd) · 3. **#25** sonde als lagen, na Christians ja · 4. **#164** Efteling groter? · 5. **#81** testpanel: rest
+1. **Campagne-PR** afronden (#88b, #44: blik Christian) · 2. **#24** (PR 186 Boyd) · 3. **#25** sonde als lagen, na Christians ja · 4. **#164** Efteling groter? · 5. **#81** testpanel: rest
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)

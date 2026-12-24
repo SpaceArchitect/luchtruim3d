@@ -21,5 +21,5 @@
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
 
 ## Onderweg
-- **Campagne en zijwind** (vervangt PR 206); wacht ook op akkoord van Boyd voor een testwijziging
+- **Campagne en zijwind** (vervangt PR 206): wacht alleen nog op jouw blik
 - **[PR 186](https://github.com/SpaceArchitect/luchtruim3d/pull/186)** van Boyd: 'Wat is er veranderd?'

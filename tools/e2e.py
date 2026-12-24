@@ -2983,8 +2983,9 @@ async def d_tilt_analog(a):  # Christian 21 nov: geleidelijke bocht/klim i.p.v. 
     rates = []
     for d in (14, 34):
         await a.place(st['x'], st['n'], 2000, 0, paused=False); await a.ev(send, orient(d, 0, ang, p0))
-        h0 = await a.v('v.PLANE.hdg'); await a.wait(1200); h1 = await a.v('v.PLANE.hdg')
-        rates.append(((h1 - h0 + 540) % 360) - 180)
+        # 24 dec (testpoort p7l: 14°→3,8°, 34°→4,8°): gemeten in kloktijd; op een trage runner vielen er per meting 2 tot 4 beeldjes van hooguit 0,1 s. Nu voor allebei 24 stappen van 0,05 s in de echte sim
+        dh = await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;try{const h0=v.PLANE.hdg;for(let i=0;i<24;i++)v.sim(.05);return v.PLANE.hdg-h0}finally{v.SIM_HOLD=false}}")
+        rates.append(((dh + 540) % 360) - 180)
     ok(0 < rates[0] < rates[1] * 0.7, f'draaisnelheid niet evenredig: 14°→{rates[0]:.1f}°, 34°→{rates[1]:.1f}°')
 
 async def d_missions(a):
