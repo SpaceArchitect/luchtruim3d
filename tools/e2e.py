@@ -4210,6 +4210,15 @@ async def d_review_24dec(a):  # losse review PR 213: vijf klassen die groene tes
         await a.ev("()=>document.activeElement.blur()"); await a.hit('#btnPanel'); await a.pg.keyboard.press('ArrowLeft'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), '(3) sturen achter een open menu neemt de waarschuwing weg')
 EXTRA_DET.append(('punten uit de losse review (24 dec)', d_review_24dec))
 
+async def d_geen_intl_in_vlucht(a):  # Christian 24 dec: 'bij Terlet wat schokkerig'. Oorzaak: elke hudTick een nieuwe Intl.DateTimeFormat + zonsberekening (UDP), op 'nu'-tijd nog vaker; de suite staat op een vaste tijd en zag het niet.
+    # Klasse: duur opzetwerk van de browser (Intl, nieuwe canvas, JSON van localStorage) hoort niet in elk beeld, ook niet op de echte klok, met een UDP-gebied in de buurt.
+    await a.fly('glider')
+    r = await a.ev("""async()=>{const v=window.__vfr,[x,n]=v.proj(5.92,52.06);v.GOAL=null;v.MISSION=null;v.misTimeOff();v.TIMEMODE='now';v.applyTime();Object.assign(v.PLANE,{x:x-4,n,alt:1500,hdg:90});for(const f of v.LAYERS)v.WARNED.add(f.ident);
+      let intl=0,cv=0;const D=Intl.DateTimeFormat,ce=document.createElement.bind(document);Intl.DateTimeFormat=function(...q){intl++;return new D(...q)};document.createElement=function(t,...q){if(t==='canvas')cv++;return ce(t,...q)};
+      v.scene.visible=false;const t0=performance.now();let k=0;while(performance.now()-t0<6000){v.NOTICE='';v.PAUSED=false;await new Promise(q=>requestAnimationFrame(q));k++}v.scene.visible=true;Intl.DateTimeFormat=D;document.createElement=ce;v.TIMEMODE='wkday';v.applyTime();return {intl,cv,k}}""")
+    ok(r['k'] > 30, f'te weinig beelden om iets te bewijzen: {r}'); ok(r['intl'] <= 8 and r['cv'] == 0, f'duur opzetwerk tijdens het vliegen (max 8x Intl in 6 s, 0 canvas): {r}')
+EXTRA_DET.append(('geen duur opzetwerk tijdens het vliegen (Terlet)', d_geen_intl_in_vlucht))
+
 async def d_melding_leestijd(a):  # UX-ronde 24 dec (A1, A3, B1): na elke '▶ verder' kwam dezelfde TMZ-melding 10-20 ft hoger terug; je kwam nooit door de 1200 ft. Oorzaak: 'langer dan 4 s niet gezien' telde de leestijd in de pauze mee.
     # Klasse: elke melding boven of onder je. Lezen (5 s) en verder klimmen, ook als je even loslaat, geeft die melding niet nog eens.
     await a.fly('glider'); await a.hit('#btnPause'); await a.frames(2)

@@ -1703,11 +1703,15 @@ const HRS_TXT={ho:'actief wanneer operationeel nodig (HO): check NOTAM',eh:'open
   ehoff:'actief 00:00–07:00 (als Eindhoven Tower dicht is)',miloff:'actief buiten ma–vr 08:00–16:45 (als de toren dicht is)'};
 let TIMEMODE=(E2E&&(/[?&]t=(wkday|weekend)/.exec(location.search)||[])[1])||'now';// testharnas: vast tijdstip, anders hangt de uitslag van de klok af
 let CUSTOM={dow:6,min:14*60};const DAYS=['zo','ma','di','wo','do','vr','za'];
-function utcOffsetMin(){const d=new Date();const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).map(x=>[x.type,x.value]));let o=((+p.hour%24)*60+(+p.minute))-(d.getUTCHours()*60+d.getUTCMinutes());if(o<-720)o+=1440;if(o>720)o-=1440;return o;}
+/* 24 dec (Christian: 'bij Terlet wat schokkerig'): hudTick vroeg ±6× per seconde de UDP op, en elke keer kwam er een nieuwe Intl.DateTimeFormat plus een zonsberekening: 5 ms hier, ±20 ms op een telefoon. De uitkomst verandert hooguit per minuut. Vangnet d_geen_intl_in_vlucht. */
+function perMinuut(k,f){const c=perMinuut.c||(perMinuut.c={}),q=Math.floor(Date.now()/6e4),e=c[k];if(e&&e.q===q)return e.v;const v=f();c[k]={q,v};return v;}
+function utcOffsetMin(){return perMinuut('utc',utcOffsetMin0);}
+function utcOffsetMin0(){const d=new Date();const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).map(x=>[x.type,x.value]));let o=((+p.hour%24)*60+(+p.minute))-(d.getUTCHours()*60+d.getUTCMinutes());if(o<-720)o+=1440;if(o>720)o-=1440;return o;}
 const hm=m=>String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')+':'+String(((m%60)+60)%60).padStart(2,'0');
 /* #71b (5 dec): UDP = 15 min vóór zonsopkomst tot 15 min na zonsondergang op 52°00'N 005°00'E (AIP GEN 2.7); zweef, MLA en MLH geen VFR buiten de UDP
    (AIP ENR 1.2 §3.1a). Zon op/onder berekend (NOAA, zenit 90,833°); de tabel in GEN 2.7 is leidend, afwijking ±1–2 min. Uitvoer in minuten UTC. */
-function udpUTC(date){const rad=Math.PI/180,lat=52,lon=5,N=Math.floor((Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())-Date.UTC(date.getUTCFullYear(),0,0))/864e5);
+function udpUTC(date){const C=udpUTC.c||(udpUTC.c=new Map()),k=Math.floor(+date/864e5);let v=C.get(k);if(!v){if(C.size>8)C.clear();v=udpUTC0(date);C.set(k,v);}return v;}
+function udpUTC0(date){const rad=Math.PI/180,lat=52,lon=5,N=Math.floor((Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())-Date.UTC(date.getUTCFullYear(),0,0))/864e5);
   const ev=rise=>{const lh=lon/15,t=N+((rise?6:18)-lh)/24,M=.9856*t-3.289;let L=(M+1.916*Math.sin(M*rad)+.02*Math.sin(2*M*rad)+282.634)%360;let RA=Math.atan(.91764*Math.tan(L*rad))/rad;RA=(RA+360)%360;
     RA=(RA+(Math.floor(L/90)*90-Math.floor(RA/90)*90))/15;const sd=.39782*Math.sin(L*rad),cd=Math.cos(Math.asin(sd)),ch=(Math.cos(90.833*rad)-sd*Math.sin(lat*rad))/(cd*Math.cos(lat*rad));
     let H=rise?360-Math.acos(ch)/rad:Math.acos(ch)/rad;H/=15;const T=H+RA-.06571*t-6.622;return (((T-lh)%24)+24)%24*60;};
@@ -1718,7 +1722,8 @@ const udpOnly=()=>ACTYPE==='glider'||ACTYPE==='balloon',UDP_SUB={glider:'Zweefvl
 function localTime(){if(TIMEMODE==='custom')return {dow:CUSTOM.dow,min:CUSTOM.min,hol:CUSTOM.hol?'feestdag':'',label:DAYS[CUSTOM.dow]+' '+hm(CUSTOM.min)+(CUSTOM.hol?' feestdag':'')};
   if(TIMEMODE==='wkday')return {dow:2,min:10*60,label:'di 10:00'};
   if(TIMEMODE==='weekend')return {dow:6,min:14*60,label:'za 14:00'};
-  const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {...perMinuut('nu',localNu)};}
+function localNu(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
   const dow={Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:0}[p.weekday];const min=(+p.hour%24)*60+(+p.minute);const hol=holidayName(+p.year,+p.month,+p.day);
   return {dow,min,hol,label:'nu: '+DAYS[dow]+' '+String(p.hour%24).padStart(2,'0')+':'+p.minute+(hol?' '+hol:'')};}
 // feestdagen volgens AIP GEN 2.1 §6 (HOL): op deze dagen geldt het weekendregime
@@ -2385,7 +2390,8 @@ const misDone=()=>{try{return JSON.parse(localStorage.getItem('l3d_missies')||'[
 // Iedereen krijgt per dag (Nederlandse datum) per toestel dezelfde uitdaging: generator met datum-seed, niveau 4 (twee keerpunten).
 // Lokaal (localStorage, geen ID's): beste sterren per dag en de reeks opeenvolgende dagen. Delen = tekst, geen account.
 let DAY_REQ=null;const DAY_L=4;
-function daySeed(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return +(p.year+p.month+p.day);}
+function daySeed(){return perMinuut('dag',daySeed0);}
+function daySeed0(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return +(p.year+p.month+p.day);}
 function dayLog(){try{return JSON.parse(localStorage.getItem('l3d_dag')||'{}')}catch(_){return {}}}
 function dayRecord(m,n){try{const d=dayLog(),k=String(m.day);d[k]=Math.max(d[k]||0,n);localStorage.setItem('l3d_dag',JSON.stringify(d));}catch(_){}}
 function dayStreak(){const d=dayLog();let s=0;const t=new Date(Date.UTC(Math.floor(daySeed()/1e4),Math.floor(daySeed()/100)%100-1,daySeed()%100));
