@@ -3,18 +3,22 @@
 *Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 24 dec 2026.*
 
 ## Live sinds 24 dec
-- **Vier AIP-fouten eruit:** RMZ Teuge gold overdag ten onrechte · beperkte gebieden zoals Oldebroek hebben nu hun echte tijden en tellen als overtreding · 1000 ft boven een dorp telt vanaf de grond (Zuid-Limburg) · RMZ Twente heeft nu ook zijn zomertijden
-- **Nieuwe oefenvluchten:** eerst oproepen voor een RMZ, en een smalle gang tussen twee gebieden
-- De oproep om een CTR over te steken is nu volledig: vertrek, bestemming en route
-
-## Onderweg
-- AIRAC-wissel van 24 dec: geen enkele grens gewijzigd; alleen datums en verwijzingen
+- **AIRAC 24 dec**, twee keer los getoetst tegen de AIP. Fouten die eruit zijn:
+  - luchtruim dat ontbrak: klasse A boven Zeeuws-Vlaanderen, klasse C bij Eijsden, het dronegebied Meppel–Zwolle
+  - militaire gebieden die alleen via NOTAM actief worden, kregen 'lijkt vrij'
+  - de quiz zei bij klasse A 'eerst klaring vragen'; daar mag je als VFR-vlieger nooit in
+  - een lierkabel telt nu tot 1 NM rond het veld
+- **VFR-meldpunten** van zeven velden (was alleen Eindhoven)
+- **Labels** staan nooit meer half buiten beeld · de sombrero blijft tot je weer 5× tikt
+- Eerder die nacht: Efteling op ware grootte, leerdoel past bij je route
 
 ## Wacht op jou
-- **[PR 197](https://github.com/SpaceArchitect/luchtruim3d/pull/197)** van Boyd mergen (groen, AIP klopt)
-- **Kijk op je telefoon** (luchtruim3d.nl): bomen bij ×30, en de doelcirkel bij Reusel
-- **Campagne**: twee vragen in [het ontwerp](https://github.com/SpaceArchitect/luchtruim3d/blob/develop/docs/ONTWERP-88b.md)
+- **[Nieuwe sonde](https://luchtruim3d.nl/?sonde=lagen)**: Kaart, tik een plek aan, dan ▾ meer. Per hoogte wat er geldt en wat jij moet doen. Goed? Dan wordt dit de standaard
+- **[Preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-4ei8ht/index.html)** (PR 206), in een privévenster: **Begin hier** → Eerste vlucht, en de missie **Zijwind langs Vught**
+- **Efteling**: blikvangers groter of zo laten?
+- **Kijk op je telefoon**: bomen bij ×30, en de doelcirkel bij Reusel
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
 
-## Volgende sessies
-- Opruimronde · 'Wat is er veranderd?' en de Efteling van Boyd · dan de campagne (#88b)
+## Onderweg
+- **[PR 206](https://github.com/SpaceArchitect/luchtruim3d/pull/206)**: campagne en zijwind; wacht ook op akkoord van Boyd voor een testwijziging
+- **[PR 186](https://github.com/SpaceArchitect/luchtruim3d/pull/186)** van Boyd: 'Wat is er veranderd?'

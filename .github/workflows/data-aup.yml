@@ -9,9 +9,27 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: {group: data-aup, cancel-in-progress: false}
 jobs:
+  # 24 dec: van de acht extra ochtendrondes voerde GitHub er geen enkele uit; de nachtronde (±00:30 UTC) komt wel. Die wacht nu zelf tot het nieuwe plan geldt (06:00 UTC)
+  # en start dan data-aup, daarna nog elk uur zolang de taak mag duren (6 uur). De rem van 50 minuten in 'fetch' blijft gelden.
+  ochtend:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    permissions: {actions: write}
+    concurrency: {group: data-aup-ochtend, cancel-in-progress: false}
+    steps:
+      - name: Wachten tot 06:10, 07:15, 08:20 en 09:25 UTC
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          eind=$(( $(date +%s) + 350*60 )); [ "$(date -u +%-H)" -lt 10 ] || { echo "niet 's ochtends"; exit 0; }
+          for t in 06:10 07:15 08:20 09:25; do
+            doel=$(date -u -d "$(date -u +%F) $t" +%s); nu=$(date +%s)
+            if [ "$doel" -le "$nu" ] || [ "$doel" -gt "$eind" ]; then echo "$t: niet in dit venster"; continue; fi
+            sleep $((doel - nu)); gh workflow run data-aup.yml -R "$GITHUB_REPOSITORY" --ref main && echo "$t: gestart"
+          done
   fetch:
+    concurrency: {group: data-aup, cancel-in-progress: false}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

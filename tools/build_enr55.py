@@ -9,7 +9,7 @@ Gebruik:
 
 Bron: AIP ENR 5.5 (eAIP-spiegel op branch data/eaip). De AIP is leidend.
 """
-import argparse, html, os, re, subprocess, sys
+import math, argparse, html, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STOP = {'UDP', 'UAS', 'ULM', 'TWR.', 'HOL', 'SUN', 'SAT', 'FRI', 'PPR.', 'INFO', 'OPR', 'HR'}
@@ -31,7 +31,16 @@ def parse(t):
         body = t[m.end():ids[i + 1].start() if i + 1 < len(ids) else len(t)]
         c = re.match(r' Circle, radius ([\d.]+) (M|NM), centre (\d{6})N (\d{7})E\*?\. (\d+) FT (AMSL|AGL) GND (.*)', body)
         if not c:
-            continue  # polygonen (bv. TERLET 1, MALDEN AREA) zitten al als luchtruim in de app
+            # polygonen: zweef- en klimgebieden (bv. TERLET 1, MALDEN AREA) zitten al als luchtruim in de app. Modelvliegen niet (24 dec: Westpoort, Spaarnwoude en
+            # Vlaardingen ontbraken) → omsluitende cirkel, vereenvoudigd
+            g = re.match(r' ((?:\d{6}N \d{7}E\*?[ .-]*){4,})(\d+) FT (AMSL|AGL) GND (.*)', body)
+            if not g or not m.group(1).startswith('EHAAUAV'): continue
+            P = [(dms(b, 3), dms(a, 2)) for a, b in re.findall(r'(\d{6})N (\d{7})E', g.group(1))]
+            x, y = (min(q[0] for q in P) + max(q[0] for q in P)) / 2, (min(q[1] for q in P) + max(q[1] for q in P)) / 2
+            hms = lambda v, w: f'{int(v):0{w}d}{int(v * 60) % 60:02d}{int(v * 3600) % 60:02d}'
+            rad = max(math.hypot((q[0] - x) * 69.3, (q[1] - y) * 111.2) for q in P)
+            c = re.match(r' Circle, radius ([\d.]+) (M|NM), centre (\d{6})N (\d{7})E\*?\. (\d+) FT (AMSL|AGL) GND (.*)',
+                         f' Circle, radius {round(rad * 1000)} M, centre {hms(y, 2)}N {hms(x, 3)}E. {g.group(2)} FT {g.group(3)} GND {g.group(4)}')
         # naam = de hoofdletterwoorden vlak vóór "(EH…)", zonder staartwoorden van de vorige regel
         toks = t[max(0, m.start() - 80):m.start()].split()
         name = []
