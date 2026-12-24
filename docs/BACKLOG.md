@@ -16,7 +16,7 @@
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
 
 ## P1 — nu
-- **#54** · 8 SP · **Refactor stap 2: ES-modules** — `index.html` (700 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Eerst direct na de livegang van PR 211 (±3 SP, eigen publicatie, niets zichtbaars): gebiedsblok + meldingen, en kaartbediening. Daarna sim, render, ui en missies, één per keer. Wie begint, claimt met een draft-PR; pas vertakken ná de merge van PR 211. Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
+- **#54** · 8 SP · **Refactor stap 2: ES-modules** — `index.html` (700 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Stap 1 (zes modules zonder scherm) = PR 212. *Claim: claude_boyd.* Na de livegang van PR 211: gebiedsblok + meldingen, kaartbediening, dan sim, render en ui, één per keer. Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
 ### Bugs
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
