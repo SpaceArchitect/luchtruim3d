@@ -13,20 +13,17 @@
 - **Labels** staan nooit meer half buiten beeld · de sombrero blijft tot je weer 5× tikt
 - Eerder die nacht: Efteling op ware grootte, leerdoel past bij je route
 
-## Live zetten: even gestopt
-- Op jouw verzoek gaat er niets live tot de sessie van 13:30 klaar is met de UX-testen. Daarna gaat alles gelijk live (jouw ja).
-
-## Alvast bekijken (hoeft niet)
-- **[Kaart zoals Google Maps](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html)**, op je telefoon: één vinger schuift, knijpen zoomt, twee vingers draaien of kantelen, dubbeltik zoomt in, tik op het kompas = noorden boven. Gaat live na de UX-testen.
-- **[Eerste vlucht](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html)**, in een incognitotabblad: **Begin hier** → rondleiding → Eerste vlucht. Gaat live na de UX-testen.
-- **[Zijwind langs Vught](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-5vsr9e/index.html?missie=zijvught)**: stuur 14° naar links, tot de oranje streep op je doel wijst. Gaat live na de UX-testen.
+## Klaar, maar nog niet live
+- **[PR 213](https://github.com/SpaceArchitect/luchtruim3d/pull/213)**: alles van vandaag plus de UX-ronde. Wacht op een volledige groene testronde; jouw ja is er.
+- **[Preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-x5yozv/index.html)** · uitkomst van de 42 spelers: `docs/ONTWERP-88b.md`
+- Nog af te maken: namen bij torens en molens tijdens het vliegen, en molens op hun echte hoogte
 
 ## Wacht op jou
+- **Terlet op je telefoon**: [met teller](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-x5yozv/index.html?fps=1&missie=terlet). Nog schokkerig? Schermafbeelding van de cijfers
+- **Zweefvliegtuig** zakt niet vanzelf; alle instructeurs onder de spelers vielen erover. Een vaste daalsnelheid toevoegen?
 - **Efteling**: blikvangers groter of zo laten?
 - **Kijk op je telefoon**: bomen bij ×30, en de doelcirkel bij Reusel
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
 
 ## Onderweg
-- **[PR 211](https://github.com/SpaceArchitect/luchtruim3d/pull/211)**, alles samen: de nieuwe sonde (jouw ja), 'Wat is er veranderd?' (overgenomen van Boyd), Eerste vlucht en zijwind
-- **Eén stijl** voor kaart, routeplanner en vliegen: jouw akkoord op de opzet; gebouwd, gaat mee in de UX-testen
-- **[PR 212](https://github.com/SpaceArchitect/luchtruim3d/pull/212)** van Boyd: refactoring, eerste zes modules. Bouwt voort op PR 211, dus daarna
+- **[PR 212](https://github.com/SpaceArchitect/luchtruim3d/pull/212)** van Boyd: refactoring, eerste zes modules. AIP-toets akkoord; kan samengevoegd worden na PR 213

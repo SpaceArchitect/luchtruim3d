@@ -894,7 +894,7 @@ function placeLabels(){lmMinSize();toerScale();
     if(MODE!=='fly'&&typeof RB!=='undefined'&&(RB.pick||RB.open&&!$('rb').classList.contains('stop'))){/* 24 dec: een route kies je op plaatsnaam; niemand vond Breda of Nijmegen */const c=L.el.className;if(/\b(road|knp)\b/.test(c)||L.isLm||L.isHg)return false;if(L.isAir&&L.ref&&L.ref.lo>Math.max(RB.alt,2000)+1500)return false;}
     if(L.isPin&&MODE==='fly')return false;
     if(L.isGoal&&!goalViz.visible)return false;
-    if(L.isHg&&(!vis.gld||RELAX||L.pos3().distanceTo(cam)>(MODE==='fly'?15:60)*(L.dicht?.55:1)))return false;
+    if(L.isHg&&(!vis.gld||RELAX||(L.isOb&&MODE==='fly'?dG(L)>(L.dicht?14:22)/* vanaf je toestel, niet vanaf de camera 6 km erachter (24 dec: geen naam bij torens op 11 km) */:L.pos3().distanceTo(cam)>(MODE==='fly'?15:60)*(L.dicht?.55:1))))return false;
     if(RELAX&&(L.isPin||L.isAir))return false;
     if(WJ_STOP&&!L.isAir&&!L.isTown){if(L.vlv===undefined)L.vlv=L.el.textContent.includes('✈');if(!L.vlv)return false;}/* #24 (testpanel 22 dec, 4/4): alleen het gebied, vliegvelden en plaatsen; geen wegen en kanalen */
     if(TOUR_F&&L.isAir&&L!==TOUR_F.label)return false;/* #81 (instructeur 6 dec): in de rondleiding alleen het label van het besproken gebied */
@@ -1172,7 +1172,7 @@ transformed.xz*=uWS;`);};m.customProgramCacheKey=()=>'wt'+(rot?1:0);
   if(N){mk(mast,false);mk(mergeGeometries(bl),true);}}
  mergeStatic(pwGroup);}
 let LM_ON=true,RELAX=false,HC=false;const LM_NEAR=35;// km camera-afstand waarbinnen labels van herkenningspunten op de kaart verschijnen
-function lmMinSize(){const S=Math.max(1,EXAG/2);eftGroup.scale.y=S;if(pwGroup.visible){pwGroup.scale.y=S;WTB.u.uWS.value=S;WTB.u.uWR.value=(WTB.u.uWR.value+.03)%(2*Math.PI);}if(!LM_ON)return;const H=innerHeight,P=document.body.classList.contains('big')?22:14,base=Math.max(1,EXAG/2),t=2*Math.tan(camera.fov*Math.PI/360);
+function lmMinSize(){if(typeof OB!=='undefined'&&OB)obModel();const S=Math.max(1,EXAG/2);eftGroup.scale.y=S;if(pwGroup.visible){pwGroup.scale.y=S;WTB.u.uWS.value=S;WTB.u.uWR.value=(WTB.u.uWR.value+.03)%(2*Math.PI);}if(!LM_ON)return;const H=innerHeight,P=document.body.classList.contains('big')?22:14,base=Math.max(1,EXAG/2),t=2*Math.tan(camera.fov*Math.PI/360);
   for(const g of lmGroup.children){const d=camera.position.distanceTo(g.position);g.scale.setScalar(Math.min(g.userData.bridge?base:base*3,Math.max(g.userData.bridge?1:base,P*t*d/(0.1*H))));}}/* brug dichtbij op ware grootte (×1), ver weg hooguit ×base *//* Christian 26 nov: bruggen werden op 80 km ×30 (een plaat van 21 km over het scherm). Plafond: brug nooit groter dan schaal 'base' (±2 km), andere punten ×3; ver weg vertelt het label het */
 function ribbon(pts,w,y,color,order){
   const P=pts,pos=[],idx=[];
@@ -1363,7 +1363,7 @@ const LMK_H={M:26,W:42,V:30,C:100,K:90,S:28,H:70,T:75},LMK_ICO={S:'🏟️',V:'�
 /* een tegel levert zijn punten aan; wat al een eigen model heeft (Philips Stadion, Domtoren …) niet nog eens */
 function lmkAdd(m,AL,id){if(!LMK.own.length)LMK.own=[...lmGroup.children.filter(g=>!g.userData.bridge).map(g=>[g.position.x,-g.position.z]),...TOER.map(t=>proj(t.lo,t.la))];
   const [k0,nm,lo,la]=m,k=k0==='H'&&(m[5]||/kerk|toren.*(kerk|sint|st\.)|kathedraal|basiliek|^(sint|st\.?)[ -]/i.test(nm))?'T':k0,[x,n]=proj(lo,la),d=k==='M'?.9:.35;
-  if(LMK.own.some(o=>Math.hypot(o[0]-x,o[1]-n)<d))return;const h=(k==='S'?LMK_H.S:m[4]||LMK_H[k])/1000;LMK.list.push({k,x,n,h,w:k==='S'?m[5]/1000:1,l:k==='S'?m[4]/1000:1,r:k==='S'?-m[6]*Math.PI/180:(lo*7919%1)*(k==='M'?.8:.3),nm,tile:id});LMK.dirty=true;
+  if(LMK.own.some(o=>Math.hypot(o[0]-x,o[1]-n)<d))return;const ob=typeof OB!=='undefined'&&OB&&!/[SM]/.test(k)?OB.find(o=>!/^wind/.test(o.soort)&&Math.hypot(o.x-x,o.n-n)<.25):null,h=ob?ob.hgt*FT*EXAG/Math.max(1,EXAG/2):(k==='S'?LMK_H.S:m[4]||LMK_H[k])/1000;LMK.list.push({k,h0:ob?ob.hgt*FT:undefined,x,n,h,w:k==='S'?m[5]/1000:1,l:k==='S'?m[4]/1000:1,r:k==='S'?-m[6]*Math.PI/180:(lo*7919%1)*(k==='M'?.8:.3),nm,tile:id});LMK.dirty=true;
   if(nm&&!/Bunkertoren|Catharinakerk|Vestedatoren|De Regent|Strijp/.test(nm)/* Christian 22 nov: geen label (docs/herkenningspunten-voorstel.md) */&&(k==='S'||k==='T'||(k==='V'&&h>=.02&&(m[4]||/vuurtoren/i.test(nm)))||(k==='H'&&h>=.09))){const LL=AL((LMK_ICO[k]||'')+' '+nm.replace(/^Vuurtoren (van )?/,'Vuurtoren '),'lm',()=>new THREE.Vector3(x,h*LMK.u.uLB.value+.12,-n),k==='S'?2.1:2.2/* na de bruggen (2): de dichtstbijzijnde brug houdt zijn label (#84) */);LL.isLm=true;LL.isLmk=k;if(k==='S'||k==='V')LMS.push({nm,x,n,tile:id});}}
 function lmkTick(){const c=MODE==='fly'?[PLANE.x,PLANE.n]:[controls.target.x,-controls.target.z],z=MODE==='fly'?1:Math.max(1,camera.position.distanceTo(controls.target)/25);
   LMK.grp.visible=LM_ON;const base=Math.max(1,EXAG/2),P=document.body.classList.contains('big')?22:14;LMK.u.uLB.value=base;LMK.u.uLK.value=P*2*Math.tan(camera.fov*Math.PI/360)/(.1*innerHeight);
@@ -4118,7 +4118,11 @@ function obAhead(h,maxD){const near=OB.filter(o=>o.top+300>PLANE.alt&&Math.hypot
 const obIc=o=>/^wind/.test(o.soort)?'🌀':'🗼',obTxt=o=>`${obIc(o)} <b>${o.nm}</b>: top <b>${o.top} ft</b> (AMSL)`;
 {const P=[];for(const o of OB)for(const [x,n] of o.pts)P.push(x,terrM0(x,n)*.001,-n,x,o.top*FT,-n);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
  const L=new THREE.LineSegments(g,distFade(new THREE.LineBasicMaterial({color:0xa3271c,transparent:true})));L.name='obstakels';L.frustumCulled=false;hgCyl.add(L);
- for(const o of OB){const l=addLabel(`${obIc(o)} ${o.nm} · <span class="lim">${o.top} ft</span>`,'lm hg',()=>new THREE.Vector3(o.pts[0][0],o.top*FT*EXAG,-o.pts[0][1]),o.top<700?3.5:2.5);l.isHg=true;l.isOb=true;l.dicht=o.top<700;}}/* 24 dec (Christian: 'allemaal bruine torens, wat zijn dat?'): elke streep heeft dichtbij een naam */
+ for(const o of OB){const bij=()=>{if(o.pts.length<2)return o.pts[0];const c=MODE==='fly'?[PLANE.x,PLANE.n]:[controls.target.x,-controls.target.z];if(Math.hypot(o.x-c[0],o.n-c[1])>40)return o.pts[0];let b=o.pts[0],d=1e9;for(const q of o.pts){const e=Math.hypot(q[0]-c[0],q[1]-c[1]);if(e<d){d=e;b=q;}}return b;};/* de naam hangt aan de dichtstbijzijnde molen of toren van de groep */
+  const l=addLabel(`${obIc(o)} ${o.nm} · <span class="lim">${o.top} ft</span>`,'lm hg',()=>{const q=bij();return new THREE.Vector3(q[0],o.top*FT*EXAG,-q[1]);},o.top<700?2.4:1.9);l.isHg=true;l.isOb=true;l.dicht=o.top<700;}}/* 24 dec (Christian: 'allemaal bruine torens, wat zijn dat?'): elke streep heeft dichtbij een naam */
+/* 24 dec (Christian: 'klopt de hoogte van de torens?'): de strepen staan op de hoogteschaal van toestel en luchtruim (EXAG), de molen- en torenmodellen op de helft daarvan, en molens zonder bekende hoogte op 100 m. Wat in ENR 5.4 staat, krijgt nu de AIP-hoogte op dezelfde schaal; wiektip (1,45 × de mast) = top. */
+let OBF=0;function obModel(){const f=EXAG/Math.max(1,EXAG/2);if(f===OBF)return;OBF=f;const M=new THREE.Matrix4();WTB.list.forEach(([x,n,h],i)=>{const o=OB.find(q=>/^wind/.test(q.soort)&&Math.hypot(q.x-x,q.n-n)<q.r+.4&&obDist(q,x,n)<.35);if(!o)return;const H=o.hgt*FT*f/1.45;for(const g of windGroup.children)if(g.isInstancedMesh){g.setMatrixAt(i,M.makeScale(H,H,H).setPosition(x,0,-n));g.instanceMatrix.needsUpdate=true;}});
+  for(const q of LMK.list)if(q.h0!==undefined)q.h=q.h0*f;LMK.dirty=true;}
 /* 24 dec: ENR 5.5: 'The winch cable forms an almost invisible obstacle APRX 1 NM around the geographical position'; de app rekende met de cirkel van 250 m. hgR = straal waarbinnen je de kabel kunt raken */
 var hgR=h=>(h.typ==='gld'||h.typ==='hg')&&!h.nowinch?Math.max(h.r,1.852):h.r;
 function hgNear(x,n,r){return HG.filter(h=>Math.hypot(h.x-x,h.n-n)<r).sort((a,b)=>Math.hypot(a.x-x,a.n-n)-Math.hypot(b.x-x,b.n-n));}

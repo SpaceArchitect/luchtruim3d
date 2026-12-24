@@ -4,11 +4,11 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #172**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #173**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#54** refactor (PR 212 Boyd, daarna gebiedsblok en kaartbediening) · 2. **#169** routeplanner: rest van de UX-ronde · 3. **#164** Efteling groter? · 4. **#81** testpanel: rest · 5. **#170** zweefvliegtuig zakt niet
+1. **#172** torens afmaken, dan PR 213 live · 2. **#54** refactor (PR 212 Boyd, daarna gebiedsblok en kaartbediening) · 3. **#169** routeplanner: rest van de UX-ronde · 4. **#164** Efteling groter? · 5. **#81** testpanel: rest
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -43,6 +43,7 @@
 - **#71** · 1 SP · **Vrijstellingen per toestel uit de AIP: rest** — open: paraglider/paramotor-vrijstelling TMZ (ENR 1.2 §4), pas als die toestellen er zijn. Vangnet: per regel een test zoals d_tmz_glider_free.
 
 ### Epic — UI: less is more
+- **#172** · 2 SP · **Torens en molens: naam in beeld en juiste hoogte** — code staat in PR 213, half getest. Open: tijdens het vliegen vaak nog geen naam (Noordoostpolder, Europoort; vermoedelijk de vrije zone rond het toestel of het labelbudget), modellen op AIP-hoogte (`obModel`) nog bekijken en meten. Vangnet: test die kijkt of de naam in beeld staat, niet alleen bestaat. (Christian 24 dec)
 - **#169** · 3 SP · **Routeplanner: rest van de UX-ronde** — open: de omweg (blauw) kun je niet overnemen; 'Kan het zonder klaring?' verschijnt ook als er geen klaring nodig is; ✕ gooit je route weg en 'Vorige route' vergeet de hoogte; kniebord zonder frequentie bij TRA's; geen uitleg bij de lijnkleuren. Eerst varianten (UX-TESTEN). Vangnet: d_route_in_beeld. (spelers 24 dec)
 - **#170** · 3 SP · **Zweefvliegtuig zakt niet en klimt vanzelf** — alle zeven instructeurs in de missies vonden dit leerzaam fout; de Eerste vlucht zegt nu 'vereenvoudigd'. Thermiek staat bij 'niet doen'; alleen een vaste daalsnelheid kan wel. Eerst Christian. (spelers 24 dec)
 - **#171** · 2 SP · **Rust en tekst tijdens het vliegen** — open: koersband zonder 'koers' leest als tijdbalk, tempo springt van ×2 naar ×10 na de Eerste vlucht, '✓ VRIJ' naast TMZ, 'UDP' en 'sqk' onuitgelegd, 'TMA E E' (naam plus klasse), modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. (spelers 24 dec)
