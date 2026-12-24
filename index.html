@@ -1967,8 +1967,8 @@ function tempoLoad(){const t=tempoMem()[ACTYPE]||T_DEF[ACTYPE]||10;setTempo(TEMP
 function setTempo(i){TI=Math.max(0,Math.min(tiMax(),i));$('tempo').max=tiMax();$('tempo').value=TI;$('tempoVal').textContent='×'+TEMPO();$('tChip').textContent='×'+TEMPO();}
 /* Op desktop heet ▶ gewoon Spatie; een afgeronde missie toont 'Volgende missie (spatie)' (Christian 21 nov) */
 /* ?v=kort: geslaagd = sterren, één les, één knop; de rest achter een regel */
-function kortEind(n){const m=/^(✅ <b>Missie geslaagd!<\/b>)([\s\S]*?)<br><b>(\d)\/5 ⭐ (<span class="stars[\s\S]*?)<\/b><br>(🎓 [^<]*)([\s\S]*?)((?:<b>Nog [^<]*<\/b>[\s\S]*?)?<button class="nt">[^<]*<\/button>)([\s\S]*)$/.exec(n);if(!m)return n;
-  return `${m[1]} <span class="st" role="img" aria-label="${m[3]} van 5 sterren">${'★'.repeat(+m[3])}${'☆'.repeat(5-m[3])}</span><br>${m[5]}<details class="kd"><summary>Sterren en regels</summary>${m[4]}${m[6].replace(/^(\s*<br>)+/,'')}${m[8]}</details>${m[7]}`;}
+function kortEind(n){const m=/^(✅ <b>Missie geslaagd!<\/b>)([\s\S]*?)<br><b>(\d)\/5 ⭐ (<span class="stars[\s\S]*?)<\/b><br>(🎓 [^<]*)([\s\S]*?)((?:<b>Nog [^<]*<\/b>[\s\S]*?)?<button class="nt">[^<]*<\/button>)([\s\S]*)$/.exec(n);if(!m||/class="nt dshare"/.test(n))return n;/* uitdaging van vandaag: hele melding, met Delen */
+  return `${m[1]} <span class="st" role="img" aria-label="${m[3]} van 5 sterren">${'★'.repeat(+m[3])}${'☆'.repeat(5-m[3])}</span><br>${m[5]}<details class="kd"><summary>Sterren en regels</summary>${m[4]}${m[6].replace(/^(\s*<br>)+/,'')}</details>${m[7]}`;}
 const PP_IC='<svg class="ppi" viewBox="0 0 26 16" aria-hidden="true"><path d="M1 1v14l12-7z"/><path d="M16 1h3v14h-3zM22 1h3v14h-3z"/></svg>';
 function kbText(n){if(UXV.has('kort'))n=kortEind(n);if(UXV.has('pp'))n=n.replace(/▶ =/g,PP_IC+' =');if(!document.body.classList.contains('kbd'))return n;
   /* 28 nov: knoplabel zonder nextMission() (synchroon zwaar); commentaar buiten de tekst houden (stond eerst ín de knop, Christian) */
