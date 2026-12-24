@@ -83,7 +83,7 @@ async def dienst(map_, vorm, url, poort, tril=0, wazig=0, nieuws=False):
                     await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': f(0), 'y': f(1)}]}); await loop(min(30, f(2, 1)) * 1000)
                     await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
                 else: await pg.mouse.down(); await loop(min(30, f(2, 1)) * 1000); await pg.mouse.up()
-                return await loop(120)
+                return await loop(800)  # reactietijd: een mens drukt niet binnen 0,1 s na een melding weer op een knop
             if touch and k in ('knijp', 'draai', 'kantel'):
                 x, y, w = f(0), f(1), f(2)
                 if k == 'knijp': r0, r1 = (45, 45 * w) if w > 1 else (45 / w, 45); r0, r1 = min(r0, 150), min(r1, 150); return await vingers(lambda q: [(x - (r0 + (r1 - r0) * q), y), (x + (r0 + (r1 - r0) * q), y)])

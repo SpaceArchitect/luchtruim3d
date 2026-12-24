@@ -3541,11 +3541,9 @@ async def d_first_flight(a):  # #88b: Begin hier → rondleiding → Eerste vluc
     ok('Begin hier' in await a.ev("()=>document.querySelector('#modal [data-tile=tour]').textContent"), 'nieuwe bezoeker ziet geen Begin hier')
     z = await a.ev("()=>{const b=document.querySelector('#modal [data-tile=tour]').getBoundingClientRect(),m=document.querySelector('#modal .box').getBoundingClientRect();return [b.top>=m.top,b.bottom<=Math.min(m.bottom,innerHeight),b.height]}")
     ok(z[0] and z[1] and z[2] >= 44, f'Begin hier niet helemaal in beeld zonder scrollen: {z}')  # 24 dec: op 320x568 half onder de rand
-    await a.hit('#modal [data-tile=tour]'); await a.frames(2)
-    for _ in range(12):
-        if not await a.visible('#tour'): break
-        b = await a.ev("()=>document.getElementById('tourNext').textContent"); await a.hit('#tourNext'); await a.frames(1)
-    ok('Eerste vlucht' in b, f'laatste knop van de rondleiding: {b}'); ok(await a.visible('#modal [data-ac=motor]') and not await a.visible('#modal .card[data-ac=map]'), 'geen toestelkeuze na de rondleiding')
+    await a.hit('#modal [data-tile=tour]'); await a.frames(2)  # UX-ronde 24 dec: Begin hier gaat meteen naar de Eerste vlucht (via de rondleiding kwam 3 van de 14 testers er)
+    ok(not await a.visible('#tour'), 'Begin hier start nog de rondleiding'); ok(await a.visible('#modal [data-ac=motor]') and not await a.visible('#modal .card[data-ac=map]'), 'geen toestelkeuze na Begin hier')
+    ok('Eerste vlucht' in await a.ev("()=>document.getElementById('modal').innerText"), 'toestelkeuze zegt niet waarvoor')
     await a.hit('#modal [data-ac=motor]'); await a.frames(2); await gate_off(a); await a.frames(3)
     n = await a.v('v.NOTICE') or ''; ok('Eerste vlucht' in n and '▶ = start' in n, f'eerste vlucht start niet: {n[:120]}'); await a.shot('eerste_vlucht')
     await a.hit('#btnPause'); await a.frames(2)
@@ -3558,7 +3556,7 @@ async def d_first_flight(a):  # #88b: Begin hier → rondleiding → Eerste vluc
     b = await a.ev("()=>{const e=document.getElementById('banner').getBoundingClientRect();return [e.left,e.right,e.height,innerWidth,innerHeight]}"); ok(b[0] >= 0 and b[1] <= b[3] and b[2] < b[4] / 3, f'missievak te groot: {b}'); await a.shot('eerste_vlucht_stap')
     await a.ev("()=>{for(const q in window.__vfr.keys)window.__vfr.keys[q]=false}")
     await a.hit('#btnPause'); await a.frames(3); ok(await a.v('v.PAUSED') and await a.v('!!v.EV'), 'stilzetten werkt niet of telt al als klaar'); await a.hit('#btnPause'); await a.frames(4)
-    n = await a.v('v.NOTICE') or ''; ok('Je kunt vliegen' in n, f'geen afsluiting: {n[:120]}'); ok(await a.ev(tijd) == t0, 'eigen tijd niet terug'); ok(await a.v('v.startGet().r') and await a.v('v.startGet().v'), 'niet onthouden')
+    n = await a.v('v.NOTICE') or ''; ok('Je kunt vliegen' in n, f'geen afsluiting: {n[:120]}'); ok(await a.ev(tijd) == t0, 'eigen tijd niet terug'); ok(await a.v('v.startGet().v'), 'niet onthouden')
     await a.hit('#btnPause'); await a.frames(2); await gate_off(a); await a.frames(3)
     ok(await a.v('v.MISSION&&v.MISSION.id') == await a.v("v.misSeries('motor')[0].id") and not await a.v('v.EV'), 'na de eerste vlucht niet naar missie 1')
     # andere toestellen: zelfde weg, en weglopen
@@ -4110,6 +4108,35 @@ async def d_doel_richting(a):  # UX-ronde 24 dec (8 van 12 testers): doel buiten
             if r: mis.append(f'{i}: {r}')
     ok(not mis, f'richting naar het doel niet zichtbaar: {mis[:5]} ({len(mis)}x)')
 EXTRA_DET.append(('richting en afstand naar het doel altijd zichtbaar', d_doel_richting))
+
+async def d_les_niet_omzeilen(a):  # UX-ronde 24 dec: in 'Onder de TMA door' vroeg iedereen klaring en vloog dwars door de TMA. Klasse: in een missie met 'zelf' krijg je voor het lesgebied nooit een klaring, hoe vaak je ook vraagt; in andere missies wel.
+    await a.fly('glider')
+    r = await a.ev("""()=>{const v=window.__vfr,uit=[];for(const m of v.MISSIONS.filter(q=>q.zelf)){if(v.ACTYPE!==m.ac)v.setMode('fly',m.ac);v.kiesMissie({ac:m.ac,id:m.id});v.newTask();if(v.MISSION.id!==m.id){uit.push(m.id+': andere missie');continue;}
+      for(let k=0;k<12;k++){v.RTOUT.clear();v.rtClick('open:'+m.les);if(!/pick:0/.test(v.NOTICE)){uit.push(m.id+': geen oproep');break;}for(let j=0;j<3&&/pick:/.test(v.NOTICE);j++)v.rtClick('pick:'+j);if(v.CLR.size||!/remain outside/.test(v.NOTICE)){uit.push(m.id+': toch klaring');break;}v.rtClick('close');}
+      if(!/eronder/.test(v.NOTICE)&&!v.REFUSED.has(m.les))uit.push(m.id+': weigering niet onthouden');}return {uit,n:v.MISSIONS.filter(q=>q.zelf).length}}""")
+    ok(r['n'] >= 2 and not r['uit'], f'les te omzeilen met een klaring: {r}')
+EXTRA_DET.append(('les niet te omzeilen met een klaring', d_les_niet_omzeilen))
+
+async def d_stuur_verder(a):  # UX-ronde 24 dec: 6 van 12 testers stuurden tijdens een waarschuwing en er gebeurde niets. Sturen = uitwijken = verder vliegen.
+    # Klassen: (1) een nieuwe druk op een stuurknop vliegt door én stuurt; (2) wie de knop al vasthield toen de melding kwam, vliegt NIET ongemerkt door; (3) de startmelding, radiokeuzes en einde missie reageren er niet op.
+    await a.fly('glider')
+    async def druk(neer):
+        if a.form == 'desk': await (a.pg.keyboard.down('ArrowLeft') if neer else a.pg.keyboard.up('ArrowLeft'))
+        else:
+            b = await a.pg.locator('#ctrl [data-k=arrowleft]').first.bounding_box()
+            if neer: await a.pg.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); await a.pg.mouse.down()
+            else: await a.pg.mouse.up()
+    async with a.ongetekend():
+        await druk(True); await a.frames(4); await druk(False); ok(await a.v('v.PAUSED') and '= start' in (await a.v('v.NOTICE') or '').lower(), 'sturen start de missie al vóór je de opdracht las')
+        await a.hit('#btnPause'); await a.frames(2)
+        zet = "()=>{const v=window.__vfr,f=v.LAYERS.find(q=>q.ident==='EHP29');v.NOTICE=v.gebiedMeld(f,'Over 2 km');v.PAUSED=true;v.hudTick()}"
+        await druk(True); await a.frames(3); await a.ev(zet); await a.wait(1500)
+        ok(await a.v('v.PAUSED&&!!v.NOTICE'), 'knop al ingedrukt: waarschuwing weg zonder dat je hem zag'); await druk(False); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), 'loslaten sluit de waarschuwing')
+        h = await a.v('v.PLANE.hdg'); await druk(True); await a.frames(8); await druk(False)
+        ok(not await a.v('v.PAUSED') and abs((await a.v('v.PLANE.hdg') - h + 540) % 360 - 180) > .5, 'sturen tijdens een waarschuwing vliegt niet door')
+        await a.ev("()=>{const v=window.__vfr;v.rtClick('open:EHEH')}"); await a.wait(1000); n = await a.v('v.NOTICE'); await a.ev('()=>{window.__vfr.PAUSED=true}'); await druk(True); await a.frames(3); await druk(False)
+        ok(await a.v('v.PAUSED') and await a.v('v.NOTICE') == n, 'sturen tikt een radiokeuze weg')
+EXTRA_DET.append(('sturen tijdens een waarschuwing vliegt door', d_stuur_verder))
 
 async def d_melding_leestijd(a):  # UX-ronde 24 dec (A1, A3, B1): na elke '▶ verder' kwam dezelfde TMZ-melding 10-20 ft hoger terug; je kwam nooit door de 1200 ft. Oorzaak: 'langer dan 4 s niet gezien' telde de leestijd in de pauze mee.
     # Klasse: elke melding boven of onder je. Lezen (5 s) en verder klimmen, ook als je even loslaat, geeft die melding niet nog eens.
