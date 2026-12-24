@@ -18,7 +18,7 @@ for f in ['EH-ENR_2.1-en-GB.html', 'EH-ENR_2.2-en-GB.html'] + sorted(x for x in 
     txt += re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t)))
 meta = open(os.path.join(d, 'eaip', 'meta.json')).read()
 src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
-info = re.findall(r"(EH[A-Z0-9]+):\{unit:'([^']*)',freq:'([^']*)'", src)
+info = re.findall(r"(E[HBD][A-Z0-9]+):\{unit:'([^']*)',freq:'([^']*)'", src)
 bad = 0
 for ident, unit, freq in info:
     if not freq: continue  # geen frequentie (TMZ/ATZ, of 'nog te verifiëren'): niets te toetsen
@@ -34,7 +34,7 @@ for ident, unit, freq in info:
     blk = blk[:80 + nxt.start()] if nxt else blk
     ok = freq.replace('.', r'\.') and re.search(re.escape(freq), blk)
     if not ok:  # CTR-frequentie staat soms alleen in AD 2.18 van het veld (bv. Lelystad Tower): zoek in die pagina's
-        adf = [x for x in os.listdir(os.path.join(d, 'eaip')) if x.startswith('EH-AD_2_' + ident[:4] + '_')]
+        adf = [x for x in os.listdir(os.path.join(d, 'eaip')) if x.startswith('EH-AD_2_' + {'EHSV': 'EHBK'}.get(ident[:4], ident[:4]) + '_')]  # ATZ Schinveld ligt in Maastricht CTR
         adt = ''.join(rd(x) for x in adf)
         ok = bool(adt) and freq in adt and unit.split()[0] in adt
     if not ok and not m: print(f'NIET GEVONDEN  {ident} ({unit} {freq})'); continue
@@ -61,5 +61,30 @@ for ident, h in hrs:
     nh += 1
     if miss:
         bad += 1; print(f'AFWIJKING   {ident:9} tijden niet in de eAIP: {miss}')
+# 24 dec (losse AIP-toets): AWY L179 (klasse A) en drie Belgische volumes boven Eijsden ontbraken, want het Geoportaal heeft ze niet en we vergeleken alleen daarmee.
+# (1) elk luchtruim dat ENR 2.1 met een ident noemt, staat in data/airspace.txt; (2) de met de hand overgenomen volumes staan nog zo in de AIP; (3) NOTAM-only klopt per TRA/TSA.
+from build_airspace import EAIP_EXTRA, G
+plat = lambda f: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', rd(f))))
+air = {l.split('|')[1]: l.split('|') for l in open(os.path.join(ROOT, 'data', 'airspace.txt'), encoding='utf-8').read().strip().split('\n')}
+e21, e52 = plat('EH-ENR_2.1-en-GB.html'), plat('EH-ENR_5.2-en-GB.html')
+want = set(re.findall(r'\((E[HBD][A-Z0-9]{2,8})\)(?= (?:\d{6}N|Circle|Lateral|Part|See))', e21)) - {'EHAA'}  # EHAA = de FIR
+gap = sorted(i for i in want if i not in air and not any(re.fullmatch(re.escape(i) + r'[A-E]', a) for a in air))
+if len(want) < 40: bad += 1; print(f'AFWIJKING   ENR 2.1: maar {len(want)} idents gelezen (opmaak veranderd?)')
+for i in gap: bad += 1; print(f'AFWIJKING   {i:9} staat in ENR 2.1, maar niet in de app')
+sup = [f for f in os.listdir(os.path.join(d, 'eaip')) if f.startswith('eSUP_28-2026')]
+for layer, ident, name, cls, *lim, pts in EAIP_EXTRA:
+    if ident == 'EHSUP28': blk = plat(sup[0]) if sup else ''
+    else: k = e21.find(f'({ident})'); blk = e21[k:k + 900] if k > 0 else ''
+    fl = lambda v, u: f'FL {v:03d}' if u == 'FL' else f'{v} FT'
+    mis = [q for q in pts if q != G and q not in blk] + [w for w in ([fl(*lim[3:5])] + ([fl(*lim[:2])] if lim[0] else [])) if w not in blk] + ([f'class: {cls}'] if cls and f'class: {cls}' not in blk else [])
+    if mis: bad += 1; print(f'AFWIJKING   {ident:9} {name}: niet (meer) zo in de AIP: {mis}')
+aup = re.compile(re.search(r'const AUP_ID=/(.*?)/,', src).group(1)); nt = 0
+for i in sorted(a for a in air if re.match(r'EHT(RA|SA)', a)):
+    m = re.search(re.escape(i) + r'\b((?:(?!\bEHT(?:RA|SA)\d).)*?)Activated by ([^.]*)\.', e52)
+    if not m: continue  # herdenkingsgebieden: ENR 2.2
+    nt += 1
+    if ('AUP' in m.group(2)) != bool(aup.search(i)): bad += 1; print(f'AFWIJKING   {i:9} AIP: Activated by {m.group(2)}')
+if nt < 30: bad += 1; print(f'AFWIJKING   ENR 5.2: maar {nt} TRA/TSA gelezen (opmaak veranderd?)')
+print(f'ENR 2.1: {len(want)} volumes, {len(gap)} ontbreken · {len(EAIP_EXTRA)} met de hand overgenomen · {nt} TRA/TSA op activering')
 print(re.search(r'"edition": "([^"]+)"', meta).group(1), '·', len(info), 'frequenties en', nh, 'tijden gecontroleerd,', bad, 'afwijkingen')
 sys.exit(1 if bad else 0)

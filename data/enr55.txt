@@ -99,6 +99,7 @@ hg|Zeddam|EHAAGLD057|6.275|51.91472|0.25|1500|AMSL|Maurik Paragliding|
 hg|Zelhem|EHAAGLD058|6.31833|52.01917|0.25|1500|AMSL|Maurik Paragliding|
 uas|Abbenes|EHAAUAV001|4.59667|52.22472|0.25|480|AMSL|Hoofddorpse Luchtvaartclub|
 uas|Almere|EHAAUAV002|5.34861|52.32083|0.5|980|AMSL|Modelvliegtuigsport Vereniging Almere|
+uas|Amsterdam Westpoort|EHAAUAV003|4.73889|52.40556|0.631|170|AMSL|Modelvliegclub Icarus|
 uas|Appingedam|EHAAUAV004|6.81583|53.30278|0.926|980|AMSL|Aero Club Fivelingo|
 uas|Barendrecht|EHAAUAV005|4.51667|51.83528|0.5|610|AMSL|Modelvliegclub Europoort|
 uas|Bath|EHAAUAV006|4.23111|51.39639|0.25|1010|AMSL|RMVC Alouette|
@@ -172,6 +173,7 @@ uas|Sneek|EHAAUAV071|5.65222|53.05694|0.926|990|AMSL|Modelvliegclub Sneek|
 uas|Soest|EHAAUAV072|5.32694|52.17972|0.926|990|AMSL|Vereniging Modelvliegclub Otto Lilienthal|
 uas|Soesterberg|EHAAUAV073|5.29806|52.13611|0.926|1080|AMSL|Modelvliegclub De Vrije Vogels|
 uas|Someren|EHAAUAV074|5.65778|51.3525|0.926|1070|AMSL|Modelvliegclub De Valken|
+uas|Spaarnwoude|EHAAUAV075|4.69444|52.43472|0.311|330|AMSL|Modelvliegclub FMS|
 uas|Speuld|EHAAUAV076|5.73|52.26472|0.926|1080|AMSL|KNVvL Modelvliegsport, Vrije vlucht Speulderveld|
 uas|Stadskanaal|EHAAUAV077|6.99139|52.97583|0.926|1010|AMSL|Modelvliegclub Stadskanaal & Omstreken|
 uas|Steenwijk|EHAAUAV078|6.06917|52.76778|0.926|990|AMSL|Regionale Modelvliegsport Vereniging De Pelikaan|
@@ -186,6 +188,7 @@ uas|Valkenburg|EHAAUAV100|4.42806|52.16444|0.926|990|AMSL|Leidsche Luchtvaartclu
 uas|Varssel|EHAAUAV085|6.37333|52.05167|0.926|1040|AMSL|Modelbouwclub De Hoogvliegers|
 uas|Veendam|EHAAUAV086|6.88722|53.09306|0.926|1000|AMSL|Veendammer Luchtvaartclub|
 uas|Velddriel|EHAAUAV101|5.31417|51.75917|0.926|1000|AMSL|Modelvliegclub Maasdriel|
+uas|Vlaardingen|EHAAUAV087|4.32833|51.9225|0.454|510|AMSL|Radio Modelvlieg Vereniging Vlaardingen|
 uas|Vorchten|EHAAUAV088|6.0925|52.40333|0.926|1000|AMSL|Modelvliegclub Noordoost Veluwe|
 uas|Weert|EHAAUAV089|5.67694|51.28417|0.926|1090|AMSL|Modelbouwclub Weert|
 uas|Wilbertoord|EHAAUAV090|5.78083|51.66|0.25|1050|AMSL|Modelvliegclub The Red Baron|

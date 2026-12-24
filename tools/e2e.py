@@ -1958,13 +1958,13 @@ async def d_r_hours(a):  # 23 dec: bij 16 beperkte gebieden (R) zei de sonde all
     # Klassen (ENR 5.1, met de hand overgenomen): (1) elk Nederlands R-gebied in de data heeft zijn eigen tijden; (2) nu/niet nu klopt per tijdstip; (3) nooit 'niet actief' of 'vrij'; (4) de tekst past in de korte sonde.
     if a.form != 'desk': return
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
-    W = {'altijd': ['EHR3'], 'ma-do 8-24 vr 8-17': 'EHR3A EHR3B EHR4 EHR4A EHR4B EHR4C EHR4D EHR4E EHR4F EHR8 EHR8A EHR9 EHR61 EHR62 EHR63'.split(), 'ma-vr 8-17': ['EHR65'], 'udp': ['EHR66'], 'notam': 'EHR2A EHR2B EHR2C EHR49 EHR64 EHR68 EHR89'.split()}
+    W = {'altijd': ['EHR3'], 'ma-do 8-24 vr 8-17': 'EHR3A EHR3B EHR4 EHR4A EHR4B EHR4C EHR4D EHR4E EHR4F EHR8 EHR8A EHR9 EHR61 EHR62 EHR63'.split(), 'ma-vr 8-17': ['EHR65'], 'ma-do': ['EHSUP28'], 'udp': ['EHR66'], 'notam': 'EHR2A EHR2B EHR2C EHR49 EHR64 EHR68 EHR89'.split()}
     r = await a.ev("""()=>{const v=window.__vfr,o=[];for(const [dow,hh,hol] of [[2,10],[2,20],[2,7],[5,16],[5,18],[6,14],[4,11,1]]){v.CUSTOM={dow,min:hh*60,hol:!!hol};v.TIMEMODE='custom';v.applyTime();for(const f of v.LAYERS)if(f.layer==='R'&&/^EH/.test(f.ident))o.push([f.ident,dow,hh,!!hol,v.rNu(f.ident),v.sondeOne(f),v.warnText(f).replace(/<[^>]+>/g,' '),v.udpNow({min:hh*60}).inUdp,(f.label?f.label.el.textContent:''),f.active!==false&&v.featsAt(...f.lp).includes(f)])}return o}""")
     kind = {i: k for k, l in W.items() for i in l}; bad = [f'{x[0]}: niet in de tabel' for x in r if x[0] not in kind][:3]
     for id_, dow, hh, hol, nu, so, wa, udp, lab, er in r:
         if not er: bad.append(f'{id_} dag {dow} {hh}:00: weg uit de sonde en de planner buiten de vaste tijden')
         k = kind.get(id_); wk = 1 <= dow <= 5
-        want = {'altijd': True, 'ma-do 8-24 vr 8-17': wk and hh >= 8 and (dow < 5 or hh < 17), 'ma-vr 8-17': wk and 8 <= hh < 17, 'udp': wk and not hol and udp, 'notam': None}.get(k)
+        want = {'altijd': True, 'ma-do 8-24 vr 8-17': wk and hh >= 8 and (dow < 5 or hh < 17), 'ma-vr 8-17': wk and 8 <= hh < 17, 'ma-do': 1 <= dow <= 4, 'udp': wk and not hol and udp, 'notam': None}.get(k)
         if nu is not want: bad.append(f'{id_} dag {dow} {hh}:00: {nu}, AIP {want}')
         if re.search(r'niet actief|inactief|\\bvrij\\b', so + wa + lab): bad.append(f'{id_}: zegt niet actief of vrij: {wa[:120]} | {lab}')
         if ('nu actief' in wa) != (want is True and k != 'altijd') or (k == 'altijd') != ('altijd verboden' in wa.lower() and 'H24' in so): bad.append(f'{id_} dag {dow} {hh}:00 melding: {wa[:140]}')
@@ -2006,6 +2006,32 @@ async def d_aip_nl(a):  # 24 dec (losse review): teksten en regels die later voo
     h = await a.ev("""()=>{const v=window.__vfr,o=[];v.setMode('fly','motor');v.PAUSED=true;v.NOTICE='';const p=v.proj(4.65,52.13);Object.assign(v.PLANE,{x:p[0],n:p[1],alt:1000});v.hudTick();o.push(document.getElementById('banner').textContent);const f=v.LAYERS.find(q=>q.ident==='EHALCLIMB1');Object.assign(v.PLANE,{x:f.lp[0]+5,n:f.lp[1]+2,alt:1000});v.hudTick();o.push(document.getElementById('banner').textContent,v.INSIDE.map(q=>q.ident).join());return o}""")
     ok('7020' in h[0] and '7000' not in h[0], f'HUD TMZ Schiphol Area: {h[0][:160]}'); ok('ZWEEFGEBIED' not in h[1], f'HUD klimgebied: {h[1][:160]} ({h[2]})')
 EXTRA_DET.append(('AIP-teksten en uitzonderingen heel NL', d_aip_nl))
+
+async def d_aip_volledig(a):  # 24 dec (losse AIP-toets, AMDT 13-2026). Klassen: (1) volumes die alleen in de eAIP staan (niet in het Geoportaal) ontbraken: AWY L179 en Luik/Brussel boven Eijsden → de sonde zei 'vrij';
+    # (2) AIP SUP: tijdelijk verboden gebied ontbrak; (3) een gebied dat alleen via NOTAM actief wordt, kreeg 'lijkt vrij' uit het EAUP; (4) twee teksten voor één TMZ spraken elkaar tegen;
+    # (5) uitgesloten deel (Schiphol TMA 1 in Lelystad TMA) telde als klasse A; (6) label van een gesloten CTR gaf de hoogte van de CTR in plaats van de RMZ.
+    if a.form != 'desk': return
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,o={},F=id=>v.LAYERS.find(f=>f.ident===id),T=(dow,h)=>{v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime()},plain=h=>h.replace(/<[^>]+>/g,' ');T(2,12);
+      const G=(lo,la,alt)=>{const g=v.governing(v.applies(v.featsAt(...v.proj(lo,la)),alt));return g?g.ident+' '+g.cls:null};
+      o.punt=[G(3.89,51.256,6000),G(3.83,51.33,6000),G(3.89,51.256,5000),G(5.711,50.777,2200),G(5.711,50.777,3000),G(5.711,50.777,7000),G(5.711,50.777,1500),G(5.70,50.86,2200)];
+      const s=F('EHSUP28');o.sup=[[1,0],[4,23],[5,1],[0,23]].map(([d,h])=>{T(d,h);return v.rNu('EHSUP28')});o.supTxt=v.sondeOne(s);T(2,12);o.supWarn=plain(v.warnText(s));o.supHi=[s.hi,s.hiTxt,v.applies(v.featsAt(...v.proj(6.17,52.6)),400).includes(s),v.applies(v.featsAt(...v.proj(6.17,52.6)),600).includes(s)];
+      const A=v.AUP,on=A.on;A.on=true;A.st='ok';A.tot=Date.now()+36e5;A.by={};A.opg=new Date().toISOString();A.plans=[{type:'EAUP',uit:A.opg}];v.aupMark();o.aup=v.LAYERS.filter(f=>['TRA','TSA'].includes(f.layer)&&/^EH/.test(f.ident)).map(f=>[f.ident,v.sondeOne(f),!!f.aupNo,plain(v.warnText(f))]);
+      A.by={EHTSA85:[{wef:'08:00',til:'16:00',lo:'FL000',hi:'FL065',type:'EAUP',uit:A.opg}]};o.plan=v.sondeOne(F('EHTSA85'));A.on=on;A.st='laden';A.by={};A.plans=[];v.aupMark();
+      o.tmz=v.LAYERS.filter(f=>f.layer==='TMZ').map(f=>[f.ident,v.rtAdvice(f),v.sondeOne(f)]);
+      const L=F('EHLE2T'),X=[];const b=L.rings[0].bb;for(let i=1;i<20;i++)for(let j=1;j<20;j++){const p=[b[0]+(b[2]-b[0])*i/20,b[1]+(b[3]-b[1])*j/20],c=v.featsAt(...p);if(c.includes(L)&&c.includes(F('EHAM1')))X.push(v.applies(c,3000).includes(F('EHAM1')));}o.le=[X.length,X.filter(Boolean).length];
+      T(2,23);o.lab=F('EHLE2').label.el.textContent;T(2,12);o.freq=['EBBL2','EDLV2'].map(k=>v.AIPINFO[k].freq);return o}""")
+    ok(r['punt'][:2] == ['EHL179 A'] * 2 and 'EHL179' not in (r['punt'][2] or ''), f"AWY L179 (klasse A vanaf FL055): {r['punt']}")
+    ok(r['punt'][3:6] == ['EBLG2 C', 'EBLG1 C', 'EBEAST4A C'] and not re.match('EB', r['punt'][6] or '') and not re.match('EB', r['punt'][7] or ''), f"Luik en Brussel boven Eijsden: {r['punt']}")
+    ok(r['sup'] == [True, True, False, False], f"SUP 28/2026 ma 00:00, do 23:00, vr 01:00, zo 23:00: {r['sup']}"); ok('ballonnen' in r['supTxt'] and 'SUP 28/2026' in r['supTxt'] and 'nu actief' in r['supWarn'], f"SUP-tekst: {r['supTxt']} | {r['supWarn']}")
+    ok(r['supHi'] == [500, '500 ft AGL', True, False], f"SUP-hoogte: {r['supHi']}")
+    AUP = {'EHTRA10A', 'EHTRA10B', 'EHTRA12', 'EHTRA12A', 'EHTRA15', 'EHTRA15A', 'EHTRA80'}; ok(len(r['aup']) > 25, 'te weinig TRA/TSA')
+    bad = [x[0] for x in r['aup'] if (x[0] in AUP) != x[2] or (x[0] not in AUP and (re.search('lijkt vrij|EAUP|AUP/UUP', x[1] + x[3]))) or (x[0] in AUP and 'lijkt vrij' not in x[1])]
+    ok(not bad, f"EAUP-tekst bij een gebied dat alleen via NOTAM actief wordt (of andersom): {bad} {[x for x in r['aup'] if x[0] in bad][:2]}"); ok('08:00' in r['plan'], f"gepland in het EAUP, maar niet getoond: {r['plan']}")
+    bad = [x[0] for x in r['tmz'] if x[1] != x[2] or 'A+C' in x[1] or 'mode S' not in x[1] or (x[0] == 'EHAMTMZ') != ('7020' in x[1])]; ok(not bad, f'TMZ: melding en sonde verschillen of geen mode S: {bad}')
+    ok(r['le'][0] > 5 and r['le'][1] == 0, f"Schiphol TMA 1 telt binnen Lelystad TMA 2: {r['le']}"); ok('1500 ft' in r['lab'] and 'dicht' in r['lab'], f"label Lelystad CTR dicht: {r['lab']}")
+    ok(r['freq'] == ['134.480', '129.405'], f"frequentie Kleine-Brogel, Niederrhein (ENR 2.1): {r['freq']}")
+EXTRA_DET.append(('AIP compleet: volumes buiten het Geoportaal, SUP, NOTAM-gebieden', d_aip_volledig))
 
 async def d_tma_weekend(a):  # 24 dec (#165): Nieuw Milligen TMA A en C1 zijn in het weekend en op feestdagen klasse E t/m FL095 (ENR 2.1). De app vroeg dan een klaring boven FL065. Klasse: de grens E/B schuift op de juiste tijd, zonder gat of overlap, en komt terug.
     if a.form != 'desk': return
@@ -3789,7 +3815,7 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
     # (4) Z-buffer telt voor het basisgebied; (5) gekozen tijd ≠ nu → 'geldt voor vandaag'; (6) zonder ?aup (testharnas) en vóór 23 dec: geen ophaalverzoek, oude tekst (d_tra_status).
     import json as _j, datetime as _dt
     base = a.pg.url.split('#')[0]; sep = '&' if '?' in base else '?'
-    ids = await a.ev("()=>{const v=window.__vfr,t=v.LAYERS.filter(f=>f.layer==='TRA').map(f=>f.ident);return [t[0],t[1],t[2]]}")
+    ids = await a.ev("()=>{const v=window.__vfr,t=['EHTRA10A','EHTRA10B','EHTRA80'].filter(k=>v.LAYERS.some(f=>f.ident===k));return [t[0],t[1],t[2]]}")  # gebieden die in het EAUP horen (ENR 5.2)
     ok(all(ids), f'te weinig TRA-gebieden: {ids}')
     nu = _dt.datetime.now(_dt.timezone.utc)
     N = lambda h: (nu + _dt.timedelta(hours=h)).strftime('%d/%m/%Y %H:%M')
@@ -5124,27 +5150,32 @@ async def _gen_anywhere(a):  # #50 (Christian 5 dec: '6 km rechtuit vliegen is s
             await a.hit('#btnMode'); await a.frames(2)
     ok(not bad, f'generator niet overal in NL: {bad}')
 
-async def d_sombrero(a):  # easter egg (Christian 9 dec, vervangt de hoedentoren #32): 'sombrero' typen (of op een telefoon 5× snel op je toestel tikken) = 10 s één sombrero.
-    # Klassen: (1) standaard geen hoed; (2) trigger toetsenbord én tikken werkt, op elk toestel; (3) na 10 s weer weg; (4) één mesh per toestel, al bij het laden aanwezig
-    # (niets nieuws naar de GPU, d_no_new_gpu); (5) geen knop of vinkje meer voor hoedjes.
+async def d_sombrero(a):  # easter egg (Christian 9 dec, #32, #154): 'sombrero' typen (of op een telefoon 5× snel op je toestel tikken) = één sombrero, tot je het nog eens doet.
+    # Klassen: (1) standaard geen hoed; (2) trigger toetsenbord én tikken werkt, op elk toestel; (3) blijft staan, ook na herladen, en gaat met dezelfde handeling weer af (ook na herladen);
+    # (4) één mesh per toestel, al bij het laden aanwezig (niets nieuws naar de GPU, d_no_new_gpu); (5) geen knop of vinkje meer voor hoedjes.
     S = "()=>{const v=window.__vfr,m=v.model(),h=m.getObjectByName('sombrero');return {n:v.scene.getObjectsByProperty('name','sombrero').length,vis:!!(h&&h.visible),hats:!!document.getElementById('optHats')}}"
-    await a.fly('glider'); await a.frames(3)
-    await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=true}")
+    async def trek(wil):
+        if a.touch:
+            rc = await a.v('v.acRect()'); ok(rc, 'toestel niet in beeld om op te tikken')
+            # 22 dec: zonder GPU duurt een frame ±0,9 s; vijf tikken pasten dan niet in de 4 s van 'snel tikken'. Tijdens het tikken de scène niet tekenen (tiklogica blijft echt).
+            await a.ev('()=>{window.__vfr.scene.visible=false}'); await a.frames(2)
+            for _ in range(5): await a.tap_xy((rc[0] + rc[2]) / 2, (rc[1] + rc[3]) / 2)
+            await a.ev('()=>{window.__vfr.scene.visible=true}')
+        else:
+            await a.pg.mouse.click(5, 300); await a.pg.keyboard.type('sombrero')
+        await a.frames(3); r = await a.ev(S); ok(r['vis'] == wil, f'sombrero {"verschijnt" if wil else "verdwijnt"} niet ({"5× tikken" if a.touch else "typen"}): {r}')
+    async def vlieg():
+        await a.fly('glider'); await a.frames(3); await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=true}")
+    await vlieg()
     r = await a.ev(S); ok(r['n'] == 3 and not r['vis'] and not r['hats'], f'sombrero vooraf: {r} (verwacht 3 verborgen meshes, geen hoedjes-vinkje)')
-    if a.touch:
-        rc = await a.v('v.acRect()'); ok(rc, 'toestel niet in beeld om op te tikken')
-        # 22 dec: zonder GPU duurt een frame ±0,9 s; vijf tikken pasten dan niet in de 4 s van 'snel tikken'. Tijdens het tikken de scène niet tekenen (tiklogica blijft echt).
-        await a.ev('()=>{window.__vfr.scene.visible=false}'); await a.frames(2)
-        for _ in range(5): await a.tap_xy((rc[0] + rc[2]) / 2, (rc[1] + rc[3]) / 2)
-        await a.ev('()=>{window.__vfr.scene.visible=true}')
-    else:
-        await a.pg.mouse.click(5, 300); await a.pg.keyboard.type('sombrero')
-    await a.frames(3); r = await a.ev(S); ok(r['vis'], f'sombrero verschijnt niet ({"5× tikken" if a.touch else "typen"}): {r}')
+    await trek(True)
     for ac in ('motor', 'balloon'):
         await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(3)
-        ok((await a.ev(S))['vis'], f'sombrero niet op {ac} binnen de 10 s')
-    await a.ev("()=>{window.__vfr.SOMB.until=performance.now()-1}"); await a.frames(3)
-    ok(not (await a.ev(S))['vis'], 'sombrero blijft na 10 s staan')
+        ok((await a.ev(S))['vis'], f'sombrero niet op {ac}')
+    await a.wait(10500); ok((await a.ev(S))['vis'], 'sombrero verdwijnt vanzelf na 10 s (#154)')
+    await a.pg.reload(); await a.wait(1800); await a.frames(3); await vlieg(); ok((await a.ev(S))['vis'], 'sombrero weg na herladen (#154)')
+    await trek(False)
+    await a.pg.reload(); await a.wait(1800); await a.frames(3); await vlieg(); ok(not (await a.ev(S))['vis'], 'afgezette sombrero komt na herladen terug')
 EXTRA_DET.append(('sombrero (easter egg)', d_sombrero))
 EXTRA_DET.append(('standaard: toeristen aan, hoedjes uit', d_defaults_toer_hats))
 EXTRA_DET.append(('generator overal in NL (vanaf de sonde)', d_gen_anywhere))
@@ -5281,10 +5312,10 @@ async def d_info_after_map(a):  # Christian 28 nov: kaart (sonde) → vliegen �
 
 async def d_tra_status(a):  # BACKLOG 1d (28 nov): hoe weet je of een TRA/TSA actief is? Vooraf AUP/UUP + NOTAM, in de lucht Dutch MIL Info 132.350 (ENR 1.2 §8.3, ENR 2.1). Nooit 'inactief' (Christian 25 nov)
     await a.hit('#modal [data-ac=motor]'); await a.frames(2)
-    r = await a.ev("""()=>{const v=window.__vfr,out={};for(const k of ['TRA','TSA']){const f=v.LAYERS.find(g=>g.layer===k);if(!f){out[k]='geen';continue}v.showInfo([f]);const b=document.getElementById('info');out[k]=b.textContent;b.style.display='none'}return out}""")
+    r = await a.ev("""()=>{const v=window.__vfr,out={};for(const k of ['TRA','TSA']){const f=v.LAYERS.find(g=>g.ident===(k==='TRA'?'EHTRA10B':'EHTSA85'));if(!f){out[k]='geen';continue}v.showInfo([f]);const b=document.getElementById('info');out[k]=b.textContent;b.style.display='none'}return out}""")
     for k, txt in r.items():
         if txt == 'geen': continue
-        for need in ('132.350', 'AUP', 'NOTAM', 'weet deze app niet'):
+        for need in ('132.350', 'NOTAM') + (('AUP', 'weet deze app niet') if k == 'TRA' else ('alleen via NOTAM',)):  # 24 dec: TSA's worden alleen via NOTAM actief (ENR 5.2)
             ok(need in txt, f'{k}: info mist "{need}"')
         ok('inactief' not in txt.lower(), f'{k}: info zegt "inactief"')
     ok(any(t != 'geen' for t in r.values()), 'geen TRA/TSA in de regio')
