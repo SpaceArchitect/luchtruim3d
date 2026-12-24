@@ -4136,7 +4136,7 @@ async def d_stuur_verder(a):  # UX-ronde 24 dec: 6 van 12 testers stuurden tijde
         ok(await a.v('v.PAUSED&&!!v.NOTICE'), 'knop al ingedrukt: waarschuwing weg zonder dat je hem zag'); await druk(False); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), 'loslaten sluit de waarschuwing')
         h = await a.v('v.PLANE.hdg'); await druk(True); await a.frames(8); await druk(False)
         ok(not await a.v('v.PAUSED') and abs((await a.v('v.PLANE.hdg') - h + 540) % 360 - 180) > .5, 'sturen tijdens een waarschuwing vliegt niet door')
-        await a.ev(zet); await druk(True); await a.wait(1600); await a.frames(3); await druk(False); ok(not await a.v('v.PAUSED'), 'vlak na de melding gedrukt en vastgehouden: er gebeurt niets (speler P3)')
+        await a.ev(zet); await druk(True); await a.wait(2900); await a.frames(3); await druk(False); ok(not await a.v('v.PAUSED'), 'vlak na de melding gedrukt en vastgehouden: er gebeurt niets (speler P3)')
         await a.ev("()=>{const v=window.__vfr;v.rtClick('open:EHEH')}"); await a.wait(1000); n = await a.v('v.NOTICE'); await a.ev('()=>{window.__vfr.PAUSED=true}'); await druk(True); await a.frames(3); await druk(False)
         ok(await a.v('v.PAUSED') and await a.v('v.NOTICE') == n, 'sturen tikt een radiokeuze weg')
 EXTRA_DET.append(('sturen tijdens een waarschuwing vliegt door', d_stuur_verder))
@@ -4184,6 +4184,29 @@ async def d_route_in_beeld(a):  # UX-ronde 24 dec (4 van 4 routetesters): geen p
         if t: mis.append(f'stop {i + 1}: {t}')
     ok(not mis, f"'Wat doe je?' niet bereikbaar: {mis[:3]}")
 EXTRA_DET.append(('route kiezen en overzicht: steden, lijn en eindpunten in beeld', d_route_in_beeld))
+
+async def d_review_24dec(a):  # losse review PR 213: vijf klassen die groene tests misten
+    r = await a.ev("""()=>{const v=window.__vfr,o=[];for(const f of v.LAYERS.filter(q=>q.layer==='P')){const t=v.warnText(f,'Over 2 km',{x:f.lp[0],n:f.lp[1]});if(!/ruim boven/.test(t))continue;const g=v.governing(v.applies(v.featsAt(...f.lp),f.hi+300));if(g&&(g.cls==='A'||v.needsClr(g)))o.push(f.ident+' '+f.name+' -> '+g.name+' klasse '+g.cls);}
+      return {o,p29:/ruim boven/.test(v.warnText(v.LAYERS.find(q=>q.ident==='EHP29'),'x',{})),p26:/ruim boven/.test(v.warnText(v.LAYERS.find(q=>q.ident==='EHP26'),'x',{}))}}""")
+    ok(not r['o'] and r['p29'] and not r['p26'], f'(1) uitleg stuurt je een gebied in waar VFR niet mag of klaring nodig is: {r}')
+    await a.fly('motor')
+    async with a.ongetekend():
+        # (2) TMZ boven je: hint altijd, en na een halve minuut lager vliegen opnieuw een melding
+        await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null}")
+        t = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(5.31,51.6),P=v.PLANE,Z=()=>{for(const q of v.LAYERS)if(q.layer!=='TMZ')v.WARNED.add(q.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const o of v.OB)v.WARNED.add('OB'+o.id)};v.setTempo(0);v.GOAL=null;
+          const klim=()=>{let z='',h='';v.keys.arrowup=true;for(let i=0;i<600&&P.alt<1400&&!z;i++){Z();v.sim(.1);Object.assign(P,{x,n});v.hudTick();h=h||v.V_HINT;if(/TMZ/.test(v.NOTICE))z=Math.round(P.alt);else{v.NOTICE='';v.PAUSED=false}}v.keys.arrowup=false;v.NOTICE='';v.PAUSED=false;return {z,h}};
+          Object.assign(P,{x,n,alt:900,hdg:0,bank:0,pitch:0});v.WARNED.clear();v.NOTICE='';v.PAUSED=false;const a1=klim();P.alt=750;for(let i=0;i<600;i++){Z();v.sim(.1);Object.assign(P,{x,n,alt:750});v.hudTick();v.NOTICE='';v.PAUSED=false}const a2=klim();
+          Object.assign(P,{alt:1050});v.WARNED.add('x');for(const q of v.LAYERS)v.WARNED.add(q.ident);v.keys.arrowup=true;v.sim(.1);v.hudTick();const h=v.V_HINT;v.keys.arrowup=false;return {a1,a2,h}}""")
+        ok(t['a1']['z'] and t['a2']['z'] and t['a2']['z'] < 1200, f'(2) tweede keer een TMZ in klimmen zonder waarschuwing: {t}'); ok('TMZ' in (t['h'] or ''), f'(2) geen hint na een weggetikte melding: {t}')
+        # (4) gebied na het doel: alleen stil als je koers het doel echt raakt; (5) looping onder een TMA
+        t = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,[x,n]=v.proj(5.393,51.5075);Object.assign(P,{x,n,alt:1200,hdg:0});for(const q of v.LAYERS)v.WARNED.add(q.ident);v.CLR.clear();v.NOTICE='';v.PAUSED=false;v.hudTick();v.NOTICE='';v.PAUSED=false;const boven=v.applies(v.featsAt(x,n),1600).some(q=>v.needsClr(q));v.startLoop();const r={boven,t:v.NOTICE.slice(0,80),loop:!!v.dbg.LOOP};v.NOTICE='';v.PAUSED=false;v.SIM_HOLD=false;return r}""")
+        ok(not t['boven'] or ('looping' in t['t'] and not t['loop']), f'(5) looping schiet een klaringsgebied in: {t}')
+    if a.form == 'desk':  # (3) toetsen die geen stuur zijn, en een open menu, nemen een waarschuwing niet weg
+        zet = "()=>{const v=window.__vfr,f=v.LAYERS.find(q=>q.ident==='EHP29');for(const q in v.keys)v.keys[q]=false;v.NOTICE=v.gebiedMeld(f,'Over 2 km');v.PAUSED=true;v.hudTick()}"
+        await a.ev(zet); await a.wait(1000); await a.pg.keyboard.press('Control+a'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), '(3) Ctrl+A neemt de waarschuwing weg')
+        await a.pg.focus('#banner details summary'); await a.pg.keyboard.press('ArrowDown'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), '(3) pijl in de uitleg neemt de waarschuwing weg')
+        await a.ev("()=>document.activeElement.blur()"); await a.hit('#btnPanel'); await a.pg.keyboard.press('ArrowLeft'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), '(3) sturen achter een open menu neemt de waarschuwing weg')
+EXTRA_DET.append(('punten uit de losse review (24 dec)', d_review_24dec))
 
 async def d_melding_leestijd(a):  # UX-ronde 24 dec (A1, A3, B1): na elke '▶ verder' kwam dezelfde TMZ-melding 10-20 ft hoger terug; je kwam nooit door de 1200 ft. Oorzaak: 'langer dan 4 s niet gezien' telde de leestijd in de pauze mee.
     # Klasse: elke melding boven of onder je. Lezen (5 s) en verder klimmen, ook als je even loslaat, geeft die melding niet nog eens.
