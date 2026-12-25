@@ -148,6 +148,9 @@ async def new_app(p, b, form, url):
     await ctx.route('**/data/nms/**', _nms)
     # #24: na een AIRAC-wissel opent de kaart met 'Wat is er veranderd?'; in de suite dus een lege lijst (anders hangt elke kaarttest van de datum af). d_airac_* zetten hun eigen lijst (gaat vóór).
     await ctx.route('**/data/wijzigingen.txt', lambda rt: rt.fulfill(status=200, content_type='text/plain', body='#airac|00-2000|2000-01-01|\n'))
+    # 24 dec (gevonden door claude_boyd): zonder ?e2e haalt de app het EAUP live van GitHub; een 503 daar maakte de testpoort rood. d_aup_status zet zijn eigen antwoord.
+    async def _aup(rt): await rt.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'opgehaald': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'bestanden': []}))
+    await ctx.route('**/data/aup/**', _aup)
     pg = await ctx.new_page(); a = App(pg, form, ctx)
     if os.environ.get('E2E_CPU'):  # 18 dec: trage runner nabootsen (bv. E2E_CPU=6), alleen Chromium; vangt 'tik tijdens animatie'/vaste wachttijden
         try: await (await ctx.new_cdp_session(pg)).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['E2E_CPU'])})
@@ -1683,6 +1686,7 @@ async def d_mission_list(a):  # #88 (Christian 6 dec, #41; docs/ONTWERP-88.md): 
     n = await a.v('v.NOTICE') or ''
     ok('geslaagd' in n and '▶ = opnieuw' in n and 'nodig om door te gaan' in n, f'eindmelding met < 4 ⭐ zegt niet dat je opnieuw moet: {n[:220]}')
     await a.frames(2); await a.shot('ml_end')
+    if await a.visible('#banner details.kd>summary'): await a.hit('#banner details.kd>summary'); await a.frames(2)  # 24 dec: kort eindscherm, het overzicht staat achter 'Sterren en regels'
     ok(await a.visible('#banner [data-mlopen]'), 'eindmelding heeft geen knop Overzicht')
     await a.hit('#banner [data-mlopen]'); await a.frames(2)
     ok(await a.visible('#mlDlg'), 'knop Overzicht in de eindmelding opent niets')
@@ -3987,7 +3991,7 @@ async def d_line_dir(a):  # issue 130 (Christian 10 dec: route Malden → Amerce
       const P=[[5.8726,51.7810],[4.8600,51.7110],[5.6650,52.0400],[5.8726,51.7810]].map(([lo,la])=>v.proj(lo,la));
       v.rbStart(P[0][0],P[0][1]);for(const p of P.slice(1))v.rbAdd(p[0],p[1]);v.rbShow();
       const pts=v.RB.pts;let n=0;for(const m of v.RB.objs){if(!m.geometry||!m.geometry.parameters||m.geometry.type!=='BoxGeometry')continue;const g=m.geometry.parameters;if(Math.abs(g.depth-g.width)<1e-6)continue;n++;/* paaltjes (vierkant) overslaan; ook korte brede stukken op hoogte tellen */
-        const e=ends(m);let ok=false;for(let i=1;i<pts.length&&!ok;i++)ok=e.every(q=>onSeg(q,pts[i-1],pts[i])<0.05);if(!ok&&bad.length<4)bad.push('route: stuk '+e.map(q=>q.map(z=>z.toFixed(2)).join(',')).join(' → ')+' ligt niet op de lijn');}
+        const e=ends(m),tol=m.renderOrder===1600?g.width/2+.05:.05;/* 24 dec: de witte rand (renderOrder 1600) steekt aan elk uiteinde bewust uit; de lijn zelf blijft op 50 m */let ok=false;for(let i=1;i<pts.length&&!ok;i++)ok=e.every(q=>onSeg(q,pts[i-1],pts[i])<tol);if(!ok&&bad.length<4)bad.push('route: stuk '+e.map(q=>q.map(z=>z.toFixed(2)).join(',')).join(' → ')+' ligt niet op de lijn');}
       if(n<20)bad.push('route: maar '+n+' lijnstukken');v.rbClose&&v.rbClose();
       for(const [b0,b1] of [[[5.30,51.45],[5.62,51.60]],[[5.30,51.60],[5.62,51.45]]]){const A=v.proj(...b0),B=v.proj(...b1);v.XS.a=A;v.XS.b=B;v.showXS();const m=v.XSLINE;
         if(!m){bad.push('doorsnede: geen lijn');continue;}const e=ends(m);if(!e.every(q=>onSeg(q,A,B)<0.05))bad.push('doorsnede '+b0+'→'+b1+': '+e.map(q=>q.map(z=>z.toFixed(2)).join(',')).join(' → '));v.xsClose();}
@@ -5568,7 +5572,7 @@ async def d_air_batch(a):  # #5 (21 dec): luchtruim wordt samengevoegd getekend;
       const f=v.LAYERS.find(q=>q.ident==='EHEH'),[x,n]=f.lp;c.position.set(x,200,-n);c.up.set(0,0,-1);c.lookAt(x,0,-n);c.updateMatrixWorld();const shot=()=>{v.update();v.airSync();R.setRenderTarget(rt);R.render(v.scene,c);const b=new Uint8Array(64*64*4);R.readRenderTargetPixels(rt,0,0,64,64,b);R.setRenderTarget(null);return b};
       v.FOCUS=null;const A=shot();v.FOCUS=new Set(['EHEH']);const B=shot();v.FOCUS=null;v.update();const d=(i,j)=>Math.abs(A[(j*64+i)*4]-B[(j*64+i)*4])+Math.abs(A[(j*64+i)*4+1]-B[(j*64+i)*4+1])+Math.abs(A[(j*64+i)*4+2]-B[(j*64+i)*4+2]);rt.dispose();return [d(32,32),A[(32*64+32)*4+3]]}''')
     ok(px[0] >= 6, f'oplichten van CTR Eindhoven verandert het beeld niet: {px}')
-    w = await a.ev('''()=>{const v=window.__vfr,W=v.windGroup.children,M=new v.THREE.Matrix4(),e=[];if(W.length!==2)return ['groepen '+W.length];for(const o of W){if(o.count!==v.WTB.list.length||o.count<100)e.push('aantal '+o.count);for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);const h=M.elements[5];if(!(h>=.02&&h<=.3))e.push('hoogte '+h)}}return e.slice(0,3)}''')
+    w = await a.ev('''()=>{const v=window.__vfr,W=v.windGroup.children,M=new v.THREE.Matrix4(),e=[];let aip=0;if(W.length!==2)return ['groepen '+W.length];for(const o of W){if(o.count!==v.WTB.list.length||o.count<100)e.push('aantal '+o.count);for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);const h=M.elements[5],[x,n]=v.WTB.list[i],S=Math.max(1,v.EXAG/2),ob=v.OB.some(q=>/^wind/.test(q.soort)&&v.obDist(q,x,n)<.35&&Math.abs(h*1.45*S-q.hgt*.0003048*v.EXAG)<1e-4);/* #172: molen uit ENR 5.4 = wiektip op de AIP-hoogte, zelfde schaal als het luchtruim; de rest de mast uit OSM */if(ob)aip++;else if(!(h>=.02&&h<=.3))e.push('hoogte '+h)}}if(aip<100)e.push('maar '+aip+' molens op AIP-hoogte');return e.slice(0,3)}''')
     ok(not w, f'windmolens: {w}')
     if a.form in ('desk', 'p7'):
         await a.ev("()=>window.__vfr.setMode('fly','motor')"); await a.wait(1500); await chk('vliegen')
@@ -6116,7 +6120,7 @@ async def d_bridge_near_first(a):  # #84 (Christian 5 dec, #39 punt 3): alle bru
           const br=v.labels.filter(L=>L.isLm&&L.el.textContent.includes('🌉')).map(L=>{P.copy(L.pos3());const d=P.distanceTo(cam.position);P.project(cam);return {L,d,sx:(P.x+1)/2*W,sy:(1-P.y)/2*H,on:P.z<1}}).filter(o=>o.on&&o.sx>20&&o.sx<W-20&&o.sy>60&&o.sy<H-40);
           const shown=br.filter(o=>o.L.show);if(br.length<2||!shown.length)return null;br.sort((p,q)=>p.d-q.d);const n0=br[0];/* 22 dec: < 1 km verschil = even dichtbij; dan blijft het label dat er al stond (tegen knipperen) */if(br.some(o=>o.L.show&&o.d<n0.d+1))return [n0.L.el.textContent,Math.round(n0.d*10)/10,true,false,0];
           const far=Math.max(...shown.map(o=>o.d));if(n0.d>=far)return null;const w=n0.L.w||80,h=n0.L.h||16,r0={left:n0.sx-w/2,right:n0.sx+w/2,top:n0.sy-h/2,bottom:n0.sy+h/2};
-          const blocked=[...v.labels.filter(L=>(L.isAir||L.isPin||L.isGoal)&&L.show).map(L=>L.el),...document.querySelectorAll('#info,.banner,header,#compass,#modal .box')].some(e=>e!==n0.L.el&&getComputedStyle(e).display!=='none'&&(()=>{const q=e.getBoundingClientRect();return q.width>0&&q.left<r0.right+4&&q.right>r0.left-4&&q.top<r0.bottom+4&&q.bottom>r0.top-4})());
+          const blocked=[...v.labels.filter(L=>(L.isAir||L.isPin||L.isGoal||L.stad/* 24 dec: grote steden winnen op de kaart */)&&L.show).map(L=>L.el),...document.querySelectorAll('#info,.banner,header,#compass,#modal .box')].some(e=>e!==n0.L.el&&getComputedStyle(e).display!=='none'&&(()=>{const q=e.getBoundingClientRect();return q.width>0&&q.left<r0.right+4&&q.right>r0.left-4&&q.top<r0.bottom+4&&q.bottom>r0.top-4})());
           const ov=v.labels.filter(L=>L.show&&L!==n0.L).filter(L=>{const q=L.el.getBoundingClientRect();return q.left<r0.right+4&&q.right>r0.left-4&&q.top<r0.bottom+4&&q.bottom>r0.top-4}).map(L=>[L.el.textContent,L.prio,+(L.d||0).toFixed(1)]);return [n0.L.el.textContent,Math.round(n0.d*10)/10,false,blocked,shown.length,[ov,n0.L.prio,n0.L.d,!!n0.L.ok,[n0.sx,n0.sy,w,h].map(Math.round)]]}""")
         if r and not r[2] and not r[3] and r[4] > 0: bad.append(f'{lo},{la}: dichtste brug {r[0]} ({r[1]}) zonder label, wel {r[4]} verder weg; erop: {r[5]}')
     ok(not bad, f'brug dichtbij verliest het label van een brug verder weg (#84): {bad}')
@@ -6242,10 +6246,12 @@ async def fuzz(a, seed, steps):
         except Fail as e:
             raise Fail(f'seed {seed} stap {i} na [{" | ".join(log[-4:])}]: {e}')
 
+def k_past(k, name, fn): return not k or any(d.strip().lower() in name.lower() or d.strip() in fn for d in k.split('|') if d.strip())  # 25 dec: 'a|b' = een van beide, zoals CLAUDE.md het al schreef
+
 async def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--seed', type=int, default=None); ap.add_argument('--forms', default='desk,p7,p7l,se')
     ap.add_argument('--only', default=''); ap.add_argument('--steps', type=int, default=40)
-    ap.add_argument('-k', default='', help='alleen tests waarvan de naam deze tekst bevat')
+    ap.add_argument('-k', default='', help='alleen tests waarvan de naam deze tekst bevat; a|b = een van beide')
     ap.add_argument('--quick', action='store_true', help='smoke op desk+p7 (snelle check per commit)')
     ap.add_argument('--shard', default='', help='i/n: alleen elke n-de test vanaf i (CI draait shards parallel)')
     ap.add_argument('--skip-logic', action='store_true', help='sla de zware vormonafhankelijke tests over (CI draait die als eigen job)')
@@ -6276,13 +6282,15 @@ async def main():
         wk = None
         if BROWSER:
             wk = await p.webkit.launch()
+        raak = set()
         for form in forms:
             br = wk if BROWSER.get(form) == 'webkit' else b
             n = 0
             for layer, tests in (('smoke', smoke), ('det', det + EXTRA_DET + TEMPO_EXTRA)):
                 if o.only and o.only != layer: continue
                 for name, fn in tests:
-                    if o.k and o.k.lower() not in name.lower() and o.k not in fn.__name__: continue
+                    if not k_past(o.k, name, fn.__name__): continue
+                    raak.add(fn.__name__)
                     if fn in LOGIC_ONLY and form != 'desk' and 'desk' in forms: continue  # pure logica (missies uitvliegen): één schermvorm is genoeg
                     if fn in LOGIC_ONLY and o.skip_logic: continue
                     n += 1
@@ -6302,6 +6310,7 @@ async def main():
             if st == 'SKIP': print(f'  – [{f}] {n}: {msg}')
             elif st != 'OK': nfail += 1; print(f'  ✗ [{f}] {n}: {msg}')
     print(f'\nseed={seed}  screenshots in {SHOTS}')
+    if o.k and not raak: print(f'  ✗ geen enkele test past bij -k {o.k!r}: niets getoetst'); nfail += 1  # 25 dec: nul tests was groen; de AIRAC-check uit CLAUDE.md (-k "uitvliegen|generator") draaide zo nooit
     sys.exit(1 if nfail else 0)
 
 def wijz_nep(dagen=1, regels=None):  # nep-verschil met een ingangsdatum t.o.v. vandaag
