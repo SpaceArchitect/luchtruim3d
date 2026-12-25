@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="/favicon.ico?v=2.2.11" />
+    <!-- href is swapped per theme by src/utils/appTheme.ts (and the bootstrap
+         below). Deliberately not media="(prefers-color-scheme: dark)": the
+         icon follows the app's Light / Dark / System choice, not the OS. -->
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg?v=2.2.11" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/icons/favicon-32x32.png?v=2.2.11"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="/icons/favicon-16x16.png?v=2.2.11"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <!-- The app resolves its own theme, so the UA is told about one scheme
+         only; the dark scheme arrives as `color-scheme: dark` on <html>,
+         written by the bootstrap below and by src/utils/appTheme.ts. -->
+    <meta name="color-scheme" content="light" />
+    <!-- Kept in sync with the resolved theme by src/utils/appTheme.ts. -->
+    <meta name="theme-color" content="#0F172A" />
+    <!--
+      Pre-paint theme bootstrap. Mirrors readStoredTheme/applyResolvedTheme in
+      src/utils/appTheme.ts so a dark session never flashes a light frame.
+      Defensive by design: any failure leaves the default light theme.
+    -->
+    <script>
+      (function () {
+        try {
+          var preference = "light";
+          var raw = window.localStorage.getItem("display_preferences");
+          if (raw) {
+            var stored = JSON.parse(raw);
+            var value = stored && stored.theme;
+            if (value === "light" || value === "dark" || value === "system") {
+              preference = value;
+            }
+          }
+          // An AI assistant's map card names its own theme (DYNAM #766).
+          var frame =
+            window.self !== window.top &&
+            /^\/embed(\/|$)/.test(window.location.pathname) &&
+            /[?&]assistant=/.test(window.location.search)
+              ? /[?&]theme=(light|dark)(&|$)/.exec(window.location.search)
+              : null;
+          if (frame) {
+            preference = frame[1];
+          }
+          var resolved = preference;
+          if (preference === "system") {
+            resolved =
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          }
+          var root = document.documentElement;
+          if (resolved === "dark") {
+            root.classList.add("dark");
+          } else {
+            root.classList.remove("dark");
+          }
+          root.setAttribute("data-theme", resolved);
+          root.style.colorScheme = resolved;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute(
+              "content",
+              resolved === "dark" ? "#020817" : "#0F172A"
+            );
+          }
+          var icon = document.querySelector(
+            'link[rel="icon"][type="image/svg+xml"]'
+          );
+          if (icon) {
+            // Keep the ?v= build stamp the link already carries.
+            var href = icon.getAttribute("href") || "";
+            var query = href.indexOf("?") >= 0 ? href.slice(href.indexOf("?")) : "";
+            icon.setAttribute(
+              "href",
+              (resolved === "dark"
+                ? "/icons/favicon-dark.svg"
+                : "/icons/favicon.svg") + query
+            );
+          }
+        } catch (error) {
+          /* keep the default light theme */
+        }
+      })();
+    </script>
+    <!--
+      Pre-paint welcome decision (#951). The Worker writes the welcome drawer
+      (shared/home-welcome.ts) into the home page for every visitor; it shows
+      only on a first visit to the bare map, the visit on which the tour
+      opens by itself (FirstRunExperience). Until the app takes the drawer over,
+      this also handles its buttons, so Close works at once. Storage keys and
+      search keys mirror firstRunState.ts and visitEntry.ts (pinned by
+      src/features/onboarding/welcomePrePaint.test.ts).
+    -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var state = "off";
+        try {
+          var storage = window.localStorage;
+          var search = new URLSearchParams(window.location.search);
+          var shared = ["notamId", "airspaceId", "airportId", "sid", "lat"].some(function (key) {
+            return search.has(key);
+          });
+          if (
+            window.location.pathname === "/" &&
+            !shared &&
+            storage.getItem("nb:welcome:done:v1") !== "1" &&
+            storage.getItem("nb:tour:auto-opened:v1") !== "1" &&
+            storage.getItem("notambriefing_announcement_dismissed_v1") !== "1"
+          ) {
+            state = "open";
+          }
+        } catch (error) {
+          /* no storage: keep the drawer hidden */
+        }
+        root.setAttribute("data-welcome", state);
+        document.addEventListener("click", function (event) {
+          if (root.getAttribute("data-welcome") !== "open") return;
+          var target = event.target;
+          var button = target && target.closest ? target.closest("[data-welcome-action]") : null;
+          var drawer = document.getElementById("nb-welcome");
+          if (!button || !drawer || !drawer.contains(button)) return;
+          drawer.hidden = true;
+          try {
+            window.localStorage.setItem("nb:tour:auto-opened:v1", "1");
+          } catch (error) {
+            /* the drawer may show again next visit */
+          }
+          root.setAttribute(
+            "data-welcome",
+            button.getAttribute("data-welcome-action") === "tour" ? "tour" : "closed"
+          );
+          window.dispatchEvent(new Event("nb:welcome"));
+        });
+      })();
+    </script>
+    <!-- Boot guard (src/boot/bootGuard.ts), inlined here at build time by the
+         inline-boot-guard plugin in vite.config.ts. It must stay before the
+         app's entry module. -->
+    <script data-nb-boot-guard data-build-id="2.2.11-54441fb8">(function(){var e=`nb:boot:v1`,t=[1e4,2e4,3e4],n=`nb:boot-blocked`,r=e=>typeof e==`object`&&!!e,i=e=>typeof e==`number`&&Number.isInteger(e)&&e>=0;function a(e,t){let n=null;try{n=e===null?null:JSON.parse(e)}catch{n=null}return r(n)&&n.buildId===t&&i(n.failures)?{buildId:t,failures:n.failures}:{buildId:t,failures:0}}var o=e=>JSON.stringify({buildId:e.buildId,failures:e.failures});function s(e){return e.healthy||e.alreadyCounted?null:{buildId:e.state.buildId,failures:e.state.failures+1}}var c=(e,t)=>e.buildId===t&&e.failures>=2,l=(e,t,n)=>n!==`timeout`&&c(e,t),u=e=>({buildId:e.buildId,failures:Math.min(e.failures,1)});function d(e){return e.targetIsElement?e.targetIsScript&&(e.targetIsEntry||(e.scriptPath?.startsWith(`/assets/`)??!1))?`entry-error`:null:e.defaultPrevented?null:`uncaught-error`}var f=/^(uncaught )?(exception: |\w*error: )?out of memory\.?$/i;function p(e){if(e.targetIsElement||e.defaultPrevented)return!1;let t=e=>typeof e==`string`&&f.test(e.trim());return t(e.message)||t(e.error)}var m=(e,t)=>e.elapsedMs+(e.visibleSince===null?0:Math.max(0,t-e.visibleSince)),h=(e,t,n)=>t?e.visibleSince===null?{...e,visibleSince:n}:e:{elapsedMs:m(e,n),visibleSince:null};function g(e){if(e.settled||e.clock.visibleSince===null)return null;let t=m(e.clock,e.now);if(t>=3e4)return null;let n=e.hintShown?3e4:2e4;return Math.max(0,n-t)}var _=e=>r(e)&&typeof e.buildId==`string`&&e.buildId.length>0;async function v(e,t=5e3){let n=new AbortController,r=setTimeout(()=>n.abort(),t);try{let t=await e(`/api/version`,{cache:`no-store`,credentials:`same-origin`,headers:{Accept:`application/json`},signal:n.signal});return t.ok?_(JSON.parse(await t.text())):!1}catch{return!1}finally{clearTimeout(r)}}var y=`Resetting app — your downloaded data stays`,b=`nb:app-repair-confirmed`;function x(e,t,n=Date.now()){try{e()?.setItem(b,JSON.stringify({level:t,at:n}))}catch{}}var S=`/api/app-repair`;function C(e,t,n,r){let i=new URL(S,e);return i.searchParams.set(`returnTo`,n),i.searchParams.set(`source`,t),i.searchParams.set(`level`,r),i.toString()}var w=`nb-boot-recovery`,T=`nb-boot-slow`,E=`nb-boot-style`,D=`boot_guard_recovery`,O={light:{background:`0 0% 100%`,foreground:`222.2 84% 4.9%`,"muted-foreground":`215.4 16.3% 46.9%`,border:`214.3 31.8% 91.4%`,primary:`221.2 83.2% 53.3%`,"primary-foreground":`210 40% 98%`,"warning-strong":`21 100% 45%`},dark:{background:`222.2 84% 4.9%`,foreground:`210 40% 98%`,"muted-foreground":`215.4 20.2% 65.1%`,border:`217.2 32.6% 17.5%`,primary:`217.2 91.2% 59.8%`,"primary-foreground":`222.2 84% 4.9%`,"warning-strong":`38 95% 64%`}},k=e=>Object.entries(e).map(([e,t])=>`--nb-${e}:${t}`).join(`;`),A=`#${w},#${T}{${k(O.light)}}
+@media screen{.dark #${w},.dark #${T}{${k(O.dark)}}}
+#${w}{box-sizing:border-box;position:fixed;inset:0;z-index:2147483647;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;font-family:system-ui,sans-serif;text-align:center;background:hsl(var(--nb-background));color:hsl(var(--nb-foreground))}
+#${w} h1{margin:0;font-size:1.5rem}
+#${w} p{margin:0;max-width:26rem;color:hsl(var(--nb-muted-foreground));line-height:1.4}
+#${w} .nb-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem}
+#${w} button{font:inherit;padding:.6rem 1.4rem;border-radius:6px;cursor:pointer;border:1px solid hsl(var(--nb-border));background:hsl(var(--nb-background));color:hsl(var(--nb-foreground))}
+#${w} button.nb-primary{border-color:transparent;background:hsl(var(--nb-primary));color:hsl(var(--nb-primary-foreground))}
+#${w} button[hidden]{display:none}
+#${w} button:disabled{cursor:not-allowed;opacity:.55}
+#${w} .nb-full{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+#${w} p.nb-warning{color:hsl(var(--nb-warning-strong));font-size:.875rem}
+#${T}{position:fixed;right:1rem;bottom:1rem;z-index:2147483647;font:inherit;font-family:system-ui,sans-serif;font-size:.875rem;padding:.5rem .75rem;border-radius:6px;cursor:pointer;border:1px solid hsl(var(--nb-border));background:hsl(var(--nb-background));color:hsl(var(--nb-foreground));text-decoration:underline}`,j={failed:{title:`The app could not start`,message:`It failed to start twice in a row. Reload to try again. Reset app loads a fresh copy of the app and keeps your downloaded aviation data, settings and sign-in.`},slow:{title:`The app is taking longer than usual`,message:`It is still starting, which can take a while on a slow connection. Reload to try again. If this keeps happening, Reset app loads a fresh copy of the app and keeps your downloaded aviation data, settings and sign-in.`},"out-of-memory":{title:`The app ran out of memory`,message:`Your browser ran out of memory, so the app stopped responding. Reload to start it again. Your downloaded aviation data, settings and sign-in stay. If this keeps happening, close other tabs or reload the app now and then.`}},M=e=>{let t=j[e];return`<div id="${w}" data-boot-recovery="${e}" role="alertdialog" aria-modal="true" aria-labelledby="${w}-title" aria-describedby="${w}-message">
+<h1 id="${w}-title">${t.title}</h1>
+<p id="${w}-message">${t.message}</p>
+<div class="nb-row"><button type="button" data-action="reload">Reload</button><button type="button" class="nb-primary" data-action="app" disabled>Reset app</button></div>
+<div class="nb-full"><button type="button" data-action="full" disabled>Reset everything</button><p class="nb-warning">Also deletes downloaded aviation data. It downloads again, which needs a good connection.</p></div>
+<p data-status role="status" aria-live="polite"></p>
+<button type="button" data-action="recheck" hidden>Check again</button>
+</div>`},N={checking:`Checking the connection…`,reachable:``,unreachable:`Resetting needs a connection to the server, which did not answer. It checks again by itself, or choose Check again.`};function P(){if(document.getElementById(E))return;let e=document.createElement(`style`);e.id=E,e.textContent=A,(document.head??document.documentElement).appendChild(e)}function F(e){document.body?e():document.addEventListener(`DOMContentLoaded`,e,{once:!0})}var I=()=>`${location.pathname}${location.search}${location.hash}`||`/`,L=()=>v(window.fetch.bind(window));function R(e){let n=e.querySelector(`[data-status]`),r=e.querySelector(`[data-action="recheck"]`),i=Array.from(e.querySelectorAll(`[data-action="app"],[data-action="full"]`)),a=`checking`,o,s=0,c=!1,l=e=>{if(!c){a=e;for(let t of i)t.disabled=e!==`reachable`;n&&(n.textContent=N[e]),r&&(r.hidden=e!==`unreachable`)}},u=null,d=()=>c?Promise.resolve(!1):u||(clearTimeout(o),l(`checking`),u=L().then(e=>{if(u=null,l(e?`reachable`:`unreachable`),e)s=0;else{let e=t[Math.min(s,t.length-1)];s+=1,o=setTimeout(()=>void d(),e)}return e}),u);for(let e of i){let t=e.dataset.action;e.addEventListener(`click`,()=>{d().then(e=>{if(!e)return;let r=()=>location.replace(C(location.origin,D,I(),t));if(t!==`app`)x(()=>sessionStorage,t),r();else{c=!0,clearTimeout(o);for(let e of i)e.disabled=!0;n&&(n.textContent=y),setTimeout(r,800)}})})}r?.addEventListener(`click`,()=>void d()),window.addEventListener(`online`,()=>void d()),document.addEventListener(`visibilitychange`,()=>{document.visibilityState===`visible`&&a===`unreachable`&&d()}),d()}function z(e,t){if(document.getElementById(w))return;P(),document.getElementById(T)?.remove(),document.body.innerHTML=M(e);let n=document.getElementById(w);if(!n)return;let r=n.querySelector(`[data-action="reload"]`);r?.addEventListener(`click`,t),R(n),r?.focus()}function B(e,t){F(()=>z(e,t))}function V(e){let t=null,n=!1;return F(()=>{n||document.getElementById(T)||document.getElementById(w)||(P(),t=document.createElement(`button`),t.type=`button`,t.id=T,t.textContent=`Taking longer than usual — open recovery options`,t.addEventListener(`click`,e),document.body.appendChild(t))}),()=>{n=!0,t?.remove()}}var H=`text/x-nb-boot-blocked`;function U(){if(window.__NB_BOOT_GUARD_DISABLED===!0)return null;try{let t=window.localStorage,n=`${e}:probe`;return t.setItem(n,`1`),t.removeItem(n),t}catch{return null}}var W={healthy(){},failed(){},disabled:!0,blocked:!1};function G(){let e=new MutationObserver(e=>{for(let t of e)t.addedNodes.forEach(e=>{e instanceof HTMLScriptElement&&e.hasAttribute(`src`)&&(e.type=H,e.remove())})});e.observe(document.documentElement,{childList:!0,subtree:!0}),document.addEventListener(`DOMContentLoaded`,()=>e.disconnect(),{once:!0})}function K(e){try{return e.src?new URL(e.src,location.href).pathname:null}catch{return null}}function q(e){let t=e.target,n=t instanceof Element,r=t instanceof HTMLScriptElement?t:null;return d({targetIsElement:n,targetIsScript:r!==null,targetIsEntry:r?.hasAttribute(`data-nb-entry`)??!1,scriptPath:r?K(r):null,defaultPrevented:e.defaultPrevented})}var J=e=>p({targetIsElement:e.target instanceof Element,message:e.message,error:e.error,defaultPrevented:e.defaultPrevented});function Y(t,r){let i=a(t.getItem(e),r),d=!1,f=!1,p=!1,_=!1,v=!1,y=null,b,x=()=>document.visibilityState===`visible`,S=h({elapsedMs:0,visibleSince:null},x(),Date.now()),C=n=>{i=n;try{t.setItem(e,o(n))}catch{}},w=()=>{clearTimeout(b),document.removeEventListener(`visibilitychange`,N),y?.(),y=null},T=e=>{if(!p){p=!0,w(),B(e,()=>{C(u(i)),location.reload()});try{window.dispatchEvent(new Event(n))}catch{}}},E=()=>{let e=s({state:i,healthy:d,alreadyCounted:f});return e?(f=!0,C(e),!0):!1},D=()=>!(p||_),O=e=>{D()&&E()&&l(i,r,e)&&T(`failed`)},k=()=>{D()&&!d&&(_=!0,w(),E())},A=()=>{d||p||(d=!0,w(),C({buildId:r,failures:0}))},j=()=>{let e=m(S,Date.now());!v&&e>=2e4&&(v=!0,y=V(()=>T(`slow`))),e>=3e4?O(`timeout`):M()};function M(){clearTimeout(b);let e=g({clock:S,now:Date.now(),hintShown:v,settled:d||p||_});e!==null&&(b=setTimeout(j,e))}function N(){S=h(S,x(),Date.now()),M()}let P=e=>setTimeout(e,0);return{api:{healthy:A,failed:k,disabled:!1,get blocked(){return p}},start:()=>{if(C(i),c(i,r)){G(),T(`failed`);return}let e=e=>P(()=>{let t=e();t&&O(t)});window.addEventListener(`error`,e=>P(()=>{let t=q(e);t&&O(t),J(e)&&T(`out-of-memory`)}),!0),window.addEventListener(`unhandledrejection`,t=>e(()=>t.defaultPrevented?null:`uncaught-error`)),document.addEventListener(`visibilitychange`,N),M()}}}function X(){let e=document.currentScript?.getAttribute(`data-build-id`),t=U();if(!t||!e){window.__nbBoot=W;return}let n=Y(t,e);window.__nbBoot=n.api,n.start()}try{X()}catch{window.__nbBoot=W}})();</script>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="description" content="NOTAM map of Europe: today's NOTAMs, graphical NOTAM areas, airspaces and airports from official AIP and NOTAM sources. Live adds activation status." />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://notambriefing.com/" />
+    <meta property="og:title" content="NOTAM Map of Europe: live NOTAMs and airspace | NOTAMbriefing.com" />
+    <meta property="og:description" content="NOTAM map of Europe: today's NOTAMs, graphical NOTAM areas, airspaces and airports from official AIP and NOTAM sources. Live adds activation status." />
+    <meta
+      property="og:image"
+      content="https://notambriefing.com/og/home.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://notambriefing.com/" />
+    <meta name="twitter:title" content="NOTAM Map of Europe: live NOTAMs and airspace | NOTAMbriefing.com" />
+    <meta name="twitter:description" content="NOTAM map of Europe: today's NOTAMs, graphical NOTAM areas, airspaces and airports from official AIP and NOTAM sources. Live adds activation status." />
+    <meta
+      name="twitter:image"
+      content="https://notambriefing.com/og/home.png"
+    />
+
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/icons/apple-touch-icon.png?v=2.2.11"
+    />
+    <link rel="manifest" href="/manifest.json" />
+    <title>NOTAM Map of Europe: live NOTAMs and airspace | NOTAMbriefing.com</title>
+    <!--
+      The enforced CSP has no 'unsafe-eval', so Zod's JIT never runs here. Zod
+      reads this global config; without it, its first parse probes with
+      Function("") and the browser reports a CSP violation on every load. It
+      must run before any module, so it is a hashed inline script.
+    -->
+    <script>globalThis.__zod_globalConfig = { jitless: true };</script>
+    <!-- modulepreload links for the MapLibre vendor modules, written by the
+         maplibre-vendor plugin in vite.config.ts. The app imports MapLibre
+         through src/shims/maplibre.ts; these links let the preload scanner
+         fetch it in parallel with the entry module. -->
+    <link rel="modulepreload" crossorigin href="/vendor/maplibre-gl-b37e83c5e4.js" />
+    <link rel="modulepreload" crossorigin href="/vendor/maplibre-gl-shared-955ecfe744.js" />
+    <script type="module" crossorigin data-nb-entry src="/assets/app-D8jHKxm9.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-CZdZ9Jdw.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-icons-BlPf2q1w.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-react-BvHdKSpY.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-tanstack-DVG5uG_2.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-ui-DSIodv4o.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-zod-C33UQ84Q.js">
+    <link rel="modulepreload" crossorigin href="/assets/card-4X-7SvPg.js">
+    <link rel="modulepreload" crossorigin href="/assets/appTheme-Bw4QCLFe.js">
+    <link rel="modulepreload" crossorigin href="/assets/rateLimitBackoff-DDJt3FF1.js">
+    <link rel="modulepreload" crossorigin href="/assets/syncRetry-C3CUdhUu.js">
+    <link rel="modulepreload" crossorigin href="/assets/rootConvergence-CqKMSunW.js">
+    <link rel="modulepreload" crossorigin href="/assets/client-BBb0XBPz.js">
+    <link rel="modulepreload" crossorigin href="/assets/retryableImport-BpGC-jmu.js">
+    <link rel="modulepreload" crossorigin href="/assets/notamVisibility-DMpUa_bQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/airportIconVariants-DZy0MnGX.js">
+    <link rel="modulepreload" crossorigin href="/assets/identity-C0n7NZTq.js">
+    <link rel="modulepreload" crossorigin href="/assets/externalStore-BnN9pXAN.js">
+    <link rel="modulepreload" crossorigin href="/assets/registrationSourcePolicy-CVp97TZY.js">
+    <link rel="modulepreload" crossorigin href="/assets/defaultWindow-BVKP0ZAb.js">
+    <link rel="modulepreload" crossorigin href="/assets/timeRangePresets-DTeQtx6U.js">
+    <link rel="modulepreload" crossorigin href="/assets/activationReadinessStore-DBq8H8CL.js">
+    <link rel="modulepreload" crossorigin href="/assets/altitudeUtils-BxpDLhRt.js">
+    <link rel="modulepreload" crossorigin href="/assets/queryKeys-AMR1eUST.js">
+    <link rel="modulepreload" crossorigin href="/assets/airportRunwayHeading-Cs2Fw-y7.js">
+    <link rel="modulepreload" crossorigin href="/assets/airportUtils-C18HbNI4.js">
+    <link rel="modulepreload" crossorigin href="/assets/vectorFeatureKinds-BuVCacvY.js">
+    <link rel="modulepreload" crossorigin href="/assets/MapInstanceContext-DCtlS8JI.js">
+    <link rel="modulepreload" crossorigin href="/assets/mapStyleAccess-C7PxlMm4.js">
+    <link rel="modulepreload" crossorigin href="/assets/chartStyle-CaKxM_Lw.js">
+    <link rel="modulepreload" crossorigin href="/assets/backgroundTransferQueue-B5ccXwH6.js">
+    <link rel="modulepreload" crossorigin href="/assets/resyncReason-C8LoRD5f.js">
+    <link rel="modulepreload" crossorigin href="/assets/surfaceMode-5cj12mBy.js">
+    <link rel="modulepreload" crossorigin href="/assets/useTokenRefresh-Dk5DtNrc.js">
+    <link rel="modulepreload" crossorigin href="/assets/dynam-v2-CbUa3VEY.js">
+    <link rel="modulepreload" crossorigin href="/assets/server-drawer-JxHnzIq6.js">
+    <link rel="modulepreload" crossorigin href="/assets/storage-BGQfgVzp.js">
+    <link rel="modulepreload" crossorigin href="/assets/openMapFilters-Dr6BsGoi.js">
+    <link rel="modulepreload" crossorigin href="/assets/drawerPaths-C8sazph5.js">
+    <link rel="modulepreload" crossorigin href="/assets/home-seo-CCLgeYPa.js">
+    <link rel="modulepreload" crossorigin href="/assets/data-sources-B14jOE_2.js">
+    <link rel="modulepreload" crossorigin href="/assets/AuthContext-3tZoFrlj.js">
+    <link rel="modulepreload" crossorigin href="/assets/formatUtils-Cj4ynmPJ.js">
+    <link rel="modulepreload" crossorigin href="/assets/posthogEvents-B3DXR3xO.js">
+    <link rel="modulepreload" crossorigin href="/assets/conversionTracking-D5E_NjCe.js">
+    <link rel="modulepreload" crossorigin href="/assets/nonBriefingMapSearch-BN0HUWeE.js">
+    <link rel="modulepreload" crossorigin href="/assets/routeAlternates-BSfeSCYX.js">
+    <link rel="modulepreload" crossorigin href="/assets/randomId-D9vQ0h8A.js">
+    <link rel="modulepreload" crossorigin href="/assets/aviationMapLayerDefinitions-CLoPuhMA.js">
+    <link rel="modulepreload" crossorigin href="/assets/useRights-ZMoFEJ6f.js">
+    <link rel="modulepreload" crossorigin href="/assets/dialogEscapeOwner-CdBr8qRM.js">
+    <link rel="modulepreload" crossorigin href="/assets/tabs-C-FvTPI0.js">
+    <link rel="modulepreload" crossorigin href="/assets/campaign-C2yNeg7m.js">
+    <link rel="modulepreload" crossorigin href="/assets/asChild-a5_NW99L.js">
+    <link rel="canonical" href="https://notambriefing.com/" />
+    <meta name="robots" content="index,follow" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://notambriefing.com/#organization","name":"NOTAMbriefing.com","url":"https://notambriefing.com","logo":"https://notambriefing.com/icons/logo512.png","email":"team@notambriefing.com","parentOrganization":{"@type":"Organization","name":"PocketFMS"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"NOTAMbriefing.com","url":"https://notambriefing.com","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://notambriefing.com/?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"NOTAMbriefing.com","applicationCategory":"AviationApplication","operatingSystem":"Web","url":"https://notambriefing.com/","description":"NOTAM map of Europe: today's NOTAMs, graphical NOTAM areas, airspaces and airports from official AIP and NOTAM sources. Live adds activation status."}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is NOTAMbriefing.com?","acceptedAnswer":{"@type":"Answer","text":"NOTAMbriefing.com is a web map for European NOTAM briefing, airspace awareness, graphical NOTAMs, route briefings, and live activation context."}},{"@type":"Question","name":"What is Dynamic Airspace Mapping?","acceptedAnswer":{"@type":"Answer","text":"Dynamic Airspace Mapping shows whether published airspaces are active now by combining NOTAMs, AUP/UUP data, and activation schedules where available."}}]}</script>
+
+    <meta name="nb:card-css" content="/assets/HiddenByYouGroup-CJpU98dS.css /assets/AirspaceDetails-6eKqak-D.css">
+    <meta name="nb:card-critical-css" content="/assets/card-critical-d2feabfd95.css">
+  <style>:where(#nb-welcome, #nb-welcome *) { box-sizing: border-box; border: 0 solid hsl(var(--border, 214.3 31.8% 91.4%)); }
+:where(#nb-welcome) { -webkit-text-size-adjust: 100%; tab-size: 4; -webkit-tap-highlight-color: transparent; }
+:where(#nb-welcome svg) { vertical-align: middle; }
+:where(#nb-welcome button) { appearance: button; font: inherit; }
+#nb-welcome[hidden] { display: none; }
+@media screen { .dark #nb-welcome { --border: 217.2 32.6% 17.5%; --background: 222.2 84% 4.9%; --foreground: 210 40% 98%; --accent: 217.2 32.6% 17.5%; --muted-foreground: 215.4 20.2% 65.1%; --primary: 217.2 91.2% 59.8%; --primary-foreground: 222.2 84% 4.9%; --ring: 224.3 76.3% 94.1%; --muted: 217.2 32.6% 17.5%; --warning-border: 32 40% 27%; --warning-surface-strong: 30 40% 15%; --warning-text: 38 95% 64%; } }</style>
+    <style id="nb-welcome-styles">
+#nb-welcome { box-sizing: border-box; position: fixed; z-index: 1002; left: 0; bottom: 0; top: max(var(--safe-area-top, 0px), var(--app-viewport-offset-top, 0px)); width: 320px; max-width: max(60vw, 260px); display: flex; flex-direction: column; overflow: hidden; border-right: 1px solid hsl(var(--border, 214.3 31.8% 91.4%)); border-radius: 0 0.5rem 0.5rem 0; background: hsl(var(--background, 0 0% 100%)); color: hsl(var(--foreground, 222.2 84% 4.9%)); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+@media (max-width: 599px) { #nb-welcome { top: auto; right: 0; width: auto; max-width: none; height: 40dvh; border-right: 0; border-top: 1px solid hsl(var(--border, 214.3 31.8% 91.4%)); border-radius: 0.5rem 0.5rem 0 0; } }
+@media (max-width: 599px) and (orientation: landscape) { #nb-welcome { height: 40dvh; } }
+@media print { #nb-welcome { position: static; width: auto; max-width: none; height: auto; border: 0; box-shadow: none; } }
+#nb-welcome { font-size: 0.8125rem; line-height: 1.45; }
+:where(#nb-welcome) :where(a) { color: inherit; }
+:where(#nb-welcome) :where(h1, h2, h3, p, ul, ol, dl, dd, pre) { margin: 0; padding: 0; }
+#nb-welcome .nb-sd-head { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 8px; flex-shrink: 0; padding: 8px 12px; border-bottom: 1px solid hsl(var(--border, 214.3 31.8% 91.4%)); }
+#nb-welcome .nb-sd-close { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 0.375rem; background: none; color: hsl(var(--foreground, 222.2 84% 4.9%)); cursor: pointer; }
+#nb-welcome .nb-sd-close:hover { background: hsl(var(--accent, 210 40% 96%)); }
+#nb-welcome .nb-sd-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 599px) {
+  #nb-welcome .nb-sd-head { padding-top: 14px; position: relative; }
+  #nb-welcome .nb-sd-head::before { content: ""; position: absolute; top: 5px; left: 50%; width: 48px; height: 6px; margin-left: -24px; border-radius: 999px; background: hsl(var(--muted-foreground, 215.4 16.3% 46.9%) / 0.2); }
+}
+@media print { #nb-welcome .nb-sd-close { display: none; } }
+html[data-welcome="off"] #nb-welcome { display: none; }
+#nb-welcome .nb-sd-head { padding: 12px 12px 12px 16px; }
+#nb-welcome .nb-sd-body { padding: 14px 16px 24px; }
+@media (max-width: 599px) {
+  #nb-welcome .nb-sd-head { padding-top: 30px; }
+  #nb-welcome .nb-sd-head::before { top: 12px; }
+  .nb-welcome-sheet #nb-welcome .nb-sd-head { padding-top: 8px; }
+  .nb-welcome-sheet #nb-welcome .nb-sd-head::before { display: none; }
+}
+.nb-welcome-sheet #nb-welcome { position: static; flex: 1 1 auto; min-height: 0; width: auto; max-width: none; height: auto; border: 0; border-radius: 0; box-shadow: none; background: none; }
+#nb-welcome .nb-welcome-kicker { color: hsl(var(--muted-foreground, 215.4 16.3% 46.9%)); font-size: 0.75rem; font-weight: 500; }
+#nb-welcome .nb-sd-head h1, #nb-welcome .nb-sd-head h2 { margin-top: 2px; color: hsl(var(--foreground, 222.2 84% 4.9%)); font-size: 1rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; text-wrap: balance; }
+#nb-welcome .nb-welcome-highlight { color: hsl(var(--primary, 221.2 83.2% 53.3%)); }
+#nb-welcome .nb-welcome-lead { color: hsl(var(--muted-foreground, 215.4 16.3% 46.9%)); font-size: 0.875rem; line-height: 1.5; text-wrap: pretty; }
+#nb-welcome .nb-welcome-tour { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 40px; margin-top: 14px; padding: 0 16px; border: 0; border-radius: calc(var(--radius, 0.5rem) - 2px); background: hsl(var(--primary, 221.2 83.2% 53.3%)); color: hsl(var(--primary-foreground, 210 40% 98%)); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: background-color 150ms; }
+#nb-welcome .nb-welcome-tour:hover { background: hsl(var(--primary, 221.2 83.2% 53.3%) / 0.9); }
+#nb-welcome a:focus-visible, #nb-welcome button:focus-visible { outline: 2px solid hsl(var(--ring, 221.2 83.2% 53.3%)); outline-offset: 2px; }
+#nb-welcome .nb-welcome-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid hsl(var(--border, 214.3 31.8% 91.4%)); color: hsl(var(--muted-foreground, 215.4 16.3% 46.9%)); font-size: 0.8125rem; line-height: 1.5; }
+#nb-welcome .nb-welcome-section h2 { margin-bottom: 8px; color: hsl(var(--muted-foreground, 215.4 16.3% 46.9%)); font-size: 0.75rem; font-weight: 500; }
+#nb-welcome .nb-welcome-checks { display: grid; gap: 10px; list-style: none; color: hsl(var(--foreground, 222.2 84% 4.9%)); }
+#nb-welcome .nb-welcome-checks li { display: flex; align-items: flex-start; gap: 10px; }
+#nb-welcome .nb-welcome-icon { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; color: hsl(var(--muted-foreground, 215.4 16.3% 46.9%)); }
+#nb-welcome .nb-welcome-more { margin-top: 10px; }
+#nb-welcome .nb-welcome-more a { color: hsl(var(--primary, 221.2 83.2% 53.3%)); font-weight: 500; text-decoration: none; text-underline-offset: 4px; }
+#nb-welcome .nb-welcome-more a:hover { text-decoration: underline; }
+#nb-welcome .nb-welcome-plans { display: grid; gap: 10px; }
+#nb-welcome .nb-welcome-plans div { display: grid; grid-template-columns: 52px 1fr; align-items: start; gap: 10px; }
+#nb-welcome .nb-welcome-plans dd { color: hsl(var(--foreground, 222.2 84% 4.9%)); }
+#nb-welcome .nb-welcome-badge { display: inline-flex; align-items: center; gap: 3px; margin-top: 2px; padding: 1px 7px; border: 1px solid hsl(var(--border, 214.3 31.8% 91.4%)); border-radius: 999px; background: hsl(var(--muted, 210 40% 96%)); color: hsl(var(--foreground, 222.2 84% 4.9%)); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1.5; text-transform: uppercase; }
+#nb-welcome .nb-welcome-badge--live { border-color: hsl(var(--warning-border, 36 100% 85%)); background: hsl(var(--warning-surface-strong, 33 100% 94%)); color: hsl(var(--warning-text, 21 100% 35%)); }
+#nb-welcome .nb-welcome-badge-icon { width: 10px; height: 10px; }
+#nb-welcome .nb-welcome-rows { margin: 0 -8px; list-style: none; }
+#nb-welcome .nb-welcome-rows a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 8px; border-radius: calc(var(--radius, 0.5rem) - 2px); color: hsl(var(--foreground, 222.2 84% 4.9%)); text-decoration: none; transition: background-color 150ms; }
+#nb-welcome .nb-welcome-rows a:hover { background: hsl(var(--accent, 210 40% 96%)); }
+#nb-welcome .nb-welcome-rows .nb-welcome-icon { margin-top: 0; }
+#nb-welcome .nb-welcome-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+#nb-welcome .nb-welcome-chips a { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border: 1px solid hsl(var(--border, 214.3 31.8% 91.4%)); border-radius: 999px; color: hsl(var(--foreground, 222.2 84% 4.9%)); font-size: 0.75rem; text-decoration: none; transition: background-color 150ms; }
+#nb-welcome .nb-welcome-chips a:hover { background: hsl(var(--accent, 210 40% 96%)); }</style>
+    <noscript><style>html { height: auto; overflow: auto; } body { height: auto; min-height: 0; overflow: visible; overscroll-behavior: auto; } #root, body > noscript { display: none; } #nb-welcome { position: static; width: auto; max-width: 44rem; height: auto; margin: 0 auto; border: 0; border-radius: 0; box-shadow: none; overflow: visible; } #nb-welcome .nb-sd-body { overflow: visible; } #nb-welcome .nb-sd-head::before { display: none; } #nb-welcome [data-welcome-action] { display: none; }</style></noscript>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+<aside id="nb-welcome" aria-labelledby="nb-welcome-title">
+<header class="nb-sd-head">
+<div><p class="nb-welcome-kicker">Welcome</p><h1 id="nb-welcome-title"><span class="nb-welcome-highlight">NOTAM map of Europe</span> with live NOTAMs and airspace</h1></div>
+<button type="button" class="nb-sd-close" data-welcome-action="close" aria-label="Close and show the map" title="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+</header>
+<div class="nb-sd-body">
+<p class="nb-welcome-lead">Today&#039;s NOTAMs, graphical NOTAM areas, airspaces and airports on one map, from official AIP and NOTAM sources. Live adds activation status from airspace use plans.</p>
+<button type="button" class="nb-welcome-tour" data-welcome-action="tour">Take the tour</button>
+<section class="nb-welcome-section"><h2>What you can check</h2><ul class="nb-welcome-checks"><li><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg><span>Route briefings along a planned corridor.</span></li><li><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>Airport and radius briefings for departure, destination and alternates.</span></li><li><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Graphical NOTAMs and point NOTAMs, shown on the map.</span></li><li><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></svg><span>With Live, see which airspace is active from AUP/UUP, NOTAMs and schedules.</span></li></ul><p class="nb-welcome-more"><a href="/briefing/edit?area=route">Plan a route</a></p></section>
+<section class="nb-welcome-section"><h2>Coverage</h2><p>40+ European and surrounding countries, and growing.</p><p class="nb-welcome-more"><a href="/country">NOTAMs by country</a></p></section>
+<section class="nb-welcome-section"><h2>Data</h2><p>Official sources: EUROCONTROL EAD, EUROCONTROL NM B2B, national AIPs, and local aviation authorities. New NOTAMs reach the map within minutes, around the clock.</p><p class="nb-welcome-more"><a href="/data-sources">Data sources</a></p></section>
+<section class="nb-welcome-section"><h2>Free and Live</h2><dl class="nb-welcome-plans"><div><dt><span class="nb-welcome-badge">Free</span></dt><dd>Every NOTAM, airspace and airport valid today, with route and area briefings.</dd></div><div><dt><span class="nb-welcome-badge nb-welcome-badge--live"><svg class="nb-welcome-badge-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></svg>Live</span></dt><dd>Which airspace is active, its schedule, and any day up to 45 days ahead.</dd></div></dl><p class="nb-welcome-more"><a href="/pricing">Pricing</a></p></section>
+<section class="nb-welcome-section"><h2>Explore</h2><ul class="nb-welcome-rows"><li><a href="/fir"><span>FIR briefings</span><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/guides"><span>Pilot guides</span><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/airspace-types"><span>Airspace types</span><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/features"><span>Features</span><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/docs/overview"><span>Docs</span><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/developers"><span>DYNAM Data API</span><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/blog"><span>Blog</span><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/release-notes"><span>Release notes</span><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/press"><span>Press</span><svg class="nb-welcome-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a></li></ul></section>
+<section class="nb-welcome-section"><h2>NOTAMs by country</h2><ul class="nb-welcome-chips"><li><a href="/fir/tirana">Albania</a></li><li><a href="/fir/wien">Austria</a></li><li><a href="/fir/brussels">Belgium</a></li><li><a href="/fir/sarajevo">Bosnia and Herzegovina</a></li><li><a href="/fir/sofia">Bulgaria</a></li><li><a href="/fir/zagreb">Croatia</a></li><li><a href="/fir/nicosia">Cyprus</a></li><li><a href="/fir/praha">Czech Republic</a></li><li><a href="/fir/kobenhavn">Denmark</a></li><li><a href="/fir/tallinn">Estonia</a></li><li><a href="/fir/helsinki">Finland</a></li><li><a href="/country/france">France</a></li><li><a href="/country/germany">Germany</a></li><li><a href="/fir/athinai">Greece</a></li><li><a href="/fir/nuuk">Greenland</a></li><li><a href="/fir/budapest">Hungary</a></li><li><a href="/fir/reykjavik">Iceland</a></li><li><a href="/fir/shannon">Ireland</a></li><li><a href="/fir/tel-aviv">Israel</a></li><li><a href="/country/italy">Italy</a></li><li><a href="/fir/riga">Latvia</a></li><li><a href="/fir/vilnius">Lithuania</a></li><li><a href="/fir/brussels">Luxembourg</a></li><li><a href="/fir/malta">Malta</a></li><li><a href="/fir/chisinau">Moldova</a></li><li><a href="/fir/beograd">Montenegro</a></li><li><a href="/fir/amsterdam">Netherlands</a></li><li><a href="/fir/skopje">North Macedonia</a></li><li><a href="/country/norway">Norway</a></li><li><a href="/fir/warszawa">Poland</a></li><li><a href="/country/portugal">Portugal</a></li><li><a href="/fir/bucuresti">Romania</a></li><li><a href="/fir/beograd">Serbia</a></li><li><a href="/fir/bratislava">Slovakia</a></li><li><a href="/fir/ljubljana">Slovenia</a></li><li><a href="/country/spain">Spain</a></li><li><a href="/fir/sweden">Sweden</a></li><li><a href="/fir/switzerland">Switzerland</a></li><li><a href="/country/turkey">Turkey</a></li><li><a href="/country/united-kingdom">United Kingdom</a></li></ul></section>
+</div>
+</aside>
+<link rel="stylesheet" crossorigin href="/assets/dynam-v2-CaH_bpHp.css">
+<link rel="stylesheet" crossorigin href="/assets/app-dTW77xIs.css">
+  <script nonce="TiFFG09GYqF7TkvBt05oLg==">(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.nonce='TiFFG09GYqF7TkvBt05oLg==';d.innerHTML="window.__CF$cv$params={r:'a6f739af18c79c8a',t:'MTc5ODE5NTIwMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f739af18c79c8a',a=document.createElement('script');a.nonce='TiFFG09GYqF7TkvBt05oLg==';a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

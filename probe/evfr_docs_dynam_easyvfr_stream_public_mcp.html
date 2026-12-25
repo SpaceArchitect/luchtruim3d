@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <meta name="color-scheme" content="light dark">  <script>
+	// Apply the visitor's Light/Dark/System choice before the first paint.
+	(function () {
+		var choice = 'system';
+		try { choice = localStorage.getItem('nb-site-theme') || 'system'; } catch (e) {}
+		var dark = choice === 'dark' || (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+		var root = document.documentElement;
+		root.dataset.theme = dark ? 'dark' : 'light';
+		root.dataset.themeChoice = choice;
+		root.classList.toggle('dark', dark);
+		root.style.colorScheme = dark ? 'dark' : 'light';
+	})();
+</script> <title>NOTAMbriefing MCP (preview) — EasyVFR DYNAM Data API</title> <meta name="description" content="The remote MCP server for AI assistants, with its URL, sign-in, tools and what its answers contain"> <link rel="canonical" href="https://docs.dynam.easyvfr.stream/public/mcp/"> <meta property="og:site_name" content="NOTAMbriefing.com developer docs"> <meta property="og:type" content="website"> <meta property="og:url" content="https://docs.dynam.easyvfr.stream/public/mcp/"> <meta property="og:title" content="NOTAMbriefing MCP (preview)"> <meta property="og:description" content="The remote MCP server for AI assistants, with its URL, sign-in, tools and what its answers contain"> <meta property="og:image" content="https://docs.dynam.easyvfr.stream/og/public/mcp.png"> <meta property="og:image:type" content="image/png"> <meta property="og:image:width" content="1200"> <meta property="og:image:height" content="630"> <meta property="og:image:alt" content="NOTAMbriefing MCP (preview), NOTAMbriefing.com developer docs"> <meta name="twitter:card" content="summary_large_image"> <meta name="twitter:title" content="NOTAMbriefing MCP (preview)"> <meta name="twitter:description" content="The remote MCP server for AI assistants, with its URL, sign-in, tools and what its answers contain"> <meta name="twitter:image" content="https://docs.dynam.easyvfr.stream/og/public/mcp.png"> <meta name="twitter:image:alt" content="NOTAMbriefing MCP (preview), NOTAMbriefing.com developer docs"> <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/_astro/DocsHead.gXiADii7.css"></head> <body> <header class="site-header"> <div class="site-header__in"> <div class="docs-brand"> <a class="site-header__brand" href="/" aria-label="NOTAMbriefing.com developer docs"> <img class="nb-wordmark nb-wordmark--light" src="/brand/notambriefing-wordmark.svg" alt="NOTAMbriefing.com"> <img class="nb-wordmark nb-wordmark--dark" src="/brand/notambriefing-wordmark-light.svg" alt=""> </a> <div class="docs-switch"> <button type="button" class="docs-brand__label docs-switch__button" aria-expanded="false" aria-controls="docs-switch" data-switch-toggle>
+Developer docs
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg> </button> <div class="docs-switch__menu" id="docs-switch" hidden> <p class="docs-switch__title">NOTAMbriefing.com</p> <a href="https://notambriefing.com/"> Live map <small>Airspaces and NOTAMs on the map</small> </a><a href="https://notambriefing.com/docs"> Pilot docs <small>How to use NOTAMbriefing.com</small> </a><a href="https://notambriefing.com/developers"> AI &amp; apps <small>Connect your AI, build your app</small> </a> <a href="/" aria-current="page">Developer docs<small>APIs, MCP and references</small></a> </div> </div> </div> <nav class="site-header__nav" aria-label="Docs"> <a href="/public/mcp" aria-current="page"> MCP </a><a href="/public"> Public API </a><a href="/quickstart"> Partner API </a><a href="/reference"> API explorer </a> </nav> <a class="nb-btn nb-btn--sm site-header__map" href="https://notambriefing.com/developers#get-started">Get access</a> <div class="nb-theme" data-theme-menu> <button type="button" class="nb-theme__button" aria-haspopup="menu" aria-expanded="false" aria-label="Theme" data-theme-toggle> <svg class="nb-theme__icon nb-theme__icon--light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg> <svg class="nb-theme__icon nb-theme__icon--dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg> <svg class="nb-theme__icon nb-theme__icon--system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg> </button> <div class="nb-theme__menu" role="menu" hidden> <button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="light">Light</button><button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="dark">Dark</button><button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="system">System</button> </div> </div><script type="module">var e=`nb-site-theme`,t=document.documentElement,n=window.matchMedia(`(prefers-color-scheme: dark)`),r=()=>{try{return localStorage.getItem(e)??`system`}catch{return`system`}},i=e=>{let r=e===`dark`||e===`system`&&n.matches;t.dataset.theme=r?`dark`:`light`,t.dataset.themeChoice=e,t.classList.toggle(`dark`,r),t.style.colorScheme=r?`dark`:`light`,document.querySelectorAll(`[data-theme-choice]`).forEach(t=>{t.setAttribute(`aria-checked`,String(t.dataset.themeChoice===e))})},a=t=>{try{localStorage.setItem(e,t)}catch{}i(t)};i(r()),n.addEventListener(`change`,()=>{r()===`system`&&i(`system`)});var o=document.querySelector(`[data-theme-menu]`),s=o?.querySelector(`[data-theme-toggle]`),c=o?.querySelector(`[role=menu]`),l=()=>{c&&s&&(c.hidden=!0,s.setAttribute(`aria-expanded`,`false`))};s?.addEventListener(`click`,()=>{if(!c)return;let e=c.hidden;c.hidden=!e,s.setAttribute(`aria-expanded`,String(e)),e&&c.querySelector(`[aria-checked=true]`)?.focus()}),document.addEventListener(`click`,e=>{o&&!o.contains(e.target)&&l()}),c?.addEventListener(`keydown`,e=>{let t=[...c.querySelectorAll(`[role=menuitemradio]`)],n=t.indexOf(document.activeElement);e.key===`Escape`?(l(),s?.focus()):(e.key===`ArrowDown`||e.key===`ArrowUp`)&&(e.preventDefault(),t[(n+(e.key===`ArrowDown`?1:-1)+t.length)%t.length]?.focus())}),document.querySelectorAll(`[data-theme-choice]`).forEach(e=>{e.addEventListener(`click`,()=>{a(e.dataset.themeChoice??`system`),e.getAttribute(`role`)===`menuitemradio`&&(l(),s?.focus())})});</script> <button type="button" class="site-header__burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" data-menu-toggle> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg> </button> </div> <div class="site-menu" id="site-menu" hidden> <a class="site-menu__link" href="/public/mcp" aria-current="page"> MCP </a><a class="site-menu__link" href="/public"> Public API </a><a class="site-menu__link" href="/quickstart"> Partner API </a><a class="site-menu__link" href="/reference"> API explorer </a> <p class="site-menu__group">NOTAMbriefing.com</p> <a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/">Live map</a><a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/docs">Pilot docs</a><a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/developers">AI &amp; apps</a> <div class="site-menu__theme" role="radiogroup" aria-label="Theme"> <button type="button" role="radio" aria-checked="false" data-theme-choice="light">Light</button><button type="button" role="radio" aria-checked="false" data-theme-choice="dark">Dark</button><button type="button" role="radio" aria-checked="false" data-theme-choice="system">System</button> </div> <a class="nb-btn site-menu__map" href="https://notambriefing.com/developers#get-started">Get access</a> </div> </header><script type="module">var e=document.querySelector(`[data-menu-toggle]`),t=document.getElementById(`site-menu`);e?.addEventListener(`click`,()=>{if(!t)return;let n=t.hidden;t.hidden=!n,e.setAttribute(`aria-expanded`,String(n))}),t?.addEventListener(`keydown`,n=>{n.key===`Escape`&&e&&(t.hidden=!0,e.setAttribute(`aria-expanded`,`false`),e.focus())});var n=document.querySelector(`[data-switch-toggle]`),r=document.getElementById(`docs-switch`),i=r?.parentElement;if(n&&r&&i){let e=e=>{r.hidden=!e,n.setAttribute(`aria-expanded`,String(e))};n.addEventListener(`click`,()=>e(r.hidden)),document.addEventListener(`keydown`,t=>{t.key!==`Escape`||r.hidden||(e(!1),n.focus())}),i.addEventListener(`focusout`,t=>{let n=t.relatedTarget;n&&!i.contains(n)&&e(!1)}),document.addEventListener(`click`,t=>{!r.hidden&&!i.contains(t.target)&&e(!1)})}</script> <main class="docs-shell"> <aside class="docs-nav" aria-label="Docs"> <div class="docs-nav__group"> <h2>Start</h2> <nav aria-label="Start"> <a href="/"> Overview </a> </nav> </div><div class="docs-nav__group"> <h2>MCP<span class="docs-badge">Preview</span></h2> <nav aria-label="MCP"> <a href="/public/mcp" aria-current="page"> NOTAMbriefing MCP </a> </nav> </div><div class="docs-nav__group"> <h2>Public API<span class="docs-badge">Preview</span></h2> <nav aria-label="Public API"> <a href="/public"> Introduction </a><a href="/public/quickstart"> Quickstart </a><a href="/public/records"> Record fields </a><a href="/public/notams"> NOTAM fields </a><a href="/public/flight-plans"> Flight plans </a><a href="/public/errors"> Errors </a><a href="/public/attribution"> Attribution </a><a href="/public/terms"> Developer terms </a><a href="/public/privacy"> Privacy note </a> </nav> </div><div class="docs-nav__group"> <h2>Coding agents<span class="docs-badge">Preview</span></h2> <nav aria-label="Coding agents"> <a href="/public/agents"> Overview </a><a href="/llms.txt"> Docs list </a><a href="/llms-full.txt"> Full docs </a> </nav> </div><div class="docs-nav__group"> <h2>Partner API</h2> <nav aria-label="Partner API"> <a href="/quickstart"> Quickstart </a><a href="/maplibre"> MapLibre / Mapbox </a><a href="/data"> Data </a><a href="/airspace-types"> Airspace types </a><a href="/auth"> Auth </a> </nav> </div><div class="docs-nav__group"> <h2>API explorer</h2> <nav aria-label="API explorer"> <a href="/reference"> All explorers </a><a href="/reference/public"> Public API </a><a href="/reference/data"> Partner API </a><a href="/reference/oauth"> Sign-in (OAuth) </a> </nav> </div> </aside> <article class="docs-article"> <nav class="article-crumbs" aria-label="Breadcrumb"> <a href="/">Docs</a>  <span aria-hidden="true">/</span>MCP  </nav> <details class="docs-mnav"> <summary>All docs</summary> <nav aria-label="Docs"> <a href="/">Overview</a><a href="/public/mcp" aria-current="page">NOTAMbriefing MCP</a><a href="/public">Introduction</a><a href="/public/quickstart">Quickstart</a><a href="/public/records">Record fields</a><a href="/public/notams">NOTAM fields</a><a href="/public/flight-plans">Flight plans</a><a href="/public/errors">Errors</a><a href="/public/attribution">Attribution</a><a href="/public/terms">Developer terms</a><a href="/public/privacy">Privacy note</a><a href="/public/agents">Overview</a><a href="/llms.txt">Docs list</a><a href="/llms-full.txt">Full docs</a><a href="/quickstart">Quickstart</a><a href="/maplibre">MapLibre / Mapbox</a><a href="/data">Data</a><a href="/airspace-types">Airspace types</a><a href="/auth">Auth</a><a href="/reference">All explorers</a><a href="/reference/public">Public API</a><a href="/reference/data">Partner API</a><a href="/reference/oauth">Sign-in (OAuth)</a> </nav> </details> <details class="article-mtoc"> <summary>On this page</summary> <nav aria-label="On this page"> <a href="#connect">Connect</a><a href="#sign-in">Sign-in</a><a href="#tools">Tools</a><a href="#creating-an-api-app">Creating an API app</a><a href="#answers">Answers</a><a href="#licences">Licences</a><a href="#limits">Limits</a><a href="#tool-errors">Tool errors</a> </nav> </details> <div class="article-body docs-body"> <h1 id="notambriefing-mcp-preview">NOTAMbriefing MCP (preview)</h1>
+<p>The NOTAMbriefing MCP server gives an AI assistant, such as Claude or ChatGPT, the data of the <a href="/public">public API v1</a> for one signed-in EasyVFR user, with that user’s own rights: airspaces, NOTAMs, AIP Supplements, Airspace Use Plans and aerodromes for 40+ European and surrounding countries, and growing. It is a thin layer over v1: every tool call becomes one or more v1 requests, so the records, scopes and errors are the ones this documentation describes.</p>
+<p>Preview: it works, and tools and answers may still change. See <a href="/public#preview">what preview means</a>.</p>
+<p>Server URL: <code>https://mcp.notambriefing.com/mcp</code></p>
+<h2 id="connect">Connect</h2>
+<p>Pilots find these details, with the steps for each assistant, on NOTAMbriefing.com: open <strong>Account</strong> in the account menu, then <strong>AI assistants</strong>.</p>
+<p>Connect only an agent you use yourself. Everyone who sees the data needs their own sign-in, so don’t add it to a bot that others use in a group or channel.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Name</td><td><code>EasyVFR Flight Briefing – NOTAMbriefing.com</code></td></tr><tr><td>Short name, for forms that allow no spaces</td><td><code>notambriefing</code></td></tr><tr><td>Description</td><td><code>VFR flight briefings: airspace, NOTAMs, AIP Supplements, Airspace Use Plans and airports. Ask what is going on over a place or route: active airspace, military exercises, drones, parachuting, air displays, closed runways.</code></td></tr><tr><td>Server URL</td><td><code>https://mcp.notambriefing.com/mcp</code></td></tr><tr><td>Sign-in</td><td>OAuth</td></tr></tbody></table>
+<h3 id="an-agent-that-sets-itself-up">An agent that sets itself up</h3>
+<p>Send your agent this message, then sign in with EasyVFR when it asks:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Create a custom connector for a remote MCP server and connect to it. Name: EasyVFR Flight Briefing – NOTAMbriefing.com. Description: VFR flight briefings: airspace, NOTAMs, AIP Supplements, Airspace Use Plans and airports. Ask what is going on over a place or route: active airspace, military exercises, drones, parachuting, air displays, closed runways. URL: https://mcp.notambriefing.com/mcp. Sign-in: OAuth.</span></span></code></pre>
+<h3 id="from-a-terminal">From a terminal</h3>
+<p><strong>Claude Code</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:#B392F0">claude</span><span style="color:#9ECBFF"> mcp</span><span style="color:#9ECBFF"> add</span><span style="color:#79B8FF"> --transport</span><span style="color:#9ECBFF"> http</span><span style="color:#9ECBFF"> notambriefing</span><span style="color:#9ECBFF"> "https://mcp.notambriefing.com/mcp"</span></span></code></pre>
+<p>Then run <code>/mcp</code>, select notambriefing and <strong>Authenticate</strong>.</p>
+<p><strong>Codex</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:#B392F0">codex</span><span style="color:#9ECBFF"> mcp</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> notambriefing</span><span style="color:#79B8FF"> --url</span><span style="color:#9ECBFF"> "https://mcp.notambriefing.com/mcp"</span></span></code></pre>
+<p>Codex starts the sign-in right away. To sign in again later, run <code>codex mcp login notambriefing</code>.</p>
+<p><strong>Gemini CLI</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:#B392F0">gemini</span><span style="color:#9ECBFF"> mcp</span><span style="color:#9ECBFF"> add</span><span style="color:#79B8FF"> --transport</span><span style="color:#9ECBFF"> http</span><span style="color:#9ECBFF"> notambriefing</span><span style="color:#9ECBFF"> "https://mcp.notambriefing.com/mcp"</span></span></code></pre>
+<p>Then run <code>/mcp auth notambriefing</code> to sign in.</p>
+<p><strong>opencode</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#9ECBFF">"mcp"</span><span style="color:#E1E4E8">: { </span><span style="color:#79B8FF">"notambriefing"</span><span style="color:#E1E4E8">: { </span><span style="color:#79B8FF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"remote"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"url"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"https://mcp.notambriefing.com/mcp"</span><span style="color:#E1E4E8"> } }</span></span></code></pre>
+<p>Add it to <code>opencode.json</code>, then run <code>opencode mcp auth notambriefing</code>.</p>
+<p><strong>Hermes</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:#B392F0">hermes</span><span style="color:#9ECBFF"> mcp</span><span style="color:#9ECBFF"> add</span><span style="color:#79B8FF"> --url</span><span style="color:#9ECBFF"> "https://mcp.notambriefing.com/mcp"</span><span style="color:#79B8FF"> --auth</span><span style="color:#9ECBFF"> oauth</span><span style="color:#9ECBFF"> notambriefing</span></span></code></pre>
+<p>Hermes starts the sign-in. On a server, forward the callback port it shows over SSH, for example <code>ssh -N -L 27890:127.0.0.1:27890 your-server</code>.</p>
+<p><strong>OpenClaw</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:#B392F0">openclaw</span><span style="color:#9ECBFF"> mcp</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> notambriefing</span><span style="color:#79B8FF"> --url</span><span style="color:#9ECBFF"> "https://mcp.notambriefing.com/mcp"</span><span style="color:#79B8FF"> --transport</span><span style="color:#9ECBFF"> streamable-http</span><span style="color:#79B8FF"> --auth</span><span style="color:#9ECBFF"> oauth</span></span></code></pre>
+<p>Then run <code>openclaw mcp login notambriefing</code> to sign in.</p>
+<h3 id="other-mcp-clients">Other MCP clients</h3>
+<p>Add the server URL as a remote server. The transport is Streamable HTTP without sessions, on MCP spec 2026-07-28. Clients on 2025 versions of the spec work too. Send your own <code>User-Agent</code>: Python’s default <code>Python-urllib/3.x</code> is refused with <code>403</code> (error 1010), as on the API and Auth hosts.</p>
+<h2 id="sign-in">Sign-in</h2>
+<p>The MCP host is its own OAuth authorization server. Its metadata is at <code>/.well-known/oauth-authorization-server</code> on the MCP host.</p>
+<ol>
+<li>The client identifies itself with a Client ID Metadata Document, as Claude and ChatGPT do, or registers at <code>/register</code>.</li>
+<li>It opens <code>/authorize</code> with PKCE (<code>S256</code>). The approval page shows which assistant asks for access. Then the user signs in with EasyVFR.</li>
+<li>The client exchanges the code at <code>/token</code> and refreshes there.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>MCP scope</th><th>What it allows</th></tr></thead><tbody><tr><td><code>data.read</code></td><td>The data tools. Every connection has it</td></tr><tr><td><code>developer.apps</code></td><td>Listing and creating API apps for the user. Only when the user ticks “Also let it set up API apps for you” on the approval page</td></tr></tbody></table>
+<p>The MCP’s access tokens work only at the MCP server. An app that calls the REST API needs its own OAuth client: see the <a href="/public/quickstart">quickstart</a>.</p>
+<h2 id="tools">Tools</h2>
+<p>All tools are read-only, except <code>create_developer_app</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Tool</th><th>What it does</th><th>v1 call</th></tr></thead><tbody><tr><td><code>search_airspaces_notams_airports</code></td><td>Finds airspaces, NOTAMs and aerodromes by name, designator, NOTAM number or ICAO code</td><td><code>GET /search</code>, with a short <code>fields</code> list</td></tr><tr><td><code>get_airspace_notam_details</code></td><td>Full records for up to 25 airspaces and NOTAMs</td><td><code>GET /airspaces?id=</code>, <code>GET /notams?id=</code></td></tr><tr><td><code>check_airspace_activity</code></td><td>Activation status for named airspaces and NOTAMs, or the airspaces in an area</td><td><code>GET /airspaces?id=</code>, <code>GET /notams?id=</code>, <code>POST /features/query</code></td></tr><tr><td><code>get_local_flight_briefing</code></td><td>A briefing for a circle or bounding box, as markdown</td><td><code>POST /briefings</code></td></tr><tr><td><code>get_route_flight_briefing</code></td><td>A briefing for a route corridor, with distance and true track per leg, as markdown</td><td><code>POST /briefings</code></td></tr><tr><td><code>read_icao_route</code></td><td>A pasted ICAO route string as a <a href="/public/flight-plans#icao-route-strings">flight plan</a>, with what could not be placed</td><td><code>POST /flight-plans/import/icao</code></td></tr><tr><td><code>get_data_freshness</code></td><td>Which data generation is served and how old it is</td><td><code>GET /freshness</code></td></tr><tr><td><code>list_developer_apps</code></td><td>The user’s API apps (needs <code>developer.apps</code>)</td><td></td></tr><tr><td><code>create_developer_app</code></td><td>A new API app, after the user confirms (needs <code>developer.apps</code>). A server app gets its secret on NOTAMbriefing.com, never in the chat</td><td></td></tr></tbody></table>
+<p><code>tools/list</code> gives each tool’s full schema; it is the authority. Some calls, for a start:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{ </span><span style="color:#79B8FF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"get_local_flight_briefing"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "arguments"</span><span style="color:#E1E4E8">: { </span><span style="color:#79B8FF">"area"</span><span style="color:#E1E4E8">: { </span><span style="color:#79B8FF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"circle"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"center"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"EHTL"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"radiusNm"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">10</span><span style="color:#E1E4E8"> }, </span><span style="color:#79B8FF">"maxFt"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">4500</span><span style="color:#E1E4E8"> } }</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{ </span><span style="color:#79B8FF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"get_local_flight_briefing"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "arguments"</span><span style="color:#E1E4E8">: { </span><span style="color:#79B8FF">"area"</span><span style="color:#E1E4E8">: { </span><span style="color:#79B8FF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"bbox"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"bbox"</span><span style="color:#E1E4E8">: [</span><span style="color:#79B8FF">5.0</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">52.0</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">6.0</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">52.6</span><span style="color:#E1E4E8">] } } }</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{ </span><span style="color:#79B8FF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"get_route_flight_briefing"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "arguments"</span><span style="color:#E1E4E8">: { </span><span style="color:#79B8FF">"waypoints"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"EHTX"</span><span style="color:#E1E4E8">, { </span><span style="color:#79B8FF">"lat"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">52.45</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"lon"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">5.52</span><span style="color:#E1E4E8"> }, </span><span style="color:#9ECBFF">"EHTE"</span><span style="color:#E1E4E8">], </span><span style="color:#79B8FF">"corridorNm"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">10</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"minFt"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1000</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"maxFt"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">4500</span><span style="color:#E1E4E8"> } }</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{ </span><span style="color:#79B8FF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"get_route_flight_briefing"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "arguments"</span><span style="color:#E1E4E8">: { </span><span style="color:#79B8FF">"waypoints"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"EHRD"</span><span style="color:#E1E4E8">, { </span><span style="color:#79B8FF">"lat"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">52.0115</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"lon"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">4.7104</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Gouda"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"altitudeFt"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">2000</span><span style="color:#E1E4E8"> }, </span><span style="color:#9ECBFF">"EHLE"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">                 "cruiseAltitudeFt"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">2500</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"speedKt"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">100</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"departureTime"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"2026-12-07T09:30:00Z"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"alternates"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"EHTE"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">                 "from"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"2026-12-07T09:00:00Z"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"durationMinutes"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">180</span><span style="color:#E1E4E8"> } }</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{ </span><span style="color:#79B8FF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"read_icao_route"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "arguments"</span><span style="color:#E1E4E8">: { </span><span style="color:#79B8FF">"route"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"EHLE N0100A025 DCT 5230N00540E DCT EHTE"</span><span style="color:#E1E4E8"> } }</span></span></code></pre>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{ </span><span style="color:#79B8FF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"check_airspace_activity"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "arguments"</span><span style="color:#E1E4E8">: { </span><span style="color:#79B8FF">"airspaceIds"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"EH00100"</span><span style="color:#E1E4E8">], </span><span style="color:#79B8FF">"durationMinutes"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">240</span><span style="color:#E1E4E8"> } }</span></span></code></pre>
+<ul>
+<li>An <code>area</code> is a circle (<code>center</code> is an ICAO code or <code>{ "lat", "lon" }</code>, <code>radiusNm</code>) or a bounding box (<code>bbox</code> as <code>[west, south, east, north]</code>). <code>check_airspace_activity</code> also takes a route corridor (<code>"type": "route"</code>, <code>waypoints</code>, <code>corridorNm</code>).</li>
+<li><code>get_route_flight_briefing</code> can describe the flight: a waypoint <code>{ "icao", "altitudeFt" }</code> or <code>{ "lat", "lon", "name", "altitudeFt" }</code> (<code>altitudeFt</code> is the leg that starts there), and <code>cruiseAltitudeFt</code>, <code>speedKt</code>, <code>departureTime</code> and up to 2 <code>alternates</code>. They never filter the briefing; its NOTAMbriefing.com link opens the route with them, except for a corridor narrower than 1 NM, whose link opens the map framed on the route.</li>
+<li>A time window is optional: <code>from</code> with <code>to</code> or <code>durationMinutes</code>, <code>from</code> alone for the 6 hours after it, or <code>durationMinutes</code> alone from now. Without any, it runs from now until the served data day ends at 24:00 UTC; just after midnight, before the next day is served, it covers the whole served day. A window on a later day needs Live. Altitudes are <code>minFt</code> and <code>maxFt</code>, in feet AMSL.</li>
+<li>Ids come from search or an earlier answer, never from a designator: EHR3 is <code>EH00100</code>.</li>
+<li>A tool’s schema may also have a <code>context</code> field: a few words on the user’s goal, for usage statistics, without names, places, routes or credentials. The schema marks it required, but a call without it still works.</li>
+</ul>
+<h2 id="creating-an-api-app">Creating an API app</h2>
+<p><code>create_developer_app</code> sets up an OAuth client on the user’s own account, only when the user asked for one:</p>
+<ol>
+<li>Call <code>list_developer_apps</code> first. It shows the user’s apps, how many more they may create, and whether they still need to accept the EasyVFR developer terms.</li>
+<li>The user accepts the EasyVFR developer terms when they connect NOTAMbriefing with “Also let it set up API apps for you” ticked: the EasyVFR sign-in asks for them until they have accepted the current version. No tool accepts them. If <code>list_developer_apps</code> says they haven’t, give them the terms link and tell them to reconnect with the box ticked; they can also accept them by creating an app on NOTAMbriefing.com under <a href="https://notambriefing.com/account/developers">API &#x26; apps</a>.</li>
+<li>Call <code>create_developer_app</code> with <code>name</code>, <code>type</code> (<code>public</code> for an app without a secret, <code>confidential</code> for a server app) and <code>redirectUris</code>. The user confirms every app before it exists:
+<ul>
+<li>In ChatGPT and Codex, the host asks the user to allow the call, with its details, and that one call creates the app.</li>
+<li>In other assistants, the tool asks: either the assistant shows its own confirmation, or the tool answers with a summary and a confirmation code. Show that summary as it is; when the user says yes, call again with the same arguments and <code>"confirmation": "&#x3C;code>"</code>. A code is valid for 10 minutes and only for those arguments.</li>
+</ul>
+</li>
+<li>A public app works at once with PKCE. A server app gets its secret on NOTAMbriefing.com under <a href="https://notambriefing.com/account/developers">API &#x26; apps</a>: never ask the user to paste a secret into the chat.</li>
+</ol>
+<p>To change or delete an app, the user goes to API &#x26; apps.</p>
+<h2 id="answers">Answers</h2>
+<p>Tool answers carry v1 records as JSON; briefings are markdown.</p>
+<ul>
+<li><strong>Ids:</strong> each record has its bare <code>_id</code>, and <code>easyvfr.kind</code> says what it is. Pass airspace ids as <code>airspaceIds</code> and NOTAM ids as <code>notamIds</code>, up to 25 in one call. The kind comes from <code>easyvfr.kind</code>, never from the id’s shape.</li>
+<li><strong>No <code>null</code>:</strong> a value that is unknown or not published is left out. Read every field as optional.</li>
+<li><strong>Status:</strong> activation status and schedules are in <code>easyvfr.dynamicAirspaceMapping</code>. For an Essential user that object is left out, and <code>meta.unavailable</code> says why: never present such an airspace as inactive. For a Live user, an airspace’s <code>easyvfr.dynamicAirspaceMapping</code> also lists the NOTAMs that act on it.</li>
+<li><strong>No exact answer:</strong> a record with <code>easyvfr.dynamicAirspaceMapping.statusUncertainty</code> has no exact status for the window. Treat it as possibly active.</li>
+<li><strong>No outlines:</strong> answers never contain airspace outlines or NOTAM areas. An aerodrome may carry its reference point.</li>
+<li><strong>Map links:</strong> <code>easyvfr.links.map</code> opens the item on the NOTAMbriefing.com map. Use it as given; don’t build one.</li>
+<li><strong>Times</strong> are ISO 8601 UTC. Without a time, the window runs until the served data day ends at 24:00 UTC (just after midnight, the whole served day); with only <code>from</code>, it is the 6 hours after it.</li>
+<li><strong>Attribution:</strong> show the attribution text from the answer with the data, as the <a href="/public/attribution">attribution</a> page says.</li>
+</ul>
+<h2 id="licences">Licences</h2>
+<p>The MCP gives the same data as the REST API with the <a href="/public#scopes-what-a-user-sees">same scopes</a>:</p>
+<ul>
+<li><strong>Essential</strong> (scope <code>static</code>): every airspace and NOTAM valid today, without activation status.</li>
+<li><strong>Live</strong> (scope <code>dynam</code>): also later dates, and activation status and schedules from AUP/UUP, NOTAMs and published schedules.</li>
+</ul>
+<p>When a question needs Live, the answer says so, and the server’s instructions ask the assistant to tell the user that first.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The REST API’s <a href="/public#limits">fair use</a> applies to the MCP: it is for the signed-in user, who has a limit of their own. A tool call for more than 10 ids of one kind makes one request for every 10.</li>
+<li>When the budget is spent, the tool answers with how long to wait and asks the assistant not to retry in a loop.</li>
+<li>When the user’s daily or 30-day limit is spent, the tool says when the user can use NOTAMbriefing again and asks the assistant to stop calling its tools in that conversation.</li>
+</ul>
+<h2 id="tool-errors">Tool errors</h2>
+<p>The six data tools return <code>isError: true</code> when a call fails. <code>content</code> keeps a text explanation and advice for the assistant. <code>structuredContent</code> carries these fields when they are known:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">	"isError"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">	"content"</span><span style="color:#E1E4E8">: [{ </span><span style="color:#79B8FF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"text"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"text"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Too many requests. The user's request budget for NOTAMbriefing is used up for now. Wait 30 seconds before the next call and do not retry in a loop; fetch several ids in one get_airspace_notam_details call instead of one call each. (request req-9)"</span><span style="color:#E1E4E8"> }],</span></span>
+<span class="line"><span style="color:#79B8FF">	"structuredContent"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">		"code"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"rate_limited"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">		"status"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">429</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">		"retryable"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">		"retryAfterSeconds"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">30</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">		"requestId"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"req-9"</span></span>
+<span class="line"><span style="color:#E1E4E8">	}</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<ul>
+<li><code>code</code> is the REST <a href="/public/errors">error code</a>, when supplied by the API. Local argument failures use <code>invalid_request</code>.</li>
+<li><code>status</code> is the upstream HTTP status, when a response arrived.</li>
+<li><code>retryable</code> preserves the API’s boolean. A local argument failure sets it to <code>false</code>; a timeout sets it to <code>true</code>. For a timeout, follow the text advice to try once with a smaller area or shorter window.</li>
+<li><code>retryAfterSeconds</code> is the delay in seconds: REST’s <code>retryAfter</code>, or the <code>Retry-After</code> header when the body has no delay. If a retry is appropriate, wait at least this long first; the delay does not make a call retryable.</li>
+<li><code>requestId</code> identifies the API request for support. It also appears in the text, including licence-limit errors.</li>
+</ul>
+<p>Unknown fields are omitted. A timeout has no upstream code, HTTP status or request ID; an unexpected local failure has an empty <code>structuredContent</code> object and text advice. An omitted <code>retryable</code> is not permission to retry. These are tool results, not REST problem responses; protocol and sign-in errors are separate.</p> </div> <nav class="docs-pager" aria-label="Previous and next page"> <a href="/"><span>Previous</span>Overview</a> <a class="docs-pager__next" href="/public"><span>Next</span>Introduction</a> </nav> </article> <aside class="article-toc" aria-label="On this page">  <b>On this page</b> <nav> <a href="#connect" data-toc-link="connect">Connect</a><a href="#sign-in" data-toc-link="sign-in">Sign-in</a><a href="#tools" data-toc-link="tools">Tools</a><a href="#creating-an-api-app" data-toc-link="creating-an-api-app">Creating an API app</a><a href="#answers" data-toc-link="answers">Answers</a><a href="#licences" data-toc-link="licences">Licences</a><a href="#limits" data-toc-link="limits">Limits</a><a href="#tool-errors" data-toc-link="tool-errors">Tool errors</a> </nav>  </aside> </main> </body> </html><script type="module">document.querySelectorAll(`.docs-body pre`).forEach(e=>{let t=document.createElement(`button`);t.type=`button`,t.className=`docs-copy`,t.textContent=`Copy`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.innerText??``),t.textContent=`Copied`}catch{t.textContent=`Copy failed`}window.setTimeout(()=>t.textContent=`Copy`,2e3)}),e.append(t)});var e=[...document.querySelectorAll(`[data-toc-link]`)],t=e.map(e=>document.getElementById(e.dataset.tocLink??``)).filter(e=>e!==null);if(t.length>0&&`IntersectionObserver`in window){let n=t=>{e.forEach(e=>e.setAttribute(`aria-current`,String(e.dataset.tocLink===t)))};n(t[0].id);let r=new IntersectionObserver(e=>{let t=e.filter(e=>e.isIntersecting);t.length>0&&n(t[0].target.id)},{rootMargin:`-90px 0px -65% 0px`});t.forEach(e=>r.observe(e))}</script>

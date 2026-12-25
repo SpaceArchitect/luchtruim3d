@@ -1,0 +1,366 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <meta name="color-scheme" content="light dark">  <script>
+	// Apply the visitor's Light/Dark/System choice before the first paint.
+	(function () {
+		var choice = 'system';
+		try { choice = localStorage.getItem('nb-site-theme') || 'system'; } catch (e) {}
+		var dark = choice === 'dark' || (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+		var root = document.documentElement;
+		root.dataset.theme = dark ? 'dark' : 'light';
+		root.dataset.themeChoice = choice;
+		root.classList.toggle('dark', dark);
+		root.style.colorScheme = dark ? 'dark' : 'light';
+	})();
+</script> <title>Flight plans — EasyVFR DYNAM Data API</title> <meta name="description" content="The DYNAM flight plan format, and converting EasyVFR 4, GPX, SeeYou, KML, Garmin, SkyDemon and flight simulator flight plan files and ICAO route strings to and from it, and SimBrief flight plans to it"> <link rel="canonical" href="https://docs.dynam.easyvfr.stream/public/flight-plans/"> <meta property="og:site_name" content="NOTAMbriefing.com developer docs"> <meta property="og:type" content="website"> <meta property="og:url" content="https://docs.dynam.easyvfr.stream/public/flight-plans/"> <meta property="og:title" content="Flight plans"> <meta property="og:description" content="The DYNAM flight plan format, and converting EasyVFR 4, GPX, SeeYou, KML, Garmin, SkyDemon and flight simulator flight plan files and ICAO route strings to and from it, and SimBrief flight plans to it"> <meta property="og:image" content="https://docs.dynam.easyvfr.stream/og/public/flight-plans.png"> <meta property="og:image:type" content="image/png"> <meta property="og:image:width" content="1200"> <meta property="og:image:height" content="630"> <meta property="og:image:alt" content="Flight plans, NOTAMbriefing.com developer docs"> <meta name="twitter:card" content="summary_large_image"> <meta name="twitter:title" content="Flight plans"> <meta name="twitter:description" content="The DYNAM flight plan format, and converting EasyVFR 4, GPX, SeeYou, KML, Garmin, SkyDemon and flight simulator flight plan files and ICAO route strings to and from it, and SimBrief flight plans to it"> <meta name="twitter:image" content="https://docs.dynam.easyvfr.stream/og/public/flight-plans.png"> <meta name="twitter:image:alt" content="Flight plans, NOTAMbriefing.com developer docs"> <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/_astro/DocsHead.gXiADii7.css"></head> <body> <header class="site-header"> <div class="site-header__in"> <div class="docs-brand"> <a class="site-header__brand" href="/" aria-label="NOTAMbriefing.com developer docs"> <img class="nb-wordmark nb-wordmark--light" src="/brand/notambriefing-wordmark.svg" alt="NOTAMbriefing.com"> <img class="nb-wordmark nb-wordmark--dark" src="/brand/notambriefing-wordmark-light.svg" alt=""> </a> <div class="docs-switch"> <button type="button" class="docs-brand__label docs-switch__button" aria-expanded="false" aria-controls="docs-switch" data-switch-toggle>
+Developer docs
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg> </button> <div class="docs-switch__menu" id="docs-switch" hidden> <p class="docs-switch__title">NOTAMbriefing.com</p> <a href="https://notambriefing.com/"> Live map <small>Airspaces and NOTAMs on the map</small> </a><a href="https://notambriefing.com/docs"> Pilot docs <small>How to use NOTAMbriefing.com</small> </a><a href="https://notambriefing.com/developers"> AI &amp; apps <small>Connect your AI, build your app</small> </a> <a href="/" aria-current="page">Developer docs<small>APIs, MCP and references</small></a> </div> </div> </div> <nav class="site-header__nav" aria-label="Docs"> <a href="/public/mcp"> MCP </a><a href="/public" aria-current="page"> Public API </a><a href="/quickstart"> Partner API </a><a href="/reference"> API explorer </a> </nav> <a class="nb-btn nb-btn--sm site-header__map" href="https://notambriefing.com/developers#get-started">Get access</a> <div class="nb-theme" data-theme-menu> <button type="button" class="nb-theme__button" aria-haspopup="menu" aria-expanded="false" aria-label="Theme" data-theme-toggle> <svg class="nb-theme__icon nb-theme__icon--light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg> <svg class="nb-theme__icon nb-theme__icon--dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg> <svg class="nb-theme__icon nb-theme__icon--system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg> </button> <div class="nb-theme__menu" role="menu" hidden> <button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="light">Light</button><button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="dark">Dark</button><button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="system">System</button> </div> </div><script type="module">var e=`nb-site-theme`,t=document.documentElement,n=window.matchMedia(`(prefers-color-scheme: dark)`),r=()=>{try{return localStorage.getItem(e)??`system`}catch{return`system`}},i=e=>{let r=e===`dark`||e===`system`&&n.matches;t.dataset.theme=r?`dark`:`light`,t.dataset.themeChoice=e,t.classList.toggle(`dark`,r),t.style.colorScheme=r?`dark`:`light`,document.querySelectorAll(`[data-theme-choice]`).forEach(t=>{t.setAttribute(`aria-checked`,String(t.dataset.themeChoice===e))})},a=t=>{try{localStorage.setItem(e,t)}catch{}i(t)};i(r()),n.addEventListener(`change`,()=>{r()===`system`&&i(`system`)});var o=document.querySelector(`[data-theme-menu]`),s=o?.querySelector(`[data-theme-toggle]`),c=o?.querySelector(`[role=menu]`),l=()=>{c&&s&&(c.hidden=!0,s.setAttribute(`aria-expanded`,`false`))};s?.addEventListener(`click`,()=>{if(!c)return;let e=c.hidden;c.hidden=!e,s.setAttribute(`aria-expanded`,String(e)),e&&c.querySelector(`[aria-checked=true]`)?.focus()}),document.addEventListener(`click`,e=>{o&&!o.contains(e.target)&&l()}),c?.addEventListener(`keydown`,e=>{let t=[...c.querySelectorAll(`[role=menuitemradio]`)],n=t.indexOf(document.activeElement);e.key===`Escape`?(l(),s?.focus()):(e.key===`ArrowDown`||e.key===`ArrowUp`)&&(e.preventDefault(),t[(n+(e.key===`ArrowDown`?1:-1)+t.length)%t.length]?.focus())}),document.querySelectorAll(`[data-theme-choice]`).forEach(e=>{e.addEventListener(`click`,()=>{a(e.dataset.themeChoice??`system`),e.getAttribute(`role`)===`menuitemradio`&&(l(),s?.focus())})});</script> <button type="button" class="site-header__burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" data-menu-toggle> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg> </button> </div> <div class="site-menu" id="site-menu" hidden> <a class="site-menu__link" href="/public/mcp"> MCP </a><a class="site-menu__link" href="/public" aria-current="page"> Public API </a><a class="site-menu__link" href="/quickstart"> Partner API </a><a class="site-menu__link" href="/reference"> API explorer </a> <p class="site-menu__group">NOTAMbriefing.com</p> <a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/">Live map</a><a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/docs">Pilot docs</a><a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/developers">AI &amp; apps</a> <div class="site-menu__theme" role="radiogroup" aria-label="Theme"> <button type="button" role="radio" aria-checked="false" data-theme-choice="light">Light</button><button type="button" role="radio" aria-checked="false" data-theme-choice="dark">Dark</button><button type="button" role="radio" aria-checked="false" data-theme-choice="system">System</button> </div> <a class="nb-btn site-menu__map" href="https://notambriefing.com/developers#get-started">Get access</a> </div> </header><script type="module">var e=document.querySelector(`[data-menu-toggle]`),t=document.getElementById(`site-menu`);e?.addEventListener(`click`,()=>{if(!t)return;let n=t.hidden;t.hidden=!n,e.setAttribute(`aria-expanded`,String(n))}),t?.addEventListener(`keydown`,n=>{n.key===`Escape`&&e&&(t.hidden=!0,e.setAttribute(`aria-expanded`,`false`),e.focus())});var n=document.querySelector(`[data-switch-toggle]`),r=document.getElementById(`docs-switch`),i=r?.parentElement;if(n&&r&&i){let e=e=>{r.hidden=!e,n.setAttribute(`aria-expanded`,String(e))};n.addEventListener(`click`,()=>e(r.hidden)),document.addEventListener(`keydown`,t=>{t.key!==`Escape`||r.hidden||(e(!1),n.focus())}),i.addEventListener(`focusout`,t=>{let n=t.relatedTarget;n&&!i.contains(n)&&e(!1)}),document.addEventListener(`click`,t=>{!r.hidden&&!i.contains(t.target)&&e(!1)})}</script> <main class="docs-shell"> <aside class="docs-nav" aria-label="Docs"> <div class="docs-nav__group"> <h2>Start</h2> <nav aria-label="Start"> <a href="/"> Overview </a> </nav> </div><div class="docs-nav__group"> <h2>MCP<span class="docs-badge">Preview</span></h2> <nav aria-label="MCP"> <a href="/public/mcp"> NOTAMbriefing MCP </a> </nav> </div><div class="docs-nav__group"> <h2>Public API<span class="docs-badge">Preview</span></h2> <nav aria-label="Public API"> <a href="/public"> Introduction </a><a href="/public/quickstart"> Quickstart </a><a href="/public/records"> Record fields </a><a href="/public/notams"> NOTAM fields </a><a href="/public/flight-plans" aria-current="page"> Flight plans </a><a href="/public/errors"> Errors </a><a href="/public/attribution"> Attribution </a><a href="/public/terms"> Developer terms </a><a href="/public/privacy"> Privacy note </a> </nav> </div><div class="docs-nav__group"> <h2>Coding agents<span class="docs-badge">Preview</span></h2> <nav aria-label="Coding agents"> <a href="/public/agents"> Overview </a><a href="/llms.txt"> Docs list </a><a href="/llms-full.txt"> Full docs </a> </nav> </div><div class="docs-nav__group"> <h2>Partner API</h2> <nav aria-label="Partner API"> <a href="/quickstart"> Quickstart </a><a href="/maplibre"> MapLibre / Mapbox </a><a href="/data"> Data </a><a href="/airspace-types"> Airspace types </a><a href="/auth"> Auth </a> </nav> </div><div class="docs-nav__group"> <h2>API explorer</h2> <nav aria-label="API explorer"> <a href="/reference"> All explorers </a><a href="/reference/public"> Public API </a><a href="/reference/data"> Partner API </a><a href="/reference/oauth"> Sign-in (OAuth) </a> </nav> </div> </aside> <article class="docs-article"> <nav class="article-crumbs" aria-label="Breadcrumb"> <a href="/">Docs</a>  <span aria-hidden="true">/</span>Public API  </nav> <details class="docs-mnav"> <summary>All docs</summary> <nav aria-label="Docs"> <a href="/">Overview</a><a href="/public/mcp">NOTAMbriefing MCP</a><a href="/public">Introduction</a><a href="/public/quickstart">Quickstart</a><a href="/public/records">Record fields</a><a href="/public/notams">NOTAM fields</a><a href="/public/flight-plans" aria-current="page">Flight plans</a><a href="/public/errors">Errors</a><a href="/public/attribution">Attribution</a><a href="/public/terms">Developer terms</a><a href="/public/privacy">Privacy note</a><a href="/public/agents">Overview</a><a href="/llms.txt">Docs list</a><a href="/llms-full.txt">Full docs</a><a href="/quickstart">Quickstart</a><a href="/maplibre">MapLibre / Mapbox</a><a href="/data">Data</a><a href="/airspace-types">Airspace types</a><a href="/auth">Auth</a><a href="/reference">All explorers</a><a href="/reference/public">Public API</a><a href="/reference/data">Partner API</a><a href="/reference/oauth">Sign-in (OAuth)</a> </nav> </details> <details class="article-mtoc"> <summary>On this page</summary> <nav aria-label="On this page"> <a href="#converting-files">Converting files</a><a href="#the-format">The format</a><a href="#airports">Airports</a><a href="#easyvfr-4-files">EasyVFR 4 files</a><a href="#gpx-files">GPX files</a><a href="#seeyou-files">SeeYou files</a><a href="#kml-files">KML files</a><a href="#garmin-files">Garmin files</a><a href="#skydemon-files">SkyDemon files</a><a href="#icao-route-strings">ICAO route strings</a><a href="#flight-simulator-files">Flight simulator files</a><a href="#simbrief-files">SimBrief files</a><a href="#warnings">Warnings</a> </nav> </details> <div class="article-body docs-body"> <h1 id="flight-plans">Flight plans</h1>
+<p>One flight plan format for NOTAMbriefing.com, the EasyVFR 4 app and your app, with converters to and from flight plan files. Conversion is stateless: the API stores no plan, and a converted plan is your user’s own data.</p>
+<p><strong>Preview.</strong> Like the rest of public v1, these routes are a preview. The format carries a <code>version</code>; a new version comes with notice.</p>
+<h2 id="converting-files">Converting files</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Call</th><th>What it does</th></tr></thead><tbody><tr><td><code>POST /flight-plans/import/{format}</code></td><td>Send a flight plan file as the body. The answer is the plan in <code>data</code> and, in <code>meta.warnings</code>, everything that was skipped, not read or not matched</td></tr><tr><td><code>POST /flight-plans/export/{format}</code></td><td>Send a plan as JSON. The answer is the file, as a download</td></tr></tbody></table>
+<p><code>format</code> is one of:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><code>format</code></th><th>File</th></tr></thead><tbody><tr><td><code>easyvfr4</code></td><td>An EasyVFR 4 flight plan, <code>.xml</code></td></tr><tr><td><code>gpx</code></td><td>GPX 1.1, <code>.gpx</code></td></tr><tr><td><code>seeyou</code></td><td>A SeeYou waypoint file with a task, <code>.cup</code></td></tr><tr><td><code>kml</code></td><td>KML 2.2 for Google Earth, <code>.kml</code>; import also reads <code>.kmz</code></td></tr><tr><td><code>fpl</code></td><td>A Garmin FlightPlan v1 file, <code>.fpl</code></td></tr><tr><td><code>skydemon</code></td><td>A SkyDemon flight plan, <code>.flightplan</code></td></tr><tr><td><code>icao</code></td><td>An ICAO route string, as plain text</td></tr><tr><td><code>littlenavmap</code></td><td>A Little Navmap flight plan, <code>.lnmpln</code></td></tr><tr><td><code>msfs2020</code></td><td>A Microsoft Flight Simulator 2020 flight plan, <code>.pln</code></td></tr><tr><td><code>msfs2024</code></td><td>A Microsoft Flight Simulator 2024 flight plan, <code>.pln</code></td></tr><tr><td><code>xplane</code></td><td>An X-Plane 11 or 12 flight plan, <code>.fms</code></td></tr><tr><td><code>simbrief</code></td><td>A SimBrief OFP saved as XML, <code>.xml</code>; import only</td></tr></tbody></table>
+<p>A file may be at most 3 MiB. An XML file (EasyVFR 4, GPX, KML, Garmin, SkyDemon, Little Navmap, MSFS, SimBrief) may be in UTF-8, ISO-8859-1 or UTF-16 (with a byte order mark, or starting with its XML declaration).
+Who may convert files:</p>
+<ul>
+<li><strong>Import</strong> is open to every signed-in user. The token needs the <code>static</code> or <code>dynam</code> scope, but the account needs no data rights.</li>
+<li><strong>Export</strong> needs Live: the <code>dynam</code> scope and a Live licence (paid or trial), in every format. Without it, or with <code>scope=static</code>, the call answers <code>403</code> <a href="/public/errors#licence_required"><code>licence_required</code></a> and no file. An unknown <code>format</code>, or <code>simbrief</code>, which is import only, still answers <code>400 invalid_request</code>.</li>
+</ul>
+<p>Both routes count toward the same rate limit as every other public v1 call.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> POST</span><span style="color:#9ECBFF"> "https://dynam.easyvfr.stream/api/public/v1/flight-plans/import/easyvfr4"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> "Authorization: Bearer </span><span style="color:#E1E4E8">$TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --data-binary</span><span style="color:#9ECBFF"> @"lelystad to teuge.xml"</span></span></code></pre>
+<p>A file that holds no readable flight, more than 50 flights or a flight of more than 500 points answers <code>400 invalid_request</code>, with the reason in <code>detail</code>. A recorded track (a GPX track, a KML line) is the exception: one of more than 500 points is thinned to at most 500, keeping its first and last point and the points that shape it most, and a warning says how many points it had and how far the kept line stays from them. A file that is partly readable answers <code>200</code>; each point or value that was left out has a warning.</p>
+<h2 id="the-format">The format</h2>
+<p>JSON, with fixed units: altitudes in feet above mean sea level, speeds in knots, distances in nautical miles, times in ISO 8601 UTC, positions as <code>[longitude, latitude]</code> in WGS84 decimal degrees. Showing an altitude as a flight level is up to your app.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">	"version"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">	"flights"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">		{</span></span>
+<span class="line"><span style="color:#79B8FF">			"takeOffTime"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"2026-06-01T08:05:00Z"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">			"cruiseSpeedKt"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">100</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">			"alternates"</span><span style="color:#E1E4E8">: [{ </span><span style="color:#79B8FF">"ident"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"EHTE"</span><span style="color:#E1E4E8"> }],</span></span>
+<span class="line"><span style="color:#79B8FF">			"waypoints"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">				{</span></span>
+<span class="line"><span style="color:#79B8FF">					"position"</span><span style="color:#E1E4E8">: [</span><span style="color:#79B8FF">5.513889</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">52.453335</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">					"ident"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"EHLE"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">					"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Lelystad"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">					"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"airport"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">					"airportId"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"EHLE"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">					"legAltitudeFt"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">2500</span></span>
+<span class="line"><span style="color:#E1E4E8">				},</span></span>
+<span class="line"><span style="color:#E1E4E8">				{ </span><span style="color:#79B8FF">"position"</span><span style="color:#E1E4E8">: [</span><span style="color:#79B8FF">5.716667</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">52.383333</span><span style="color:#E1E4E8">], </span><span style="color:#79B8FF">"ident"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"HARDERWIJK"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"vfr-point"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"legAltitudeFt"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">2500</span><span style="color:#E1E4E8"> },</span></span>
+<span class="line"><span style="color:#E1E4E8">				{ </span><span style="color:#79B8FF">"position"</span><span style="color:#E1E4E8">: [</span><span style="color:#79B8FF">6.045833</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">52.244722</span><span style="color:#E1E4E8">], </span><span style="color:#79B8FF">"ident"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"EHTE"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Teuge"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"airport"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"airportId"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"EHTE"</span><span style="color:#E1E4E8"> }</span></span>
+<span class="line"><span style="color:#E1E4E8">			]</span></span>
+<span class="line"><span style="color:#E1E4E8">		}</span></span>
+<span class="line"><span style="color:#E1E4E8">	]</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>A plan is a <strong>trip</strong>: an ordered list of flights. A <strong>flight</strong> is one take-off to one landing. Its departure is the first waypoint and its arrival the last; an airport in between is flown over, as the file cannot say whether the pilot lands there.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Level</th><th>Field</th><th>What it is</th></tr></thead><tbody><tr><td>Trip</td><td><code>version</code></td><td><code>1</code></td></tr><tr><td>Trip</td><td><code>name</code></td><td>Optional</td></tr><tr><td>Trip</td><td><code>flights</code></td><td>1 to 50 flights, in order</td></tr><tr><td>Flight</td><td><code>name</code></td><td>Optional</td></tr><tr><td>Flight</td><td><code>takeOffTime</code></td><td>Planned take-off</td></tr><tr><td>Flight</td><td><code>cruiseSpeedKt</code></td><td>The planned speed, as the source gives it (EasyVFR 4: indicated airspeed)</td></tr><tr><td>Flight</td><td><code>cruiseAltitudeFt</code></td><td>Altitude for the legs that have none of their own</td></tr><tr><td>Flight</td><td><code>alternates</code></td><td>Up to 2: <code>ident</code>, and <code>airportId</code> when your app knows it (the import does not match alternates)</td></tr><tr><td>Flight</td><td><code>durationMinutes</code></td><td>A planned duration that replaces the one computed from the legs</td></tr><tr><td>Flight</td><td><code>waypoints</code></td><td>2 to 500 waypoints, in flight order</td></tr><tr><td>Waypoint</td><td><code>position</code></td><td><code>[longitude, latitude]</code>, as the source gave it</td></tr><tr><td>Waypoint</td><td><code>ident</code>, <code>name</code></td><td>The short and the full name, as the source gave them</td></tr><tr><td>Waypoint</td><td><code>type</code></td><td><code>airport</code>, <code>user-point</code>, <code>place</code>, <code>vfr-point</code>, <code>ifr-point</code>, <code>vor</code>, <code>dme</code>, <code>ndb</code> or <code>runway</code>; any other type of up to 40 characters, without control characters, is kept as given</td></tr><tr><td>Waypoint</td><td><code>airportId</code></td><td>The <a href="/public/records">airport</a> this point is, when the import matched it</td></tr><tr><td>Waypoint</td><td><code>altitudeFt</code></td><td>Altitude to be at over the point</td></tr><tr><td>Waypoint</td><td><code>legAltitudeFt</code></td><td>Altitude of the leg from this waypoint to the next</td></tr><tr><td>Waypoint</td><td><code>legSpeedKt</code></td><td>Speed on that leg, only when it differs from <code>cruiseSpeedKt</code></td></tr><tr><td>Every level</td><td><code>ext</code></td><td>Fields the format does not model, keyed by source app</td></tr></tbody></table>
+<p>Every field but <code>version</code>, <code>flights</code>, <code>waypoints</code>, <code>position</code> and <code>type</code> is optional, and a value that is not known is left out, never <code>null</code>.</p>
+<h3 id="ext"><code>ext</code></h3>
+<p><code>ext</code> keeps what a source app needs to write its own file back, keyed by app: <code>ext.easyvfr4</code> holds, for example, EasyVFR 4’s display string, elevation and the ETAs it computed; <code>ext.gpx</code> holds a point’s <code>ele</code>, <code>time</code>, <code>cmt</code> and <code>sym</code>; <code>ext.seeyou</code> holds a point’s style, elevation, country, runway, frequency, description, user data and pictures; <code>ext.fpl</code> a point’s Garmin country code and elevation; <code>ext.skydemon</code> SkyDemon’s point type, a level given as a flight level, the flight rules and the alternates’ positions; <code>ext.icao.legLevel</code> a leg’s level when an ICAO route gave it as a flight or metric level. <code>ext.littlenavmap</code>, <code>ext.msfs</code> and <code>ext.xplane</code> hold an airport’s elevation, a point’s region and airway, and the simulator’s plan settings. Pass <code>ext</code> back unchanged when you export to the same format. When your app changes a flight, drop the <code>ext</code> values that no longer hold, such as computed ETAs.</p>
+<h3 id="reserved-names">Reserved names</h3>
+<p><code>filing</code> (ICAO flight plan items), <code>aircraft</code> (a reference to an aircraft) and <code>actual</code> (off-block and on-block times, landings, a link to a track) are reserved on the flight for a later version. Version 1 refuses a plan that uses them.</p>
+<h2 id="airports">Airports</h2>
+<p>On import, each <code>airport</code> waypoint is matched to a DYNAM airport: its ident must name the airport, and the airport’s reference point must lie within 2 NM of the waypoint. An airport waypoint without an ident, such as a SkyDemon aerodrome named by its place, matches the airport whose reference point is nearest and within 0.5 NM; when two airports lie that close, the nearest wins and a warning says so. A match adds <code>airportId</code>; the waypoint keeps the position, name and type the file gave it. An airport that does not match, such as a farm strip DYNAM does not know, stays a named point, and a warning says so. Other waypoint types are never matched.</p>
+<h2 id="easyvfr-4-files">EasyVFR 4 files</h2>
+<ul>
+<li><strong>Import</strong> reads the navlog formats 3.0.0 and 2.0.0. The legs become one waypoint list; each leg’s planned altitude (read as feet AMSL) and speed go on the waypoint the leg starts at. When every leg has a speed, the most used one is <code>cruiseSpeedKt</code>, the highest one on a tie; otherwise each leg keeps the speed the file gives it, and a leg without one has none. A total time in a file without ETAs, such as one this API wrote from <code>durationMinutes</code>, is read as <code>durationMinutes</code>; next to the ETAs EasyVFR 4 computed it stays in <code>ext.easyvfr4</code>. The filing text, keywords and scratchpad are never read: they can hold a registration, names and phone numbers. Neither are the fuel, wind, airspace and NOTAM parts of a 2.0.0 navlog. <code>meta.warnings</code> names what was left out.</li>
+<li><strong>Export</strong> writes one flight, in the 3.0.0 form, in ISO-8859-1. Give <code>?flight=</code> (from 1) when the plan has several flights. It needs a take-off time and, for every leg, an altitude and a speed; a plan without them answers <code>400 invalid_request</code> with the fields to fill. The total time is <code>durationMinutes</code> when the plan sets one. The ETAs, magnetic variation and total time EasyVFR 4 computes are written only from <code>ext.easyvfr4</code>, and left out otherwise. Positions are written with six decimals, as EasyVFR 4 does. A point that came from an EasyVFR 4 file keeps the names the app gave it. Every other point gets a short and a full name: a waypoint without <code>ident</code> is named <code>WP</code> and its place in the route (<code>WP3</code>), and one without <code>name</code> gets its position as EasyVFR 4 writes it (<code>N45 46 21.5 E003 57 36.2</code>). Importing the file again keeps these names.</li>
+</ul>
+<h2 id="gpx-files">GPX files</h2>
+<ul>
+<li><strong>Import</strong> reads every route (<code>rte</code>) as a flight. A file without routes reads every track (<code>trk</code>) as a flight, its segments (<code>trkseg</code>) joined in order; its points have no names and are user points, and the elevation and time recorded at them are not read: they are what was flown, not a planned altitude or time. A file without routes or tracks is read as one flight through its waypoints (<code>wpt</code>), in file order. Waypoints next to routes or tracks, and tracks next to routes, are named in a warning, not read into a flight. A point’s <code>name</code> is its ident and its <code>desc</code> (or <code>cmt</code>) its name. An <code>ele</code> that is not a number or a <code>time</code> that is not a date and time is left out, with a warning. A Garmin route shape between route points (<code>gpxx:rpt</code>, the path a Garmin device worked out) is not read; a warning says the route goes straight from one route point to the next.</li>
+<li><strong>Export</strong> writes every flight as a route. GPX has no place for times, speeds or altitudes, so a GPX file carries the points and names only. A point’s <code>ext.gpx</code> <code>ele</code> and <code>time</code> are written only when GPX 1.1 can hold them: a number and a date and time.</li>
+</ul>
+<h2 id="seeyou-files">SeeYou files</h2>
+<p>SeeYou <code>.cup</code> files follow the CUP file format 1.2.2: a list of waypoints, then optionally tasks.</p>
+<ul>
+<li><strong>Import</strong> reads the first task as the flight, its points in order, including points a <code>Point=</code> line defines. A task names its points exactly as the list writes them, spaces inside the quotes included; when two waypoints share that name, the first is used and a warning says so. A file with more tasks says so in a warning. A file without a task is read as one flight through its waypoints in file order, and a warning says so. The header line may name the columns in any order; a file without one is read in the old order (<code>name,code,country,lat,lon,elev,style,rwdir,rwlen,freq,desc</code>). UTF-8 and Windows-1252 are both read. A point’s <code>code</code> is its ident and its <code>name</code> its name; when the two are the same, the point has only an ident. The style becomes the type: airfields (2, 4, 5) are <code>airport</code>, 9 is <code>vor</code>, 10 is <code>ndb</code>, 17 (intersection) is <code>ifr-point</code>, 19 (reporting point) is <code>vfr-point</code>, 1 is <code>user-point</code>, and the other styles keep their name, such as <code>outlanding</code> or <code>mountain-pass</code>. A style the specification does not list is read as 0, <code>unknown</code>. Elevation, country, runway, frequency, description, user data and pictures stay in <code>ext.seeyou</code>: the elevation is the ground, not a planned altitude. Task options, observation zones and multiple starts are gliding rules the format does not carry; a warning names them.</li>
+<li><strong>Export</strong> writes one flight: give <code>?flight=</code> (from 1) when the plan has several. Every point is written once, followed by one task through the points in order, the first as take-off and the last as landing. A task refers to its points by name, so a point without a name is named after its ident, or <code>WP</code> and its place in the route (<code>WP3</code>); two different points with the same name get <code> (2)</code> after the second. Positions are written to a thousandth of a minute, about 2 m. CUP has no place for altitudes, speeds, times or alternates.</li>
+</ul>
+<h2 id="kml-files">KML files</h2>
+<ul>
+<li><strong>Import</strong> reads every line (<code>LineString</code>, also inside a <code>MultiGeometry</code>) as a flight, its points in order. A point placemark at a line’s point names it: the placemark’s <code>name</code> is the ident. A file without lines is read as one flight through its point placemarks in file order, and a warning says so. Altitudes are read only where the altitude mode is <code>absolute</code>: a point placemark’s as the altitude over that point, a line point’s as the altitude of the leg that starts there. A coordinate that is not a valid position, such as one with an empty longitude, is left out with a warning; the rest of its line is still read, and the leg across it has no altitude. Polygons, models, tracks, overlays and point placemarks off every line are named in the warnings, not read into a flight. A <code>.kmz</code> file is read through its first KML file at the root of the archive.</li>
+<li><strong>Export</strong> writes every flight as a folder in one file. The route is a line, drawn at the planned altitudes when every leg has one (from <code>legAltitudeFt</code> or <code>cruiseAltitudeFt</code>). When some legs have no altitude, the line is drawn on the ground, and the legs that have one keep it in their point’s description and <code>ExtendedData</code>. Each point is a placemark named by its ident, with its full name and altitudes in the description; the ident, name, type and leg altitude are also in its <code>ExtendedData</code>, so importing the file again keeps them. Each alternate is a placemark without a position, as the plan holds none. KML has no place for speeds or times.</li>
+</ul>
+<h2 id="garmin-files">Garmin files</h2>
+<p>A Garmin FlightPlan v1 file (<code>.fpl</code>) holds the points of one flight and their names, and has no place for altitudes, speeds, times or alternates.</p>
+<ul>
+<li><strong>Import</strong> reads the route’s points in order, each from the waypoint table, and without a route the waypoint table in file order. A point’s <code>identifier</code> is its ident and its <code>waypoint-description</code> (or <code>comment</code>) its name. <code>AIRPORT</code>, <code>VOR</code>, <code>NDB</code>, <code>INT</code> (an IFR point), <code>INT-VRP</code> (a VFR reporting point) and <code>USER WAYPOINT</code> become <code>airport</code>, <code>vor</code>, <code>ndb</code>, <code>ifr-point</code>, <code>vfr-point</code> and <code>user-point</code>; any other type is kept as given. A route point names a waypoint of the table by its identifier, type and country code (an empty country code counts as one); when it leaves out the type or country code, the only waypoint with that identifier that fits counts. A route point that names no waypoint is left out, and a warning says so.</li>
+<li><strong>Export</strong> writes one flight. Give <code>?flight=</code> (from 1) when the plan has several. Garmin allows identifiers of up to 12 capital letters and digits, so <code>Château-Thierry</code> becomes <code>CHATEAUTHIER</code> and a point without an ident gets <code>WP</code> and its place in the route (<code>WP3</code>). A device looks up every type but a user waypoint in its own database, so a point is written as an airport, VOR, NDB or intersection only when that lookup finds this point: an airport DYNAM matched to its own four-letter ICAO code (<code>airportId</code> equal to its ident) outside the US, whose region the code’s first two letters give, or a point that came from a Garmin file. Every other point is a user waypoint at its own position. The full name goes in the waypoint description, which a device only shows; the comment it displays holds the name in capitals, up to 25 characters. Times, speeds, altitudes and alternates are left out, because the format cannot carry them.</li>
+</ul>
+<h2 id="skydemon-files">SkyDemon files</h2>
+<p>SkyDemon publishes no description of its <code>.flightplan</code> format, so these routes follow what SkyDemon writes, as several open-source readers and writers show it. A SkyDemon file holds positions, not idents: each point has at most one name, given as a hint.</p>
+<ul>
+<li><strong>Import</strong> reads every route as a flight. A point’s name hint is its <code>name</code>, except an aerodrome whose hint is an ICAO code, which becomes its <code>ident</code>. An aerodrome without one is matched to a DYNAM airport by its position (see above). SkyDemon’s types <code>Aerodrome</code>, <code>ReportingPoint</code>, <code>Town</code>, <code>UserWaypoint</code> and <code>Unknown</code> become <code>airport</code>, <code>vfr-point</code>, <code>place</code> and <code>user-point</code>; <code>RadioAid</code> is kept as given. The route level is <code>cruiseAltitudeFt</code>, and a leg with a level of its own gets <code>legAltitudeFt</code>; a flight level (<code>FL45</code>) is read as 4,500 ft. The take-off time is read as UTC, and the speed of the route’s cruise profile as <code>cruiseSpeedKt</code> in knots, when the file holds the aircraft. An alternate becomes an <code>alternates</code> entry named by its hint, and its position is kept in <code>ext.skydemon</code>; a flight holds two, and a warning names any more. A point left out joins the legs on either side into one leg without an altitude. The aircraft’s registration, weight and balance, and fuel are not read.</li>
+<li><strong>Export</strong> writes every flight as a route. It needs a route level and an altitude for every leg, each above 0 ft after rounding to whole feet; the route level is <code>cruiseAltitudeFt</code>, or the altitude most legs use. An airport is named by its ident and any other point by its name. The first alternate with a position is written: the position of its DYNAM airport (by <code>airportId</code>, else its ident), else the position a SkyDemon file gave it. An alternate without either is left out. Positions are written to a hundredth of a second, as SkyDemon writes them. The take-off time and the speed are left out: it is not confirmed whether SkyDemon reads the time as UTC, and SkyDemon plans with the aircraft chosen in it.</li>
+</ul>
+<h2 id="icao-route-strings">ICAO route strings</h2>
+<ul>
+<li><strong>Import</strong> reads the route text a pilot pastes, sent as the body in plain text: a route such as <code>EHLE DCT SPY DCT EHTE</code>, an ICAO flight plan route (item 15) with the departure and destination around it (<code>EHLE0900 N0100VFR DCT 5230N00540E DCT EHTE0045 EHAM</code>), or a whole ICAO flight plan message <code>(FPL-...)</code>, of which only the departure, route, destination and alternates (items 13, 15 and 16) are read. Its other items can hold a registration, names and phone numbers, and are never read. Case, tabs, line breaks and the hyphens of pasted items do not matter. A route may be at most 16,000 characters.
+<ul>
+<li>An <strong>airport</strong> is found by its DYNAM ident, the one <a href="/public/records"><code>/airports/{id}</code></a> takes, and placed at its reference point with <code>airportId</code>. A three-letter IATA or FAA code is never used: a navaid has the same kind of name. When several airports share an ident, the one nearest the point before is used, and a <code>point_ambiguous</code> warning names it.</li>
+<li>A <strong>coordinate</strong> in any ICAO form (<code>52N005E</code>, <code>5230N00540E</code>, <code>523015N0054030E</code>) becomes a <code>user-point</code>, with the text as its <code>ident</code>.</li>
+<li>A <strong>speed and level</strong> group (<code>N0100A025</code>, <code>K0185F065</code>, <code>N0100VFR</code>), alone or after a point and a slash (<code>5230N00540E/N0110A035</code>, and <code>/A035</code> without a speed), sets the speed and altitude of the legs from there on. Knots and km/h become knots; <code>A</code> and <code>F</code> become that many hundred feet, and <code>S</code> and <code>M</code> (metres) become feet; a flight level or metric level is kept in <code>ext.icao.legLevel</code> (<code>F350</code>), so the export writes it back as one; <code>VFR</code> leaves the leg without an altitude. When every leg has a speed, the most used one is <code>cruiseSpeedKt</code>. A Mach number is not read.</li>
+<li>The destination’s total EET (<code>EHTE0045</code>) becomes <code>durationMinutes</code>; one with minutes above 59, or zero, is reported and not read. An aerodrome with a time is the departure when it opens the text and the destination anywhere else, whether or not it could be placed. Up to 2 aerodromes after the destination become <code>alternates</code>. In a flight plan message whose item 16 has no hyphen before it (<code>... DCT EHTE0045 EHAM)</code>), a last aerodrome with a time followed by at most 2 aerodromes is read as item 16, with a warning. The departure’s off-block time is not read: the route gives no date, and off-block is not take-off.</li>
+<li>DYNAM has no <strong>navaids, reporting points or airways</strong> yet. A name that is not an airport is left out with a <code>waypoint_skipped</code> warning; an airway’s entry and exit points are kept and joined directly, with a warning that the airway is not expanded. A point by bearing and distance (<code>SPY090020</code>), departure and arrival procedures, flight rule changes (<code>VFR</code>, <code>IFR</code>) and every other text the import does not know come back as warnings too. A route with fewer than two points that can be placed answers <code>400 invalid_request</code>, or <code>503 data_unavailable</code> when the names DYNAM could not look up right then would have given it two.</li>
+</ul>
+</li>
+<li><strong>Export</strong> writes item 15 of one flight, for filing: give <code>?flight=</code> (from 1) when the plan has several. It needs a speed for every leg (or <code>cruiseSpeedKt</code>). It opens with the speed and level of the first leg (<code>N0100A025</code>, or level <code>VFR</code> for a leg without an altitude); a leg whose <code>ext.icao.legLevel</code> still matches its <code>legAltitudeFt</code> keeps that flight or metric level (<code>N0450F350</code>); a leg whose speed or altitude differs gets a new group after its first point. Every turning point is written as a coordinate in degrees and whole minutes, which every flight plan system accepts, so a point can move up to half a minute on each axis (about 0.7 NM at most); names are not written. <code>DCT</code> joins the points. An airport at either end is left out, as it goes in item 13 or 16: <code>N0100A025 DCT 5223N00543E DCT 5218N00554E/N0110A035 DCT</code>.</li>
+</ul>
+<h2 id="flight-simulator-files">Flight simulator files</h2>
+<p>Little Navmap, MSFS and X-Plane files hold one flight. Each gives every point an altitude in feet: an airport’s is its elevation, kept in <code>ext</code>, and any other point’s altitude is read as <code>altitudeFt</code>, the altitude to fly there. These files write 0 for a point without an altitude, so 0 is read as none, except in MSFS 2024 files, which leave such an altitude out. An export gives each point its own <code>altitudeFt</code>, else the altitude of the leg it starts, else of the leg it ends, else <code>cruiseAltitudeFt</code> (MSFS: else 0 for MSFS 2020 and no altitude for MSFS 2024, so the cruise altitude is not written as the altitude of each point). Give <code>?flight=</code> (from 1) when the plan has several flights. None of these formats carries speeds or times. An airport’s elevation from any of these three formats is written by all three. Types map both ways: an airport, VOR and NDB stay what they are, a named fix or intersection is an <code>ifr-point</code> and a user waypoint a <code>user-point</code>. A type a file gives that has no mapping is read as given. On export, any type the format has no type for, such as a VFR point, place, DME, runway or <code>unknown</code>, is written as a user waypoint.</p>
+<ul>
+<li><strong>Little Navmap</strong> (<code>.lnmpln</code>): import reads the waypoints, <code>CruisingAlt</code> as <code>cruiseAltitudeFt</code> and up to two alternates. <code>Ident</code> is the ident, <code>Name</code> the name, and <code>Region</code>, <code>Airway</code> and <code>Comment</code> stay in <code>ext.littlenavmap</code>. Procedures, the departure parking position, aircraft performance and the simulator and navigation data names are not read, and a warning names them. Export needs a cruise altitude above 0 ft: the flight’s, else the one most legs use.</li>
+<li><strong>MSFS</strong> (<code>.pln</code>): import reads files of both versions under either format id. It reads the <code>ATCWaypoint</code> list, <code>Title</code> as the flight name and <code>CruisingAlt</code> as <code>cruiseAltitudeFt</code>. <code>ICAOIdent</code> (else the waypoint <code>id</code>) is the ident and <code>Descr</code> the name; <code>ICAORegion</code>, <code>ATCAirway</code>, <code>FPType</code>, <code>RouteType</code> and <code>DeparturePosition</code> stay in <code>ext.msfs</code>. Positions are degrees, minutes and seconds (<code>N52° 27' 12.00"</code>), written to a hundredth of a second, about 0.3 m. Procedure fields such as <code>DepartureFP</code> and <code>RunwayNumberFP</code> are not read. A departure or destination that is not the first or last point gives a <code>route_endpoints_differ</code> warning. MSFS 2024 files (<code>AppVersionMajor</code> 12 and up) name the departure and destination only in the header and may list no other points: the header airports then start and end the route. These files give no position for an airport, VOR, NDB or fix, as MSFS takes those from its own navigation data. An airport without a position is placed at the reference point of the DYNAM airport with that code, by any code <a href="/public/records"><code>/airports/{id}</code></a> takes (ICAO, IATA, FAA or local), and gets its <code>airportId</code>. When DYNAM’s airports cannot be looked up right then, the import leaves such an airport out and an <code>airport_matching_unavailable</code> warning says so; a file left with fewer than two points answers <code>503 data_unavailable</code>, to retry, when those airports would have given it two. A VOR, NDB or fix without a position is left out, and a <code>waypoint_skipped</code> warning names it. Export needs a cruise altitude, as for Little Navmap, and carries no alternates or point names besides the ident. Pick the format for the simulator that will open the file:
+<ul>
+<li><code>msfs2020</code> writes the MSFS 2020 layout (<code>AppVersionMajor</code> 11): every point, the departure and destination too, as an <code>ATCWaypoint</code> with its position, plus <code>DepartureLLA</code> and <code>DestinationLLA</code>. MSFS 2020 and tools such as Little Navmap open it.</li>
+<li><code>msfs2024</code> writes the MSFS 2024 EFB layout (<code>AppVersionMajor</code> 12), which MSFS 2024 requires. A DYNAM airport (it has <code>airportId</code>) is written by the code DYNAM matched it to: as the first or last point it is the <code>DepartureID</code> or <code>DestinationID</code>, and MSFS places it from its own data. Every other point is an <code>ATCWaypoint</code> with its <code>WorldPosition</code>: a VOR, NDB or fix with a known <code>ICAORegion</code> (kept from an MSFS or Little Navmap file) as that navaid, a DYNAM airport as an airport, and any other point as a user waypoint. A user waypoint’s <code>id</code> is its ident or name, and its <code>ICAOIdent</code> a code of at most 8 letters and digits, unique in the file. A point’s altitude is its own or its leg’s, and left out when it has neither; an airport’s is its elevation, when a simulator file gave one.</li>
+</ul>
+</li>
+<li><strong>X-Plane</strong> (<code>.fms</code>): import reads version 1100 and the older version 3. Type codes 1, 2, 3, 11 and 28 are an airport, an NDB, a VOR, a named fix and a latitude/longitude point; any other code is kept as the type. <code>CYCLE</code>, the runways and procedures (<code>DEPRWY</code>, <code>SID</code>, <code>STAR</code>, <code>APP</code> and their transitions) and an airway a leg follows stay in <code>ext.xplane</code>. The file does not list the points along an airway, so a leg along one is read as direct, and a warning says so. A point whose altitude is not a number, or outside the altitudes a plan holds, is kept without one and with a warning, and a <code>NUMENR</code> that counts other points than the file lists gives a warning; the listed points are read. Export writes version 1100: an ident with spaces gets underscores, as X-Plane separates fields by spaces, and a point without an ident X-Plane can read back (empty, or <code>----</code>) is named <code>WP</code> and its place in the route, a type code kept from an X-Plane file is written as that code, and <code>CYCLE</code> is the cycle from the file the plan came from, else the AIRAC cycle of the take-off time, else of today. X-Plane carries no full names or alternates.</li>
+</ul>
+<h2 id="simbrief-files">SimBrief files</h2>
+<p>A SimBrief OFP (operational flight plan) is the plan simbrief.com makes for a flight, saved as XML. Import reads one flight from it; there is no export, as SimBrief makes its plans itself.</p>
+<ul>
+<li><code>origin</code> and <code>destination</code> start and end the route, at their position, with <code>icao_code</code> as the ident and <code>name</code> as the name. Their elevation stays in <code>ext.simbrief</code>.</li>
+<li>The <code>navlog</code> fixes are the route in between, in order: <code>ident</code>, <code>name</code>, <code>type</code>, the position, and <code>altitude_feet</code> as <code>altitudeFt</code>, the altitude to fly there. <code>apt</code> is an airport, <code>vor</code> and <code>ndb</code> stay what they are, <code>wpt</code> is an <code>ifr-point</code> and <code>ltlg</code> (a latitude/longitude point) a <code>user-point</code>; any other type is read as given. A fix’s <code>icao_region</code> and <code>via_airway</code> stay in <code>ext.simbrief</code>. A navlog that lists the departure or destination airport itself has it read once.</li>
+<li>SimBrief also lists points it computes, which are no fixes to fly to. Import leaves them out, and a <code>waypoint_skipped</code> warning names each: top of climb and top of descent (<code>TOC</code>, <code>TOD</code>), a point whose ident is in brackets, such as <code>(2000)</code> at the end of an altitude leg, and a latitude/longitude point inside a departure or arrival procedure. A latitude/longitude point outside a procedure, such as <code>54N020W</code>, is part of the route and is kept.</li>
+<li><code>general/initial_altitude</code> is <code>cruiseAltitudeFt</code>, the first two <code>alternate</code> airports are <code>alternates</code>, <code>times/sched_off</code> (else <code>est_off</code>) is <code>takeOffTime</code> and <code>times/est_time_enroute</code> is <code>durationMinutes</code>.</li>
+<li>Everything else, such as fuel, weights, weather, NOTAMs, crew, the ATC flight plan and each fix’s speeds, winds and fuel, is not read; an <code>elements_not_read</code> warning names the parts.</li>
+</ul>
+<h2 id="warnings">Warnings</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><code>code</code></th><th>Meaning</th></tr></thead><tbody><tr><td><code>waypoint_skipped</code></td><td>A point without a valid position was left out; the leg before it then has no altitude or speed</td></tr><tr><td><code>name_unreadable</code></td><td>A point’s name was corrupt in the file; the point is kept without it</td></tr><tr><td><code>value_not_read</code></td><td>A value, such as a take-off time, a leg altitude or a point type longer than 40 characters, was not valid and was left out, or was read in another place than the format puts it; a point without its type is <code>unknown</code> (EasyVFR 4, SeeYou) or <code>user-point</code> (GPX, KML, Garmin, SkyDemon)</td></tr><tr><td><code>elements_not_read</code></td><td>Parts of the file the format does not carry, by name</td></tr><tr><td><code>legs_not_chained</code></td><td>A leg did not start where the one before ended; both points are kept</td></tr><tr><td><code>route_endpoints_differ</code></td><td>The file’s departure or arrival is not where its route starts or ends</td></tr><tr><td><code>points_not_used</code></td><td>Waypoints, placemarks or tracks outside the routes or the task, further tasks, or a route with fewer than two points</td></tr><tr><td><code>points_in_file_order</code></td><td>The file has no route, line or task, so its points were read as the route in the order of the file</td></tr><tr><td><code>airport_not_matched</code></td><td>An airport waypoint matched no DYNAM airport</td></tr><tr><td><code>airport_match_uncertain</code></td><td>An airport waypoint without an ident lies within 0.5 NM of two DYNAM airports; it is linked to the nearest</td></tr><tr><td><code>airport_matching_unavailable</code></td><td>Airports could not be looked up just now: airport waypoints have no <code>airportId</code>, and in an ICAO route or MSFS file, points the file names without a position are left out (each with <code>waypoint_skipped</code>)</td></tr><tr><td><code>point_ambiguous</code></td><td>Several points in an ICAO route have this name; the one nearest the point before was used</td></tr></tbody></table>
+<p><code>flight</code> and <code>waypoint</code>, when present, are indexes from 0 into <code>data.flights</code> and its <code>waypoints</code>.</p> </div> <nav class="docs-pager" aria-label="Previous and next page"> <a href="/public/notams"><span>Previous</span>NOTAM fields</a> <a class="docs-pager__next" href="/public/errors"><span>Next</span>Errors</a> </nav> </article> <aside class="article-toc" aria-label="On this page">  <b>On this page</b> <nav> <a href="#converting-files" data-toc-link="converting-files">Converting files</a><a href="#the-format" data-toc-link="the-format">The format</a><a href="#airports" data-toc-link="airports">Airports</a><a href="#easyvfr-4-files" data-toc-link="easyvfr-4-files">EasyVFR 4 files</a><a href="#gpx-files" data-toc-link="gpx-files">GPX files</a><a href="#seeyou-files" data-toc-link="seeyou-files">SeeYou files</a><a href="#kml-files" data-toc-link="kml-files">KML files</a><a href="#garmin-files" data-toc-link="garmin-files">Garmin files</a><a href="#skydemon-files" data-toc-link="skydemon-files">SkyDemon files</a><a href="#icao-route-strings" data-toc-link="icao-route-strings">ICAO route strings</a><a href="#flight-simulator-files" data-toc-link="flight-simulator-files">Flight simulator files</a><a href="#simbrief-files" data-toc-link="simbrief-files">SimBrief files</a><a href="#warnings" data-toc-link="warnings">Warnings</a> </nav>  </aside> </main> </body> </html><script type="module">document.querySelectorAll(`.docs-body pre`).forEach(e=>{let t=document.createElement(`button`);t.type=`button`,t.className=`docs-copy`,t.textContent=`Copy`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.innerText??``),t.textContent=`Copied`}catch{t.textContent=`Copy failed`}window.setTimeout(()=>t.textContent=`Copy`,2e3)}),e.append(t)});var e=[...document.querySelectorAll(`[data-toc-link]`)],t=e.map(e=>document.getElementById(e.dataset.tocLink??``)).filter(e=>e!==null);if(t.length>0&&`IntersectionObserver`in window){let n=t=>{e.forEach(e=>e.setAttribute(`aria-current`,String(e.dataset.tocLink===t)))};n(t[0].id);let r=new IntersectionObserver(e=>{let t=e.filter(e=>e.isIntersecting);t.length>0&&n(t[0].target.id)},{rootMargin:`-90px 0px -65% 0px`});t.forEach(e=>r.observe(e))}</script>

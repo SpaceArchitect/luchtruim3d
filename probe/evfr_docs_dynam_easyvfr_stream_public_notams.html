@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <meta name="color-scheme" content="light dark">  <script>
+	// Apply the visitor's Light/Dark/System choice before the first paint.
+	(function () {
+		var choice = 'system';
+		try { choice = localStorage.getItem('nb-site-theme') || 'system'; } catch (e) {}
+		var dark = choice === 'dark' || (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+		var root = document.documentElement;
+		root.dataset.theme = dark ? 'dark' : 'light';
+		root.dataset.themeChoice = choice;
+		root.classList.toggle('dark', dark);
+		root.style.colorScheme = dark ? 'dark' : 'light';
+	})();
+</script> <title>NOTAM fields — EasyVFR DYNAM Data API</title> <meta name="description" content="Where each part of an ICAO NOTAM is in a DYNAM NOTAM record, and what the record doesn't carry"> <link rel="canonical" href="https://docs.dynam.easyvfr.stream/public/notams/"> <meta property="og:site_name" content="NOTAMbriefing.com developer docs"> <meta property="og:type" content="website"> <meta property="og:url" content="https://docs.dynam.easyvfr.stream/public/notams/"> <meta property="og:title" content="NOTAM fields"> <meta property="og:description" content="Where each part of an ICAO NOTAM is in a DYNAM NOTAM record, and what the record doesn't carry"> <meta property="og:image" content="https://docs.dynam.easyvfr.stream/og/public/notams.png"> <meta property="og:image:type" content="image/png"> <meta property="og:image:width" content="1200"> <meta property="og:image:height" content="630"> <meta property="og:image:alt" content="NOTAM fields, NOTAMbriefing.com developer docs"> <meta name="twitter:card" content="summary_large_image"> <meta name="twitter:title" content="NOTAM fields"> <meta name="twitter:description" content="Where each part of an ICAO NOTAM is in a DYNAM NOTAM record, and what the record doesn't carry"> <meta name="twitter:image" content="https://docs.dynam.easyvfr.stream/og/public/notams.png"> <meta name="twitter:image:alt" content="NOTAM fields, NOTAMbriefing.com developer docs"> <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/_astro/DocsHead.gXiADii7.css"></head> <body> <header class="site-header"> <div class="site-header__in"> <div class="docs-brand"> <a class="site-header__brand" href="/" aria-label="NOTAMbriefing.com developer docs"> <img class="nb-wordmark nb-wordmark--light" src="/brand/notambriefing-wordmark.svg" alt="NOTAMbriefing.com"> <img class="nb-wordmark nb-wordmark--dark" src="/brand/notambriefing-wordmark-light.svg" alt=""> </a> <div class="docs-switch"> <button type="button" class="docs-brand__label docs-switch__button" aria-expanded="false" aria-controls="docs-switch" data-switch-toggle>
+Developer docs
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg> </button> <div class="docs-switch__menu" id="docs-switch" hidden> <p class="docs-switch__title">NOTAMbriefing.com</p> <a href="https://notambriefing.com/"> Live map <small>Airspaces and NOTAMs on the map</small> </a><a href="https://notambriefing.com/docs"> Pilot docs <small>How to use NOTAMbriefing.com</small> </a><a href="https://notambriefing.com/developers"> AI &amp; apps <small>Connect your AI, build your app</small> </a> <a href="/" aria-current="page">Developer docs<small>APIs, MCP and references</small></a> </div> </div> </div> <nav class="site-header__nav" aria-label="Docs"> <a href="/public/mcp"> MCP </a><a href="/public" aria-current="page"> Public API </a><a href="/quickstart"> Partner API </a><a href="/reference"> API explorer </a> </nav> <a class="nb-btn nb-btn--sm site-header__map" href="https://notambriefing.com/developers#get-started">Get access</a> <div class="nb-theme" data-theme-menu> <button type="button" class="nb-theme__button" aria-haspopup="menu" aria-expanded="false" aria-label="Theme" data-theme-toggle> <svg class="nb-theme__icon nb-theme__icon--light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg> <svg class="nb-theme__icon nb-theme__icon--dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg> <svg class="nb-theme__icon nb-theme__icon--system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg> </button> <div class="nb-theme__menu" role="menu" hidden> <button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="light">Light</button><button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="dark">Dark</button><button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="system">System</button> </div> </div><script type="module">var e=`nb-site-theme`,t=document.documentElement,n=window.matchMedia(`(prefers-color-scheme: dark)`),r=()=>{try{return localStorage.getItem(e)??`system`}catch{return`system`}},i=e=>{let r=e===`dark`||e===`system`&&n.matches;t.dataset.theme=r?`dark`:`light`,t.dataset.themeChoice=e,t.classList.toggle(`dark`,r),t.style.colorScheme=r?`dark`:`light`,document.querySelectorAll(`[data-theme-choice]`).forEach(t=>{t.setAttribute(`aria-checked`,String(t.dataset.themeChoice===e))})},a=t=>{try{localStorage.setItem(e,t)}catch{}i(t)};i(r()),n.addEventListener(`change`,()=>{r()===`system`&&i(`system`)});var o=document.querySelector(`[data-theme-menu]`),s=o?.querySelector(`[data-theme-toggle]`),c=o?.querySelector(`[role=menu]`),l=()=>{c&&s&&(c.hidden=!0,s.setAttribute(`aria-expanded`,`false`))};s?.addEventListener(`click`,()=>{if(!c)return;let e=c.hidden;c.hidden=!e,s.setAttribute(`aria-expanded`,String(e)),e&&c.querySelector(`[aria-checked=true]`)?.focus()}),document.addEventListener(`click`,e=>{o&&!o.contains(e.target)&&l()}),c?.addEventListener(`keydown`,e=>{let t=[...c.querySelectorAll(`[role=menuitemradio]`)],n=t.indexOf(document.activeElement);e.key===`Escape`?(l(),s?.focus()):(e.key===`ArrowDown`||e.key===`ArrowUp`)&&(e.preventDefault(),t[(n+(e.key===`ArrowDown`?1:-1)+t.length)%t.length]?.focus())}),document.querySelectorAll(`[data-theme-choice]`).forEach(e=>{e.addEventListener(`click`,()=>{a(e.dataset.themeChoice??`system`),e.getAttribute(`role`)===`menuitemradio`&&(l(),s?.focus())})});</script> <button type="button" class="site-header__burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" data-menu-toggle> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg> </button> </div> <div class="site-menu" id="site-menu" hidden> <a class="site-menu__link" href="/public/mcp"> MCP </a><a class="site-menu__link" href="/public" aria-current="page"> Public API </a><a class="site-menu__link" href="/quickstart"> Partner API </a><a class="site-menu__link" href="/reference"> API explorer </a> <p class="site-menu__group">NOTAMbriefing.com</p> <a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/">Live map</a><a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/docs">Pilot docs</a><a class="site-menu__link site-menu__link--sub" href="https://notambriefing.com/developers">AI &amp; apps</a> <div class="site-menu__theme" role="radiogroup" aria-label="Theme"> <button type="button" role="radio" aria-checked="false" data-theme-choice="light">Light</button><button type="button" role="radio" aria-checked="false" data-theme-choice="dark">Dark</button><button type="button" role="radio" aria-checked="false" data-theme-choice="system">System</button> </div> <a class="nb-btn site-menu__map" href="https://notambriefing.com/developers#get-started">Get access</a> </div> </header><script type="module">var e=document.querySelector(`[data-menu-toggle]`),t=document.getElementById(`site-menu`);e?.addEventListener(`click`,()=>{if(!t)return;let n=t.hidden;t.hidden=!n,e.setAttribute(`aria-expanded`,String(n))}),t?.addEventListener(`keydown`,n=>{n.key===`Escape`&&e&&(t.hidden=!0,e.setAttribute(`aria-expanded`,`false`),e.focus())});var n=document.querySelector(`[data-switch-toggle]`),r=document.getElementById(`docs-switch`),i=r?.parentElement;if(n&&r&&i){let e=e=>{r.hidden=!e,n.setAttribute(`aria-expanded`,String(e))};n.addEventListener(`click`,()=>e(r.hidden)),document.addEventListener(`keydown`,t=>{t.key!==`Escape`||r.hidden||(e(!1),n.focus())}),i.addEventListener(`focusout`,t=>{let n=t.relatedTarget;n&&!i.contains(n)&&e(!1)}),document.addEventListener(`click`,t=>{!r.hidden&&!i.contains(t.target)&&e(!1)})}</script> <main class="docs-shell"> <aside class="docs-nav" aria-label="Docs"> <div class="docs-nav__group"> <h2>Start</h2> <nav aria-label="Start"> <a href="/"> Overview </a> </nav> </div><div class="docs-nav__group"> <h2>MCP<span class="docs-badge">Preview</span></h2> <nav aria-label="MCP"> <a href="/public/mcp"> NOTAMbriefing MCP </a> </nav> </div><div class="docs-nav__group"> <h2>Public API<span class="docs-badge">Preview</span></h2> <nav aria-label="Public API"> <a href="/public"> Introduction </a><a href="/public/quickstart"> Quickstart </a><a href="/public/records"> Record fields </a><a href="/public/notams" aria-current="page"> NOTAM fields </a><a href="/public/flight-plans"> Flight plans </a><a href="/public/errors"> Errors </a><a href="/public/attribution"> Attribution </a><a href="/public/terms"> Developer terms </a><a href="/public/privacy"> Privacy note </a> </nav> </div><div class="docs-nav__group"> <h2>Coding agents<span class="docs-badge">Preview</span></h2> <nav aria-label="Coding agents"> <a href="/public/agents"> Overview </a><a href="/llms.txt"> Docs list </a><a href="/llms-full.txt"> Full docs </a> </nav> </div><div class="docs-nav__group"> <h2>Partner API</h2> <nav aria-label="Partner API"> <a href="/quickstart"> Quickstart </a><a href="/maplibre"> MapLibre / Mapbox </a><a href="/data"> Data </a><a href="/airspace-types"> Airspace types </a><a href="/auth"> Auth </a> </nav> </div><div class="docs-nav__group"> <h2>API explorer</h2> <nav aria-label="API explorer"> <a href="/reference"> All explorers </a><a href="/reference/public"> Public API </a><a href="/reference/data"> Partner API </a><a href="/reference/oauth"> Sign-in (OAuth) </a> </nav> </div> </aside> <article class="docs-article"> <nav class="article-crumbs" aria-label="Breadcrumb"> <a href="/">Docs</a>  <span aria-hidden="true">/</span>Public API  </nav> <details class="docs-mnav"> <summary>All docs</summary> <nav aria-label="Docs"> <a href="/">Overview</a><a href="/public/mcp">NOTAMbriefing MCP</a><a href="/public">Introduction</a><a href="/public/quickstart">Quickstart</a><a href="/public/records">Record fields</a><a href="/public/notams" aria-current="page">NOTAM fields</a><a href="/public/flight-plans">Flight plans</a><a href="/public/errors">Errors</a><a href="/public/attribution">Attribution</a><a href="/public/terms">Developer terms</a><a href="/public/privacy">Privacy note</a><a href="/public/agents">Overview</a><a href="/llms.txt">Docs list</a><a href="/llms-full.txt">Full docs</a><a href="/quickstart">Quickstart</a><a href="/maplibre">MapLibre / Mapbox</a><a href="/data">Data</a><a href="/airspace-types">Airspace types</a><a href="/auth">Auth</a><a href="/reference">All explorers</a><a href="/reference/public">Public API</a><a href="/reference/data">Partner API</a><a href="/reference/oauth">Sign-in (OAuth)</a> </nav> </details> <details class="article-mtoc"> <summary>On this page</summary> <nav aria-label="On this page"> <a href="#by-notam-item">By NOTAM item</a><a href="#not-in-the-record">Not in the record</a><a href="#finding-notams">Finding NOTAMs</a> </nav> </details> <div class="article-body docs-body"> <h1 id="notam-fields">NOTAM fields</h1>
+<p>A DYNAM NOTAM record has the same schema as an airspace record (see <a href="/public/records#notams">Record fields</a>). The NOTAM’s own fields are under <code>easyvfr</code> and <code>easyvfr.notam</code>. This page lists where each part of an ICAO NOTAM ends up.</p>
+<p>DYNAM data comes from PocketFMS and EUROCONTROL sources, under the <a href="https://docs.dynam.easyvfr.stream/public/terms">developer terms</a>, and you credit it with DYNAM’s own <a href="/public/attribution">attribution</a>.</p>
+<p><strong>Preview.</strong> Public v1 is a preview. New NOTAM fields come as additions.</p>
+<h2 id="by-notam-item">By NOTAM item</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>ICAO NOTAM</th><th>DYNAM record</th><th>Notes</th></tr></thead><tbody><tr><td>NOTAM id</td><td><code>_id</code>, such as <code>EHAAA012326</code></td><td>The NOTAM office, series, number and year in one id. Use it with <code>GET /notams/{id}</code>.</td></tr><tr><td>Series, number and year</td><td><code>easyvfr.notam.number</code>, such as <code>A0123/26</code></td><td>As pilots write it.</td></tr><tr><td>NOTAM office</td><td><code>easyvfr.notam.nof</code>, such as <code>EHAM</code></td><td></td></tr><tr><td>Type (NOTAMN, R, C)</td><td>Not published</td><td>Replacements and cancellations are already applied, so every record is a NOTAM in force or still to come. A replaced or cancelled NOTAM is no longer served: <code>GET /notams?id=</code> lists it in <code>missing</code>, and <code>GET /notams/{id}</code> answers <code>404</code>.</td></tr><tr><td>Q-line FIR</td><td><code>easyvfr.fir</code>, such as <code>EHAA</code></td><td></td></tr><tr><td>Q-code</td><td><code>easyvfr.notam.qCode</code>, such as <code>QRTCA</code></td><td></td></tr><tr><td>Q-line traffic and purpose</td><td>Not published</td><td>Traffic shows only as the <code>ifr-only</code> topic.</td></tr><tr><td>Q-line scope</td><td><code>easyvfr.scopes</code>: <code>aerodrome</code>, <code>en-route</code>, <code>nav-warning</code>, <code>checklist</code></td><td>Left out when none.</td></tr><tr><td>Q-line lower and upper limits, and Items F and G</td><td><code>lowerLimit</code>, <code>upperLimit</code> as <code>{ value, unit, referenceDatum }</code> (see <a href="/public/records#vertical-limits">Vertical limits</a>), and <code>easyvfr.lowerLimitText</code>, <code>easyvfr.upperLimitText</code> as published</td><td>The same fields an airspace has. The limits come from Items F and G, or from the Q-line when F or G is missing or is only a number. A limit that neither gives is left out.</td></tr><tr><td>Q-line coordinates and radius</td><td><code>easyvfr.bbox</code> for an area, or a point with a radius; <code>easyvfr.position</code> (<code>[lon, lat]</code>) for a point without one</td><td>Only an obstacle NOTAM (topic <code>obstacle</code>) has both. Its <code>position</code> is approximate. For a Q-line radius circle it is the Q-line coordinate, given to the whole minute, so rounding alone can put it about 0.7 NM from the obstacle. For an area PocketFMS draws as a polygon it is the centre of that area’s box, which can be further away. The exact position is often in Item E, which DYNAM doesn’t read yet. With <code>includeGeometry</code>, the record also has the NOTAM’s area in <code>geometry</code>, and <code>geometrySource</code> says whether it is PocketFMS’s drawing or a circle drawn from the Q-line: see <a href="/public/records#geometry">Geometry</a>.</td></tr><tr><td>Item A</td><td><code>easyvfr.notam.locations</code></td><td>The aerodrome(s) or FIR(s) the NOTAM is about.</td></tr><tr><td>Item B</td><td><code>easyvfr.validFrom</code></td><td>ISO 8601 UTC.</td></tr><tr><td>Item C</td><td><code>easyvfr.validUntil</code>, <code>easyvfr.permanent</code>, <code>easyvfr.estimated</code></td><td><code>permanent: true</code> for <code>PERM</code>, and for a NOTAM published without an end; <code>validUntil</code> is then left out. <code>estimated: true</code> for <code>EST</code>. A NOTAM with an estimated end stays in force until it is replaced or cancelled, so DYNAM returns it for up to 48 hours after <code>validUntil</code>. When <code>estimated</code> is <code>true</code> and <code>validUntil</code> is in the past, show that the estimated end has passed. In Live, those hours are an activation with <code>uncertain: true</code>: possible, not certain.</td></tr><tr><td>Item D</td><td><code>easyvfr.notam.itemD</code></td><td>The schedule as published. In Live, <code>easyvfr.dynamicAirspaceMapping.activations</code> has the intervals it gives in the requested window.</td></tr><tr><td>Item E</td><td><code>easyvfr.notam.itemE</code>, and <code>easyvfr.notam.itemEReadable</code></td><td><code>itemE</code> as EUROCONTROL publishes it. <code>itemEReadable</code> is PocketFMS’s reading copy: normal casing, with uncommon abbreviations, known navaids and location codes written out. It is the same text, not a summary, and is left out when there is none.</td></tr></tbody></table>
+<p>DYNAM also adds:</p>
+<ul>
+<li><code>easyvfr.format</code>: <code>area</code> (a graphical NOTAM, with <code>type: 99</code>), <code>point</code>, <code>airport</code>, or in Live <code>airspace</code> (a NOTAM that acts on a published airspace).</li>
+<li><code>easyvfr.topics</code>: <code>obstacle</code>, <code>obstacle-lights</code>, <code>navaid-unserviceable</code>, <code>trigger</code>, <code>ifr-only</code>, <code>uas</code> and <code>military</code>, derived by DYNAM.</li>
+<li><code>easyvfr.publishedAt</code>: when PocketFMS received the NOTAM. It is not the time the NOTAM was issued.</li>
+<li><code>easyvfr.links.map</code>: the NOTAM on the NOTAMbriefing.com map.</li>
+<li>In Live, <code>easyvfr.dynamicAirspaceMapping</code> holds the NOTAM’s <code>status</code> for the window and its <code>activations</code>.</li>
+</ul>
+<h2 id="not-in-the-record">Not in the record</h2>
+<ul>
+<li>The NOTAM type (NOTAMN, R or C) and the NOTAM it replaces or cancels: see Type in the table above.</li>
+<li>The time the NOTAM was issued. <code>easyvfr.publishedAt</code> is when PocketFMS received it.</li>
+<li>The Q-line traffic and purpose.</li>
+<li>The whole NOTAM as one text. Its parts are in their own fields.</li>
+<li>The NOTAM’s area, unless you ask for it with <code>includeGeometry</code> (see <a href="/public/records#geometry">Geometry</a>). Without it, records carry <code>easyvfr.bbox</code> or <code>easyvfr.position</code>, and areas come from <a href="/public/records#vector-tiles">map tiles</a>.</li>
+</ul>
+<h2 id="finding-notams">Finding NOTAMs</h2>
+<ul>
+<li><strong>By place:</strong> <code>POST /features/query</code> or <code>POST /briefings</code> with an <code>area</code>, such as a circle around an aerodrome, up to 100 records a page. An airport record also lists its NOTAMs in <code>easyvfr.notams</code> (see <a href="/public/records#airports">Airports</a>).</li>
+<li><strong>By id:</strong> <code>GET /notams/{id}</code>, or <code>GET /notams?id=</code> for up to 10 ids.</li>
+<li><strong>By text:</strong> <code>GET /notams?search=…</code> or <code>GET /search?q=…</code>.</li>
+</ul>
+<p>Every call counts toward the user’s <a href="/public#limits">fair-use limit</a>.</p> </div> <nav class="docs-pager" aria-label="Previous and next page"> <a href="/public/records"><span>Previous</span>Record fields</a> <a class="docs-pager__next" href="/public/flight-plans"><span>Next</span>Flight plans</a> </nav> </article> <aside class="article-toc" aria-label="On this page">  <b>On this page</b> <nav> <a href="#by-notam-item" data-toc-link="by-notam-item">By NOTAM item</a><a href="#not-in-the-record" data-toc-link="not-in-the-record">Not in the record</a><a href="#finding-notams" data-toc-link="finding-notams">Finding NOTAMs</a> </nav>  </aside> </main> </body> </html><script type="module">document.querySelectorAll(`.docs-body pre`).forEach(e=>{let t=document.createElement(`button`);t.type=`button`,t.className=`docs-copy`,t.textContent=`Copy`,t.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.innerText??``),t.textContent=`Copied`}catch{t.textContent=`Copy failed`}window.setTimeout(()=>t.textContent=`Copy`,2e3)}),e.append(t)});var e=[...document.querySelectorAll(`[data-toc-link]`)],t=e.map(e=>document.getElementById(e.dataset.tocLink??``)).filter(e=>e!==null);if(t.length>0&&`IntersectionObserver`in window){let n=t=>{e.forEach(e=>e.setAttribute(`aria-current`,String(e.dataset.tocLink===t)))};n(t[0].id);let r=new IntersectionObserver(e=>{let t=e.filter(e=>e.isIntersecting);t.length>0&&n(t[0].target.id)},{rootMargin:`-90px 0px -65% 0px`});t.forEach(e=>r.observe(e))}</script>
