@@ -73,7 +73,12 @@ jobs:
       - name: Playwright en three.js
         run: |
           pip install -q playwright==1.65.3
-          if [ "${{ matrix.form }}" = se ]; then python -m playwright install --with-deps webkit; else python -m playwright install --with-deps chromium; fi
+          # 25 dec: apt (--with-deps) duurde bij GitHub 19 tot 48 minuten, drie delen werden daardoor na 60 minuten afgebroken. Chromium heeft op deze runner geen extra pakketten nodig:
+          # eerst zonder, en alleen met pakketten als hij dan niet start. Elke poging hooguit 6 minuten.
+          B=chromium; [ "${{ matrix.form }}" = se ] && B=webkit
+          proef() { python -c "from playwright.sync_api import sync_playwright as s;p=s().start();p.$B.launch().close();p.stop()"; }
+          python -m playwright install $B && proef || for i in 1 2 3; do timeout 360 python -m playwright install --with-deps $B && proef && break; echo "poging $i mislukt"; done
+          proef
           if ! grep -q 'vendor/three' index.html; then mkdir -p .devenv && cd .devenv && echo '{"private":true}' > package.json && npm i -s three@0.160.0; fi
       - name: Suite
         env:
@@ -106,7 +111,9 @@ jobs:
       - name: Playwright en three.js
         run: |
           pip install -q playwright==1.65.3
-          python -m playwright install --with-deps chromium
+          proef() { python -c "from playwright.sync_api import sync_playwright as s;p=s().start();p.chromium.launch().close();p.stop()"; }
+          python -m playwright install chromium && proef || for i in 1 2 3; do timeout 360 python -m playwright install --with-deps chromium && proef && break; echo "poging $i mislukt"; done
+          proef
           if ! grep -q 'vendor/three' index.html; then mkdir -p .devenv && cd .devenv && echo '{"private":true}' > package.json && npm i -s three@0.160.0; fi
       - name: ${{ matrix.test }}
         run: python -u tools/e2e.py --forms desk -k ${{ matrix.test }}
