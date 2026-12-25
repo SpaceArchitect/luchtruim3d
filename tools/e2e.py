@@ -4450,13 +4450,14 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
         f1 = {'type': 'EAUP', 'geldigVan': N(van), 'geldigTot': N(tot), 'uitgegeven': '17/12/2026 15:16', 'opgehaald': opg, 'rsa': [{'rsa': ids[0], 'loFL': '000', 'hiFL': '065', 'loFT': '', 'hiFT': '', 'wef': '08:00', 'til': '16:00'}]}
         f2 = {'type': 'EUUP', 'geldigVan': N(van), 'geldigTot': N(tot), 'uitgegeven': '18/12/2026 13:03', 'opgehaald': opg, 'rsa': [{'rsa': ids[1] + 'Z', 'loFL': '030', 'hiFL': '095', 'loFT': '', 'hiFT': '', 'wef': '13:30', 'til': '23:00'}, {'rsa': 'EHONBEKEND9', 'loFL': '000', 'hiFL': '100', 'loFT': '', 'hiFT': '', 'wef': '00:00', 'til': '23:59'}]}
         return {'aup/latest.json': {'opgehaald': opg, 'bestanden': ['aup/a.json', 'aup/b.json']}, 'aup/a.json': f1, 'aup/b.json': f2}
+    zet = {'files': None}  # 25 dec (testpoort desk en p7): steeds unroute + route terwijl er nog een verzoek liep gaf op een trage runner 'Route is already handled'. Nu één route, alleen de inhoud wisselt.
+    async def h(route):
+        files = zet['files']; k = route.request.url.split('/data/aup/')[1].split('?')[0]
+        if files is None or k not in files: await route.fulfill(status=404, body='')
+        else: await route.fulfill(status=200, content_type='application/json', body=_j.dumps(files[k]))
+    await a.pg.route('**/data/aup/**', h)
     async def open_with(files, extra='&aup=1'):
-        await a.pg.unroute('**/data/aup/**')
-        async def h(route):
-            k = route.request.url.split('/data/aup/')[1].split('?')[0]
-            if files is None or k not in files: await route.fulfill(status=404, body='')
-            else: await route.fulfill(status=200, content_type='application/json', body=_j.dumps(files[k]))
-        await a.pg.route('**/data/aup/**', h)
+        zet['files'] = files
         await a.pg.goto(base + sep + extra.lstrip('&')); await a.wait(2500); await a.frames(3)
         if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
         return await a.ev("(ids)=>{const v=window.__vfr,o={st:v.AUP.st};for(const id of ids){const f=v.LAYERS.find(g=>g.ident===id);o[id]=[v.sondeOne(f),!!f.aupNo,f.meshes.some(m=>m.visible)];v.showInfo([f]);o[id].push(document.getElementById('info').textContent)}return o}", ids)
