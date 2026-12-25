@@ -4308,6 +4308,21 @@ async def d_route_in_beeld(a):  # UX-ronde 24 dec (4 van 4 routetesters): geen p
     ok(not mis, f"'Wat doe je?' niet bereikbaar: {mis[:3]}")
 EXTRA_DET.append(('route kiezen en overzicht: steden, lijn en eindpunten in beeld', d_route_in_beeld))
 
+async def d_omweg_neem(a):  # #169 (spelers 24 dec): de blauwe omweg kon je niet overnemen; 'Kan het zonder klaring?' stond er ook zonder klaringsgebied; 'Vorige route' vergat hoogte en toestel.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); n = 0
+    zet = "([p,alt,ac])=>{const v=window.__vfr;v.rbClose();v.RB.alt2=null;v.RB.alt=alt;v.RB.ac=ac;v.RB.pts=p.map(q=>v.proj(...q));v.rbShow();const t=document.querySelector('#rb').innerText,w=v.RB.res;return {vraag:/zonder klaring\\?/.test(t),clr:w.items.some(i=>i.kind==='clr'),bad:w.bad.length,knop:!!document.getElementById('rbDetour')}}"
+    for p, alt, ac in (([[4.34, 51.83], [4.76, 52.0]], 1000, 'motor'), ([[6.33, 52.4], [5.94, 52.2]], 1000, 'motor'), ([[5.71, 51.9], [6.06, 52.06]], 1000, 'motor'), ([[4.7, 51.7], [5.06, 51.42]], 1000, 'motor')):
+        r = await a.ev(zet, [p, alt, ac]); ok(not r['vraag'] or r['clr'], f"vraagt 'zonder klaring?' zonder klaringsgebied: {p} {r}"); ok(not r['knop'] or r['bad'], f'omweg aangeboden zonder conflict: {p}')
+        if not r['knop'] or not await a.visible('#rbDetour'): continue  # op 320 px staat deze regel niet in de lade
+        await a.hit('#rbDetour'); await a.settle(); await a.frames(3)
+        if not await a.visible('#rbNeem'): continue
+        await a.hit('#rbNeem'); await a.wait(400); await a.settle(); n += 1
+        q = await a.ev("()=>{const v=window.__vfr;return {n:v.RB.pts.length,bad:v.RB.res.bad.length,t:v.rbVerdict().t,alt2:!!v.RB.alt2}}"); ok(q['bad'] == 0 and 2 <= q['n'] <= 12 and not q['alt2'], f'overgenomen omweg is niet vrij: {p} {q}')
+    ok(n >= 2 or a.form == 'se', 'te weinig omwegen om over te nemen: ' + str(n))
+    await a.ev("()=>{const v=window.__vfr,s=document.getElementById('rbAlt');s.value='2500';s.dispatchEvent(new Event('change',{bubbles:true}));v.rbClose();v.RB.alt=1000;v.RB.ac='glider';v.rbStart()}"); await a.frames(2); await a.hit('#rbLast'); await a.frames(2)
+    ok(await a.v("v.RB.alt===2500&&v.RB.ac==='motor'"), "'Vorige route' vergeet hoogte of toestel")
+EXTRA_DET.append(('omweg overnemen (#169)', d_omweg_neem))
+
 async def d_review_24dec(a):  # losse review PR 213: vijf klassen die groene tests misten
     r = await a.ev("""()=>{const v=window.__vfr,o=[];for(const f of v.LAYERS.filter(q=>q.layer==='P')){const t=v.warnText(f,'Over 2 km',{x:f.lp[0],n:f.lp[1]});if(!/ruim boven/.test(t))continue;const g=v.governing(v.applies(v.featsAt(...f.lp),f.hi+300));if(g&&(g.cls==='A'||v.needsClr(g)))o.push(f.ident+' '+f.name+' -> '+g.name+' klasse '+g.cls);}
       return {o,p29:/ruim boven/.test(v.warnText(v.LAYERS.find(q=>q.ident==='EHP29'),'x',{})),p26:/ruim boven/.test(v.warnText(v.LAYERS.find(q=>q.ident==='EHP26'),'x',{}))}}""")
