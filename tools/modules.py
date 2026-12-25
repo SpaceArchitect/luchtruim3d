@@ -4,7 +4,7 @@
     python tools/modules.py --write   # na elke wijziging in js/: versies in de importmap bijwerken
 Waarom een versie (?v=): GitHub Pages laat een browser bestanden ±10 minuten bewaren. Zonder versie kan een verse index.html
 een oude module krijgen, en dan start de app niet. De versie is een hash van de inhoud, dus alleen een gewijzigde module wordt opnieuw opgehaald.
-Afspraken: een module kent geen DOM en geen toestand van de app, haalt andere modules op met 'app/<naam>' (nooit './x.js': dat laadt hem dubbel),
+Afspraken: een module kent geen DOM en geen toestand van de app (gebaren.js luistert alleen naar het canvas dat hij krijgt), haalt andere modules op met 'app/<naam>' (nooit './x.js': dat laadt hem dubbel),
 en gebruikt geen await op het hoogste niveau (WebKit)."""
 import glob, hashlib, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
