@@ -1,29 +1,24 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 24 dec 2026.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 25 dec 2026.*
 
-## Live sinds 24 dec
-- **AIRAC 24 dec**, twee keer los getoetst tegen de AIP. Fouten die eruit zijn:
-  - luchtruim dat ontbrak: klasse A boven Zeeuws-Vlaanderen, klasse C bij Eijsden, het dronegebied Meppel–Zwolle
-  - militaire gebieden die alleen via NOTAM actief worden, kregen 'lijkt vrij'
-  - de quiz zei bij klasse A 'eerst klaring vragen'; daar mag je als VFR-vlieger nooit in
-  - een lierkabel telt nu tot 1 NM rond het veld
-- **Hoge obstakels** uit de AIP: de app waarschuwt voor torens, masten en windparken op je hoogte (de toren van Lopik is 1234 ft)
-- **VFR-meldpunten** van zeven velden (was alleen Eindhoven)
-- **Labels** staan nooit meer half buiten beeld · de sombrero blijft tot je weer 5× tikt
-- Eerder die nacht: Efteling op ware grootte, leerdoel past bij je route
-
-## Klaar, maar nog niet live
-- **[PR 213](https://github.com/SpaceArchitect/luchtruim3d/pull/213)**: alles van vandaag plus de UX-ronde. Wacht op een volledige groene testronde; jouw ja is er.
-- **[Preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-x5yozv/index.html)** · uitkomst van de 42 spelers: `docs/ONTWERP-88b.md`
-- Nog af te maken: namen bij torens en molens tijdens het vliegen, en molens op hun echte hoogte
+## Live sinds 25 dec
+- **Alles uit PR 211, 212 en 213** in één keer:
+  - Begin hier → Eerste vlucht, en missies met zijwind
+  - sonde per hoogtelaag, met steeds dezelfde volgorde: klaring, transponder, let op
+  - kaart bedienen zoals Google Maps
+  - 'Wat is er veranderd?' na een nieuwe AIRAC
+- **Fouten uit twee losse AIP-controles**, hersteld:
+  - drie windparken stonden te laag, bij Reusel 587 in plaats van 922 ft, waardoor de app te laat waarschuwde
+  - briefing en quiz: militaire gebieden, klasse A naast je route, vliegen buiten de daglichtperiode, vliegplan in de CTR's
+- **Nieuw uit de AIP**: 15 gasstations waar je beter niet overheen vliegt (ENR 5.3)
+- **Namen bij torens en molens** blijven in beeld · een blauwe omweg kun je overnemen als route
 
 ## Wacht op jou
-- **Terlet op je telefoon**: [met teller](https://raw.githack.com/SpaceArchitect/luchtruim3d/claude/nifty-hopper-x5yozv/index.html?fps=1&missie=terlet). Nog schokkerig? Schermafbeelding van de cijfers
-- **Zweefvliegtuig** zakt niet vanzelf; alle instructeurs onder de spelers vielen erover. Een vaste daalsnelheid toevoegen?
-- **Efteling**: blikvangers groter of zo laten?
-- **Kijk op je telefoon**: bomen bij ×30, en de doelcirkel bij Reusel
+- **Bekijk [luchtruim3d.nl](https://luchtruim3d.nl) op je telefoon**, liefst in een privévenster: Begin hier → Eerste vlucht. Vergelijken? De uitkomst van de 42 testspelers staat in `docs/ONTWERP-88b.md`
+- **[Terlet](https://luchtruim3d.nl/?fps=1&missie=terlet)**: nog schokkerig? Stuur een schermafbeelding van de cijfers
+- **Keuzes**: moet het zweefvliegtuig vanzelf zakken? · blikvangers van de Efteling groter?
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
 
 ## Onderweg
-- **[PR 212](https://github.com/SpaceArchitect/luchtruim3d/pull/212)** van Boyd: refactoring, eerste zes modules. AIP-toets akkoord; kan samengevoegd worden na PR 213
+- **[PR 216](https://github.com/SpaceArchitect/luchtruim3d/pull/216)** van Boyd: tweede stap van het opsplitsen van de code; nog een concept
