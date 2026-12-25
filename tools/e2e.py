@@ -5244,6 +5244,24 @@ async def d_sea_city(a):  # #173 (Chris 25 dec): bij Vlissingen lag de zee over 
     ok(os.path.getsize(os.path.join(ROOT, 'data', 'zee.txt')) < 60000, 'data/zee.txt te groot voor een telefoon')
 EXTRA_DET.append(('geen zee over de stad, geen droge zeearm (#173)', d_sea_city))
 
+async def d_route_kleuren(a):  # #169 (spelers 24 dec): de lijn is groen, oranje of rood zonder uitleg, en het kniebord zwijgt over een TRA op je lijn. Klassen: (1) legenda = precies de kleuren die getekend zijn;
+    # (2) elk TRA/TSA/R/D-gebied op de lijn staat bij 'vóór vertrek checken', en zonder zo'n gebied staat die regel er niet; (3) alles past in de lade.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); gezien = set()
+    tra = await a.ev("()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.layer==='TRA'&&f.lo<=2000&&f.hi>=2500&&v.inNL(...f.lp))||v.LAYERS.find(f=>['TRA','TSA','R'].includes(f.layer)&&f.lo<=3000&&f.hi>=1500&&v.inNL(...f.lp));if(!f)return null;const g=(x,n)=>{const a=v.proj(5,52),b=v.proj(6,53);return [5+(x-a[0])/(b[0]-a[0]),52+(n-a[1])/(b[1]-a[1])]};const [x,n]=f.lp;return [[g(x-6,n),g(x+6,n)],Math.max(1000,Math.ceil(f.lo/500)*500+500)]}")
+    ok(tra, 'geen TRA, TSA of R gevonden om door te vliegen')
+    for p, alt in (tra, ([[4.7, 51.7], [5.06, 51.42]], 1000), ([[4.776, 51.572], [5.86, 51.84]], 2000), ([[6.33, 52.4], [6.36, 52.42]], 1500), ([[5.2, 51.72], [5.75, 51.72]], 3000)):
+        r = await a.ev("""([p,alt])=>{const v=window.__vfr;v.rbClose();v.RB.alt2=null;v.RB.alt=alt;v.RB.ac='motor';v.RB.pts=p.map(q=>v.proj(...q));v.rbShow();
+          const rgb=c=>{const h=c.getHexString();return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)).join()},L=new Set(v.RB.objs.filter(m=>m.renderOrder===1601&&!m.userData.grond).map(m=>rgb(m.material.color)));
+          const q=[...document.querySelectorAll('#rb .gleg i')].map(e=>getComputedStyle(e).backgroundColor.replace(/[^0-9,]/g,'')),rb=document.getElementById('rb'),o={lijn:[...L].sort(),leg:q.sort()};
+          o.over=[...rb.querySelectorAll('.gleg,.gnav')].filter(e=>e.offsetParent).some(e=>{const a=e.getBoundingClientRect(),b=rb.getBoundingClientRect();return a.bottom>b.bottom+1||a.right>b.right+1});
+          o.zicht=[...rb.querySelectorAll('.gleg span')].filter(e=>{if(!e.offsetParent)return false;const a=e.getBoundingClientRect(),h=document.elementFromPoint(a.left+a.width/2,a.top+a.height/2);return h&&(h===e||e.contains(h))}).length;o.deel=rb.getBoundingClientRect().height/innerHeight;
+          o.mil=[...new Set(v.RB.res.items.filter(i=>i.kind==='warn'&&i.f&&['TRA','TSA','R','D'].includes(i.f.layer)).map(i=>i.f.ident))];v.gGoto(v.G.S.length,true);const e=rb.querySelector('.gvoor');o.voor=e?e.innerText:'';return o}""", [p, alt])
+        ok(r['lijn'] == r['leg'], f'legenda {r["leg"]} is niet wat er getekend is {r["lijn"]} ({p})'); ok(not r['over'], f'lade loopt over: {p}')
+        ok(a.form == 'p7l' or r['zicht'] == len(r['leg']), f'legenda niet te zien op {a.form}: {r["zicht"]} van {len(r["leg"])}'); ok(a.form in ('desk', 'p7l') or r['deel'] <= .334, f'lade te hoog: {r["deel"]:.2f}')
+        ok(bool(r['mil']) == bool(r['voor']) and all(m in r['voor'] for m in r['mil'][:4]), f"vóór vertrek checken klopt niet: {r['mil']} / {r['voor']!r}"); gezien.add(bool(r['mil'])); await a.shot(f'route_kleuren_{alt}')
+    ok(gezien == {True, False}, f'routes te eenzijdig: {gezien}')
+EXTRA_DET.append(('route: legenda en vóór vertrek checken (#169)', d_route_kleuren))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
