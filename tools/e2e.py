@@ -6347,12 +6347,12 @@ async def fuzz(a, seed, steps):
         except Fail as e:
             raise Fail(f'seed {seed} stap {i} na [{" | ".join(log[-4:])}]: {e}')
 
-def k_past(k, name, fn): return not k or any(d.strip().lower() in name.lower() or d.strip() in fn for d in k.split('|') if d.strip())  # 25 dec: 'a|b' = een van beide, zoals CLAUDE.md het al schreef
+def k_past(k, name, fn): return not k or any(fn == d.strip()[1:] if d.strip().startswith('=') else d.strip().lower() in name.lower() or d.strip() in fn for d in k.split('|') if d.strip())  # 25 dec: 'a|b' = een van beide, zoals CLAUDE.md het al schreef
 
 async def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--seed', type=int, default=None); ap.add_argument('--forms', default='desk,p7,p7l,se')
     ap.add_argument('--only', default=''); ap.add_argument('--steps', type=int, default=40)
-    ap.add_argument('-k', default='', help='alleen tests waarvan de naam deze tekst bevat; a|b = een van beide')
+    ap.add_argument('-k', default='', help='alleen tests waarvan de naam deze tekst bevat; a|b = een van beide, =d_naam = precies die test')
     ap.add_argument('--quick', action='store_true', help='smoke op desk+p7 (snelle check per commit)')
     ap.add_argument('--shard', default='', help='i/n: alleen elke n-de test vanaf i (CI draait shards parallel)')
     ap.add_argument('--skip-logic', action='store_true', help='sla de zware vormonafhankelijke tests over (CI draait die als eigen job)')
