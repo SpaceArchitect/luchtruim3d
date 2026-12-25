@@ -387,11 +387,13 @@ body.sondeV:not(.flying) #tape{display:none}
 @media (max-width:700px) and (orientation:portrait){#loc:has(.udpx){white-space:normal;line-height:1.4}#loc .udpx{display:inline-block;min-height:24px}}/* #81 (Christian 21 dec, A55): 'buiten U…' afgekapt, terwijl je erop moet kunnen tikken → tweede regel */</style>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/three.module.min.js","three/addons/":"./vendor/three-0.160.0/addons/",
 "app/geo":"./js/geo.js?v=9e8061dd",
-"app/tijd":"./js/tijd.js?v=a0dc8171",
+"app/tijd":"./js/tijd.js?v=9aee5662",
 "app/aip":"./js/aip.js?v=099a23eb",
 "app/missies":"./js/missies.js?v=e39be9c9",
 "app/notam":"./js/notam.js?v=37706814",
-"app/voortgangscode":"./js/voortgangscode.js?v=fa4c295d"
+"app/voortgangscode":"./js/voortgangscode.js?v=fa4c295d",
+"app/regels":"./js/regels.js?v=57af2a9b",
+"app/gebied":"./js/gebied.js?v=392177ff"
 }}</script>
 </head>
 <body class="welcome">
@@ -505,11 +507,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {LON0,LAT0,KX,KY,FT,proj,BBOX,decode,area,clipBox,insideRing,segDist} from 'app/geo';
-import {DAYS,perMinuut,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive} from 'app/tijd';
+import {DAYS,zetKlok,localTime,perMinuut,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive} from 'app/tijd';
 import {EXCL,AIPINFO,HRS_TXT,TMA_WK,tmaWk,TMZ_OFF,LE_APP,LE_HRS,LE_MIL,isInfo,MIL_ATC,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
 import {MISSIONS} from 'app/missies';
 import {ntVal,ntNow,ntSched,ntLang} from 'app/notam';
-import {SET_IDS,SET_K,pgEncode,pgDecode} from 'app/voortgangscode';
+import {pgEncode,pgDecode,SET_IDS,SET_K} from 'app/voortgangscode';
+import {contains,MEM,memTxt,isMil,AUP_ID,viaNotam,typeKey,CTRL,governing,needsClr,exOn,applies,effLo,rtAdvice,R_AIP,R_WHEN,rNu,rTxt,VFR_BAN,rmzLive,tmzTxt} from 'app/regels';
+import {VFR_TA,vfrLvl,fmtAlt,tc,unitS,rtLine,rtButton,waarschuwing,laagKl,lagenVan,laagDoe,laagNaam,rij,laagRijen,blok,gebiedBlok,GK,overKm,meldBlok,laagH,HGT,hgPag,hgWanneer,terreinBlok,obBlok} from 'app/gebied';
+zetKlok(appTijd);/* alle modules rekenen met de gekozen tijd */
 /* #153 (idee Christian 22 dec): bolling van de aarde, alleen vliegend; standaard aan (Christian 22 dec), ?bol=0 = plat. Alles wat getekend wordt zakt met d²/14669 km (straal incl. refractie, zelfde als de
    3,83·√h-regel van de labels) × de hoogteschaal: grond, objecten, luchtruim én labels buigen samen, dus er ontstaat een echte horizon en wat erachter ligt zakt weg. Eén ingreep in het gedeelde
    projectiestuk van de shaders; de waarde is een gedeelde array (three.js kopieert die niet per materiaal). Met ?bol=0 verandert er geen teken aan de shaders. */
@@ -949,12 +954,6 @@ function update(){try{if(HGSEL){HGSEL.visible=!!selHg;if(selHg){const g0=selHg.g
   }
   document.getElementById('exagVal').textContent=EXAG+'×';
 }
-/* #47 (5 dec, AIP ENR 1.7 §1.1/§3.2/§3.4, AIRAC 12-2026): transitiehoogte VFR = 3500 ft in de hele Amsterdam FIR (IFR 3000 ft; was hier 3000). Boven 3500 ft kruist VFR op een FL bij de magnetische koers:
-   000–179° FL055, 075, 095 …; 180–359° FL045, 065, 085 … (FL035 ligt onder de TL, die ≥ 4000 ft is). Vereenvoudigd: ware koers (variatie ±2°) en hoogte = FL (QNH 1013). */
-const VFR_TA=3500;
-function vfrLvl(alt,hdg){if(alt<=VFR_TA+100)return '';const b=hdg%360<180?5500:4500,f=x=>String(x/100).padStart(3,'0');if(alt<b-150)return 'FL'+f(b);
-  const lo=b+Math.floor((alt-b)/2000)*2000;return alt-lo<=150||lo+2000-alt<=150?'':'FL'+f(lo)+'/'+f(lo+2000);}
-const fmtAlt=a=>{a=Math.floor(a/50)*50;return a>VFR_TA?'FL'+String(Math.floor(a/100)).padStart(3,'0')+' ('+a+' ft)':a+' ft';};
 
 // ---------- UI ----------
 const tg=document.getElementById('toggles');
@@ -1642,36 +1641,18 @@ function nearBuilt(x,n){if(builtUp(x,n))return true;for(let k=0;k<8;k++){const b
 const gndFt=(x,n)=>{const h=Math.max(terrM0(x,n),terrM0(x+.6,n),terrM0(x-.6,n),terrM0(x,n+.6),terrM0(x,n-.6))*3.281;return h<100?0:h;};
 const LAND_KM=1.2,lowTown=(x,n,a,g,extra=0)=>a<2200&&(a<1000||a<1000+gndFt(x,n))&&!(g&&Math.hypot(g[0]-x,g[1]-n)<LAND_KM+extra)&&nearBuilt(x,n);
 function featsAt(x,n){return LAYERS.filter(f=>f.active!==false&&f.rings.some(r=>x>=r.bb[0]&&x<=r.bb[2]&&n>=r.bb[1]&&n<=r.bb[3]&&insideRing([x,n],r)));}
-const contains=(f,alt)=>alt>=f.lo&&alt<f.hi;
-/* 24 dec: soorten die in de data één laag delen, maar volgens de AIP iets anders zijn */
-/* 24 dec: 'Memorial TSA' (AIP ENR 2.2 §7): herdenkingen, geen militaire oefeningen. De app noemde ze militair en zei bij een leeg EAUP 'lijkt vrij'; ze staan daar niet in. Tijden lokaal (zomertijd); [wanneer, ook via NOTAM]. */
-const MEM={EHTSA16A:'4 mei van 18:55 tot 21:30',EHTSA16B:'4 mei van 19:58 tot 20:04',EHTSA17:'4 mei van 14:00 tot 15:00',EHTSA18:'4 mei van 19:30 tot 20:30',EHTSA19:'4 mei van 19:10 tot 20:40',EHTSA20:'15 augustus van 19:00 tot 23:00',EHTSA21:'4 mei van 19:00 tot 21:00',EHTSA22:'4 oktober van 18:00 tot 19:00',EHTSA23:'de laatste zondag van mei',EHTSA24:'4 mei en rond 1 juli',EHTSA27:'Veteranendag, de laatste zaterdag van juni',EHTSA28:'de eerste zaterdag van september'};
-const memTxt=id=>`Herdenking: verboden op ${MEM[id]}${['EHTSA20','EHTSA22'].includes(id)?'':['EHTSA23','EHTSA24','EHTSA27','EHTSA28'].includes(id)?'; tijden via NOTAM':'; andere dagen via NOTAM'} (AIP ENR 2.2).`,isMil=f=>(f.layer==='TRA'||f.layer==='TSA')&&!MEM[f.ident]&&f.ident!=='EHTSA67';
-/* ENR 5.2 per gebied: 10A, 10B, 12, 12A, 15, 15A 'AUP/UUP or NOTAM outside defined period' (MON-THU 0700-2300, FRI 0700-1600 UTC, zomer een uur eerder), 80 'AUP/UUP or NOTAM'; de rest alleen 'Activated by NOTAM' */
-const AUP_ID=/^EHTRA(10A|10B|12A?|15A?|80)$/,viaNotam=f=>isMil(f)&&/^EH/.test(f.ident)&&!AUP_ID.test(f.ident);
-const typeKey=f=>MEM[f.ident]?'MEM':f.ident==='EHTSA67'?'UASN':viaNotam(f)?'MILN':/^EHAASFLA/.test(f.ident)?'SFLA':f.layer==='LFA'&&!/^EHSLFAG/.test(f.ident)?'LFAD':/^EHBDATZ/.test(f.ident)?'ATZB':f.layer;
+
 const NL_RINGS=DATA.nl.trim().split(';').map(s=>decode(s).map(([lo,la])=>proj(lo,la)));
 const inNL=(x,n)=>NL_RINGS.some(r=>insideRing([x,n],r));
-const CTRL=['CTR','TMA','CTA'];
-// welk gecontroleerd luchtruim "geldt": CTR gaat voor; anders het kleinste (meest lokale) TMA/CTA
-function governing(list){const c=list.filter(f=>CTRL.includes(f.layer)&&f.cls);if(!c.length)return null;
-  const ctr=c.filter(f=>f.layer==='CTR');const pool=ctr.length?ctr:c;return pool.slice().sort((a,b)=>a.size-b.size)[0];}
-const needsClr=f=>f&&['A','B','C','D'].includes(f.cls);
 
 // ---------- AIP-regels (AIRAC 11-2026, eAIP LVNL ENR 1.4 / 1.6 / 2.1 / 2.2) ----------
-
-/* ENR 5.5: Malden Area bestaat alleen 'FRI 1600 (1500)-MON 0800 (0700), HOL H24' = vr 17:00 t/m ma 09:00 lokaal; doordeweeks geldt TMZ D daar dus gewoon (tot 24 dec: altijd uitgezonderd) */
-const maldenOn=t=>!!t.hol||t.dow===6||t.dow===0||(t.dow===5&&t.min>=17*60)||(t.dow===1&&t.min<9*60),exOn=g=>g.ident!=='EHAAGLD087'||maldenOn(localTime());
-const excludedBy=(f,list,alt)=>(EXCL[f.ident]||[]).map(id=>list.find(g=>g.ident===id&&contains(g,alt)&&exOn(g))).find(Boolean);
-const applies=(list,alt)=>list.filter(f=>contains(f,alt)&&!excludedBy(f,list,alt));
-function effLo(f,col){let lo=f.lo;for(let k=0;k<4;k++){const ex=(EXCL[f.ident]||[]).map(id=>col.find(g=>g.ident===id&&contains(g,lo)&&exOn(g))).find(Boolean);if(!ex)break;lo=ex.hi;}return lo<f.hi?lo:null;}
 
 let TIMEMODE=(E2E&&(/[?&]t=(wkday|weekend)/.exec(location.search)||[])[1])||'now';// testharnas: vast tijdstip, anders hangt de uitslag van de klok af
 let CUSTOM={dow:6,min:14*60};
 
 /* #49b (5 dec): ballon ook alleen binnen de UDP: nacht-VFR mag alleen voor vliegtuigen, helikopters, luchtschepen en TMG's (AIP ENR 1.2 §1.2, AIRAC 12-2026); afgeleid, vereenvoudigd */
 const udpOnly=()=>ACTYPE==='glider'||ACTYPE==='balloon',UDP_SUB={glider:'Zweefvliegen alleen tussen zon op −15 min en zon onder +15 min (AIP ENR 1.2, GEN 2.7)',balloon:'Ballonvaren alleen tussen zon op −15 min en zon onder +15 min: nacht-VFR is er niet voor ballonnen (afgeleid uit AIP ENR 1.2 §1.2, GEN 2.7)'};
-function localTime(){if(TIMEMODE==='custom')return {dow:CUSTOM.dow,min:CUSTOM.min,hol:CUSTOM.hol?'feestdag':'',label:DAYS[CUSTOM.dow]+' '+hm(CUSTOM.min)+(CUSTOM.hol?' feestdag':'')};
+function appTijd(){if(TIMEMODE==='custom')return {dow:CUSTOM.dow,min:CUSTOM.min,hol:CUSTOM.hol?'feestdag':'',label:DAYS[CUSTOM.dow]+' '+hm(CUSTOM.min)+(CUSTOM.hol?' feestdag':'')};
   if(TIMEMODE==='wkday')return {dow:2,min:10*60,label:'di 10:00'};
   if(TIMEMODE==='weekend')return {dow:6,min:14*60,label:'za 14:00'};
   return {...perMinuut('nu',localNu)};}
@@ -1709,19 +1690,7 @@ function applyTime(){const t=localTime();const wk=t.dow>=1&&t.dow<=5&&!t.hol;
   if(changed&&typeof build==='function'){build();}
   if(LSM)lmRender();}
 let TIMELABEL='';
-/* RT per blok (BACKLOG P3, 28 nov): wat je op de radio en met de transponder doet. CTR = klaring, RMZ = tweewegcontact zonder klaring,
-   TMZ = transponder (SERA.6005); eenheden/frequenties uit AIPINFO (eAIP); EHEH: CTR = eerst Tower, TMA oversteken = Arrival (AD 2.17/2.18, geverifieerd 28 nov). Vereenvoudigd. */
-/* AD 2.22: 'All VFR flights within the … CTR shall submit a flight plan' */
-const CTR_FPL=['EHAM','EHRD','EHBK','EHGG','EHLE','EHEH'];
-function rtAdvice(f){const i=AIPINFO[f.ident],u=i&&i.freq?`<b>${i.unit.replace(/\s*\(.*\)/,'')} ${i.freq}</b>`:'de verkeersleiding (zie AIP)';
-  if(f.layer==='CTR'){if(f.active===false)return f.viaRmz?`Toren dicht, dus RMZ: vóór binnenvliegen oproepen bij <b>${f.viaRmz.unit} ${f.viaRmz.freq}</b> en tweewegcontact houden. Een klaring is niet nodig.`:'Nu niet actief.';
-    if(f.ident==='EHAM')return `Het advies is: mijd deze CTR. Toch erin? Vooraf een vliegplan (niet via de radio), transponder (mode S) aan en minstens 2 minuten vóór de grens klaring vragen bij ${u} (AD 2 EHAM 2.22).`;
-    return `Minstens 2 minuten vóór de grens oproepen bij ${u}: roepnaam, type, van, naar, positie, hoogte, route. Pas naar binnen met klaring; lees die terug.${f.ident==='EHEH'?' Transponder (mode S) is hier verplicht (AD 2 EHEH 2.22).':''}${CTR_FPL.some(q=>f.ident.startsWith(q))?' Vliegplan verplicht.':''}`;}
-  if(f.layer==='RMZ')return `Vóór binnenvliegen oproepen bij ${u} en tweewegcontact houden. Een klaring is niet nodig.`;
-  if(f.layer==='TMZ')return tmzTxt(f);/* 24 dec: zei hier 'mode A+C of S' en 7000, ook in de TMZ Schiphol Area; ENR 2.2 eist mode S, ENR 1.2 §4.2 code 7020 */
-  if(f.layer==='TMA'||f.layer==='CTA'){if(f.cls==='A')return 'VFR mag hier niet in: blijf eronder.';if(/[BCD]/.test(f.cls||'')&&i&&isInfo(i.unit))return `Klaring nodig van de ${MIL_ATC}, niet van Info. Aanvragen via ${u}, ${milNight(localTime())?'’s nachts 10 minuten vooraf':'vóór de grens'}. Of blijf eronder.`;if(/[BCD]/.test(f.cls||''))return `Oversteken alleen met een klaring van ${u}; oproepen vóór de grens en de klaring teruglezen. Of blijf eronder.`;if(f.cls==='E')return 'Geen klaring nodig. Uitluisteren is verstandig (advies).';}
-  if(f.layer==='P')return 'Nooit in, ook niet met radiocontact.';
-  return '';}
+
 /* #48 (4 dec): dezelfde 'Wat doe je'-tekst als in het sondepaneel ook in de naderingsmelding (één bron: rtAdvice). Zonder advies: alleen de frequentieregel. */
 function rtNote(f){const a=rtAdvice(f),i=AIPINFO[f.ident];return a?`<br><span class="rtadv">📻 ${a}</span>${i&&i.unit&&!i.freq?rtLine(i):''}`:rtLine(i);}
 function radioLine(f){const i=AIPINFO[f.ident];if(!i)return '';return `Radio: <b>${i.unit} ${i.freq}</b> · ${/^Dutch MIL/.test(i.unit)&&i.hrsTxt===LE_HRS&&!leOpen(localTime())?'Lelystad Arrival is nu dicht ('+i.hrsTxt+')':i.shut?i.shut+' is nu dicht ('+(i.hrsTxt||HRS_TXT[i.hrs])+')':i.hrsTxt||HRS_TXT[i.hrs]||"tijden: zie AIP"}.${i.note?' '+i.note:''}`;}
@@ -1745,20 +1714,10 @@ const START=(()=>{const [x,n]=proj(5.137,51.486);return {x,n,alt:1000,hdg:20};})
 const PLANE={...START,bank:0,pitch:0,vs:0,heat:0};/* #49a: vs/heat = ballon-traagheid (fractie van de max. stijgsnelheid) */
 const SEEN=new Map(),WARNED=new Set(),REFUSED=new Set(),REFW=new Set(),WARN_LAYERS=['P','R','PJA','UAS','TRA','TSA'];let TAKEOFF_ASKED=false,TO_WAIT=false;
 
-/* 23 dec: elk beperkt gebied (R) met zijn tijden uit ENR 5.1 (gelezen AMDT 13-2026). De sonde zei bij 16 gebieden alleen 'zie AIP', ook bij Oldebroek (EHR3: H24 verboden), en de melding zei 'nu actief' bij gebieden die alleen via NOTAM
-   actief worden. h = altijd · m = ma–do 08–24, vr 08–17 · w = ma–vr 08–17 · u = ma–vr binnen de UDP, niet op HOL · n = alleen via NOTAM; hoofdletter = daarbuiten ook via AUP/UUP. Tijden lokaal (zomer en winter gelijk). */
-const R_AIP={EHR3:'h',EHR3A:'m',EHR3B:'M',EHR4:'m',EHR4A:'M',EHR4B:'m',EHR4C:'m',EHR4D:'m',EHR4E:'M',EHR4F:'m',EHR8:'m',EHR8A:'M',EHR9:'m',EHR61:'m',EHR62:'m',EHR63:'m',EHR65:'w',EHR66:'u',EHR2:'n',EHR2A:'n',EHR2B:'n',EHR2C:'n',EHR49:'n',EHR64:'n',EHR68:'n',EHR89:'n',EHSUP28:'s',
-  EHD06:'M',EHD07:'M',EHD08:'M',EHD09:'M',EHD018:'M',EHD41D:'M',EHD41A:'n',EHD41B:'n',EHD41C:'n'},/* D-gebieden boven zee: ENR 5.1 'Prohibited when activated, unless permission' */
-  R_WHEN={s:'ma–do, dag en nacht',m:'ma–do 08:00–24:00 en vr 08:00–17:00',w:'ma–vr 08:00–17:00',u:'ma–vr binnen de daglichtperiode (UDP), niet op feestdagen'};
-function rNu(id,t=localTime()){const k=(R_AIP[id]||'').toLowerCase(),wk=t.dow>=1&&t.dow<=5;return k==='h'?true:k==='s'?t.dow>=1&&t.dow<=4/* SUN 2300 (2200) - THU 2259 (2159) UTC */:k==='m'?wk&&t.min>=480&&(t.dow<5||t.min<1020):k==='w'?wk&&t.min>=480&&t.min<1020:k==='u'?wk&&!t.hol&&udpNow(t).inUdp:null;}/* null = staat niet in de AIP-tijden: alleen de NOTAM weet het */
-function rTxt(id){const c=R_AIP[id],k=(c||'').toLowerCase(),wie=c===k?'MILATCC Schiphol':'de militaire verkeersleiding',soort=k==='u'?'Dronetests.':'Militair.';if(!c)return '';
-  if(k==='s')return 'Drones die medische spullen vervoeren, tot 500 ft boven de grond. Verboden ma–do, dag en nacht, ook voor ballonnen en zweefvliegtuigen (AIP SUP 28/2026, t/m 16 september 2027). Check ook de NOTAMs.';
-  return k==='h'?'Militair, altijd verboden (H24, AIP ENR 5.1): hier vlieg je niet in.':k==='n'?`${soort} Wordt via NOTAM actief: check de NOTAMs. Actief = verboden zonder toestemming van ${wie}.`:`${soort} Actief ${R_WHEN[k]}; daarbuiten via ${c===k?'NOTAM':'AUP/UUP of NOTAM'}. Actief = verboden zonder toestemming van ${wie}.`;}
-for(const k in R_AIP)AIPINFO[k]={...AIPINFO[k],warn:(/^EHD/.test(k)?'Gevaarlijk gebied (D). ':'Beperkt gebied (R). ')+rTxt(k)};AIPINFO.EHD70={...AIPINFO.EHD70,warn:'Gevaarlijk gebied (D), altijd (H24): sterke radiostraling (AIP ENR 5.1).'};
 /* 'ruim erboven' alleen als dat voor VFR ook echt kan: boven Den Haag (EHP26) begint op 1500 ft klasse A (losse review 24 dec) */
 function bovenVrij(f){if(f.hi>3500)return false;const pts=[f.lp,...f.rings.flatMap(R=>R.filter((_,i)=>i%Math.max(1,Math.floor(R.length/8))===0))];return pts.every(([x,n])=>[200,700].every(d=>{const F=applies(featsAt(x,n),f.hi+d),g=governing(F);return !VFR_BAN(g)&&!needsClr(g)&&!F.some(q=>['P','R'].includes(q.layer));}));}
-function warnText(f,pre='Vlak voor je',o={}){const i=AIPINFO[f.ident]||{};
-  const what={P:`<b>verboden gebied</b>: hier nooit in. Vlieg eromheen${bovenVrij(f)?', of ruim boven '+f.hiTxt:''}`,R:R_AIP[f.ident]==='s'?(rNu(f.ident)?'tijdelijk dronegebied, <b>nu actief</b>: verboden tot 500 ft boven de grond (AIP SUP 28/2026)':'tijdelijk dronegebied tot 500 ft boven de grond, ma–do verboden (AIP SUP 28/2026): check de NOTAMs'):R_AIP[f.ident]==='h'?'beperkt gebied, <b>altijd verboden</b> (H24)':rNu(f.ident)?'beperkt gebied, volgens de AIP <b>nu actief</b>: verboden zonder toestemming van '+(/[A-Z]/.test(R_AIP[f.ident])?'de militaire verkeersleiding':'MILATCC Schiphol'):rNu(f.ident)===false?'beperkt gebied, nu buiten de vaste tijden, maar kan via '+(/[A-Z]/.test(R_AIP[f.ident])?'AUP/UUP of ':'')+'NOTAM actief zijn: check dat':'beperkt gebied, wordt via NOTAM actief: check de NOTAMs',PJA:i.warn?i.warn.replace(/^Paradropzone/,'<b>Paradropzone</b>'):'<b>parachutisten</b> tot '+f.hiTxt+' · operator: zie AIP ENR 5.5',UAS:'<b>dronegebied</b> tot 600 ft, actief via NOTAM',TRA:'militair, kan actief zijn: check '+(viaNotam(f)?'de NOTAMs':'AUP/UUP en NOTAMs'),TSA:MEM[f.ident]?memTxt(f.ident).replace(/^./,c=>c.toLowerCase()):(isMil(f)?'militair':'drones')+', kan via NOTAM actief zijn: check de NOTAMs'}[f.layer]||f.layer;
+
+function warnText(f,pre='Vlak voor je',o={}){const what=waarschuwing(f,bovenVrij);
   const au=aupShort(f);return gebiedMeld(f,pre,{...o,uitleg:what.replace(/^(<b>)?[a-z]/,c=>c.toUpperCase().replace('<B>','<b>'))+(au?'<br>'+au:''),verder:`${UXV.has('door')?(ACTYPE==='balloon'?'↑ ↓':'← →')+' = uitwijken · ':''}▶ = toch verder`});}
 /* #62 (Christian 4 dec, liggend): de relaxmelding bleef staan zolang relax aan was, over labels en horizon → ±4 s tonen, dan wegfaden (minder beweging: direct weg) */
 let RELAX_T=0;function relaxChipShow(on){const c=$('relaxChip');clearTimeout(RELAX_T);c.classList.remove('fade');c.style.display=on?'block':'none';
@@ -2607,15 +2566,13 @@ function posEN(x,n){let b=null,bd=1e9;for(const c of [...CITYXY,...TOWNXY]){if(c
   if(bd<1.5)return 'overhead '+b.nm;const br=(Math.atan2(x-b.x,n-b.n)*180/Math.PI+360)%360;return Math.max(1,Math.round(bd/1.852))+' NM '+['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(br/45)%8]+' of '+b.nm;}
 // 24 nov (Evoluon-bug): klaring aanvragen moet kunnen zolang je een klaringsgebied nadert of erin zit, niet alleen bij de eerste melding
 /* 11 dec (CI, missie Twente 'dismiss'): na een weggetikte RMZ-melding was er geen oproepknop meer → wel voor een actieve RMZ op de koers, net als klaring */const clrBtn=(f,lbl)=>!RELAX&&f&&(needsClr(f)||rmzLive(f))&&!VFR_BAN(f)&&!cleared(f)&&AIPINFO[f.ident]&&AIPINFO[f.ident].freq?` <button class="nt mini" data-rt="open:${f.ident}" aria-label="${f.layer==='RMZ'?'Oproepen':'Klaring aanvragen'} bij ${unitS(AIPINFO[f.ident].unit)} ${AIPINFO[f.ident].freq}">📻 ${lbl||'Klaring'}</button>`:'';
-/* 5 dec (AIP ENR 1.4): klasse A = alleen IFR. VFR krijgt daar nooit een klaring → geen klaringsknop, planner vliegt er nooit doorheen (d_class_a) */
-const VFR_BAN=f=>!!f&&f.cls==='A';
+
 /* Christian 5 dec ('overprikkeld'): AIP ENR 1.2 §4: zweefvliegtuigen zijn vrijgesteld van de TMZ Schiphol Area → geen melding, tag of squawk voor zweef (sonde en routebriefing noemen de vrijstelling) */
 const TMZ_FREE=f=>!!f&&f.layer==='TMZ'&&f.ident==='EHAMTMZ'&&ACTYPE==='glider';
 /* #93 (testpanel 6 dec): de knoppen aan het eind van een melding in één rij die onderaan de (scrollende) banner blijft staan; de tekst scrollt erachter */
 function ntRow(h){let ml='';if(matchMedia('(max-width:380px),(max-height:500px)').matches)h=h.replace(/\s*·\s*<button class="mllink"[^>]*>[^<]*<\/button>/,m=>{ml=m.replace(/^\s*·\s*/,'');return '';});/* smal/liggend: 'overzicht ›' mee in de rij */
   return h.replace(/((?:\s*<button class="nt[^"]*"[^>]*>[^<]*<\/button>)+)\s*$/,(m,b)=>'<span class="ntrow">'+b+(ml?' '+ml:'')+'</span>');}
-function rtButton(f){if(VFR_BAN(f))return '';return ` <button class="nt" data-rt="open:${f.ident}">📻 ${f.layer==='RMZ'?'Oproepen':'Klaring aanvragen'}</button>`;}
-const rmzLive=f=>f.layer==='RMZ'&&f.active!==false&&!!(AIPINFO[f.ident]&&AIPINFO[f.ident].freq);
+
 const rmzOk=(f,set)=>cleared(f)||set.some(g=>g!==f&&g.layer==='CTR'&&g.active!==false&&cleared(g));// Christian 21 nov: met klaring van de CTR-verkeersleiding (Deelen Tower) heb je al tweezijdig contact; dat dekt de RMZ die over de CTR ligt (vereenvoudigd)
 const rzOf=here=>here.find(f=>rmzLive(f)&&!INSIDE.includes(f)&&!rmzOk(f,here));
 /* alleen meldpunten van het veld dat je oproept: Rotterdam Tower kent WHISKEY van Eindhoven niet */
@@ -2871,7 +2828,7 @@ function fbUrl(src){const ll=(x,n)=>`${(LON0+x/KX).toFixed(3)}, ${(LAT0+n/KY).to
    per gebied kop + grenzen, één zin (wat doe je), een link naar de AIP-pagina (aipRef, zelfde als de routebriefing, #96: uniek per ident) en de radio kort.
    De lange TRA/TSA-uitleg één keer onderaan. Testpanel 11 dec: unaniem. */
 const sqkOf=fs=>fs.some(f=>f.ident==='EHAMTMZ')?'7020 + luister 124.300':fs.some(f=>f.ident==='EHRDTMZ')&&!fs.some(needsClr)?'7000 (advies: 7020 + luister 124.300)':'7000';/* 24 dec: TMZ Schiphol Area = 7020 en 124.300 uitluisteren (ENR 1.2 §4.2); de app zei overal 7000 */
-const tmzTxt=f=>f.ident==='EHAMTMZ'?'Transponder (mode S) aan: squawk 7020 en uitluisteren op Amsterdam Information 124.300, allebei verplicht (AIP ENR 1.2). Zweefvliegtuigen zijn vrijgesteld.':f.ident==='EHAARTMZ'?'Transponder (mode S) én radio verplicht (RTMZ boven zee), en een vliegplan. Zie AIP ENR 2.2.':f.ident==='EHRDTMZ'?'Transponder (mode S) aan: squawk 7000. Sterk aangeraden onder Rotterdam TMA 1 en 2: luister Amsterdam Information 124.300 uit en zet dan 7020; heb je echt contact, dan weer 7000 (AIP ENR 1.2 §8.2).':'Transponder (mode S) aan: squawk 7000, tenzij de verkeersleiding iets anders zegt.'+(TMZ_OFF[f.ident]!==undefined?' De ondergrens wisselt met de tijd.':'');
+
 const zin1=t=>(t.match(/^.*?\.(?=\s|$)/)||[t])[0];/* eerste zin; 'ENR 2.2' is geen zinseinde */
 function sondeOne(f){if(f.ident==='EHAAGLD087')return 'Zweefvlieggebied van vrijdag 17:00 tot maandag 09:00 en op feestdagen (AIP ENR 5.5). Alleen dan geldt TMZ D hier niet.';if(f.ident==='EHAACLIM21')return 'Klimgebied van paravliegtuigen: alleen za, zo en feestdagen, van het begin van de UDP tot 20:00 (zomer 21:00) (AIP ENR 5.5). Kijk goed uit.';if(MEM[f.ident])return memTxt(f.ident);const au=typeof aupTxt==='function'?aupTxt(f):'';if(f.layer==='TRA'||f.layer==='TSA')return (viaNotam(f)?'Militair: wordt alleen via NOTAM actief (check de NOTAMs). Dan verboden zonder toestemming.':isMil(f)?'Militair: actief volgens AUP/UUP of NOTAM'+(!au&&/^EHTRA1/.test(f.ident)?' (vaste tijden '+R_WHEN.m+')':'')+'. Dan verboden zonder toestemming.':'Drones: als het actief is (NOTAM), verboden zonder toestemming.')+(au?' '+au:'');if(/^EHAAGLD08[1-4]$/.test(f.ident))return 'Zweefvlieggebied, mogelijk actief binnen de UDP. Als het actief is, geldt hier klasse G in plaats van Schiphol TMA (AIP ENR 5.5). Vlieg je er niet te zweven: blijf er dan weg.';if((f.layer==='R'||f.layer==='D')&&R_AIP[f.ident])return rTxt(f.ident)+(au?' '+au:'');if(f.ident==='EHD70')return AIPINFO.EHD70.warn;if(au)return zin1(TYPE_TXT[typeKey(f)]||'')+' '+au;if(f.layer==='TMZ')return tmzTxt(f);const a=rtAdvice(f);if(a)return a.replace(/: roepnaam, type.*?route(?=\.)/,'')/* #121: de sonde blijft kort; wat je zegt staat bij de melding en de briefing */;const t=TYPE_TXT[typeKey(f)]||'';return typeKey(f)==='ATZB'?t:zin1(t);}
 /* #13 (go Christian 9 dec, tonen vanaf 23 dec): EAUP/EUUP uit de publieke EUROCONTROL-NOP (Action data-aup → branch data/aup, latest.json = de plannen van vandaag).
@@ -3007,38 +2964,17 @@ function sondeKort(f,col){const r=aipRef(f.ident,f.layer),i=AIPINFO[f.ident],ex=
 /* #25 (Christian 1 dec: de kolom 'Boven de sonde' is verwarrend). Eén lijst zoals je omhoog kijkt: bovenaan hoog, onderaan de grond. Per laag: welke hoogte, welk luchtruim telt daar, wat moet jij doen. Vervangt lijst én kolom.
    Testpanel 24 dec: 3 van 4 rollen kozen deze boven de versie met een hoogtebalk ernaast (die is weg). */
 const SONDE_V=!/[?&]sonde=oud\b/.test(location.search);if(SONDE_V)document.body.classList.add('sondeV');
-const laagKl=l=>l.g?l.g.color:l.o[0]?l.o[0].color:'#c9d8b0';
-function lagen(col){const top=CAP,cut=[...new Set([0,top,...col.flatMap(f=>[effLo(f,col)??f.lo,f.lo,f.hi===9501?9500:f.hi]).filter(a=>a>0&&a<top)])].sort((a,b)=>a-b),L=[];
-  for(let i=0;i+1<cut.length;i++){const a=cut[i],b=cut[i+1],F=applies(col,(a+b)/2),g=governing(F)||null,o=F.filter(f=>!CTRL.includes(f.layer)),l={g,o},key=(g?tc(g.name)+g.cls:'')+laagDoe(l).join();
-    if(L.length&&L[L.length-1].key===key){const q=L[L.length-1];q.b=b;for(const f of F)if(!q.all.includes(f))q.all.push(f);}else L.push({a,b,g,o,key,all:F});}
-  return L.reverse();}
+
 /* Christian 24 dec: elke laag dezelfde volgorde en opmaak → altijd Klaring en Transponder, daarna pas 'Let op'. [kleur, kop, wat, extra] */
 /* 25 dec (losse AIP-toets): 'niet nodig' stond ook naast 'altijd verboden' (Oldebroek, EHR3) en in elk ander R-gebied. ENR 5.1: EHR3 'H24 - Prohibited'; de rest 'Prohibited when activated, unless permission'. ac = toestel (TMZ Schiphol Area: zweef vrijgesteld, ENR 1.2 §4) */
-const wieVlieg=()=>MODE==='fly'?ACTYPE:RB.open?RB.ac:null;
-function laagDoe(l,ac=wieVlieg()){const o=l.o,g=l.g,has=k=>o.find(f=>f.layer===k),R=[],fr=f=>{const i=AIPINFO[f.ident];return i&&i.freq?` · ${isInfo(i.unit)&&needsClr(f)?'aanvragen via ':''}${i.unit.replace(/\s*\(.*\)/,'')} ${i.freq}`:'';};/* #157: een klaring komt nooit van Info zelf */
-  const rz=has('RMZ')&&rmzLive(has('RMZ'))&&!(g&&g.layer==='CTR')?has('RMZ'):null,tz=o.find(f=>f.ident==='EHAMTMZ')||has('TMZ'),zee=o.some(f=>f.ident==='EHAARTMZ')/* twee TMZ's over elkaar: niet de eerste de beste */,let_=(c,t)=>R.push([c,'Let op',t,'']),M=o.filter(f=>f.layer==='TRA'||f.layer==='TSA'||R_AIP[f.ident]),nooit=M.find(f=>MEM[f.ident]||R_AIP[f.ident]==='s'),nu=M.some(f=>rNu(f.ident)),rzt=rz?` · RMZ: ook eerst oproepen${fr(rz)}`:'';
-  if(has('P')||M.some(f=>R_AIP[f.ident]==='h'))R.push(['no','Klaring','verboden gebied','']);else if(g&&g.cls==='A')R.push(['no','Klaring','VFR mag hier niet','']);else if(nu)R.push(['no','Klaring',nooit?'nu verboden':'nu alleen met toestemming mil. ATC',needsClr(g)?` · én klaring${fr(g).replace(' · ',' van ')}`:rzt]);else if(needsClr(g))R.push(['cl','Klaring','nodig',fr(g)]);else if(M.length)R.push(nooit?['no','Klaring','niet mogelijk als het actief is',rzt]:['op','Klaring','als het actief is: toestemming mil. ATC',rzt]);else if(rz)R.push(['cl','Klaring','niet nodig, wel eerst oproepen',fr(rz)]);else if(zee)R.push(['cl','Klaring','niet nodig, wel radio en vliegplan',' · Amsterdam Information, frequentie per sector (ENR 2.2)']);/* 24 dec (2 instructeurs): 'niet nodig' stond naast 'verboden als het actief is'. ENR 5.1/5.2: 'Prohibited when activated, unless permission' */else R.push(['ok','Klaring','niet nodig','']);
-  /* ENR 2.2 (TMZ), AD 2 EHEH 2.22 (CTR Eindhoven) = verplicht; ENR 1.6 §2.1: heb je er een, dan staat hij altijd aan, ook waar hij niet verplicht is */
-  /* AD 2 EHAM 2.22 §4.2.1: 'VFR flights without a mode S transponder will not be admitted to the Schiphol CTR' */const zv=tz&&tz.ident==='EHAMTMZ',cx=g&&(g.ident==='EHEH'||g.ident==='EHAM');
-  R.push(zv&&ac==='glider'&&!cx?['ok','Transponder','niet verplicht voor zweef, wel aan als je er een hebt','']:tz||cx?['cl','Transponder','verplicht',zv?` · 7020, luister 124.300${ac?'':' (zweef vrijgesteld)'}`:'']:['ok','Transponder','aan, als je er een hebt','']);
-  for(const f of o)if(f.layer==='R'||f.layer==='D')let_('no',`${tc(f.name)}: ${R_AIP[f.ident]==='h'?'altijd verboden':rNu(f.ident)?'nu verboden':'verboden als het actief is, check NOTAM'}`);
-  {const m=o.filter(f=>f.layer==='TRA'||f.layer==='TSA');if(m.length)let_('no',`${m.map(f=>MEM[f.ident]?'herdenking':f.ident.replace(/^EH/,'')).join(', ')}: verboden als het actief is, check NOTAM`);}
-  if(has('PJA'))let_('no','parachutisten, mogelijk actief');if(has('UAS'))let_('no','drones, als het actief is');if(has('ATZ'))let_('no',/^EHBDATZ/.test(has('ATZ').ident)?'alleen van en naar Budel':'verkeerszone vliegveld, blijf weg');
-  if(has('GLD')||has('CLIMB'))let_('op',has('GLD')?'zweefvliegers':'klimmend paravliegtuig');return R;}
-/* #167 (Christian 24 dec: 'dezelfde soort informatie in één stijl'): kop en regels van één gebied; de sonde, de melding tijdens het vliegen en de briefingstop gebruiken alle drie deze functies, dus dezelfde naam, volgorde, kleur en tekst */
-const laagNaam=f=>CTRL.includes(f.layer)?`Klasse ${f.cls} · ${tc(f.name).replace(/\b([a-z])$/,m=>m.toUpperCase())}`:tc(f.name);
-const rij=([c,k,t,u])=>`<span class="d ${c}" data-k="${k}"><span class="k">${k}</span><span><b>${t}</b>${u||''}</span></span>`,laagRijen=l=>laagDoe(l).map(rij).join('');
-const blok=(kleur,pre,hoogte,naam,rijen)=>`<div class="lgn een"><div class="lg" style="border-left-color:${kleur}"><span class="h">${pre?`<span class="km">${pre}</span>${hoogte?' · ':''}`:''}${hoogte}</span><span class="w">${naam}</span>${rijen}</div></div>`;
-/* anders = eigen regel voor Klaring (bv. 'geweigerd') */
-function gebied(f,x,n,alt,pre='',anders=null){if(f.ident==='EHDP')dpUnit(x,n);const F=applies(featsAt(x,n),alt);if(!F.includes(f))F.push(f);const g=CTRL.includes(f.layer)?f:governing(F)||null,R=laagDoe({g,o:F.filter(q=>q===f||['P','RMZ','TMZ'].includes(q.layer))}).map(q=>[q[0],q[1],q[2].replace(tc(f.name)+': ',''),q[3]]);/* alleen dit gebied en wat Klaring of Transponder bepaalt; andere gebieden krijgen hun eigen melding of stop */
-  return blok(f.color,pre,`${f.loTxt} – ${f.hiTxt}`,laagNaam(f),(anders?[anders,...R.filter(q=>q[1]!=='Klaring')]:R).map(rij).join(''));}
-/* melding tijdens het vliegen: blok + (zo nodig) één zin + 'Wat doe je?' + verder/AIP + knop */
-const GK='<!--gk-->',overKm=d=>`Over ${d.toFixed(1).replace('.',',')} km`;
-function gebiedMeld(f,pre,o={}){const x=o.x??PLANE.x,n=o.n??PLANE.n,i=AIPINFO[f.ident],u=o.uitleg??rtAdvice(f);
-  return `${GK}${gebied(f,x,n,o.alt??PLANE.alt,pre,o.anders)}${o.zin?`<p class="rg">${o.zin}</p>`:''}<div class="vt">${u||i?`<details><summary>Wat doe je?</summary><p class="rtadv">${u||''}</p>${u&&i&&i.freq?'':rtLine(i)}</details>`:''}<small>${o.verder||'▶ = verder'}${aipA(f)}</small></div>${o.knop&&!RELAX?rtButton(f):''}`;}
-const laagH=a=>a===0?'grond':fmtAlt(a).replace(/ \(.*\)/,'');
-function lagenHtml(col){const h=laagH;
-  return `<div class="lgn">`+lagen(col).map(l=>`<details class="lg" style="border-left-color:${laagKl(l)}"><summary><span class="h">${h(l.a)} – ${h(l.b)}${l.b>=CAP?' en hoger':''}</span><span class="w">${l.g?laagNaam(l.g):'Klasse G'}</span>${laagRijen(l)}</summary><div class="bin">${l.all.map(f=>sondeKort(f,col)).join('')||'<p>Geen bijzonder luchtruim. De gewone VFR-regels gelden (AIP ENR 1.2).</p>'}</div></details>`).join('')+'<div class="gr">Grond</div></div>';}
+const wieVlieg=()=>MODE==='fly'?ACTYPE:RB.open?RB.ac:null,lagen=col=>lagenVan(col,CAP,wieVlieg());
+
+/* de plek, de tijd en het toestel van nu erbij; de opmaak en de regels staan in js/gebied.js en js/regels.js */
+function gebied(f,x,n,alt,pre='',anders=null){if(f.ident==='EHDP')dpUnit(x,n);return gebiedBlok(f,applies(featsAt(x,n),alt),wieVlieg(),pre,anders);}
+const gebiedMeld=(f,pre,o={})=>meldBlok(f,gebied(f,o.x??PLANE.x,o.n??PLANE.n,o.alt??PLANE.alt,pre,o.anders),{...o,knop:o.knop&&!RELAX,aip:aipA(f)});
+
+function lagenHtml(col){const h=laagH,ac=wieVlieg();
+  return `<div class="lgn">`+lagen(col).map(l=>`<details class="lg" style="border-left-color:${laagKl(l)}"><summary><span class="h">${h(l.a)} – ${h(l.b)}${l.b>=CAP?' en hoger':''}</span><span class="w">${l.g?laagNaam(l.g):'Klasse G'}</span>${laagRijen(l,ac)}</summary><div class="bin">${l.all.map(f=>sondeKort(f,col)).join('')||'<p>Geen bijzonder luchtruim. De gewone VFR-regels gelden (AIP ENR 1.2).</p>'}</div></details>`).join('')+'<div class="gr">Grond</div></div>';}
 function showProbe(){if(MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(selected||selHg){selected=selHg=null;update();}oneMenu('info');const col=featsAt(PROBE.x,PROBE.n).filter(f=>f.layer!=='LFA').sort((a,b)=>a.lo-b.lo||a.hi-b.hi);
   const fl=freeLine(col,PROBE.x,PROBE.n);
   const ovl=[];for(let a=0;a<CAP;a+=500){const c=applies(col,a).filter(f=>CTRL.includes(f.layer));if(c.length>1){const g=governing(c);ovl.push(`${fmtAlt(a)}: ${c.map(f=>f.name+' ('+f.cls+')').join(' + ')} → hier telt ${g.name}`);}}
@@ -3211,14 +3147,13 @@ function hudTick(){if(MISSION&&MODE==='fly'){const p=[PLANE.x,PLANE.n];if(MLAST&
   for(const f of LAYERS)f.camInside=f.rings.some(r=>cx>=r.bb[0]&&cx<=r.bb[2]&&cn>=r.bb[1]&&cn<=r.bb[3]&&insideRing([cx,cn],r))&&contains(f,ca);
   update();
 }
-const tc=w=>w.toLowerCase().replace(/(^|[\s/-])([a-z'])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Tmz|Rmz|Ctr|Tma|Atz|Cta|Tra|Tsa)\b/g,m=>m.toUpperCase());
+
 const nm=f=>{const m=f.name.match(/^(.*?)\s+(CTR|TMA|ATZ|CTA|RMZ|TMZ)\b\s*(.*)$/);return m?`${m[2]}${m[3]?' '+m[3]:''} ${tc(m[1])}`:tc(f.name);};
 /* #157: oproepen in een RMZ (Dutch MIL Info 132.350) telde als klaring voor elke TMA met dezelfde frequentie, en een klaring in het oosten ook voor een TMA aan de kust. Een klaring deel je alleen met een
    aangrenzend gebied (≤ 0,3 km, of erboven/eronder) dat nu ook klaring vraagt. */
 const NEXT=new Map(),NEAR0=.3;function nextTo(f,g){if(f===g)return true;const k=f.ident<g.ident?f.ident+'|'+g.ident:g.ident+'|'+f.ident;let v=NEXT.get(k);if(v===undefined){const one=(A,B)=>A.rings.some(a=>B.rings.some(b=>{const c=[...b,b[0]];return !(a.bb[0]>b.bb[2]+NEAR0||a.bb[2]<b.bb[0]-NEAR0||a.bb[1]>b.bb[3]+NEAR0||a.bb[3]<b.bb[1]-NEAR0)&&a.some(p=>insideRing(p,b)||distPoly(p[0],p[1],c)<NEAR0);}));v=one(f,g)||one(g,f);NEXT.set(k,v);}return v;}
 function cleared(f){if(!f)return false;if(CLR.has(f.ident))return true;const i=AIPINFO[f.ident];return !!(i&&i.freq&&[...CLR].some(id=>{const j=AIPINFO[id];if(!j||(id==='EHDP'&&CLRF[id]||j.freq)!==i.freq)return false;if(f.layer==='RMZ')return true;const g=LAYERS.find(q=>q.ident===id);return !!g&&g.layer!=='RMZ'&&g.active!==false&&needsClr(g)&&nextTo(f,g);}));}// S1 (vereenvoudigd): klaring van dezelfde verkeersleiding/frequentie geldt ook voor het aangrenzende gebied (AIP ENR 2.1: De Peel CTR naast Eindhoven CTR → Eindhoven TWR)
-function rtLine(i){if(!i)return '';return i.freq?`<br>📻 ${unitS(i.unit)} <b>${i.freq}</b>`:i.unit?`<br>📻 Frequentie: ${i.unit}`:'';}// S1: Kleine-Brogel had geen frequentie → toon waar je hem vindt
-const unitS=u=>{const m=u.match(/(Tower|Arrival|Approach|Ground|Radio|MIL Info|Info)/);return m?m[1]:u;};
+
 const TYP={P:'Verboden',R:'Beperkt',D:'Gevaar',TRA:'TRA',TSA:'TSA',PJA:'Para',UAS:'Drones',TMZ:'TMZ',RMZ:'RMZ',ATZ:'ATZ'};
 const short=f=>{let n=nm(f);const t=TYP[f.layer];if(t&&!n.toUpperCase().includes(t.toUpperCase()))n=t+' '+n;if(isMil(f))n+=' (mil.)';return `${n}${f.cls?' ('+f.cls+')':''}`;};
 const dpr=Math.min(devicePixelRatio,2);
@@ -3881,15 +3816,7 @@ const RB_Q=rbParse(location.search);
 function rbFromUrl(){if(!RB_Q)return;if(GATE&&GATE.on){setTimeout(rbFromUrl,200);return;}const b=document.querySelector('#modal [data-ac=map]');const go=()=>{RB.pts=RB_Q.pts;RB.alt=RB_Q.alt;RB.ac=RB_Q.ac;rbShow();};if(b&&document.body.classList.contains('welcome')){b.click();setTimeout(go,1000);}else go();}/* na de kaartknop draait setView nog 0,9 s: daarna pas het overzicht */
 if(RB_Q)setTimeout(rbFromUrl,300);
 // ---------- lierterreinen scherm-/deltavliegen (LVNL Geoportaal, laag Aerodrome/Hangglider, CC BY 4.0, ingang 29 okt 2026) ----------
-// Backlog 15 nov: 'schermvlieg-, lier-, ULV-terreinen: nee'. Bron: data/lvnl (tools/fetch_lvnl.py). Kabelhoogte staat niet in de data.
-// Terreinen uit AIP ENR 5.5 (tools/build_enr55.py → blok #enr55): scherm/delta (lier), zweefvliegen (lierstart), modelvliegen, ULV.
-// Christian 21 nov: hoogte tonen als cilinder (GND–bovengrens, ware straal). Gevaren gaan voor.
-const HGT={hg:{c:0x7a3ea8,icon:'🪁',lbl:'Lier',what:'Lierterrein',txt:'scherm- en deltavliegers met lierkabels, tot ±1 NM rond het terrein'},
-  gld:{c:0x009e73,icon:'🪢',lbl:'Lierstart',what:'Zweefvliegveld',txt:'lierstarts: staalkabel (tot ±1 NM rond het veld) en zweefvliegtuigen'},
-  uas:{c:0xd55e00,icon:'🛸',lbl:'Modelvliegen',what:'Modelvliegterrein',txt:'modelvliegtuigen en drones'},
-  ulm:{c:0xe69f00,icon:'🛺',lbl:'ULV',what:'ULV-terrein',txt:'ultralichte vliegtuigen starten en landen'},
-  gas:{c:0x7a5c2e,icon:'💨',lbl:'Gas afblazen',what:'Gasstation',txt:'als er gas wordt afgeblazen: plots zware turbulentie en een haperende motor; zelden, maar niet te voorspellen'}};/* 25 dec: ENR 5.3 §1.1 'severe turbulence and engine power fluctuations', 'Avoid flying in and in close vicinity' */
-const hgPag=h=>h.typ==='gas'?'ENR 5.3':'ENR 5.5',hgWanneer=h=>h.typ==='gas'?'kan altijd, dag en nacht':'mogelijk actief tijdens de UDP (daglichtperiode)';
+
 const HG=DATA.enr55.trim().split('\n').map(l=>{const [typ,nm,ident,lo,la,r,top,ref,op,com,nw]=l.split('|');const [x,n]=proj(+lo,+la);
   const g=terrM0(x,n)*3.281;return {typ,nm,ident,x,n,r:+r,top:+top,ref,gft:g,topA:+top+(ref==='AGL'?g:0)/* #19: bovengrens in ft AMSL (AGL + maaiveld ter plaatse); top blijft de AIP-waarde voor de tekst */,op,com,nowinch:nw==='nowinch',lim:'GND–'+top+' ft '+ref};}).filter(h=>HGT[h.typ]);
 // Gedeelde terreinen (A3, Christian 23 nov): twee ENR 5.5-cirkels die overlappen = één terrein, één melding. De AIP zegt niets over
@@ -3909,8 +3836,7 @@ for(const h of HG)h.shared=HG.filter(g=>g!==h&&g.typ!==h.typ&&Math.hypot(g.x-h.x
  /* #140: één vaste markeercilinder voor het aangetikte terrein (geen nieuw GPU-werk tijdens het vliegen) */
  HGSEL=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,32,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}));HGSEL.visible=false;HGSEL.userData.sel=true;HGSEL.renderOrder=5;
  mergeStatic(hgCyl);{const g=new THREE.Group();g.position.y=HG_FOOT;g.add(HGSEL);scene.add(g);}/* eigen groep: ook voor een NOTAM, los van de terreinenlaag *//* 4 dec + 21 dec (#5): ring, cilinder en bovenrand per soort samengevoegd (was tot 269 draw calls). De losse cilinders (laag 1) worden niet getekend: alleen aantikbaar (pickHits). */}
-const terreinBlok=(h,pre='')=>blok('#'+HGT[h.typ].c.toString(16).padStart(6,'0'),pre,`grond – ${h.top} ft ${h.ref}`,`${HGT[h.typ].what} ${h.nm}`,rij(['no','Let op',HGT[h.typ].txt,h.nowinch?' (geen lierstarts)':''])+(h.com?rij(['cl','Radio',h.com,' · uitluisteren']):'')+h.shared.map(g=>rij(['no','Ook hier',`${HGT[g.typ].what} ${g.nm}`,` · ${HGT[g.typ].txt}, tot ${g.top} ft ${g.ref}`])).join(''));
-const obBlok=(o,pre,extra='')=>blok('#a3271c',pre,`top ${o.top} ft (AMSL)`,o.nm,rij(['no','Let op','hoog obstakel',extra]));
+
 function hgWarn(h){return `${GK}${terreinBlok(h)}<small>${hgWanneer(h)} · ▶ = verder${[h,...h.shared].map(g=>aipA({ident:g.ident,layer:'GLD'})).join('')}</small>`;}
 /* #166 (24 dec): hoge obstakels uit ENR 5.4 (≥ 328 ft boven de grond; tools/build_obstakels.py). De Gerbrandytoren (1234 ft) en de toren bij Smilde (1033 ft) steken boven de gewone vlieghoogte uit, en niets waarschuwde.
    Meer punten = windpark of lijn: afstand tot de lijn ertussen, of 0 erbinnen (vereenvoudigd). Eén lijnobject voor alle toppen (één draw call), klaar bij het laden. */
