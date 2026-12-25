@@ -3369,8 +3369,9 @@ function qzAsk(kind,x,n,col,alt,shuf,strict){
       /* issue 131 (Christian 10 dec): in een actieve RMZ was 'Nee, vrij' goed, maar je moet eerst tweezijdig radiocontact hebben (SERA.6005(a), AIP ENR 2.1) → eigen antwoord.
          Termen van de instructeur (ONTWERP-les-link): 'geen klaring nodig', 'je vliegt hier', 'klaring vereist'. */
       const rmz=applies(col,alt).some(r=>rmzLive(r));
-      if(!(f&&(f.layer==='P'||f.cls==='A'||needsClr(f)))&&applies(col,alt).some(q=>(q.layer==='TRA'||q.layer==='TSA'||q.layer==='R'||R_AIP[q.ident])&&R_AIP[q.ident]!=='h'))return null;/* 25 dec: 'verboden zolang het actief is, tenzij toestemming' (ENR 5.1/5.2) = geen eenduidig antwoord; in een TRA was 'Nee, geen klaring nodig' goed */
-      const g=f&&(['P','R'].includes(f.layer)||f.cls==='A')?O[3]:/* 24 dec: klasse A gaf 'ja, eerst klaring vragen'; VFR mag daar nooit in (ENR 1.2 §3.1) */needsClr(f)?O[2]:rmz?O[1]:O[0];return {kind,ask:`Je vliegt hier op <b>${fmtAlt(alt)}</b>. Is klaring vereist?`,good:g,opts:O.slice()};}
+      if(f&&f.layer==='R'&&rNu(f.ident)!==true)return null;/* actief via NOTAM of buiten de vaste tijden: geen eenduidig antwoord */
+      const mg=f&&(f.layer==='P'||f.layer==='R'||f.cls==='A')?[]:applies(col,alt).filter(q=>q.layer==='TRA'||q.layer==='TSA');/* 25 dec: in een TRA was 'Nee, geen klaring nodig' goed, maar actief = verboden zonder toestemming (ENR 5.2). De vraag zegt nu dat je dat hebt nagekeken */
+      const g=f&&(['P','R'].includes(f.layer)||f.cls==='A')?O[3]:/* 24 dec: klasse A gaf 'ja, eerst klaring vragen'; VFR mag daar nooit in (ENR 1.2 §3.1) */needsClr(f)?O[2]:rmz?O[1]:O[0];return {kind,ask:`Je vliegt hier op <b>${fmtAlt(alt)}</b>.${mg.length?` Je hebt NOTAM's en AUP/UUP nagekeken: ${mg.map(q=>q.ident.replace(/^EH/,'')).join(' en ')} ${mg.length>1?'zijn':'is'} niet actief.`:''} Is klaring vereist?`,good:g,opts:O.slice()};}
     else if(kind==='regel'){const g=qzRegel(col,alt);if(!g||(strict&&g===QZ_REGEL[0]))return null;
       return {kind,ask:`Je vliegt hier op <b>${fmtAlt(alt)}</b>, zonder klaring. Wat moet je regelen?`,good:g,opts:QZ_REGEL.slice()};}
     else{const st=freeStop(col),a=st?st.a:null,good=qzCeil(a),cand=new Set();for(const f of col){for(const h of [f.lo,f.hi])if(h>0&&h<CAP&&h!==a)cand.add(qzCeil(h));}
