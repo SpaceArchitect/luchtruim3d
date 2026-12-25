@@ -2158,10 +2158,11 @@ async def d_aip_toets_25dec(a):  # losse AIP-toets 25 dec. Klassen: (1) windpark
           if(/^niet nodig/.test(K)&&at.some(f=>['P','R','TRA','TSA'].includes(f.layer)))bad.push('sonde '+at.map(f=>f.ident)+': klaring '+K);if(at.some(f=>f.ident==='EHR3')&&K!=='verboden gebied')bad.push('EHR3: '+K);
           if(z&&!c&&!at.some(f=>f.layer==='TMZ'&&f!==z&&f.ident!=='EHAMTMZ')&&/^verplicht/.test(T[2]))bad.push('zweef in TMZ Schiphol: '+T[2]);if(g&&g.ident==='EHAM'&&!/^verplicht/.test(T[2]))bad.push('CTR Schiphol: transponder '+T[2]);}
         const at=v.applies(col,9700),A=at.filter(f=>['EHAME1','EHAMS2'].includes(f.ident));if(A.length){nA++;const g=v.governing(at);if(g.cls!=='A')bad.push('9700 ft: '+g.name+' klasse '+g.cls+' in plaats van '+A[0].name);}}
+      o.rmz=0;for(const f of v.LAYERS.filter(q=>q.layer==='RMZ'&&v.rmzLive(q))){const [x,y]=f.lp,at=v.applies(v.featsAt(x,y),Math.max(300,f.lo+100));if(!at.includes(f))continue;o.rmz++;if(/VRIJ/.test(JSON.stringify(v.status(at,x,y))))bad.push(f.ident+': VRIJ naast oproepen');}
       o.n=n;o.nA=nA;o.fpl=['EHAM','EHRD','EHGG','EHLE1','EHLE2','EHEH','EHBK1'].filter(k=>!/vliegplan/i.test(v.rtAdvice({...v.LAYERS.find(f=>f.ident===k),active:true})));
       const br=(pts,alt,ac)=>{v.rbClose();v.RB.ac=ac||'motor';v.RB.alt=alt;v.RB.pts=pts.map(q=>v.proj(...q));v.rbShow();return v.G.S.flatMap(s=>s.items).map(e=>v.gAction(e.it)+' ['+(e.it.f&&e.it.f.cls||'')+(e.it.f&&e.it.f.layer||'')+']')};
       const b1=br([[4.62,52.10],[4.80,52.08]],1000);o.A=b1.filter(t=>/\\[A/.test(t));const b2=br([[5.95,52.25],[6.13,52.24]],1000);o.pja=b2.filter(t=>/PJA/.test(t));return {o,bad}}""")
-    ok(not r['bad'], f"{len(r['bad'])}x: {r['bad'][:4]}"); o = r['o']; ok(o['n'] > 5000 and o['nA'] > 20, f'te weinig getoetst: {o}')
+    ok(not r['bad'], f"{len(r['bad'])}x: {r['bad'][:4]}"); o = r['o']; ok(o['n'] > 5000 and o['nA'] > 20 and o['rmz'] >= 3, f'te weinig getoetst: {o}')
     ok(o['ob'][0] == [922, 9] and o['ob'][1] == [758, 4] and o['ob'][2] == [663, 15] and o['ob'][3] == [587, 2], f"(1) windparken: {o['ob']}")
     ok(not o['fpl'], f"(5) CTR zonder vliegplanplicht: {o['fpl']}")
     ok(o['A'] and all('Geen VFR' in t for t in o['A']), f"(3) klasse A naast de route: {o['A']}"); ok(o['pja'] and all('zonder NOTAM' in t for t in o['pja']), f"(3) paradropzone: {o['pja']}")

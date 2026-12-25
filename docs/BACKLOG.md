@@ -66,8 +66,6 @@
 ## P3 — koers en groter werk
 - **#143** · 3 SP · **Sturen met de muis (desktop)** — naast de pijltjes: muis = stuur, toetsen voor opties. Eerst varianten (UX-TESTEN). (Maxwell 17 dec)
 - **#100** · 4 SP · **Akkers en grasland uit OSM** — lage prio ('biljardbord is prima'): echte percelen (farmland/meadow/orchard) per tegel, gedempt. Eerst grootte meten. Vangnet: d_landcover. (Christian 8 dec)
-- **#47** · 5 SP · **Transition level uit het actuele weer** — TA 3500 ft VFR, TL ≥ 4000 ft elk uur (ENR 1.7). Te verifiëren: tabel QNH → TL en een loginvrije QNH-bron. (Christian 28 nov)
-- **#49** · 5 SP · **Ballon realistischer** — traagheid (±10 s vertraging), planner rekent ermee; spike AIP/SERA over ballonvaren en dagdeel. Vangnet: alle ballonmissies gehaald.
 
 ### Epic — generator v2 (v1: docs/MISSIES.md)
 *Alleen missies die de vlucht-check halen; nooit generatorwerk tijdens het vliegen.*
@@ -82,6 +80,7 @@
 - EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
 
 ## Ideeën (niet gepland, geen SP)
+- Transition level uit het actuele weer (was #47): spike 25 dec zegt niet bouwen. De AIP geeft geen tabel QNH → TL, alleen dat de TL ≥ 4000 ft ligt; ATC geeft hem. Voor VFR telt het kruisniveau per koers, en dat zit erin.
 - Nachtvliegen / zonsop- en ondergang simuleren (Maxwell 17 dec): eerst AIP-regels VFR bij nacht (NVFR, ENR 1.2) en UDP; alleen als het leerdoel duidelijk is.
 - Hapering na draaien (A55 ±219 ms): alleen als het stoort.
 - BE/DE: grensstrook zonder landschap → extracten van BE/DE; labels eerst, DFS-AIP.
