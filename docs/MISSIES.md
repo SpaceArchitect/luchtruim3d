@@ -46,6 +46,10 @@ Score = keerpunten + meldingen + 1,5 × klaring nodig + 1 × hoogtewissel nodig 
 - Niveau 9, 15, 21 … van zweef en motor (`genGang`), missietijd di 10:00. `gangTussen` meet de kortste afstand tussen twee gebieden (1,2–3 km, ondergrens ≤ 500 ft).
 - De planner-route gaat door de gang en blijft overal ≥ 300 m van elke grens (`genMarge`). Elk niveau begint bij een ander paar.
 
+## Zijwind (#44)
+- Vaste missies `zijvught` (motor) en `zijolde` (zweef) met vaste startplek (`start`) en wind; niveau 10, 16, 22 … uit de generator (`genWind`), missietijd di 10:00.
+- `WIND` geldt voor zweef en motor alleen als de missie wind heeft. `grond()` geeft grondkoers en grondsnelheid; `windIn` rekent na dat je zonder opsturen het gebied in drijft.
+
 ## Tests
 - `d_missions_flown`: alle 18 vaste missies uitgevlogen via de knoppen (zweef/motor: zonder klaring, eerst geweigerd, melding weggetikt; ballon: hoogteplan).
 - `d_generator_lesson`: per toestel niveau 1–8 en vier dagen: het leerdoel noemt een gebied op de rechte lijn, de manier (om/onder/over) klopt met een eigen sonde langs de route, de grens komt uit de data.

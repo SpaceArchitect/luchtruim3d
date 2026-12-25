@@ -292,6 +292,7 @@ def landmarks2(D, CL):
         out.append([k, nm, round(lo, 5), round(la, 5), *r])
     for t, g in sorted(polys(D['stadium'], KEEP['stadium']), key=lambda q: -q[1].area):
         if g.area < .012 or not t.get('name'): continue
+        if 'De Kuip' in t['name'] and g.centroid.y < km(4.5, 51.8)[1]: continue  # voetbalveld bij Erp: naast Den Bosch leest iedereen 'Rotterdam' (4 van 12 testers, 24 dec)
         r = g.minimum_rotated_rectangle
         if r.geom_type != 'Polygon': continue
         c = list(r.exterior.coords); e = sorted(((math.dist(c[i], c[i + 1]), i) for i in range(2)), reverse=True); (L, i), (W, _) = e

@@ -1,0 +1,2 @@
+#airac|13-2026|2026-12-24|3cf066b7cb812f6c983fab30b5eb9220c031c909
+hand|EHLE1T,EHLE2T,EHLE3,EHLE4,EHLE5|Lelystad TMA 1 t/m 5//Lelystad Arrival (134.530) bemand: elke dag 07:00–22:00 → ma t/m vr 09:00–17:00, niet op feestdagen (lokale tijd)//Buiten die tijden: Dutch MIL 128.355//Tussen 23:00 en 06:30 alleen op aanvraag via Dutch MIL Info 132.350, 10 minuten vooraf|eAIP ENR 2.1|
