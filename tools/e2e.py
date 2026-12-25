@@ -2170,6 +2170,23 @@ async def d_aip_toets_25dec(a):  # losse AIP-toets 25 dec. Klassen: (1) windpark
     ok('daglicht' in n['glider'][0] and 'daglicht' in n['balloon'][0] and 'Nacht-VFR' in n['motor'][0] and 'vliegplan' in n['motor'][2] and all(q[1] for q in n.values()), f'(3) briefing buiten de UDP: {n}')
 EXTRA_DET.append(('AIP: tweede losse toets (25 dec)', d_aip_toets_25dec))
 
+async def d_review_25dec(a):  # losse review 25 dec: zeven punten die groene tests misten. Klasse: sonde, melding, oordeel, kniebord en quiz zeggen hetzelfde, ook als er twee gebieden over elkaar liggen, 's nachts en boven zee.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,o={},P=h=>String(h).replace(/<[^>]+>/g,' ').replace(/\\s+/g,' '),T=(d,m)=>{v.TIMEMODE='custom';v.CUSTOM={dow:d,min:m*60,hol:false};v.applyTime()};
+      const br=(pts,alt,ac)=>{v.rbClose();v.RB.ac=ac;v.RB.alt=alt;v.RB.pts=pts.map(q=>v.proj(...q));v.rbShow();v.gGoto(v.G.S.length,true);return {v:v.rbVerdict(),kn:P(document.querySelector('#rb .gbody').innerHTML)}};
+      T(3,23);o.nm=br([[6.62,52.93],[6.72,52.90]],1500,'motor');o.ng=br([[6.62,52.93],[6.72,52.90]],1500,'glider');
+      T(3,13);o.zee=br([[3.6,51.75],[3.5,51.9]],1000,'motor');o.rd=br([[4.35,51.70],[4.15,51.76]],1400,'motor');v.rbClose();
+      const id=x=>x,doe=(lo,la,alt)=>{const [x,n]=v.proj(lo,la),at=v.applies(v.featsAt(x,n),alt),C=['CTR','TMA','CTA'],z=[...at].reverse(),k=q=>v.laagDoe({g:v.governing(q)||null,o:q.filter(f=>!C.includes(f.layer))},null)[0].join(' ');return [k(at),k(z),JSON.stringify(v.status(at,x,n)),(v.qzAsk('klaring',x,n,v.featsAt(x,n),alt,id,false)||{}).good]};
+      o.z=[doe(3.5,51.9,1000),doe(3.5,51.9,1400)];o.hk=doe(5.77,52.13,2000);
+      const [x,n]=v.proj(4.6995,52.4878);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();o.bw=P(document.getElementById('info').innerHTML);return o}""")
+    ok('vliegplan' in r['nm']['kn'] and 'Geen oproep' not in r['nm']['kn'], f"(1) kniebord 's nachts: {r['nm']}"); ok('niet VFR' in r['ng']['kn'] and 'Geen oproep' not in r['ng']['kn'], f"(1) zweef 's nachts: {r['ng']}")
+    ok('Vrij' not in r['zee']['v']['t'] and 'vliegplan' in r['zee']['kn'] and 'Amsterdam Information' in r['zee']['kn'], f"(2) boven zee: {r['zee']}")
+    for q in r['z']: ok('radio en vliegplan' in q[0] and q[0] == q[1] and 'VRIJ' not in q[2] and 'oproepen' in (q[3] or 'oproepen'), f'(2,3) RTMZ, hangt af van de volgorde of zegt vrij: {q}')
+    ok('7020' in r['rd']['kn'] and '7000' in r['rd']['kn'], f"(4) TMZ Rotterdam op het kniebord: {r['rd']['kn'][:300]}")
+    ok('toestemming mil. ATC' in r['hk'][0] and 'klaring' in r['hk'][0], f"(5) Harskamp actief in klasse D: {r['hk']}")
+    ok('Gasstation Beverwijk' in r['bw'] and 'Lierkabel' in r['bw'] or 'Gasstation' in r['bw'] and 'lier' in r['bw'].lower(), f"(6) lierterrein verdrongen door gasstation: {r['bw'][-600:]}")
+EXTRA_DET.append(('punten uit de losse review (25 dec)', d_review_25dec))
+
 async def d_obstakels(a):  # #166: hoge obstakels (ENR 5.4). Klassen: (1) melding vóór je er bent, alleen als je te laag vliegt, één keer per nadering, ook voor de ballon (die drijft, niet zijn neus achterna); (2) planner en start mijden ze;
     z = await a.ev("()=>{const v=window.__vfr;return [v.OB.length,v.labels.filter(L=>L.isOb).length,v.OB.filter(o=>!v.labels.some(L=>L.isOb&&L.el.textContent.includes(o.nm))).map(o=>o.nm).slice(0,3)]}"); ok(z[0] == z[1] and not z[2], f'hoog obstakel zonder naam (Christian 24 dec: "wat zijn die bruine torens?"): {z}')
     # (3) routebriefing en sonde noemen ze met de top; (4) hooguit één tekenobject; (5) windpark: ook tussen de molens.
