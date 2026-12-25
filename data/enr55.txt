@@ -23,7 +23,7 @@ gld|Schinveld|EHAAGLD022|6.0025|50.98194|0.25|2000|AGL|Eerste Limburgse Zweefvli
 gld|Soesterberg|EHAAGLD025|5.26417|52.13389|0.25|2300|AGL|Amsterdamsche Club voor Zweefvliegen|129.980
 gld|Terlet|EHTLGLD001|5.92444|52.05722|0.25|2300|AGL|Stichting Nationaal Zweefvliegcentrum Terlet|123.380
 gld|Texel/Texel|EHTXGLD001|4.83361|53.11528|0.25|500|AMSL|Zweefvliegclub Texel|119.305|nowinch
-gld|Uden/Volkel|EHVKGLD001|5.70778|51.65722|0.25|2300|AGL|ZVC Volkel|123.355
+gld|Uden/Volkel|EHVKGLD001|5.70778|51.65722|0.25|2300|AGL|ZVC Volkel|123.355, 122.505
 gld|Veendam|EHAAGLD023|6.82361|53.08444|0.25|1500|AGL|Noord Nederlandse Zweefvliegclub|122.505
 gld|Venlo|EHAAGLD024|6.21611|51.36306|0.25|2000|AGL|Venlo Eindhoven Zweefvliegclub|122.480
 gld|Venray/De Peel|EHDPGLD001|5.85556|51.51722|0.25|2300|AGL|Zweefvliegclub Eindhovense Studenten / KLu Zweefvliegclub De|
