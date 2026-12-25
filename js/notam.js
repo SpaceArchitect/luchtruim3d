@@ -1,0 +1,35 @@
+/* NOTAM-tekst lezen (#54): geldigheid en dagschema (D-veld) uit de tekst zelf. Geen DOM, geen ophalen. */
+import {udpUTC} from 'app/tijd';
+
+export const ntD=q=>/^\d{4}-\d\d-\d\dT/.test(q)?+new Date(q):NaN;/* alleen ISO: Chrome leest '31 DEC EST' als 2001 */
+export const ntVal=(m,t=Date.now())=>!(ntD(m.van)>t)&&(m.tot==='PERM'||!(ntD(m.tot)<=t));/* onleesbare datum = geldt */
+export const ntNow=n=>(n.tot==='PERM'||!(ntD(n.tot)<=Date.now()))&&!(ntD(n.van)-Date.now()>7*864e5);/* nu geldig of binnen 7 dagen; verder vooruit = ruis in de sonde */
+/* #46 (22 dec): schema uit regel D (UTC). ntSched(n,t) = true: t valt in het schema · false: erbuiten · null: niet te lezen (onbekende vorm) → dan gaat de app uit van 'geldt nu'.
+   Vormen (ICAO): 0700-1900 · DAILY 1500-0400 · MON-FRI 0600-1700 · MON TUE 0700-1800, WED … · 12-14 0700-1500 · DEC 11 1700-2200 · 01 OCT-24 OCT 2000-0500 · 26 0700-27 1600 · SUN 2300-THU 2259. */
+export const NT_WD=['SUN','MON','TUE','WED','THU','FRI','SAT'],NT_MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+/* review 22 dec: maand liep verkeerd door (05 JAN na 22 DEC gaf 'buiten' terwijl hij gold). Nu: alles eerst naar maand-dag, een dag zonder maand die terugloopt = volgende maand, en bij elke twijfel null. */
+export function ntSched(n,t=Date.now()){let S=String(n.sched||'').replace(/\s+/g,' ').trim().toUpperCase();const DAY=864e5,v0=ntD(n.van),v1=n.tot==='PERM'?t+400*DAY:ntD(n.tot);
+  if(isNaN(v0)||isNaN(v1))return S?null:true;if(!(v0<=t&&t<v1))return false;if(!S)return true;
+  /* #46 (23 dec): SR/SS = zon op/onder, evt. MINUS15/PLUS30. Per dag berekend voor het midden van Nederland (udpUTC); in Oost en West scheelt dat tot ±10 minuten, dus het venster is aan beide kanten 10 minuten ruimer: liever te vroeg 'geldt nu' dan te laat. */
+  {const [u0,u1]=udpUTC(new Date(t)),Z={SR:u0+15,SS:u1-15};S=S.replace(/(-?)\b(SR|SS)(?:\s*(MINUS|PLUS)\s*(\d{1,3}))?(?=\s*-|\b)/g,(q,h,z,pm,d)=>{const m=((Z[z]+(d?(pm==='PLUS'?+d:-d):0)+(h?10:-10))%1440+1440)%1440;return h+String(Math.floor(m/60)).padStart(2,'0')+String(m%60).padStart(2,'0');});}
+  const MO='(?:'+NT_MO.join('|')+')',WD='(?:'+NT_WD.join('|')+')',X=(p,f)=>new RegExp(p.replace(/MO/g,MO).replace(/WD/g,WD),f);
+  S=S.replace(X('\\b(\\d\\d) (MO)-(\\d\\d) (MO)\\b','g'),'$2 $1-$4 $3');if(X('^\\d\\d(?:-\\d\\d)?(?: \\d\\d(?:-\\d\\d)?)* MO\\b').test(S))S=S.replace(X('\\b(\\d\\d(?:-\\d\\d)?(?: \\d\\d(?:-\\d\\d)?)*) (MO)\\b','g'),'$2 $1');
+  const mins=(q,e)=>{const h=+q.slice(0,2),m=+q.slice(2);return h>24||m>59||(h===24&&m)?NaN:(h*60+m+(e&&m===59?1:0))*6e4;},d0=x=>Math.floor(x/DAY)*DAY,Y=new Date(v0).getUTCFullYear();
+  let bad=false,mo=null,ld=0,last=null;const step=(m,d)=>{/* maand van deze dag; onbekend blijft onbekend */if(m!==null)mo=m;else if(mo!==null&&d<ld)mo=(mo+1)%12;ld=d;return mo;};
+  const inT=(D,T)=>T.some(([a,b])=>{const s=D+a,e=D+b+(b<=a?DAY:0);return t>=s&&t<e;});
+  for(const g of S.split(/\s*,\s*/)){if(!g)continue;let m;
+    /* aaneengesloten: van dag+tijd tot dag+tijd */
+    if((m=X('^(WD) (\\d{4})-(WD) (\\d{4})$').exec(g))){const a=NT_WD.indexOf(m[1]),b=NT_WD.indexOf(m[3]),D=d0(t),p=mins(m[2]),q=mins(m[4],1);if(isNaN(p)||isNaN(q)){bad=true;continue;}for(let k=0;k<8;k++){const z=D-k*DAY;if(new Date(z).getUTCDay()===a){let w=((b-a+7)%7)*DAY;if(w+q<=p)w+=7*DAY;if(t>=z+p&&t<z+w+q)return true;}}continue;}
+    if((m=X('^(?:(MO) )?(\\d\\d) (\\d{4})-(?:(MO) )?(\\d\\d) (\\d{4})$').exec(g))){const p=mins(m[3]),q=mins(m[6],1);if(isNaN(p)||isNaN(q)){bad=true;continue;}const m1=step(m[1]?NT_MO.indexOf(m[1]):null,+m[2]),m2=step(m[4]?NT_MO.indexOf(m[4]):null,+m[5]);
+      for(let k=0;k<26;k++){const z=new Date(Date.UTC(Y,k-1,+m[2]));if(z.getUTCDate()!==+m[2]||(m1!==null&&z.getUTCMonth()!==m1))continue;/* 31 nov = 1 dec */let e=null;for(let c=0;c<13&&e===null;c++){const w=Date.UTC(z.getUTCFullYear(),z.getUTCMonth()+c,+m[5]),o=new Date(w);if(w>=+z&&o.getUTCDate()===+m[5]&&(m2===null||o.getUTCMonth()===m2))e=w;}if(e!==null&&t>=+z+p&&t<e+q)return true;}continue;}
+    const T=[...g.matchAll(/\b(\d{4})-(\d{4})\b/g)].map(q=>[mins(q[1]),mins(q[2],1)]),ds=g.replace(/\b\d{4}-\d{4}\b/g,'').replace(/\s+/g,' ').trim();if(!T.length||T.flat().some(isNaN)){bad=true;continue;}
+    let ok=null;const W=ds.split(' ').filter(Boolean);
+    if(!ds)ok=last||(()=>true);else if(ds==='DAILY')ok=()=>true;
+    else if(W.every(w=>X('^WD(?:-WD)?$').test(w))){const A=new Set();for(const w of W){const [a,b]=w.split('-').map(x=>NT_WD.indexOf(x));for(let k=a;;k=(k+1)%7){A.add(k);if(b===undefined||k===b)break;}}ok=D=>A.has(new Date(D).getUTCDay());}
+    else if((m=X('^(MO) (\\d\\d)-(MO) (\\d\\d)$').exec(ds))){const a=NT_MO.indexOf(m[1])*100+ +m[2],b=NT_MO.indexOf(m[3])*100+ +m[4];mo=NT_MO.indexOf(m[3]);ld=+m[4];ok=D=>{const q=new Date(D),x=q.getUTCMonth()*100+q.getUTCDate();return a<=b?x>=a&&x<=b:x>=a||x<=b;};}
+    else if(W.every(w=>X('^(?:MO|\\d\\d(?:-\\d\\d)?)$').test(w))){const A=[];let nm=null;for(const w of W){if(/^[A-Z]/.test(w)){nm=NT_MO.indexOf(w);continue;}const [a,b]=w.split('-').map(Number),m1=step(nm,a);nm=null;if(b===undefined)A.push([m1,a,m1,a]);else A.push([m1,a,step(null,b),b]);}if(!A.length){bad=true;continue;}
+      ok=D=>{const q=new Date(D),M=q.getUTCMonth(),d=q.getUTCDate();return A.some(([m1,a,m2,b])=>m1===null?(a<=b?d>=a&&d<=b:d>=a||d<=b):m1===m2?M===m1&&d>=a&&d<=b:(M===m1&&d>=a)||(M===m2&&d<=b));};}
+    if(!ok){bad=true;continue;}if(ds)last=ok;const D=d0(t);if((ok(D)&&inT(D,T))||(ok(D-DAY)&&inT(D-DAY,T)))return true;}
+  return bad?null:false;}
+/* #162: een schema van een hele regel of meer vult op een telefoon de halve sonde → eerst 'nu binnen/buiten het schema', de tijden uitklapbaar onder de tekst. Kort schema, of een dat de app niet kan lezen: gewoon voluit. */
+export const ntLang=n=>String(n.sched||'').length>40&&new Date(n.van)<=Date.now()&&ntSched(n)===true;/* alleen inklappen als hij nu geldt: buiten het schema wil je juist zien wanneer hij weer begint */

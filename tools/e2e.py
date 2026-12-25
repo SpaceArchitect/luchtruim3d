@@ -32,7 +32,7 @@ def serve():
                 self.send_response(204); self.end_headers(); return
             super().do_GET()
     if os.path.isdir(os.path.join(ROOT, 'easyvfr')): os.symlink(os.path.join(ROOT, 'easyvfr'), os.path.join(d, 'easyvfr'))  # #139: callbackpagina
-    for f in ('icons', 'manifest.webmanifest'):  # #37: app-icoon
+    for f in ('icons', 'manifest.webmanifest', 'js'):  # #37: app-icoon; #54: modules
         if os.path.exists(os.path.join(ROOT, f)): os.symlink(os.path.join(ROOT, f), os.path.join(d, f))
     if os.path.isdir(VENDOR):  # #57: three.js uit vendor/ (de CDN-vervanging hierboven doet dan niets meer)
         try: os.symlink(VENDOR, os.path.join(d, 'vendor'))
@@ -146,17 +146,26 @@ async def new_app(p, b, form, url):
     # 22 dec: NOTAMs staan standaard aan; de echte lijst wisselt per uur → in de suite een verse lege lijst (elke andere uitslag zou van de dag afhangen). d_notam_* zetten hun eigen lijst op de pagina (gaat vóór).
     async def _nms(rt): await rt.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'opgehaald': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'notams': []}))
     await ctx.route('**/data/nms/**', _nms)
-    # #24: na een AIRAC-wissel opent de kaart met 'Wat is er veranderd?'; in de suite dus een lege lijst (anders hangt elke kaarttest van de datum af). d_airac_* zetten hun eigen lijst (gaat vóór).
-    await ctx.route('**/data/wijzigingen.txt', lambda rt: rt.fulfill(status=200, content_type='text/plain', body='#airac|00-2000|2000-01-01|\n'))
-    # 24 dec (gevonden door claude_boyd): zonder ?e2e haalt de app het EAUP live van GitHub; een 503 daar maakte de testpoort rood. d_aup_status zet zijn eigen antwoord.
+    # 25 dec: het EAUP/EUUP staat sinds 23 dec ook standaard aan en werd bij tests zonder ?e2e (d_fps_lab) echt van GitHub gehaald: één 503 daar = rode testpoort (PR 211). Nu een vers plan zonder bestanden; d_aup_* zetten hun eigen plan op de pagina (gaat vóór).
     async def _aup(rt): await rt.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'opgehaald': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'bestanden': []}))
     await ctx.route('**/data/aup/**', _aup)
+    # #24: na een AIRAC-wissel opent de kaart met 'Wat is er veranderd?'; in de suite dus een lege lijst (anders hangt elke kaarttest van de datum af). d_airac_* zetten hun eigen lijst (gaat vóór).
+    await ctx.route('**/data/wijzigingen.txt', lambda rt: rt.fulfill(status=200, content_type='text/plain', body='#airac|00-2000|2000-01-01|\n'))
     pg = await ctx.new_page(); a = App(pg, form, ctx)
     if os.environ.get('E2E_CPU'):  # 18 dec: trage runner nabootsen (bv. E2E_CPU=6), alleen Chromium; vangt 'tik tijdens animatie'/vaste wachttijden
         try: await (await ctx.new_cdp_session(pg)).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['E2E_CPU'])})
         except Exception: pass
     await pg.goto(url); await a.wait(1800); await a.frames(2)
     return a
+
+DUUR = json.load(open(os.path.join(ROOT, 'tools', 'testduur.json'), encoding='utf-8'))  # seconden op een CI-runner, alleen tests >= 45 s (gemeten 25 dec, gemiddelde van desk/p7/p7l over twee runs)
+def verdeel(namen, sn):
+    """Verdeelt de tests op duur over sn shards: zwaarste eerst, steeds in de lichtste shard. Geeft per test het shardnummer (0..sn-1). Elke shard rekent hetzelfde uit, dus elke test draait precies één keer.
+    Was om en om (25 dec, PR 212: twee tests erbij schoven zware tests samen, desk 2/4 liep tegen de 60 minuten en werd afgebroken zonder rode test)."""
+    som = [0] * sn; uit = [0] * len(namen)
+    for i in sorted(range(len(namen)), key=lambda i: (-DUUR.get(namen[i], 22), i)):
+        s = min(range(sn), key=lambda s: (som[s], s)); uit[i] = s; som[s] += DUUR.get(namen[i], 22)
+    return uit
 
 async def run(layer, name, form, fn, a):
     try:
@@ -185,6 +194,28 @@ async def d_vendor_three(a):  # #57 (4 dec): three.js komt uit vendor/ in de rep
     miss = [m for m in sorted(set(_re.findall(r"three/addons/([\w/]+\.js)", html))) if not os.path.isfile(os.path.join(VENDOR, 'three-0.160.0', 'addons', m))]
     ok(not miss, f'three/addons ontbreekt in vendor/: {miss}')
 EXTRA_DET.append(('three.js uit vendor/', d_vendor_three))
+
+async def d_shards(a):  # 25 dec: testpoort verdeelt op duur. Klassen: test valt buiten elke shard of draait dubbel, shard te zwaar (60 min-grens), duur van een test die niet meer bestaat
+    namen = [n for n, _ in a.alle]; uit = verdeel(namen, 4); som = [sum(DUUR.get(n, 22) for n, s in zip(namen, uit) if s == k) for k in range(4)]
+    ok(len(uit) == len(namen) and set(uit) == {0, 1, 2, 3}, f'niet elke test heeft een shard: {len(uit)} van {len(namen)}')
+    ok(max(som) - min(som) <= max(60, max(DUUR.values())), f'shards scheef: {som} s'); ok(max(som) < 50 * 60, f'shard te zwaar voor de grens van 60 min: {som} s → extra shard in tests.yml')
+    weg = [n for n in DUUR if n not in namen]; ok(not weg, f'testduur.json noemt tests die niet bestaan (hernoemd?): {weg}')
+EXTRA_DET.append(('shards even zwaar', d_shards))
+
+async def d_modules(a):  # #54 (24 dec): index.html in js/-modules. Klassen: module gewijzigd zonder nieuwe versie (bezoeker houdt tot 10 min de oude naast een verse index.html: app start niet),
+    # naam gevraagd die een module niet (meer) heeft, module dubbel geladen (twee toestanden), module die er niet hoort te zijn
+    import modules
+    html, js = modules.laad(); fout = modules.controleer(html, js)
+    ok(not fout, f'modules kloppen niet: {fout[:4]}')
+    # het vangnet zelf: elke klasse moet gemeld worden
+    n = sorted(js)[0]; imp = f"import {{bestaatNiet}} from 'app/{n}';\n"
+    ok(modules.controleer(html, {**js, n: js[n] + '//'}), 'gewijzigde module zonder nieuwe versie niet gemeld')
+    ok(modules.controleer(html, {k: v for k, v in js.items() if k != n}), 'ontbrekende module niet gemeld')
+    ok(modules.controleer(html + '\n' + imp, js), 'import van een naam die niet bestaat niet gemeld')
+    ok(modules.controleer(html, {**js, 'los': ''}), 'module buiten de importmap niet gemeld')
+    got = await a.ev('()=>performance.getEntriesByType("resource").map(r=>new URL(r.name)).filter(u=>/^\\/js\\//.test(u.pathname)).map(u=>u.pathname+u.search)')
+    ok(sorted(got) == sorted(f'/js/{k}.js?v={modules.versie(v)}' for k, v in js.items()), f'geladen modules wijken af (dubbel of niet geladen): {got}')
+EXTRA_DET.append(('modules in js/ kloppen', d_modules))
 
 # ---------------- smoke ----------------
 async def t_load(a):
@@ -1916,8 +1947,8 @@ async def d_data_files(a):  # #17 (4 dec): datablokken uit data/*.txt, niet meer
     ok(len(r['keys']) >= 8 and not r['empty'], f'datablokken ontbreken of zijn leeg: {r}')
     ok(r['inline'] == 0, f'nog {r["inline"]} ingebakken datablok(ken) in index.html')
     ok(r['layers'] > 100 and r['hg'] > 50, f'luchtruim/ENR 5.5 niet uit de data opgebouwd: {r}')
-    tot = os.path.getsize(os.path.join(ROOT, 'index.html')) + sum(os.path.getsize(os.path.join(ROOT, 'data', k + '.txt')) for k in r['keys'])
-    ok(tot < 2_000_000, f'index.html + datablokken {tot/1e6:.2f} MB (eis < 2 MB)')
+    tot = os.path.getsize(os.path.join(ROOT, 'index.html')) + sum(os.path.getsize(os.path.join(ROOT, 'data', k + '.txt')) for k in r['keys']) + sum(e.stat().st_size for e in os.scandir(os.path.join(ROOT, 'js')))
+    ok(tot < 2_000_000, f'index.html + js + datablokken {tot/1e6:.2f} MB (eis < 2 MB)')
 
 async def d_lelystad_hours(a):  # 21 dec (AMDT 13-2026): Lelystad APP alleen nog ma–vr 9–17 lokaal, niet op HOL; daarbuiten Dutch MIL 128.355. Klassen: verkeerde frequentie na de AIRAC-wissel
     # (te vroeg of te laat omgeschakeld), Tower mee veranderd (die blijft 0600-2100), verboden/klaringgebied 'dicht' verklaard (TMA blijft altijd actief)
@@ -2131,6 +2162,29 @@ async def d_obstakels(a):  # #166: hoge obstakels (ENR 5.4). Klassen: (1) meldin
         got = bool(q[0]) and 'Toren Lopik' in q[1]; ok(got == want, f'{ac} op {alt} ft: melding {got}, verwacht {want}: {q}')
         if want: ok(q[2] > .6 and '1234 ft' in q[1], f'{ac}: te laat of zonder top: {q}')
 EXTRA_DET.append(('hoge obstakels uit ENR 5.4 (#166)', d_obstakels))
+
+async def d_obstakels_tijdelijk(a):  # #165 (24 dec): tijdelijke obstakels uit de AIP SUP's. Klassen: (1) SUP met een obstakel >= 328 ft gemist of verkeerd gelezen (twee schrijfwijzen van ELEV/HGT, hoogte per kraan, lager = niet, looptijd voorbij = niet);
+    # (2) in de app niet als tijdelijk herkenbaar, of de link wijst naar ENR 5.4, waar hij niet in staat
+    import build_obstakels as bo
+    sup = lambda rij, kop='TEMPORARY OBSTACLES RILLAND': f'<p>{kop}</p><p>1 OBSTACLE DATA</p>' + ''.join(f'<p>{x}</p>' for x in rij) + '<p>2 DOCUMENT CONTROL</p>'
+    lees = lambda rij, **k: bo.sup_obstakels('12-2026_2026_04_02', sup(rij, **k), '2026-12-24')
+    r, _ = lees(['H24', 'Crane', '512325N 0041524E', '515 / 508', 'OBST/R', 'Crane', '512320N 0041544E', '520 / 513'])
+    ok([x.split('|')[:5] for x in r] == [['S1226a', 'Rilland', 'kraan', '515', '508'], ['S1226b', 'Rilland', 'kraan', '520', '513']], f'twee kranen: {r}')
+    r, m = lees(['Until end of', 'NOV 2025', '3 mobile rigs', '512825N 0034311E', '558', '-']); ok(not r and m and 'looptijd voorbij' in m, f'looptijd voorbij: {r} {m}')
+    r, m = lees(['Until end of', 'JAN 2027', '3 mobile rigs', '512825N 0034311E', '558', '-']); ok(len(r) == 1 and '|platform|558|558|' in r[0] and not m, f'loopt nog: {r} {m}')
+    r, _ = lees(['H24', 'crane', '521842.2N 0045636.7E', '306/318', 'Flag']); ok(not r, f'lager dan 328 ft: {r}')
+    r, m = lees(['H24', 'crane', 'zie kaart', '535/537', 'Flag']); ok(not r and m, 'hoogte zonder plek niet gemeld')
+    T = [l.split('|') for l in open(os.path.join(ROOT, 'data', 'obstakels.txt'), encoding='utf-8').read().split('\n') if l.startswith('S')]
+    if not T: return  # alle tijdelijke obstakels zijn vervallen: geldig
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    for id, pl, soort, top, hgt, P, map_ in T:
+        q = await a.ev("""([id])=>{const v=window.__vfr,o=v.OB.find(q=>q.id===id);if(!o)return null;v.PROBE.x=o.x+.05;v.PROBE.n=o.n;v.PROBE.user=true;v.showProbe();const L=[...document.querySelectorAll('#info .hgnote')].filter(e=>e.textContent.includes(o.nm));
+          const W=[];for(let k=-20;k<=20;k++)W.push({x:o.x+.2,n:o.n+k*.25,d:(k+20)*.25,nl:true,col:[]});const R=v.rbAnalyze(W,o.top,'motor');return {nm:o.nm,t:L.map(e=>e.textContent).join(' '),h:L.flatMap(e=>[...e.querySelectorAll('a')].map(x=>x.href)),rb:(R.items||R).filter(i=>i.key==='OB'+id).map(i=>i.txt.replace(/<[^>]+>/g,'')),vrij:v.misFree(o.x+.3,o.n,Math.min(o.top,1000))}}""", [id])
+        nr = f'SUP {map_[:7].replace("-", "/")}'
+        ok(q and '(tijdelijk)' in q['nm'] and pl in q['nm'], f'{id}: niet in de app of niet als tijdelijk herkenbaar: {q}')
+        ok(f'{top} ft' in q['t'] and nr in q['t'] and any(f'/eSUP/{map_}/' in h for h in q['h']), f'{id}: sonde zonder top of met de verkeerde bron: {q}')
+        ok(len(q['rb']) == 1 and nr in q['rb'][0] and not q['vrij'], f'{id}: briefing of startplek: {q}')
+EXTRA_DET.append(('tijdelijke obstakels uit de AIP SUP (#165)', d_obstakels_tijdelijk))
 
 async def d_sonde_lagen(a):  # #25: sonde als lagen (standaard; ?sonde=oud = de vorige). Klassen: (1) de lagen sluiten aan van grond tot 10.000 ft, overal in Nederland; (2) laag en regel erboven ('vrij tot') spreken elkaar niet tegen;
     # (3) elke laag zegt wat je doet; (4) tikken klapt open en toont elk gebied van die laag; (5) paneel past, zonder horizontaal scrollen, tikdoel ≥ 44 px; (6) elke laag dezelfde regels in dezelfde volgorde (Christian 24 dec).
@@ -6288,6 +6342,7 @@ async def main():
     url = serve()
     smoke = [('laden', t_load), ('kaart+sonde', t_map_probe), ('3 toestellen', t_aircraft), ('modusknop 1 regel', t_modebtn), ('één menu', t_one_menu), ('overlap', t_overlap), ('draaien', t_rotate)]
     det = [('opdracht "vlieg naar"', d_task_text), ('ballondoel bereikbaar met de wind', d_balloon_reachable), ('buitenlandse CTR: radio-info', d_foreign_ctr), ('banner RMZ 1 regel', d_banner_rmz), ('geweigerde klaring op tijd', d_refused), ('klaring aangrenzend gebied', d_adjacent_clearance), ('waarschuwing 2–20 s vooraf', d_warn_lead), ('RMZ Volkel: eerst oproepen', d_rmz_call), ('doel als lijn', d_goal_line), ('ballon voorbij doel', d_balloon_past), ('geslaagd met klaring', d_clearance_success), ('geen klasse G buiten NL', d_outside_nl), ('camera slepen/knijpen zonder schokken', d_touch_smooth), ('kantelen', d_tilt), ('camera: geen sprong, niet direct terugveren', d_cam_no_jump), ('panelpunten 14 nov', d_panel_fixes), ('waarschuwing niet afgekapt', d_ahead_full), ('opdracht vanaf de sonde', d_probe_task), ('vliegen vanaf de sonde op kruishoogte', d_fly_start_alt), ('geen hoogtelijn in de sondekolom', d_probe_no_altline), ('kantelen na draaien staand↔liggend', d_tilt_rotate), ('kantelen: ijken niet op trage sensormetingen', d_tilt_slow_events), ('zweef: UDP (ENR 1.2, GEN 2.7)', d_udp), ('kantelen standaard + knoppen weg', d_tilt_default), ('toetsen zoals MSFS', d_msfs_keys), ('ballon: ↑ = branden', d_balloon_keys), ('sneltoetskaart', d_keycard), ('spatie bij keerpunten', d_space_waypoints), ('kantelen: terugval naar knoppen', d_tilt_fallback), ('kantelen blijft aan na laadscherm', d_tilt_long_task), ('kantel-looping + ballon', d_tilt_loop_balloon), ('RMZ: oproepen vanuit de RMZ', d_rmz_inside_call), ('zoomen desktop', d_zoom_desktop), ('opstijgen met kantelen', d_tilt_takeoff), ('alles aan + labels aan/uit', d_defaults_labels), ('doelbaken', d_goal_marker), ('tik op melding = verder', d_tap_notice), ('geen z-fighting grondlijnen', d_no_zfight), ('bruggen niet te groot', d_bridge_size), ('3D-herkenningspunten niet te groot', d_lm_size), ('labels: budget en geen overlap', d_label_budget), ('fout in missie: opnieuw of door', d_fail_restart), ('Start na missie = volgende', d_start_next), ('grondring op de grond', d_hg_ring_ground), ('vario = echte stijgsnelheid', d_vario_real), ('rivier-/wegdoel = hele rivier', d_line_goal_whole), ('alles aanklikbaar (ook ENR 5.5)', d_click_all), ('sonde op de grond, niet op het bovenvlak', d_probe_ground), ('relaxmelding verdwijnt vanzelf', d_relax_chip), ('camera liggend dichtbij', d_chase_landscape), ('labels niet over het toestel', d_labels_off_aircraft), ('toestel wisselen via toesteltje', d_ac_switch), ('landen in de stad', d_land_city), ('kantelen geleidelijk', d_tilt_analog), ('missies', d_missions), ('open menu ligt bovenop', d_menu_on_top), ('niet haperen bij missies', d_no_freeze), ('▶ start zonder vastlopen', d_start_smooth), ('laadscherm', d_loading), ('canvas dekt het scherm', d_view_fills), ('geen code in zichtbare tekst', d_no_code_in_text), ('infovak na kaart → vliegen', d_info_after_map), ('TRA/TSA: hoe weet je of het actief is', d_tra_status), ('na weigering zelf omkeren', d_refuse_turn), ('30 fps tijdens het vliegen', d_smooth_flight), ('geen nieuw GPU-werk na het laadscherm', d_no_new_gpu), ('tempo bij missiestart: omkeren past', d_tempo_start), ('tempo per toestel, vaste schaal', d_tempo_per_ac), ('luchtruimlabels dichtbij', d_label_near_air), ('ballon niet laag boven bebouwing', d_balloon_builtup), ('generator niet tijdens het vliegen', d_gen_bg_idle), ('RT per blok', d_rt_advice), ('missiegenerator', d_generator), ('gedeelde ENR 5.5-terreinen (Malden)', d_shared_sites), ('geen voorbeeldcircuit', d_no_circuit), ('P-gebieden H24 zichtbaar', d_h24_always), ('labels knipperen niet', d_labels_steady), ('missies echt uitvliegen (motor, deel 1)', d_missions_flown_motor1), ('leerdoel zonder klaring: route zonder klaring', d_lesson_free_route), ('elke missie in de vaste volgorde', d_mission_order), ('klasse A: geen klaring voor VFR', d_class_a), ('TMZ Schiphol Area: zweef vrijgesteld', d_tmz_glider_free), ('arcering vervaagt van dichtbij', d_hatch_fade), ('luchtruim vervaagt vliegend met de afstand', d_dist_fade), ('labels niet verder dan je ziet', d_label_range), ('knoppen bovenbalk vrij met de sonde open', d_buttons_free), ('Noordzee en Waddenzee als water', d_sea), ('reliëf: grond volgt de hoogte', d_relief), ('⚙-menu schoon: elke instelling één keer (#99)', d_menu_schoon), ('nachtmodus (contrast)', d_night), ('hoogtekeuze boven TA als FL (issue 129)', d_alt_choice_fl), ('klaringsvraag in een RMZ: eerst oproepen (issue 131)', d_quiz_rmz), ('route- en doorsnedelijn recht (issue 130)', d_line_dir), ('elk soort luchtruim licht op (#127)', d_focus_all), ('missie op eigen tijd (#125)', d_mission_own_time), ('verticaal: hint vroeg, pauze op 2 s + uitwijken (#129)', d_warn_vert), ('Esc: eerst het bovenste venster, dan home (#122)', d_esc), ('sonde kort met AIP-link (#121)', d_sonde_kort), ('route blijft bij een verkeerde klik (#130)', d_route_keep), ('sondestip op het reliëf (#134)', d_probe_pin_relief), ('scherm blijft aan tijdens het vliegen (#138)', d_wake_lock), ('EAUP/EUUP-status in de sonde (#13)', d_aup_status), ('NOTAMs in de sonde (#46)', d_notam_layer), ('Inloggen met EasyVFR (#139)', d_easyvfr), ('tik op een volume = dat volume bovenaan (#140)', d_tap_volume), ('tik: aangeraakt = bovenaan = opgelicht', d_tap_top_lit), ('klein volume aantikken (NOTAM)', d_tap_small), ('kaartbeweging wijkt voor de gebruiker', d_view_yields), ('route als PDF', d_route_pdf), ('soorten missies: missies, oefenvluchten, volgende', d_mission_kinds), ('NOTAMs in de routebriefing', d_route_notams), ('weergave-instellingen bewaard (#128)', d_settings_kept), ('buiten UDP leesbaar in de hoogtechip', d_udp_chip), ('NOTAM-schema (regel D)', d_notam_sched), ('horizon door de bolling (?bol=1)', d_horizon), ('herkenningspunten, masten en taxibanen heel NL', d_landmarks_nl), ('camera boven het maaiveld', d_cam_above_ground), ('AIP-links in meldingen en tiklijst', d_aip_links_fly), ('grond volgt het reliëf (#124 A1)', d_ground_follows), ('droogmakerijen geen water (#141)', d_polders_dry), ('één bodemlaag per plek (#112)', d_one_ground_layer), ('bomen rond het toestel (#113)', d_trees_around), ('meetstand fps per onderdeel (#101)', d_fps_lab), ('ballonplan niet door een actieve RMZ (#115)', d_balloon_rmz), ('contrast WCAG: sonde, menu, vliegen (#111)', d_contrast), ('geen bomen op landingsbanen', d_no_tree_runway), ('draaien staand↔liggend (echt)', d_tilt_rotate_real), ('lierterreinen', d_winch_sites), ('ENR 5.5-terreinen', d_enr55_sites), ('sonde liggend als lade', d_landscape_probe), ('paradropzones: eigen grens en operator', d_para_text), ('klaring CTR dekt RMZ (Deelen)', d_ctr_covers_rmz), ('kantelen na pauze/missie', d_tilt_pause_edges), ('kantelen: melding in de bocht', d_tilt_notice_bend), ('bruggen Maas/Waal', d_bridges), ('doorsnede', d_cross_section), ('rondleiding', d_tour), ('herkenningspunten', d_landmarks), ('dagelijkse uitdaging', d_daily), ('heel NL: landschap per tegel', d_tiles), ('heel NL: sonde koud', d_tiles_probe_cold), ('CTR-tijden uit de AIP', d_ctr_hours), ('landdoel', d_land_goal), ('idents uniek per luchtruimsoort', d_unique_idents), ('datablokken uit data/', d_data_files), ('alle plaatsen van NL in de missiepool', d_places_nl), ('quiz: waar ben ik?', d_quiz), ('AIP SUP 03/2022 tijdafhankelijke klasse', d_sup0322), ('heel NL: drukte en fps landelijk', d_nl_density), ('hoogteband', d_band), ('routebriefing', d_route_briefing), ('toeristenmodus', d_toerist), ('quiz: oplopende moeilijkheid', d_quiz_levels), ('feedbackweg', d_feedback), ('heel NL: herkenningspunten per tegel', d_tiles_landmarks), ('toestelmodellen variant A', d_ac_models), ('VFR: transitiehoogte en kruisniveaus', d_vfr_levels), ('sondelabel op de tikplek', d_probe_marker), ('bovenbalk past op het scherm', d_header_fits), ('corridor: dalen onder een laag plafond', d_corridor), ('labels minstens 11,5 px', d_label_minsize), ('labels niet onder het missievak', d_labels_off_banner), ('toon per soort luchtruim', d_show_segment), ('disclaimer altijd zichtbaar, raakt geen UI', d_disclaimer), ('sondelade klein, ▾ meer = alles', d_probe_compact), ('menu open: melding zichtbaar', d_menu_notice), ('één menu tegelijk (kaart)', d_one_menu), ('missieoverzicht en 4/5-poort', d_mission_list), ('ballon: AIP-regels (UDP, CTR)', d_balloon_aip), ('brug dichtbij eerst gelabeld', d_bridge_near_first), ('lierstart: transponder na ontkoppelen', d_winch_xpdr)]
+    App.alle = [(n, f) for n, f in smoke + det + EXTRA_DET + TEMPO_EXTRA if f not in LOGIC_ONLY]
     async with async_playwright() as p:
         b = None
         if any(BROWSER.get(f) != 'webkit' for f in forms):  # alleen WebKit-vormen (CI-job se): geen Chromium nodig
@@ -6304,7 +6359,7 @@ async def main():
         raak = set()
         for form in forms:
             br = wk if BROWSER.get(form) == 'webkit' else b
-            n = 0
+            T = []
             for layer, tests in (('smoke', smoke), ('det', det + EXTRA_DET + TEMPO_EXTRA)):
                 if o.only and o.only != layer: continue
                 for name, fn in tests:
@@ -6312,12 +6367,13 @@ async def main():
                     raak.add(fn.__name__)
                     if fn in LOGIC_ONLY and form != 'desk' and 'desk' in forms: continue  # pure logica (missies uitvliegen): één schermvorm is genoeg
                     if fn in LOGIC_ONLY and o.skip_logic: continue
-                    n += 1
-                    if (n - 1) % sn != si - 1: continue
-                    a = await new_app(p, br, form, url); await run(layer, name, form, fn, a); await a.ctx.close()
+                    T.append((layer, name, fn))
+            for (layer, name, fn), s in zip(T, verdeel([q[1] for q in T], sn)):
+                if s != si - 1: continue
+                a = await new_app(p, br, form, url); await run(layer, name, form, fn, a); await a.ctx.close()
             if (not o.only or o.only == 'fuzz') and not o.k:
                 for k in range(2):
-                    if (n + k) % sn != si - 1: continue
+                    if k % sn != si - 1: continue
                     s = seed + k; a = await new_app(p, br, form, url)
                     await run('fuzz', f'monkey seed {s}', form, lambda a, s=s: fuzz(a, s, o.steps), a); await a.ctx.close()
         if b: await b.close()
