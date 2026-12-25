@@ -1007,7 +1007,7 @@ async def d_udp(a):  # #71b (5 dec, AIP ENR 1.2 §3.1a + GEN 2.7): zweef/MLA/MLH
     ok(all(abs(g[0] - w[0]) <= 4 and abs(g[1] - w[1]) <= 4 for g, w in zip(r, want)), f'UDP-berekening wijkt af: {r} vs {want}')
     tag = "([dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=false;v.hudTick();const t=document.getElementById('banner').innerText+' | '+document.getElementById('loc').innerText;v.PAUSED=true;return t}"
     night, day = await a.ev(tag, [2, 2]), await a.ev(tag, [2, 12])
-    ok('BUITEN DAGLICHT' in night.upper() and 'buiten UDP' in night.split(' | ')[1], f'zweef om 02:00 zonder melding buiten de UDP: {night[:120]}')
+    ok('BUITEN DAGLICHT' in night.upper() and 'buiten daglicht' in night.split(' | ')[1], f'zweef om 02:00 zonder melding buiten de UDP: {night[:120]}')
     ok('BUITEN DAGLICHT' not in day.upper(), f'zweef om 12:00 toch BUITEN UDP: {day[:120]}')
     # #81 (leerling 6 dec: 'buiten UDP snap ik niet'): tik op 'buiten UDP ⓘ' = uitleg met de AIP-bron
     await a.ev(tag, [2, 2]); await a.ev("()=>document.querySelector('#loc .udpx').click()"); await a.frames(2)
@@ -1056,7 +1056,7 @@ async def d_balloon_aip(a):  # #49b (5 dec, eAIP ENR 1.2 AIRAC 12-2026): ballonr
     await a.hit('#modal [data-ac=balloon]'); await a.frames(3)
     tag = "([dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=false;v.hudTick();const t=document.getElementById('banner').innerText+' | '+document.getElementById('loc').innerText;v.PAUSED=true;return t}"
     night, day = await a.ev(tag, [2, 2]), await a.ev(tag, [2, 12])
-    ok('BUITEN DAGLICHT' in night.upper() and 'buiten UDP' in night.split(' | ')[1], f'ballon om 02:00 zonder melding buiten de UDP: {night[:160]}')
+    ok('BUITEN DAGLICHT' in night.upper() and 'buiten daglicht' in night.split(' | ')[1], f'ballon om 02:00 zonder melding buiten de UDP: {night[:160]}')
     ok('BUITEN DAGLICHT' not in day.upper(), f'ballon om 12:00 toch BUITEN UDP: {day[:120]}')
     ok('ballon' in (await a.ev("()=>document.getElementById('timeWhat').innerHTML")).lower(), 'tijdmenu noemt de ballon niet bij de UDP')
     lp = await a.ev('()=>window.__vfr.LAYERS.find(f=>f.ident==="EHEH").lp')
@@ -5027,7 +5027,7 @@ async def d_notam_sched(a):  # #46 (22 dec): schema (regel D) van een NOTAM. Kla
 async def d_udp_chip(a):  # #81 (Christian 21 dec, A55): de hoogtechip kapte 'buiten UDP ⓘ' af tot 'buiten U…'. Klasse: het tikbare UDP-woord staat er op elke vorm helemaal, met een doel ≥ 24 px, en tikken geeft de uitleg.
     await a.fly('glider'); await a.ev("()=>{const v=window.__vfr;v.CUSTOM={dow:2,min:23*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=true;v.hudTick()}"); await a.frames(4)
     r = await a.ev("()=>{const e=document.querySelector('#loc .udpx'),L=document.getElementById('loc').getBoundingClientRect();if(!e)return null;const q=e.getBoundingClientRect();return [q.left>=L.left-1&&q.right<=L.right+1&&q.top>=L.top-1&&q.bottom<=L.bottom+1,q.height,e.textContent,L.height,L.right<=innerWidth]}")
-    ok(r and r[0] and r[1] >= 14 and 'UDP' in r[2] and r[3] < 90 and r[4], f"'buiten UDP' afgekapt in de hoogtechip: {r}"); await a.shot('udp_chip')
+    ok(r and r[0] and r[1] >= 14 and 'daglicht' in r[2] and r[3] < 90 and r[4], f"'buiten UDP' afgekapt in de hoogtechip: {r}"); await a.shot('udp_chip')
 
 async def d_settings_kept(a):  # #128 (Raquel/Christian 9 dec): weergave bewaren. Klassen: (1) wijzigen → herladen = zelfde; (2) via de voortgangscode naar een leeg apparaat = zelfde; (3) oude code zonder
     # instellingen verandert niets en houdt de voortgang; (4) verborgen luchtruim komt bij een nieuw bezoek altijd terug (gevaren gaan voor); (5) kapotte opslag = standaard, geen fout.
