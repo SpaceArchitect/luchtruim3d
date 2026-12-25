@@ -146,6 +146,9 @@ async def new_app(p, b, form, url):
     # 22 dec: NOTAMs staan standaard aan; de echte lijst wisselt per uur → in de suite een verse lege lijst (elke andere uitslag zou van de dag afhangen). d_notam_* zetten hun eigen lijst op de pagina (gaat vóór).
     async def _nms(rt): await rt.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'opgehaald': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'notams': []}))
     await ctx.route('**/data/nms/**', _nms)
+    # 25 dec: het EAUP/EUUP staat sinds 23 dec ook standaard aan en werd bij tests zonder ?e2e (d_fps_lab) echt van GitHub gehaald: één 503 daar = rode testpoort (PR 211). Nu een vers plan zonder bestanden; d_aup_* zetten hun eigen plan op de pagina (gaat vóór).
+    async def _aup(rt): await rt.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'opgehaald': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'bestanden': []}))
+    await ctx.route('**/data/aup/**', _aup)
     # #24: na een AIRAC-wissel opent de kaart met 'Wat is er veranderd?'; in de suite dus een lege lijst (anders hangt elke kaarttest van de datum af). d_airac_* zetten hun eigen lijst (gaat vóór).
     await ctx.route('**/data/wijzigingen.txt', lambda rt: rt.fulfill(status=200, content_type='text/plain', body='#airac|00-2000|2000-01-01|\n'))
     pg = await ctx.new_page(); a = App(pg, form, ctx)
