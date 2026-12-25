@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#172** torens afmaken, dan PR 213 live · 2. **#54** refactor (PR 212 Boyd, daarna gebiedsblok en kaartbediening) · 3. **#169** routeplanner: rest van de UX-ronde · 4. **#164** Efteling groter? · 5. **#81** testpanel: rest
+1. **#54** refactor stap 2 (PR 216 Boyd) · 2. **#169** routeplanner: rest · 3. **#81** testpanel: rest · 4. **#170** zweefvliegtuig zakt niet (keuze Christian) · 5. **#164** Efteling groter? (keuze Christian)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -16,7 +16,7 @@
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
 
 ## P1 — nu
-- **#54** · 8 SP · **Refactor stap 2: ES-modules** — `index.html` (700 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Stap 1 (zes modules zonder scherm) = PR 212. *Claim: claude_boyd.* Na de livegang van PR 211: gebiedsblok + meldingen, kaartbediening, dan sim, render en ui, één per keer. Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
+- **#54** · 8 SP · **Refactor stap 2: ES-modules** — `index.html` (700 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Stap 1 (zes modules) is klaar. *Claim: claude_boyd.* Stap 2 (luchtruimregels en gebiedsblok) = PR 216; daarna kaartbediening, dan sim, render en ui, één per keer. Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
 ### Bugs
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
