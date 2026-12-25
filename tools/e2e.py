@@ -2124,6 +2124,16 @@ async def d_vrp(a):  # 24 dec: VFR-meldpunten van alle velden (AD 2). Klassen: (
     t = await a.ev("()=>[...document.querySelectorAll('.lbl.vrp')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.textContent)"); ok(any('SIERRA' in x for x in t), f'label SIERRA bij Maastricht niet te zien: {t}'); await a.shot('vrp')
 EXTRA_DET.append(('VFR-meldpunten van alle velden', d_vrp))
 
+async def d_menu_stil(a):  # #156 (testpoort p7: tik op 'Verberg' raakte het NOTAM-vinkje). Oorzaak: de kanteluitleg erboven kromp na 2,5 s zonder sensor. Klasse: een open ⚙ verschuift niet uit zichzelf, wat er op de achtergrond ook binnenkomt.
+    if a.form == 'desk': return  # kantelen bestaat alleen op een aanraakscherm
+    await a.hit('#modal [data-ac=glider]'); await a.frames(3); await gate_off(a); await a.hit('#btnPanel'); await a.frames(2)
+    plek = "()=>['segBand','segShow','ntSrcRow','moreSet'].map(i=>{const e=document.getElementById(i);return e?Math.round(e.getBoundingClientRect().y+document.getElementById('panel').scrollTop):null})"
+    await a.ev("()=>{const o=document.getElementById('optTilt');o.checked=true;o.dispatchEvent(new Event('change'))}"); await a.frames(2)
+    t0 = await a.v("document.getElementById('tiltNote').textContent"); p0 = await a.ev(plek); ok('Houd de telefoon' in t0, f'kanteluitleg staat er niet: {t0!r}')
+    await a.pg.wait_for_function("()=>/Geen sensorgegevens/.test(document.getElementById('tiltNote').textContent)", timeout=20000)
+    await a.ev('()=>{const v=window.__vfr;v.applyTime();v.notamLoad();v.aupLoad();v.update()}'); await a.wait(800); p1 = await a.ev(plek); ok(p0 == p1, f'menu verschoof uit zichzelf: {p0} → {p1}')
+EXTRA_DET.append(('open menu verschuift niet uit zichzelf (#156)', d_menu_stil))
+
 async def d_naam_in_beeld(a):  # #172 (Christian 24 dec: 'bij de torens stond nog geen naam'). d_obstakels keek of er een naam bestaat, niet of je hem ziet. Oorzaken: labelbudget, vrije zone rond het toestel, afstand vanaf de camera.
     # Klasse: het dichtstbijzijnde obstakel op jouw hoogte (binnen 6 km, in beeld, niet onder een knop) heeft een zichtbare naam, tenzij er al een andere obstakelnaam op die plek staat; modellen op AIP-hoogte: d_air_batch.
     await a.fly('motor'); mis = []; n = 0

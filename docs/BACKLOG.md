@@ -20,7 +20,6 @@
 ### Bugs
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
-- **#156** · 1 SP · **Tik in ⚙ komt soms op de regel eronder** — testpoort p7: 'Verberg' tikken raakt een enkele keer het NOTAM-vinkje (4 van 24, later 0 van 24). Uitgesloten (22 dec): de NOTAM-regel zelf verschuift 'Verberg' niet. Open: oorzaak; bij de volgende rode run staan plaats en scrollstand in de melding. Vangnet: d_relax_chip. (testpoort 22 dec)
 
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)

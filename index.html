@@ -1911,7 +1911,7 @@ function tiltRecal(){/* Christian 21 nov: na ▶ of een nieuwe opdracht ging kan
 let wheelAcc=0;renderer.domElement.addEventListener('wheel',e=>{if(MODE!=='fly')return;e.preventDefault();if(e.shiftKey||e.ctrlKey){const dz=e.deltaY||e.deltaX;/* Chrome/Windows maakt van Shift+scrollen horizontaal scrollen (deltaX): zoomen werkte niet (Christian 14 nov) */CAM.dist=Math.max(.35,Math.min(6,CAM.dist*Math.exp(dz*.0012)));return;}wheelAcc+=e.deltaY;if(Math.abs(wheelAcc)>=60){userTempo(TI+(wheelAcc<0?1:-1));wheelAcc=0;}},{passive:false});// scrollen = tempo (zoals eerst), Shift/Ctrl+scrollen of knijpen = zoomen
 $('btnLoop').onclick=()=>startLoop();
 // ---------- kantelsturing (Boyd): links/rechts kantelen = draaien, voorover = dalen, achterover = stijgen ----------
-let TILT=null,tiltSeen=false;const tiltNote=t=>{const n=$('tiltNote');n.style.display=t?'':'none';n.textContent=t||'';};
+let TILT=null,tiltSeen=false;const tiltNote=t=>{const n=$('tiltNote'),h=n.getBoundingClientRect().height;n.style.minHeight=t&&h?h+'px':'';/* #156 (25 dec): na 2,5 s zonder sensor werd de uitleg twee regels korter, alles eronder schoof omhoog en je tik op 'Verberg' raakte het NOTAM-vinkje */n.style.display=t?'':'none';n.textContent=t||'';};
 function tiltAng(){const a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(+window.orientation||0);return ((a%360)+360)%360;}
 function tiltAngles(beta,gamma,ang){// S1-fix: via de zwaartekrachtrichting i.p.v. Euler-hoeken (liggend sprong beta ±180° → ongewenste bocht bij achterover kantelen)
   const b=beta*Math.PI/180,g=gamma*Math.PI/180,ux=-Math.sin(g)*Math.cos(b),uy=Math.sin(b),uz=Math.cos(g)*Math.cos(b);
