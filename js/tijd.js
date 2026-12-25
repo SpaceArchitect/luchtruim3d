@@ -1,6 +1,10 @@
 /* Klok, feestdagen, daglichtperiode en openingstijden volgens de AIP (#54). Alles lokale tijd in minuten, tenzij er UTC staat. De gekozen tijd (TIMEMODE, CUSTOM) blijft in index.html. */
 
 export const DAYS=['zo','ma','di','wo','do','vr','za'];
+/* De klok van de app: index.html zet hem één keer, vóór het eerste gebruik (de gekozen tijd of nu). Zo rekenen alle modules met dezelfde tijd. */
+let klok=null;
+export const zetKlok=f=>{klok=f;};
+export const localTime=()=>klok();
 /* 24 dec (Christian: 'bij Terlet wat schokkerig'): hudTick vroeg ±6× per seconde de UDP op, en elke keer kwam er een nieuwe Intl.DateTimeFormat plus een zonsberekening: 5 ms hier, ±20 ms op een telefoon. De uitkomst verandert hooguit per minuut. Vangnet d_geen_intl_in_vlucht. */
 export function perMinuut(k,f){const c=perMinuut.c||(perMinuut.c={}),q=Math.floor(Date.now()/6e4),e=c[k];if(e&&e.q===q)return e.v;const v=f();c[k]={q,v};return v;}
 export function utcOffsetMin(){return perMinuut('utc',utcOffsetMin0);}
