@@ -2099,7 +2099,7 @@ async def d_aip_lesstof(a):  # 24 dec (losse toets van de lesstof). Klassen: (1)
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,bad=[],o={n:0,A:0};const id=q=>q;for(const [d,h] of [[2,10],[6,14],[4,23]]){v.CUSTOM={dow:d,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime();
       for(let i=0;i<38;i++)for(let j=0;j<38;j++){const [x,n]=v.proj(3.4+3.8*i/37,50.75+2.75*j/37);if(!v.inNL(x,n))continue;const col=v.featsAt(x,n).filter(f=>f.layer!=='LFA');for(const alt of [900,2100,3300,6100]){o.n++;const at=v.applies(col,alt),g=v.governing(at),P=at.some(f=>f.layer==='P'),R=at.find(f=>f.layer==='R');
-        const q=v.qzAsk('klaring',x,n,col,alt,id,false),w=P||(R&&v.rNu(R.ident)===true)?'helemaal niet':R?null:g&&g.cls==='A'?'helemaal niet':g&&'BCD'.includes(g.cls)?'Ja, eerst':at.some(f=>v.rmzLive(f))?'oproepen':'Nee, geen';
+        const q=v.qzAsk('klaring',x,n,col,alt,id,false),w=P||(R&&v.rNu(R.ident)===true)?'helemaal niet':R?null:g&&g.cls==='A'?'helemaal niet':g&&'BCD'.includes(g.cls)?'Ja, eerst':at.some(f=>v.rmzLive(f)||f.ident==='EHAARTMZ')?'oproepen':'Nee, geen';
         if(w===null?q!==null:(!q||!q.good.includes(w)))bad.push([Math.round(x),Math.round(n),alt,w,q&&q.good].join(' '));if(g&&g.cls==='A')o.A++;
         const k=v.qzAsk('regel',x,n,col,alt,id,false);if(k&&/Niets extra/.test(k.good)&&(P||R||(g&&'ABCD'.includes(g.cls))||at.some(f=>['PJA','UAS','D','ATZ','TRA','TSA','RMZ','TMZ'].includes(f.layer))))bad.push('regel '+k.good+' '+at.map(f=>f.ident));}}}
       o.bad=bad;v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();const plain=h=>h.replace(/<[^>]+>/g,' ');o.gouda=plain(v.misLesson(v.MISSIONS.find(m=>m.id==='gouda')));
