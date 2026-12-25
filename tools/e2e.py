@@ -2124,6 +2124,19 @@ async def d_vrp(a):  # 24 dec: VFR-meldpunten van alle velden (AD 2). Klassen: (
     t = await a.ev("()=>[...document.querySelectorAll('.lbl.vrp')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.textContent)"); ok(any('SIERRA' in x for x in t), f'label SIERRA bij Maastricht niet te zien: {t}'); await a.shot('vrp')
 EXTRA_DET.append(('VFR-meldpunten van alle velden', d_vrp))
 
+async def d_naam_in_beeld(a):  # #172 (Christian 24 dec: 'bij de torens stond nog geen naam'). d_obstakels keek of er een naam bestaat, niet of je hem ziet. Oorzaken: labelbudget, vrije zone rond het toestel, afstand vanaf de camera.
+    # Klasse: het dichtstbijzijnde obstakel op jouw hoogte (binnen 6 km, in beeld, niet onder een knop) heeft een zichtbare naam, tenzij er al een andere obstakelnaam op die plek staat; modellen op AIP-hoogte: d_air_batch.
+    await a.fly('motor'); mis = []; n = 0
+    for lo, la, h in ((5.60, 52.62, 340), (5.60, 52.62, 20), (4.20, 51.90, 290), (4.20, 51.90, 250), (5.15, 51.27, 20), (5.05, 51.96, 0), (5.05, 51.96, 20)):
+        await a.ev("([lo,la,hdg])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.GOAL=null;v.MISSION=null;Object.assign(v.PLANE,{x,n,alt:1000,hdg,bank:0,pitch:0});for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const o of v.OB)v.WARNED.add('OB'+o.id);for(const q of v.HG)v.WARNED.add('HG'+q.ident);v.NOTICE='';v.PAUSED=true}", [lo, la, h])
+        await a.wait(900); await a.settle(); await a.frames(6)
+        r = await a.ev("""()=>{const v=window.__vfr,W=innerWidth,H=innerHeight,A=v.acRect(),O=v.labels.filter(L=>L.isOb&&L.top+300>v.PLANE.alt).map(L=>{const q=L.pos3();return {L,d:Math.hypot(q.x-v.PLANE.x,-q.z-v.PLANE.n)}}).filter(o=>o.d<6&&o.L.ok&&o.L.sx>70&&o.L.sx<W-70&&o.L.sy>150&&o.L.sy<H-60&&!(A&&o.L.sx>A[0]&&o.L.sx<A[2]&&o.L.sy>A[1])&&document.elementFromPoint(o.L.sx,o.L.sy)===v.renderer.domElement).sort((p,q)=>p.d-q.d);
+          if(!O.length)return null;const L=O[0].L,buur=v.labels.some(M=>M!==L&&M.show&&(M.isOb||M.isAir)&&Math.abs(M.sx-L.sx)<(M.w+L.w)/2+20&&Math.abs(M.sy-L.sy)<130);return [L.el.textContent,+O[0].d.toFixed(1),L.show,buur]}""")
+        if r: n += 1
+        if r and not r[2] and not r[3]: mis.append(f'{lo},{la} koers {h}: {r[0]} op {r[1]} km zonder naam')
+    ok(n >= 3 or a.form != 'desk', f'te weinig obstakels in beeld om iets te bewijzen: {n}'); ok(not mis, f'obstakel op jouw hoogte zonder naam in beeld: {mis}')
+EXTRA_DET.append(('obstakel dichtbij: naam in beeld (#172)', d_naam_in_beeld))
+
 async def d_aip_toets_25dec(a):  # losse AIP-toets 25 dec. Klassen: (1) windpark met een regel per molen (659WTB1 …) verdween in de rij erboven: hoogte weg, app waarschuwde bij Reusel niet; (2) 'geen klaring nodig' als goed quizantwoord in een TRA/TSA zonder te zeggen dat die niet actief is;
     # (3) briefing: klasse A naast je route heette 'klaring nodig', 'geen transponder nodig', paradropzone 'check NOTAM', buiten de UDP gewoon 'vrij'; (4) overlap die ENR 2.1 uitsluit: nooit klasse B waar de AIP klasse A zegt; (5) CTR-uitleg zonder vliegplan; (6) sonde en meldingen: 'klaring niet nodig' naast 'verboden', transponder in CTR Schiphol en voor zweef in de TMZ Schiphol Area.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
