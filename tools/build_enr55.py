@@ -61,7 +61,7 @@ def parse(t):
         op = re.split(r' \+31| UDP| \d\d (?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)| MON| WED| FRI| SAT| APR-| 0[0-9]{3}-', rest)[0].strip()
         if op in ('', 'UDP') or re.match(r'^(UDP|ULM|UAS|Paragliding)\b|^\d', op):
             op = ''
-        com = re.search(r'COM CH: ([\d.]+)', rest)
+        com = re.search(r'COM CH: (\d{3}\.\d+(?:, ?\d{3}\.\d+)*)', rest)
         out.append(dict(typ=typ, name=' '.join(name).title().replace("'S-", "'s-"), ident=m.group(1),
                         lon=round(dms(c.group(4), 3), 5), lat=round(dms(c.group(3), 2), 5), r=round(r, 3),
                         top=int(c.group(5)), ref=c.group(6), op=op[:60], com=com.group(1) if com else '',
