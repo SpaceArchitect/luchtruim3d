@@ -5175,6 +5175,23 @@ async def d_efteling(a):  # #117 (Christian 9 dec: 'Efteling lijkt niet op de Ef
     await a.shot('efteling')
 EXTRA_DET.append(('Efteling herkenbaar van boven (#117)', d_efteling))
 
+async def d_no_house_water(a):  # Chris 25 dec (PR 218): huizen op de Waal bij Nijmegen. Klasse: bos- en huizenkaart waarin bebouwing ná het water getekend wordt, dus daken en bomen op elk water binnen een stadsvlak.
+    # Water = alles wat in de scène waterkleur heeft (tweede waarheid, los van noTree); per plek 18 × 18 km pixel voor pixel naast de kaart waar de huizen uit komen
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    r = await a.ev("""async P=>{const v=window.__vfr,T=v.THREE,R=v.renderer,F=v.FOREST,rt=new T.WebGLRenderTarget(1024,1024,{depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter}),M=new Uint8Array(4*1024*1024),W=new Uint8Array(4*1024*1024),wit=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,depthTest:false,depthWrite:false,fog:false}),uit=[];
+      for(const [nm,lo,la] of P){const [x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x,4,-n+4);v.controls.update();v.tileTick([x,n]);for(let i=0;i<80;i++){await new Promise(q=>setTimeout(q,250));if(i>2&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break;}
+        F.dirty=true;v.forestTick();R.readRenderTargetPixels(F.rt,0,0,1024,1024,M);
+        const G=new Set();v.scene.traverse(o=>{if(o.isMesh&&[].concat(o.material).some(m=>m.color&&m.color.getHexString()==='6fa8dc'))G.add(o.geometry)});
+        const zet=F.scene.children.map(m=>[m,m.visible]);for(const [m] of zet)m.visible=G.has(m.geometry);const b=v.FU.uFB.value,c=F.cam;c.left=-F.size/2;c.right=c.top=F.size/2;c.bottom=-F.size/2;c.updateProjectionMatrix();c.position.set(b.x+F.size/2,20,-b.y-F.size/2);c.lookAt(b.x+F.size/2,0,-b.y-F.size/2);c.updateMatrixWorld();
+        F.scene.overrideMaterial=wit;const k=R.getClearColor(new T.Color()),al=R.getClearAlpha();R.setRenderTarget(rt);R.setClearColor(0,1);R.render(F.scene,c);R.readRenderTargetPixels(rt,0,0,1024,1024,W);R.setRenderTarget(null);R.setClearColor(k,al);F.scene.overrideMaterial=null;for(const [m,z] of zet)m.visible=z;
+        let water=0,huis=0,op=0,boom=0;for(let i=0;i<M.length;i+=4){const w=W[i]>128,h=M[i+2]>128&&M[i]<128;if(w)water++;if(h)huis++;if(w&&h)op++;if(w&&(M[i]>128||M[i+1]>128))boom++;}const km=q=>+(q*(F.size/1024)**2).toFixed(2);uit.push([nm,km(water),km(huis),km(op),km(boom)]);}
+      rt.dispose();return uit}""", NAT)
+    leeg = [q for q in r if q[1] < .5 or q[2] < 1]; fout = [q for q in r if q[3] > .02 or q[4] > .02]
+    ok(not leeg, f'geen water of geen huizen in de kaart, test zegt niets: {leeg}')
+    ok(not fout, f'huizen of bomen op het water ({len(fout)} van {len(r)} plekken) [plek, km² water, huizen, huizen op water, bomen op water]: {fout}')
+NAT = [['Nijmegen', 5.863, 51.852], ['Arnhem', 5.905, 51.975], ['Rotterdam', 4.49, 51.912], ['Amsterdam', 4.92, 52.385], ['Maastricht', 5.70, 50.85], ['Zwolle', 6.08, 52.51], ['Groningen', 6.57, 53.21], ['Dordrecht', 4.66, 51.82]]
+EXTRA_DET.append(('geen huizen of bomen op het water', d_no_house_water))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
