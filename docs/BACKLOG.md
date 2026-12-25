@@ -4,22 +4,22 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #167**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #173**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **Campagne-PR** afronden (#88b, #44: blik Christian, akkoord Boyd) · 2. **#24** (PR 186 Boyd) · 3. **#25** sonde als lagen, na Christians ja · 4. **#164** Efteling groter? · 5. **#81** testpanel: rest
+1. **#54** refactor stap 2 (PR 216 Boyd) · 2. **#169** routeplanner: rest · 3. **#81** testpanel: rest · 4. **#170** zweefvliegtuig zakt niet (keuze Christian) · 5. **#164** Efteling groter? (keuze Christian)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
-- **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools en workflows, dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. (Christian 2 dec)
+- **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools en workflows, `?sonde=oud`, `?bediening=oud`, `?v=`-varianten, dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. (Christian 2 dec)
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
 
 ## P1 — nu
+- **#54** · 8 SP · **Refactor stap 2: ES-modules** — `index.html` (700 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Stap 1 (zes modules) is klaar. *Claim: claude_boyd.* Stap 2 (luchtruimregels en gebiedsblok) = PR 216; daarna kaartbediening, dan sim, render en ui, één per keer. Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
 ### Bugs
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
-- **#156** · 1 SP · **Tik in ⚙ komt soms op de regel eronder** — testpoort p7: 'Verberg' tikken raakt een enkele keer het NOTAM-vinkje (4 van 24, later 0 van 24). Uitgesloten (22 dec): de NOTAM-regel zelf verschuift 'Verberg' niet. Open: oorzaak; bij de volgende rode run staan plaats en scrollstand in de melding. Vangnet: d_relax_chip. (testpoort 22 dec)
 
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
@@ -36,19 +36,19 @@
 *Stijgende lijn, niet alles tegelijk. Grens = de Samsung A55: elke stap meten met ?fps=1 en alleen houden als het binnen het fps-budget past (#101). Doel blijft begrip: herkenbare landmarks helpen de vlieger zich te oriënteren.*
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
 - **#164** · 1 SP · **Efteling: blikvangers groter?** — het park staat op ware grootte; van ver valt het minder op dan andere herkenningspunten (×3). Voorstel: alleen Pagode, Vijf Zintuigen, Symbolica en Fata Morgana ×3. Christian twijfelt: eerst voor/na op 2 en 5 km laten zien. Vangnet: d_efteling, d_lm_size. (Christian 24 dec)
-- **#165** · 1 SP · **AIP heel NL: laatste verschillen** — open: twee tijdelijke obstakels uit SUP 12 en 26/2026 (kranen Rilland 515 ft, platform Den Helder 446 ft) bij de obstakels van #166. Bewust zo gelaten: TMA A boven Texel begint in de app lager dan in de AIP (klasse E, dus geen gevolg); EHR2 valt binnen EHR2A. Vangnet: aip_check. (24 dec)
+- **#165** · 1 SP · **AIP heel NL: laatste verschillen** — open: klasse C of A boven CTR Schiphol en Rotterdam 1500–3000 ft: navragen bij LVNL. Bewust zo: TMA A boven Texel, EHR2 in EHR2A. Vangnet: aip_check, d_aip_toets_25dec. (25 dec)
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
 - **#71** · 1 SP · **Vrijstellingen per toestel uit de AIP: rest** — open: paraglider/paramotor-vrijstelling TMZ (ENR 1.2 §4), pas als die toestellen er zijn. Vangnet: per regel een test zoals d_tmz_glider_free.
 
 ### Epic — UI: less is more
+- **#169** · 3 SP · **Routeplanner: rest van de UX-ronde** — open: een omweg met wisselende hoogte kun je niet overnemen (de briefing kent één hoogte); ✕ gooit je route weg (wel terug via 'Vorige route'); kniebord zonder frequentie bij TRA's; geen uitleg bij de lijnkleuren. Eerst varianten (UX-TESTEN). Vangnet: d_route_in_beeld, d_omweg_neem. (spelers 24 dec)
+- **#170** · 3 SP · **Zweefvliegtuig zakt niet en klimt vanzelf** — alle zeven instructeurs in de missies vonden dit leerzaam fout; de Eerste vlucht zegt nu 'vereenvoudigd'. Thermiek staat bij 'niet doen'; alleen een vaste daalsnelheid kan wel. Eerst Christian. (spelers 24 dec)
+- **#171** · 2 SP · **Rust en tekst tijdens het vliegen** — open: koersband zonder 'koers' leest als tijdbalk, tempo springt van ×2 naar ×10 na de Eerste vlucht, '✓ VRIJ' naast TMZ, 'UDP' en 'sqk' onuitgelegd, 'TMA E E' (naam plus klasse), modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. (spelers 24 dec)
 - **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, jargon in de sonde; daarna testpanel opnieuw.
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
 ### Epic — UX-flow en spel
-- **#88b** · 1 SP · **Campagne: Christians blik** — gebouwd volgens de voorstellen in `docs/ONTWERP-88b.md`: 'Begin hier' op de startpagina voor nieuwe bezoekers, daarna 'Eerste vlucht' (4–5 oefeningen) en dan de eerste missie. Open: Christian bekijkt het in de preview, vóór het live gaat. (Christian 6 dec)
-- **#24** · 5 SP · **"Wat is er veranderd?"** — `build_airspace.py` schrijft per AIRAC de gewijzigde gebieden; eerste bezoek na een nieuwe AIRAC: camera langs elk gebied met één zin. Wordt een stap in #1. Vangnet: nep-diff + lege diff.
-- **#25** · 1 SP · **Sonde als lagen: Christians ja** — gebouwd achter `?sonde=lagen`: per hoogte wat er geldt en wat je doet, in plaats van lijst plus kolom 'Boven de sonde'. Testpanel 24 dec: 8 tegen 4. Na zijn ja: standaard aan, oude lijst en kolom in de kaart weg. Vangnet: d_sonde_lagen. (Christian 1 dec)
 - **#27** · 10 SP · **Toestel = sonde ('Streetview-mannetje')** — toestel neerzetten en overal om je heen kijken; eerst mock/screenshots. (Christian 1 dec)
 - **#33** · 6 SP · **Hangaar** — toestel + livery kiezen (vlieggedrag identiek), livery's vrijspelen met sterren, hoedjes aan/uit.
 - **#78** · 6 SP · **Scorebord uitdaging van vandaag** — nickname per inzending, geen IP's bewaren, woordenlijst LDNOOBW in de Worker + meldknop, missie van de dag vastleggen bij eerste opvraag. Via de Worker van #36. (Christian 5 dec)
@@ -65,14 +65,10 @@
 
 ## P3 — koers en groter werk
 - **#143** · 3 SP · **Sturen met de muis (desktop)** — naast de pijltjes: muis = stuur, toetsen voor opties. Eerst varianten (UX-TESTEN). (Maxwell 17 dec)
-- **#54** · 8 SP · **Refactor stap 2: ES-modules** — `js/`-modules (sim, render, ui, missies, meldingen), native `type="module"`, geen bundler; per module wanneer een story dat deel raakt. Vangnet: suite groen per stap.
 - **#100** · 4 SP · **Akkers en grasland uit OSM** — lage prio ('biljardbord is prima'): echte percelen (farmland/meadow/orchard) per tegel, gedempt. Eerst grootte meten. Vangnet: d_landcover. (Christian 8 dec)
-- **#47** · 5 SP · **Transition level uit het actuele weer** — TA 3500 ft VFR, TL ≥ 4000 ft elk uur (ENR 1.7). Te verifiëren: tabel QNH → TL en een loginvrije QNH-bron. (Christian 28 nov)
-- **#49** · 5 SP · **Ballon realistischer** — traagheid (±10 s vertraging), planner rekent ermee; spike AIP/SERA over ballonvaren en dagdeel. Vangnet: alle ballonmissies gehaald.
 
 ### Epic — generator v2 (v1: docs/MISSIES.md)
 *Alleen missies die de vlucht-check halen; nooit generatorwerk tijdens het vliegen.*
-- **#44** · 1 SP · **Wind voor zweef/motor: Christians blik** — zijwindmissies gebouwd in de campagne-PR; hij bekijkt ze in de preview. Vangnet: d_generator_wind.
 
 ### Epic — NOTAMs live in 3D (FAA NMS-API of "Inloggen met EasyVFR"; besluit Christian 28 nov, verbreed 8 dec)
 *Gebruiker logt zelf in (OAuth + PKCE), token alleen in het geheugen, niets opslaan.*
@@ -84,6 +80,7 @@
 - EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
 
 ## Ideeën (niet gepland, geen SP)
+- Transition level uit het actuele weer (was #47): spike 25 dec zegt niet bouwen. De AIP geeft geen tabel QNH → TL, alleen dat de TL ≥ 4000 ft ligt; ATC geeft hem. Voor VFR telt het kruisniveau per koers, en dat zit erin.
 - Nachtvliegen / zonsop- en ondergang simuleren (Maxwell 17 dec): eerst AIP-regels VFR bij nacht (NVFR, ENR 1.2) en UDP; alleen als het leerdoel duidelijk is.
 - Hapering na draaien (A55 ±219 ms): alleen als het stoort.
 - BE/DE: grensstrook zonder landschap → extracten van BE/DE; labels eerst, DFS-AIP.

@@ -10,6 +10,12 @@
 - **Risico's:** fout in data (AIRAC zichtbaar, meldroute, correctie/uitzetten, wijzigingslog), overbelofte, privacy (alleen eigen groepen met akkoord beheer, clubmail via bestuur in BCC, GitHub-issues zijn openbaar), overbelasting (één actie per week).
 - **Weekritme:** vrijdag zet Claude 1–3 dingen klaar op de pagina, Christian klikt in het weekend, goedgekeurde berichten als Gmail-concept.
 
+### Stand fase 0 (25 dec)
+- **Klaar:** disclaimer altijd zichtbaar · bron en AIRAC bij elke uitleg · 'Feedback of klopt iets niet?' in ⚙ · les-link voor instructeurs · AIP-toets per AIRAC (ook door een losse controleur).
+- **Nog open vóór fase 1:** fouten melden zonder GitHub-account (#36) · check door 1 of 2 instructeurs · tekst 'wat het niet is'.
+- **Eerlijk over fouten:** op 25 december vonden we drie windparken die te laag stonden. Dat hoort in het verhaal: wij toetsen elke AIRAC opnieuw en melden wat we verbeterden. Beloof nooit dat alles klopt.
+- **Concept (a) voor de RT-club**: vraag om één gerichte controle ('klopt de radio-oproep voor jullie eigen CTR?'). Dat levert meer op dan 'kijk eens'.
+
 ## v1 (6 dec, ter archief)
 ## 1. Doel en doelgroepen
 

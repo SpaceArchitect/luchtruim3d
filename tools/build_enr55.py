@@ -12,7 +12,7 @@ Bron: AIP ENR 5.5 (eAIP-spiegel op branch data/eaip). De AIP is leidend.
 import math, argparse, html, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STOP = {'UDP', 'UAS', 'ULM', 'TWR.', 'HOL', 'SUN', 'SAT', 'FRI', 'PPR.', 'INFO', 'OPR', 'HR'}
+STOP = {'NIL', 'UDP', 'UAS', 'ULM', 'TWR.', 'HOL', 'SUN', 'SAT', 'FRI', 'PPR.', 'INFO', 'OPR', 'HR'}
 
 
 def text_of(src):
@@ -51,7 +51,7 @@ def parse(t):
         rest = c.group(7)
         # de rest loopt door tot de naam van het volgende terrein: die eraf halen
         nxt = ' '.join(t[ids[i + 1].start() - 80:ids[i + 1].start()].split()[-len(name) or -1:]) if i + 1 < len(ids) else ''
-        typ = ('hg' if re.search(r'Paragliding|Hanggliding', rest) else
+        typ = ('gas' if m.group(1).startswith('EHVGAS') else 'hg' if re.search(r'Paragliding|Hanggliding', rest) else
                'gld' if re.search(r'\bGliding\b', rest) else
                'uas' if re.search(r'\bUAS\b', rest) else
                'ulm' if re.search(r'\bULM\b', rest) else None)
@@ -61,7 +61,8 @@ def parse(t):
         op = re.split(r' \+31| UDP| \d\d (?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)| MON| WED| FRI| SAT| APR-| 0[0-9]{3}-', rest)[0].strip()
         if op in ('', 'UDP') or re.match(r'^(UDP|ULM|UAS|Paragliding)\b|^\d', op):
             op = ''
-        com = re.search(r'COM CH: ([\d.]+)', rest)
+        if typ == 'gas': op = ''
+        com = re.search(r'COM CH: (\d{3}\.\d+(?:, ?\d{3}\.\d+)*)', rest)
         out.append(dict(typ=typ, name=' '.join(name).title().replace("'S-", "'s-"), ident=m.group(1),
                         lon=round(dms(c.group(4), 3), 5), lat=round(dms(c.group(3), 2), 5), r=round(r, 3),
                         top=int(c.group(5)), ref=c.group(6), op=op[:60], com=com.group(1) if com else '',
@@ -78,7 +79,9 @@ def main():
     x0, y0, x1, y1 = map(float, a.bbox.split(','))
     src = open(a.src, encoding='utf-8').read() if a.src else subprocess.run(
         ['git', 'show', 'origin/data/eaip:eaip/EH-ENR_5.5-en-GB.html'], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    rows = [e for e in parse(text_of(src)) if x0 <= e['lon'] <= x1 and y0 <= e['lat'] <= y1]
+    # 25 dec: gasafblaasstations (ENR 5.3 §1.1), zelfde vorm; de andere lijsten van ENR 5.3 (landbouw, helikopters, weerballonnen) niet: te weinig gevolg voor VFR
+    gas = [] if a.src else [e for e in parse(text_of(subprocess.run(['git', 'show', 'origin/data/eaip:eaip/EH-ENR_5.3-en-GB.html'], cwd=ROOT, capture_output=True, text=True, check=True).stdout)) if e['typ'] == 'gas']
+    rows = [e for e in parse(text_of(src)) + gas if x0 <= e['lon'] <= x1 and y0 <= e['lat'] <= y1]
     rows.sort(key=lambda e: (e['typ'], e['name'], e['ident']))
     lines = ['|'.join(str(e[k]) for k in ('typ', 'name', 'ident', 'lon', 'lat', 'r', 'top', 'ref', 'op', 'com')) + ('|nowinch' if e['nowinch'] else '') for e in rows]
     from collections import Counter

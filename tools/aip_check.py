@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Controleert de AIP-gegevens in index.html (AIPINFO: frequenties) tegen de eAIP-spiegel (branch data/eaip).
+"""Controleert de AIP-gegevens in js/aip.js (AIPINFO: frequenties) tegen de eAIP-spiegel (branch data/eaip).
     git fetch origin data/eaip && python tools/aip_check.py
     EAIP_REF=origin/data/eaip-next python tools/aip_check.py   (18 dec: vooraf tegen de eerstvolgende AIRAC)
 Per ident: staat de frequentie in het blok van dat luchtruim in ENR 2.1/2.2? Uitvoer: OK / AFWIJKING / NIET GEVONDEN."""
-import html, os, re, subprocess, sys, tempfile
+import glob, html, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from aip_changes import clean  # vervallen tekst (deletedAIRAC) telt niet mee: 18 dec 'klopte' Lelystad APP tegen de geschrapte tijden
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,7 +17,7 @@ for f in ['EH-ENR_2.1-en-GB.html', 'EH-ENR_2.2-en-GB.html'] + sorted(x for x in 
     t = rd(f)
     txt += re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t)))
 meta = open(os.path.join(d, 'eaip', 'meta.json')).read()
-src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+src = '\n'.join(open(p, encoding='utf-8').read() for p in [os.path.join(ROOT, 'index.html')] + sorted(glob.glob(os.path.join(ROOT, 'js', '*.js'))))  # #54: AIPINFO staat in js/aip.js
 info = re.findall(r"(E[HBD][A-Z0-9]+):\{unit:'([^']*)',freq:'([^']*)'", src)
 bad = 0
 for ident, unit, freq in info:
@@ -43,6 +43,7 @@ for ident, unit, freq in info:
 # #53 (4 dec): ook de openingstijden (hrsTxt 'AIP: …') letterlijk tegen de eAIP: AD 2.17/2.18 van het veld of ENR 2.1/2.2.
 # Vangt de hele klasse 'tijden overgetypt of verouderd na een AIRAC', niet alleen de steekproef Eelde/De Kooy/Lelystad.
 hrs = re.findall(r"(EH[A-Z0-9]+):\{unit:'[^']*',freq:'[^']*',hrsTxt:'AIP: ([^']*)'", src)
+if len(info) < 50 or len(hrs) < 20: sys.exit(f'AIPINFO niet gevonden ({len(info)} frequenties, {len(hrs)} tijden): is de tabel verplaatst? Niets getoetst is geen groen.')  # #54: na het verplaatsen meldde deze toets '0 afwijkingen' over 0 regels
 ad = {}
 nh = 0
 for ident, h in hrs:
@@ -88,6 +89,8 @@ if nt < 30: bad += 1; print(f'AFWIJKING   ENR 5.2: maar {nt} TRA/TSA gelezen (op
 from build_vrp import verschil  # 24 dec: VFR-meldpunten van alle velden (AD 2)
 vn, vw, vt = verschil()
 if vn or vw or vt < 40: bad += 1; print(f'AFWIJKING   VFR-meldpunten: {vt} in de AIP, nieuw of gewijzigd {vn}, vervallen {vw}')
+wz = open(os.path.join(ROOT, 'data', 'wijzigingen.txt'), encoding='utf-8').read().split('|')[1]  # #24: 'Wat is er veranderd?' hoort bij de AIRAC die nu geldt
+if wz not in meta: bad += 1; print(f'AFWIJKING   data/wijzigingen.txt is van AIRAC {wz} → tools/airac_diff.py, en tijden/frequenties als hand-regel (tools/aip_changes.py)')
 import build_obstakels  # #166: hoge obstakels (ENR 5.4)
 on, ow, ot = build_obstakels.verschil()
 if on or ow or ot < 350: bad += 1; print(f'AFWIJKING   obstakels ENR 5.4: {ot} in de AIP, nieuw of gewijzigd {len(on)}, vervallen {len(ow)} → tools/build_obstakels.py --write')

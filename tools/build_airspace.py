@@ -134,6 +134,7 @@ def main():
     if o.check and not o.write: sys.exit(1 if diff else 0)
     if o.write:
         datablok.write('airspace', '\n'.join(lines + foreign)); print('data/airspace.txt bijgewerkt')
+        import airac_diff; airac_diff.write()  # #24: 'Wat is er veranderd?' (data/wijzigingen.txt)
 
 
 if __name__ == '__main__':

@@ -20,7 +20,7 @@ We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee kee
    - knoppen ≥ 44 px, UI ≤ ⅓ van het scherm in de app, disclaimer zichtbaar, één menu tegelijk;
    - bovenbalk past (geen horizontale overloop: `innerWidth` = schermbreedte).
 4. **Galerij van de héle app**, niet alleen het gewijzigde scherm: start, missie klaar, vliegen, ⌂ Home, kaart + sonde, ⚙, rondleiding, quiz, uitdaging van vandaag, toestel wisselen — × 4 vormen, per vorm één overzichtsblad. Script: zie `tools/` (galerij) of LOG 6 dec; screenshots voor eigen controle op `deviceScaleFactor` 1.
-5. **Testteam (subagents, Sonnet, parallel, elk een vaste rol, krijgt alleen de screenshots + korte context, niet mijn mening):**
+5. **Testteam (subagents, Sonnet, parallel, elk een vaste rol, zonder code, ontwerp of mijn mening).** Uiterlijk (kleur, tekst, uitlijning): op screenshots. Gebruik (knop, menu, volgorde, uitleg, missie): **ze spelen de app echt**, zie 'Spelen' hieronder. Gevoel (sturen, kantelen, tempo): een mens op een telefoon. Rollen:
    - leerling-vlieger 17 jr, alleen telefoon, ongeduldig, leest weinig;
    - instructeur PPL/zweef, desktop/tablet, let op didactiek en luchtvaarttaal;
    - toegankelijkheid (WCAG 2.2 AA, mobiel, kleurenblind);
@@ -30,6 +30,15 @@ We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee kee
    Vraag per tester: wat snap je/niet (met schermnaam), wat kan weg, keuze tussen varianten, cijfer 1–10, max. ±300 woorden.
 6. **Verwerken:** wat ≥ 2 testers noemen = doen; adviezen over AIP/regels eerst checken tegen de AIP (testers verzinnen soms termen, bv. 'UDP' ≠ drone-regeling). Daarna galerij opnieuw en zelf nakijken.
 7. **Christian laten zien** (screenshots via de chat, eerst de uitkomst), dan pas testpoort → live. Hij beslist over smaak; hij vindt iets goed als hij het ziet, niet als hij het leest.
+
+## Spelen (24 dec)
+`tools/speel.py`: een tester tikt, sleept en vliegt via schermafbeeldingen; de tijd staat stil terwijl hij nadenkt. `--tril 9` = trillende hand, `--wazig 1.1` = slechtziend.
+1. Geef een doel ("haal je eerste missie"), geen uitleg.
+2. Elke variant krijgt nieuwe testers, met dezelfde rollen en hetzelfde doel.
+3. Leg vóór de eerste tester vast (en commit) wat 'goed' is, bv. 3 van 4 halen het.
+4. Wat ze doen telt zwaarder dan wat ze zeggen: meet uit `log.jsonl`, niet uit het verslag.
+5. Loopt iemand vast, speel het zelf na: ligt het aan de app of aan de speelbank?
+6. Grote verandering: ook een of twee echte mensen.
 
 ## Wat we betaald hebben
 - 6 dec: eerste previews waren 'schots en scheef' (labels liepen over elkaar, kolommen ongelijk) en de eerste mock gebruikte tekens als knoppen → testers en Christian beoordeelden lelijkheid i.p.v. de flow.
