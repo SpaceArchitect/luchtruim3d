@@ -387,7 +387,7 @@ body.sondeV:not(.flying) #tape{display:none}
 @media (max-width:700px) and (orientation:portrait){#loc:has(.udpx){white-space:normal;line-height:1.4}#loc .udpx{display:inline-block;min-height:24px}}/* #81 (Christian 21 dec, A55): 'buiten U…' afgekapt, terwijl je erop moet kunnen tikken → tweede regel */</style>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/three.module.min.js","three/addons/":"./vendor/three-0.160.0/addons/",
 "app/geo":"./js/geo.js?v=9e8061dd",
-"app/tijd":"./js/tijd.js?v=02124e9d",
+"app/tijd":"./js/tijd.js?v=a0dc8171",
 "app/aip":"./js/aip.js?v=099a23eb",
 "app/missies":"./js/missies.js?v=e39be9c9",
 "app/notam":"./js/notam.js?v=37706814",
@@ -505,7 +505,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {LON0,LAT0,KX,KY,FT,proj,BBOX,decode,area,clipBox,insideRing,segDist} from 'app/geo';
-import {DAYS,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive} from 'app/tijd';
+import {DAYS,perMinuut,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive} from 'app/tijd';
 import {EXCL,AIPINFO,HRS_TXT,TMA_WK,tmaWk,TMZ_OFF,LE_APP,LE_HRS,LE_MIL,isInfo,MIL_ATC,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
 import {MISSIONS} from 'app/missies';
 import {ntVal,ntNow,ntSched,ntLang} from 'app/notam';

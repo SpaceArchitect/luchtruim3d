@@ -2,7 +2,7 @@
 
 export const DAYS=['zo','ma','di','wo','do','vr','za'];
 /* 24 dec (Christian: 'bij Terlet wat schokkerig'): hudTick vroeg ±6× per seconde de UDP op, en elke keer kwam er een nieuwe Intl.DateTimeFormat plus een zonsberekening: 5 ms hier, ±20 ms op een telefoon. De uitkomst verandert hooguit per minuut. Vangnet d_geen_intl_in_vlucht. */
-function perMinuut(k,f){const c=perMinuut.c||(perMinuut.c={}),q=Math.floor(Date.now()/6e4),e=c[k];if(e&&e.q===q)return e.v;const v=f();c[k]={q,v};return v;}
+export function perMinuut(k,f){const c=perMinuut.c||(perMinuut.c={}),q=Math.floor(Date.now()/6e4),e=c[k];if(e&&e.q===q)return e.v;const v=f();c[k]={q,v};return v;}
 export function utcOffsetMin(){return perMinuut('utc',utcOffsetMin0);}
 function utcOffsetMin0(){const d=new Date();const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).map(x=>[x.type,x.value]));let o=((+p.hour%24)*60+(+p.minute))-(d.getUTCHours()*60+d.getUTCMinutes());if(o<-720)o+=1440;if(o>720)o-=1440;return o;}
 export const hm=m=>String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')+':'+String(((m%60)+60)%60).padStart(2,'0');
