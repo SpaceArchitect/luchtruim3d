@@ -124,49 +124,5 @@ export function bridgeGroup(b){const g=new THREE.Group();g.rotation.y=-b.dir;/* 
    const deck=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.7),BRM.deck);deck.position.y=.024;g.add(deck);
    for(let i=0;i<6;i++){const q=new THREE.Mesh(new THREE.BoxGeometry(.06,.018,.014),BRM.pier);q.position.set(0,.009,-.3+i*.12);g.add(q);}
    g.traverse(o=>{if(o.isMesh)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),BRM.edge));});g.position.set(b.x,0,-b.n);return g;}
-export const TOER_VORM={
-  tuibrug:(g,t)=>{// Erasmusbrug: lang dek, knikkende witte pyloon ('De Zwaan'), tuikabels naar het dek
-    const D=tC(0x8fa3b8),W=tC(0xf4f5f7),H=t.h/1000;tBox(g,D,.045,.014,.8,0,.03,0);for(const z of [-.3,-.1,.32])tBox(g,tC(0x9aa1a8),.05,.03,.02,0,.015,z);
-    const p1=tBox(g,W,.016,H*.55,.016,0,H*.27,.12);p1.rotation.x=-.12;const p2=tBox(g,W,.014,H*.5,.014,0,H*.74,.17);p2.rotation.x=.22;
-    const pts=[];for(let i=0;i<8;i++){pts.push(new THREE.Vector3(0,H*(.55+i*.05),.12+H*.03+i*.004),new THREE.Vector3(0,.028,.1-.07*(i+1)));}for(let i=0;i<3;i++)pts.push(new THREE.Vector3(0,H*(.7+i*.08),.17),new THREE.Vector3(0,.028,.24+i*.05));
-    tLines(g,pts,0xf4f5f7);},
-  mast:(g,t)=>{// Euromast / Gerbrandytoren: slanke schacht, kraaiennest, antenne
-    const H=t.h/1000,B=tC(0xd9dcdf),R=tC(0xc0453a),bs=t.h>250?.012:.009;tCyl(g,B,bs*.7,bs,H*.55,0,H*.275,0);
-    tCyl(g,B,bs*2.6,bs*2.6,H*.03,0,H*.56,0);tCyl(g,B,bs*.45,bs*.6,H*.42,0,H*.79,0);
-    if(t.h>250)for(const y of [.86,.93])tCyl(g,R,bs*.5,bs*.5,H*.03,0,H*y,0);else tCyl(g,R,bs*.5,bs*.5,H*.04,0,H*.97,0);},
-  kerktoren:(g,t)=>{// Domtoren / Martinitoren: vierkante romp in geledingen, achtkantige lantaarn
-    const H=t.h/1000,S=tC(0xb7a07e),T=tC(0x6d7f7a);tBox(g,S,.022,H*.5,.022,0,H*.25,0);tBox(g,S,.018,H*.18,.018,0,H*.59,0);
-    tCyl(g,S,.009,.011,H*.17,0,H*.765,0,8);const sp=tCone(g,T,.008,H*.15,0,H*.925,0,8);sp.rotation.y=Math.PI/8;},
-  scheef:(g,t)=>{// Oldehove: korte scheve toren
-    const H=t.h/1000,S=tC(0xa8694a),k=new THREE.Group();k.rotation.z=.07;g.add(k);tBox(k,S,.016,H,.016,0,H/2,0);tBox(k,S,.019,.002,.019,0,H,0);},
-  paleis:(g,t)=>{// Vredespaleis / Het Loo: brede vleugel met zadeldak en hoektorens
-    const H=t.h/1000,W=tC(0xc29b77),D=tC(0x55636a);tBox(g,W,.12,.02,.04,0,.01,0);tBox(g,D,.122,.008,.042,0,.024,0);
-    for(const x of [-.055,.055])tBox(g,W,.025,.024,.06,x,.012,.01);tBox(g,W,.018,H*.6,.018,-.045,H*.3,-.01);tCone(g,D,.014,H*.4,-.045,H*.8,-.01,4);},
-  museum:(g,t)=>{// Rijksmuseum: rechthoek met twee binnenhoven en twee torens in het midden
-    const W=tC(0xa8553f),D=tC(0x4d5a5f),H=t.h/1000;tBox(g,W,.14,.025,.012,0,.0125,-.04);tBox(g,W,.14,.025,.012,0,.0125,.04);
-    for(const x of [-.065,0,.065])tBox(g,W,.012,.025,.09,x,.0125,0);for(const x of [-.012,.012]){tBox(g,W,.012,H*.75,.012,x,H*.375,.04);tCone(g,D,.01,H*.25,x,H*.875,.04,4);}},
-  molens:(g,t)=>{// Zaanse Schans / Kinderdijk: rij molens met wieken
-    const B=tC(0x4b5a4f),R=tC(0x7a4a2e),Wk=tC(0xece6da),H=t.h/1000;
-    for(let i=0;i<8;i++){const z=-.28+i*.08,x=(i%2)*.04;tCyl(g,B,.006,.011,H*.75,x,H*.375,z,8);tCone(g,R,.008,H*.18,x,H*.84,z,8);
-      for(let k=0;k<4;k++){const w=tBox(g,Wk,.002,H*.55,.006,x+.012,H*.82,z);w.rotation.x=k*Math.PI/2+.4;w.translateY(H*.27);}}},
-  kering:(g,t)=>{// Oosterscheldekering: rij pijlers met schuiven over ±3 km, dam eromheen
-    const P=tC(0x9aa1a8),D=tC(0x5b6168),H=t.h/1000;tBox(g,D,.03,.008,8,0,.004,0);for(let i=0;i<24;i++)tBox(g,P,.05,H,.012,0,H/2,-1.5+i*.13);tBox(g,P,.06,.006,3.1,0,H*.85,0);},
-  uitkijktoren:(g,t)=>{// Wilhelminatoren Drielandenpunt: open toren met platform, vlaggen van NL/BE/DE
-    const S=tC(0x8c8f93),H=t.h/1000;for(const [x,z] of [[-.004,-.004],[.004,-.004],[.004,.004],[-.004,.004]])tBox(g,S,.0015,H,.0015,x,H/2,z);tBox(g,S,.014,.0015,.014,0,H,0);
-    [[0xae1c28,-.01],[0x111111,0],[0xffcc00,.01]].forEach(([c,x])=>tBox(g,tC(c),.006,.004,.0005,x,H+.008,.012));},
-};
-export function tC(c){return new THREE.MeshBasicMaterial({color:c});}
-export function tBox(g,m,sx,sy,sz,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);g.add(o);return o;}
-export function tCyl(g,m,r0,r1,h,x,y,z,seg=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,seg),m);o.position.set(x,y,z);g.add(o);return o;}
-export function tCone(g,m,r,h,x,y,z,seg=8){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg),m);o.position.set(x,y,z);g.add(o);return o;}
-export function tLines(g,pts,c){const o=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:c}));g.add(o);return o;}
-// samenvoegen: per kleur één mesh, alle randen in één lijnenset (lichter op telefoons)
-export function toerMerge(src){src.updateMatrixWorld(true);const byC=new Map(),edges=[],ln=[];
-  src.traverse(o=>{if(o.isMesh){const ge=o.geometry.clone().applyMatrix4(o.matrixWorld),k=o.material.color.getHex();for(const a of Object.keys(ge.attributes))if(a!=='position')ge.deleteAttribute(a);const gi=ge.index?ge.toNonIndexed():ge;
-    (byC.get(k)||byC.set(k,[]).get(k)).push(gi);edges.push(new THREE.EdgesGeometry(o.geometry,30).applyMatrix4(o.matrixWorld));}
-    else if(o.isLineSegments)ln.push([o.geometry.clone().applyMatrix4(o.matrixWorld),o.material]);});
-  const out=new THREE.Group();for(const [k,gs] of byC)out.add(new THREE.Mesh(mergeGeometries(gs),new THREE.MeshBasicMaterial({color:k})));
-  if(edges.length)out.add(new THREE.LineSegments(mergeGeometries(edges),new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6})));
-  for(const [ge,m] of ln)out.add(new THREE.LineSegments(ge,m));return out;}
 /* 1 dec (BACKLOG 0h): computeLineDistances() maakt elke keer een nieuw attribuut → per frame een nieuwe GL-buffer die nooit vrijkomt (GPU-lek, ballon). Tweepuntslijn: afstand in de bestaande buffer zetten. Vangnet d_no_new_gpu */
 export function lineDist2(l){const g=l.geometry,p=g.attributes.position,d=g.attributes.lineDistance;if(!d){l.computeLineDistances();return;}d.setX(0,0);d.setX(1,Math.hypot(p.getX(1)-p.getX(0),p.getY(1)-p.getY(0),p.getZ(1)-p.getZ(0)));d.needsUpdate=true;}

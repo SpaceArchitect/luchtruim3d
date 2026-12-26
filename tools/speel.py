@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Speelbank: laat een tester (mens of subagent) de app echt bedienen via schermafbeeldingen, tikken en toetsen. Zie docs/UX-TESTEN.md.
 
-  python tools/speel.py start <map> --vorm desk|p7|p7l|se [--url '?v=kaart'] [--poort N] [--tril PX] [--wazig PX] [--nieuws]     start een nieuwe speler (leeg geheugen) op de achtergrond
+  python tools/speel.py start <map> --vorm desk|p7|p7l|se [--url '?fps=1'] [--poort N] [--tril PX] [--wazig PX] [--nieuws]     start een nieuwe speler (leeg geheugen) op de achtergrond
   python tools/speel.py <map> kijk                          schermafbeelding
   python tools/speel.py <map> tik X Y                       tik of klik
   python tools/speel.py <map> dubbeltik X Y
