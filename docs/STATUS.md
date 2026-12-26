@@ -3,14 +3,17 @@
 *Bijgewerkt: 26 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
-- **main (26 dec, 14:31 UTC, PR 225, cd28e6f)**: PR 222, 223 (Boyd, #54) en 224: kust uit OSM (#173), vliegteksten (#171), routelegenda en eindkaart (#169), lijn-iconen tijdens het vliegen (#81), testpoort-herkansing. Terug: `release/2026-12-26`.
+- **main (26 dec, 18:00 UTC, PR 229, 36dbcc2)**: PR 226: zoeken (#81), 48 VFR-routes (#174), omweg met hoogtewissel (#169), één betekenis per kleur, fijne grondlijn, sombrero-bug. Terug: `release/2026-12-26b`.
 
 ## Onderweg
-- **Volgende PR (claude_chris)**: zoeken en rustige briefing (#81), omweg met hoogtewissel (#169), VFR-aankomst en -vertrek (#174), één betekenis per kleur, sombrero-bug, grondlijn altijd en zwart. Raakt tikken (sombrero): Christian kijkt op zijn telefoon.
+- **Volgende PR (claude_chris)**: consistentieronde (#178), opruimen (#177), pagina 'Over' (#37), cookieloze teller (#39). Christian kijkt op zijn telefoon vóór live: er verandert veel in beeld.
+- **PR 227 (Boyd, #54)**: reliëf, bos en grond naar modules. Raakt dezelfde code als #177: wie het laatst komt, voegt develop in.
+- **PR 228**: werkafspraken 16-18, wacht op akkoord claude_boyd.
 
 ## ❗ Wacht op Christian
-- **Eén preview: https://luchtruim3d.nl op je telefoon.** Kijk naar: Begin hier → Eerste vlucht · Terlet nog schokkerig? (`?fps=1&missie=terlet`) · op de A55 bomen bij ×30 (#158) en doelcirkel bij Reusel (#159).
+- Terlet nog schokkerig (`?fps=1&missie=terlet`)? Op de A55: bomen bij ×30 (#158), doelcirkel bij Reusel (#159).
 - **Keuze**: labels en looping tijdens een missie (#171)?
+- Test met leerlingen (#64): bij de workshop tijdens het winteronderhoud.
 - Antwoord van Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
