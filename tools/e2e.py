@@ -5455,6 +5455,24 @@ async def d_over(a):  # #37: pagina 'Over' en vindbaarheid. Klassen: (1) onvindb
     await b.close()
 EXTRA_DET.append(("pagina 'Over', privacytekst en vindbaarheid (#37)", d_over))
 
+async def d_consistent(a):  # #178 (Christian 26 dec: 'visuele consistentie is heilig'). Klassen, in elk scherm: (1) een venster is dekkend (labels schemerden erdoorheen); (2) elke keuzelijst heeft het lettertype, de ronding en de rand van de knoppen; (3) geen gekleurde emoji op het scherm, ook niet in kaartlabels: alles in de lijn-stijl.
+    J = """()=>{const o={vak:[],sel:[],emo:[]},zicht=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>1&&r.height>1&&c.visibility!=='hidden'&&c.display!=='none'&&e.offsetParent!==null};
+      for(const id of ['panel','info','rb','xs','zoekvak','quiz','tour','banner','loc','timePop']){const e=document.getElementById(id);if(!e||!zicht(e))continue;const c=getComputedStyle(e).backgroundColor;o.n=(o.n||0)+1;if(/rgba\\(.*, ?0?\\.[0-9]+\\)|transparent/.test(c)&&id!=='banner')o.vak.push(id+' '+c)}
+      const body=getComputedStyle(document.body).fontFamily;for(const e of document.querySelectorAll('select')){if(!zicht(e))continue;const c=getComputedStyle(e);o.s=(o.s||0)+1;if(c.fontFamily!==body||parseFloat(c.borderTopLeftRadius)<8||c.appearance!=='none')o.sel.push((e.id||e.dataset.vfr)+' '+c.fontFamily.slice(0,20)+' '+c.borderTopLeftRadius+' '+c.appearance)}
+      const W=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(W.nextNode()){const t=W.currentNode,p=t.parentElement;if(!p||/SCRIPT|STYLE|OPTION/.test(p.tagName)||!/[\\u{1F300}-\\u{1FAFF}]/u.test(t.data)||!(p.closest('.lbl')||zicht(p)))continue;o.emo.push(t.data.trim().slice(0,30))}return o}"""
+    fout, s, n = [], 0, 0
+    async def kijk(w):
+        nonlocal s, n
+        r = await a.ev(J); s += r.get('s', 0); n += r.get('n', 0); fout.extend(f'{w}: {k} {x}' for k in ('vak', 'sel', 'emo') for x in r[k][:3])
+    await kijk('start'); await a.hit('#modal [data-ac=map]'); await a.frames(3); await kijk('kaart')
+    await a.hit('#btnPanel'); await a.wait(300); await a.ev("()=>{for(const d of document.querySelectorAll('#panel details'))d.open=true}"); await kijk('weergave'); await a.ev("()=>document.getElementById('panel').classList.add('hidden')")
+    await a.ev("()=>{const v=window.__vfr,[x,y]=v.proj(5.3745,51.45);v.PROBE.x=x;v.PROBE.n=y;v.PROBE.user=true;v.showProbe();for(const d of document.querySelectorAll('#info details'))d.open=true}"); await kijk('sonde')
+    await a.ev("()=>{const v=window.__vfr;document.getElementById('info').style.display='none';v.RB.ac='motor';v.RB.alt=1500;v.RB.pts=[[4.4372,51.9569],[5.1,51.75],[5.3745,51.4501]].map(q=>v.proj(...q));v.rbShow()}"); await a.frames(2); await kijk('route'); await a.shot('consistent_route'); await a.ev("()=>window.__vfr.rbClose()")
+    for ac in ('motor', 'glider', 'balloon'):
+        await a.ev('(ac)=>{const v=window.__vfr;v.setMode("fly",ac);v.newTask()}', ac); await a.frames(3); await kijk('missie ' + ac); await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.frames(3); await kijk('vlucht ' + ac)
+    ok(s >= 4 and n >= 6, f'te weinig gezien: {s} keuzelijsten, {n} vensters'); ok(not fout, f'inconsistent ({len(fout)}): {fout[:8]}')
+EXTRA_DET.append(('elk scherm in dezelfde stijl: dekkend, keuzelijsten, geen emoji (#178)', d_consistent))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
@@ -6539,7 +6557,7 @@ async def d_bridge_near_first(a):  # #84 (Christian 5 dec, #39 punt 3): alle bru
     for lo, la in ((5.86, 51.85), (5.90, 51.98), (5.30, 51.80)):
         await a.ev('([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x-6,9,-n+9);v.controls.update()}', [lo, la]); await a.frames(6)
         r = await a.ev("""()=>{const v=window.__vfr,W=innerWidth,H=innerHeight,cam=v.camera,P=new v.THREE.Vector3();
-          const br=v.labels.filter(L=>L.isLm&&L.el.textContent.includes('🌉')).map(L=>{P.copy(L.pos3());const d=P.distanceTo(cam.position);P.project(cam);return {L,d,sx:(P.x+1)/2*W,sy:(1-P.y)/2*H,on:P.z<1}}).filter(o=>o.on&&o.sx>20&&o.sx<W-20&&o.sy>60&&o.sy<H-40);
+          const br=v.labels.filter(L=>L.isLm&&L.raw.includes('🌉')).map(L=>{P.copy(L.pos3());const d=P.distanceTo(cam.position);P.project(cam);return {L,d,sx:(P.x+1)/2*W,sy:(1-P.y)/2*H,on:P.z<1}}).filter(o=>o.on&&o.sx>20&&o.sx<W-20&&o.sy>60&&o.sy<H-40);
           const shown=br.filter(o=>o.L.show);if(br.length<2||!shown.length)return null;br.sort((p,q)=>p.d-q.d);const n0=br[0];/* 22 dec: < 1 km verschil = even dichtbij; dan blijft het label dat er al stond (tegen knipperen) */if(br.some(o=>o.L.show&&o.d<n0.d+1))return [n0.L.el.textContent,Math.round(n0.d*10)/10,true,false,0];
           const far=Math.max(...shown.map(o=>o.d));if(n0.d>=far)return null;const w=n0.L.w||80,h=n0.L.h||16,r0={left:n0.sx-w/2,right:n0.sx+w/2,top:n0.sy-h/2,bottom:n0.sy+h/2};
           const blocked=[...v.labels.filter(L=>(L.isAir||L.isPin||L.isGoal||L.stad/* 24 dec: grote steden winnen op de kaart */)&&L.show).map(L=>L.el),...document.querySelectorAll('#info,.banner,header,#compass,#modal .box')].some(e=>e!==n0.L.el&&getComputedStyle(e).display!=='none'&&(()=>{const q=e.getBoundingClientRect();return q.width>0&&q.left<r0.right+4&&q.right>r0.left-4&&q.top<r0.bottom+4&&q.bottom>r0.top-4})());
@@ -6555,7 +6573,7 @@ async def d_bridges(a):  # Christian 21 nov: "bij Maas en Waal mis ik bruggen" �
         ok(any(b['ref'] == ref and b['river'] == river and abs(b['lo'] - lo) < .01 and abs(b['la'] - la) < .01 for b in br), f'brug {ref} over de {river} ontbreekt')
     ok(len({(round(b['lo'], 2), round(b['la'], 2)) for b in br}) == len(br), 'dubbele bruggen (twee rijbanen?)')
     for nm in ('Waalbrug', 'De Oversteek', 'John Frostbrug'): ok(any(b['ref'] == nm for b in br), f'stadsbrug {nm} ontbreekt (A1 herkenningspunten)')
-    n = await a.v("v.labels.filter(L=>L.isLm&&L.el&&L.el.textContent.includes(\"🌉\")).length")
+    n = await a.v("v.labels.filter(L=>L.isLm&&L.el&&L.raw.includes(\"🌉\")).length")
     ok(n >= len(br) or n == 0, f'niet elke brug heeft een label ({n}/{len(br)})')
     # Christian 22 nov: A50-brug stond een kwartslag gedraaid. Klasse: de lange as van elk brugmodel ligt in de wegrichting (±10°)
     bad = await a.ev('''()=>{const v=window.__vfr,T=v.THREE,out=[];for(const g of v.lmGroup.children){const b=g.userData.bridgeObj;if(!b)continue;

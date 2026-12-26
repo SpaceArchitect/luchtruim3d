@@ -20,7 +20,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Luchtruim 3D","url":"https://luchtruim3d.nl/","description":"Educatieve 3D-kaart van het Nederlandse luchtruim, voor (leerling-)vliegers. De AIP van LVNL is leidend.","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"nl","isAccessibleForFree":true,"educationalUse":"zelfstudie","audience":{"@type":"EducationalAudience","educationalRole":"student"},"license":"https://github.com/SpaceArchitect/luchtruim3d/blob/main/LICENSE.md"}</script>
 <script>/* #37: op het beginscherm zetten kan via het browsermenu; Chrome legt er zelf geen balk voor over de kaart */addEventListener('beforeinstallprompt',e=>e.preventDefault());</script>
 <style>
-  :root{--ink:#1c2024;--muted:#4a4f55;--line:#d9dde3;--panel:rgba(255,255,255,.94);--accent:#3e63dd}
+  :root{--ink:#1c2024;--muted:#4a4f55;--line:#d9dde3;--panel:#fff/* #178: dekkend, op .94 schemerden de labels erdoorheen */;--accent:#3e63dd}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(#cfe0f1,#eef3f8 60%)}
   #app{position:fixed;inset:0}
@@ -83,7 +83,7 @@
   #rb .gmore{margin:4px 0;padding:0;list-style:none;font-size:13px}#rb .gmore li{padding:1px 0}#rb .gmore .ic{width:15px;height:15px;vertical-align:-3px}
   #rb .gsum{margin:4px 0;font-size:14px;line-height:1.4}#rb .kn{display:inline-block;background:#eef1f4;border-radius:6px;padding:1px 6px;margin:1px 0;font-variant-numeric:tabular-nums}
   #rb .gtake{margin:0;min-height:44px;border:0;background:none;color:#163a80;text-decoration:underline;padding:0 2px;display:inline-flex;gap:6px;align-items:center;font-weight:650}
-  #rb .grow{display:flex;gap:8px;margin:6px 0 2px}#rb .gsel{min-width:0;display:flex;flex-direction:column;font-size:12px;color:var(--muted);flex:1}#rb .gsel select{min-height:44px;font-size:14px;margin-top:2px}
+  #rb .grow{display:flex;gap:8px;margin:6px 0 2px}#rb .gsel{min-width:0;display:flex;flex-direction:column;font-size:12px;color:var(--muted);flex:1}#rb .gsel select{min-height:44px;font-size:14px;margin-top:2px}/* #178: elke keuzelijst ziet eruit als de knoppen */select{appearance:none;font-family:inherit;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c2024' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 8px center/16px no-repeat;border:1.5px solid #8a939c;border-radius:10px;padding:0 28px 0 10px;text-overflow:ellipsis}
   #rb .gnav{display:flex;gap:6px;align-items:center;padding:6px 10px 10px;flex:none}#rb .gnav .xsbtn{margin:0;min-height:44px;min-width:44px}
   #rb .gico{display:grid;place-items:center;padding:0}#rb .gmain{flex:1;font-weight:700;background:#1c2024;color:#fff;border-color:#1c2024;display:inline-flex;gap:6px;align-items:center;justify-content:center}
   #rb .gpos{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:34px;text-align:center}
@@ -401,11 +401,11 @@ body.sondeV:not(.flying) #tape{display:none}
 "app/notam":"./js/notam.js?v=37706814",
 "app/voortgangscode":"./js/voortgangscode.js?v=fa4c295d",
 "app/regels":"./js/regels.js?v=57af2a9b",
-"app/gebied":"./js/gebied.js?v=cf1a72a5",
+"app/gebied":"./js/gebied.js?v=9bdca826",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
-"app/iconen":"./js/iconen.js?v=ab545720",
+"app/iconen":"./js/iconen.js?v=037ba42a",
 "app/vlucht":"./js/vlucht.js?v=983f018e",
 "app/grondglsl":"./js/grondglsl.js?v=cf09ea2c",
 "app/vormen":"./js/vormen.js?v=0686089d",
@@ -839,7 +839,7 @@ function buildRuler(){rulerGroup.clear();
 // ---------- labels ----------
 const labelBox=document.getElementById('labels');
 const labels=[];
-function addLabel(html,cls,pos0,prio,ref){/* #19: labels op de grond (plaatsen, bruggen, herkenningspunten, sonde) staan op het reliëf */const gnd=/\b(lm|city|vrp|knp|pin)\b/.test(cls)&&!/\bhg\b/.test(cls),pos3=gnd?()=>{const v=pos0();v.y+=terrY(v.x,-v.z);return v;}:pos0;const el=document.createElement('div');el.className='lbl '+cls;el.innerHTML=html;labelBox.appendChild(el);const L={el,pos3,prio,ref,w:0,h:0,idx:labels.length};labels.push(L);return L;}
+function addLabel(html,cls,pos0,prio,ref){/* #19: labels op de grond (plaatsen, bruggen, herkenningspunten, sonde) staan op het reliëf */const gnd=/\b(lm|city|vrp|knp|pin)\b/.test(cls)&&!/\bhg\b/.test(cls),pos3=gnd?()=>{const v=pos0();v.y+=terrY(v.x,-v.z);return v;}:pos0;const el=document.createElement('div');el.className='lbl '+cls;el.innerHTML=lijn(html);/* #178: ook labels in de lijn-stijl; raw = de oorspronkelijke tekst (soort) */labelBox.appendChild(el);const L={el,raw:html,pos3,prio,ref,w:0,h:0,idx:labels.length};labels.push(L);return L;}
 for(const f of LAYERS){
   const el=addLabel(`<b>${f.name}</b> <span class="lim">${f.cls?'· '+f.cls+' · ':''}${f.loTxt} – ${f.hiTxt}</span>`,'',()=>{const top=Math.min(f.hi,CAP);return new THREE.Vector3(f.lp[0],((f.lo+top)/2)*FT*EXAG,-f.lp[1]);},f.prio,f);
   el.el.style.borderLeftColor=f.color;f.label=el;el.isAir=true;
@@ -3573,7 +3573,7 @@ function goalVizTick(t){const g=MODE==='fly'&&GOAL&&!RELAX?GOAL:null;
   goalViz.visible=!!g;if(!g)return;
   const [gx,gn]=goalNear(g,PLANE.x,PLANE.n),gy=terrY(gx,gn),H=Math.max(gy+1.2,(Math.max(PLANE.alt,0)+800)*FT*EXAG);// top net boven je eigen hoogte: op de horizon zichtbaar
   beacon.position.set(gx,gy,-gn);beacon.scale.y=H-gy;ring.position.x=gx;ring.position.z=-gn;cap.position.set(gx,H,-gn);
-  {const d=Math.hypot(gx-PLANE.x,gn-PLANE.n).toFixed(1).replace('.',',');const h=`🎯 ${g.name.replace(/^de /,'')} · ${d} km`;if(goalLbl.el.textContent!==h){goalLbl.el.textContent=h;goalLbl.w=0;}}
+  {const d=Math.hypot(gx-PLANE.x,gn-PLANE.n).toFixed(1).replace('.',',');const h=`🎯 ${g.name.replace(/^de /,'')} · ${d} km`;if(goalLbl.raw!==h){goalLbl.raw=h;goalLbl.el.innerHTML=lijn(h);goalLbl.w=0;}}
   const k=.5+.5*Math.sin(t/350);beacon.material.opacity=.75+.25*k;ring.scale.setScalar(1);const ph=(t/1600)%1;ripple.position.x=gx;ripple.position.z=-gn;ripple.scale.setScalar(1+ph*2.2);ripple.material.opacity=.7*(1-ph);cap.rotation.y=t/700;
   const dc=camera.position.distanceTo(cap.position),sc=Math.max(.8,dc/40);cap.scale.setScalar(sc);beacon.scale.x=beacon.scale.z=Math.max(1,dc/40);}
 let last=performance.now(),acc=0;

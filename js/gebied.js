@@ -49,7 +49,7 @@ export const unitS=u=>{const m=u.match(/(Tower|Arrival|Approach|Ground|Radio|MIL
 // Christian 21 nov: hoogte tonen als cilinder (GND–bovengrens, ware straal). Gevaren gaan voor.
 export const HGT={hg:{c:0x7a3ea8,icon:'🪁',lbl:'Lier',what:'Lierterrein',txt:'scherm- en deltavliegers met lierkabels, tot ±1 NM rond het terrein'},
   gld:{c:0x009e73,icon:'🪢',lbl:'Lierstart',what:'Zweefvliegveld',txt:'lierstarts: staalkabel (tot ±1 NM rond het veld) en zweefvliegtuigen'},
-  uas:{c:0xd55e00,icon:'🛸',lbl:'Modelvliegen',what:'Modelvliegterrein',txt:'modelvliegtuigen en drones'},
+  uas:{c:0xd55e00,icon:'🛩',lbl:'Modelvliegen',what:'Modelvliegterrein',txt:'modelvliegtuigen en drones'},
   ulm:{c:0xe69f00,icon:'🛺',lbl:'ULV',what:'ULV-terrein',txt:'ultralichte vliegtuigen starten en landen'},
   gas:{c:0x7a5c2e,icon:'💨',lbl:'Gas afblazen',what:'Gasstation',txt:'als er gas wordt afgeblazen: plots zware turbulentie en een haperende motor; zelden, maar niet te voorspellen'}};/* 25 dec: ENR 5.3 §1.1 'severe turbulence and engine power fluctuations', 'Avoid flying in and in close vicinity' */
 export const hgPag=h=>h.typ==='gas'?'ENR 5.3':'ENR 5.5',hgWanneer=h=>h.typ==='gas'?'kan altijd, dag en nacht':'mogelijk actief tijdens de UDP (daglichtperiode)';
