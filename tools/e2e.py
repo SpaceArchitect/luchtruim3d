@@ -5418,13 +5418,13 @@ async def d_ballon_koers(a):  # Christian 26 dec: in een plaatje stond de grondk
     await a.fly('balloon')
     D = "()=>{const v=window.__vfr,o=v.scene.getObjectByName('driftLine'),t=v.windAt(v.PLANE.alt).from+180,c=v.camera.position,d=(p,q)=>Math.abs(((p-q+900)%360)-180);return [d(v.PLANE.hdg,t),d(Math.atan2(v.PLANE.x-c.x,v.PLANE.n+c.z)*180/Math.PI,t),o.visible]}"
     r = await a.ev(D); ok(r[2] and r[0] < 2 and r[1] < 3, f'start: neus/camera wijkt af van de drift: {r}')
-    await a.ev("()=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;for(const f of v.LAYERS)v.WARNED.add(f.ident);v.WIND={f0:240,f1:330,k0:10,k1:20};v.PLANE.hdg=(v.windAt(v.PLANE.alt).from+180)%360;v.NOTICE='';v.PAUSED=false}")
+    await a.ev("()=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;for(const f of v.LAYERS)v.WARNED.add(f.ident);v.WIND={f0:240,f1:330,k0:10,k1:20};v.PLANE.hdg=(v.windAt(v.PLANE.alt).from+180)%360;v.NOTICE='';v.chase(0,true);v.PAUSED=false}")  # camera meteen goed: de test verzet de wind, niet de speler (testpoort p7l: 21 graden in de eerste meting)
     m = 0; h0 = await a.ev("()=>window.__vfr.PLANE.alt")
     await a.pg.keyboard.down('ArrowUp')
     for _ in range(12):
         await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.pg.wait_for_timeout(400); r = await a.ev(D); m = max(m, r[0], r[1])
     await a.pg.keyboard.up('ArrowUp'); h1 = await a.ev("()=>window.__vfr.PLANE.alt")
-    ok(h1 > h0 + 100, f'ballon steeg niet: {h0} -> {h1}'); ok(m < 15, f'tijdens stijgen wijst het beeld {m:.0f} graden naast de drift')
+    ok(h1 > h0 + 100, f'ballon steeg niet: {h0} -> {h1}'); ok(m < 10, f'tijdens stijgen wijst het beeld {m:.0f} graden naast de drift')
 EXTRA_DET.append(('ballon: beeld en grondkoers wijzen dezelfde kant op', d_ballon_koers))
 
 async def d_startrichting(a, acs=('motor', 'glider')):  # Christian 26 dec: 'beginnen alle vaste missies in de juiste richting?' Klasse: motor en zweef starten met de neus naar het eerste doel, een ballon met de wind mee (de grondlijn wijst dan recht vooruit); de camera kijkt dezelfde kant op.
