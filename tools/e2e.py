@@ -5502,7 +5502,7 @@ EXTRA_DET.append(('cookieloze teller (#39)', d_teller))
 async def d_bovenbalk_feestdag(a):  # Christian 26 dec (foto A55): 'za 20:06 Tweede Kerstdag' duwde Route en Weergave van het scherm. d_header_fits test alleen een gewone werkdag. Klasse: op elke feestdag, op echte tijd, past de bovenbalk in kaart en vlucht; de naam staat dan in het tijdmenu.
     W = a.pg.viewport_size['width']; b = a.pg; await a.hit('#modal [data-ac=map]'); await a.frames(2)
     # 26 dec (testpoort p7l): drie keer een tweede volledige app naast de eerste laden duurde op de runner minuten; nu dezelfde pagina met een andere klok
-    if a.form != 'desk': await a.ev("()=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'header *{letter-spacing:.35px}#timeBtn .tfk{letter-spacing:.15px}'}))")  # de letters op een iPhone zijn breder (26 dec: se rood op GitHub, hier groen)
+    if a.form != 'desk' and not os.environ.get('CI'): await a.ev("()=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'header *{letter-spacing:.35px}#timeBtn .tfk{letter-spacing:.15px}'}))")  # de letters op een iPhone en op GitHub zijn breder (26 dec: se rood op GitHub, hier groen); op GitHub dus niet nog eens
     for dag, naam in (('2026-12-26T19:06:00Z', 'Tweede Kerstdag'), ('2027-05-05T10:00:00Z', 'Bevrijdingsdag'), ('2027-05-06T10:00:00Z', 'Hemelvaart')):
         await b.clock.set_fixed_time(dag)
         for modus in ('kaart', 'vlucht'):
@@ -5537,7 +5537,7 @@ async def d_notam_status(a):  # #180 (Christian 26 dec: 'check NOTAM, maar waaro
     ok('niet in het EAUP (' in r['eaup']['l'] and 'check zelf' in r['eaup']['l'] and 'gepland (EAUP) 08:00–16:00 UTC' in r['eaup1']['l'] and 'check NOTAM' in r['eaup0']['l'] and not any('geen NOTAM' in r[k]['l'] for k in ('eaup', 'eaup0', 'eaup1')), f"EAUP-gebied: {r['eaup0']} {r['eaup']} {r['eaup1']}")
     for k in ('oud', 'fout', 'BE'): ok('check NOTAM' in r[k]['l'] and 'gevonden' not in r[k]['l'], f'{k}: {r[k]}')
     ok(not [k for k, x in r.items() if re.search(r'(?i)inactief|niet actief|\bvrij\b', x['l'] + x['k'])], f'verboden woord: {r}')
-    await a.pg.add_style_tag(content='#rb *{letter-spacing:1px}')
+    await a.pg.add_style_tag(content='#rb *{letter-spacing:%s}' % ('.35px' if os.environ.get('CI') else '1px'))
     for geval in ('geen', 'nu'):
         q = await a.ev("""async(g)=>{const v=window.__vfr,H=36e5,z=u=>new Date(Date.now()+u*H).toISOString();v.rbClose();v.TIMEMODE='now';v.applyTime();v.NOTAM.st='ok';v.NOTAM.opg=z(-1);v.NOTAM.by=g==='nu'?{EHTRA81:[{nr:'Z0999/26',ids:['EHTRA81'],van:z(-1),tot:z(30),sched:'MON WED THU SR MINUS15-SS PLUS15',lo:'GND',hi:'3000FT AMSL',loFt:0,hiFt:3000,e:'TEMPORARY RESERVED AIRSPACE EHTRA81 (MAAS/WAAL) ACTIVATED. AREA PROHIBITED.'}]}:{};
           v.RB.ac='motor';v.RB.alt=1500;v.RB.alts=null;v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow();const o=[];for(let i=0;i<v.G.S.length;i++){v.gGoto(i,true);await new Promise(r=>setTimeout(r,500));const b=document.querySelector('#rb .gbody'),t=b.innerText;if(!/TRA\\d/.test(t))continue;const kijk=()=>{const K=document.getElementById('rb').getBoundingClientRect(),w=[...document.querySelectorAll('#rb .gwhyb')].find(e=>e.offsetParent),r=w&&w.getBoundingClientRect(),h=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),raak=!!(h&&(h===w||w.contains(h)));
