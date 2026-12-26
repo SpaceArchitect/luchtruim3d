@@ -30,10 +30,13 @@ jobs:
             python3 tools/build_landscape.py --region $t --src $d --clip $BB --out art/out/$t.json && cp $d/meta.json art/out/$t.meta.json
           done
           ls -la art/out
+      - name: Kustlijn (#173)
+        run: python3 tools/osm_kust.py nl.osm.pbf kust.json
       - name: Naar branch data/osm-nl (samenvoegen; een tegel met meer ontbrekende lagen vervangt nooit een betere)
         run: |
           mkdir -p osm-nl new && find art -name '*.json' -exec cp {} new/ \;
           if git fetch -q origin data/osm-nl; then git archive FETCH_HEAD osm-nl | tar -x; fi
+          mkdir -p osm-nl && cp kust.json osm-nl/kust.json
           python3 - <<'PY'
           import glob, json, os, shutil
           for m in sorted(glob.glob('new/*.meta.json')):

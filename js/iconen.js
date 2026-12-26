@@ -1,0 +1,17 @@
+/* Lijn-iconen van de app (#61, #81): één icoonstijl, currentColor. Alleen tekst in, tekst uit. */
+export const ICO={/* lijn-iconen (eigen tekening, 24×24, stroke = currentColor) */
+  warn:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+  radio:'<path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1.2"/><path d="M12 13v8"/>',xpdr:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h2l1.5-3 3 6 1.5-3h2"/>',
+  clr:'<path d="M9 21V10h6v11M7 10h10l-1-4H8l-1 4zM10 6V3h4v3"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  chute:'<path d="M3 11a9 7 0 0 1 18 0M3 11l9 8 9-8M8 11l4 8 4-8"/>',book:'<path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1V5zM12 6v14"/>',
+  dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  play:'<path d="M7 4v16l13-8L7 4z"/>',prev:'<path d="m15 5-7 7 7 7"/>',next:'<path d="m9 5 7 7-7 7"/>',again:'<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',cap:'<path d="M2 9.5 12 5l10 4.5L12 14 2 9.5zM6 11.5V16c3.5 2.7 8.5 2.7 12 0v-4.5M22 9.5V15"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>',house:'<path d="M3 11.5 12 4l9 7.5M6 10v10h12V10M10 20v-6h4v6"/>',tool:'<path d="M14.5 6.5a4 4 0 0 1 5-3l-2.5 2.5 1 2 2 1 2.5-2.5a4 4 0 0 1-5.5 5L8 20.5a2 2 0 0 1-3-3l9-9z"/>',
+  land:'<path d="M3 20h18M12 4v11M7.5 10.5 12 15l4.5-4.5"/>',slow:'<path d="M11 5v14L3 12l8-7zM21 5v14l-8-7 8-7z"/>',fast:'<path d="M13 5v14l8-7-8-7zM3 5v14l8-7-8-7z"/>',
+  route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>'};
+export const ico=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</g></svg>`;
+/* #81 (testpanel 6 dec: 'mix van emoji en iconen'): gekleurde emoji in het vliegscherm worden lijn-iconen, op één plek vlak vóór het tekenen. De teksten zelf (NOTICE, TASK) houden hun emoji; tekst binnen een tag blijft ongemoeid. */
+const LIJN={'🎯':'target','📻':'radio','📡':'xpdr','⚠':'warn','❌':'x','✅':'ok','🎓':'cap','📘':'book','🚫':'ban','🕐':'clock','🕙':'clock','🌙':'moon','📋':'copy','📅':'cal','🔄':'again','🏘':'house','🔶':'clr','🛬':'land','🛠':'tool'},LIJN_RE=new RegExp('<[^>]*>|(?:'+Object.keys(LIJN).join('|')+')\uFE0F?','gu');
+export const lijn=h=>h.replace(LIJN_RE,m=>m[0]==='<'?m:ico(LIJN[m.replace('\uFE0F','')],'li'));
