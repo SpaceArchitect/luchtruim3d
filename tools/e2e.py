@@ -5501,6 +5501,7 @@ EXTRA_DET.append(('cookieloze teller (#39)', d_teller))
 async def d_bovenbalk_feestdag(a):  # Christian 26 dec (foto A55): 'za 20:06 Tweede Kerstdag' duwde Route en Weergave van het scherm. d_header_fits test alleen een gewone werkdag. Klasse: op elke feestdag, op echte tijd, past de bovenbalk in kaart en vlucht; de naam staat dan in het tijdmenu.
     W = a.pg.viewport_size['width']; b = a.pg; await a.hit('#modal [data-ac=map]'); await a.frames(2)
     # 26 dec (testpoort p7l): drie keer een tweede volledige app naast de eerste laden duurde op de runner minuten; nu dezelfde pagina met een andere klok
+    if a.form != 'desk': await a.ev("()=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'header *{letter-spacing:.35px}#timeBtn .tfk{letter-spacing:.15px}'}))")  # de letters op een iPhone zijn breder (26 dec: se rood op GitHub, hier groen)
     for dag, naam in (('2026-12-26T19:06:00Z', 'Tweede Kerstdag'), ('2027-05-05T10:00:00Z', 'Bevrijdingsdag'), ('2027-05-06T10:00:00Z', 'Hemelvaart')):
         await b.clock.set_fixed_time(dag)
         for modus in ('kaart', 'vlucht'):
