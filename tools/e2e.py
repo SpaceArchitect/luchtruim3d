@@ -131,7 +131,7 @@ class App:
         ok(not e, f'JS-fouten ({where}): {e[:3]}')
     async def shot(s, name):
         os.makedirs(SHOTS, exist_ok=True); name = ''.join(c if c.isalnum() or c in '-_.' else '_' for c in name)  # geen ':' e.d.: upload-artifact weigert die (CI 4 dec)
-        await s.pg.screenshot(path=f'{SHOTS}/{s.form}_{name}.png')
+        await foto(s.pg, f'{SHOTS}/{s.form}_{name}.png')
     async def fly(s, ac):  # via de echte knoppen naar vliegen met toestel ac
         if not await s.visible('#modal [data-ac=%s]' % ac):
             if await s.v('v.MODE') != 'fly': await s.hit('#btnMode')
@@ -146,6 +146,12 @@ class App:
         ok(await s.v('v.MODE') == 'fly' and await s.v('v.ACTYPE') == ac, f'niet in vliegmodus met {ac}')
     async def place(s, x, n, alt, hdg, paused=False):
         await s.ev('([x,n,a,h,p])=>{const v=window.__vfr;Object.assign(v.PLANE,{x,n,alt:a,hdg:h,bank:0,pitch:0,vs:0,heat:0});v.NOTICE="";v.PAUSED=p;v.WARNED.clear();v.FAILS.clear();v.CLR.clear();v.REFUSED.clear();v.GOAL=null;v.TASK="";v.hudTick()}', [x, n, alt, hdg, paused])
+
+async def foto(pg, pad):  # 26 dec (testpoort desk, d_over): 'Unable to capture screenshot' is een storing van de browser op de runner, geen uitslag: één keer opnieuw, daarna alsnog rood
+    try: await pg.screenshot(path=pad)
+    except Exception as e:
+        if 'Unable to capture' not in str(e): raise
+        await asyncio.sleep(1); await pg.screenshot(path=pad)
 
 async def new_app(p, b, form, url):
     spec = FORMS[form]
@@ -5433,7 +5439,7 @@ async def d_over(a):  # #37: pagina 'Over' en vindbaarheid. Klassen: (1) onvindb
     ok(not hosts, f'nieuwe externe adressen in de app: staan ze in de privacytekst? {hosts}')
     b = await a.ctx.new_page(); base = a.pg.url.split('?')[0].split('#')[0].rsplit('/', 1)[0]
     await b.goto(base + '/over.html'); r = await b.evaluate("()=>({t:document.title,d:document.querySelector('meta[name=description]').content,w:document.documentElement.scrollWidth<=innerWidth,k:[...document.querySelectorAll('.btn')].every(e=>e.getBoundingClientRect().height>=44),x:document.body.innerText})")
-    await b.screenshot(path=f'{SHOTS}/{a.form}_over.png'); ok(r['w'] and r['k'], f'Over past niet of heeft een kleine knop: {r["w"]} {r["k"]}')
+    await foto(b, f'{SHOTS}/{a.form}_over.png'); ok(r['w'] and r['k'], f'Over past niet of heeft een kleine knop: {r["w"]} {r["k"]}')
     ok(all(w in r['x'] for w in ('Alleen voor educatie', 'AIP van LVNL is leidend', 'CC BY 4.0', 'ODbL', 'Copernicus', 'Geen cookies', 'GitHub', 'GoatCounter')), 'Over mist een bron, licentie of de disclaimer')
     ok(not re.search(r'(?i)\b(spel|game|games)\b', r['t'] + r['d'] + json.dumps(q['ld'])), "metadata noemt 'spel' of 'game'")
     await b.click('.btn'); await b.wait_for_load_state(); ok(b.url.rstrip('/') == base, f'knop gaat niet naar de app: {b.url}')
@@ -5529,14 +5535,14 @@ async def d_notam_status(a):  # #180 (Christian 26 dec: 'check NOTAM, maar waaro
       v.TIMEMODE='now';v.applyTime();zet([mk('Z1/26',['EHTRA81'],z(-1),z(3))]);o.nu=rij('EHTRA81');zet([mk('Z2/26',['EHTRA81'],z(30),z(33))]);o.straks=rij('EHTRA81');zet([mk('Z3/26',['EHTRA81'],z(-9),z(-3))]);o.voorbij=rij('EHTRA81');zet([mk('Z4/26',['EHTRA81'],z(24*20),z(24*21))]);o.ver=rij('EHTRA81');
       const u=new Date(Date.now()+5*H).getUTCHours(),hh=x=>String(x%24).padStart(2,'0')+'00';zet([mk('Z5/26',['EHTRA81'],z(-24),z(48),'DAILY '+hh(u)+'-'+hh(u+1))]);o.schema=rij('EHTRA81');zet([]);o.geen=rij('EHTRA81');o.eaup0=rij('EHTRA10A');{const A=v.AUP,k={...A};Object.assign(A,{on:true,st:'ok',tot:Date.now()+9*H,opg:z(-1),plans:[{type:'EAUP',uit:z(-20)}],by:{}});o.eaup=rij('EHTRA10A');A.by={EHTRA10A:[{wef:'08:00',til:'16:00',lo:'GND',hi:'FL065',type:'EAUP',uit:z(-20)}]};o.eaup1=rij('EHTRA10A');Object.assign(A,k);}o.R=rij('EHR64');o.BE=rij('EBTRAN3');
       zet([mk('Z1/26',['EHTRA81'],z(-1),z(3))]);v.TIMEMODE='custom';v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();o.gekozen=rij('EHTRA81');v.TIMEMODE='now';v.applyTime();zet([],-30);o.oud=rij('EHTRA81');v.NOTAM.st='fout';o.fout=rij('EHTRA81');return o}""")
-    ok('nu actief, NOTAM Z1/26:' in r['nu']['l'] and 'UTC' in r['nu']['l'] and r['nu']['l'].startswith('no ') and r['nu']['b'] == 'no' and 'nu alleen met militaire toestemming' in r['nu']['k'], f"geldt nu: {r['nu']}")
+    ok(re.search(r'nu actief tot .*UTC, NOTAM Z1/26', r['nu']['l']) and r['nu']['l'].startswith('no ') and r['nu']['b'] == 'no' and 'nu alleen met militaire toestemming' in r['nu']['k'], f"geldt nu: {r['nu']}")
     ok('NOTAM Z2/26:' in r['straks']['l'] and 'nu actief' not in r['straks']['l'] and r['straks']['b'] == 'op', f"straks: {r['straks']}")
     for k in ('voorbij', 'ver', 'geen', 'R'): ok('geen NOTAM gevonden (' in r[k]['l'] and 'UTC), check zelf' in r[k]['l'] and r[k]['b'] == 'op', f'{k}: {r[k]}')
     for k in ('schema', 'gekozen'): ok('NOTAM Z' in r[k]['l'] and 'nu actief' not in r[k]['l'] and r[k]['b'] == 'op', f'{k}: {r[k]}')
     ok('niet in het EAUP (' in r['eaup']['l'] and 'check zelf' in r['eaup']['l'] and 'gepland (EAUP) 08:00–16:00 UTC' in r['eaup1']['l'] and 'check NOTAM' in r['eaup0']['l'] and not any('geen NOTAM' in r[k]['l'] for k in ('eaup', 'eaup0', 'eaup1')), f"EAUP-gebied: {r['eaup0']} {r['eaup']} {r['eaup1']}")
     for k in ('oud', 'fout', 'BE'): ok('check NOTAM' in r[k]['l'] and 'gevonden' not in r[k]['l'], f'{k}: {r[k]}')
     ok(not [k for k, x in r.items() if re.search(r'(?i)inactief|niet actief|\bvrij\b', x['l'] + x['k'])], f'verboden woord: {r}')
-    await a.pg.add_style_tag(content='#rb *{letter-spacing:.35px}')
+    await a.pg.add_style_tag(content='#rb *{letter-spacing:1px}')
     for geval in ('geen', 'nu'):
         q = await a.ev("""async(g)=>{const v=window.__vfr,H=36e5,z=u=>new Date(Date.now()+u*H).toISOString();v.rbClose();v.TIMEMODE='now';v.applyTime();v.NOTAM.st='ok';v.NOTAM.opg=z(-1);v.NOTAM.by=g==='nu'?{EHTRA81:[{nr:'Z0999/26',ids:['EHTRA81'],van:z(-1),tot:z(30),sched:'MON WED THU SR MINUS15-SS PLUS15',lo:'GND',hi:'3000FT AMSL',loFt:0,hiFt:3000,e:'TEMPORARY RESERVED AIRSPACE EHTRA81 (MAAS/WAAL) ACTIVATED. AREA PROHIBITED.'}]}:{};
           v.RB.ac='motor';v.RB.alt=1500;v.RB.alts=null;v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow();const o=[];for(let i=0;i<v.G.S.length;i++){v.gGoto(i,true);await new Promise(r=>setTimeout(r,500));const b=document.querySelector('#rb .gbody'),t=b.innerText;if(!/TRA\\d/.test(t))continue;const kijk=()=>{const K=document.getElementById('rb').getBoundingClientRect(),w=[...document.querySelectorAll('#rb .gwhyb')].find(e=>e.offsetParent),r=w&&w.getBoundingClientRect(),h=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),raak=!!(h&&(h===w||w.contains(h)));
