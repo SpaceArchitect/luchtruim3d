@@ -4893,8 +4893,9 @@ async def d_landmarks_nl(a):  # #118/#119/#149/#109/#151 (22 dec): herkenningspu
         r = await a.ev("""([k,nm,lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la),o=v.LMK.list.filter(q=>q.nm===nm&&q.k===k),m=v.LMK.mesh[k],T=new v.THREE_V3();let best=9;const M=m.instanceMatrix.array;for(let i=0;i<m.count;i++)best=Math.min(best,Math.hypot(M[i*16+12]-x,-M[i*16+14]-n));
           return [o.length,+best.toFixed(3),v.labels.filter(L=>L.isLmk===k&&L.el.textContent.includes(nm.replace('Vuurtoren ',''))).length]}""", [k, nm, lo, la])
         ok(r[0] == 1 and r[1] < .15 and r[2] == 1, f'{nm}: {r[0]}× in de lijst, dichtstbijzijnde model {r[1]} km, {r[2]} labels; ' + str(await a.ev('()=>{const v=window.__vfr,L=v.LMK;return {at:L.at,dirty:L.dirty,doel:[v.controls.target.x,-v.controls.target.z],n:L.list.length,S:L.mesh.S.count,tegels:Object.entries(v.TILE_ST).map(([k,t])=>k+":"+t.state).join(" ")}}')))
+    ok(await a.ev("""async()=>{const v=window.__vfr,[x,n]=v.proj(5.1214,52.0907);for(const t of v.TILES)if(!v.TILE_ST[t.id]&&v.tileDist(t,x,n)<10)v.tileLoad(t);for(let i=0;i<100;i++){if(v.LMK.list.some(q=>/Domtoren/.test(q.nm)))return true;await new Promise(r=>setTimeout(r,100));}return false}"""), 'Domtoren weg na het opruimen van de toeristenmodus (#177): hij hoort als gewoon herkenningspunt terug te komen')
     q = await a.ev("""()=>{const v=window.__vfr,o=[];for(const k in v.LMK.mesh)if(v.LMK.mesh[k].count>v.LMK.cap[k])o.push(k);const D=v.LMK.list.filter(p=>v.LMK.own.some(w=>Math.hypot(w[0]-p.x,w[1]-p.n)<.3)).map(p=>p.nm);return {o,D,own:v.LMK.own.length,n:v.LMK.list.length}}""")
-    ok(not q['o'] and not q['D'] and q['own'] > 15 and q['n'] > 500, f'capaciteit overschreden of dubbel met eigen model: {q}')
+    ok(not q['o'] and not q['D'] and q['own'] >= 10 and q['n'] > 500, f'capaciteit overschreden of dubbel met eigen model: {q}')
     # (3) masten
     for nm, lo, la in (('Friesland', 5.80, 53.10), ('Zeeland', 3.80, 51.45), ('Noord-Holland', 4.75, 52.55), ('Brabant (oude regio)', 5.10, 51.72)):
         await a.ev(go, [lo, la, 12]); r = await a.ev("""()=>{const v=window.__vfr,P=v.PWM,c=[v.controls.target.x,-v.controls.target.z],inn=P.list.filter(s=>Math.hypot(s[0]-c[0],s[1]-c[1])<P.r).length,u=P.u.uPWc.value;return [inn,P.mesh.geometry.instanceCount,P.mesh.visible,Math.hypot(u.x-c[0],-u.y-c[1]),u.z,P.r]}""")
@@ -5010,7 +5011,7 @@ async def d_settings_kept(a):  # #128 (Raquel/Christian 9 dec): weergave bewaren
     # instellingen verandert niets en houdt de voortgang; (4) verborgen luchtruim komt bij een nieuw bezoek altijd terug (gevaren gaan voor); (5) kapotte opslag = standaard, geen fout.
     base = a.pg.url.split('#')[0]; setting = "(o)=>{for(const [i,v] of Object.entries(o)){const e=document.getElementById(i);if(e.checked!==!!v)e.click()}}"; now = '()=>window.__vfr.setNow()'
     d0 = await a.ev(now); want = {k: 1 - v for k, v in d0.items()}
-    ok(len(d0) == len(await a.v('v.SET_IDS')) >= 7, f'instellingen ontbreken: {d0}')
+    ok(set(d0) == {'optLm', 'optBig', 'optHC', 'optNight'}, f'instellingen ontbreken: {d0}')
     await a.ev(setting, want); ok(await a.ev(now) == want, 'niet alle instellingen omgezet'); code = await a.ev("()=>{localStorage.setItem('l3d_missies','[\"vught\"]');localStorage.setItem('l3d_sterren','{\"vught\":5}');const s={};for(const k of ['l3d_missies','l3d_sterren','l3d_weergave'])s[k]=JSON.parse(localStorage.getItem(k));return window.__vfr.pgEncode(s)}")
     await a.ev("()=>{for(const e of document.querySelectorAll('#toggles input'))if(e.id==='g_prd'&&e.checked)e.click()}")
     await a.pg.goto(base); await a.wait(2500); g = await a.ev(now); ok(g == want, f'na herladen anders: {[(k, g[k], want[k]) for k in want if g[k] != want[k]]}')
@@ -5018,7 +5019,8 @@ async def d_settings_kept(a):  # #128 (Raquel/Christian 9 dec): weergave bewaren
     old = await a.ev("()=>{localStorage.clear();return window.__vfr.pgEncode({l3d_missies:['volkel'],l3d_sterren:{volkel:4},l3d_dag:{}})}"); await a.pg.goto(base); await a.wait(2500); ok(await a.ev(now) == d0, 'leeg apparaat begint niet met de standaard')
     r = await a.ev('(c)=>window.__vfr.pgImport(c)', old); ok(r['ok'] and await a.ev(now) == d0, f'oude code veranderde de weergave: {r}')
     r = await a.ev('(c)=>window.__vfr.pgImport(c)', code); g = await a.ev(now); ok(r['ok'] and g == want and await a.ev("()=>JSON.parse(localStorage.getItem('l3d_missies')).length") == 2, f'code zet de weergave of voortgang niet over: {r} {g}')
-    await a.ev("()=>localStorage.setItem('l3d_weergave','{kapot')"); await a.pg.goto(base); await a.wait(2000); ok(len(await a.ev(now)) >= 7, 'kapotte opslag')
+    await a.ev("()=>localStorage.setItem('l3d_weergave','{kapot')"); await a.pg.goto(base); await a.wait(2000); ok(set(await a.ev(now)) == set(d0), 'kapotte opslag')
+    r = await a.ev('(c)=>window.__vfr.pgImport(c)', 'L3D-040G-6084-2G10-2003-083M-Y9YG'); g = await a.ev(now); ok(r['ok'] and g == {'optLm': 1, 'optBig': 0, 'optHC': 0, 'optNight': 1}, f'code van vóór het opruimen (#177, met minikaartje en toeristenmodus) werkt niet meer: {r} {g}')
     await a.ev('()=>localStorage.clear()')
 
 async def d_polders_dry(a):  # #141 (Maxwell 17 dec: 'Beemster en andere polders staan nog onder water'). Oorzaak: multipolygonen zonder binnenringen → ringvaart = hele polder water.

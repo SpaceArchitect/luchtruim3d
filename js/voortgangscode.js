@@ -44,5 +44,6 @@ export function pgDecode(code){// → {ok, st} of {ok:false, msg}; gooit nooit
   return {ok:true,st};}
 /* #128 (Raquel/Christian 9 dec): weergave-instellingen onthouden (lokaal, geen ID) en mee in de voortgangscode (tag 3). Eén lijst; alleen achteraan toevoegen, de plek = het bit in de code.
    Bewust niet: welke luchtruimsoorten je verbergt en 'Verberg'. Die staan bij elk bezoek weer aan (gevaren gaan voor, 'alles standaard aan'). */
+/* de plaats in deze lijst is een bit in de code: nooit iets weghalen of verschuiven. optTape, optMini en optTour bestaan niet meer (#177), maar houden hun plaats, zodat oude codes blijven werken */
 export const SET_IDS=['optTape','optMini','optLm','optTour','optBig','optHC','optNight'],SET_K='l3d_weergave';
 export const setBits=o=>SET_IDS.reduce((t,i,k)=>t+(o&&o[i]?2**k:0),0);
