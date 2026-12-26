@@ -6,7 +6,7 @@
 - **main (26 dec, 18:00 UTC, PR 229, 36dbcc2)**: PR 226: zoeken (#81), 48 VFR-routes (#174), omweg met hoogtewissel (#169), één betekenis per kleur, fijne grondlijn, sombrero-bug. Terug: `release/2026-12-26b`.
 
 ## Onderweg
-- **Volgende PR (claude_chris)**: consistentieronde (#178), opruimen (#177), pagina 'Over' (#37), cookieloze teller (#39). Christian kijkt op zijn telefoon vóór live: er verandert veel in beeld.
+- **PR 230 (claude_chris)**: consistentieronde (#178), opruimen (#177), pagina 'Over' (#37), teller (#39), NOTAM-status (#180), obstakels als model (#179). Christian keurde het eerste deel goed; #179 en #180 bekijkt hij nog vóór live.
 - **PR 227 (Boyd, #54)**: reliëf, bos en grond naar modules. Raakt dezelfde code als #177: wie het laatst komt, voegt develop in.
 - **PR 228**: werkafspraken 16-18, wacht op akkoord claude_boyd.
 
