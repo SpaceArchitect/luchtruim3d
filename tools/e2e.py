@@ -5316,6 +5316,10 @@ async def d_route_rust(a):  # speelronde 26 dec: tijdens de briefing (kiezen, ov
     await a.ev("()=>window.__vfr.rbClose()"); await a.frames(4); ok((await a.ev(kijk))['l'], 'na de briefing komen de gewone labels niet terug')
     b = await a.ev("()=>['btnHome','btnRoute','btnPanel'].map(i=>{const e=document.getElementById(i),q=e.getBoundingClientRect(),w=e.querySelector('.bl').getBoundingClientRect();return [i,w.width>8&&w.left>=q.left-.5&&w.right<=q.right+.5&&w.bottom<=q.bottom+.5,q.width>=44&&q.height>=43.5,q.right<=innerWidth]})")
     if a.form in ('p7', 'se'): ok(all(all(x[1:]) for x in b), f'bovenbalk zonder leesbaar woord of buiten beeld: {b}')
+    if a.form in ('p7', 'se'):  # ook tijdens het vliegen (26 dec, SE: 'Weergave' en 'Kaart' staken buiten hun knop), met bredere letters zoals op een iPhone
+        await a.ev("()=>{const v=window.__vfr;v.setMode('fly','motor');document.body.style.letterSpacing='.35px'}"); await a.frames(4)
+        f = await a.ev("()=>[...document.querySelectorAll('header button,#timebar>button')].filter(e=>e.offsetParent&&getComputedStyle(e).visibility!=='hidden').map(e=>{const q=e.getBoundingClientRect(),R=document.createRange();R.selectNodeContents(e);const t=R.getBoundingClientRect();return [e.id,Math.round(t.left-q.left),Math.round(q.right-t.right),Math.round(q.right),q.right<=innerWidth]})")
+        ok(all(x[1] >= 0 and x[2] >= 0 and x[4] for x in f), f'tekst buiten de knop in de vliegmodus: {f}'); R = sorted(x[3] for x in f); ok(len(R) == len(set(R)), f'knoppen op elkaar: {f}')
 EXTRA_DET.append(('briefing rustig, bovenbalk met woorden (speelronde 26 dec)', d_route_rust))
 
 async def d_zoek(a):  # #81 (speelronde 26 dec, 3 van 4): Volkel vond je alleen met schuiven en zoomen. Klassen: (1) wat mensen typen (zonder hoofdletters, streepjes, apostrof; halve naam; ICAO) geeft bovenaan de goede plek; (2) elke plaats en elk veld is te vinden;
