@@ -31,7 +31,7 @@
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#174** · 3 SP · **VFR-aanvliegroutes: rest** — gebouwd voor Rotterdam, Eindhoven, Lelystad, Schiphol en vertrek Maastricht. Open: aankomst Maastricht, Eelde, De Kooy en Seppe (staan alleen op de VFR-PROC-kaart; de ophaalactie haalt die nu op) en de echte knikken in de lijn (langs spoor of weg). Vangnet: tools/vfr_routes.py (in aip_check), d_vfr_route. (Christian 26 dec)
 - **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. Vangnet: d_vlieg_tekst. (spelers 24 dec)
-- **#81** · 1 SP · **Speelronde 26 dec: rest** — open: beginbeeld van de kaart is druk (2 van 4); toestel staat in de routeplanner op Motor, ook voor een zweefvlieger (2 van 4). Eerst varianten (UX-TESTEN). Vangnet: d_iconen_overal, d_route_rust, d_zoek. (speelronde 26 dec)
+- **#81** · 1 SP · **Beginbeeld van de kaart is druk** — 2 van 4 spelers noemden het een kluwen of wirwar. Eerst varianten naast elkaar (UX-TESTEN), bv. hoger luchtruim bij de start alleen als omtrek. Vangnet: d_label_budget. (speelronde 26 dec)
 
 ### Epic — UX-flow en spel
 - **#27** · 10 SP · **Toestel = sonde ('Streetview-mannetje')** — toestel neerzetten en overal om je heen kijken; eerst mock/screenshots. (Christian 1 dec)

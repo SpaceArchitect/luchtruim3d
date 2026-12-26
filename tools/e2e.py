@@ -5377,6 +5377,14 @@ async def d_instructeur(a):  # #175 (speelronde 26 dec, instructeur). Klassen: (
     w, niet = ('Tik', 'Klik') if a.touch else ('Klik', 'Tik'); ok(r['hint'].startswith(w) and f'{w} op een laag' in r['info'] and niet not in r['info'], f"{w}/{niet} klopt niet bij dit apparaat: {r['hint']!r}")
 EXTRA_DET.append(('instructeurspunten: hoogtes, afkorting, tik of klik (#175)', d_instructeur))
 
+async def d_route_toestel(a):  # #81 (speelronde 26 dec, 2 van 4): de routeplanner stond altijd op Motor. Klasse: nieuw = motor; na een vlucht = dat toestel; een eigen keuze in de planner gaat voor, ook na herladen.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); G = "()=>{const v=window.__vfr;v.rbStart();return v.RB.ac}"
+    ok(await a.ev(G) == 'motor', 'nieuwe bezoeker start niet op motor'); await a.ev("()=>{const v=window.__vfr;v.rbClose();v.setMode('fly','glider')}"); await a.frames(2)
+    await a.fly('glider'); await a.frames(2); await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(2); ok(await a.ev(G) == 'glider', 'na een zweefvlucht staat de planner niet op zweef')
+    await a.ev("()=>{const v=window.__vfr;v.RB.pts=[[5.1,51.6],[5.2,51.65]].map(q=>v.proj(...q));v.rbShow();const s=document.getElementById('rbAc');s.value='balloon';s.dispatchEvent(new Event('change',{bubbles:true}));v.rbClose()}"); ok(await a.ev(G) == 'balloon', 'eigen keuze niet onthouden')
+    await a.pg.reload(); await a.wait(1500); await a.frames(3); await a.hit('#modal [data-ac=map]'); await a.frames(2); ok(await a.ev(G) == 'balloon', 'eigen keuze weg na herladen'); await a.ev("()=>localStorage.removeItem('l3d_rbac')")
+EXTRA_DET.append(('routeplanner: jouw toestel (#81)', d_route_toestel))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
