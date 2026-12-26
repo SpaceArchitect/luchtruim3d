@@ -5260,7 +5260,7 @@ async def d_route_kleuren(a):  # #169 (spelers 24 dec): de lijn is groen, oranje
           const q=[...document.querySelectorAll('#rb .gleg i')].map(e=>getComputedStyle(e).backgroundColor.replace(/[^0-9,]/g,'')),rb=document.getElementById('rb'),o={lijn:[...L].sort(),leg:q.sort()};
           o.over=[...rb.querySelectorAll('.gleg,.gnav')].filter(e=>e.offsetParent).some(e=>{const a=e.getBoundingClientRect(),b=rb.getBoundingClientRect();return a.bottom>b.bottom+1||a.right>b.right+1});
           o.zicht=[...rb.querySelectorAll('.gleg span')].filter(e=>{if(!e.offsetParent)return false;const a=e.getBoundingClientRect(),h=document.elementFromPoint(a.left+a.width/2,a.top+a.height/2);return h&&(h===e||e.contains(h))}).length;o.deel=rb.getBoundingClientRect().height/innerHeight;
-          o.mil=[...new Set(v.RB.res.items.filter(i=>i.kind==='warn'&&i.f&&['TRA','TSA','R','D'].includes(i.f.layer)).map(i=>i.f.ident))];v.gGoto(v.G.S.length,true);const e=rb.querySelector('.gvoor');o.voor=e?e.innerText:'';const gb=rb.querySelector('.gbody').getBoundingClientRect(),nv=rb.querySelector('.gnav').getBoundingClientRect();o.weg=[...rb.querySelectorAll('.gvoor,.gkn')].filter(q=>{const z=q.getBoundingClientRect();return z.height<8||z.bottom>gb.bottom+1||z.bottom>nv.top+1||z.top<gb.top-1}).map(q=>q.className+': '+q.textContent.slice(0,40));o.deel2=rb.getBoundingClientRect().height/innerHeight;return o}""", [p, alt])
+          o.mil=[...new Set(v.RB.res.items.filter(i=>(i.kind==='warn'||i.kind==='near')&&i.f&&['TRA','TSA','R','D'].includes(i.f.layer)).map(i=>i.f.ident))];v.gGoto(v.G.S.length,true);const e=rb.querySelector('.gvoor');o.voor=e?e.innerText:'';const gb=rb.querySelector('.gbody').getBoundingClientRect(),nv=rb.querySelector('.gnav').getBoundingClientRect();o.weg=[...rb.querySelectorAll('.gvoor,.gkn')].filter(q=>{const z=q.getBoundingClientRect();return z.height<8||z.bottom>gb.bottom+1||z.bottom>nv.top+1||z.top<gb.top-1}).map(q=>q.className+': '+q.textContent.slice(0,40));o.deel2=rb.getBoundingClientRect().height/innerHeight;return o}""", [p, alt])
         ok(r['lijn'] == r['leg'], f'legenda {r["leg"]} is niet wat er getekend is {r["lijn"]} ({p})'); ok(not r['over'], f'lade loopt over: {p}')
         ok(a.form == 'p7l' or r['zicht'] == len(r['leg']), f'legenda niet te zien op {a.form}: {r["zicht"]} van {len(r["leg"])}'); ok(a.form in ('desk', 'p7l') or r['deel'] <= .334, f'lade te hoog: {r["deel"]:.2f}')
         ok(not r['weg'], f"eindkaart: regel afgekapt of onzichtbaar op {a.form}: {r['weg']} ({p})"); ok(a.form in ('desk', 'p7l') or r['deel2'] <= .334, f"eindkaart te hoog: {r['deel2']:.2f}")
@@ -5291,6 +5291,33 @@ async def d_iconen_overal(a):  # #81 (26 dec): ook buiten het vliegscherm één 
     await a.ev("()=>document.getElementById('btnQuiz').click()"); await a.wait(400); await a.frames(3); await scan('quiz', '#quiz')
     ok(not fout, f'emoji buiten het landschap: {fout[:8]}'); ok(await a.ev("()=>document.querySelectorAll('#panel svg.ic,#modal svg.ic').length") >= 4, 'geen iconen in de menu\'s')
 EXTRA_DET.append(('menu\'s en sonde: één icoonstijl (#81)', d_iconen_overal))
+
+async def d_omweg_hoogte(a):  # #169 (26 dec): een omweg die onderweg van hoogte wisselt kon je niet overnemen. Klassen: (1) overgenomen = echt vrij, ook tijdens klimmen en dalen (elk monster heeft zijn eigen hoogte, nooit steiler dan het toestel kan);
+    # (2) alles rekent met dezelfde hoogte: lijn in 3D, oordeel, kop, keuzelijst, deellink heen en terug; (3) een andere hoogte kiezen maakt hem weer vlak.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); n = 0
+    for p in (((6.3652, 52.9030), (6.7119, 53.1477)), ((5.5546, 53.0023), (5.2774, 52.7825)), ((4.9990, 51.4644), (4.7599, 51.7189))):
+        r = await a.ev("""(p)=>{const v=window.__vfr,RB=v.RB;v.rbClose();RB.alts=null;RB.alt=2000;RB.ac='motor';RB.pts=p.map(q=>v.proj(...q));v.rbShow();const L=v.planRoute(RB.pts[0],RB.pts[1],2000,{ac:'motor',noClr:true,limit:150000});if(!L)return null;
+          L.alts=[...new Set(L.map(q=>q.alt))];RB.alt2=L;const q=v.omwegPunten();if(!q||!q.alts)return {q:!!q,al:L.alts};v.rbNeem();const P=RB.P,per=700/(100*1.852/60),o={fout:[]};
+          for(let i=0;i<P.length;i++){const s=P[i];if(i&&Math.abs(s.alt-P[i-1].alt)>per*(s.d-P[i-1].d)+1)o.fout.push('sprong bij km '+s.d);const at=v.applies(v.featsAt(s.x,s.n),s.alt);if(v.needsClr(v.governing(at))||at.some(f=>['P','R','TRA','TSA','PJA','UAS'].includes(f.layer)))o.fout.push('niet vrij bij km '+s.d.toFixed(1)+' op '+Math.round(s.alt));}
+          o.t=v.rbVerdict().t;o.kies=document.getElementById('rbAlt').selectedOptions[0].textContent;o.y=new Set(RB.objs.filter(m=>m.renderOrder===1601&&!m.userData.grond).map(m=>m.position.y.toFixed(3))).size;
+          const u=new URL(v.rbLinkUrl()),w=v.rbParse(u.search);o.link=JSON.stringify(w.alts)===JSON.stringify(RB.alts)&&w.pts.length===RB.pts.length;o.alts=RB.alts;const s=document.getElementById('rbAlt');s.value='2500';s.dispatchEvent(new Event('change',{bubbles:true}));o.vlak=RB.alts===null&&RB.P.every(q=>q.alt===2500);return o}""", p)
+        ok(r, f'geen omweg gevonden: {p}')
+        if 'fout' not in r: continue
+        n += 1; ok(not r['fout'], f"overgenomen omweg {p} {r['alts']}: {r['fout'][:3]}"); ok('→' in r['t'] and '→' in r['kies'], f'wisselende hoogte niet in de kop of keuzelijst: {r}'); ok(r['y'] > 1 and r['link'] and r['vlak'], f'lijn vlak, link kwijt of niet terug naar één hoogte: {r}')
+    ok(n >= 2, f'te weinig omwegen met een hoogtewissel ({n})')
+EXTRA_DET.append(('omweg met hoogtewissel overnemen (#169)', d_omweg_hoogte))
+
+async def d_route_rust(a):  # speelronde 26 dec: tijdens de briefing (kiezen, overzicht, elke stop) geen herkenningspunten, meren, wegbordjes of sonde-label (4 van 4), geen onverklaarde zwarte lijn (3 van 4); bovenbalk op een telefoon met woorden (3 van 3).
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    kijk = "()=>{const v=window.__vfr;return {l:v.labels.filter(L=>L.el.style.display==='block'&&(L.isPin||L.isLm||L.isToer||L.isLake||/\\b(road|knp|water)\\b/.test(L.el.className))).map(L=>L.el.textContent).slice(0,4),z:v.RB.objs.filter(m=>m.visible&&m.userData.grond).length,n:v.labels.filter(L=>L.el.style.display==='block').length}}"
+    await a.ev("()=>{const v=window.__vfr;v.rbClose();v.RB.alts=null;v.RB.alt=2000;v.RB.ac='motor';v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow()}"); await a.wait(1000); await a.settle(); await a.frames(4)
+    for i in range(-1, await a.ev("()=>window.__vfr.G.S.length")):
+        if i >= 0: await a.ev("(i)=>window.__vfr.gGoto(i,true)", i); await a.wait(700); await a.frames(4)
+        r = await a.ev(kijk); ok(not r['l'] and not r['z'] and r['n'], f'stop {i + 1}: {r}')
+    await a.ev("()=>window.__vfr.rbClose()"); await a.frames(4); ok((await a.ev(kijk))['l'], 'na de briefing komen de gewone labels niet terug')
+    b = await a.ev("()=>['btnHome','btnRoute','btnPanel'].map(i=>{const e=document.getElementById(i),q=e.getBoundingClientRect(),w=e.querySelector('.bl').getBoundingClientRect();return [i,w.width>8&&w.left>=q.left-.5&&w.right<=q.right+.5&&w.bottom<=q.bottom+.5,q.width>=44&&q.height>=43.5,q.right<=innerWidth]})")
+    if a.form in ('p7', 'se'): ok(all(all(x[1:]) for x in b), f'bovenbalk zonder leesbaar woord of buiten beeld: {b}')
+EXTRA_DET.append(('briefing rustig, bovenbalk met woorden (speelronde 26 dec)', d_route_rust))
 
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
