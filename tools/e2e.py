@@ -5495,6 +5495,28 @@ async def d_teller(a):  # #39: cookieloze teller. Klassen: (1) telt op een testp
     ok('referer' not in h[0][1] and 'cookie' not in h[0][1] and not ck, f'er gaat te veel mee: {h[0][1]} {ck}'); ok(not t, 'testpagina telt mee'); ok(not n, "'niet volgen' genegeerd"); ok(len(w) == 1 and not fw and not f, f'teller onbereikbaar geeft een fout: {fw} {f}')
 EXTRA_DET.append(('cookieloze teller (#39)', d_teller))
 
+async def d_bovenbalk_feestdag(a):  # Christian 26 dec (foto A55): 'za 20:06 Tweede Kerstdag' duwde Route en Weergave van het scherm. d_header_fits test alleen een gewone werkdag. Klasse: op elke feestdag, op echte tijd, past de bovenbalk in kaart en vlucht; de naam staat dan in het tijdmenu.
+    W = a.pg.viewport_size['width']; base = a.pg.url.split('?')[0].split('#')[0]
+    for dag, naam in (('2026-12-26T19:06:00Z', 'Tweede Kerstdag'), ('2027-05-05T10:00:00Z', 'Bevrijdingsdag'), ('2027-05-06T10:00:00Z', 'Hemelvaart')):
+        b = await a.ctx.new_page(); await b.clock.set_fixed_time(dag); await b.goto(base + '?e2e'); await b.wait_for_function('()=>!!window.__vfr', timeout=60000)
+        for modus in ('kaart', 'vlucht'):
+            r = await b.evaluate("""async(m)=>{const v=window.__vfr;if(m==='kaart')document.querySelector('#modal [data-ac=map]').click();else v.setMode('fly','motor');v.applyTime();v.hudTick();await new Promise(r=>setTimeout(r,300));
+              return {t:document.getElementById('timeTxt').textContent,uit:[...document.querySelectorAll('header button')].filter(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width&&c.visibility!=='hidden'&&(r.right>%d+.5||r.left<-.5)}).map(e=>e.id),pop:document.getElementById('popWhat').textContent}}""" % W, modus)
+            ok(naam in r['t'], f'{dag}: feestdag niet herkend, de test zegt niets: {r["t"]}'); ok(not r['uit'], f'{naam}, {modus}: buiten beeld (scherm {W} px): {r["uit"]}'); ok(naam in r['pop'], f'{naam} staat niet in het tijdmenu: {r["pop"][:120]}')
+        await b.close()
+EXTRA_DET.append(('bovenbalk past ook op een feestdag', d_bovenbalk_feestdag))
+
+async def d_lier_hoogte(a):  # Christian 26 dec: op 3000 ft boven Nistelrode (kabel tot 2500 ft boven de grond) zei de briefing 'Lierkabels: niet doorheen, plan een route eromheen'. Klasse: bij elk lierterrein hangt rood af van je hoogte: eronder of binnen 200 ft = niet doorheen, erboven = let op; briefing, routelijn en vliegmelding zeggen hetzelfde.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,o={n:0,fout:[]},H=v.HG.filter(h=>h.typ==='hg'||h.typ==='gld'),tekst=h=>{const d=document.createElement('div');d.innerHTML=h;return d};
+      for(const h of H){for(const [alt,moet] of [[h.topA-100,'no'],[h.topA+150,'no'],[h.topA+350,'op']]){if(alt<300)continue;o.n++;const P=v.rbPath([[h.x-4,h.n],[h.x+4,h.n]]),A=v.rbAnalyze(P,alt,'glider'),it=A.items.find(i=>i.key==='HG'+h.ident),bij=P.filter(s=>Math.abs(s.x-h.x)<.2);
+        if(!it){o.fout.push(h.nm+' '+Math.round(alt)+': niet in de briefing');continue}const c=v.gCat(it),rood=c.o===0;if(rood!==(moet==='no'))o.fout.push(h.nm+' '+Math.round(alt)+' ft (top '+Math.round(h.topA)+'): '+c.v);
+        v.PLANE.alt=alt;const d=tekst(v.hgWarn(h)).querySelector('.d[data-k="Let op"]');if(!d||d.classList.contains('no')!==(moet==='no'))o.fout.push(h.nm+' vliegmelding op '+Math.round(alt)+': '+(d&&d.className+' '+d.textContent.slice(0,60)));
+        if(moet==='op'&&!/je zit erboven/.test(d.textContent+c.v))o.fout.push(h.nm+': zegt niet dat je erboven zit')}}
+      const n=H.find(h=>h.nm==='Nistelrode'&&h.typ==='hg')||null;o.nis=n&&[n.top,Math.round(n.topA)];return o}""")
+    ok(r['n'] > 60 and r['nis'] and r['nis'][0] == 2500 and not r['fout'], f"lierkabels en hoogte ({r['n']}, Nistelrode {r['nis']}): {r['fout'][:6]}")
+EXTRA_DET.append(('lierkabels: rood alleen als ze je raken', d_lier_hoogte))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)

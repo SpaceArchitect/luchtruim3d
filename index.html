@@ -291,7 +291,7 @@
     #modal .acrow{grid-template-columns:1fr;gap:5px;margin-top:0}#modal .acrow button{flex-direction:row;min-height:44px;gap:8px}
     #modal .more{gap:8px}#modal .more button{min-height:44px}}
   @media (orientation:landscape) and (max-height:380px){#modal .box{padding:8px 14px}#modal .disc{padding:3px 10px}#modal .pick{margin:6px 0}#modal .card{padding:5px 10px}#modal .card .hd{flex-direction:row;justify-content:center;gap:6px}#modal .card .hd b{font-size:15px}}/* 24 dec: 'Begin hier' en 'Waar ben ik?' staan ook liggend zonder scrollen in beeld */
-  @media (max-width:480px){header{gap:6px}#timeBtn .tnu{display:none}#btnBig{display:none}#quick .readrow{display:flex!important}}@media (max-width:360px){#timeBtn .tdag{display:none}}/* 6 dec: bovenbalk past op elke telefoon (was op Pixel 7 al 4 px te breed → hele pagina breder dan het scherm) */
+  @media (max-width:480px){header{gap:6px}#timeBtn .tnu,#timeBtn .tfd{display:none}#btnBig{display:none}#quick .readrow{display:flex!important}}@media (max-width:360px){#timeBtn .tdag{display:none}}/* 6 dec: bovenbalk past op elke telefoon (was op Pixel 7 al 4 px te breed → hele pagina breder dan het scherm) */
   #modal .box{max-height:100%;overflow:auto;box-sizing:border-box}/* #82: past altijd boven de voetregel (kleine iPhone) */
   #modal{position:absolute;inset:0;background:rgba(20,24,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:36/* #178: ook boven → Kaart en Weergave (z 35); die bleven licht naast een gedimde Home */}
   #modal .box{background:#fff;border-radius:14px;max-width:440px;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.5}
@@ -396,7 +396,7 @@
 "app/notam":"./js/notam.js?v=37706814",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=57af2a9b",
-"app/gebied":"./js/gebied.js?v=729e046b",
+"app/gebied":"./js/gebied.js?v=35ce74d3",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
@@ -520,7 +520,7 @@ import {MISSIONS} from 'app/missies';
 import {ntVal,ntNow,ntSched,ntLang} from 'app/notam';
 import {pgEncode,pgDecode,SET_IDS,SET_K} from 'app/voortgangscode';
 import {contains,MEM,memTxt,isMil,AUP_ID,viaNotam,typeKey,CTRL,governing,needsClr,exOn,applies,effLo,rtAdvice,R_AIP,R_WHEN,rNu,rTxt,VFR_BAN,rmzLive,tmzTxt} from 'app/regels';
-import {VFR_TA,vfrLvl,fmtAlt,waarschuwing,rtButton,laagKl,lagenVan,laagDoe,betekenis,laagNaam,rij,laagRijen,blok,gebiedBlok,GK,overKm,meldBlok,laagH,tc,rtLine,unitS,HGT,hgPag,hgWanneer,terreinBlok,obBlok} from 'app/gebied';
+import {VFR_TA,vfrLvl,fmtAlt,waarschuwing,rtButton,laagKl,lagenVan,laagDoe,betekenis,laagNaam,rij,laagRijen,blok,gebiedBlok,GK,overKm,meldBlok,laagH,tc,rtLine,unitS,HGT,hgPag,hgWanneer,terreinBlok,obBlok,inLier,lierTop} from 'app/gebied';
 import {maakGebaren} from 'app/gebaren';
 import {ico,lijn,klik,zetMuis} from 'app/iconen';
 if(!matchMedia('(pointer:coarse)').matches)zetMuis(true);/* #175: op een laptop 'klik', op een telefoon 'tik' */
@@ -1427,7 +1427,8 @@ function applyTime(){const t=localTime();const wk=t.dow>=1&&t.dow<=5&&!t.hol;
   {const e=t.min>=18*60&&t.min<22*60,up=sup0322Cls('EHMCC2DU',t);what.push('Lelystad TMA 3–5 en Nieuw Milligen TMA B/C2/E (SUP 03/2022): '+(e?'klasse <b>D</b>, klaring nodig: '+(leOpen(t)?'Lelystad Arrival 134.530':'Lelystad via Dutch MIL 128.355, Nieuw Milligen via Dutch MIL Info 132.350'):'klasse <b>E</b> (18–22 uur D), FIS Dutch MIL Info 132.350'+(up==='D'?'; Nieuw Milligen C2/E boven FL065 blijft <b>D</b>':'')));}/* 5 dec: het D-deel boven FL065 is op werkdagen buiten 18–22 nog D (SUP noot 3) */
   {const u=udpNow(t);what.push(`Zweef, MLA, MLH en ballon: alleen VFR binnen de UDP, vandaag ${hm(u.from)}–${hm(u.to)} (GEN 2.7, ENR 1.2)${u.inUdp?'':' · <b>nu buiten de UDP</b>'}`);}
   what.push('Transponder (TMZ D) vanaf <b>'+(tmzLow?'1200':'2500')+' ft</b>');
-  const el=document.getElementById('timeTxt');if(el){el.innerHTML=t.label.replace(/^nu: /,'<span class="tnu">nu: </span>').replace(/^((?:<span class="tnu">nu: <\/span>)?)(ma|di|wo|do|vr|za|zo) /,'$1<span class="tdag">$2 </span>')+'<span class="utc"> ('+hm(((t.min-utcOffsetMin())%1440+1440)%1440)+' UTC)</span>';document.getElementById('timeWhat').innerHTML=what.join('<br>');const pw=document.getElementById('popWhat');if(pw)pw.innerHTML=what.join('<br>');syncTimeUI(t);}
+  {const fd=/\d\d:\d\d (.+)$/.exec(t.label);if(fd)what.unshift(`<b>${fd[1][0].toUpperCase()+fd[1].slice(1)}</b>`);}
+  const el=document.getElementById('timeTxt');if(el){el.innerHTML=t.label.replace(/^nu: /,'<span class="tnu">nu: </span>').replace(/^((?:<span class="tnu">nu: <\/span>)?)(ma|di|wo|do|vr|za|zo) /,'$1<span class="tdag">$2 </span>').replace(/(\d\d:\d\d) ([^<(]+)$/,'$1<span class="tfd"> $2</span>')/* feestdag: op een telefoon alleen in het tijdmenu, anders vallen Route en Weergave van het scherm (Christian 26 dec) */+'<span class="utc"> ('+hm(((t.min-utcOffsetMin())%1440+1440)%1440)+' UTC)</span>';document.getElementById('timeWhat').innerHTML=what.join('<br>');const pw=document.getElementById('popWhat');if(pw)pw.innerHTML=what.join('<br>');syncTimeUI(t);}
   if(changed&&typeof build==='function'){build();}
   if(LSM)lmRender();}
 let TIMELABEL='';
@@ -3127,7 +3128,7 @@ function rbAnalyze(P,alt,ac,alts=null){rbHoogten(P,alt,alts,ac);const items=new 
       else if(f.layer==='TMZ'&&(s.att=true))add(f.ident,f,'tmz',s,'transponder aan',f.ident==='EHAMTMZ'&&ac==='glider'?rbSquawk(f,ac)+'.':rtAdvice(f));
       else if(/^EHBDATZ/.test(f.ident)){add(f.ident,f,'warn',s,'alleen van en naar Budel',TYPE_TXT.ATZB);s.bad=true;}
       else if(['D','ATZ','GLD','CLIMB'].includes(f.layer)&&((s.att=s.att||f.layer==='D'||f.layer==='ATZ')||true))add(f.ident,f,f.layer==='D'?'warn':'info',s,{D:'gevaarlijk gebied',ATZ:'verkeerszone',GLD:'zweefvliegen',CLIMB:'klimgebied paravliegtuigen'}[f.layer],TYPE_TXT[typeKey(f)]||'');}
-    for(const h of hgNear(s.x,s.n,4))if(Math.hypot(h.x-s.x,h.n-s.n)<hgR(h)+.3&&alt<=h.topA+500){const T=HGT[h.typ];s.att=true;s.let=h.typ==='hg'||h.typ==='gld'||s.let==='no'?'no':true/* lierkabels: niet doorheen, zelfde als gCat */;add('HG'+h.ident,{name:h.nm,color:'#'+T.c.toString(16).padStart(6,'0')},'warn',s,T.what.toLowerCase()+' '+h.lim,`${T.txt}, ${h.lim} (AIP ${hgPag(h)}).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}`);}
+    for(const h of hgNear(s.x,s.n,4))if(Math.hypot(h.x-s.x,h.n-s.n)<hgR(h)+.3&&alt<=h.topA+500){const T=HGT[h.typ],raak=inLier(h,alt);s.att=true;s.let=raak||s.let==='no'?'no':true/* lierkabels: niet doorheen, zelfde als gCat; ruim erboven = let op (Christian 26 dec: op 3000 ft boven een kabel tot 2550 ft stond 'niet doorheen') */;add('HG'+h.ident,{name:h.nm,color:'#'+T.c.toString(16).padStart(6,'0')},'warn',s,T.what.toLowerCase()+' '+h.lim,`${T.txt}, ${h.lim} (AIP ${hgPag(h)}).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}`);if(raak)items.get('HG'+h.ident).raak=true;}
     for(const o of obNear(s.x,s.n,OB_KM,alt-500)){s.att=true;s.let=s.let||true;add('OB'+o.id,{name:o.nm,color:'#a3271c',ident:'OB'+o.id,layer:'OB'},'warn',s,'top '+o.top+' ft',`${obTxt(o)}, binnen ${String(OB_KM).replace('.',',')} km van je route (AIP ${aipRef('OB'+o.id,'OB').lbl}).${o.top>=alt?' Hoger dan jij vliegt: plan eromheen of kies een hogere hoogte.':''}`);}/* #166 */
     if(s.bad)bad.push(s.d);}
   for(const e of rbNear(P,[...items.values()]))items.set(e.key,e);
@@ -3231,7 +3232,7 @@ const GCOL=[BET.no,BET.op,BET.cl,BET.cl,{c:'#c9ced4'},BET.op,BET.op].map(q=>({c:
 function gCat(it){const f=it.f||{},L=f.layer;
   if(it.kind==='near'){const c=gCat({...it,kind:it.near.k==='clr'?'clr':'warn'});return {o:it.near.k==='clr'?6:5,v:it.what[0].toUpperCase()+it.what.slice(1),i:c.i,b:c.v};}
   if(it.key==='NL')return {o:4,v:'Buiten Nederland',i:'info'};
-  if(it.key.startsWith('HG')){const h=HG.find(q=>'HG'+q.ident===it.key),T=h&&HGT[h.typ];return h&&(h.typ==='hg'||h.typ==='gld')?{o:0,v:'Lierkabels: niet doorheen',i:'warn'}:{o:1,v:(T?T.what:'Terrein')+': blijf erboven',i:'warn'};}
+  if(it.key.startsWith('HG')){const h=HG.find(q=>'HG'+q.ident===it.key),T=h&&HGT[h.typ];return h&&(h.typ==='hg'||h.typ==='gld')?it.raak?{o:0,v:'Lierkabels: niet doorheen',i:'warn'}:{o:1,v:`Lierkabels tot ${lierTop(h)} ft: je zit erboven`,i:'warn'}:{o:1,v:(T?T.what:'Terrein')+': blijf erboven',i:'warn'};}
   if(it.key.startsWith('OB'))return {o:1,v:'Hoog obstakel: '+it.what,i:'warn'};
   if(L==='P')return {o:0,v:'Verboden gebied',i:'ban'};if(it.kind==='bad')return {o:0,v:'Geen VFR (klasse A)',i:'ban'};
   if(L==='R')return {o:1,v:'Beperkt gebied',i:'warn'};if(L==='TRA'||L==='TSA'||L==='UAS')return {o:1,v:it.f&&MEM[it.f.ident]?'Herdenking: check NOTAM':it.f&&it.f.ident==='EHTSA67'?'Drones: check NOTAM':viaNotam(it.f)?'Militair: check NOTAM':'Militair: check AUP/NOTAM',i:'warn'};
@@ -3449,7 +3450,7 @@ for(const h of HG)h.shared=HG.filter(g=>g!==h&&g.typ!==h.typ&&Math.hypot(g.x-h.x
  HGSEL=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,32,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}));HGSEL.visible=false;HGSEL.userData.sel=true;HGSEL.renderOrder=5;
  mergeStatic(hgCyl);{const g=new THREE.Group();g.position.y=HG_FOOT;g.add(HGSEL);scene.add(g);}/* eigen groep: ook voor een NOTAM, los van de terreinenlaag *//* 4 dec + 21 dec (#5): ring, cilinder en bovenrand per soort samengevoegd (was tot 269 draw calls). De losse cilinders (laag 1) worden niet getekend: alleen aantikbaar (pickHits). */}
 
-function hgWarn(h){return `${GK}${terreinBlok(h)}<small>${hgWanneer(h)} · ▶ = verder${[h,...h.shared].map(g=>aipA({ident:g.ident,layer:'GLD'})).join('')}</small>`;}
+function hgWarn(h){return `${GK}${terreinBlok(h,'',PLANE.alt)}<small>${hgWanneer(h)} · ▶ = verder${[h,...h.shared].map(g=>aipA({ident:g.ident,layer:'GLD'})).join('')}</small>`;}
 /* #166 (24 dec): hoge obstakels uit ENR 5.4 (≥ 328 ft boven de grond; tools/build_obstakels.py). De Gerbrandytoren (1234 ft) en de toren bij Smilde (1033 ft) steken boven de gewone vlieghoogte uit, en niets waarschuwde.
    Meer punten = windpark of lijn: afstand tot de lijn ertussen, of 0 erbinnen (vereenvoudigd). Eén lijnobject voor alle toppen (één draw call), klaar bij het laden. */
 var OB=(DATA.obstakels||'').trim().split('\n').filter(Boolean).map(l=>{const [id,pl,soort,top,hgt,P,sup]=l.split('|'),pts=P.split(';').map(q=>proj(...q.split(',').map(Number)));
