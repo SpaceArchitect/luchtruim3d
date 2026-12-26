@@ -267,6 +267,7 @@ async def t_modebtn(a):
         txt = (await a.pg.locator('#btnMode').inner_text()).strip()
         if a.form == 'se' and not txt:  # 24 dec: op 320 px een ✈, zodat 🧭 in de balk past
             i = await a.ev("()=>{const b=document.getElementById('btnMode'),r=b.getBoundingClientRect();return [getComputedStyle(b,'::before').content,b.getAttribute('aria-label'),r.width]}"); ok('✈' in i[0] and i[1] == 'Vliegen' and i[2] >= 44, f'modusknop zonder icoon of naam: {i}')
+        elif a.form == 'se': ok(txt == 'Kaart' and await a.pg.locator('#btnMode').get_attribute('aria-label') == 'Naar de kaart', f'modusknop tekst {txt!r}')  # 26 dec: op 320 px geen pijl, zodat de balk past met woorden onder de iconen
         else: ok(txt in ('→ Kaart', '→ Vliegen'), f'modusknop tekst {txt!r}')
         await a.hit('#btnMode')
 
@@ -2123,8 +2124,8 @@ async def d_vrp(a):  # 24 dec: VFR-meldpunten van alle velden (AD 2). Klassen: (
     # (3) label leesbaar van dichtbij, niet dubbel; (4) weinig tekenwerk: alle driehoeken samen één mesh.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,k=Object.keys(v.VRP).filter(q=>q!=='EHEH'),P=(x,st)=>v.posRT(v.VRP[x][0]+.3,v.VRP[x][1],st);let m=0;v.scene.traverse(o=>{if(o.isMesh&&o.parent&&o.parent.children.length<20&&o.material&&o.material.color&&o.material.color.getHex()===0x1d4f91)m++});
-      return {n:k.length,velden:[...new Set(k.map(q=>q.includes(':')?q.slice(0,4):'EHEH'))].sort(),rt:[P('MIKE','Eindhoven Tower'),P('EHRD:MIKE','Rotterdam Tower'),P('EHLE:MIKE','Lelystad Tower'),P('EHRD:MIKE','Eindhoven Tower'),P('EHBK:BRAVO','Dutch MIL Info')],m}}""")
-    ok(r['n'] >= 40 and r['velden'] == ['EHAM', 'EHBK', 'EHEH', 'EHGG', 'EHLE', 'EHRD', 'EHSE'], f'meldpunten: {r}'); ok(r['rt'][:3] == ['overhead MIKE'] * 3 and 'MIKE' not in r['rt'][3] and 'BRAVO' not in r['rt'][4], f"positie in de oproep: {r['rt']}")
+      return {n:k.length,velden:[...new Set(k.map(q=>q.includes(':')?q.slice(0,4):'EHEH'))].sort(),rt:[P('MIKE','Eindhoven Tower'),P('EHRD:MIKE','Rotterdam Tower'),P('EHLE:MIKE','Lelystad Tower'),P('EHRD:MIKE','Eindhoven Tower'),P('EHBK:BRAVO','Dutch MIL Info'),P('EHKD:ECHO','De Kooy Tower')],m}}""")
+    ok(r['n'] >= 40 and r['velden'] == ['EHAM', 'EHBK', 'EHEH', 'EHGG', 'EHKD', 'EHLE', 'EHRD', 'EHSE'], f'meldpunten: {r}'); ok(r['rt'][:3] == ['overhead MIKE'] * 3 and 'MIKE' not in r['rt'][3] and 'BRAVO' not in r['rt'][4] and r['rt'][5] == 'overhead ECHO', f"positie in de oproep: {r['rt']}")
     ok(r['m'] <= 2, f"{r['m']} losse driehoeken: niet samengevoegd")
     q = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.VRP['EHBK:SIERRA'],c=v.controls;c.target.set(x,v.terrY(x,n),-n);v.camera.position.set(x,v.terrY(x,n)+4,-n+6);c.update();v.camera.updateMatrixWorld();return 1}"""); await a.frames(4)
     t = await a.ev("()=>[...document.querySelectorAll('.lbl.vrp')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.textContent)"); ok(any('SIERRA' in x for x in t), f'label SIERRA bij Maastricht niet te zien: {t}'); await a.shot('vrp')

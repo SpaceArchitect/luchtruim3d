@@ -2212,7 +2212,7 @@ const rmzOk=(f,set)=>cleared(f)||set.some(g=>g!==f&&g.layer==='CTR'&&g.active!==
 const rzOf=here=>here.find(f=>rmzLive(f)&&!INSIDE.includes(f)&&!rmzOk(f,here));
 /* alleen meldpunten van het veld dat je oproept: Rotterdam Tower kent WHISKEY van Eindhoven niet */
 const RT_VELD={Eindhoven:'EHEH',Schiphol:'EHAM',Beek:'EHBK',Maastricht:'EHBK',Eelde:'EHGG',Lelystad:'EHLE',Rotterdam:'EHRD'};
-function posRT(x,n,st='Eindhoven Tower'){const vd=RT_VELD[st.split(' ')[0]];let b=null,bd=1e9;for(const k in VRP){if(k==='EHEH'||(k.includes(':')?k.slice(0,4):'EHEH')!==vd)continue;const d=Math.hypot(VRP[k][0]-x,VRP[k][1]-n);if(d<bd){bd=d;b=k;}}// meldpunt van de kaart als het dichtbij is (panel 10, Joris)
+function posRT(x,n,st='Eindhoven Tower'){const vd=/^De Kooy/.test(st)?'EHKD':RT_VELD[st.split(' ')[0]];let b=null,bd=1e9;for(const k in VRP){if(k==='EHEH'||(k.includes(':')?k.slice(0,4):'EHEH')!==vd)continue;const d=Math.hypot(VRP[k][0]-x,VRP[k][1]-n);if(d<bd){bd=d;b=k;}}// meldpunt van de kaart als het dichtbij is (panel 10, Joris)
   if(b&&bd<1.5)return 'overhead '+b.replace(/^.*:/,'');if(b&&bd<8){const br=(Math.atan2(x-VRP[b][0],n-VRP[b][1])*180/Math.PI+360)%360;return Math.max(1,Math.round(bd/1.852))+' NM '+['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(br/45)%8]+' of '+b.replace(/^.*:/,'');}return posEN(x,n);}
 const RTOUT=new Map();
 const rtBtn=(parts,k)=>`<button class="rt" data-rt="${k}">${parts.map(p=>`<span>${p}</span>`).join('<i>·</i>')}</button>`;
