@@ -5385,6 +5385,19 @@ async def d_route_toestel(a):  # #81 (speelronde 26 dec, 2 van 4): de routeplann
     await a.pg.reload(); await a.wait(1500); await a.frames(3); await a.hit('#modal [data-ac=map]'); await a.frames(2); ok(await a.ev(G) == 'balloon', 'eigen keuze weg na herladen'); await a.ev("()=>localStorage.removeItem('l3d_rbac')")
 EXTRA_DET.append(('routeplanner: jouw toestel (#81)', d_route_toestel))
 
+async def d_kleur_betekenis(a):  # Christian 26 dec: 'ik mis samenhang in de betekenis van de kleuren'. Klaring was rood op de lijn, blauw in de tekst, oranje in de PDF. Klasse: één betekenis, één kleur: lijn = legenda = kleur van 'Klaring' in de tekst = kop en stip van de stop = PDF.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""async()=>{const v=window.__vfr,RB=v.RB,o={fout:[],kl:{},n:0},hex=c=>{const m=c.match(/[\\d.]+/g).map(Number);return m.slice(0,3)},tint=c=>{const [r,g,b]=(c[0]==='#'?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):hex(c)),M=Math.max(r,g,b),m=Math.min(r,g,b);if(M-m<25)return 'grijs';let h=M===r?((g-b)/(M-m)+6)%6:M===g?(b-r)/(M-m)+2:(r-g)/(M-m)+4;h*=60;return h<28?'rood':h<65?'oranje':h<185?'groen':'blauw'},W={ok:'groen',cl:'blauw',op:'oranje',no:'rood'};
+      for(const k in v.BET)if(tint(v.BET[k].c)!==W[k])o.fout.push('tabel '+k+' '+tint(v.BET[k].c));
+      for(const [p,alt] of [[[[4.776,51.572],[5.86,51.84]],2000],[[[5.37,51.45],[4.44,51.95]],1500],[[[6.0,52.0],[6.3,52.6]],2500],[[[4.7,52.4],[5.3,52.1]],3500],[[[5.2,51.62],[5.35,51.66]],1000]]){v.rbClose();RB.alts=null;RB.vfr=null;RB.ac='motor';RB.alt=alt;RB.pts=p.map(q=>v.proj(...q));v.rbShow();
+        for(const s of RB.P){o.kl[s.kl]=(o.kl[s.kl]||0)+1;o.n++;const g=v.governing(s.at),d=v.laagDoe({g:g||null,o:s.at.filter(f=>!['CTR','TMA','CTA'].includes(f.layer))},'motor').find(q=>q[1]==='Klaring')[0];if(d!=='ok'&&s.kl!==d&&s.kl!=='no')o.fout.push('lijn '+s.kl+' maar tekst '+d+' bij km '+s.d.toFixed(1));if(d==='ok'&&s.kl==='cl')o.fout.push('blauw zonder klaring');}
+        const T=document.createElement('div');T.innerHTML='<div class="lgn een"><div class="lg">'+Object.keys(W).map(k=>'<span class="d '+k+'"><b>x</b></span>').join('')+'</div></div>';document.body.append(T);Object.keys(W).forEach((k,i)=>{const t=tint(getComputedStyle(T.querySelectorAll('b')[i]).color);if(t!==W[k])o.fout.push('tekst '+k+' is '+t);});T.remove();
+        for(let i=0;i<v.G.S.length;i++){v.gGoto(i,true);await new Promise(r=>setTimeout(r,60));const h=v.G.S[i].head,wil=h.it.kind==='tmz'?'grijs':['rood','oranje','blauw','blauw','grijs','oranje','oranje'][h.c.o],kop=tint(getComputedStyle(document.querySelector('#rb .gband')).backgroundColor),st=document.querySelectorAll('#rb .gdot')[i];if(kop!==wil)o.fout.push('kop van '+h.c.v+' is '+kop+', wil '+wil);if(st&&tint(st.style.getPropertyValue('--c'))!==wil)o.fout.push('stip van '+h.c.v);
+          const k=document.querySelector('#rb .lgn [data-k=Klaring]');if(k&&h.it.kind==='clr'&&!k.classList.contains('cl')&&!k.classList.contains('no'))o.fout.push('stop klaring: tekst '+k.className);}}
+      return o}""")
+    ok(r['n'] > 300 and len(r['kl']) == 4, f"niet alle vier de betekenissen gezien: {r['kl']}"); ok(not r['fout'], f"kleur zonder samenhang: {sorted(set(r['fout']))[:6]}")
+EXTRA_DET.append(('routeplanner: één betekenis, één kleur', d_kleur_betekenis))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
