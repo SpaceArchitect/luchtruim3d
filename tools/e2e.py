@@ -163,11 +163,14 @@ async def new_app(p, b, form, url):
         try: await (await ctx.new_cdp_session(pg)).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['E2E_CPU'])})
         except Exception: pass
     t0 = time.time(); await pg.goto(url); await a.wait(1800); await a.frames(2)
-    try: await pg.wait_for_function('()=>!!window.__vfr', timeout=60000); START.setdefault(form, []).append(time.time() - t0)
-    except Exception: a.errs.append('app niet gestart binnen 60 s')
+    try: await pg.wait_for_function('()=>!!window.__vfr', timeout=60000); t1 = time.time() - t0
+    except Exception: a.errs.append('app niet gestart binnen 60 s'); return a
+    # 26 dec (PR 230, se: 30 van 130 tests 'niet zichtbaar na 8 s', terwijl het knopje er stond): ná de start staat WebKit zonder GPU 7 tot 10 s stil (shaders klaarzetten onder het laadscherm). Pas daarna kan er iemand tikken; de duur staat onderaan (START)
+    try: await asyncio.wait_for(a.frames(2), 60); START.setdefault(form, []).append((t1, time.time() - t0 - t1))
+    except Exception: a.errs.append('app reageert niet binnen 60 s na de start')
     return a
 
-START = {}  # starttijd per schermvorm (s), zie onderaan de uitvoer
+START = {}  # per schermvorm: (starttijd, stilstand erna) in s, zie onderaan de uitvoer
 DUUR = json.load(open(os.path.join(ROOT, 'tools', 'testduur.json'), encoding='utf-8'))  # seconden op een CI-runner, alleen tests >= 45 s (gemeten 25 dec, gemiddelde van desk/p7/p7l over twee runs)
 def verdeel(namen, sn):
     """Verdeelt de tests op duur over sn shards: zwaarste eerst, steeds in de lichtste shard. Geeft per test het shardnummer (0..sn-1). Elke shard rekent hetzelfde uit, dus elke test draait precies één keer.
@@ -3839,10 +3842,10 @@ async def d_loading(a):  # 28 nov (Christian): één laadscherm per nieuwe missi
     # 4 dec (Mac, 3-7 jobs parallel): onder CPU-belasting blijven frames boven de drempel en houdt het scherm terecht vast (ontwerp: pas dicht als het vloeiend is, max 20 s).
     # Klasse die we vangen: scherm blijft open terwijl de frames wél vloeiend zijn, of langer dan de harde grens van 20 s.
     r0 = await a.ev("""async()=>{const t=performance.now(),L=document.getElementById('loadScr'),F=[];let lt=performance.now();const f=()=>{const q=performance.now();F.push(q-lt);lt=q;if(!L.classList.contains('off'))requestAnimationFrame(f)};requestAnimationFrame(f);
-      while(!L.classList.contains('off')&&performance.now()-t<21000)await new Promise(r=>setTimeout(r,50));const G=window.__vfr.GATE,thr=Math.max(70,G.best*1.6+4),S=F.slice(-30).sort((x,y)=>x-y);return {t:performance.now()-t,med:S[S.length>>1]||0,thr}}""")
+      while(!L.classList.contains('off')&&performance.now()-t<21000)await new Promise(r=>setTimeout(r,50));const G=window.__vfr.GATE,thr=Math.max(70,G.best*1.6+4),S=F.slice(-30).sort((x,y)=>x-y);return {t:performance.now()-t,blok:Math.max(0,...F),med:S[S.length>>1]||0,thr}}""")
     t0 = r0['t']
     ok(t0 < 20500, f'laadscherm hangt na het openen ({t0:.0f} ms, harde grens 20 s): {r0}')
-    ok(t0 < 8500 or r0['med'] > r0['thr'], f'laadscherm bleef {t0:.0f} ms open terwijl de frames vloeiend waren: {r0}')
+    ok(t0 - r0['blok'] < 8500 or r0['med'] > r0['thr'], f'laadscherm bleef {t0:.0f} ms open terwijl de frames vloeiend waren: {r0}')
     ok(await a.ev("()=>getComputedStyle(document.getElementById('loadScr')).pointerEvents") == 'none', 'laadscherm blokkeert klikken')
     watch = "()=>{window.__LS=[];new MutationObserver(()=>{const L=document.getElementById('loadScr');if(!L.classList.contains('off'))window.__LS.push(document.getElementById('loadTxt').textContent)}).observe(document.getElementById('loadScr'),{attributes:true})}"
     await a.ev(watch)
@@ -6788,7 +6791,8 @@ async def main():
         for f, n, st, msg in RES[layer]:
             if st == 'SKIP': print(f'  – [{f}] {n}: {msg}')
             elif st != 'OK': nfail += 1; print(f'  ✗ [{f}] {n}: {msg}')
-    for f, L in START.items(): L = sorted(L); print(f'START [{f}] {len(L)}x: mediaan {L[len(L) // 2]:.1f} s, traagste {L[-1]:.1f} s')
+    for f, L in START.items():
+        A, B = (sorted(x[i] for x in L) for i in (0, 1)); print(f'START [{f}] {len(L)}x: app er na {A[len(A) // 2]:.1f} s (traagste {A[-1]:.1f}), daarna stil {B[len(B) // 2]:.1f} s (langste {B[-1]:.1f})')
     print(f'\nseed={seed}  screenshots in {SHOTS}')
     if o.k and not raak: print(f'  ✗ geen enkele test past bij -k {o.k!r}: niets getoetst'); nfail += 1  # 25 dec: nul tests was groen; de AIRAC-check uit CLAUDE.md (-k "uitvliegen|generator") draaide zo nooit
     sys.exit(1 if nfail else 0)
