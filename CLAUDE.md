@@ -35,7 +35,7 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
    **Live lagen (Christian 8 dec):** NOTAMs mogen uit de FAA NMS-API (na toegangsverzoek; niet de zoekpagina schrapen)
    of via EasyVFR/EAD; EAUP/EUUP uit de publieke Eurocontrol-NOP (eerst de gebruiksvoorwaarden checken). Altijd tonen:
    bron, de NOTAM-tekst, **wanneer het geldt** en **wanneer het voor het laatst is opgehaald**. Een gebied is nooit
-   "inactief" of "vrij". Wel mag (Christian 8 dec): "niet gepland volgens EAUP van <tijd> (opgehaald <tijd>), lijkt vrij,
+   "inactief" of "vrij". Wel mag: "niet gepland volgens EAUP van <tijd> (opgehaald <tijd>), lijkt vrij,
    maar kan alsnog actief worden via EUUP/NOTAM: check zelf vóór vertrek". Volume blijft zichtbaar (gedimd mag), nooit groen. De FAA pas live nadat een vergelijking met de
    officiële NOTAMs geen gaten liet zien (#105). Homebriefing nooit automatisch ophalen (voorwaarden).
    Disclaimer altijd zichtbaar: *alleen voor educatie*.
@@ -61,7 +61,7 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
   duidelijkst; het landschap is gedempt genoeg om de kleuren van de volumes niet te verdringen.
 - **Labels staan rechtop, zijn scherp en hebben een vaste grootte.** Inhoud:
   `naam · klasse · ondergrens–bovengrens`. Een label is er óf niet. Gevaren reiken verder.
-- **Kleur = betekenis, overal dezelfde.** Groen = vrij · blauw = klaring/oproep · oranje = let op · rood = nee ·
+- **Kleur = betekenis, overal dezelfde.** Groen = vrij · blauw = klaring/oproep · oranje = let op · rood = verboden ·
   zwart = neutraal. Volumes: Okabe-Ito, arcering P/R/D. Altijd ook tekst.
 - **Leren, niet verbieden.** Naderen = melding + pauze, ▶ = toch verder.
   Missie geslaagd/mislukt met de reden erbij. Grond raken = leermoment, geen explosie.
@@ -118,7 +118,7 @@ we zo op: **hoe dichter bij de gebruiker, hoe strenger.**
 | Na publicatie, als de pc bereikbaar is | open de live site in Chrome; anders controleer je de Pages-deploy via GitHub |
 
 **Teststrategie (Christian 28 nov, na te veel bugs en terugkerende oude bugs):**
-- **Eén integratiebranch `develop`.** Alles gaat daar meteen in; `main` komt alleen uit `develop`. Feature-branches leven hooguit één sessie (lang levende wip-branches brachten oude bugs terug).
+- **Eén integratiebranch `develop`.** Alles gaat daarin; `main` komt alleen uit `develop`. Feature-branches leven hooguit één sessie (lang levende wip-branches brachten oude bugs terug).
 - **Rood is rood.** Nooit publiceren met een rode test, ook niet 'het is timing'. Repareer test of code en draai de hele suite opnieuw.
 - **Testplan vóór het bouwen:** per story eerst opschrijven welke klassen bugs kunnen ontstaan (hapering, modus-overgang, tempo, schermvorm, mobiel) en welke test die vangt; die test faalt eerst.
 - **Kleine publicaties:** één thema per live-gang, met in LOG wat er veranderd is.
