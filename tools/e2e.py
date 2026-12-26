@@ -76,8 +76,11 @@ class App:
         if '>>' not in sel and await s.pg.evaluate("q=>{let e=null;try{e=document.querySelector(q)}catch(_){return false}const d=document.getElementById('moreSet'),p=document.getElementById('panel');return !!(e&&d&&!d.open&&d.contains(e)&&e.tagName!=='SUMMARY'&&p&&!p.classList.contains('hidden'))}", sel):
             await s.hit('#moreSet>summary')
         el = s.pg.locator(sel).first
-        # 26 dec: WebKit in de testpoort heeft ±8 s nodig om op te starten; de eerste klik wachtte ook 8 s en was dan soms rood. De speler ziet dan het laadscherm: wacht tot de app er is. Hoe lang dat duurde, staat onderaan de uitvoer (START)
-        await s.pg.wait_for_function("()=>!document.getElementById('modal')||!!window.__vfr", timeout=60000)
+        # 26 dec (PR 230, se): WebKit zonder GPU staat bij elke start 7 tot 10 s stil terwijl het laadscherm er staat (shaders). De eerste klik wachtte 8 s: altijd op het randje. Wacht nu, zoals een gebruiker, tot het eerste laadscherm dicht is;
+        # de app sluit het zelf na hooguit 20 s (d_loading bewaakt dat). Per geladen pagina één keer: later klikken tijdens een laadscherm moet gewoon kunnen. De duur staat onderaan (START)
+        t0 = time.time()
+        await s.pg.wait_for_function("()=>{if(!document.getElementById('modal')||window.__klaar)return true;const v=window.__vfr;return !!v&&!(v.GATE&&v.GATE.on)&&(window.__klaar=true)}", timeout=60000)
+        if time.time() - t0 > .5: KLAAR.setdefault(s.form, []).append(time.time() - t0)
         try: await el.wait_for(state='visible', timeout=8000)
         except Exception as x:  # 26 dec (se, vier keer 'Timeout 8000ms' zonder reden): zeg erbij of de pagina vastliep, een fout gaf of het element verborgen hield
             t0 = time.time()
@@ -163,14 +166,11 @@ async def new_app(p, b, form, url):
         try: await (await ctx.new_cdp_session(pg)).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['E2E_CPU'])})
         except Exception: pass
     t0 = time.time(); await pg.goto(url); await a.wait(1800); await a.frames(2)
-    try: await pg.wait_for_function('()=>!!window.__vfr', timeout=60000); t1 = time.time() - t0
-    except Exception: a.errs.append('app niet gestart binnen 60 s'); return a
-    # 26 dec (PR 230, se: 30 van 130 tests 'niet zichtbaar na 8 s', terwijl het knopje er stond): ná de start staat WebKit zonder GPU 7 tot 10 s stil (shaders klaarzetten onder het laadscherm). Pas daarna kan er iemand tikken; de duur staat onderaan (START)
-    try: await asyncio.wait_for(a.frames(2), 60); START.setdefault(form, []).append((t1, time.time() - t0 - t1))
-    except Exception: a.errs.append('app reageert niet binnen 60 s na de start')
+    try: await pg.wait_for_function('()=>!!window.__vfr', timeout=60000); START.setdefault(form, []).append(time.time() - t0)
+    except Exception: a.errs.append('app niet gestart binnen 60 s')
     return a
 
-START = {}  # per schermvorm: (starttijd, stilstand erna) in s, zie onderaan de uitvoer
+START = {}; KLAAR = {}  # per schermvorm in s: starttijd, en hoe lang de eerste klik daarna op het laadscherm wachtte; zie onderaan de uitvoer
 DUUR = json.load(open(os.path.join(ROOT, 'tools', 'testduur.json'), encoding='utf-8'))  # seconden op een CI-runner, alleen tests >= 45 s (gemeten 25 dec, gemiddelde van desk/p7/p7l over twee runs)
 def verdeel(namen, sn):
     """Verdeelt de tests op duur over sn shards: zwaarste eerst, steeds in de lichtste shard. Geeft per test het shardnummer (0..sn-1). Elke shard rekent hetzelfde uit, dus elke test draait precies één keer.
@@ -2238,7 +2238,7 @@ async def d_sonde_lagen(a):  # #25: sonde als lagen (standaard; ?sonde=oud = de 
     # (3) elke laag zegt wat je doet; (4) tikken klapt open en toont elk gebied van die laag; (5) paneel past, zonder horizontaal scrollen, tikdoel ≥ 44 px; (6) elke laag dezelfde regels in dezelfde volgorde (Christian 24 dec).
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,bad=[];let n=0;for(let i=0;i<60;i++)for(let j=0;j<60;j++){const [x,y]=v.proj(3.4+3.8*i/59,50.75+2.75*j/59);if(!v.inNL(x,y))continue;n++;const c=v.featsAt(x,y).filter(f=>f.layer!=='LFA'),L=v.lagen(c),w=i+','+j;
-      if(L[0].b!==10000||L[L.length-1].a!==0||L.some((l,k)=>k&&l.b!==L[k-1].a))bad.push(w+' gat: '+L.map(l=>l.a+'-'+l.b));const s=v.freeStop(c),R=[...L].reverse(),e=R.find(l=>v.laagDoe(l).some(q=>/^nodig$|^verboden gebied$|VFR mag|verboden/.test(q[2]))&&(l.o.some(f=>'PR'.includes(f.layer))||(l.g&&'ABCD'.includes(l.g.cls))));
+      if(L[0].b!==10000||L[L.length-1].a!==0||L.some((l,k)=>k&&l.b!==L[k-1].a))bad.push(w+' gat: '+L.map(l=>l.a+'-'+l.b));const s=v.freeStop(c),R=[...L].reverse(),e=R.find(l=>v.laagDoe(l).some(q=>/^nodig$|^verboden gebied$|VFR mag|verboden|militaire toestemming|^niet mogelijk als/.test(q[2]))&&(l.o.some(f=>'PR'.includes(f.layer))||(l.g&&'ABCD'.includes(l.g.cls))));
       if((s?s.a:-1)!==(e?e.a:-1)&&!(s&&e&&Math.abs(s.a-e.a)<=50))bad.push(w+' vrij tot '+(s&&s.a)+', laag '+(e&&e.a));if(L.some(l=>{const k=v.laagDoe(l).map(q=>q[1]);return k[0]!=='Klaring'||k[1]!=='Transponder'||k.slice(2).some(q=>q!=='Let op')}))bad.push(w+' andere volgorde');}return {n,bad}}""")
     ok(r['n'] > 1000 and not r['bad'], f"lagen ({r['n']} plekken, {len(r['bad'])} fout): {r['bad'][:5]}")
     await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.92,52.06);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await a.frames(2)
@@ -6792,7 +6792,7 @@ async def main():
             if st == 'SKIP': print(f'  – [{f}] {n}: {msg}')
             elif st != 'OK': nfail += 1; print(f'  ✗ [{f}] {n}: {msg}')
     for f, L in START.items():
-        A, B = (sorted(x[i] for x in L) for i in (0, 1)); print(f'START [{f}] {len(L)}x: app er na {A[len(A) // 2]:.1f} s (traagste {A[-1]:.1f}), daarna stil {B[len(B) // 2]:.1f} s (langste {B[-1]:.1f})')
+        A, B = sorted(L), sorted(KLAAR.get(f, [])) or [0]; print(f'START [{f}] {len(A)}x: app er na {A[len(A) // 2]:.1f} s (traagste {A[-1]:.1f}), daarna laadscherm {B[len(B) // 2]:.1f} s (langste {B[-1]:.1f}, {len(B)}x)')
     print(f'\nseed={seed}  screenshots in {SHOTS}')
     if o.k and not raak: print(f'  ✗ geen enkele test past bij -k {o.k!r}: niets getoetst'); nfail += 1  # 25 dec: nul tests was groen; de AIRAC-check uit CLAUDE.md (-k "uitvliegen|generator") draaide zo nooit
     sys.exit(1 if nfail else 0)
