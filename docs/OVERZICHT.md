@@ -1,6 +1,6 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 25 dec 2026.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 26 dec 2026.*
 
 ## Live sinds 25 dec
 - **Alles uit PR 211, 212 en 213** in één keer:
@@ -17,9 +17,9 @@
 ## Wacht op jou
 - **Bekijk [luchtruim3d.nl](https://luchtruim3d.nl) op je telefoon**, liefst in een privévenster: Begin hier → Eerste vlucht. Vergelijken? De uitkomst van de 42 testspelers staat in `docs/ONTWERP-88b.md`
 - **[Terlet](https://luchtruim3d.nl/?fps=1&missie=terlet)**: nog schokkerig? Stuur een schermafbeelding van de cijfers
-- **Keuzes**: moet het zweefvliegtuig vanzelf zakken? · blikvangers van de Efteling groter?
+- **Keuze**: mag PR 224 live?
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
 
 ## Onderweg
-- **[PR 224](https://github.com/SpaceArchitect/luchtruim3d/pull/224)**: Vlissingen ligt niet meer in zee, duidelijkere teksten tijdens het vliegen, uitleg bij de kleuren van je route
+- **[PR 224](https://github.com/SpaceArchitect/luchtruim3d/pull/224)**: Vlissingen ligt niet meer in zee, duidelijkere teksten tijdens het vliegen, uitleg bij de kleuren van je route, grotere blikvangers in de Efteling, rustigere iconen tijdens het vliegen
 - **[PR 223](https://github.com/SpaceArchitect/luchtruim3d/pull/223)** van Boyd: vijfde stap van het opsplitsen van de code

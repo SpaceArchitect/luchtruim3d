@@ -591,7 +591,8 @@ async def d_banner_rmz(a):
         txt = await a.ev('()=>document.querySelector("#banner .head")?.innerText||""')
         if 'RMZ' in txt: hit = txt; break
     ok(hit is not None, 'RMZ niet actief op gekozen tijd (geen test mogelijk)')
-    ok('📻 Dutch MIL Info 132.350' in hit, f'RMZ-frequentie niet zichtbaar: {hit!r}')
+    ico = await a.ev("()=>[...document.querySelectorAll('#banner .head svg.ic')].some(e=>/^\\s*Dutch MIL Info 132\\.350/.test((e.nextSibling||{}).textContent||'')&&e.getBoundingClientRect().width>8)")  # #81: lijn-icoon in plaats van het radio-emoji
+    ok('Dutch MIL Info 132.350' in hit and ico, f'RMZ-frequentie (met radio-icoon) niet zichtbaar: {hit!r}')
     ok('MHz' not in hit and '▾' not in hit, f'MHz of ▾ in banner: {hit!r}')
     h = await a.ev('()=>{const t=document.querySelector("#banner .head");return [t.scrollHeight,parseFloat(getComputedStyle(t).lineHeight)||18]}')
     ok(h[0] <= h[1] * 1.6 + 2, f'statusregel niet één regel: {h}')
@@ -5163,7 +5164,8 @@ async def d_efteling(a):  # #117 (Christian 9 dec: 'Efteling lijkt niet op de Ef
         if(k==='S'){n++;const P=pt(a),i=P.length>>1,A=P[i-1],B=P[i],[x,y,h]=[0,1,2].map(q=>(A[q]+B[q])/2)/* midden van een stuk: precies op het eindpunt mist de straal */;let m=null;for(const [i,j] of [[0,0],[.5,0],[0,.5],[-.5,0],[0,-.5]])m=Math.max(m,hit(o('bouw'),x+i,y+j));if(!m||m<h-3)bad.push('spoor '+nm+' '+m+' i.p.v. '+h)}
         if(k==='B'){n++;const q=bin(pt(b));if(q&&hit(o('bouw'),...q)===null)bad.push('gebouw '+nm)}}
       const top=(x,n)=>{let m=0;for(let i=-24;i<=24;i+=1)for(let j=-24;j<=24;j+=1)m=Math.max(m,hit(o('bouw'),x+i,n+j)||0);return m};
-      const pag=top(181,48),huis=top(-305,-55);if(pag<43||pag>48)bad.push('Pagode '+pag);if(huis<36||huis>46)bad.push('Huis v.d. Vijf Zintuigen '+huis);
+      /* #164 (Christian 26 dec): de vier blikvangers ×3, de rest op ware grootte */const pag=top(181,48),huis=top(-305,-55);if(pag<129||pag>144)bad.push('Pagode '+pag);if(huis<108||huis>138)bad.push('Huis v.d. Vijf Zintuigen '+huis);
+      for(const [k,nm,a] of L)if(k==='X'){const [x,y]=pt(a)[0],q=top(x,y);if(nm==='Symbolica'?q<100||q>125:q<45||q>110)bad.push(nm+' '+q)}const sd=L.find(l=>l[1]==='Station De Oost'),sq=sd&&bin(pt(sd[3]));if(sq&&hit(o('bouw'),...sq)>30)bad.push('gewoon gebouw meegeschaald');
       const mx=k=>Math.max(...L.filter(l=>l[0]==='S'&&l[1]===k).flatMap(l=>pt(l[2]).map(p=>p[2])));for(const [k,h] of [['Python',29],['Baron 1898',30],['Joris en de Draak',25]])if(Math.abs(mx(k)-h)>3)bad.push(k+' '+mx(k)+' m i.p.v. '+h);
       return {bad:bad.slice(0,8),n,tri}}""")
     ok(not r['bad'] and r['n'] > 100, f'Efteling: {r}')
@@ -5261,6 +5263,17 @@ async def d_route_kleuren(a):  # #169 (spelers 24 dec): de lijn is groen, oranje
         ok(bool(r['mil']) == bool(r['voor']) and all(m in r['voor'] for m in r['mil'][:4]), f"vóór vertrek checken klopt niet: {r['mil']} / {r['voor']!r}"); gezien.add(bool(r['mil'])); await a.shot(f'route_kleuren_{alt}')
     ok(gezien == {True, False}, f'routes te eenzijdig: {gezien}')
 EXTRA_DET.append(('route: legenda en vóór vertrek checken (#169)', d_route_kleuren))
+
+async def d_hud_iconen(a):  # #81 (testpanel 6 dec: 'mix van emoji en lijn-iconen'). Klasse: geen enkele melding, taak, status of knop in het vliegscherm toont nog een gekleurde emoji; de tekst zelf gaat niet verloren.
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""async()=>{const v=window.__vfr,re=/(?=[^\\u2713\\u2715\\u25b6\\u2B05-\\u2B07\\u27A1\\u275A\\u2B50\\u2605\\u2606])[\\u{1F300}-\\u{1FAFF}\\u2600-\\u27BF\\u23E9-\\u23EC\\u23EF]/u,bad=[];let n=0;
+      const b=document.getElementById('banner'),kijk=w=>{n++;const t=document.getElementById('ctrl').textContent+b.textContent,m=t.match(re);if(m)bad.push(w+': '+m[0]+' in '+t.slice(Math.max(0,m.index-15),m.index+25))};
+      const src=await(await fetch('index.html')).text(),E=new Set();for(const m of src.matchAll(/NOTICE=[^\\n]{0,40}?[`'](\\p{Extended_Pictographic})/gu))E.add(m[1]);
+      for(const e of E){v.NOTICE=e+' <b>Proef</b> met tekst';v.PAUSED=true;v.hudTick();kijk('melding '+e);if(!b.textContent.includes('Proef met tekst'))bad.push('tekst weg bij '+e);}
+      v.NOTICE='';v.PAUSED=false;for(const [lo,la,al] of [[4.76,52.31,900],[5.38,51.45,900],[5.70,51.66,900],[5.3,51.63,900],[4.3,52.6,2000],[6.9,52.28,900],[5.0,52.0,1400]]){const [x,n]=v.proj(lo,la);Object.assign(v.PLANE,{x,n,alt:al});v.NOTICE='';v.hudTick();v.NOTICE='';v.hudTick();kijk('status '+lo+','+la);}
+      v.PAUSED=true;return {bad,n,soort:E.size,svg:document.querySelectorAll('#ctrl svg').length}}""")
+    ok(not r['bad'], f"emoji in het vliegscherm: {r['bad'][:5]}"); ok(r['soort'] >= 8 and r['n'] >= 15 and r['svg'] >= 3, f'test ziet te weinig: {r}')
+EXTRA_DET.append(('vliegscherm: één icoonstijl (#81)', d_hud_iconen))
 
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
