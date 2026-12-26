@@ -61,8 +61,8 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
   duidelijkst; het landschap is gedempt genoeg om de kleuren van de volumes niet te verdringen.
 - **Labels staan rechtop, zijn scherp en hebben een vaste grootte.** Inhoud:
   `naam · klasse · ondergrens–bovengrens`. Een label is er óf niet. Gevaren reiken verder.
-- **Kleur = betekenis.** Okabe-Ito, kleur per klasse of type, arcering voor P/R/D, en
-  tekst als tweede kanaal naast de kleur (kleurenblind).
+- **Kleur = betekenis, overal dezelfde.** Groen = vrij · blauw = klaring/oproep · oranje = let op · rood = nee ·
+  zwart = neutraal. Volumes: Okabe-Ito, arcering P/R/D. Altijd ook tekst.
 - **Leren, niet verbieden.** Naderen = melding + pauze, ▶ = toch verder.
   Missie geslaagd/mislukt met de reden erbij. Grond raken = leermoment, geen explosie.
 - **Alles standaard aan.** Elke groep kan uit in ⚙ Weergave.

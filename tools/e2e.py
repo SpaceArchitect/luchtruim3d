@@ -2390,7 +2390,7 @@ async def d_drift_stijl(a):  # Christian 24 dec: ballon had een dunne stippellij
         await a.fly(ac)
         for wind in (1, 0):
             await a.ev("([ac,w])=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;v.WIND=w?{f0:290,f1:290,k0:24,k1:24}:null;for(const f of v.LAYERS)v.WARNED.add(f.ident);const [x,n]=v.proj(5.1322,51.5952);Object.assign(v.PLANE,{x,n,alt:1000,hdg:ac==='balloon'?(v.windAt(1000).from+180)%360:100,bank:0});v.NOTICE='';v.PAUSED=true}", [ac, wind]); await a.frames(3); r = await a.ev(J)
-            ok(r['vis'] and r['n'] == 1 and r['y'] < .2 and r['d'] < 1 and r['col'] == 0xd9480f and r['k'] >= 3, f'{ac}: {r}'); ok(.55 < r['w'][1] / r['w'][0] < 1.8, f"{ac}: streepjes niet even breed op het scherm: {r['w']}")
+            ok(r['vis'] and r['n'] == 1 and r['y'] < .2 and r['d'] < 1 and r['col'] == 0x1c2024 and r['k'] >= 3, f'{ac}: {r}'); ok(.55 < r['w'][1] / r['w'][0] < 1.8, f"{ac}: streepjes niet even breed op het scherm: {r['w']}")
 EXTRA_DET.append(('grondkoers: zelfde lijn voor elk toestel', d_drift_stijl))
 
 async def d_label_rand(a):  # #81 (testpanel 6 dec): labels half buiten beeld ('HENEN/GREBBEBERG grond – FL055'). Klasse: elk label staat helemaal in beeld of is er niet, op elke vorm, in kaart en vlucht, ook tijdens draaien.
@@ -5397,6 +5397,32 @@ async def d_kleur_betekenis(a):  # Christian 26 dec: 'ik mis samenhang in de bet
       return o}""")
     ok(r['n'] > 300 and len(r['kl']) == 4, f"niet alle vier de betekenissen gezien: {r['kl']}"); ok(not r['fout'], f"kleur zonder samenhang: {sorted(set(r['fout']))[:6]}")
 EXTRA_DET.append(('routeplanner: één betekenis, één kleur', d_kleur_betekenis))
+
+async def d_kleur_vlucht(a):  # Christian 26 dec: 'gebruik dezelfde kleuren in het blokje bovenaan, tijdens het vliegen'. Klasse: rand van de balk, waarschuwingsregel en gebiedsmelding hebben de kleur van dezelfde betekenis als de routelijn, ook na een klaring; alle vier de kleuren komen voor.
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""()=>{const v=window.__vfr,b=document.getElementById('banner'),o={fout:[],zien:{},ah:{},gk:{}},W={ok:'#009e73',cl:'#0072b2',op:'#e69f00',no:'#b3261e'},rgb=h=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')',C=f=>['CTR','TMA','CTA'].includes(f.layer);
+      for(const k in W)if(v.BET[k].c!==W[k])o.fout.push('tabel '+k);v.misTimeOff();v.GOAL=null;v.PAUSED=true;let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,L=[];
+      for(const f of v.LAYERS)if(f.active!==false&&['P','R','TRA','CTR','RMZ','PJA','TMA'].includes(f.layer)&&f.lo<6000&&v.inNL(...f.lp))L.push([f.lp,Math.max(300,f.lo+200)]);for(let i=0;i<60;i++)L.push([v.proj(3.8+R()*2.9,51.4+R()*1.8),800+R()*3500]);
+      for(const [p,al] of L){if(!v.inNL(...p))continue;Object.assign(v.PLANE,{x:p[0],n:p[1],alt:al,hdg:R()*360});v.CLR.clear();v.NOTICE='';v.hudTick();v.NOTICE='';v.hudTick();const ins=v.applies(v.featsAt(...p),v.PLANE.alt),k=v.betekenis(v.governing(ins),ins.filter(f=>!C(f)),'motor'),kl=getComputedStyle(b).borderLeftColor;o.zien[k]=(o.zien[k]||0)+1;if(kl!==rgb(W[k]))o.fout.push('balk '+k+' is '+kl);
+        const A=b.querySelector('.ahead');if(A){const q=[...A.classList].find(c=>c.startsWith('k-'));o.ah[q]=(o.ah[q]||0)+1;}}
+      const g=v.LAYERS.find(f=>f.ident==='EHRD1'||f.layer==='CTR'&&/ROTTERDAM/.test(f.name));if(g){Object.assign(v.PLANE,{x:g.lp[0],n:g.lp[1],alt:1000});v.CLR.add(g.ident);v.NOTICE='';v.hudTick();v.NOTICE='';v.hudTick();if(v.cleared(g)&&getComputedStyle(b).borderLeftColor===rgb(W.cl))o.fout.push('na de klaring nog blauw');v.CLR.clear();}
+      for(const f of v.LAYERS){if(!['P','CTR','TRA','PJA'].includes(f.layer)||o.gk[f.layer]>3||!v.inNL(...f.lp)||f.active===false)continue;const h=v.warnText(f,'Over 2 km',{x:f.lp[0],n:f.lp[1]});if(!h.startsWith('<!--gk-->'))continue;v.NOTICE=h;v.hudTick();const k=v.gkKl(h),c=getComputedStyle(b).borderLeftColor;o.gk[f.layer]=(o.gk[f.layer]||0)+1;if(c!==rgb(W[k]))o.fout.push('melding '+f.ident+' '+k+' is '+c);if(f.layer==='P'&&k!=='no')o.fout.push('melding P is '+k);if(f.layer==='CTR'&&v.needsClr(f)&&k!=='cl'&&k!=='no')o.fout.push('melding CTR '+f.ident+' is '+k);}
+      v.NOTICE='';return o}""")
+    ok(len(r['zien']) == 4 and min(r['zien'].values()) >= 2, f"niet alle vier de betekenissen gezien: {r['zien']}"); ok(not r['fout'], f"balk en betekenis lopen uiteen: {sorted(set(r['fout']))[:5]}"); ok(len(r['ah']) >= 2 and r['gk'].get('P') and r['gk'].get('CTR'), f'te weinig waarschuwingen gezien: {r}')
+EXTRA_DET.append(('vliegbalk: zelfde kleur, zelfde betekenis', d_kleur_vlucht))
+
+async def d_ballon_koers(a):  # Christian 26 dec: in een plaatje stond de grondkoers van de ballon 90 graden naar rechts (het plaatje had de koers met de hand gezet). Klasse: een ballon vaart waar de wind heen gaat, dus lijn en beeld wijzen vooruit, bij de start en als de wind met de hoogte draait.
+    await a.fly('balloon')
+    D = "()=>{const v=window.__vfr,o=v.scene.getObjectByName('driftLine'),t=v.windAt(v.PLANE.alt).from+180,c=v.camera.position,d=(p,q)=>Math.abs(((p-q+900)%360)-180);return [d(v.PLANE.hdg,t),d(Math.atan2(v.PLANE.x-c.x,v.PLANE.n+c.z)*180/Math.PI,t),o.visible]}"
+    r = await a.ev(D); ok(r[2] and r[0] < 2 and r[1] < 3, f'start: neus/camera wijkt af van de drift: {r}')
+    await a.ev("()=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;for(const f of v.LAYERS)v.WARNED.add(f.ident);v.WIND={f0:240,f1:330,k0:10,k1:20};v.PLANE.hdg=(v.windAt(v.PLANE.alt).from+180)%360;v.NOTICE='';v.PAUSED=false}")
+    m = 0; h0 = await a.ev("()=>window.__vfr.PLANE.alt")
+    await a.pg.keyboard.down('ArrowUp')
+    for _ in range(12):
+        await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.pg.wait_for_timeout(400); r = await a.ev(D); m = max(m, r[0], r[1])
+    await a.pg.keyboard.up('ArrowUp'); h1 = await a.ev("()=>window.__vfr.PLANE.alt")
+    ok(h1 > h0 + 100, f'ballon steeg niet: {h0} -> {h1}'); ok(m < 15, f'tijdens stijgen wijst het beeld {m:.0f} graden naast de drift')
+EXTRA_DET.append(('ballon: beeld en grondkoers wijzen dezelfde kant op', d_ballon_koers))
 
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.

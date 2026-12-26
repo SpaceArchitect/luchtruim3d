@@ -26,6 +26,9 @@ export function laagDoe(l,ac=null){const o=l.o,g=l.g,has=k=>o.find(f=>f.layer===
   {const m=o.filter(f=>f.layer==='TRA'||f.layer==='TSA');if(m.length)let_('op',`${m.map(f=>MEM[f.ident]?'herdenking':f.ident.replace(/^EH/,'')).join(', ')}: verboden als het actief is, check NOTAM`);}
   if(has('PJA'))let_('op','parachutisten, mogelijk actief');if(has('UAS'))let_('op','drones, als het actief is');if(has('ATZ'))let_('op',/^EHBDATZ/.test(has('ATZ').ident)?'alleen van en naar Budel':'verkeerszone vliegveld, blijf weg');
   if(has('GLD')||has('CLIMB'))let_('op',has('GLD')?'zweefvliegers':'klimmend paravliegtuig');return R;}
+/* 26 dec (Christian: samenhang in de betekenis van de kleuren): wat betekent het hier voor jou? ok = vrij, cl = vragen, op = let op, no = niet doorheen. De routelijn, de balk tijdens het vliegen en de sonde rekenen alle drie hiermee.
+   heb = klaring of oproep is al binnen: dan is vragen niet meer nodig. */
+export function betekenis(g,o,ac,heb=false){const D=laagDoe({g:g||null,o},ac),k=D.find(q=>q[1]==='Klaring')[0],b=k==='cl'&&heb?'ok':k;return b==='ok'&&D.some(q=>q[1]==='Let op'&&!/zweefvliegers|klimmend/.test(q[2]))?'op':b;}
 /* #167 (Christian 24 dec: 'dezelfde soort informatie in één stijl'): kop en regels van één gebied; de sonde, de melding tijdens het vliegen en de briefingstop gebruiken alle drie deze functies, dus dezelfde naam, volgorde, kleur en tekst */
 export const laagNaam=f=>CTRL.includes(f.layer)?`Klasse ${f.cls} · ${tc(f.name).replace(/\b([a-z])$/,m=>m.toUpperCase())}`:tc(f.name);
 export const rij=([c,k,t,u])=>`<span class="d ${c}" data-k="${k}"><span class="k">${k}</span><span><b>${t}</b>${u||''}</span></span>`,laagRijen=(l,ac)=>laagDoe(l,ac).map(rij).join('');
