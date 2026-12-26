@@ -1200,8 +1200,12 @@ async def d_tilt_long_task(a):  # 28 nov: suite rood 'kantelen niet standaard aa
 
 async def d_tilt_fallback(a):  # geen sensor (desktop-browser op touchscherm, oude telefoon) → na 2,5 s knoppen
     if not a.touch: return
-    await a.hit('#modal [data-ac=motor]'); await a.wait(3200); await a.frames(2)
-    ok(not await a.ev('()=>document.getElementById("optTilt").checked'), 'kantelen blijft aan zonder sensordata')
+    # 26 dec: wachtte vast 3,2 s, maar de app telt alleen rustige tijd na het laadscherm (28 nov); op een trage machine werd de test dan soms rood. Nu wachten op de omschakeling zelf, hooguit 20 s.
+    await a.hit('#modal [data-ac=motor]'); aan = '()=>document.getElementById("optTilt").checked'
+    for _ in range(80):
+        await a.wait(250)
+        if not await a.ev(aan): break
+    await a.frames(2); ok(not await a.ev(aan), 'kantelen blijft aan zonder sensordata')
     ok(await a.visible('#ctrl [data-k=arrowup]'), 'geen knoppen zonder sensordata')
     ok('knoppen' in await a.ev('()=>document.getElementById("tiltNote").textContent'), 'geen uitleg bij terugval naar knoppen')
 
