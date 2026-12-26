@@ -32,7 +32,7 @@ def serve():
                 self.send_response(204); self.end_headers(); return
             super().do_GET()
     if os.path.isdir(os.path.join(ROOT, 'easyvfr')): os.symlink(os.path.join(ROOT, 'easyvfr'), os.path.join(d, 'easyvfr'))  # #139: callbackpagina
-    for f in ('icons', 'manifest.webmanifest', 'js'):  # #37: app-icoon; #54: modules
+    for f in ('icons', 'manifest.webmanifest', 'js', 'over.html', 'robots.txt', 'sitemap.xml'):  # #37: app-icoon; #54: modules
         if os.path.exists(os.path.join(ROOT, f)): os.symlink(os.path.join(ROOT, f), os.path.join(d, f))
     if os.path.isdir(VENDOR):  # #57: three.js uit vendor/ (de CDN-vervanging hierboven doet dan niets meer)
         try: os.symlink(VENDOR, os.path.join(d, 'vendor'))
@@ -5435,6 +5435,25 @@ async def d_startrichting(a, acs=('motor', 'glider')):  # Christian 26 dec: 'beg
 async def d_startrichting_ballon(a): await d_startrichting(a, ('balloon',))
 EXTRA_DET.append(('elke vaste missie begint in de goede richting', d_startrichting))
 EXTRA_DET.append(('elke ballonmissie begint met de wind mee', d_startrichting_ballon))
+
+async def d_over(a):  # #37: pagina 'Over' en vindbaarheid. Klassen: (1) onvindbaar of kapotte link vanuit de app; (2) privacytekst zegt iets anders dan de code doet; (3) 'spel'/'game' in de metadata (webfilters); (4) past niet op een klein scherm of kleine knop.
+    await a.hit('#modal [data-ac=map]'); await a.hit('#btnPanel'); await a.wait(300); await a.ev("()=>{document.getElementById('moreSet').open=true;document.getElementById('lnkOver').scrollIntoView({block:'center'})}"); await a.frames(2)
+    q = await a.ev("()=>{const e=document.getElementById('lnkOver'),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {raak:h===e,h:r.height,ld:JSON.parse(document.querySelector('script[type=\"application/ld+json\"]').textContent)}}")
+    ok(q['raak'] and q['h'] >= 24, f'link naar Over niet raakbaar: {q}'); ok(q['ld']['applicationCategory'] == 'EducationalApplication', f"JSON-LD: {q['ld']}")
+    src = await a.ev("async()=>(await (await fetch(location.href)).text())")
+    ok(not re.search(r'document\.cookie\s*=', src), 'de app zet een cookie, de privacytekst zegt van niet')
+    ok(not re.search(r'(?i)google-analytics|gtag|plausible|goatcounter|umami|cloudflareinsights', src), 'er zit een teller in de app: zet hem in de privacytekst van over.html en pas deze test aan')
+    hosts = set(re.findall(r"https://([a-z0-9.-]+)", re.sub(r'<(?:meta|link|a)\b[^>]*>|<script type="application/ld\+json">.*?</script>', '', src))) - {'luchtruim3d.nl', 'github.com', 'eaip.lvnl.nl', 'notambriefing.com', 'raw.githubusercontent.com', 'auth.easyvfr.app', 'dynam.easyvfr.stream'}
+    ok(not hosts, f'nieuwe externe adressen in de app: staan ze in de privacytekst? {hosts}')
+    b = await a.ctx.new_page(); base = a.pg.url.split('?')[0].split('#')[0].rsplit('/', 1)[0]
+    await b.goto(base + '/over.html'); r = await b.evaluate("()=>({t:document.title,d:document.querySelector('meta[name=description]').content,w:document.documentElement.scrollWidth<=innerWidth,k:[...document.querySelectorAll('.btn')].every(e=>e.getBoundingClientRect().height>=44),x:document.body.innerText})")
+    await b.screenshot(path=f'{SHOTS}/{a.form}_over.png'); ok(r['w'] and r['k'], f'Over past niet of heeft een kleine knop: {r["w"]} {r["k"]}')
+    ok(all(w in r['x'] for w in ('Alleen voor educatie', 'AIP van LVNL is leidend', 'CC BY 4.0', 'ODbL', 'Copernicus', 'Geen cookies', 'GitHub')), 'Over mist een bron, licentie of de disclaimer')
+    ok(not re.search(r'(?i)\b(spel|game|games)\b', r['t'] + r['d'] + json.dumps(q['ld'])), "metadata noemt 'spel' of 'game'")
+    await b.click('.btn'); await b.wait_for_load_state(); ok(b.url.rstrip('/') == base, f'knop gaat niet naar de app: {b.url}')
+    for f in ('robots.txt', 'sitemap.xml'): z = await b.request.get(f'{base}/{f}'); ok(z.ok and 'luchtruim3d.nl' in await z.text(), f'{f} ontbreekt')
+    await b.close()
+EXTRA_DET.append(("pagina 'Over', privacytekst en vindbaarheid (#37)", d_over))
 
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.

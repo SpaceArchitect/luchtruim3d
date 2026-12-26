@@ -16,6 +16,8 @@
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://luchtruim3d.nl/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Luchtruim 3D","url":"https://luchtruim3d.nl/","description":"Educatieve 3D-kaart van het Nederlandse luchtruim, voor (leerling-)vliegers. De AIP van LVNL is leidend.","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"nl","isAccessibleForFree":true,"educationalUse":"zelfstudie","audience":{"@type":"EducationalAudience","educationalRole":"student"},"license":"https://github.com/SpaceArchitect/luchtruim3d/blob/main/LICENSE.md"}</script>
 <script>/* #37: op het beginscherm zetten kan via het browsermenu; Chrome legt er zelf geen balk voor over de kaart */addEventListener('beforeinstallprompt',e=>e.preventDefault());</script>
 <style>
   :root{--ink:#1c2024;--muted:#4a4f55;--line:#d9dde3;--panel:rgba(255,255,255,.94);--accent:#3e63dd}
@@ -482,6 +484,7 @@ body.sondeV:not(.flying) #tape{display:none}
   <h3>Over</h3>
   <p class="note" id="credits">Gemaakt door Christian (SpaceArchitect) en Boyd (Blender IT).</p>
   <p class="note">Bronnen: luchtruim LVNL Geoportaal (CC BY 4.0, AIRAC 24 dec 2026) · kaart © OpenStreetMap-bijdragers (ODbL).</p>
+  <p class="note"><a id="lnkOver" class="mllink" href="over.html">Over deze site, bronnen en privacy</a></p>
   <p class="note" id="wjRow" hidden><button id="btnWijz" class="mllink">Wat is er veranderd?</button></p>
   </details>
 </div>
