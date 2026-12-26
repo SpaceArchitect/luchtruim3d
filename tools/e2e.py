@@ -5323,7 +5323,8 @@ async def d_zoek(a):  # #81 (speelronde 26 dec, 3 van 4): Volkel vond je alleen 
     # (3) kiezen zet de sonde precies daar en in beeld, met toetsenbord en met een tik; (4) route plannen kan helemaal met zoeken; (5) niets gaat naar buiten; (6) past boven het toetsenbord, knoppen >= 44 px, Esc en een tik ernaast sluiten.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
     r = await a.ev("""()=>{const v=window.__vfr,f=v.zoek,eerste=q=>(f(q)[0]||{}).nm,o={};for(const q of ['volkel','VOLKEL','EHVK','den bosch','s hertogenbosch',"'s-hertogenbosch",'nijm','breda','terlet','bergen op zoom','zzzz','<b>'])o[q]=eerste(q)||null;
-      const mis=[];for(const l of v.DATA.plaatsen.split('\\n')){if(!l||l[0]==='#')continue;const [nm,lo,la]=l.split('|'),[x,n]=v.proj(+lo,+la);if(!f(nm,60).some(t=>Math.hypot(t.x-x,t.n-n)<.01))mis.push(nm);}return {o,mis:mis.slice(0,8),n:mis.length}}""")
+      const mis=[];for(const l of v.DATA.plaatsen.split('\\n')){if(!l||l[0]==='#')continue;const [nm,lo,la]=l.split('|'),[x,n]=v.proj(+lo,+la);if(!f(nm,60).some(t=>Math.hypot(t.x-x,t.n-n)<.01))mis.push(nm);}let vr=0;for(const l of v.DATA.areadata.split('\\n')){const q=l.split('|');if(q[0]!=='V')continue;vr++;const [x,n]=v.proj(+q[2],+q[3]);if(!f(q[1]+' '+(q[4]||'EHEH')).some(t=>Math.hypot(t.x-x,t.n-n)<.01&&t.s===(q[4]||'EHEH')))mis.push('meldpunt '+q[1]+' '+q[4]);}o.vr=vr;return {o,vr,mis:mis.slice(0,8),n:mis.length}}""")
+    ok(r['vr'] > 10, f"meldpunten niet gevonden in de data: {r['vr']}")
     w = {'volkel': 'Vliegveld Volkel', 'VOLKEL': 'Vliegveld Volkel', 'EHVK': 'Vliegveld Volkel', 'den bosch': "'s-Hertogenbosch", 's hertogenbosch': "'s-Hertogenbosch", "'s-hertogenbosch": "'s-Hertogenbosch", 'nijm': 'Nijmegen', 'breda': 'Breda', 'terlet': 'Zweefveld Terlet', 'bergen op zoom': 'Bergen op Zoom', 'zzzz': None, '<b>': r['o']['<b>']}
     fout = {k: (r['o'][k], x) for k, x in w.items() if r['o'][k] != x and not (k == 'terlet' and 'Terlet' in (r['o'][k] or ''))}
     ok(not fout, f'verkeerde eerste treffer: {fout}'); ok(not r['n'], f"{r['n']} plaatsen niet te vinden: {r['mis']}")
@@ -5337,10 +5338,10 @@ async def d_zoek(a):  # #81 (speelronde 26 dec, 3 van 4): Volkel vond je alleen 
     ok(q['d'] < .1 and q['X'] and q['dicht'] and 'klaring' in q['t'].lower() and 'Sonde: Vliegveld Volkel' in q['t'], f'na zoeken staat de sonde niet op Volkel: {q}')
     await a.hit('#zkOpen'); await a.frames(2); await a.pg.keyboard.press('Escape'); await a.frames(1); ok(await a.ev("()=>document.getElementById('zoekvak').classList.contains('hidden')&&document.getElementById('info').style.display==='block'"), 'Esc sluit niet alleen het zoekvak')
     await a.ev("()=>window.__vfr.rbStart()"); await a.wait(400); await a.frames(3)
-    for nm in ('Breda', 'Nijmegen'):
+    for nm in ('Breda', 'Oss', 'Nijmegen'):  # vertrek, keerpunt, bestemming (Christian 26 dec: 'werkt dit ook voor keerpunten?')
         await a.hit('#rbZoek'); await a.frames(1); await a.pg.keyboard.type(nm); await a.frames(1); await a.hit('#zkLijst button'); await a.wait(1000); await a.settle(); await a.frames(3)
-    ok(await a.v('v.RB.pts.length') == 2 and await a.v('v.RB.pick'), 'route kiezen met zoeken geeft geen twee punten'); await a.hit('#rbDone'); await a.frames(4)
-    d = await a.ev("()=>{const v=window.__vfr;return [[4.776,51.5866],[5.8637,51.8475]].map((p,i)=>{const [x,n]=v.proj(...p);return Math.hypot(v.RB.pts[i][0]-x,v.RB.pts[i][1]-n)})}"); ok(max(d) < 4, f'route begint of eindigt niet bij de gezochte plaats: {d} km')
+    ok(await a.v('v.RB.pts.length') == 3 and await a.v('v.RB.pick'), 'route kiezen met zoeken geeft geen drie punten'); await a.hit('#rbDone'); await a.frames(4)
+    d = await a.ev("()=>{const v=window.__vfr;return [[4.776,51.5866],[5.5181,51.7650],[5.8637,51.8475]].map((p,i)=>{const [x,n]=v.proj(...p);return Math.hypot(v.RB.pts[i][0]-x,v.RB.pts[i][1]-n)})}"); ok(max(d) < 4, f'route begint of eindigt niet bij de gezochte plaats: {d} km')
     ok(not [u for u in req if any(t in u.lower() for t in ('volk', 'breda', 'nijmegen'))], f'zoekopdracht gaat naar buiten: {req[:4]}')
 EXTRA_DET.append(('zoeken op plaats of vliegveld (#81)', d_zoek))
 
