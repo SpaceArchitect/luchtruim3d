@@ -76,7 +76,14 @@ class App:
         if '>>' not in sel and await s.pg.evaluate("q=>{let e=null;try{e=document.querySelector(q)}catch(_){return false}const d=document.getElementById('moreSet'),p=document.getElementById('panel');return !!(e&&d&&!d.open&&d.contains(e)&&e.tagName!=='SUMMARY'&&p&&!p.classList.contains('hidden'))}", sel):
             await s.hit('#moreSet>summary')
         el = s.pg.locator(sel).first
-        await el.wait_for(state='visible', timeout=8000)
+        # 26 dec: WebKit in de testpoort heeft ±8 s nodig om op te starten; de eerste klik wachtte ook 8 s en was dan soms rood. De speler ziet dan het laadscherm: wacht tot de app er is. Hoe lang dat duurde, staat onderaan de uitvoer (START)
+        await s.pg.wait_for_function("()=>!document.getElementById('modal')||!!window.__vfr", timeout=60000)
+        try: await el.wait_for(state='visible', timeout=8000)
+        except Exception as x:  # 26 dec (se, vier keer 'Timeout 8000ms' zonder reden): zeg erbij of de pagina vastliep, een fout gaf of het element verborgen hield
+            t0 = time.time()
+            try: st = await asyncio.wait_for(s.pg.evaluate("q=>{const e=document.querySelector(q),m=document.getElementById('modal'),v=window.__vfr;return {sinds_laden:Math.round(performance.now()),app:!!v,laadscherm:!!(v&&v.GATE&&v.GATE.on),modal:m?getComputedStyle(m).display:'-',er:!!e,maat:e?[e.offsetWidth,e.offsetHeight]:0,vis:e?getComputedStyle(e).visibility:'-'}}", sel), 40)
+            except Exception as y: st = f'geen antwoord ({type(y).__name__})'
+            raise AssertionError(f'{sel} niet zichtbaar na 8 s; antwoord duurde {time.time() - t0:.1f} s; {st}; fouten: {s.errs[-3:]}') from x
         b0 = await el.bounding_box()
         try: await el.scroll_into_view_if_needed(timeout=3000)
         except Exception: pass
@@ -155,9 +162,12 @@ async def new_app(p, b, form, url):
     if os.environ.get('E2E_CPU'):  # 18 dec: trage runner nabootsen (bv. E2E_CPU=6), alleen Chromium; vangt 'tik tijdens animatie'/vaste wachttijden
         try: await (await ctx.new_cdp_session(pg)).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['E2E_CPU'])})
         except Exception: pass
-    await pg.goto(url); await a.wait(1800); await a.frames(2)
+    t0 = time.time(); await pg.goto(url); await a.wait(1800); await a.frames(2)
+    try: await pg.wait_for_function('()=>!!window.__vfr', timeout=60000); START.setdefault(form, []).append(time.time() - t0)
+    except Exception: a.errs.append('app niet gestart binnen 60 s')
     return a
 
+START = {}  # starttijd per schermvorm (s), zie onderaan de uitvoer
 DUUR = json.load(open(os.path.join(ROOT, 'tools', 'testduur.json'), encoding='utf-8'))  # seconden op een CI-runner, alleen tests >= 45 s (gemeten 25 dec, gemiddelde van desk/p7/p7l over twee runs)
 def verdeel(namen, sn):
     """Verdeelt de tests op duur over sn shards: zwaarste eerst, steeds in de lichtste shard. Geeft per test het shardnummer (0..sn-1). Elke shard rekent hetzelfde uit, dus elke test draait precies één keer.
@@ -5454,7 +5464,7 @@ EXTRA_DET.append(('elk scherm in dezelfde stijl: dekkend, keuzelijsten, geen emo
 async def d_teller(a):  # #39: cookieloze teller. Klassen: (1) telt op een testpagina of preview mee; (2) er gaat meer mee dan afgesproken (route, plek, verwijzer, cookie); (3) telt vaker dan één keer; (4) 'niet volgen' genegeerd; (5) teller onbereikbaar maakt de app stuk.
     if a.form == 'se': return  # WebKit stuurt omgeleide domeinen anders; de code is op elke vorm gelijk
     base = a.pg.url.split('?')[0].split('#')[0].rsplit('/', 1)[0]
-    async def bezoek(host, init='', weg=False):
+    async def bezoek(host, init='', weg=False, telt=True):
         c = await a.ctx.browser.new_context(service_workers='block'); hits = []
         if init: await c.add_init_script(init)
         async def tel(r):
@@ -5464,9 +5474,14 @@ async def d_teller(a):  # #39: cookieloze teller. Klassen: (1) telt op een testp
             z = await c.request.get(base + '/' + r.request.url.split('/', 3)[3]); await r.fulfill(status=z.status, headers={'content-type': z.headers.get('content-type', '')}, body=await z.body())
         await c.route('**/*goatcounter.com/**', tel); await c.route('https://luchtruim3d.nl/**', lokaal)
         b = await c.new_page(); fout = []; b.on('pageerror', lambda e: fout.append(str(e)[:120]))
-        await b.goto(host + '/index.html?e2e&les=GEHEIM#r=51.5,5.4'); await b.wait_for_function('()=>!!window.__vfr', timeout=60000); await b.wait_for_timeout(5000)
+        await b.goto(host + '/index.html?e2e&les=GEHEIM#r=51.5,5.4'); await b.wait_for_function('()=>!!window.__vfr', timeout=60000)
+        for _ in range(60):  # trage runner: vier pagina's tegelijk, de timer van 3 s komt dan later (testpoort p7 26 dec: nul tellingen na 5 s)
+            if hits: break
+            if telt is False and await b.evaluate('()=>performance.now()') > 20000: break
+            await b.wait_for_timeout(500)
+        await b.wait_for_timeout(1500)
         ck = await c.cookies(); await c.close(); return hits, fout, ck
-    (h, f, ck), (t, _, _), (n, _, _), (w, fw, _) = await asyncio.gather(bezoek('https://luchtruim3d.nl'), bezoek(base), bezoek('https://luchtruim3d.nl', "Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>true})"), bezoek('https://luchtruim3d.nl', weg=True))
+    (h, f, ck), (t, _, _), (n, _, _), (w, fw, _) = await asyncio.gather(bezoek('https://luchtruim3d.nl'), bezoek(base, telt=False), bezoek('https://luchtruim3d.nl', "Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>true})", telt=False), bezoek('https://luchtruim3d.nl', weg=True))
     ok(len(h) == 1 and re.fullmatch(r'https://luchtruim3d\.goatcounter\.com/count\?p=/&rnd=[a-z0-9]{1,6}', h[0][0]), f'telling fout: {[x[0] for x in h]}')
     ok('referer' not in h[0][1] and 'cookie' not in h[0][1] and not ck, f'er gaat te veel mee: {h[0][1]} {ck}'); ok(not t, 'testpagina telt mee'); ok(not n, "'niet volgen' genegeerd"); ok(len(w) == 1 and not fw and not f, f'teller onbereikbaar geeft een fout: {fw} {f}')
 EXTRA_DET.append(('cookieloze teller (#39)', d_teller))
@@ -6701,6 +6716,7 @@ async def main():
         for f, n, st, msg in RES[layer]:
             if st == 'SKIP': print(f'  – [{f}] {n}: {msg}')
             elif st != 'OK': nfail += 1; print(f'  ✗ [{f}] {n}: {msg}')
+    for f, L in START.items(): L = sorted(L); print(f'START [{f}] {len(L)}x: mediaan {L[len(L) // 2]:.1f} s, traagste {L[-1]:.1f} s')
     print(f'\nseed={seed}  screenshots in {SHOTS}')
     if o.k and not raak: print(f'  ✗ geen enkele test past bij -k {o.k!r}: niets getoetst'); nfail += 1  # 25 dec: nul tests was groen; de AIRAC-check uit CLAUDE.md (-k "uitvliegen|generator") draaide zo nooit
     sys.exit(1 if nfail else 0)
