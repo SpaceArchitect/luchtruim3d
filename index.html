@@ -401,7 +401,7 @@ body.sondeV:not(.flying) #tape{display:none}
 "app/regels":"./js/regels.js?v=57af2a9b",
 "app/gebied":"./js/gebied.js?v=cf1a72a5",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
-"app/vfrroute":"./js/vfrroute.js?v=a0840709",
+"app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
 "app/iconen":"./js/iconen.js?v=ab545720",
 "app/vlucht":"./js/vlucht.js?v=983f018e",
@@ -2252,7 +2252,9 @@ function rtClick(k){dpUnit(PLANE.x,PLANE.n);const [act,arg]=k.split(':');
 let FAIL_SHOWN=false;
 /* Christian 7 dec: ↻ Opnieuw = dezelfde missie, niet de eerstvolgende uit de reeks (sprong van 4 naar 7 bij een missie uit het overzicht). Alleen bij een echte druk op ↻/▶: een oude melding bij een moduswissel telt niet (testpoort PR 52). */
 function misAgain(){if(MISSION&&!MISSION.day&&/↻ Opnieuw/.test(NOTICE))PLAY_REQ={ac:MISSION.ac,id:MISSION.id};newTask();}
-function newTask(){const st=randomStart(ACTYPE);if(st.pending){TASK='';GOAL=null;PAUSED=true;NOTICE=GEN_WAIT;hudTick();return;}if(TILT)TILT.hist=[];/* geen koers/hoogte van de vorige opdracht terugzetten */Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg,bank:0,pitch:0,vs:0,heat:0});ST0=[st.x,st.n];/* #161 */WARNED.clear();FAILS.clear();CLR.clear();REFUSED.clear();REFW.clear();
+/* Christian 26 dec: een ballon kijkt waar hij heen drijft, ook al vóór ▶; met de neus naar het doel stond de grondlijn bij 4 van de 8 missies 10–20° scheef en draaide het beeld na ▶ weg */
+const startHdg=(st,ac)=>ac==='balloon'?Math.round((windAt(st.alt).from+180)%360):st.hdg;
+function newTask(){const st=randomStart(ACTYPE);if(st.pending){TASK='';GOAL=null;PAUSED=true;NOTICE=GEN_WAIT;hudTick();return;}if(TILT)TILT.hist=[];/* geen koers/hoogte van de vorige opdracht terugzetten */Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:startHdg(st,ACTYPE),bank:0,pitch:0,vs:0,heat:0});ST0=[st.x,st.n];/* #161 */WARNED.clear();FAILS.clear();CLR.clear();REFUSED.clear();REFW.clear();
   TASK=st.task||'';GOAL=st.task?{...LASTGOAL}:null;PAUSED=true;NOTICE=(st.task?`🎯 ${st.task}<br>`:'')+'<small>▶ = start</small>';chase(0,true);hudTick();}
 function setHTML(el,h){if(el.__last!==h){el.__last=h;el.innerHTML=h;}}
 /* #81: vaste teksten in de pagina (bovenbalk, ⚙, quiz, startscherm); wat later wordt geschreven gaat zelf door lijn() */
@@ -2404,7 +2406,7 @@ document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(b.dataset.ac
   if(CHOICE==='ev'){CHOICE='mis';gatePrep('Eerste vlucht klaarzetten…',()=>evStart(a));return;}/* #88b */
   const NOTASK=RELAX;
   gatePrep('Missie klaarzetten…',()=>{
-  let task=null,pend=false;if(a!=='map'&&!PROBE.user){GEN_HERE=false;GEN_AREA=null;/* #50: toestelkeuze = weer de vaste reeks */const st=randomStart(a);task=st.task;pend=!!st.pending;GOAL=task&&!RELAX?{...LASTGOAL}:null;ST0=[st.x,st.n];FAILS.clear();CLR.clear();Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg,bank:0,pitch:0});FIRST_WARN_DONE=false;WARNED.clear();}
+  let task=null,pend=false;if(a!=='map'&&!PROBE.user){GEN_HERE=false;GEN_AREA=null;/* #50: toestelkeuze = weer de vaste reeks */const st=randomStart(a);task=st.task;pend=!!st.pending;GOAL=task&&!RELAX?{...LASTGOAL}:null;ST0=[st.x,st.n];FAILS.clear();CLR.clear();Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:startHdg(st,a),bank:0,pitch:0});FIRST_WARN_DONE=false;WARNED.clear();}
   if(NOTASK){GOAL=null;pend=false;}TASK=task&&!NOTASK?task:'';PAUSED=true;NOTICE=pend?GEN_WAIT:(task&&!NOTASK?`🎯 ${task}<br>`:'')+'<small>▶ = start</small>';setMode('fly',a);});});
 
 let SET_BUSY=false;
@@ -3418,11 +3420,11 @@ let VFR_R=null;const vfrR=()=>VFR_R||(VFR_R=leesRoutes(DATA.vfrroutes||'',(ad,n)
 const vfrVeld=p=>{let b=null,bd=3.5;for(const [ic,nm,lo,la,g] of FIELDS){if(g)continue;const [x,n]=proj(lo,la),d=Math.hypot(x-p[0],n-p[1]);if(d<bd){bd=d;b={ic,nm,x,n};}}return b;};
 const vfrBasis=()=>RB.vfr?RB.vfr.basis:{pts:RB.pts,alts:RB.alts||RB.pts.slice(1).map(()=>RB.alt)};
 function vfrKeus(){if(RB.ac==='balloon')return [];const B=vfrBasis().pts,O=[];for(const [s,p,q] of [['D',B[0],B[1]],['A',B[B.length-1],B[B.length-2]]]){const v=vfrVeld(p);if(!v)continue;const L=kiesRoutes(vfrR(),v.ic,s,q);if(L.length)O.push({s,v,L});}return O;}
-const vfrNaam=r=>`${r.s==='A'?'Aankomst':'Vertrek'} via ${r.nm[0]+r.nm.slice(1).toLowerCase()}${r.rwy?' · baan '+r.rwy:''} (${r.alt} ft)`;
+const vfrNaam=r=>`${r.s==='A'?'Aankomst':'Vertrek'} via ${r.nm[0]+r.nm.slice(1).toLowerCase()}${r.rwy?' · baan '+r.rwy:''}${r.alt?` (${r.alt} ft)`:''}`;
 function vfrZet(s,id){const V=RB.vfr||{basis:{pts:RB.pts.map(p=>p.slice()),alts:vfrBasis().alts.slice()},D:null,A:null};V[s]=vfrR().find(r=>r.id===id)||null;const N=V.D||V.A?voegIn(V.basis,V.D,V.A,AC[RB.ac].fpm/((AC[RB.ac].kt||10)*1.852/60)):{pts:V.basis.pts,alts:V.basis.alts.every(a=>a===V.basis.alts[0])?null:V.basis.alts,alt:V.basis.alts[0]};
   RB.pts=N.pts;RB.alts=N.alts;RB.alt=N.alt;RB.alt2=null;RB.vfr=V.D||V.A?V:null;V.nu=RB.pts;rbShow();}
 const vfrKies=()=>vfrKeus().map(({s,v,L})=>`<label class="gsel">${s==='A'?'Aankomst':'Vertrek'} ${v.nm} <select data-vfr="${s}" aria-label="${s==='A'?'Aankomst':'Vertrek'} ${v.nm}: VFR-route"><option value="">${s==='A'?'Aankomst':'Vertrek'}: recht</option>${L.map(r=>`<option value="${r.id}"${RB.vfr&&RB.vfr[s]&&RB.vfr[s].id===r.id?' selected':''}>${vfrNaam(r)}</option>`).join('')}</select></label>`).join('');
-const vfrTekst=()=>RB.vfr?['D','A'].map(k=>RB.vfr[k]).filter(Boolean).map(r=>`${r.s==='A'?'Aankomst':'Vertrek'} ${r.ad}: ${r.names.join(' → ')} op ${r.alt} ft AMSL${r.rwy?', baan '+r.rwy:''}${r.let?' ('+r.let+')':''}`):[];
+const vfrTekst=()=>RB.vfr?['D','A'].map(k=>RB.vfr[k]).filter(Boolean).map(r=>`${r.s==='A'?'Aankomst':'Vertrek'} ${r.ad}: ${r.names.join(' → ')} ${r.alt?`op ${r.alt} ft AMSL`:'(de AIP noemt geen hoogte)'}${r.rwy?', baan '+r.rwy:''}${r.let?' ('+r.let+')':''}`):[];
 function rbNeem(){const q=omwegPunten();if(!q)return;RB.alt=q.alt;RB.alts=q.alts;RB.pts=q.pts;RB.alt2=null;RB.vfr=null;rbShow();}
 function rbDetour(){gatePrep('Omweg zoeken…',()=>{const out=[];let from=RB.pts[0],al=RB.sug??RB.alt;for(let i=1;i<RB.pts.length;i++){const r=planRoute(from,RB.pts[i],al,{ac:RB.ac,noClr:true,limit:150000});if(!r){RB.alt2=false;break;}if(out.length)r.shift();out.push(...r);al=r.length?r[r.length-1].alt:al;from=RB.pts[i];}
   if(RB.alt2!==false){out.len=out.reduce((t,p,k)=>k?t+Math.hypot(p.x-out[k-1].x,p.n-out[k-1].n):0,0);out.alts=[...new Set(out.map(p=>p.alt))];RB.alt2=out;omwegPunten();/* rekenwerk hier, onder het laadscherm */}rbRender();});}

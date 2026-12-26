@@ -5352,15 +5352,15 @@ EXTRA_DET.append(('zoeken op plaats of vliegveld (#81)', d_zoek))
 async def d_vfr_route(a):  # #174 (Christian 26 dec): gepubliceerde VFR-aankomst- en vertrekroutes in de routeplanner. Klassen: (1) punten, volgorde en hoogte = data/vfrroutes.txt (aip_check toetst die tegen de AIP); op de voorgeschreven hoogte vóór het eerste meldpunt;
     # (2) hangt de route van de baan af, dan staan beide banen erin; (3) kiezen, wisselen, uitzetten en een andere hoogte laten de getikte route heel; (4) geen keuze bij een veld zonder CTR-routes of voor de ballon; (5) keuzelijsten in beeld en raakbaar op elke vorm.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
-    r = await a.ev("""()=>{const v=window.__vfr,RB=v.RB,o={fout:[],velden:{}},F={EHRD:[4.4372,51.9569],EHEH:[5.3745,51.4501],EHLE:[5.5139,52.4532],EHBK:[5.7701,50.9117],EHAM:[4.7642,52.3081]},zet=(p,ac='motor')=>{v.rbClose();RB.vfr=null;RB.alts=null;RB.alt2=null;RB.alt=2000;RB.ac=ac;RB.pts=p.map(q=>v.proj(...q));v.rbShow()},ver=[6.1,52.0],mid=[5.2,51.9];
+    r = await a.ev("""()=>{const v=window.__vfr,RB=v.RB,o={fout:[],velden:{}},F={EHRD:[4.4372,51.9569],EHEH:[5.3745,51.4501],EHLE:[5.5139,52.4532],EHBK:[5.7701,50.9117],EHAM:[4.7642,52.3081],EHGG:[6.5794,53.1197],EHKD:[4.7806,52.9236],EHSE:[4.5522,51.5547]},zet=(p,ac='motor')=>{v.rbClose();RB.vfr=null;RB.alts=null;RB.alt2=null;RB.alt=2000;RB.ac=ac;RB.pts=p.map(q=>v.proj(...q));v.rbShow()},ver=[6.1,52.0],mid=[5.2,51.9];
       for(const ad in F)for(const s of ['A','D']){const P=s==='A'?[ver,mid,F[ad]]:[F[ad],mid,ver];zet(P);const K=v.vfrKeus().find(k=>k.s===s);if(!K)continue;o.velden[ad+s]=K.L.map(r=>r.nm+r.rwy);const b0=JSON.stringify(RB.pts);
         for(const R of K.L){v.vfrZet(s,R.id);const Q=RB.P,na=n=>{let m=null,d=1e9;for(const q of Q){const e=Math.hypot(q.x-n[0],q.n-n[1]);if(e<d){d=e;m=q;}}return {d,m};};let vorig=-1;
-          for(const [i,p] of R.pts.entries()){const {d,m}=na(p);if(d>.3)o.fout.push(R.id+': mist '+R.names[i]);if(m.d<=vorig)o.fout.push(R.id+': volgorde '+R.names[i]);vorig=m.d;if(s==='A'&&Math.abs(m.alt-R.alt)>60)o.fout.push(R.id+': '+Math.round(m.alt)+' ft bij '+R.names[i]);}
-          if(s==='D'&&Math.abs(na(R.pts[R.pts.length-1]).m.alt-R.alt)>60)o.fout.push(R.id+': verkeerde hoogte bij het laatste punt');if(!v.vfrTekst().length)o.fout.push(R.id+': niet in de tekst');}
+          for(const [i,p] of R.pts.entries()){const {d,m}=na(p);if(d>.3)o.fout.push(R.id+': mist '+R.names[i]);if(m.d<=vorig)o.fout.push(R.id+': volgorde '+R.names[i]);vorig=m.d;if(s==='A'&&R.alt&&Math.abs(m.alt-R.alt)>60)o.fout.push(R.id+': '+Math.round(m.alt)+' ft bij '+R.names[i]);}
+          if(s==='D'&&Math.abs(na(R.pts[R.pts.length-1]).m.alt-(R.alt||2000))>60)o.fout.push(R.id+': verkeerde hoogte bij het laatste punt');if(!v.vfrTekst().length)o.fout.push(R.id+': niet in de tekst');}
         v.vfrZet(s,'');if(JSON.stringify(RB.pts)!==b0||RB.vfr||RB.alts)o.fout.push(ad+s+': getikte route niet terug');}
       zet([ver,[6.0,52.24]]);o.geen=v.vfrKeus().length;zet([ver,F.EHRD],'balloon');o.bal=v.vfrKeus().length;
       zet([ver,F.EHRD]);v.vfrZet('A','EHRDAMIKE');const sel=document.getElementById('rbAlt');sel.value='1500';sel.dispatchEvent(new Event('change',{bubbles:true}));o.na={arr:RB.vfr&&RB.vfr.A.id,a:RB.alts};zet([F.EHEH,F.EHRD]);return o}""")
-    ok(not r['fout'], f"VFR-route: {r['fout'][:4]}"); ok(set(r['velden']) >= {'EHRDA', 'EHRDD', 'EHEHA', 'EHEHD', 'EHLEA', 'EHLED', 'EHBKD', 'EHAMA'}, f"velden: {r['velden']}")
+    ok(not r['fout'], f"VFR-route: {r['fout'][:4]}"); ok(set(r['velden']) >= {'EHRDA', 'EHRDD', 'EHEHA', 'EHEHD', 'EHLEA', 'EHLED', 'EHBKD', 'EHBKA', 'EHAMA', 'EHGGA', 'EHGGD', 'EHKDA', 'EHKDD', 'EHSEA', 'EHSED'}, f"velden: {r['velden']}")
     ok({'ZULU03', 'ZULU21', 'BRAVO03', 'BRAVO21'} <= set(r['velden']['EHBKD']), f"baanafhankelijke route niet voor beide banen: {r['velden']['EHBKD']}"); ok(r['geen'] == 0 and r['bal'] == 0, f'keuze waar geen route is: {r}')
     ok(r['na']['arr'] == 'EHRDAMIKE' and r['na']['a'][0] == 1500 and r['na']['a'][-1] == 1000, f"andere kruishoogte gooit de aankomstroute weg: {r['na']}")
     await a.frames(3); q = await a.ev("""()=>{const c=document.getElementById('rb').getBoundingClientRect();return {k:[...document.querySelectorAll('#rb select')].map(e=>{const b=e.getBoundingClientRect(),h=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2),o=document.elementFromPoint(b.left+b.width/2,b.bottom-4);return [e.dataset.vfr||e.id,h===e&&o===e,b.height>=43.5,b.right<=c.right+1&&b.bottom<=c.bottom+1]}),deel:c.height/innerHeight}}""")
@@ -5423,6 +5423,16 @@ async def d_ballon_koers(a):  # Christian 26 dec: in een plaatje stond de grondk
     await a.pg.keyboard.up('ArrowUp'); h1 = await a.ev("()=>window.__vfr.PLANE.alt")
     ok(h1 > h0 + 100, f'ballon steeg niet: {h0} -> {h1}'); ok(m < 15, f'tijdens stijgen wijst het beeld {m:.0f} graden naast de drift')
 EXTRA_DET.append(('ballon: beeld en grondkoers wijzen dezelfde kant op', d_ballon_koers))
+
+async def d_startrichting(a, acs=('motor', 'glider')):  # Christian 26 dec: 'beginnen alle vaste missies in de juiste richting?' Klasse: motor en zweef starten met de neus naar het eerste doel, een ballon met de wind mee (de grondlijn wijst dan recht vooruit); de camera kijkt dezelfde kant op.
+    await a.hit('#modal [data-ac=motor]'); await a.frames(3)
+    r = await a.ev("""(acs)=>{const v=window.__vfr,o={n:0,fout:[]},d=(p,q)=>Math.abs(((p-q+900)%360)-180);for(const ac of acs){if(v.ACTYPE!==ac)v.setMode('fly',ac);for(const m of v.MISSIONS.filter(x=>x.ac===ac)){localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(x=>x.ac===ac&&x.id!==m.id).map(x=>x.id)));v.newTask();
+      const P=v.PLANE,g=v.GOAL,c=v.camera.position;if(!v.MISSION||v.MISSION.id!==m.id||!g){o.fout.push(m.id+': niet gestart');continue;}o.n++;const doel=Math.atan2(g.x-P.x,g.n-P.n)*180/Math.PI,w=v.windAt(P.alt).from+180,moet=ac==='balloon'?w:doel,a1=d(P.hdg,moet),a2=d(Math.atan2(P.x-c.x,P.n+c.z)*180/Math.PI,moet);
+      if(a1>2||a2>3)o.fout.push(m.id+': neus '+Math.round(a1)+', beeld '+Math.round(a2)+' graden ernaast');if(ac==='balloon'&&d(w,doel)>45)o.fout.push(m.id+': de wind waait '+Math.round(d(w,doel))+' graden van het doel af');}}localStorage.removeItem('l3d_missies');return o}""", list(acs))
+    ok(r['n'] >= (6 if acs == ('balloon',) else 24) and not r['fout'], f"startrichting ({r['n']} missies): {r['fout'][:6]}")
+async def d_startrichting_ballon(a): await d_startrichting(a, ('balloon',))
+EXTRA_DET.append(('elke vaste missie begint in de goede richting', d_startrichting))
+EXTRA_DET.append(('elke ballonmissie begint met de wind mee', d_startrichting_ballon))
 
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.

@@ -5,13 +5,17 @@
     python3 tools/build_vrp.py --check    # vergelijk, verandert niets (ook in aip_check.py)
     python3 tools/build_vrp.py --write
 
-Regel: V|naam|lon|lat|veld. De Kooy, Oostwold en Texel noemen meldpunten alleen op de kaart (VAC), zonder coördinaten in de tekst: die staan er bewust niet in.
+Regel: V|naam|lon|lat|veld. De Kooy, Oostwold en Texel noemen meldpunten alleen op de kaart (VAC), zonder coördinaten in de tekst.
+De Kooy (26 dec): afgelezen uit de vectorlijnen van de VAC-kaart (AD 2 EHKD VAC-1, 19 FEB 2026) op de graadverdeling langs de rand; ijkpunten HDR VOR en midden CTR kloppen binnen 60 m. Verandert de kaart, lees ze dan opnieuw af. Oostwold en Texel staan er niet in.
 """
 import html, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAD = os.path.join(ROOT, 'data', 'areadata.txt')
 REF = os.environ.get('EAIP_REF', 'origin/data/eaip')
+
+
+KAART = {'EHKD': '19 FEB 2026'}  # veld: datum op de kaart waarvan de punten zijn afgelezen
 
 
 def aip():
@@ -34,14 +38,14 @@ def app():
 
 
 def verschil():
-    a, b = set(aip()), set(app())
+    a, b = set(aip()), {l for l in app() if l.split('|')[4] not in KAART}
     return sorted(a - b), sorted(b - a), len(a)
 
 
 if __name__ == '__main__':
     if '--write' in sys.argv:
         L = open(PAD, encoding='utf-8').read().split('\n'); i = next(k for k, l in enumerate(L) if l.startswith('V|'))
-        L = [l for l in L if not l.startswith('V|')]; L[i:i] = aip()
+        kaart = [l for l in L if l.startswith('V|') and l.split('|')[4] in KAART]; L = [l for l in L if not l.startswith('V|')]; L[i:i] = sorted(aip() + kaart, key=lambda l: l.split('|')[4])
         open(PAD, 'w', encoding='utf-8', newline='\n').write('\n'.join(L))
     nieuw, weg, n = verschil()
     print(f'VFR-meldpunten: {n} in de AIP · nieuw of gewijzigd: {nieuw} · vervallen: {weg}')
