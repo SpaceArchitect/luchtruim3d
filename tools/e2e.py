@@ -5439,6 +5439,11 @@ async def d_consistent(a):  # #178 (Christian 26 dec: 'visuele consistentie is h
     await a.ev("()=>{const v=window.__vfr;document.getElementById('info').style.display='none';v.RB.ac='motor';v.RB.alt=1500;v.RB.pts=[[4.4372,51.9569],[5.1,51.75],[5.3745,51.4501]].map(q=>v.proj(...q));v.rbShow()}"); await a.frames(2); await kijk('route'); await a.shot('consistent_route'); await a.ev("()=>window.__vfr.rbClose()")
     for ac in ('motor', 'glider', 'balloon'):
         await a.ev('(ac)=>{const v=window.__vfr;v.setMode("fly",ac);v.newTask()}', ac); await a.frames(3); await kijk('missie ' + ac); await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.frames(3); await kijk('vlucht ' + ac)
+    await a.ev("()=>window.__vfr.openChooser()"); await a.frames(2)  # (4) een venster dimt álles erachter, niet de helft van de bovenbalk
+    d = await a.ev("()=>['timeBtn','btnHome','btnMode','btnPanel'].filter(id=>{const e=document.getElementById(id);if(!e||e.offsetParent===null)return false;const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !t||!t.closest('#modal')})"); fout.extend(f'niet gedimd achter het venster: {x}' for x in d)
+    await a.ev("()=>{document.getElementById('acClose').click();const v=window.__vfr;v.setMode('map');v.showProbe()}"); await a.frames(2)  # (5) ✕ ligt niet over de gekleurde balk van de sonde
+    x = await a.ev("()=>{const c=document.querySelector('#info .close').getBoundingClientRect(),f=document.querySelector('#info .free').getBoundingClientRect();return c.bottom>f.top+1&&c.right>f.left&&c.left<f.right?Math.round(c.bottom-f.top):0}")
+    if x: fout.append(f'✕ ligt {x} px over de balk van de sonde')
     ok(s >= 4 and n >= 6, f'te weinig gezien: {s} keuzelijsten, {n} vensters'); ok(not fout, f'inconsistent ({len(fout)}): {fout[:8]}')
 EXTRA_DET.append(('elk scherm in dezelfde stijl: dekkend, keuzelijsten, geen emoji (#178)', d_consistent))
 

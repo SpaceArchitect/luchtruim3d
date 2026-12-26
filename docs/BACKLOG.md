@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#178** consistentieronde · 2. **#177** opruimen · 3. **#176** paramotor, paraglider, delta · 4. **#54** refactor: ui (Boyd) · 5. **#39** teller (wacht op account)
+1. **#176** paramotor, paraglider, delta · 2. **#54** refactor: ui (Boyd) · 3. **#39** teller (wacht op account) · 4. **#64** test met leerlingen (workshop winteronderhoud)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -37,8 +37,6 @@
 ### Overig
 - **#64** · 1 SP · **Mijlpaal: delen met de RT-groep** — Claude geeft een seintje als de app klaar is: eerste indruk op de telefoon goed, testpoort groen, feedbackweg (#36), disclaimer. Hele club: na heel NL en de rondleiding (#23); informatieavond feb/mrt. (Christian 3 dec) Test met 3–5 leerlingen (papieren kaart vs. app): bij de workshop tijdens het winteronderhoud (Christian 26 dec).
 - **#36** · 6 SP · **Feedbackkanaal route A** — Worker → GitHub-issues, e-mail privé, "Vlieg je zelf?", + stappenplan Cloudflare/token voor Christian. (OPDRACHT-23nov §I)
-- **#177** · 2 SP · **Opruimen** — akkoord Christian 26 dec: oude testversies achter de URL (`sonde=oud`, `bediening=oud`, `menu=`, `v=`, `fade=a`, `bol=0`, `fg=0`), toeristenmodus, minikaartje, hoogteband en de verborgen schakelaars. Vangnet: volledige suite, galerij van ⚙ op 4 vormen.
-- **#178** · 3 SP · **Consistentieronde: elk scherm op volle scherpte** — gezien op 26 dec: labels schemeren door ⚙ en de sondekaart; labels op de kaart gebruiken emoji, knoppen lijn-iconen; keuzelijsten in de routeplanner hebben hoekige randen en een ander lettertype; zwarte hoofdknop in de planner, blauw elders. Vangnet: test op dekking, lettertype en randvorm van elk bedieningselement. (Christian 26 dec: 'heilig')
 - **#39** · 1 SP · **Cookieloze teller** — akkoord Christian 26 dec, wacht op één handeling van hem: elke bruikbare dienst vraagt een account. Voorstel GoatCounter (gratis, open source, geen cookies, IP niet opgeslagen; sessies uitzetten). Daarna: teller in de app, regel in over.html, d_over aanpassen. Nakijken: waar de gegevens staan.
 - **#60** · 0,5 SP · **Oude branches opruimen** — akkoord Christian 26 dec. De Action branches-archief bewaart elke branch als tag `archief/…` en verwijdert hem dan; grens op 19 dec gezet. Draait droog op develop en echt op main. Open: lijst na de droge run nakijken.
 - **#91** · 3 SP · **PR-strategie en concepten (outreach)** — concepten klaar voor zijn akkoord; overleg zo 13 dec (`docs/PR-STRATEGIE.md`). Niets gaat weg zonder zijn ja. (issue 43)
