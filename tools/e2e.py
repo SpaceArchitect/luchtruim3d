@@ -5411,13 +5411,13 @@ async def d_over(a):  # #37: pagina 'Over' en vindbaarheid. Klassen: (1) onvindb
     ok(q['raak'] and q['h'] >= 24, f'link naar Over niet raakbaar: {q}'); ok(q['ld']['applicationCategory'] == 'EducationalApplication', f"JSON-LD: {q['ld']}")
     src = await a.ev("async()=>(await (await fetch(location.href)).text())")
     ok(not re.search(r'document\.cookie\s*=', src), 'de app zet een cookie, de privacytekst zegt van niet')
-    ok(not re.search(r'(?i)google-analytics|gtag|plausible|goatcounter|umami|cloudflareinsights', src), 'er zit een teller in de app: zet hem in de privacytekst van over.html en pas deze test aan')
-    hosts = set(re.findall(r"https://([a-z0-9.-]+)", re.sub(r'<(?:meta|link|a)\b[^>]*>|<script type="application/ld\+json">.*?</script>', '', src))) - {'luchtruim3d.nl', 'github.com', 'eaip.lvnl.nl', 'notambriefing.com', 'raw.githubusercontent.com', 'auth.easyvfr.app', 'dynam.easyvfr.stream'}
+    ok(not re.search(r'(?i)google-analytics|gtag|plausible|gc\.zgo\.at|umami|cloudflareinsights', src), 'er zit een andere teller of een tellerscript in de app: afgesproken is alleen het telplaatje (#39)')
+    hosts = set(re.findall(r"https://([a-z0-9.-]+)", re.sub(r'<(?:meta|link|a)\b[^>]*>|<script type="application/ld\+json">.*?</script>', '', src))) - {'luchtruim3d.nl', 'github.com', 'eaip.lvnl.nl', 'notambriefing.com', 'raw.githubusercontent.com', 'auth.easyvfr.app', 'dynam.easyvfr.stream', 'luchtruim3d.goatcounter.com'}
     ok(not hosts, f'nieuwe externe adressen in de app: staan ze in de privacytekst? {hosts}')
     b = await a.ctx.new_page(); base = a.pg.url.split('?')[0].split('#')[0].rsplit('/', 1)[0]
     await b.goto(base + '/over.html'); r = await b.evaluate("()=>({t:document.title,d:document.querySelector('meta[name=description]').content,w:document.documentElement.scrollWidth<=innerWidth,k:[...document.querySelectorAll('.btn')].every(e=>e.getBoundingClientRect().height>=44),x:document.body.innerText})")
     await b.screenshot(path=f'{SHOTS}/{a.form}_over.png'); ok(r['w'] and r['k'], f'Over past niet of heeft een kleine knop: {r["w"]} {r["k"]}')
-    ok(all(w in r['x'] for w in ('Alleen voor educatie', 'AIP van LVNL is leidend', 'CC BY 4.0', 'ODbL', 'Copernicus', 'Geen cookies', 'GitHub')), 'Over mist een bron, licentie of de disclaimer')
+    ok(all(w in r['x'] for w in ('Alleen voor educatie', 'AIP van LVNL is leidend', 'CC BY 4.0', 'ODbL', 'Copernicus', 'Geen cookies', 'GitHub', 'GoatCounter')), 'Over mist een bron, licentie of de disclaimer')
     ok(not re.search(r'(?i)\b(spel|game|games)\b', r['t'] + r['d'] + json.dumps(q['ld'])), "metadata noemt 'spel' of 'game'")
     await b.click('.btn'); await b.wait_for_load_state(); ok(b.url.rstrip('/') == base, f'knop gaat niet naar de app: {b.url}')
     for f in ('robots.txt', 'sitemap.xml'): z = await b.request.get(f'{base}/{f}'); ok(z.ok and 'luchtruim3d.nl' in await z.text(), f'{f} ontbreekt')
@@ -5446,6 +5446,26 @@ async def d_consistent(a):  # #178 (Christian 26 dec: 'visuele consistentie is h
     if x: fout.append(f'✕ ligt {x} px over de balk van de sonde')
     ok(s >= 4 and n >= 6, f'te weinig gezien: {s} keuzelijsten, {n} vensters'); ok(not fout, f'inconsistent ({len(fout)}): {fout[:8]}')
 EXTRA_DET.append(('elk scherm in dezelfde stijl: dekkend, keuzelijsten, geen emoji (#178)', d_consistent))
+
+async def d_teller(a):  # #39: cookieloze teller. Klassen: (1) telt op een testpagina of preview mee; (2) er gaat meer mee dan afgesproken (route, plek, verwijzer, cookie); (3) telt vaker dan één keer; (4) 'niet volgen' genegeerd; (5) teller onbereikbaar maakt de app stuk.
+    if a.form == 'se': return  # WebKit stuurt omgeleide domeinen anders; de code is op elke vorm gelijk
+    base = a.pg.url.split('?')[0].split('#')[0].rsplit('/', 1)[0]
+    async def bezoek(host, init='', weg=False):
+        c = await a.ctx.browser.new_context(service_workers='block'); hits = []
+        if init: await c.add_init_script(init)
+        async def tel(r):
+            hits.append((r.request.url, await r.request.all_headers()))
+            await (r.abort() if weg else r.fulfill(status=200, content_type='image/gif', body=b'GIF89a'))
+        async def lokaal(r):
+            z = await c.request.get(base + '/' + r.request.url.split('/', 3)[3]); await r.fulfill(status=z.status, headers={'content-type': z.headers.get('content-type', '')}, body=await z.body())
+        await c.route('**/*goatcounter.com/**', tel); await c.route('https://luchtruim3d.nl/**', lokaal)
+        b = await c.new_page(); fout = []; b.on('pageerror', lambda e: fout.append(str(e)[:120]))
+        await b.goto(host + '/index.html?e2e&les=GEHEIM#r=51.5,5.4'); await b.wait_for_function('()=>!!window.__vfr', timeout=60000); await b.wait_for_timeout(5000)
+        ck = await c.cookies(); await c.close(); return hits, fout, ck
+    (h, f, ck), (t, _, _), (n, _, _), (w, fw, _) = await asyncio.gather(bezoek('https://luchtruim3d.nl'), bezoek(base), bezoek('https://luchtruim3d.nl', "Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>true})"), bezoek('https://luchtruim3d.nl', weg=True))
+    ok(len(h) == 1 and re.fullmatch(r'https://luchtruim3d\.goatcounter\.com/count\?p=/&rnd=[a-z0-9]{1,6}', h[0][0]), f'telling fout: {[x[0] for x in h]}')
+    ok('referer' not in h[0][1] and 'cookie' not in h[0][1] and not ck, f'er gaat te veel mee: {h[0][1]} {ck}'); ok(not t, 'testpagina telt mee'); ok(not n, "'niet volgen' genegeerd"); ok(len(w) == 1 and not fw and not f, f'teller onbereikbaar geeft een fout: {fw} {f}')
+EXTRA_DET.append(('cookieloze teller (#39)', d_teller))
 
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
