@@ -591,7 +591,8 @@ async def d_banner_rmz(a):
         txt = await a.ev('()=>document.querySelector("#banner .head")?.innerText||""')
         if 'RMZ' in txt: hit = txt; break
     ok(hit is not None, 'RMZ niet actief op gekozen tijd (geen test mogelijk)')
-    ok('📻 Dutch MIL Info 132.350' in hit, f'RMZ-frequentie niet zichtbaar: {hit!r}')
+    ico = await a.ev("()=>[...document.querySelectorAll('#banner .head svg.ic')].some(e=>/^\\s*Dutch MIL Info 132\\.350/.test((e.nextSibling||{}).textContent||'')&&e.getBoundingClientRect().width>8)")  # #81: lijn-icoon in plaats van het radio-emoji
+    ok('Dutch MIL Info 132.350' in hit and ico, f'RMZ-frequentie (met radio-icoon) niet zichtbaar: {hit!r}')
     ok('MHz' not in hit and '▾' not in hit, f'MHz of ▾ in banner: {hit!r}')
     h = await a.ev('()=>{const t=document.querySelector("#banner .head");return [t.scrollHeight,parseFloat(getComputedStyle(t).lineHeight)||18]}')
     ok(h[0] <= h[1] * 1.6 + 2, f'statusregel niet één regel: {h}')
@@ -1007,13 +1008,13 @@ async def d_udp(a):  # #71b (5 dec, AIP ENR 1.2 §3.1a + GEN 2.7): zweef/MLA/MLH
     ok(all(abs(g[0] - w[0]) <= 4 and abs(g[1] - w[1]) <= 4 for g, w in zip(r, want)), f'UDP-berekening wijkt af: {r} vs {want}')
     tag = "([dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=false;v.hudTick();const t=document.getElementById('banner').innerText+' | '+document.getElementById('loc').innerText;v.PAUSED=true;return t}"
     night, day = await a.ev(tag, [2, 2]), await a.ev(tag, [2, 12])
-    ok('BUITEN UDP' in night.upper() and 'buiten UDP' in night.split(' | ')[1], f'zweef om 02:00 zonder melding buiten de UDP: {night[:120]}')
-    ok('BUITEN UDP' not in day.upper(), f'zweef om 12:00 toch BUITEN UDP: {day[:120]}')
+    ok('BUITEN DAGLICHT' in night.upper() and 'buiten daglicht' in night.split(' | ')[1], f'zweef om 02:00 zonder melding buiten de UDP: {night[:120]}')
+    ok('BUITEN DAGLICHT' not in day.upper(), f'zweef om 12:00 toch BUITEN UDP: {day[:120]}')
     # #81 (leerling 6 dec: 'buiten UDP snap ik niet'): tik op 'buiten UDP ⓘ' = uitleg met de AIP-bron
     await a.ev(tag, [2, 2]); await a.ev("()=>document.querySelector('#loc .udpx').click()"); await a.frames(2)
     n = await a.v('v.NOTICE'); ok('GEN 2.7' in n and 'ENR 1.2' in n and 'daglicht' in n, f'tik op buiten UDP geeft geen uitleg: {n[:100]}')
     await a.ev('()=>window.__vfr.setMode("fly","motor")'); await a.frames(2)
-    ok('BUITEN UDP' not in (await a.ev(tag, [2, 2])).upper(), 'motor krijgt de zweef-UDP-melding')
+    ok('BUITEN DAGLICHT' not in (await a.ev(tag, [2, 2])).upper(), 'motor krijgt de zweef-UDP-melding')
 
 async def d_vfr_levels(a):  # #47 (5 dec, AIP ENR 1.7): transitiehoogte VFR 3500 ft (niet 3000): daaronder ft, daarboven FL. Boven 3500 ft kruist VFR op FL055/075/… (koers 000–179°)
     # of FL045/065/… (180–359°); motor in horizontale vlucht op een ander niveau ziet 'VFR: FLxxx/yyy' in de statusregel, op een goed niveau niet; zweef en ballon nooit.
@@ -1056,8 +1057,8 @@ async def d_balloon_aip(a):  # #49b (5 dec, eAIP ENR 1.2 AIRAC 12-2026): ballonr
     await a.hit('#modal [data-ac=balloon]'); await a.frames(3)
     tag = "([dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=false;v.hudTick();const t=document.getElementById('banner').innerText+' | '+document.getElementById('loc').innerText;v.PAUSED=true;return t}"
     night, day = await a.ev(tag, [2, 2]), await a.ev(tag, [2, 12])
-    ok('BUITEN UDP' in night.upper() and 'buiten UDP' in night.split(' | ')[1], f'ballon om 02:00 zonder melding buiten de UDP: {night[:160]}')
-    ok('BUITEN UDP' not in day.upper(), f'ballon om 12:00 toch BUITEN UDP: {day[:120]}')
+    ok('BUITEN DAGLICHT' in night.upper() and 'buiten daglicht' in night.split(' | ')[1], f'ballon om 02:00 zonder melding buiten de UDP: {night[:160]}')
+    ok('BUITEN DAGLICHT' not in day.upper(), f'ballon om 12:00 toch BUITEN UDP: {day[:120]}')
     ok('ballon' in (await a.ev("()=>document.getElementById('timeWhat').innerHTML")).lower(), 'tijdmenu noemt de ballon niet bij de UDP')
     lp = await a.ev('()=>window.__vfr.LAYERS.find(f=>f.ident==="EHEH").lp')
     up = "async()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false;v.keys['arrowup']=true;for(let i=0;i<40&&!v.NOTICE;i++)await new Promise(r=>requestAnimationFrame(r));v.keys['arrowup']=false;v.hudTick();return [v.NOTICE||'',...("+NOTICE_H+")()]}"  # meten in dezelfde stap als de melding (WebKit SE: een aanroep later stond de klaringsbalk er al)
@@ -1199,8 +1200,12 @@ async def d_tilt_long_task(a):  # 28 nov: suite rood 'kantelen niet standaard aa
 
 async def d_tilt_fallback(a):  # geen sensor (desktop-browser op touchscherm, oude telefoon) → na 2,5 s knoppen
     if not a.touch: return
-    await a.hit('#modal [data-ac=motor]'); await a.wait(3200); await a.frames(2)
-    ok(not await a.ev('()=>document.getElementById("optTilt").checked'), 'kantelen blijft aan zonder sensordata')
+    # 26 dec: wachtte vast 3,2 s, maar de app telt alleen rustige tijd na het laadscherm (28 nov); op een trage machine werd de test dan soms rood. Nu wachten op de omschakeling zelf, hooguit 20 s.
+    await a.hit('#modal [data-ac=motor]'); aan = '()=>document.getElementById("optTilt").checked'
+    for _ in range(80):
+        await a.wait(250)
+        if not await a.ev(aan): break
+    await a.frames(2); ok(not await a.ev(aan), 'kantelen blijft aan zonder sensordata')
     ok(await a.visible('#ctrl [data-k=arrowup]'), 'geen knoppen zonder sensordata')
     ok('knoppen' in await a.ev('()=>document.getElementById("tiltNote").textContent'), 'geen uitleg bij terugval naar knoppen')
 
@@ -2687,7 +2692,7 @@ async def d_buttons_free(a):  # #72 (Christian 5 dec, desktop): sondelade over d
 
 async def d_sea(a):  # #74 (Christian 5 dec): Noordzee en Waddenzee ontbraken als water. Zee uit data/zee.txt (Natural Earth 10m, publiek domein).
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
-    r = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,rc=new T.Raycaster(),P={wadden:[5.3,53.25],noordzee:[4.2,52.5],achter_eilanden:[5.3,53.95],ver_noordzee:[2.5,53.0],westerschelde:[3.75,51.42],amsterdam:[4.9,52.37],ijsselmeer:[5.4,52.8],texel:[4.79,53.06]},o={};
+    r = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,rc=new T.Raycaster(),P={wadden:[5.3,53.25],noordzee:[4.2,52.5],achter_eilanden:[5.3,53.95],ver_noordzee:[2.5,53.0],westerschelde:[3.75,51.40],amsterdam:[4.9,52.37],ijsselmeer:[5.4,52.8],texel:[4.79,53.06]},o={};
       for(const k in P){const [x,n]=v.proj(...P[k]);rc.set(new T.Vector3(x,50,-n),new T.Vector3(0,-1,0));o[k]=rc.intersectObjects(v.seaGroup.children,false).length>0;}return o}""")
     ok(r['wadden'] and r['noordzee'] and r['achter_eilanden'] and r['ver_noordzee'] and r['westerschelde'], f'zee ontbreekt (5 dec: ook achter de eilanden en ver op de Noordzee): {r}')
     ok(not r['amsterdam'] and not r['texel'], f'land als zee getekend: {r}')
@@ -5027,7 +5032,7 @@ async def d_notam_sched(a):  # #46 (22 dec): schema (regel D) van een NOTAM. Kla
 async def d_udp_chip(a):  # #81 (Christian 21 dec, A55): de hoogtechip kapte 'buiten UDP ⓘ' af tot 'buiten U…'. Klasse: het tikbare UDP-woord staat er op elke vorm helemaal, met een doel ≥ 24 px, en tikken geeft de uitleg.
     await a.fly('glider'); await a.ev("()=>{const v=window.__vfr;v.CUSTOM={dow:2,min:23*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=true;v.hudTick()}"); await a.frames(4)
     r = await a.ev("()=>{const e=document.querySelector('#loc .udpx'),L=document.getElementById('loc').getBoundingClientRect();if(!e)return null;const q=e.getBoundingClientRect();return [q.left>=L.left-1&&q.right<=L.right+1&&q.top>=L.top-1&&q.bottom<=L.bottom+1,q.height,e.textContent,L.height,L.right<=innerWidth]}")
-    ok(r and r[0] and r[1] >= 14 and 'UDP' in r[2] and r[3] < 90 and r[4], f"'buiten UDP' afgekapt in de hoogtechip: {r}"); await a.shot('udp_chip')
+    ok(r and r[0] and r[1] >= 14 and 'daglicht' in r[2] and r[3] < 90 and r[4], f"'buiten UDP' afgekapt in de hoogtechip: {r}"); await a.shot('udp_chip')
 
 async def d_settings_kept(a):  # #128 (Raquel/Christian 9 dec): weergave bewaren. Klassen: (1) wijzigen → herladen = zelfde; (2) via de voortgangscode naar een leeg apparaat = zelfde; (3) oude code zonder
     # instellingen verandert niets en houdt de voortgang; (4) verborgen luchtruim komt bij een nieuw bezoek altijd terug (gevaren gaan voor); (5) kapotte opslag = standaard, geen fout.
@@ -5191,6 +5196,88 @@ async def d_no_house_water(a):  # Chris 25 dec (PR 218): huizen op de Waal bij N
     ok(not fout, f'huizen of bomen op het water ({len(fout)} van {len(r)} plekken) [plek, km² water, huizen, huizen op water, bomen op water]: {fout}')
 NAT = [['Nijmegen', 5.863, 51.852], ['Arnhem', 5.905, 51.975], ['Rotterdam', 4.49, 51.912], ['Amsterdam', 4.92, 52.385], ['Maastricht', 5.70, 50.85], ['Zwolle', 6.08, 52.51], ['Groningen', 6.57, 53.21], ['Dordrecht', 4.66, 51.82]]
 EXTRA_DET.append(('geen huizen of bomen op het water', d_no_house_water))
+
+async def d_vlieg_tekst(a):  # #171 (spelers 24 dec). Klassen: (1) '✓ VRIJ' naast iets wat je moet doen (hier: transponderplicht), over heel NL; (2) koersband leest als tijdbalk (kale 09 · 12);
+    # (3) een gebiedsnaam die eindigt op een letter die ook een klasse is ('TMA E (E)'); (4) tempo springt na de Eerste vlucht meer dan één stap, maar een eigen keuze blijft.
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""()=>{const v=window.__vfr,o={bad:[],tmz:0};for(let lo=3.6;lo<7;lo+=.1)for(let la=51;la<53.4;la+=.1)for(const al of [900,1400,3000]){const [x,n]=v.proj(lo,la),ins=v.applies(v.featsAt(x,n),al),t=v.status(ins,x,n).tags.join(' ');
+      if(!t.includes('>TMZ<'))continue;o.tmz++;if(t.includes('VRIJ'))o.bad.push([lo.toFixed(1),la.toFixed(1),al]);}
+      o.namen=v.LAYERS.filter(f=>/\\b(TMA|CTA|CTR) [A-G]$/.test(f.name)).map(f=>f.name);
+      const P=CanvasRenderingContext2D.prototype,f0=P.fillText,seen=[],c=document.getElementById('compass');P.fillText=function(t,...q){if(this.canvas===c)seen.push(String(t));return f0.call(this,t,...q)};
+      const h=v.PLANE.hdg;try{for(const k of [0,60,120,180,240,300]){v.PLANE.hdg=k;v.drawCompass();}}finally{P.fillText=f0;v.PLANE.hdg=h;}o.band=[...new Set(seen)].sort();return o}""")
+    ok(r['tmz'] > 50 and not r['bad'], f"'VRIJ' naast TMZ ({r['tmz']} plekken met TMZ): {r['bad'][:5]}")
+    ok(not r['namen'], f"naam eindigt op een letter die ook een klasse is: {r['namen']}")
+    ok(r['band'] == sorted(['N', 'O', 'Z', 'W', '030', '060', '120', '150', '210', '240', '300', '330']), f"koersband: {r['band']}")
+    for eigen in (None, 10):
+        t = await a.ev("""(eigen)=>{const v=window.__vfr;eigen?localStorage.setItem('l3d_tempo',JSON.stringify({glider:eigen})):localStorage.removeItem('l3d_tempo');v.evStart('glider');const t0=v.TEMPO;v.EV.i=v.evStap('glider').length-1;v.EV.st=true;v.EV.p=true;v.NOTICE='';v.PAUSED=false;v.evTick();return [t0,v.TEMPO,!!v.EV]}""", eigen)
+        ok(t == [2, eigen or 5, False], f'tempo na de Eerste vlucht (eigen keuze {eigen}): {t}')
+    await a.ev("()=>localStorage.removeItem('l3d_tempo')")
+EXTRA_DET.append(('vliegtekst: geen VRIJ naast TMZ, koersband, namen, tempo', d_vlieg_tekst))
+
+async def d_sea_city(a):  # #173 (Chris 25 dec): bij Vlissingen lag de zee over het zuiden van de stad (kustlijn Natural Earth ±1 km te grof). Klassen: (1) zee over bebouwing, langs de hele kust:
+    # alleen havenbekkens mogen (die liggen in OSM binnen het haventerrein); (2) andersom: een zeearm die droogvalt, omdat de kustlijn van OSM over de stormvloedkering loopt en de rest uit de watertegels komt.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    zee = [[[tuple(map(float, p.split(','))) for p in r.split()] for r in l.split(';')] for l in open(os.path.join(ROOT, 'data', 'zee.txt'), encoding='utf-8') if l.strip() and l[0] != '#']
+    def dec(c):
+        v = [int(q) for q in c.split(',')]; x, y = v[0], v[1]; P = [(x / 1e4, y / 1e4)]
+        for i in range(2, len(v) - 1, 2): x += v[i]; y += v[i + 1]; P.append((x / 1e4, y / 1e4))
+        return P
+    def raster(P, y):  # snijpunten van een ring met de lijn lat=y
+        return [p[0] + (y - p[1]) * (q[0] - p[0]) / (q[1] - p[1]) for p, q in zip(P, P[1:] + P[:1]) if (p[1] > y) != (q[1] > y)]
+    stad, water = [], []
+    for f in sorted(os.listdir(os.path.join(ROOT, 'data', 'osm-nl'))):
+        if f.endswith('.meta.json') or not f.startswith('nl-'): continue
+        for l in json.load(open(os.path.join(ROOT, 'data', 'osm-nl', f), encoding='utf-8'))['areadata']:
+            k = l.split('|')
+            if k[0] in 'UQ' and k[2].count(',') > 6: (stad if k[0] == 'U' else water).append([dec(c) for c in [k[2]] + (k[3].split(';') if len(k) > 3 and k[3] else []) if c.count(',') > 6])
+    nat, km2, over = {}, .0025 * 68.5 * .0025 * 111.2, 0
+    for y in [51.2 + .0025 * i + .0007 for i in range(960)]:
+        Z = [sorted(x for r in p for x in raster(r, y)) for p in zee]
+        inz = lambda x: any(sum(c < x for c in L) % 2 for L in Z)
+        for i, S in enumerate(stad):
+            X = sorted(x for r in S for x in raster(r, y))
+            for b, e in zip(X[::2], X[1::2]):
+                for j in range(int(b / .0025) + 1, int(e / .0025) + 1):
+                    if inz(j * .0025): nat[i] = nat.get(i, 0) + km2
+    erg = sorted(((round(v, 2), S[0][0]) for i, S in enumerate(stad) for v in [nat.get(i, 0)] if v > 3), reverse=True); over = sum(nat.values())
+    ok(not erg and over < 7, f'zee over bebouwing: samen {over:.1f} km² (havenbekkens: ±4,5), per plek {erg[:6]}')
+    P = {'vlissingen': (3.575, 51.447), 'maasvlakte': (3.988, 51.930), 'eemshaven': (6.80, 53.448)}; N = {'oosterschelde': (3.95, 51.58), 'grevelingen': (3.95, 51.77), 'westerschelde': (3.85, 51.37), 'schelde': (4.31, 51.29), 'waddenzee': (5.2, 53.15), 'eems': (6.95, 53.4), 'dollard': (7.15, 53.28), 'noordzee': (4.0, 52.4)}
+    def nat_op(x, y): return any(sum(c < x for r in p for c in raster(r, y)) % 2 for p in zee + water)
+    ok(not [k for k, q in P.items() if nat_op(*q)], f'land onder water: {[k for k, q in P.items() if nat_op(*q)]}'); ok(all(nat_op(*q) for q in N.values()), f'zeearm droog: {[k for k, q in N.items() if not nat_op(*q)]}')
+    r = await a.ev("""(P)=>{const v=window.__vfr,T=v.THREE,rc=new T.Raycaster();return P.map(p=>{const [x,n]=v.proj(...p);rc.set(new T.Vector3(x,50,-n),new T.Vector3(0,-1,0));return rc.intersectObjects(v.seaGroup.children,false).length>0;})}""", [[3.575, 51.447], [3.6, 51.42]])
+    ok(r == [False, True], f'getekende zee bij Vlissingen [stad, water]: {r}')
+    ok(os.path.getsize(os.path.join(ROOT, 'data', 'zee.txt')) < 60000, 'data/zee.txt te groot voor een telefoon')
+EXTRA_DET.append(('geen zee over de stad, geen droge zeearm (#173)', d_sea_city))
+
+async def d_route_kleuren(a):  # #169 (spelers 24 dec): de lijn is groen, oranje of rood zonder uitleg, en het kniebord zwijgt over een TRA op je lijn. Klassen: (1) legenda = precies de kleuren die getekend zijn;
+    # (2) elk TRA/TSA/R/D-gebied op de lijn staat bij 'vóór vertrek checken', en zonder zo'n gebied staat die regel er niet; (3) alles past in de lade.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); gezien = set()
+    tra = await a.ev("()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.layer==='TRA'&&f.lo<=2000&&f.hi>=2500&&v.inNL(...f.lp))||v.LAYERS.find(f=>['TRA','TSA','R'].includes(f.layer)&&f.lo<=3000&&f.hi>=1500&&v.inNL(...f.lp));if(!f)return null;const g=(x,n)=>{const a=v.proj(5,52),b=v.proj(6,53);return [5+(x-a[0])/(b[0]-a[0]),52+(n-a[1])/(b[1]-a[1])]};const [x,n]=f.lp;return [[g(x-6,n),g(x+6,n)],Math.max(1000,Math.ceil(f.lo/500)*500+500)]}")
+    ok(tra, 'geen TRA, TSA of R gevonden om door te vliegen')
+    for p, alt in (tra, ([[4.7, 51.7], [5.06, 51.42]], 1000), ([[4.776, 51.572], [5.86, 51.84]], 2000), ([[6.33, 52.4], [6.36, 52.42]], 1500), ([[5.2, 51.72], [5.75, 51.72]], 3000)):
+        r = await a.ev("""([p,alt])=>{const v=window.__vfr;v.rbClose();v.RB.alt2=null;v.RB.alt=alt;v.RB.ac='motor';v.RB.pts=p.map(q=>v.proj(...q));v.rbShow();
+          const rgb=c=>{const h=c.getHexString();return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)).join()},L=new Set(v.RB.objs.filter(m=>m.renderOrder===1601&&!m.userData.grond).map(m=>rgb(m.material.color)));
+          const q=[...document.querySelectorAll('#rb .gleg i')].map(e=>getComputedStyle(e).backgroundColor.replace(/[^0-9,]/g,'')),rb=document.getElementById('rb'),o={lijn:[...L].sort(),leg:q.sort()};
+          o.over=[...rb.querySelectorAll('.gleg,.gnav')].filter(e=>e.offsetParent).some(e=>{const a=e.getBoundingClientRect(),b=rb.getBoundingClientRect();return a.bottom>b.bottom+1||a.right>b.right+1});
+          o.zicht=[...rb.querySelectorAll('.gleg span')].filter(e=>{if(!e.offsetParent)return false;const a=e.getBoundingClientRect(),h=document.elementFromPoint(a.left+a.width/2,a.top+a.height/2);return h&&(h===e||e.contains(h))}).length;o.deel=rb.getBoundingClientRect().height/innerHeight;
+          o.mil=[...new Set(v.RB.res.items.filter(i=>i.kind==='warn'&&i.f&&['TRA','TSA','R','D'].includes(i.f.layer)).map(i=>i.f.ident))];v.gGoto(v.G.S.length,true);const e=rb.querySelector('.gvoor');o.voor=e?e.innerText:'';const gb=rb.querySelector('.gbody').getBoundingClientRect(),nv=rb.querySelector('.gnav').getBoundingClientRect();o.weg=[...rb.querySelectorAll('.gvoor,.gkn')].filter(q=>{const z=q.getBoundingClientRect();return z.height<8||z.bottom>gb.bottom+1||z.bottom>nv.top+1||z.top<gb.top-1}).map(q=>q.className+': '+q.textContent.slice(0,40));o.deel2=rb.getBoundingClientRect().height/innerHeight;return o}""", [p, alt])
+        ok(r['lijn'] == r['leg'], f'legenda {r["leg"]} is niet wat er getekend is {r["lijn"]} ({p})'); ok(not r['over'], f'lade loopt over: {p}')
+        ok(a.form == 'p7l' or r['zicht'] == len(r['leg']), f'legenda niet te zien op {a.form}: {r["zicht"]} van {len(r["leg"])}'); ok(a.form in ('desk', 'p7l') or r['deel'] <= .334, f'lade te hoog: {r["deel"]:.2f}')
+        ok(not r['weg'], f"eindkaart: regel afgekapt of onzichtbaar op {a.form}: {r['weg']} ({p})"); ok(a.form in ('desk', 'p7l') or r['deel2'] <= .334, f"eindkaart te hoog: {r['deel2']:.2f}")
+        ok(bool(r['mil']) == bool(r['voor']) and all(m in r['voor'] for m in r['mil'][:4]), f"vóór vertrek checken klopt niet: {r['mil']} / {r['voor']!r}"); gezien.add(bool(r['mil'])); await a.shot(f'route_kleuren_{alt}')
+    ok(gezien == {True, False}, f'routes te eenzijdig: {gezien}')
+EXTRA_DET.append(('route: legenda en vóór vertrek checken (#169)', d_route_kleuren))
+
+async def d_hud_iconen(a):  # #81 (testpanel 6 dec: 'mix van emoji en lijn-iconen'). Klasse: geen enkele melding, taak, status of knop in het vliegscherm toont nog een gekleurde emoji; de tekst zelf gaat niet verloren.
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""async()=>{const v=window.__vfr,re=/(?=[^\\u2713\\u2715\\u25b6\\u2B05-\\u2B07\\u27A1\\u275A\\u2B50\\u2605\\u2606])[\\u{1F300}-\\u{1FAFF}\\u2600-\\u27BF\\u23E9-\\u23EC\\u23EF]/u,bad=[];let n=0;
+      const b=document.getElementById('banner'),kijk=w=>{n++;const t=document.getElementById('ctrl').textContent+b.textContent,m=t.match(re);if(m)bad.push(w+': '+m[0]+' in '+t.slice(Math.max(0,m.index-15),m.index+25))};
+      const src=await(await fetch('index.html')).text(),E=new Set();for(const m of src.matchAll(/NOTICE=[^\\n]{0,40}?[`'](\\p{Extended_Pictographic})/gu))E.add(m[1]);
+      for(const e of E){v.NOTICE=e+' <b>Proef</b> met tekst';v.PAUSED=true;v.hudTick();kijk('melding '+e);if(!b.textContent.includes('Proef met tekst'))bad.push('tekst weg bij '+e);}
+      v.NOTICE='';v.PAUSED=false;for(const [lo,la,al] of [[4.76,52.31,900],[5.38,51.45,900],[5.70,51.66,900],[5.3,51.63,900],[4.3,52.6,2000],[6.9,52.28,900],[5.0,52.0,1400]]){const [x,n]=v.proj(lo,la);Object.assign(v.PLANE,{x,n,alt:al});v.NOTICE='';v.hudTick();v.NOTICE='';v.hudTick();kijk('status '+lo+','+la);}
+      v.PAUSED=true;return {bad,n,soort:E.size,svg:document.querySelectorAll('#ctrl svg').length}}""")
+    ok(not r['bad'], f"emoji in het vliegscherm: {r['bad'][:5]}"); ok(r['soort'] >= 8 and r['n'] >= 15 and r['svg'] >= 3, f'test ziet te weinig: {r}')
+EXTRA_DET.append(('vliegscherm: één icoonstijl (#81)', d_hud_iconen))
 
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
