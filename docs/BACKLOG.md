@@ -43,7 +43,7 @@
 ### Epic — UI: less is more
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. Vangnet: d_vlieg_tekst. (spelers 24 dec)
-- **#81** · 2 SP · **Speelronde 26 dec: rest** — open: geen zoekveld voor een plaats (3 van 4 zochten Volkel met schuiven en zoomen); beginbeeld van de kaart is druk (2 van 4); toestel staat in de routeplanner op Motor, ook voor een zweefvlieger (2 van 4). Eerst varianten (UX-TESTEN). Vangnet: d_iconen_overal, d_route_rust. (speelronde 26 dec)
+- **#81** · 1 SP · **Speelronde 26 dec: rest** — open: beginbeeld van de kaart is druk (2 van 4); toestel staat in de routeplanner op Motor, ook voor een zweefvlieger (2 van 4). Eerst varianten (UX-TESTEN). Vangnet: d_iconen_overal, d_route_rust, d_zoek. (speelronde 26 dec)
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
 ### Epic — UX-flow en spel

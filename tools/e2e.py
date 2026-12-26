@@ -5319,6 +5319,31 @@ async def d_route_rust(a):  # speelronde 26 dec: tijdens de briefing (kiezen, ov
     if a.form in ('p7', 'se'): ok(all(all(x[1:]) for x in b), f'bovenbalk zonder leesbaar woord of buiten beeld: {b}')
 EXTRA_DET.append(('briefing rustig, bovenbalk met woorden (speelronde 26 dec)', d_route_rust))
 
+async def d_zoek(a):  # #81 (speelronde 26 dec, 3 van 4): Volkel vond je alleen met schuiven en zoomen. Klassen: (1) wat mensen typen (zonder hoofdletters, streepjes, apostrof; halve naam; ICAO) geeft bovenaan de goede plek; (2) elke plaats en elk veld is te vinden;
+    # (3) kiezen zet de sonde precies daar en in beeld, met toetsenbord en met een tik; (4) route plannen kan helemaal met zoeken; (5) niets gaat naar buiten; (6) past boven het toetsenbord, knoppen >= 44 px, Esc en een tik ernaast sluiten.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    r = await a.ev("""()=>{const v=window.__vfr,f=v.zoek,eerste=q=>(f(q)[0]||{}).nm,o={};for(const q of ['volkel','VOLKEL','EHVK','den bosch','s hertogenbosch',"'s-hertogenbosch",'nijm','breda','terlet','bergen op zoom','zzzz','<b>'])o[q]=eerste(q)||null;
+      const mis=[];for(const l of v.DATA.plaatsen.split('\\n')){if(!l||l[0]==='#')continue;const [nm,lo,la]=l.split('|'),[x,n]=v.proj(+lo,+la);if(!f(nm,60).some(t=>Math.hypot(t.x-x,t.n-n)<.01))mis.push(nm);}return {o,mis:mis.slice(0,8),n:mis.length}}""")
+    w = {'volkel': 'Vliegveld Volkel', 'VOLKEL': 'Vliegveld Volkel', 'EHVK': 'Vliegveld Volkel', 'den bosch': "'s-Hertogenbosch", 's hertogenbosch': "'s-Hertogenbosch", "'s-hertogenbosch": "'s-Hertogenbosch", 'nijm': 'Nijmegen', 'breda': 'Breda', 'terlet': 'Zweefveld Terlet', 'bergen op zoom': 'Bergen op Zoom', 'zzzz': None, '<b>': r['o']['<b>']}
+    fout = {k: (r['o'][k], x) for k, x in w.items() if r['o'][k] != x and not (k == 'terlet' and 'Terlet' in (r['o'][k] or ''))}
+    ok(not fout, f'verkeerde eerste treffer: {fout}'); ok(not r['n'], f"{r['n']} plaatsen niet te vinden: {r['mis']}")
+    req = []; a.pg.on('request', lambda q: req.append(q.url))
+    await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.3745,51.4501);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await a.frames(2); await a.hit('#zkOpen'); await a.frames(2)
+    ok(await a.ev("()=>document.activeElement.id") == 'zkIn', 'cursor staat niet in het zoekveld'); await a.pg.keyboard.type('volk'); await a.frames(2)
+    q = await a.ev("()=>{const z=document.getElementById('zoekvak').getBoundingClientRect();return {t:z.top,l:z.left,r:z.right<=innerWidth,laag:[...document.querySelectorAll('#zkLijst button,#zkIn,#zkX')].map(e=>e.getBoundingClientRect()).filter(b=>b.height<43.5).length,mis:[...document.querySelectorAll('#zkLijst button,#zkIn,#zkX')].filter(e=>{const b=e.getBoundingClientRect(),h=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return !(h&&(h===e||e.contains(h)))}).map(e=>e.id||e.textContent),n:document.querySelectorAll('#zkLijst button').length,b1:document.querySelector('#zkLijst button').getBoundingClientRect().bottom/innerHeight}}")
+    ok(q['t'] >= 0 and q['l'] >= 0 and q['r'] and not q['laag'] and not q['mis'] and 1 <= q['n'] <= 6 and q['b1'] < (.6 if a.form == 'p7l' else .5), f'zoekvak past niet: {q}'); await a.shot('zoek')
+    await a.pg.keyboard.press('Enter'); await a.wait(1200); await a.settle(); await a.frames(4)
+    q = await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.7078,51.6572),p=new v.THREE.Vector3(v.PROBE.x,0,-v.PROBE.n).project(v.camera);return {d:Math.hypot(v.PROBE.x-x,v.PROBE.n-n),X:Math.abs(p.x)<.95&&Math.abs(p.y)<.95&&p.z<1,dicht:document.getElementById('zoekvak').classList.contains('hidden'),t:document.getElementById('info').innerText}}")
+    ok(q['d'] < .1 and q['X'] and q['dicht'] and 'klaring' in q['t'].lower() and 'Sonde: Vliegveld Volkel' in q['t'], f'na zoeken staat de sonde niet op Volkel: {q}')
+    await a.hit('#zkOpen'); await a.frames(2); await a.pg.keyboard.press('Escape'); await a.frames(1); ok(await a.ev("()=>document.getElementById('zoekvak').classList.contains('hidden')&&document.getElementById('info').style.display==='block'"), 'Esc sluit niet alleen het zoekvak')
+    await a.ev("()=>window.__vfr.rbStart()"); await a.wait(400); await a.frames(3)
+    for nm in ('Breda', 'Nijmegen'):
+        await a.hit('#rbZoek'); await a.frames(1); await a.pg.keyboard.type(nm); await a.frames(1); await a.hit('#zkLijst button'); await a.wait(1000); await a.settle(); await a.frames(3)
+    ok(await a.v('v.RB.pts.length') == 2 and await a.v('v.RB.pick'), 'route kiezen met zoeken geeft geen twee punten'); await a.hit('#rbDone'); await a.frames(4)
+    d = await a.ev("()=>{const v=window.__vfr;return [[4.776,51.5866],[5.8637,51.8475]].map((p,i)=>{const [x,n]=v.proj(...p);return Math.hypot(v.RB.pts[i][0]-x,v.RB.pts[i][1]-n)})}"); ok(max(d) < 4, f'route begint of eindigt niet bij de gezochte plaats: {d} km')
+    ok(not [u for u in req if any(t in u.lower() for t in ('volk', 'breda', 'nijmegen'))], f'zoekopdracht gaat naar buiten: {req[:4]}')
+EXTRA_DET.append(('zoeken op plaats of vliegveld (#81)', d_zoek))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
