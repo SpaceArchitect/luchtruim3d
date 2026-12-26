@@ -64,7 +64,7 @@
   #rbTop{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;max-width:calc(100vw - 16px);z-index:9}
   #rbTop .vchip{display:block;background:var(--panel);border-radius:22px;padding:0 14px;line-height:40px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #rbTop .vchip .ed{color:#8a3c00;font-weight:600}#rbTop .xsbtn{margin:0;min-width:44px;min-height:44px;border-radius:22px;flex:none;display:grid;place-items:center;padding:0}
-  .ic{width:20px;height:20px;flex:none;vertical-align:-4px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.ic.li{width:1.2em;height:1.2em;vertical-align:-.25em}#tSlow .ic,#tFast .ic,#btnLoop .ic{width:22px;height:22px;display:block;margin:0 auto}
+  .ic{width:20px;height:20px;flex:none;vertical-align:-4px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.xsbtn>.ic.li{margin-right:.4em}.ic.li{width:1.2em;height:1.2em;vertical-align:-.25em}#tSlow .ic,#tFast .ic,#btnLoop .ic{width:22px;height:22px;display:block;margin:0 auto}
   #rb{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(420px,calc(100vw - 24px));max-height:min(400px,56vh);background:var(--panel);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column;z-index:8;transition:opacity .2s}
   #rb.flying{opacity:0;pointer-events:none;transition:none}#rb{transition:none!important}/* #130 (Christian 10 dec): tijdens het meevliegen weg, bij de stop meteen midden-onder (niet vervagen → scherp) */@media (prefers-reduced-motion:reduce){#rb{transition:none}}
   #rb .gband{display:flex;gap:10px;align-items:center;background:var(--c);color:var(--t);padding:8px 12px;min-height:52px}
@@ -397,7 +397,7 @@ body.sondeV:not(.flying) #tape{display:none}
 "app/regels":"./js/regels.js?v=57af2a9b",
 "app/gebied":"./js/gebied.js?v=392177ff",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
-"app/iconen":"./js/iconen.js?v=259745f3",
+"app/iconen":"./js/iconen.js?v=e3b1e78f",
 "app/vlucht":"./js/vlucht.js?v=983f018e",
 "app/grondglsl":"./js/grondglsl.js?v=cf09ea2c",
 "app/vormen":"./js/vormen.js?v=0686089d",
@@ -1030,7 +1030,7 @@ function showInfo(fs,hs=[],tapped=false,hgTop=false){
   const box=$('info');box.classList.remove('mini');/* Christian 28 nov: sonde-lade 'mini' uit de kaart bleef staan → in de vliegmodus alleen ✕ zichtbaar */box.scrollTop=0;box.innerHTML='<button class="close">✕</button><div class="note">'+(tapped&&fs.length+hs.length>1?'Aangetikt, daaronder de rest langs de kijklijn (hoog → laag):':'Langs deze kijklijn, van hoog naar laag:')+'</div>'+(F=>hgTop||!F.length||!tapped?hs.map(hgItem).join('')+F.join(''):F[0]+hs.map(hgItem).join('')+F.slice(1).join(''))(fs.map(f=>`<div class="item" style="border-left-color:${f.color}"><h4>${f.name}</h4>
   <div class="lim">${f.layer}${f.cls?' · klasse '+f.cls:''} · ${f.loTxt} – ${f.hiTxt}</div>
   <p>${(()=>{const t=TYPE_TXT[typeKey(f)]||'',au=aupTxt(f);return au?(/weet deze app niet/.test(t)?t.replace(/Of het nu actief is, weet deze app niet\.\s*/,''):t)+' <b>'+au+'</b>':t;})()}</p>${CLS_TXT[f.cls]&&['CTR','TMA','CTA'].includes(f.layer)?`<p>${CLS_TXT[f.cls]}</p>`:''}${aipP(f)}</div>`))+'<p class="note">Vereenvoudigd. Controleer altijd de AIP en NOTAMs.</p>';
-  box.style.display='block';infoBelowHeader();box.querySelector('.close').onclick=closeInfo;}
+  lijnVast(box);box.style.display='block';infoBelowHeader();box.querySelector('.close').onclick=closeInfo;}
 
 // ---------- HERKENNINGSPUNTEN (variant C) ----------
 const OSM=DATA.osm.trim().split('\n').map(l=>l.split('|'));
@@ -2239,6 +2239,9 @@ function misAgain(){if(MISSION&&!MISSION.day&&/↻ Opnieuw/.test(NOTICE))PLAY_RE
 function newTask(){const st=randomStart(ACTYPE);if(st.pending){TASK='';GOAL=null;PAUSED=true;NOTICE=GEN_WAIT;hudTick();return;}if(TILT)TILT.hist=[];/* geen koers/hoogte van de vorige opdracht terugzetten */Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg,bank:0,pitch:0,vs:0,heat:0});ST0=[st.x,st.n];/* #161 */WARNED.clear();FAILS.clear();CLR.clear();REFUSED.clear();REFW.clear();
   TASK=st.task||'';GOAL=st.task?{...LASTGOAL}:null;PAUSED=true;NOTICE=(st.task?`🎯 ${st.task}<br>`:'')+'<small>▶ = start</small>';chase(0,true);hudTick();}
 function setHTML(el,h){if(el.__last!==h){el.__last=h;el.innerHTML=h;}}
+/* #81: vaste teksten in de pagina (bovenbalk, ⚙, quiz, startscherm); wat later wordt geschreven gaat zelf door lijn() */
+function lijnVast(root){const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];while(W.nextNode())L.push(W.currentNode);for(const t of L){if(!t.data.trim())continue;const h=t.data.replace(/&/g,'&amp;').replace(/</g,'&lt;'),q=lijn(h);if(q!==h){const e=document.createElement('template');e.innerHTML=q;t.replaceWith(e.content);}}}
+for(const e of document.querySelectorAll('header,#panel,#quiz,#modal,#relaxChip,#stillHint'))lijnVast(e);
 $('tSlow').innerHTML=ico('slow')+'<small>trager</small>';$('tFast').innerHTML=ico('fast')+'<small>sneller</small>';$('btnLoop').innerHTML=ico('again')+'<small>looping</small>';/* #81 */
 let PROBE_PEND=false;function probeTask(){PROBE_PEND=false;let t=null,hd=PLANE.hdg;const hs=ACTYPE==='balloon'?[(windAt(Math.max(300,PLANE.alt)).from+180)%360]:[0,45,90,135,180,225,270,315];for(const h of hs){t=pickTask(PLANE.x,PLANE.n,h,ACTYPE);if(t){hd=h;break;}}/* S1b panel (Fatima): ook vanaf de sonde een opdracht */
   TASK=t&&!RELAX?t:'';GOAL=TASK?{...LASTGOAL}:null;PLANE.hdg=hd;if(TASK){PAUSED=true;NOTICE=`🎯 ${t}<br><small>▶ = start</small>`;chase(0,true);}}
@@ -2356,7 +2359,7 @@ document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dat
   try{$('optNight').checked=localStorage.getItem('l3d_nacht')==='1';}catch(_){}document.body.classList.toggle('night',$('optNight').checked);
   $('optNight').onchange=e=>{document.body.classList.toggle('night',e.target.checked);try{localStorage.setItem('l3d_nacht',e.target.checked?'1':'0')}catch(_){}};
   /* leren: drie knoppen naast elkaar, 'Les maken' nu vindbaar */
-  const lr=document.createElement('div');lr.className='qbtns leren';for(const [id,t] of [['btnTour','🎬 Rondleiding'],['btnQuiz','❓ Waar ben ik?'],['btnLesMk','🎓 Les maken']]){$(id).textContent=t;$(id).classList.remove('xsbtn');lr.append($(id));}
+  const lr=document.createElement('div');lr.className='qbtns leren';for(const [id,t] of [['btnTour','🎬 Rondleiding'],['btnQuiz','❓ Waar ben ik?'],['btnLesMk','🎓 Les maken']]){$(id).innerHTML=lijn(t);$(id).classList.remove('xsbtn');lr.append($(id));}
   q.append(sec('Leren',lr));
   /* testronde 9 dec (4 testers, WCAG): uitleg korter, toetsenbordtips alleen met muis, Leren op één regel, Lezen naast elkaar, Relaxmodus bij Luchtruim */
   const notes=[...q.querySelectorAll('.flysec .note')];notes[0].textContent='×1 = echte snelheid.';notes[1].classList.add('kbOnly');
@@ -2602,14 +2605,14 @@ function showProbe(){if(MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(selected|
    ${obNear(PROBE.x,PROBE.n,1,0).slice(0,2).map(o=>`<div class="hgnote">${obBlok(o,'Binnen 1 km')}<p><a class="aipl" target="_blank" rel="noopener" href="${aipRef('OB'+o.id,'OB').url}">AIP ${aipRef('OB'+o.id,'OB').lbl} ↗</a></p></div>`).join('')}
    ${notamHere(PROBE.x,PROBE.n)}`;
   const box=$('info');
-  box.innerHTML=`<button class="close" aria-label="Sluiten">✕</button><h4 class="ptitle">Sonde: ${PROBE.name}</h4>
+  box.innerHTML=lijn(`<button class="close" aria-label="Sluiten">✕</button><h4 class="ptitle">Sonde: ${PROBE.name}</h4>
    <div class="free ${fl.cls}">${fl.txt}</div>${SONDE_V?'':EX}
    ${SONDE_V?'':PB}
    <div class="note">${SONDE_V?'Wat geldt er op welke hoogte? Hoogtes in ft AMSL. Tik op een laag voor uitleg.':'Alle luchtruimen boven deze plek, van laag naar hoog. Hoogtes in ft AMSL; FL bij 1013 hPa. Tik op een regel voor uitleg.'}</div>`+
    (SONDE_V&&inNL(PROBE.x,PROBE.n)?lagenHtml(col):col.length?col.map(f=>sondeKort(f,col)).join('')+(col.some(f=>f.layer==='TRA'||f.layer==='TSA')?`<details class="note trats"><summary>Wat is TRA/TSA?</summary><p>${TYPE_TXT.TRA.replace(/^Tijdelijk gereserveerd gebied \(militair\)\. /,'')}</p></details>`:''):'')+
    (col.length||SONDE_V&&inNL(PROBE.x,PROBE.n)?'':(inNL(PROBE.x,PROBE.n)?'<p>Hier ligt geen bijzonder luchtruim: klasse G.</p>':'<p>Buiten Nederland staat de luchtruimindeling (nog) niet in deze app. Kijk in de AIP van dat land.</p>'))+
    (false&&ovl.length?`<details class="ovl"><summary>Overlap: welke geldt?</summary><p>${[...new Set(ovl)].slice(0,4).join('<br>')}</p><p class="note">Vereenvoudigd: een CTR gaat voor, daarna het kleinste (meest lokale) gebied. Check de AIP.</p></details>`:'')+
-   (SONDE_V?EX+PB:'')+`<p class="note">Tijdstip: ${TIMELABEL.replace(/^nu:\s*/,'')}. Bron: eAIP LVNL AIRAC ${AIRAC.nr}. Vereenvoudigd; controleer altijd de AIP en NOTAMs.</p><p class="fbline"><a class="fb" target="_blank" rel="noopener" href="${fbUrl('sonde')}">💬 Klopt dit niet? Meld het</a></p>`;
+   (SONDE_V?EX+PB:'')+`<p class="note">Tijdstip: ${TIMELABEL.replace(/^nu:\s*/,'')}. Bron: eAIP LVNL AIRAC ${AIRAC.nr}. Vereenvoudigd; controleer altijd de AIP en NOTAMs.</p><p class="fbline"><a class="fb" target="_blank" rel="noopener" href="${fbUrl('sonde')}">💬 Klopt dit niet? Meld het</a></p>`);
   /* de laag bij de grond is voor jou het belangrijkst: die moet meteen in beeld */const naarGrond=()=>{const e=box.querySelector('.lgn');if(e){const o=e.getBoundingClientRect().bottom-box.getBoundingClientRect().bottom+6;if(o>0)box.scrollTop+=o;}};
   const MOB=matchMedia('(max-width:700px),(max-height:500px)').matches;// mobiel: elke nieuwe sondeplek start ingeklapt tot één regel (Christian 14 nov)
   box.classList.toggle('mini',MOB);const fr=box.querySelector('.free');
@@ -2850,7 +2853,7 @@ const TOUR=[
 ];
 let TI_=-1;
 function tourGo(i){TI_=i;const st=TOUR[i];if(!st){tourStop();if(isNieuw()&&!startGet().v)openChooser('ev');return;}const f=st.id?LAYERS.find(g=>g.ident===st.id):null;if(st.id&&!f){tourGo(i+1);return;}
-  $('tourTxt').innerHTML=st.txt(f)+`<br><small>${i+1}/${TOUR.length} · vereenvoudigd, de AIP is leidend</small>`;const evN=i===TOUR.length-1&&isNieuw()&&!startGet().v;if(i===TOUR.length-1)startSet('r');$('tourNext').textContent=evN?'Eerste vlucht ▶':i===TOUR.length-1?'Klaar ✓':'Volgende ▶';
+  $('tourTxt').innerHTML=lijn(st.txt(f))+`<br><small>${i+1}/${TOUR.length} · vereenvoudigd, de AIP is leidend</small>`;const evN=i===TOUR.length-1&&isNieuw()&&!startGet().v;if(i===TOUR.length-1)startSet('r');$('tourNext').textContent=evN?'Eerste vlucht ▶':i===TOUR.length-1?'Klaar ✓':'Volgende ▶';
   let cam=st.cam?st.cam():null;if(f){const [x,n]=f.lp,top=Math.min(f.hi,CAP)*FT*EXAG,d=Math.max(8,Math.sqrt(Math.abs(area(f.rings[0]||[[0,0]])))*1.3);cam=[[x-d*.55,Math.max(top*1.6,d*.75),-(n-d)],[x,top*.35,-n]];}
   selected=f||null;TOUR_F=f||null;update();if(cam)tweenCam(new THREE.Vector3(...cam[0]),new THREE.Vector3(...cam[1]),1400);}
 function tourStart(){if(MODE!=='map')setMode('map');oneMenu('tour');$('info').style.display='none';$('tour').classList.remove('hidden');document.body.classList.add('xsopen');tourGo(0);}
@@ -2951,7 +2954,7 @@ function qzDot(q){if(!QZ.dot){QZ.dot=new THREE.Mesh(new THREE.SphereGeometry(.3,
   const y=Math.max(.3,q.alt*FT*EXAG),top=q.alt>0?y:CAP*FT*EXAG;QZ.dot.position.set(q.x,y,-q.n);QZ.dot.visible=true;QZ.stick.scale.y=top;QZ.stick.position.set(q.x,top/2,-q.n);QZ.stick.visible=true;}
 function qzShow(){const q=QZ.qs[QZ.i];QZ.answered=false;setRelax(true);$('relaxChip').style.display='none';qzDot(q);
   $('quizTxt').innerHTML=`<small>${QZ.les?'Vraag':'Niveau '+QZ.lvl+' · vraag'} ${QZ.i+1}/${QZ.qs.length} · ${q.place} · ${TIMELABEL.replace(/^nu:\s*/,'')}</small><br>${q.ask}`;
-  $('quizOpts').innerHTML=q.opts.map((o,k)=>`<button class="qopt" data-k="${k}">${o}</button>`).join('');$('quizNext').hidden=true;$('quizWhy').innerHTML='';lesTop();
+  $('quizOpts').innerHTML=q.opts.map((o,k)=>`<button class="qopt" data-k="${k}">${lijn(o)}</button>`).join('');$('quizNext').hidden=true;$('quizWhy').innerHTML='';lesTop();
   /* Christian 4 dec ('sonde kwijt'): de stip moet in het vrije stuk tussen de knoppen bovenin en de quizkaart staan. Camera schuift evenwijdig aan het beeld
      (zelfde kijkrichting) zodat de stip daar midden in valt, op elke schermvorm. */
   const d=innerWidth<=700?15:11,top=Math.max(q.alt,1500)*FT*EXAG,P=QZ.dot.position.clone(),p1=new THREE.Vector3(q.x-d*.55,Math.max(top*1.8,d*.8),-(q.n-d)),
@@ -2966,7 +2969,7 @@ function qzAnswer(k){if(!QZ||QZ.answered)return;const q=QZ.qs[QZ.i],pick=q.opts[
   {const w=$('quizWhy').querySelector('.free').getBoundingClientRect(),n=$('quizNext').getBoundingClientRect(),over=w.bottom-n.top;if(over>0&&w.right>n.left)$('quiz').scrollTop+=over+2;}/* 25 dec: bij een lange vraag schoof de plakkende knop over de uitleg */}
 function qzNext(){if(!QZ)return;if(!QZ.answered)return;QZ.i++;if(QZ.i<QZ.qs.length){qzShow();return;}if(QZ.les){lesEnd();return;}
   let m={};try{m=JSON.parse(localStorage.getItem('l3d_quiz'))||{};}catch(_){}m.best=Math.max(m.best||0,QZ.score);m.rounds=(m.rounds||0)+1;const up=QZ.score>=QZ_PASS&&QZ.lvl<3;m.lvl=up?QZ.lvl+1:QZ.lvl;try{localStorage.setItem('l3d_quiz',JSON.stringify(m));}catch(_){}
-  QZ.done=true;if(QZ.dot){QZ.dot.visible=QZ.stick.visible=false;}$('quizTxt').innerHTML=`<b>${QZ.score} van ${QZ.qs.length} goed.</b> Beste score: ${m.best}.<br>${up?`🎉 ${QZ_LV[QZ.lvl]} vrijgespeeld.`:QZ.lvl<3?`Haal ${QZ_PASS} goed voor het volgende niveau.`:'Hoogste niveau.'}`;$('quizOpts').innerHTML='<button class="qopt" id="quizAgain">Nog een ronde</button>';$('quizWhy').innerHTML='';$('quizNext').hidden=false;$('quizNext').textContent='Klaar ✓';
+  QZ.done=true;if(QZ.dot){QZ.dot.visible=QZ.stick.visible=false;}$('quizTxt').innerHTML=`<b>${QZ.score} van ${QZ.qs.length} goed.</b> Beste score: ${m.best}.<br>${up?`${ico('ok','li')} ${QZ_LV[QZ.lvl]} vrijgespeeld.`:QZ.lvl<3?`Haal ${QZ_PASS} goed voor het volgende niveau.`:'Hoogste niveau.'}`;$('quizOpts').innerHTML='<button class="qopt" id="quizAgain">Nog een ronde</button>';$('quizWhy').innerHTML='';$('quizNext').hidden=false;$('quizNext').textContent='Klaar ✓';
   $('quizAgain').onclick=qzStart;}
 function qzStop(){if(!QZ)return;const r=QZ.relax0,les=QZ.les;if(QZ.dot){scene.remove(QZ.dot,QZ.stick);QZ.dot.geometry.dispose();QZ.stick.geometry.dispose();QZ.dot.material.dispose();QZ.stick.material.dispose();}
   QZ=null;$('quiz').classList.add('hidden');document.body.classList.remove('quiz');setRelax(r);if(les)lesRestore(les);}
@@ -3008,7 +3011,7 @@ function lesTop(){const les=QZ&&QZ.les&&QZ.qs.length,end=!!(les&&QZ.done),on=!!(
 function lesResultText(){const L=QZ.les.L,R=QZ.les.res;return `Les${L.name?' "'+L.name+'"':''} op luchtruim3d.nl: ${QZ.score} van ${QZ.qs.length} goed\n`+QZ.qs.map((q,i)=>`${i+1}. ${R[i]?'goed':'fout'} · ${q.place} · ${LES_KTXT[q.kind]}`).join('\n');}
 function lesShare(b){const t=lesResultText(),done=()=>{b.textContent='Gekopieerd ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Deel uitslag';},2000);},copy=()=>{try{navigator.clipboard.writeText(t).then(done,()=>prompt('Uitslag',t));}catch(_){prompt('Uitslag',t);}};
   if(navigator.share&&!E2E)navigator.share({text:t}).catch(e=>{if(e&&e.name!=='AbortError')copy();});else copy();}
-function lesRestore(les){lesTop();$('quiz').classList.remove('lesend','les');$('quiz').querySelector('.tourbtns span').innerHTML='';$('quiz').setAttribute('aria-label','Waar ben ik?');$('quiz').querySelector('.qtop span').textContent='❓ Waar ben ik?';if(TIMEMODE!==les.time0.m||CUSTOM!==les.time0.c){CUSTOM=les.time0.c;TIMEMODE=les.time0.m;applyTime();}}
+function lesRestore(les){lesTop();$('quiz').classList.remove('lesend','les');$('quiz').querySelector('.tourbtns span').innerHTML='';$('quiz').setAttribute('aria-label','Waar ben ik?');$('quiz').querySelector('.qtop span').innerHTML=lijn('❓ Waar ben ik?');if(TIMEMODE!==les.time0.m||CUSTOM!==les.time0.c){CUSTOM=les.time0.c;TIMEMODE=les.time0.m;applyTime();}}
 // ---------- LES-LINK deel 2: les maken (Boyd 8 dec; docs/ONTWERP-les-link.md) ----------
 // De instructeur tikt plekken aan op de kaart en kiest per plek een hoogte en een soort vraag. De kaart toont wat de leerling te zien krijgt en wat de sonde
 // als goed antwoord geeft (zelfde qzAsk). Er wordt niets verstuurd.

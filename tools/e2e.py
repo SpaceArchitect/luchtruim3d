@@ -5278,6 +5278,19 @@ async def d_hud_iconen(a):  # #81 (testpanel 6 dec: 'mix van emoji en lijn-icone
     ok(not r['bad'], f"emoji in het vliegscherm: {r['bad'][:5]}"); ok(r['soort'] >= 8 and r['n'] >= 15 and r['svg'] >= 3, f'test ziet te weinig: {r}')
 EXTRA_DET.append(('vliegscherm: één icoonstijl (#81)', d_hud_iconen))
 
+async def d_iconen_overal(a):  # #81 (26 dec): ook buiten het vliegscherm één icoonstijl. Klasse: elk menu en elke kaart (start, bovenbalk, ⚙ helemaal open, sonde op verschillende plekken, aangetikt gebied, quiz, rondleiding) zonder gekleurde emoji.
+    # Bewust niet: labels van herkenningspunten en terreinen in het landschap (een plaatje van een molen of kerk helpt herkennen).
+    kijk = """(sel)=>{const re=/[\\u{1F300}-\\u{1FAFF}\\u2600-\\u2604\\u2607-\\u26FF\\u2708\\u274C\\u2753\\u2705\\u2699\\u23E9\\u23EA\\u2302]/u,o=[];for(const e of document.querySelectorAll(sel)){const W=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);while(W.nextNode()){const m=W.currentNode.data.match(re);if(m)o.push(m[0]+' in '+(e.id||e.tagName)+': '+W.currentNode.data.trim().slice(0,40));}}return [o,document.querySelectorAll(sel).length]}"""
+    fout = []
+    async def scan(w, sel):
+        r = await a.ev(kijk, sel); ok(r[1], f'{w}: niets gevonden om te bekijken'); fout.extend(f'{w}: {x}' for x in r[0])
+    await scan('start', '#modal,header'); await a.hit('#modal [data-ac=map]'); await a.frames(3); await scan('⚙', '#panel,header')
+    for lo, la in ((5.70, 51.66), (4.76, 52.31), (5.38, 51.45), (5.9, 51.78), (6.05, 52.24), (4.0, 53.0)):
+        await a.ev('([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}', [lo, la]); await a.frames(1); await scan(f'sonde {lo},{la}', '#info')
+    await a.ev("()=>document.getElementById('btnQuiz').click()"); await a.wait(400); await a.frames(3); await scan('quiz', '#quiz')
+    ok(not fout, f'emoji buiten het landschap: {fout[:8]}'); ok(await a.ev("()=>document.querySelectorAll('#panel svg.ic,#modal svg.ic').length") >= 4, 'geen iconen in de menu\'s')
+EXTRA_DET.append(('menu\'s en sonde: één icoonstijl (#81)', d_iconen_overal))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
@@ -5368,7 +5381,7 @@ async def d_les(a):  # les-link (Boyd 8 dec, docs/ONTWERP-les-link.md): een inst
     await a.hit('#btnPanel'); await a.frames(3)
     st = await a.ev('()=>{const v=window.__vfr;return {qz:!!v.QZ,vis:!document.getElementById("quiz").classList.contains("hidden"),relax:v.RELAX,tm:v.TIMEMODE_,title:document.querySelector("#quiz .qtop span").textContent,aria:document.getElementById("quiz").getAttribute("aria-label")}}')
     ok(not st['qz'] and not st['vis'] and st['relax'] is False, f'menu openen sluit de les niet netjes: {st}')
-    ok(st['tm'] == tm0 and st['title'] == '❓ Waar ben ik?' and st['aria'] == 'Waar ben ik?', f'tijd of titel niet teruggezet na de les: {st} (tijd was {tm0})')
+    ok(st['tm'] == tm0 and st['title'].strip() == 'Waar ben ik?' and st['aria'] == 'Waar ben ik?', f'tijd of titel niet teruggezet na de les: {st} (tijd was {tm0})')
     await a.hit('#btnPanel'); await a.frames(2)
     # gewone quiz daarna: geen les-resten
     await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnQuiz'); await a.frames(3)
