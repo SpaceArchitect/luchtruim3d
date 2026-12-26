@@ -2391,6 +2391,8 @@ async def d_drift_stijl(a):  # Christian 24 dec: ballon had een dunne stippellij
         for wind in (1, 0):
             await a.ev("([ac,w])=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;v.WIND=w?{f0:290,f1:290,k0:24,k1:24}:null;for(const f of v.LAYERS)v.WARNED.add(f.ident);const [x,n]=v.proj(5.1322,51.5952);Object.assign(v.PLANE,{x,n,alt:1000,hdg:ac==='balloon'?(v.windAt(1000).from+180)%360:100,bank:0});v.NOTICE='';v.PAUSED=true}", [ac, wind]); await a.frames(3); r = await a.ev(J)
             ok(r['vis'] and r['n'] == 1 and r['y'] < .2 and r['d'] < 1 and r['col'] == 0x1c2024 and r['k'] >= 3, f'{ac}: {r}'); ok(.55 < r['w'][1] / r['w'][0] < 1.8, f"{ac}: streepjes niet even breed op het scherm: {r['w']}")
+            z = await a.ev("()=>({d:window.__vfr.scene.getObjectByName('drop').visible})"); ok(not z['d'] and max(r['w']) < 4.5, f"{ac}: geen loodlijn tijdens het vliegen en een fijne grondlijn (Christian 26 dec: 'lelijk'): loodlijn {z['d']}, breedte {r['w']} px")
+    await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(3); z = await a.ev("()=>{const s=window.__vfr.scene;return [s.getObjectByName('drop').visible,s.getObjectByName('driftLine').visible]}"); ok(z == [True, False], f'op de kaart: wel een loodlijn onder het toestel, geen grondlijn: {z}')
 EXTRA_DET.append(('grondkoers: zelfde lijn voor elk toestel', d_drift_stijl))
 
 async def d_label_rand(a):  # #81 (testpanel 6 dec): labels half buiten beeld ('HENEN/GREBBEBERG grond – FL055'). Klasse: elk label staat helemaal in beeld of is er niet, op elke vorm, in kaart en vlucht, ook tijdens draaien.

@@ -4,11 +4,11 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #177**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #179**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#174** VFR-aanvliegroutes: rest · 2. **#37** pagina 'Over' · 3. **#176** paramotor, paraglider, delta · 4. **#54** refactor: ui (Boyd) · 5. **#39** teller
+1. **#178** consistentieronde · 2. **#177** opruimen · 3. **#37** pagina 'Over' · 4. **#39** teller · 5. **#176** paramotor, paraglider, delta
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -29,14 +29,16 @@
 ## P2 — daarna
 ### Epic — UI: less is more
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
-- **#174** · 3 SP · **VFR-aanvliegroutes: rest** — gebouwd voor Rotterdam, Eindhoven, Lelystad, Schiphol en vertrek Maastricht. Open: aankomst Maastricht, Eelde, De Kooy en Seppe (staan alleen op de VFR-PROC-kaart; de ophaalactie haalt die nu op) en de echte knikken in de lijn (langs spoor of weg). Vangnet: tools/vfr_routes.py (in aip_check), d_vfr_route. (Christian 26 dec)
+- **#174** · 1 SP · **VFR-routes: echte knikken in de lijn** — 48 routes van 9 velden gebouwd; de app tekent tussen meldpunten een rechte lijn, in het echt volg je spoor, weg of kanaal. Eerst kijken of dat voor een leerling uitmaakt. (Christian 26 dec)
 - **#176** · 6 SP · **Paramotor, paraglider en deltavlieger als toestel** — eigen snelheid, daalsnelheid en regels: vrijstelling TMZ (ENR 1.2 §4), alleen binnen de UDP, hoogtes en verboden gebieden. Eerst de AIP en de Nederlandse regels per soort (gemotoriseerd of niet) uitzoeken, dan bouwen; missies later. Toestelkeuze blijft in één rij op een telefoon. Vangnet: per regel een test zoals d_tmz_glider_free. (Christian 26 dec)
 - **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. Vangnet: d_vlieg_tekst. (spelers 24 dec)
 - **#81** · 1 SP · **Beginbeeld van de kaart is druk** — 2 van 4 spelers noemden het een kluwen of wirwar. Eerst varianten naast elkaar (UX-TESTEN), bv. hoger luchtruim bij de start alleen als omtrek. Vangnet: d_label_budget. (speelronde 26 dec)
 
 ### Overig
-- **#64** · 1 SP · **Mijlpaal: delen met de RT-groep** — Claude geeft een seintje als de app klaar is: eerste indruk op de telefoon goed, testpoort groen, feedbackweg (#36), disclaimer. Hele club: na heel NL en de rondleiding (#23); informatieavond feb/mrt. (Christian 3 dec)
+- **#64** · 1 SP · **Mijlpaal: delen met de RT-groep** — Claude geeft een seintje als de app klaar is: eerste indruk op de telefoon goed, testpoort groen, feedbackweg (#36), disclaimer. Hele club: na heel NL en de rondleiding (#23); informatieavond feb/mrt. (Christian 3 dec) Test met 3–5 leerlingen (papieren kaart vs. app): bij de workshop tijdens het winteronderhoud (Christian 26 dec).
 - **#36** · 6 SP · **Feedbackkanaal route A** — Worker → GitHub-issues, e-mail privé, "Vlieg je zelf?", + stappenplan Cloudflare/token voor Christian. (OPDRACHT-23nov §I)
+- **#177** · 2 SP · **Opruimen** — akkoord Christian 26 dec: oude testversies achter de URL (`sonde=oud`, `bediening=oud`, `menu=`, `v=`, `fade=a`, `bol=0`, `fg=0`), toeristenmodus, minikaartje, hoogteband en de verborgen schakelaars. Vangnet: volledige suite, galerij van ⚙ op 4 vormen.
+- **#178** · 3 SP · **Consistentieronde: elk scherm op volle scherpte** — gezien op 26 dec: labels schemeren door ⚙ en de sondekaart; labels op de kaart gebruiken emoji, knoppen lijn-iconen; keuzelijsten in de routeplanner hebben hoekige randen en een ander lettertype; zwarte hoofdknop in de planner, blauw elders. Vangnet: test op dekking, lettertype en randvorm van elk bedieningselement. (Christian 26 dec: 'heilig')
 - **#37** · 2 SP · **Pagina 'Over' en vindbaarheid** — akkoord Christian 26 dec. Klaar op `wip/vindbaar-28nov` (over.html, robots, sitemap, JSON-LD); tekst bijwerken naar nu (privacy, NOTAM-bron, makers) en live. Vangnet: metadata zonder 'spel'/'game'. (OPDRACHT-23nov §J)
 - **#39** · 2 SP · **Cookieloze teller** — akkoord Christian 26 dec. Strengste variant: geen cookie, geen IP bewaren, geen ID, alleen aantallen per dag. Eerst uitzoeken welke dienst dat kan zonder dat Christian een account moet maken; anders één keer zijn hulp. + privacytekst in #37. (OPDRACHT-23nov §F)
 - **#60** · 0,5 SP · **Oude branches opruimen** — akkoord Christian 26 dec. De Action branches-archief bewaart elke branch als tag `archief/…` en verwijdert hem dan; grens op 19 dec gezet. Draait droog op develop en echt op main. Open: lijst na de droge run nakijken.

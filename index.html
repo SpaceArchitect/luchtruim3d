@@ -1715,13 +1715,13 @@ addEventListener('pointerup',e=>{const d=SOMB.neer,t=e.timeStamp;if(!d)return;SO
 addEventListener('pointercancel',()=>SOMB.nul(),true);
 addEventListener('keydown',e=>{if(e.key.length!==1||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;SOMB.buf=((SOMB.buf||'')+e.key.toLowerCase()).slice(-8);if(SOMB.buf==='sombrero'){SOMB.buf='';sombrero();}});
 
-const drop=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineDashedMaterial({color:0x1c2024,dashSize:.18,gapSize:.12}));drop.computeLineDistances();scene.add(drop);
+const drop=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineDashedMaterial({color:0x1c2024,dashSize:.18,gapSize:.12}));drop.name='drop';drop.computeLineDistances();scene.add(drop);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.22,24),new THREE.MeshBasicMaterial({color:0x1c2024,transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
 // voorspelde drift van de ballon (stippellijn op huidige hoogte)
 /* Christian 24 dec: ballon, zweef en motor dezelfde lijn voor 'hier ga je echt heen' (was: ballon een dunne stippellijn in de lucht, vliegtuig een brede oranje strook op de grond).
    Oranje streepjes op de grond, vanaf recht onder je: op je eigen hoogte verdween de lijn achter het toestel (voor/na bekeken, 24 dec). Reikt tot waar je over 30 seconden bent. Eenheid = camera-afstand;
    streep, tussenruimte en breedte groeien met de afstand, zodat ze op het scherm even groot blijven. Eén vaste geometrie (d_no_new_gpu). gFlat staat verderop, dus het materiaal komt later (driftMat). */
-const DRIFT_S=[];const driftLine=(()=>{const P=[];let a=.03;for(let i=0;i<34;i++){const b=a+.085*(1+a),w=q=>.0036*(1+q);P.push(-w(a),0,-a,w(a),0,-a,w(b),0,-b,-w(a),0,-a,w(b),0,-b,-w(b),0,-b);DRIFT_S.push(b);a=b+.05*(1+b);}
+const DRIFT_S=[];const driftLine=(()=>{const P=[];let a=.03;for(let i=0;i<60;i++){const b=a+.034*(1+a),w=q=>.0014*(1+q);P.push(-w(a),0,-a,w(a),0,-a,w(b),0,-b,-w(a),0,-a,w(b),0,-b,-w(b),0,-b);DRIFT_S.push(b);a=b+.03*(1+b);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const o=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x1c2024}));o.name='driftLine';o.renderOrder=-.09;o.frustumCulled=false;o.visible=false;return o;})();scene.add(driftLine);
 const pin=new THREE.Group();scene.add(pin);
 {const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,1,0)]),new THREE.LineBasicMaterial({color:0x1c2024}));l.name='stick';pin.add(l);
@@ -1768,8 +1768,9 @@ function placePlane(){
   const py=PLANE.alt*FT*EXAG,fly=MODE==='fly';
   for(const [k,m] of Object.entries(models))m.visible=CHOSEN&&k===ACTYPE;
   const m=models[ACTYPE];sombAttach();sombTick();m.position.set(PLANE.x,py+.05,-PLANE.n);m.rotation.order='YXZ';m.rotation.set(PLANE.pitch,-PLANE.hdg*Math.PI/180,-PLANE.bank);{const dz=m.userData.cgDz||0;if(dz){const h=PLANE.hdg*Math.PI/180,k=dz*m.scale.x;m.position.x+=Math.sin(h)*k;m.position.z-=Math.cos(h)*k;}}/* #132: draaipunt op 25% koorde, maar het toestel blijft op dezelfde plek in beeld (camera/labels ongewijzigd) */
-  drop.visible=shadow.visible=CHOSEN;
-  const a=drop.geometry.attributes.position;a.setXYZ(0,PLANE.x,py,-PLANE.n);a.setXYZ(1,PLANE.x,0,-PLANE.n);a.needsUpdate=true;lineDist2(drop);
+  shadow.visible=CHOSEN;drop.visible=CHOSEN&&!fly;/* Christian 26 dec: tijdens het vliegen geen loodlijn ('lelijk'; de grondlijn en de schaduw doen het werk). Op de kaart wel, net als de stok van de sonde: schuin van een afstand zie je anders niet boven welk punt je hangt */
+  if(!fly){const a=drop.geometry.attributes.position;a.setXYZ(0,PLANE.x,py,-PLANE.n);a.setXYZ(1,PLANE.x,0,-PLANE.n);a.needsUpdate=true;lineDist2(drop);}
+
   shadow.position.set(PLANE.x,.02,-PLANE.n);
   {const bal=ACTYPE==='balloon',vis=fly&&!onGround()&&(bal||PLANE.alt>terrM(PLANE.x,PLANE.n)*3.281+20)/* Christian 26 dec: altijd, niet alleen bij wind. Dan leer je één beeld, en bij zijwind zie je meteen dat de lijn opzij wijst */;driftLine.visible=vis;
     if(vis){const w=bal?windAt(PLANE.alt):null,G=bal?{trk:(w.from+180)%360,gs:w.kt}:grond(),k=(bal?7.5:6.5)*CAM.dist*camK(),L=G.gs*1.852/3600*TEMPO()*30/k;
