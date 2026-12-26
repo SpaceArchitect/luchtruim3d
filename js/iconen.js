@@ -10,8 +10,17 @@ export const ICO={/* lijn-iconen (eigen tekening, 24×24, stroke = currentColor)
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>',house:'<path d="M3 11.5 12 4l9 7.5M6 10v10h12V10M10 20v-6h4v6"/>',tool:'<path d="M14.5 6.5a4 4 0 0 1 5-3l-2.5 2.5 1 2 2 1 2.5-2.5a4 4 0 0 1-5.5 5L8 20.5a2 2 0 0 1-3-3l9-9z"/>',
   land:'<path d="M3 20h18M12 4v11M7.5 10.5 12 15l4.5-4.5"/>',slow:'<path d="M11 5v14L3 12l8-7zM21 5v14l-8-7 8-7z"/>',fast:'<path d="M13 5v14l8-7-8-7zM3 5v14l8-7-8-7z"/>',
+  ruler:'<path d="m3 16 13-13 5 5L8 21l-5-5zM8 11l2 2M11 8l3 3M14 5l2 2"/>',chat:'<path d="M4 5h16v11H10l-4 4v-4H4V5z"/>',
+  tel:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9z"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.500a2.5 2.5 0 1 1 3.5 2.300c-.7.3-1 .8-1 1.700M12 16.800v.2"/>',
+  gear:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/>',monument:'<path d="M3 9l9-5 9 5H3zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18"/>',zon:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M18.4 5.6 17 7M7 17l-1.4 1.40"/>',
+  home:'<path d="M3 11.5 12 4l9 7.500M6 10v10h12V10"/>',
+  zoek:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
   route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>'};
 export const ico=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</g></svg>`;
-/* #81 (testpanel 6 dec: 'mix van emoji en iconen'): gekleurde emoji in het vliegscherm worden lijn-iconen, op één plek vlak vóór het tekenen. De teksten zelf (NOTICE, TASK) houden hun emoji; tekst binnen een tag blijft ongemoeid. */
-const LIJN={'🎯':'target','📻':'radio','📡':'xpdr','⚠':'warn','❌':'x','✅':'ok','🎓':'cap','📘':'book','🚫':'ban','🕐':'clock','🕙':'clock','🌙':'moon','📋':'copy','📅':'cal','🔄':'again','🏘':'house','🔶':'clr','🛬':'land','🛠':'tool'},LIJN_RE=new RegExp('<[^>]*>|(?:'+Object.keys(LIJN).join('|')+')\uFE0F?','gu');
-export const lijn=h=>h.replace(LIJN_RE,m=>m[0]==='<'?m:ico(LIJN[m.replace('\uFE0F','')],'li'));
+/* #81 (testpanel 6 dec: 'mix van emoji en iconen'): gekleurde emoji worden lijn-iconen, op één plek vlak vóór het tekenen. De teksten zelf (NOTICE, TASK) houden hun emoji; tekst binnen een tag blijft ongemoeid. */
+const LIJN={'🎯':'target','📻':'radio','📡':'xpdr','⚠':'warn','❌':'x','✅':'ok','🎓':'cap','📘':'book','🚫':'ban','🕐':'clock','🕙':'clock','🌙':'moon','📋':'copy','📅':'cal','🔄':'again','🏘':'house','🔶':'clr','🛬':'land','🛠':'tool','📏':'ruler','🧭':'route','💬':'chat','📱':'tel','🎬':'film','❓':'help','⚙':'gear','🏛':'monument','🌤':'zon','⌂':'home','🎉':'ok'},LIJN_RE=new RegExp('<[^>]*>|(?:'+Object.keys(LIJN).join('|')+')\uFE0F?','gu');
+export const lijn=h=>klik(h.replace(LIJN_RE,m=>m[0]==='<'?m:ico(LIJN[m.replace('\uFE0F','')],'li')));
+/* #175: 'Tik op de kaart' op een laptop met muis is 'Klik'; tekst binnen een tag blijft ongemoeid */
+let MUIS=false;
+export const zetMuis=v=>{MUIS=v;};
+export const klik=h=>MUIS?h.replace(/<[^>]*>|\b([Tt])ik(?= (?:op|het|een|verder|je)\b)/g,(m,t)=>t?(t==='T'?'Klik':'klik'):m):h;

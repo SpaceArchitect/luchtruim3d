@@ -1,0 +1,49 @@
+# VFR-aankomst- en vertrekroutes uit AD 2 §4/§5 (eAIP LVNL). veld|A=aankomst,D=vertrek|naam|baan (leeg = elke baan)|hoogte ft AMSL (leeg = de AIP noemt er geen)|meldpunten in volgorde|let op · controle: tools/aip_check.py (vfr-routes)
+EHRD|A|MIKE||1000|MIKE,OSCAR,PAPA|houd 500 m rechts van het spoor
+EHRD|A|ROMEO||1500|ROMEO,OSCAR,PAPA|houd 500 m rechts van de snelweg
+EHRD|A|HOTEL||1500|WHISKEY,SIERRA,TANGO|alleen als de toren dit aanbiedt
+EHRD|D|MIKE||1000|OSCAR,MIKE|houd 500 m rechts van het spoor
+EHRD|D|ROMEO||1500|OSCAR,FOXTROT,ROMEO|houd 500 m rechts van de snelweg
+EHRD|D|HOTEL||1000|TANGO,SIERRA,WHISKEY|alleen als de toren dit aanbiedt
+EHEH|A|ZULU||1500|ZULU,VICTOR,MIKE|tot 2000 kg; volgorde = vertrekroute andersom, zie de VFR-kaart
+EHEH|A|ECHO||1500|ECHO,VICTOR,MIKE|tot 2000 kg; volgorde = vertrekroute andersom, zie de VFR-kaart
+EHEH|A|WHISKEY||1500|WHISKEY,OSCAR,HOTEL|tot 2000 kg; volgorde = vertrekroute andersom, zie de VFR-kaart
+EHEH|A|TANGO||1500|TANGO,OSCAR,HOTEL|tot 2000 kg; volgorde = vertrekroute andersom, zie de VFR-kaart
+EHEH|D|ZULU||1000|MIKE,VICTOR,ZULU|tot 2000 kg
+EHEH|D|ECHO||1000|MIKE,VICTOR,ECHO|tot 2000 kg
+EHEH|D|WHISKEY||1000|HOTEL,OSCAR,WHISKEY|tot 2000 kg
+EHEH|D|TANGO||1000|HOTEL,OSCAR,TANGO|tot 2000 kg
+EHLE|A|BRAVO||1300|BRAVO,YANKEE|blijf ten noordoosten van de weg; daarna over de baan heen
+EHLE|A|MIKE||1500|MIKE,X-RAY|blijf minstens 500 m ten westen van de snelweg
+EHLE|D|BRAVO||1000|YANKEE,BRAVO|langs YANKEE, niet eroverheen; blijf 500 m ten zuidwesten van de weg
+EHLE|D|MIKE||1500|MIKE|blijf minstens 500 m ten oosten van de snelweg
+EHBK|D|BRAVO|03|1300|SIERRA,BRAVO|na de start linksaf naar het kanaal
+EHBK|D|BRAVO|21|1300|GOLF,BRAVO|na de start rechtsaf; GOLF niet melden
+EHBK|D|ZULU|03|1300|GOLF,INDIA,VICTOR,PAPA,ZULU|na de start linksaf; GOLF niet melden
+EHBK|D|ZULU|21|1300|INDIA,VICTOR,PAPA,ZULU|na de start rechtsaf naar het kanaal
+EHBK|D|UNIFORM|03|1300|HOTEL,UNIFORM|na de start rechtsaf, volg de hoogspanningslijn
+EHBK|D|UNIFORM|21|1300|ROMEO,UNIFORM|na de start linksaf; ROMEO niet melden
+EHBK|A|BRAVO||1800|BRAVO,SIERRA,GOLF|wachten kan boven SIERRA
+EHBK|A|ZULU||1800|ZULU,PAPA,VICTOR,INDIA,GOLF|wachten kan boven INDIA
+EHBK|A|UNIFORM||1800|UNIFORM,HOTEL,ROMEO|wachten kan boven HOTEL
+EHAM|A|VICTOR||1000|VICTOR,ALPHA|1000 ft of lager; vliegplan minstens 60 minuten vooraf
+EHAM|D|VICTOR||1000|ALPHA,VICTOR|1000 ft of lager; vliegplan minstens 60 minuten vooraf
+EHGG|A|YANKEE||1500|YANKEE,NOVEMBER|2 minuten voor de CTR oproepen
+EHGG|A|ROMEO||1500|ROMEO,TANGO|2 minuten voor de CTR oproepen
+EHGG|D|X-RAY||1000|PAPA,X-RAY|
+EHGG|D|UNIFORM||1000|VICTOR,UNIFORM|ga niet over het spoor Groningen-Assen
+EHKD|A|ECHO||1500|ECHO,BRAVO|2 minuten voor de CTR oproepen
+EHKD|A|OSCAR||1500|OSCAR,HOTEL|2 minuten voor de CTR oproepen
+EHKD|A|WHISKEY||1500|WHISKEY,HOTEL|2 minuten voor de CTR oproepen
+EHKD|A|ZULU||1500|ZULU,ROMEO|2 minuten voor de CTR oproepen
+EHKD|A|FOXTROT||1500|FOXTROT|alleen als de toren dit goedvindt en EHR8 (deels) niet actief is
+EHKD|A|MIKE||1500|MIKE,HOTEL|alleen als de toren dit goedvindt en EHR8 (deels) niet actief is
+EHKD|D|ECHO||1000|BRAVO,ECHO|
+EHKD|D|OSCAR||1000|HOTEL,OSCAR|
+EHKD|D|WHISKEY||1000|HOTEL,WHISKEY|
+EHKD|D|ZULU||1000|ROMEO,ZULU|
+EHKD|D|FOXTROT||1000|FOXTROT|alleen als de toren dit goedvindt en EHR8 (deels) niet actief is
+EHKD|D|MIKE||1000|HOTEL,MIKE|alleen als de toren dit goedvindt en EHR8 (deels) niet actief is
+EHSE|A|ZULU||730|ZULU|daarna 340° magnetisch tot downwind
+EHSE|D|ECHO|06||ECHO|
+EHSE|D|WHISKEY|24|730|WHISKEY|volg eerst de baanrichting, daarna de A58; pas op voor parachutisten ten noordwesten van het veld

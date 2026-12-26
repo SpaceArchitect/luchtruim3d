@@ -35,7 +35,7 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
    **Live lagen (Christian 8 dec):** NOTAMs mogen uit de FAA NMS-API (na toegangsverzoek; niet de zoekpagina schrapen)
    of via EasyVFR/EAD; EAUP/EUUP uit de publieke Eurocontrol-NOP (eerst de gebruiksvoorwaarden checken). Altijd tonen:
    bron, de NOTAM-tekst, **wanneer het geldt** en **wanneer het voor het laatst is opgehaald**. Een gebied is nooit
-   "inactief" of "vrij". Wel mag (Christian 8 dec): "niet gepland volgens EAUP van <tijd> (opgehaald <tijd>), lijkt vrij,
+   "inactief" of "vrij". Wel mag: "niet gepland volgens EAUP van <tijd> (opgehaald <tijd>), lijkt vrij,
    maar kan alsnog actief worden via EUUP/NOTAM: check zelf vóór vertrek". Volume blijft zichtbaar (gedimd mag), nooit groen. De FAA pas live nadat een vergelijking met de
    officiële NOTAMs geen gaten liet zien (#105). Homebriefing nooit automatisch ophalen (voorwaarden).
    Disclaimer altijd zichtbaar: *alleen voor educatie*.
@@ -61,8 +61,9 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
   duidelijkst; het landschap is gedempt genoeg om de kleuren van de volumes niet te verdringen.
 - **Labels staan rechtop, zijn scherp en hebben een vaste grootte.** Inhoud:
   `naam · klasse · ondergrens–bovengrens`. Een label is er óf niet. Gevaren reiken verder.
-- **Kleur = betekenis.** Okabe-Ito, kleur per klasse of type, arcering voor P/R/D, en
-  tekst als tweede kanaal naast de kleur (kleurenblind).
+- **Visuele consistentie is heilig .** Zelfde ding = zelfde lijn, kleur, icoon, woord, in elke modus en elk menu.
+- **Kleur = betekenis, overal dezelfde.** Groen = vrij · blauw = klaring/oproep · oranje = let op · rood = verboden ·
+  zwart = neutraal. Volumes: Okabe-Ito, arcering P/R/D. Ook tekst.
 - **Leren, niet verbieden.** Naderen = melding + pauze, ▶ = toch verder.
   Missie geslaagd/mislukt met de reden erbij. Grond raken = leermoment, geen explosie.
 - **Alles standaard aan.** Elke groep kan uit in ⚙ Weergave.
@@ -118,7 +119,7 @@ we zo op: **hoe dichter bij de gebruiker, hoe strenger.**
 | Na publicatie, als de pc bereikbaar is | open de live site in Chrome; anders controleer je de Pages-deploy via GitHub |
 
 **Teststrategie (Christian 28 nov, na te veel bugs en terugkerende oude bugs):**
-- **Eén integratiebranch `develop`.** Alles gaat daar meteen in; `main` komt alleen uit `develop`. Feature-branches leven hooguit één sessie (lang levende wip-branches brachten oude bugs terug).
+- **Eén integratiebranch `develop`.** Alles gaat daarin; `main` komt alleen uit `develop`. Feature-branches leven hooguit één sessie (lang levende wip-branches brachten oude bugs terug).
 - **Rood is rood.** Nooit publiceren met een rode test, ook niet 'het is timing'. Repareer test of code en draai de hele suite opnieuw.
 - **Testplan vóór het bouwen:** per story eerst opschrijven welke klassen bugs kunnen ontstaan (hapering, modus-overgang, tempo, schermvorm, mobiel) en welke test die vangt; die test faalt eerst.
 - **Kleine publicaties:** één thema per live-gang, met in LOG wat er veranderd is.
@@ -139,7 +140,7 @@ Start dan een subagent met een duidelijke rol. Dat is gereedschap, geen verplich
 
 Christian geeft een plafond per sessie of per week op (bijv. "tot ±60% van de weeklimiet").
 De weeklimiet is in de cloud **niet** af te lezen. Uitlezen via een script werkt niet
-(Cloudflare blokkeert, zie LOG 22 nov; `usage.py`/`usage_probe.py` verwijderd 2 dec). De meting is Christians SP-terugmelding.
+(LOG 22 nov). De meting is Christians SP-terugmelding.
 Op de pc met ingelogde browser kun je de meter wel aflezen: doe dat bij de start en af en toe tussendoor
 (https://claude.ai/settings/usage; in de pagina:
 `[...document.querySelectorAll('[aria-valuenow]')].map(m=>m.getAttribute('aria-valuenow'))`,
@@ -168,7 +169,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - **Signaal 'raakt op' (Christian 2 dec).** Werk zelfstandig door op de backlog richting de noordster. Meld het in het
   eindbericht zodra (a) de ideeën opraken: alleen nog punten die op anderen of op Christians keuze wachten, of
   (b) diminishing returns: een sessie levert vooral polijstwerk op (kleine UI-tweaks, testonderhoud) in plaats van sneller
-  begrip voor een leerling-vlieger, of stories komen steeds terug na zijn test in plaats van af te raken.
+  begrip voor een leerling-vlieger, of stories komen steeds terug na zijn test.
 - **Zelf publiceren mag** als de volledige suite groen is en het geen kantelen/touch/sensoren raakt.
   Raakt het dat wel: previewlink in STATUS, Christian test, dan pas live.
 - **Licht genoeg:** middenklasse Android van een paar jaar oud ≥ 30 fps, pagina < 2 MB. **Harde eis (Christian 28 nov): na het laadscherm nooit haperen, stabiel 30 fps.** Zwaar werk (missie maken, startpunt, tegels) alleen onder één laadscherm per nieuwe missie (mag 5–10 s); niets zwaars tijdens het vliegen. Vangnet: d_smooth_flight.

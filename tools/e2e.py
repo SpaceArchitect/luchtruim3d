@@ -267,6 +267,7 @@ async def t_modebtn(a):
         txt = (await a.pg.locator('#btnMode').inner_text()).strip()
         if a.form == 'se' and not txt:  # 24 dec: op 320 px een ✈, zodat 🧭 in de balk past
             i = await a.ev("()=>{const b=document.getElementById('btnMode'),r=b.getBoundingClientRect();return [getComputedStyle(b,'::before').content,b.getAttribute('aria-label'),r.width]}"); ok('✈' in i[0] and i[1] == 'Vliegen' and i[2] >= 44, f'modusknop zonder icoon of naam: {i}')
+        elif a.form == 'se': ok(txt == 'Kaart' and await a.pg.locator('#btnMode').get_attribute('aria-label') == 'Naar de kaart', f'modusknop tekst {txt!r}')  # 26 dec: op 320 px geen pijl, zodat de balk past met woorden onder de iconen
         else: ok(txt in ('→ Kaart', '→ Vliegen'), f'modusknop tekst {txt!r}')
         await a.hit('#btnMode')
 
@@ -2123,8 +2124,8 @@ async def d_vrp(a):  # 24 dec: VFR-meldpunten van alle velden (AD 2). Klassen: (
     # (3) label leesbaar van dichtbij, niet dubbel; (4) weinig tekenwerk: alle driehoeken samen één mesh.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,k=Object.keys(v.VRP).filter(q=>q!=='EHEH'),P=(x,st)=>v.posRT(v.VRP[x][0]+.3,v.VRP[x][1],st);let m=0;v.scene.traverse(o=>{if(o.isMesh&&o.parent&&o.parent.children.length<20&&o.material&&o.material.color&&o.material.color.getHex()===0x1d4f91)m++});
-      return {n:k.length,velden:[...new Set(k.map(q=>q.includes(':')?q.slice(0,4):'EHEH'))].sort(),rt:[P('MIKE','Eindhoven Tower'),P('EHRD:MIKE','Rotterdam Tower'),P('EHLE:MIKE','Lelystad Tower'),P('EHRD:MIKE','Eindhoven Tower'),P('EHBK:BRAVO','Dutch MIL Info')],m}}""")
-    ok(r['n'] >= 40 and r['velden'] == ['EHAM', 'EHBK', 'EHEH', 'EHGG', 'EHLE', 'EHRD', 'EHSE'], f'meldpunten: {r}'); ok(r['rt'][:3] == ['overhead MIKE'] * 3 and 'MIKE' not in r['rt'][3] and 'BRAVO' not in r['rt'][4], f"positie in de oproep: {r['rt']}")
+      return {n:k.length,velden:[...new Set(k.map(q=>q.includes(':')?q.slice(0,4):'EHEH'))].sort(),rt:[P('MIKE','Eindhoven Tower'),P('EHRD:MIKE','Rotterdam Tower'),P('EHLE:MIKE','Lelystad Tower'),P('EHRD:MIKE','Eindhoven Tower'),P('EHBK:BRAVO','Dutch MIL Info'),P('EHKD:ECHO','De Kooy Tower')],m}}""")
+    ok(r['n'] >= 40 and r['velden'] == ['EHAM', 'EHBK', 'EHEH', 'EHGG', 'EHKD', 'EHLE', 'EHRD', 'EHSE'], f'meldpunten: {r}'); ok(r['rt'][:3] == ['overhead MIKE'] * 3 and 'MIKE' not in r['rt'][3] and 'BRAVO' not in r['rt'][4] and r['rt'][5] == 'overhead ECHO', f"positie in de oproep: {r['rt']}")
     ok(r['m'] <= 2, f"{r['m']} losse driehoeken: niet samengevoegd")
     q = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.VRP['EHBK:SIERRA'],c=v.controls;c.target.set(x,v.terrY(x,n),-n);v.camera.position.set(x,v.terrY(x,n)+4,-n+6);c.update();v.camera.updateMatrixWorld();return 1}"""); await a.frames(4)
     t = await a.ev("()=>[...document.querySelectorAll('.lbl.vrp')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.textContent)"); ok(any('SIERRA' in x for x in t), f'label SIERRA bij Maastricht niet te zien: {t}'); await a.shot('vrp')
@@ -2189,7 +2190,7 @@ async def d_review_25dec(a):  # losse review 25 dec: zeven punten die groene tes
     ok('Vrij' not in r['zee']['v']['t'] and 'vliegplan' in r['zee']['kn'] and 'Amsterdam Information' in r['zee']['kn'], f"(2) boven zee: {r['zee']}")
     for q in r['z']: ok('radio en vliegplan' in q[0] and q[0] == q[1] and 'VRIJ' not in q[2] and 'oproepen' in (q[3] or 'oproepen'), f'(2,3) RTMZ, hangt af van de volgorde of zegt vrij: {q}')
     ok('7020' in r['rd']['kn'] and '7000' in r['rd']['kn'], f"(4) TMZ Rotterdam op het kniebord: {r['rd']['kn'][:300]}")
-    ok('toestemming mil. ATC' in r['hk'][0] and 'klaring' in r['hk'][0], f"(5) Harskamp actief in klasse D: {r['hk']}")
+    ok('militaire toestemming' in r['hk'][0] and 'klaring' in r['hk'][0], f"(5) Harskamp actief in klasse D: {r['hk']}")
     ok('Gasstation Beverwijk' in r['bw'] and 'Lierkabel' in r['bw'] or 'Gasstation' in r['bw'] and 'lier' in r['bw'].lower(), f"(6) lierterrein verdrongen door gasstation: {r['bw'][-600:]}")
 EXTRA_DET.append(('punten uit de losse review (25 dec)', d_review_25dec))
 
@@ -2382,7 +2383,7 @@ async def d_bediening_oud(a):  # #168: de vorige bediening blijft bereikbaar voo
 EXTRA_DET.append(('kaart: vorige bediening (?bediening=oud)', d_bediening_oud))
 
 async def d_drift_stijl(a):  # Christian 24 dec: ballon had een dunne stippellijn in de lucht, het vliegtuig een oranje strook op de grond. Klasse: 'hier ga je echt heen' ziet er bij elk toestel hetzelfde uit
-    # (zelfde object, op de grond, langs de echte grondkoers, streepjes op het scherm overal ongeveer even breed), en zonder wind heeft een vliegtuig geen lijn.
+    # (zelfde object, op de grond, langs de echte grondkoers, streepjes op het scherm overal ongeveer even breed), ook zonder wind (Christian 26 dec: 'visuele consistentie'); dan wijst hij recht vooruit.
     J = """()=>{const v=window.__vfr,o=v.scene.getObjectByName('driftLine');let n=0;v.scene.traverse(q=>{if(q.name==='driftLine')n++});if(!o.visible)return {vis:false,n};v.chase(0,true);v.camera.updateMatrixWorld();o.updateMatrixWorld(true);const p=o.geometry.attributes.position,c=o.geometry.drawRange.count,
       P=i=>new v.THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld),B=(i)=>{const a=P(i).project(v.camera),b=P(i+1).project(v.camera);return Math.abs(a.x-b.x)*innerWidth/2},A=P(0),Z=P(c-4),trk=v.ACTYPE==='balloon'?v.windAt(v.PLANE.alt).from+180:v.grond().trk;
       return {vis:true,n,y:o.position.y,d:Math.abs(((Math.atan2(Z.x-A.x,-(Z.z-A.z))*180/Math.PI-trk+900)%360)-180),w:[B(0),B(c-6)],col:o.material.color.getHex(),k:c/6}}"""
@@ -2390,8 +2391,9 @@ async def d_drift_stijl(a):  # Christian 24 dec: ballon had een dunne stippellij
         await a.fly(ac)
         for wind in (1, 0):
             await a.ev("([ac,w])=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;v.WIND=w?{f0:290,f1:290,k0:24,k1:24}:null;for(const f of v.LAYERS)v.WARNED.add(f.ident);const [x,n]=v.proj(5.1322,51.5952);Object.assign(v.PLANE,{x,n,alt:1000,hdg:ac==='balloon'?(v.windAt(1000).from+180)%360:100,bank:0});v.NOTICE='';v.PAUSED=true}", [ac, wind]); await a.frames(3); r = await a.ev(J)
-            if ac != 'balloon' and not wind: ok(not r['vis'], f'{ac}: lijn zonder wind'); continue
-            ok(r['vis'] and r['n'] == 1 and r['y'] < .2 and r['d'] < 1 and r['col'] == 0xd9480f and r['k'] >= 3, f'{ac}: {r}'); ok(.55 < r['w'][1] / r['w'][0] < 1.8, f"{ac}: streepjes niet even breed op het scherm: {r['w']}")
+            ok(r['vis'] and r['n'] == 1 and r['y'] < .2 and r['d'] < 1 and r['col'] == 0x1c2024 and r['k'] >= 3, f'{ac}: {r}'); ok(.55 < r['w'][1] / r['w'][0] < 1.8, f"{ac}: streepjes niet even breed op het scherm: {r['w']}")
+            z = await a.ev("()=>({d:window.__vfr.scene.getObjectByName('drop').visible})"); ok(not z['d'] and max(r['w']) < 4.5, f"{ac}: geen loodlijn tijdens het vliegen en een fijne grondlijn (Christian 26 dec: 'lelijk'): loodlijn {z['d']}, breedte {r['w']} px")
+    await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(3); z = await a.ev("()=>{const s=window.__vfr.scene;return [s.getObjectByName('drop').visible,s.getObjectByName('driftLine').visible]}"); ok(z == [True, False], f'op de kaart: wel een loodlijn onder het toestel, geen grondlijn: {z}')
 EXTRA_DET.append(('grondkoers: zelfde lijn voor elk toestel', d_drift_stijl))
 
 async def d_label_rand(a):  # #81 (testpanel 6 dec): labels half buiten beeld ('HENEN/GREBBEBERG grond – FL055'). Klasse: elk label staat helemaal in beeld of is er niet, op elke vorm, in kaart en vlucht, ook tijdens draaien.
@@ -3654,7 +3656,7 @@ async def d_generator_wind(a):  # #44: wind voor zweef en motor in de zijwindmis
     u = await a.ev("()=>{const v=window.__vfr;return {m:v.MISSION&&v.MISSION.id,loc:document.getElementById('loc').textContent,w:!!v.WIND,lijn:(o=>{if(!o||!o.visible)return null;const g=v.grond(),p=new v.THREE.Vector3(0,0,-1).applyMatrix4((o.updateMatrixWorld(true),o.matrixWorld));return Math.abs(((Math.atan2(p.x-v.PLANE.x,-p.z-v.PLANE.n)*180/Math.PI-g.trk+540)%360)-180)<.5&&o.position.y<.2})(v.scene.getObjectByName('driftLine'))}}")
     ok(u['m'] == 'zijolde' and u['w'] and '14 kt' in u['loc'] and u['lijn'], f'wind niet in beeld: {u}')
     await a.ev("()=>{const v=window.__vfr;v.setMode('map')}"); await a.frames(2); await a.ev("()=>{const v=window.__vfr;v.setMode('fly','motor');localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(m=>m.id!=='tmam').map(m=>m.id)));v.newTask()}"); await a.frames(2)
-    ok(await a.v('v.WIND') is None and ' kt' not in await a.ev("()=>document.getElementById('loc').textContent") and not await a.ev("()=>window.__vfr.scene.getObjectByName('driftLine').visible"), 'wind blijft hangen na een windmissie')
+    ok(await a.v('v.WIND') is None and ' kt' not in await a.ev("()=>document.getElementById('loc').textContent") and await a.ev("()=>{const v=window.__vfr,g=v.grond();return Math.abs(((g.trk-v.PLANE.hdg+540)%360)-180)<.1}"), 'wind blijft hangen na een windmissie')
 EXTRA_DET.append(('zijwind voor zweef en motor (#44)', d_generator_wind))
 
 async def d_first_flight(a):  # #88b: Begin hier → rondleiding → Eerste vlucht → missie 1. Klassen: (1) de hele weg via de knoppen, op elke schermvorm; (2) een opdracht telt pas als je hem doet; (3) geen enkele melding of gebied onderweg;
@@ -4307,6 +4309,7 @@ async def d_route_in_beeld(a):  # UX-ronde 24 dec (4 van 4 routetesters): geen p
         ok(all(x['ok'] for x in r), f'{nm}: vertrek of aankomst niet in beeld: {r}')
     z = await a.ev("()=>{const v=window.__vfr,o=v.RB.objs.filter(m=>m.visible&&m.renderOrder>=1600);return {n:o.length,wit:o.some(m=>m.material.color.getHex()===0xffffff),op:o.every(m=>!m.material.depthTest)}}"); ok(z['n'] and z['wit'] and z['op'], f'route ligt niet zichtbaar boven het luchtruim: {z}')
     await a.ev("()=>{const v=window.__vfr;v.rbClose();v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow()}"); await a.wait(600); await a.settle(); mis = []
+    await a.pg.add_style_tag(content='#rb *{letter-spacing:.35px}')  # bredere letters van GitHub en de iPhone (26 dec: hier groen, in de testpoort rood)
     for i in range(await a.ev("()=>window.__vfr.G.S.length")):
         await a.ev("(i)=>window.__vfr.gGoto(i,true)", i); await a.wait(1000); await a.frames(4)
         o = await a.ev("()=>{const v=window.__vfr,A=v.acRect();if(!A||!v.RB.mk||!v.RB.mk.visible)return 'geen toestel in beeld';const p=v.RB.mk.position.clone().project(v.camera),X=(p.x+1)/2*innerWidth,Y=(1-p.y)/2*innerHeight;if(X<A[0]-5||X>A[2]+5||Y<A[1]-5||Y>A[3]+5)return 'vrije zone ligt niet om het toestel van de briefing';for(const l of v.labels){if(l.el.style.display!=='block'||l.isPin)continue;const b=l.el.getBoundingClientRect();if(b.left<A[2]&&b.right>A[0]&&b.top<A[3]&&b.bottom>A[1])return l.el.textContent.slice(0,40)}return ''}")
@@ -5260,7 +5263,7 @@ async def d_route_kleuren(a):  # #169 (spelers 24 dec): de lijn is groen, oranje
           const q=[...document.querySelectorAll('#rb .gleg i')].map(e=>getComputedStyle(e).backgroundColor.replace(/[^0-9,]/g,'')),rb=document.getElementById('rb'),o={lijn:[...L].sort(),leg:q.sort()};
           o.over=[...rb.querySelectorAll('.gleg,.gnav')].filter(e=>e.offsetParent).some(e=>{const a=e.getBoundingClientRect(),b=rb.getBoundingClientRect();return a.bottom>b.bottom+1||a.right>b.right+1});
           o.zicht=[...rb.querySelectorAll('.gleg span')].filter(e=>{if(!e.offsetParent)return false;const a=e.getBoundingClientRect(),h=document.elementFromPoint(a.left+a.width/2,a.top+a.height/2);return h&&(h===e||e.contains(h))}).length;o.deel=rb.getBoundingClientRect().height/innerHeight;
-          o.mil=[...new Set(v.RB.res.items.filter(i=>i.kind==='warn'&&i.f&&['TRA','TSA','R','D'].includes(i.f.layer)).map(i=>i.f.ident))];v.gGoto(v.G.S.length,true);const e=rb.querySelector('.gvoor');o.voor=e?e.innerText:'';const gb=rb.querySelector('.gbody').getBoundingClientRect(),nv=rb.querySelector('.gnav').getBoundingClientRect();o.weg=[...rb.querySelectorAll('.gvoor,.gkn')].filter(q=>{const z=q.getBoundingClientRect();return z.height<8||z.bottom>gb.bottom+1||z.bottom>nv.top+1||z.top<gb.top-1}).map(q=>q.className+': '+q.textContent.slice(0,40));o.deel2=rb.getBoundingClientRect().height/innerHeight;return o}""", [p, alt])
+          o.mil=[...new Set(v.RB.res.items.filter(i=>(i.kind==='warn'||i.kind==='near')&&i.f&&['TRA','TSA','R','D'].includes(i.f.layer)).map(i=>i.f.ident))];v.gGoto(v.G.S.length,true);const e=rb.querySelector('.gvoor');o.voor=e?e.innerText:'';const gb=rb.querySelector('.gbody').getBoundingClientRect(),nv=rb.querySelector('.gnav').getBoundingClientRect();o.weg=[...rb.querySelectorAll('.gvoor,.gkn')].filter(q=>{const z=q.getBoundingClientRect();return z.height<8||z.bottom>gb.bottom+1||z.bottom>nv.top+1||z.top<gb.top-1}).map(q=>q.className+': '+q.textContent.slice(0,40));o.deel2=rb.getBoundingClientRect().height/innerHeight;return o}""", [p, alt])
         ok(r['lijn'] == r['leg'], f'legenda {r["leg"]} is niet wat er getekend is {r["lijn"]} ({p})'); ok(not r['over'], f'lade loopt over: {p}')
         ok(a.form == 'p7l' or r['zicht'] == len(r['leg']), f'legenda niet te zien op {a.form}: {r["zicht"]} van {len(r["leg"])}'); ok(a.form in ('desk', 'p7l') or r['deel'] <= .334, f'lade te hoog: {r["deel"]:.2f}')
         ok(not r['weg'], f"eindkaart: regel afgekapt of onzichtbaar op {a.form}: {r['weg']} ({p})"); ok(a.form in ('desk', 'p7l') or r['deel2'] <= .334, f"eindkaart te hoog: {r['deel2']:.2f}")
@@ -5278,6 +5281,162 @@ async def d_hud_iconen(a):  # #81 (testpanel 6 dec: 'mix van emoji en lijn-icone
       v.PAUSED=true;return {bad,n,soort:E.size,svg:document.querySelectorAll('#ctrl svg').length}}""")
     ok(not r['bad'], f"emoji in het vliegscherm: {r['bad'][:5]}"); ok(r['soort'] >= 8 and r['n'] >= 15 and r['svg'] >= 3, f'test ziet te weinig: {r}')
 EXTRA_DET.append(('vliegscherm: één icoonstijl (#81)', d_hud_iconen))
+
+async def d_iconen_overal(a):  # #81 (26 dec): ook buiten het vliegscherm één icoonstijl. Klasse: elk menu en elke kaart (start, bovenbalk, ⚙ helemaal open, sonde op verschillende plekken, aangetikt gebied, quiz, rondleiding) zonder gekleurde emoji.
+    # Bewust niet: labels van herkenningspunten en terreinen in het landschap (een plaatje van een molen of kerk helpt herkennen).
+    kijk = """(sel)=>{const re=/[\\u{1F300}-\\u{1FAFF}\\u2600-\\u2604\\u2607-\\u26FF\\u2708\\u274C\\u2753\\u2705\\u2699\\u23E9\\u23EA\\u2302]/u,o=[];for(const e of document.querySelectorAll(sel)){const W=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);while(W.nextNode()){const m=W.currentNode.data.match(re);if(m)o.push(m[0]+' in '+(e.id||e.tagName)+': '+W.currentNode.data.trim().slice(0,40));}}return [o,document.querySelectorAll(sel).length]}"""
+    fout = []
+    async def scan(w, sel):
+        r = await a.ev(kijk, sel); ok(r[1], f'{w}: niets gevonden om te bekijken'); fout.extend(f'{w}: {x}' for x in r[0])
+    await scan('start', '#modal,header'); await a.hit('#modal [data-ac=map]'); await a.frames(3); await scan('⚙', '#panel,header')
+    for lo, la in ((5.70, 51.66), (4.76, 52.31), (5.38, 51.45), (5.9, 51.78), (6.05, 52.24), (4.0, 53.0)):
+        await a.ev('([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}', [lo, la]); await a.frames(1); await scan(f'sonde {lo},{la}', '#info')
+    await a.ev("()=>document.getElementById('btnQuiz').click()"); await a.wait(400); await a.frames(3); await scan('quiz', '#quiz')
+    ok(not fout, f'emoji buiten het landschap: {fout[:8]}'); ok(await a.ev("()=>document.querySelectorAll('#panel svg.ic,#modal svg.ic').length") >= 4, 'geen iconen in de menu\'s')
+EXTRA_DET.append(('menu\'s en sonde: één icoonstijl (#81)', d_iconen_overal))
+
+async def d_omweg_hoogte(a):  # #169 (26 dec): een omweg die onderweg van hoogte wisselt kon je niet overnemen. Klassen: (1) overgenomen = echt vrij, ook tijdens klimmen en dalen (elk monster heeft zijn eigen hoogte, nooit steiler dan het toestel kan);
+    # (2) alles rekent met dezelfde hoogte: lijn in 3D, oordeel, kop, keuzelijst, deellink heen en terug; (3) een andere hoogte kiezen maakt hem weer vlak.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); n = 0
+    for p in (((6.3652, 52.9030), (6.7119, 53.1477)), ((5.5546, 53.0023), (5.2774, 52.7825)), ((4.9990, 51.4644), (4.7599, 51.7189))):
+        r = await a.ev("""(p)=>{const v=window.__vfr,RB=v.RB;v.rbClose();RB.alts=null;RB.alt=2000;RB.ac='motor';RB.pts=p.map(q=>v.proj(...q));v.rbShow();const L=v.planRoute(RB.pts[0],RB.pts[1],2000,{ac:'motor',noClr:true,limit:150000});if(!L)return null;
+          L.alts=[...new Set(L.map(q=>q.alt))];RB.alt2=L;const q=v.omwegPunten();if(!q||!q.alts)return {q:!!q,al:L.alts};v.rbNeem();const P=RB.P,per=700/(100*1.852/60),o={fout:[]};
+          for(let i=0;i<P.length;i++){const s=P[i];if(i&&Math.abs(s.alt-P[i-1].alt)>per*(s.d-P[i-1].d)+1)o.fout.push('sprong bij km '+s.d);const at=v.applies(v.featsAt(s.x,s.n),s.alt);if(v.needsClr(v.governing(at))||at.some(f=>['P','R','TRA','TSA','PJA','UAS'].includes(f.layer)))o.fout.push('niet vrij bij km '+s.d.toFixed(1)+' op '+Math.round(s.alt));}
+          o.t=v.rbVerdict().t;o.kies=document.getElementById('rbAlt').selectedOptions[0].textContent;o.y=new Set(RB.objs.filter(m=>m.renderOrder===1601&&!m.userData.grond).map(m=>m.position.y.toFixed(3))).size;
+          const u=new URL(v.rbLinkUrl()),w=v.rbParse(u.search);o.link=JSON.stringify(w.alts)===JSON.stringify(RB.alts)&&w.pts.length===RB.pts.length;o.alts=RB.alts;const s=document.getElementById('rbAlt');s.value='2500';s.dispatchEvent(new Event('change',{bubbles:true}));o.vlak=RB.alts===null&&RB.P.every(q=>q.alt===2500);return o}""", p)
+        ok(r, f'geen omweg gevonden: {p}')
+        if 'fout' not in r: continue
+        n += 1; ok(not r['fout'], f"overgenomen omweg {p} {r['alts']}: {r['fout'][:3]}"); ok('→' in r['t'] and '→' in r['kies'], f'wisselende hoogte niet in de kop of keuzelijst: {r}'); ok(r['y'] > 1 and r['link'] and r['vlak'], f'lijn vlak, link kwijt of niet terug naar één hoogte: {r}')
+    ok(n >= 2, f'te weinig omwegen met een hoogtewissel ({n})')
+EXTRA_DET.append(('omweg met hoogtewissel overnemen (#169)', d_omweg_hoogte))
+
+async def d_route_rust(a):  # speelronde 26 dec: tijdens de briefing (kiezen, overzicht, elke stop) geen herkenningspunten, meren, wegbordjes of sonde-label (4 van 4), geen onverklaarde zwarte lijn (3 van 4); bovenbalk op een telefoon met woorden (3 van 3).
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    kijk = "()=>{const v=window.__vfr;return {l:v.labels.filter(L=>L.el.style.display==='block'&&(L.isPin||L.isLm||L.isToer||L.isLake||/\\b(road|knp|water)\\b/.test(L.el.className))).map(L=>L.el.textContent).slice(0,4),z:v.RB.objs.filter(m=>m.visible&&m.userData.grond).length,n:v.labels.filter(L=>L.el.style.display==='block').length}}"
+    await a.ev("()=>{const v=window.__vfr;v.rbClose();v.RB.alts=null;v.RB.alt=2000;v.RB.ac='motor';v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow()}"); await a.wait(1000); await a.settle(); await a.frames(4)
+    for i in range(-1, await a.ev("()=>window.__vfr.G.S.length")):
+        if i >= 0: await a.ev("(i)=>window.__vfr.gGoto(i,true)", i); await a.wait(700); await a.frames(4)
+        r = await a.ev(kijk); ok(not r['l'] and not r['z'] and r['n'], f'stop {i + 1}: {r}')
+    await a.ev("()=>window.__vfr.rbClose()"); await a.frames(4); ok((await a.ev(kijk))['l'], 'na de briefing komen de gewone labels niet terug')
+    b = await a.ev("()=>['btnHome','btnRoute','btnPanel'].map(i=>{const e=document.getElementById(i),q=e.getBoundingClientRect(),w=e.querySelector('.bl').getBoundingClientRect();return [i,w.width>8&&w.left>=q.left-.5&&w.right<=q.right+.5&&w.bottom<=q.bottom+.5,q.width>=44&&q.height>=43.5,q.right<=innerWidth]})")
+    if a.form in ('p7', 'se'): ok(all(all(x[1:]) for x in b), f'bovenbalk zonder leesbaar woord of buiten beeld: {b}')
+    if a.form in ('p7', 'se'):  # ook tijdens het vliegen (26 dec, SE: 'Weergave' en 'Kaart' staken buiten hun knop), met bredere letters zoals op een iPhone
+        await a.ev("()=>{const v=window.__vfr;v.setMode('fly','motor');document.body.style.letterSpacing='.35px'}"); await a.frames(4)
+        f = await a.ev("()=>[...document.querySelectorAll('header button,#timebar>button')].filter(e=>e.offsetParent&&getComputedStyle(e).visibility!=='hidden').map(e=>{const q=e.getBoundingClientRect(),R=document.createRange();R.selectNodeContents(e);const t=R.getBoundingClientRect();return [e.id,Math.round(t.left-q.left),Math.round(q.right-t.right),Math.round(q.right),q.right<=innerWidth]})")
+        ok(all(x[1] >= 0 and x[2] >= 0 and x[4] for x in f), f'tekst buiten de knop in de vliegmodus: {f}'); R = sorted(x[3] for x in f); ok(len(R) == len(set(R)), f'knoppen op elkaar: {f}')
+EXTRA_DET.append(('briefing rustig, bovenbalk met woorden (speelronde 26 dec)', d_route_rust))
+
+async def d_zoek(a):  # #81 (speelronde 26 dec, 3 van 4): Volkel vond je alleen met schuiven en zoomen. Klassen: (1) wat mensen typen (zonder hoofdletters, streepjes, apostrof; halve naam; ICAO) geeft bovenaan de goede plek; (2) elke plaats en elk veld is te vinden;
+    # (3) kiezen zet de sonde precies daar en in beeld, met toetsenbord en met een tik; (4) route plannen kan helemaal met zoeken; (5) niets gaat naar buiten; (6) past boven het toetsenbord, knoppen >= 44 px, Esc en een tik ernaast sluiten.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    r = await a.ev("""()=>{const v=window.__vfr,f=v.zoek,eerste=q=>(f(q)[0]||{}).nm,o={};for(const q of ['volkel','VOLKEL','EHVK','den bosch','s hertogenbosch',"'s-hertogenbosch",'nijm','breda','terlet','bergen op zoom','zzzz','<b>'])o[q]=eerste(q)||null;
+      const mis=[];for(const l of v.DATA.plaatsen.split('\\n')){if(!l||l[0]==='#')continue;const [nm,lo,la]=l.split('|'),[x,n]=v.proj(+lo,+la);if(!f(nm,60).some(t=>Math.hypot(t.x-x,t.n-n)<.01))mis.push(nm);}let vr=0;for(const l of v.DATA.areadata.split('\\n')){const q=l.split('|');if(q[0]!=='V')continue;vr++;const [x,n]=v.proj(+q[2],+q[3]);if(!f(q[1]+' '+(q[4]||'EHEH')).some(t=>Math.hypot(t.x-x,t.n-n)<.01&&t.s===(q[4]||'EHEH')))mis.push('meldpunt '+q[1]+' '+q[4]);}o.vr=vr;return {o,vr,mis:mis.slice(0,8),n:mis.length}}""")
+    ok(r['vr'] > 10, f"meldpunten niet gevonden in de data: {r['vr']}")
+    w = {'volkel': 'Vliegveld Volkel', 'VOLKEL': 'Vliegveld Volkel', 'EHVK': 'Vliegveld Volkel', 'den bosch': "'s-Hertogenbosch", 's hertogenbosch': "'s-Hertogenbosch", "'s-hertogenbosch": "'s-Hertogenbosch", 'nijm': 'Nijmegen', 'breda': 'Breda', 'terlet': 'Zweefveld Terlet', 'bergen op zoom': 'Bergen op Zoom', 'zzzz': None, '<b>': r['o']['<b>']}
+    fout = {k: (r['o'][k], x) for k, x in w.items() if r['o'][k] != x and not (k == 'terlet' and 'Terlet' in (r['o'][k] or ''))}
+    ok(not fout, f'verkeerde eerste treffer: {fout}'); ok(not r['n'], f"{r['n']} plaatsen niet te vinden: {r['mis']}")
+    ok(not await a.visible('#zoekvak'), 'zoekvak staat al open')  # 26 dec: had wel de klasse 'hidden', maar bleef in beeld
+    req = []; a.pg.on('request', lambda q: req.append(q.url))
+    await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.3745,51.4501);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await a.frames(2); await a.hit('#zkOpen'); await a.frames(2)
+    ok(await a.ev("()=>document.activeElement.id") == 'zkIn', 'cursor staat niet in het zoekveld'); await a.pg.keyboard.type('volk'); await a.frames(2)
+    q = await a.ev("()=>{const z=document.getElementById('zoekvak').getBoundingClientRect();return {t:z.top,l:z.left,r:z.right<=innerWidth,laag:[...document.querySelectorAll('#zkLijst button,#zkIn,#zkX')].map(e=>e.getBoundingClientRect()).filter(b=>b.height<43.5).length,mis:[...document.querySelectorAll('#zkLijst button,#zkIn,#zkX')].filter(e=>{const b=e.getBoundingClientRect(),h=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return !(h&&(h===e||e.contains(h)))}).map(e=>e.id||e.textContent),n:document.querySelectorAll('#zkLijst button').length,b1:document.querySelector('#zkLijst button').getBoundingClientRect().bottom/innerHeight}}")
+    ok(q['t'] >= 0 and q['l'] >= 0 and q['r'] and not q['laag'] and not q['mis'] and 1 <= q['n'] <= 6 and q['b1'] < (.6 if a.form == 'p7l' else .5), f'zoekvak past niet: {q}'); await a.shot('zoek')
+    await a.pg.keyboard.press('Enter'); await a.wait(1200); await a.settle(); await a.frames(4)
+    q = await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.7078,51.6572),p=new v.THREE.Vector3(v.PROBE.x,0,-v.PROBE.n).project(v.camera);return {d:Math.hypot(v.PROBE.x-x,v.PROBE.n-n),X:Math.abs(p.x)<.95&&Math.abs(p.y)<.95&&p.z<1,dicht:document.getElementById('zoekvak').getBoundingClientRect().height===0,t:document.getElementById('info').innerText}}")
+    ok(q['d'] < .1 and q['X'] and q['dicht'] and 'klaring' in q['t'].lower() and 'Sonde: Vliegveld Volkel' in q['t'], f'na zoeken staat de sonde niet op Volkel: {q}')
+    await a.hit('#zkOpen'); await a.frames(2); await a.pg.keyboard.press('Escape'); await a.frames(1); ok(await a.ev("()=>document.getElementById('zoekvak').getBoundingClientRect().height===0&&document.getElementById('info').style.display==='block'"), 'Esc sluit niet alleen het zoekvak')
+    await a.ev("()=>window.__vfr.rbStart()"); await a.wait(400); await a.frames(3)
+    for nm in ('Breda', 'Oss', 'Nijmegen'):  # vertrek, keerpunt, bestemming (Christian 26 dec: 'werkt dit ook voor keerpunten?')
+        await a.hit('#rbZoek'); await a.frames(1); await a.pg.keyboard.type(nm); await a.frames(1); await a.hit('#zkLijst button'); await a.wait(1000); await a.settle(); await a.frames(3)
+    ok(await a.v('v.RB.pts.length') == 3 and await a.v('v.RB.pick'), 'route kiezen met zoeken geeft geen drie punten'); await a.hit('#rbDone'); await a.frames(4)
+    d = await a.ev("()=>{const v=window.__vfr;return [[4.776,51.5866],[5.5181,51.7650],[5.8637,51.8475]].map((p,i)=>{const [x,n]=v.proj(...p);return Math.hypot(v.RB.pts[i][0]-x,v.RB.pts[i][1]-n)})}"); ok(max(d) < 4, f'route begint of eindigt niet bij de gezochte plaats: {d} km')
+    ok(not [u for u in req if any(t in u.lower() for t in ('volk', 'breda', 'nijmegen'))], f'zoekopdracht gaat naar buiten: {req[:4]}')
+EXTRA_DET.append(('zoeken op plaats of vliegveld (#81)', d_zoek))
+
+async def d_vfr_route(a):  # #174 (Christian 26 dec): gepubliceerde VFR-aankomst- en vertrekroutes in de routeplanner. Klassen: (1) punten, volgorde en hoogte = data/vfrroutes.txt (aip_check toetst die tegen de AIP); op de voorgeschreven hoogte vóór het eerste meldpunt;
+    # (2) hangt de route van de baan af, dan staan beide banen erin; (3) kiezen, wisselen, uitzetten en een andere hoogte laten de getikte route heel; (4) geen keuze bij een veld zonder CTR-routes of voor de ballon; (5) keuzelijsten in beeld en raakbaar op elke vorm.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,RB=v.RB,o={fout:[],velden:{}},F={EHRD:[4.4372,51.9569],EHEH:[5.3745,51.4501],EHLE:[5.5139,52.4532],EHBK:[5.7701,50.9117],EHAM:[4.7642,52.3081],EHGG:[6.5794,53.1197],EHKD:[4.7806,52.9236],EHSE:[4.5522,51.5547]},zet=(p,ac='motor')=>{v.rbClose();RB.vfr=null;RB.alts=null;RB.alt2=null;RB.alt=2000;RB.ac=ac;RB.pts=p.map(q=>v.proj(...q));v.rbShow()},ver=[6.1,52.0],mid=[5.2,51.9];
+      for(const ad in F)for(const s of ['A','D']){const P=s==='A'?[ver,mid,F[ad]]:[F[ad],mid,ver];zet(P);const K=v.vfrKeus().find(k=>k.s===s);if(!K)continue;o.velden[ad+s]=K.L.map(r=>r.nm+r.rwy);const b0=JSON.stringify(RB.pts);
+        for(const R of K.L){v.vfrZet(s,R.id);const Q=RB.P,na=n=>{let m=null,d=1e9;for(const q of Q){const e=Math.hypot(q.x-n[0],q.n-n[1]);if(e<d){d=e;m=q;}}return {d,m};};let vorig=-1;
+          for(const [i,p] of R.pts.entries()){const {d,m}=na(p);if(d>.3)o.fout.push(R.id+': mist '+R.names[i]);if(m.d<=vorig)o.fout.push(R.id+': volgorde '+R.names[i]);vorig=m.d;if(s==='A'&&R.alt&&Math.abs(m.alt-R.alt)>60)o.fout.push(R.id+': '+Math.round(m.alt)+' ft bij '+R.names[i]);}
+          if(s==='D'&&Math.abs(na(R.pts[R.pts.length-1]).m.alt-(R.alt||2000))>60)o.fout.push(R.id+': verkeerde hoogte bij het laatste punt');if(!v.vfrTekst().length)o.fout.push(R.id+': niet in de tekst');}
+        v.vfrZet(s,'');if(JSON.stringify(RB.pts)!==b0||RB.vfr||RB.alts)o.fout.push(ad+s+': getikte route niet terug');}
+      zet([ver,[6.0,52.24]]);o.geen=v.vfrKeus().length;zet([ver,F.EHRD],'balloon');o.bal=v.vfrKeus().length;
+      zet([ver,F.EHRD]);v.vfrZet('A','EHRDAMIKE');const sel=document.getElementById('rbAlt');sel.value='1500';sel.dispatchEvent(new Event('change',{bubbles:true}));o.na={arr:RB.vfr&&RB.vfr.A.id,a:RB.alts};zet([F.EHEH,F.EHRD]);return o}""")
+    ok(not r['fout'], f"VFR-route: {r['fout'][:4]}"); ok(set(r['velden']) >= {'EHRDA', 'EHRDD', 'EHEHA', 'EHEHD', 'EHLEA', 'EHLED', 'EHBKD', 'EHBKA', 'EHAMA', 'EHGGA', 'EHGGD', 'EHKDA', 'EHKDD', 'EHSEA', 'EHSED'}, f"velden: {r['velden']}")
+    ok({'ZULU03', 'ZULU21', 'BRAVO03', 'BRAVO21'} <= set(r['velden']['EHBKD']), f"baanafhankelijke route niet voor beide banen: {r['velden']['EHBKD']}"); ok(r['geen'] == 0 and r['bal'] == 0, f'keuze waar geen route is: {r}')
+    ok(r['na']['arr'] == 'EHRDAMIKE' and r['na']['a'][0] == 1500 and r['na']['a'][-1] == 1000, f"andere kruishoogte gooit de aankomstroute weg: {r['na']}")
+    await a.frames(3); q = await a.ev("""()=>{const c=document.getElementById('rb').getBoundingClientRect();return {k:[...document.querySelectorAll('#rb select')].map(e=>{const b=e.getBoundingClientRect(),h=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2),o=document.elementFromPoint(b.left+b.width/2,b.bottom-4);return [e.dataset.vfr||e.id,h===e&&o===e,b.height>=43.5,b.right<=c.right+1&&b.bottom<=c.bottom+1]}),deel:c.height/innerHeight}}""")
+    ok(len(q['k']) == 4 and all(all(x[1:]) for x in q['k']), f'keuzelijst niet helemaal in beeld: {q}'); ok(a.form in ('desk', 'p7l') or q['deel'] <= .334, f"kaart te hoog: {q['deel']:.2f}"); await a.shot('vfr_route')
+EXTRA_DET.append(('VFR-aankomst en -vertrek in de routeplanner (#174)', d_vfr_route))
+
+async def d_instructeur(a):  # #175 (speelronde 26 dec, instructeur). Klassen: (1) een laag en het gebied erin noemen verschillende hoogtes zonder uitleg; (2) afkorting 'mil. ATC'; (3) 'Tik' op een laptop, 'Klik' op een telefoon.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,o={n:0,fout:[],atc:0},ft=t=>/onbeperkt|UNL/i.test(t)?1e6:/FL/.test(t)?+t.replace(/\\D/g,'')*100:/grond|GND/i.test(t)?0:+t.replace(/\\D/g,'');
+      for(const [lo,la] of [[5.7078,51.6572],[5.3745,51.4501],[5.95,52.2],[4.95,51.57],[6.2,52.6],[5.0,52.2],[6.6,53.1],[5.78,50.9]]){const [x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();const I=document.getElementById('info');if(/mil\\. ?ATC/.test(I.textContent))o.atc++;
+        for(const L of I.querySelectorAll('details.lg')){const [a,b]=L.querySelector('.h').textContent.split('–').map(t=>ft(t.replace(' en hoger','')));for(const k of L.querySelectorAll('.bin .lim')){const t=k.textContent,[c,d]=t.replace('heel gebied: ','').split('–').map(ft);o.n++;const anders=c<a-1&&a>0||d>b+1&&!/hoger/.test(L.querySelector('.h').textContent);if(anders&&!t.startsWith('heel gebied'))o.fout.push([lo,la,L.querySelector('.h').textContent,t]);}}}
+      v.rbStart();o.hint=document.getElementById('rbHintTxt').textContent;o.info=document.getElementById('info').textContent;v.rbClose();return o}""")
+    ok(r['n'] > 20 and not r['fout'], f"gebied loopt verder dan de laag, zonder dat het er staat: {r['fout'][:3]}"); ok(not r['atc'], "'mil. ATC' staat nog in de sonde")
+    w, niet = ('Tik', 'Klik') if a.touch else ('Klik', 'Tik'); ok(r['hint'].startswith(w) and f'{w} op een laag' in r['info'] and niet not in r['info'], f"{w}/{niet} klopt niet bij dit apparaat: {r['hint']!r}")
+EXTRA_DET.append(('instructeurspunten: hoogtes, afkorting, tik of klik (#175)', d_instructeur))
+
+async def d_route_toestel(a):  # #81 (speelronde 26 dec, 2 van 4): de routeplanner stond altijd op Motor. Klasse: nieuw = motor; na een vlucht = dat toestel; een eigen keuze in de planner gaat voor, ook na herladen.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); G = "()=>{const v=window.__vfr;v.rbStart();return v.RB.ac}"
+    ok(await a.ev(G) == 'motor', 'nieuwe bezoeker start niet op motor'); await a.ev("()=>{const v=window.__vfr;v.rbClose();v.setMode('fly','glider')}"); await a.frames(2)
+    await a.fly('glider'); await a.frames(2); await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(2); ok(await a.ev(G) == 'glider', 'na een zweefvlucht staat de planner niet op zweef')
+    await a.ev("()=>{const v=window.__vfr;v.RB.pts=[[5.1,51.6],[5.2,51.65]].map(q=>v.proj(...q));v.rbShow();const s=document.getElementById('rbAc');s.value='balloon';s.dispatchEvent(new Event('change',{bubbles:true}));v.rbClose()}"); ok(await a.ev(G) == 'balloon', 'eigen keuze niet onthouden')
+    await a.pg.reload(); await a.wait(1500); await a.frames(3); await a.hit('#modal [data-ac=map]'); await a.frames(2); ok(await a.ev(G) == 'balloon', 'eigen keuze weg na herladen'); await a.ev("()=>localStorage.removeItem('l3d_rbac')")
+EXTRA_DET.append(('routeplanner: jouw toestel (#81)', d_route_toestel))
+
+async def d_kleur_betekenis(a):  # Christian 26 dec: 'ik mis samenhang in de betekenis van de kleuren'. Klaring was rood op de lijn, blauw in de tekst, oranje in de PDF. Klasse: één betekenis, één kleur: lijn = legenda = kleur van 'Klaring' in de tekst = kop en stip van de stop = PDF.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""async()=>{const v=window.__vfr,RB=v.RB,o={fout:[],kl:{},n:0},hex=c=>{const m=c.match(/[\\d.]+/g).map(Number);return m.slice(0,3)},tint=c=>{const [r,g,b]=(c[0]==='#'?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):hex(c)),M=Math.max(r,g,b),m=Math.min(r,g,b);if(M-m<25)return 'grijs';let h=M===r?((g-b)/(M-m)+6)%6:M===g?(b-r)/(M-m)+2:(r-g)/(M-m)+4;h*=60;return h<28?'rood':h<65?'oranje':h<185?'groen':'blauw'},W={ok:'groen',cl:'blauw',op:'oranje',no:'rood'};
+      for(const k in v.BET)if(tint(v.BET[k].c)!==W[k])o.fout.push('tabel '+k+' '+tint(v.BET[k].c));
+      for(const [p,alt] of [[[[4.776,51.572],[5.86,51.84]],2000],[[[5.37,51.45],[4.44,51.95]],1500],[[[6.0,52.0],[6.3,52.6]],2500],[[[4.7,52.4],[5.3,52.1]],3500],[[[5.2,51.62],[5.35,51.66]],1000]]){v.rbClose();RB.alts=null;RB.vfr=null;RB.ac='motor';RB.alt=alt;RB.pts=p.map(q=>v.proj(...q));v.rbShow();
+        for(const s of RB.P){o.kl[s.kl]=(o.kl[s.kl]||0)+1;o.n++;const g=v.governing(s.at),d=v.laagDoe({g:g||null,o:s.at.filter(f=>!['CTR','TMA','CTA'].includes(f.layer))},'motor').find(q=>q[1]==='Klaring')[0];if(d!=='ok'&&s.kl!==d&&s.kl!=='no')o.fout.push('lijn '+s.kl+' maar tekst '+d+' bij km '+s.d.toFixed(1));if(d==='ok'&&s.kl==='cl')o.fout.push('blauw zonder klaring');}
+        const T=document.createElement('div');T.innerHTML='<div class="lgn een"><div class="lg">'+Object.keys(W).map(k=>'<span class="d '+k+'"><b>x</b></span>').join('')+'</div></div>';document.body.append(T);Object.keys(W).forEach((k,i)=>{const t=tint(getComputedStyle(T.querySelectorAll('b')[i]).color);if(t!==W[k])o.fout.push('tekst '+k+' is '+t);});T.remove();
+        for(let i=0;i<v.G.S.length;i++){v.gGoto(i,true);await new Promise(r=>setTimeout(r,60));const h=v.G.S[i].head,wil=h.it.kind==='tmz'?'grijs':['rood','oranje','blauw','blauw','grijs','oranje','oranje'][h.c.o],kop=tint(getComputedStyle(document.querySelector('#rb .gband')).backgroundColor),st=document.querySelectorAll('#rb .gdot')[i];if(kop!==wil)o.fout.push('kop van '+h.c.v+' is '+kop+', wil '+wil);if(st&&tint(st.style.getPropertyValue('--c'))!==wil)o.fout.push('stip van '+h.c.v);
+          const k=document.querySelector('#rb .lgn [data-k=Klaring]');if(k&&h.it.kind==='clr'&&!k.classList.contains('cl')&&!k.classList.contains('no'))o.fout.push('stop klaring: tekst '+k.className);}}
+      return o}""")
+    ok(r['n'] > 300 and len(r['kl']) == 4, f"niet alle vier de betekenissen gezien: {r['kl']}"); ok(not r['fout'], f"kleur zonder samenhang: {sorted(set(r['fout']))[:6]}")
+EXTRA_DET.append(('routeplanner: één betekenis, één kleur', d_kleur_betekenis))
+
+async def d_kleur_vlucht(a):  # Christian 26 dec: 'gebruik dezelfde kleuren in het blokje bovenaan, tijdens het vliegen'. Klasse: rand van de balk, waarschuwingsregel en gebiedsmelding hebben de kleur van dezelfde betekenis als de routelijn, ook na een klaring; alle vier de kleuren komen voor.
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""()=>{const v=window.__vfr,b=document.getElementById('banner'),o={fout:[],zien:{},ah:{},gk:{}},W={ok:'#009e73',cl:'#0072b2',op:'#e69f00',no:'#b3261e'},rgb=h=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')',C=f=>['CTR','TMA','CTA'].includes(f.layer);
+      for(const k in W)if(v.BET[k].c!==W[k])o.fout.push('tabel '+k);v.misTimeOff();v.GOAL=null;v.PAUSED=true;let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,L=[];
+      for(const f of v.LAYERS)if(f.active!==false&&['P','R','TRA','CTR','RMZ','PJA','TMA'].includes(f.layer)&&f.lo<6000&&v.inNL(...f.lp))L.push([f.lp,Math.max(300,f.lo+200)]);for(let i=0;i<60;i++)L.push([v.proj(3.8+R()*2.9,51.4+R()*1.8),800+R()*3500]);
+      for(const [p,al] of L){if(!v.inNL(...p))continue;Object.assign(v.PLANE,{x:p[0],n:p[1],alt:al,hdg:R()*360});v.CLR.clear();v.NOTICE='';v.hudTick();v.NOTICE='';v.hudTick();const ins=v.applies(v.featsAt(...p),v.PLANE.alt),k=v.betekenis(v.governing(ins),ins.filter(f=>!C(f)),'motor'),kl=getComputedStyle(b).borderLeftColor;o.zien[k]=(o.zien[k]||0)+1;if(kl!==rgb(W[k]))o.fout.push('balk '+k+' is '+kl);
+        const A=b.querySelector('.ahead');if(A){const q=[...A.classList].find(c=>c.startsWith('k-'));o.ah[q]=(o.ah[q]||0)+1;}}
+      const g=v.LAYERS.find(f=>f.ident==='EHRD1'||f.layer==='CTR'&&/ROTTERDAM/.test(f.name));if(g){Object.assign(v.PLANE,{x:g.lp[0],n:g.lp[1],alt:1000});v.CLR.add(g.ident);v.NOTICE='';v.hudTick();v.NOTICE='';v.hudTick();if(v.cleared(g)&&getComputedStyle(b).borderLeftColor===rgb(W.cl))o.fout.push('na de klaring nog blauw');v.CLR.clear();}
+      for(const f of v.LAYERS){if(!['P','CTR','TRA','PJA'].includes(f.layer)||o.gk[f.layer]>3||!v.inNL(...f.lp)||f.active===false)continue;const h=v.warnText(f,'Over 2 km',{x:f.lp[0],n:f.lp[1]});if(!h.startsWith('<!--gk-->'))continue;v.NOTICE=h;v.hudTick();const k=v.gkKl(h),c=getComputedStyle(b).borderLeftColor;o.gk[f.layer]=(o.gk[f.layer]||0)+1;if(c!==rgb(W[k]))o.fout.push('melding '+f.ident+' '+k+' is '+c);if(f.layer==='P'&&k!=='no')o.fout.push('melding P is '+k);if(f.layer==='CTR'&&v.needsClr(f)&&k!=='cl'&&k!=='no')o.fout.push('melding CTR '+f.ident+' is '+k);}
+      v.NOTICE='';return o}""")
+    ok(len(r['zien']) == 4 and min(r['zien'].values()) >= 2, f"niet alle vier de betekenissen gezien: {r['zien']}"); ok(not r['fout'], f"balk en betekenis lopen uiteen: {sorted(set(r['fout']))[:5]}"); ok(len(r['ah']) >= 2 and r['gk'].get('P') and r['gk'].get('CTR'), f'te weinig waarschuwingen gezien: {r}')
+EXTRA_DET.append(('vliegbalk: zelfde kleur, zelfde betekenis', d_kleur_vlucht))
+
+async def d_ballon_koers(a):  # Christian 26 dec: in een plaatje stond de grondkoers van de ballon 90 graden naar rechts (het plaatje had de koers met de hand gezet). Klasse: een ballon vaart waar de wind heen gaat, dus lijn en beeld wijzen vooruit, bij de start en als de wind met de hoogte draait.
+    await a.fly('balloon')
+    D = "()=>{const v=window.__vfr,o=v.scene.getObjectByName('driftLine'),t=v.windAt(v.PLANE.alt).from+180,c=v.camera.position,d=(p,q)=>Math.abs(((p-q+900)%360)-180);return [d(v.PLANE.hdg,t),d(Math.atan2(v.PLANE.x-c.x,v.PLANE.n+c.z)*180/Math.PI,t),o.visible]}"
+    r = await a.ev(D); ok(r[2] and r[0] < 2 and r[1] < 3, f'start: neus/camera wijkt af van de drift: {r}')
+    await a.ev("()=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;for(const f of v.LAYERS)v.WARNED.add(f.ident);v.WIND={f0:240,f1:330,k0:10,k1:20};v.PLANE.hdg=(v.windAt(v.PLANE.alt).from+180)%360;v.NOTICE='';v.chase(0,true);v.PAUSED=false}")  # camera meteen goed: de test verzet de wind, niet de speler (testpoort p7l: 21 graden in de eerste meting)
+    m = 0; h0 = await a.ev("()=>window.__vfr.PLANE.alt")
+    await a.pg.keyboard.down('ArrowUp')
+    for _ in range(12):
+        await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.pg.wait_for_timeout(400); r = await a.ev(D); m = max(m, r[0], r[1])
+    await a.pg.keyboard.up('ArrowUp'); h1 = await a.ev("()=>window.__vfr.PLANE.alt")
+    ok(h1 > h0 + 100, f'ballon steeg niet: {h0} -> {h1}'); ok(m < 10, f'tijdens stijgen wijst het beeld {m:.0f} graden naast de drift')
+EXTRA_DET.append(('ballon: beeld en grondkoers wijzen dezelfde kant op', d_ballon_koers))
+
+async def d_startrichting(a, acs=('motor', 'glider')):  # Christian 26 dec: 'beginnen alle vaste missies in de juiste richting?' Klasse: motor en zweef starten met de neus naar het eerste doel, een ballon met de wind mee (de grondlijn wijst dan recht vooruit); de camera kijkt dezelfde kant op.
+    await a.hit('#modal [data-ac=motor]'); await a.frames(3)
+    r = await a.ev("""(acs)=>{const v=window.__vfr,o={n:0,fout:[]},d=(p,q)=>Math.abs(((p-q+900)%360)-180);for(const ac of acs){if(v.ACTYPE!==ac)v.setMode('fly',ac);for(const m of v.MISSIONS.filter(x=>x.ac===ac)){localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(x=>x.ac===ac&&x.id!==m.id).map(x=>x.id)));v.newTask();
+      const P=v.PLANE,g=v.GOAL,c=v.camera.position;if(!v.MISSION||v.MISSION.id!==m.id||!g){o.fout.push(m.id+': niet gestart');continue;}o.n++;const doel=Math.atan2(g.x-P.x,g.n-P.n)*180/Math.PI,w=v.windAt(P.alt).from+180,moet=ac==='balloon'?w:doel,a1=d(P.hdg,moet),a2=d(Math.atan2(P.x-c.x,P.n+c.z)*180/Math.PI,moet);
+      if(a1>2||a2>3)o.fout.push(m.id+': neus '+Math.round(a1)+', beeld '+Math.round(a2)+' graden ernaast');if(ac==='balloon'&&d(w,doel)>45)o.fout.push(m.id+': de wind waait '+Math.round(d(w,doel))+' graden van het doel af');}}localStorage.removeItem('l3d_missies');return o}""", list(acs))
+    ok(r['n'] >= (6 if acs == ('balloon',) else 24) and not r['fout'], f"startrichting ({r['n']} missies): {r['fout'][:6]}")
+async def d_startrichting_ballon(a): await d_startrichting(a, ('balloon',))
+EXTRA_DET.append(('elke vaste missie begint in de goede richting', d_startrichting))
+EXTRA_DET.append(('elke ballonmissie begint met de wind mee', d_startrichting_ballon))
 
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
@@ -5369,7 +5528,7 @@ async def d_les(a):  # les-link (Boyd 8 dec, docs/ONTWERP-les-link.md): een inst
     await a.hit('#btnPanel'); await a.frames(3)
     st = await a.ev('()=>{const v=window.__vfr;return {qz:!!v.QZ,vis:!document.getElementById("quiz").classList.contains("hidden"),relax:v.RELAX,tm:v.TIMEMODE_,title:document.querySelector("#quiz .qtop span").textContent,aria:document.getElementById("quiz").getAttribute("aria-label")}}')
     ok(not st['qz'] and not st['vis'] and st['relax'] is False, f'menu openen sluit de les niet netjes: {st}')
-    ok(st['tm'] == tm0 and st['title'] == '❓ Waar ben ik?' and st['aria'] == 'Waar ben ik?', f'tijd of titel niet teruggezet na de les: {st} (tijd was {tm0})')
+    ok(st['tm'] == tm0 and st['title'].strip() == 'Waar ben ik?' and st['aria'] == 'Waar ben ik?', f'tijd of titel niet teruggezet na de les: {st} (tijd was {tm0})')
     await a.hit('#btnPanel'); await a.frames(2)
     # gewone quiz daarna: geen les-resten
     await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnQuiz'); await a.frames(3)
@@ -5401,7 +5560,7 @@ async def d_les_maken(a):  # les-link deel 2 (Boyd 8 dec): de instructeur maakt 
     await a.hit('#modal [data-ac=map]'); await a.wait(1000); await a.frames(2)
     await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnLesMk'); await a.frames(3)
     ok(await a.visible('#lesMk') and not await a.visible('#panel'), 'lesmaker opent niet of het menu blijft open')
-    ok(not await a.visible('#lmTry') and 'Tik op de kaart' in await a.ev('()=>document.getElementById("lesMk").textContent'), 'lege lesmaker: geen uitleg of al knoppen')
+    ok(not await a.visible('#lmTry') and ('Tik' if a.touch else 'Klik') + ' op de kaart' in await a.ev('()=>document.getElementById("lesMk").textContent'), 'lege lesmaker: geen uitleg of al knoppen')
     vw = a.pg.viewport_size
     async def tap_free(i):  # tik in het vrije stuk tussen bovenbalk en lesmaker (die groeit na de eerste plek), steeds ergens anders
         fx = [.5, .3, .7, .4, .6, .25, .75, .5, .35][i % 9]; fy = [.5, .35, .65, .7, .3, .55, .45, .8, .6][i % 9]
@@ -5903,21 +6062,26 @@ async def _gen_anywhere(a):  # #50 (Christian 5 dec: '6 km rechtuit vliegen is s
 
 async def d_sombrero(a):  # easter egg (Christian 9 dec, #32, #154): 'sombrero' typen (of op een telefoon 5× snel op je toestel tikken) = één sombrero, tot je het nog eens doet.
     # Klassen: (1) standaard geen hoed; (2) trigger toetsenbord én tikken werkt, op elk toestel; (3) blijft staan, ook na herladen, en gaat met dezelfde handeling weer af (ook na herladen);
-    # (4) één mesh per toestel, al bij het laden aanwezig (niets nieuws naar de GPU, d_no_new_gpu); (5) geen knop of vinkje meer voor hoedjes.
+    # (4) één mesh per toestel, al bij het laden aanwezig (niets nieuws naar de GPU, d_no_new_gpu); (5) geen knop of vinkje meer voor hoedjes; (6) verschijnt nooit vanzelf: vegen, knijpen, rustig tikken of vasthouden telt niet (26 dec).
     S = "()=>{const v=window.__vfr,m=v.model(),h=m.getObjectByName('sombrero');return {n:v.scene.getObjectsByProperty('name','sombrero').length,vis:!!(h&&h.visible),hats:!!document.getElementById('optHats')}}"
     async def trek(wil):
         if a.touch:
             rc = await a.v('v.acRect()'); ok(rc, 'toestel niet in beeld om op te tikken')
-            # 22 dec: zonder GPU duurt een frame ±0,9 s; vijf tikken pasten dan niet in de 4 s van 'snel tikken'. Tijdens het tikken de scène niet tekenen (tiklogica blijft echt).
-            await a.ev('()=>{window.__vfr.scene.visible=false}'); await a.frames(2)
-            for _ in range(5): await a.tap_xy((rc[0] + rc[2]) / 2, (rc[1] + rc[3]) / 2)
-            await a.ev('()=>{window.__vfr.scene.visible=true}')
+            await tikken([[0, 0, 60, 120]] * 5)
         else:
             await a.pg.mouse.click(5, 300); await a.pg.keyboard.type('sombrero')
         await a.frames(3); r = await a.ev(S); ok(r['vis'] == wil, f'sombrero {"verschijnt" if wil else "verdwijnt"} niet ({"5× tikken" if a.touch else "typen"}): {r}')
+    async def tikken(L, vingers=1):  # [dx, dy, duur ms, pauze erna ms]; in de pagina zelf, zodat het ritme klopt op een trage runner (scène niet tekenen)
+        await a.ev('()=>{window.__vfr.scene.visible=false}'); await a.frames(2)
+        await a.ev('''async([L,F])=>{const v=window.__vfr,A=v.acRect(),x=(A[0]+A[2])/2,y=(A[1]+A[3])/2,el=document.elementFromPoint(x,y),W=ms=>new Promise(r=>setTimeout(r,ms)),ev=(t,X,Y,id)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,isPrimary:id===1,pointerType:'touch',clientX:X,clientY:Y}));
+          for(const [dx,dy,d,p] of L){for(let i=1;i<=F;i++)ev('pointerdown',x+(i-1)*20,y,i);await W(d);for(let i=1;i<=F;i++)ev('pointerup',x+dx+(i-1)*20,y+dy,i);await W(p);}}''', [L, vingers])
+        await a.ev('()=>{window.__vfr.scene.visible=true}')
     async def vlieg():
         await a.fly('glider'); await a.frames(3); await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=true}")
     await vlieg()
+    if a.touch:  # Christian 26 dec: 'verschijnt soms onverwacht'. Alles wat geen vijf korte tikken vlak na elkaar is
+        for nm, L, F in (('vijf vegen (rondkijken)', [[70, 5, 90, 100]] * 5, 1), ('vijf rustige tikken', [[0, 0, 60, 620]] * 5, 1), ('knijpen met twee vingers', [[0, 0, 60, 120]] * 5, 2), ('vier tikken, pauze, vier tikken', [[0, 0, 60, 120]] * 3 + [[0, 0, 60, 700]] + [[0, 0, 60, 120]] * 4, 1), ('vijf keer vasthouden', [[0, 0, 420, 100]] * 5, 1), ('vier tikken en een veeg ertussen', [[0, 0, 60, 120]] * 2 + [[70, 0, 60, 120]] + [[0, 0, 60, 120]] * 3, 1)):
+            await tikken(L, F); await a.wait(500); await a.frames(2); ok(not (await a.ev(S))['vis'], f'sombrero verschijnt na {nm}')
     r = await a.ev(S); ok(r['n'] == 3 and not r['vis'] and not r['hats'], f'sombrero vooraf: {r} (verwacht 3 verborgen meshes, geen hoedjes-vinkje)')
     await trek(True)
     for ac in ('motor', 'balloon'):
