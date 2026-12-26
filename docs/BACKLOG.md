@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#180** NOTAM-status · 2. **#179** bruine lijnen · 3. **#176** paramotor, paraglider, delta · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
+1. **#179** bruine lijnen · 2. **#176** paramotor, paraglider, delta · 3. **#54** refactor: ui (Boyd) · 4. **#64** test met leerlingen (workshop winteronderhoud)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -30,7 +30,6 @@
 ### Epic — UI: less is more
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#174** · 1 SP · **VFR-routes: echte knikken in de lijn** — 48 routes van 9 velden gebouwd; de app tekent tussen meldpunten een rechte lijn, in het echt volg je spoor, weg of kanaal. Eerst kijken of dat voor een leerling uitmaakt. (Christian 26 dec)
-- **#180** · 2 SP · **NOTAM-status in 'check NOTAM'** — Christian 26 dec: 'waarom geef je niet gelijk de laatste status?' Overal waar nu 'check NOTAM' staat (briefing, sonde, vliegmelding): de NOTAM die geldt met nummer en tijd, of 'geen NOTAM gevonden (opgehaald <tijd>), check zelf'. Nooit 'inactief' (grens 1); NOTAMs niet beschikbaar of ouder dan 24 u = 'check NOTAM'. Vangnet: test met wel, geen, verlopen en oude NOTAMs.
 - **#179** · 1 SP · **Bruine verticale lijnen zonder naam op de kaart** — Christian 26 dec (foto bij Nijmegen, ballon, kaart). Het zijn obstakels uit ENR 5.4: hier de windmolens van Windpark Nijmegen (606 en 551 ft). Vermoeden: brug- en wegnamen winnen van de obstakelnaam in het labelbudget. Doel: elke streep in beeld heeft dichtbij een naam, of ziet eruit als windmolen of mast. Vangnet: test op kaart en vlucht, elke streep binnen x km. (tweede keer gemeld, zie LOG 24 dec)
 - **#176** · 6 SP · **Paramotor, paraglider en deltavlieger als toestel** — eigen snelheid, daalsnelheid en regels: vrijstelling TMZ (ENR 1.2 §4), alleen binnen de UDP, hoogtes en verboden gebieden. Eerst de AIP en de Nederlandse regels per soort (gemotoriseerd of niet) uitzoeken, dan bouwen; missies later. Toestelkeuze blijft in één rij op een telefoon. Vangnet: per regel een test zoals d_tmz_glider_free. (Christian 26 dec)
 - **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. Vangnet: d_vlieg_tekst. (spelers 24 dec)
