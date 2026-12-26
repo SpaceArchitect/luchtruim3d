@@ -5467,7 +5467,8 @@ EXTRA_DET.append(('elk scherm in dezelfde stijl: dekkend, keuzelijsten, geen emo
 
 async def d_teller(a):  # #39: cookieloze teller. Klassen: (1) telt op een testpagina of preview mee; (2) er gaat meer mee dan afgesproken (route, plek, verwijzer, cookie); (3) telt vaker dan één keer; (4) 'niet volgen' genegeerd; (5) teller onbereikbaar maakt de app stuk.
     if a.form == 'se': return  # WebKit stuurt omgeleide domeinen anders; de code is op elke vorm gelijk
-    base = a.pg.url.split('?')[0].split('#')[0].rsplit('/', 1)[0]
+    app = a.pg.url; base = app.split('?')[0].split('#')[0].rsplit('/', 1)[0]
+    await a.pg.goto('about:blank')  # 26 dec (testpoort desk): twee 3D-apps naast elkaar zonder GPU = de tweede start niet binnen 60 s
     import urllib.request, urllib.error
     cache = {}  # elk bestand één keer ophalen: vier pagina's tegelijk via de browser liep in de testpoort vast (30 s)
     def haal(u):
@@ -5476,27 +5477,30 @@ async def d_teller(a):  # #39: cookieloze teller. Klassen: (1) telt op een testp
         except urllib.error.HTTPError as x: return x.code, 'text/plain', b''
     async def bezoek(host, init='', weg=False, telt=True):
         c = await a.ctx.browser.new_context(service_workers='block'); hits = []
-        if init: await c.add_init_script(init)
-        async def tel(r):
-            hits.append((r.request.url, await r.request.all_headers()))
-            await (r.abort() if weg else r.fulfill(status=200, content_type='image/gif', body=b'GIF89a'))
-        async def lokaal(r):
-            pad = r.request.url.split('/', 3)[3]
-            if pad not in cache: cache[pad] = await asyncio.to_thread(haal, base + '/' + pad)
-            st, ct, body = cache[pad]; await r.fulfill(status=st, headers={'content-type': ct}, body=body)
-        await c.route('**/*goatcounter.com/**', tel); await c.route('https://luchtruim3d.nl/**', lokaal)
-        b = await c.new_page(); fout = []; b.on('pageerror', lambda e: fout.append(str(e)[:120]))
-        await b.goto(host + '/index.html?e2e&les=GEHEIM#r=51.5,5.4'); await b.wait_for_function('()=>!!window.__vfr', timeout=60000)
-        for _ in range(60):  # trage runner: vier pagina's tegelijk, de timer van 3 s komt dan later (testpoort p7 26 dec: nul tellingen na 5 s)
-            if hits: break
-            if telt is False and await b.evaluate('()=>performance.now()') > 9000: break
-            await b.wait_for_timeout(500)
-        await b.wait_for_timeout(1500)
-        ck = await c.cookies(); await c.close(); return hits, fout, ck
+        try:
+            if init: await c.add_init_script(init)
+            async def tel(r):
+                hits.append((r.request.url, await r.request.all_headers()))
+                await (r.abort() if weg else r.fulfill(status=200, content_type='image/gif', body=b'GIF89a'))
+            async def lokaal(r):
+                pad = r.request.url.split('/', 3)[3]
+                if pad not in cache: cache[pad] = await asyncio.to_thread(haal, base + '/' + pad)
+                st, ct, body = cache[pad]; await r.fulfill(status=st, headers={'content-type': ct}, body=body)
+            await c.route('**/*goatcounter.com/**', tel); await c.route('https://luchtruim3d.nl/**', lokaal)
+            b = await c.new_page(); fout = []; b.on('pageerror', lambda e: fout.append(str(e)[:120]))
+            await b.goto(host + '/index.html?e2e&les=GEHEIM#r=51.5,5.4'); await b.wait_for_function('()=>!!window.__vfr', timeout=60000)
+            for _ in range(60):  # trage runner: vier pagina's tegelijk, de timer van 3 s komt dan later (testpoort p7 26 dec: nul tellingen na 5 s)
+                if hits: break
+                if telt is False and await b.evaluate('()=>performance.now()') > 9000: break
+                await b.wait_for_timeout(500)
+            await b.wait_for_timeout(1500)
+            return hits, fout, await c.cookies()
+        finally: await c.close()  # ook na een fout: een achtergebleven app maakte de test erna zo traag dat hij vastliep
     h, f, ck = await bezoek('https://luchtruim3d.nl'); t, _, _ = await bezoek(base, telt=False)
     n, _, _ = await bezoek('https://luchtruim3d.nl', "Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>true})", telt=False); w, fw, _ = await bezoek('https://luchtruim3d.nl', weg=True)
     ok(len(h) == 1 and re.fullmatch(r'https://luchtruim3d\.goatcounter\.com/count\?p=/&rnd=[a-z0-9]{1,6}', h[0][0]), f'telling fout: {[x[0] for x in h]}')
     ok('referer' not in h[0][1] and 'cookie' not in h[0][1] and not ck, f'er gaat te veel mee: {h[0][1]} {ck}'); ok(not t, 'testpagina telt mee'); ok(not n, "'niet volgen' genegeerd"); ok(len(w) == 1 and not fw and not f, f'teller onbereikbaar geeft een fout: {fw} {f}')
+    await a.pg.goto(app); await a.pg.wait_for_function('()=>!!window.__vfr', timeout=60000)
 EXTRA_DET.append(('cookieloze teller (#39)', d_teller))
 
 async def d_bovenbalk_feestdag(a):  # Christian 26 dec (foto A55): 'za 20:06 Tweede Kerstdag' duwde Route en Weergave van het scherm. d_header_fits test alleen een gewone werkdag. Klasse: op elke feestdag, op echte tijd, past de bovenbalk in kaart en vlucht; de naam staat dan in het tijdmenu.
