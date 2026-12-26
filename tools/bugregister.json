@@ -38,6 +38,7 @@
     "data-nms rood 10 dec": "workflow, geen app-bug; vangnet = de run zelf (rood bij een tweede run) + fix in de workflow",
     "P0 issue 133": "workflow-instelling, geen app-bug; vangnet = verstandscheck in build_airspace (> 20% 'verdwenen' = bbox/ophaalfout)",
     "les (procesbug): weer te vroeg gestopt": "procesbug, geen app-bug; vangnet = tools/check_issues.py in de eindcontrole (elk open issue een BACKLOG-verwijzing of een antwoord < 7 dagen)",
-    "smoke-test '3 toestellen' rood": "testfout, geen app-bug; vangnet is de smoke-test t_aircraft zelf (geen d_-test): wacht nu op beelden"
+    "smoke-test '3 toestellen' rood": "testfout, geen app-bug; vangnet is de smoke-test t_aircraft zelf (geen d_-test): wacht nu op beelden",
+    "testpoort: `se 1/4` rood zonder dat er een test draaide": "workflow-instelling, geen app-bug; vangnet = nagebootst met een hangende apt-get (LOG 26 dec)"
   }
 }
