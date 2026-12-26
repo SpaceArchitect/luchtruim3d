@@ -63,6 +63,17 @@ export const LMK_VORM={
   S:()=>{const P=[lmBox(.52,.05,.62,0,0,0,0x4f9d4f)];for(const q of [-1,1]){P.push(lmBox(.2,.75,1,q*.4,0,0,0xaab0b6),lmBox(.6,.75,.17,0,0,q*.415,0xaab0b6),lmBox(.24,.12,1.02,q*.39,.88,0,0xe6e9ec),lmBox(.56,.12,.2,0,.88,q*.41,0xe6e9ec),lmBox(.05,.6,.62,q*.28,.1,0,0x7f8890));}return P;},
   H:()=>[lmBox(.03,.93,.024,0,0,0,0xaeb7bf),lmBox(.0305,.02,.0245,0,.3,0,0x6d7a86),lmBox(.0305,.02,.0245,0,.5,0,0x6d7a86),lmBox(.0305,.02,.0245,0,.7,0,0x6d7a86),lmBox(.016,.07,.013,0,.93,0,0x7d8790)],
   T:()=>[lmBox(.016,.62,.016,0,0,0,0xa98767),lmBox(.0175,.03,.0175,0,.6,0,0xcbb294),lmCyl(.0055,.007,.63,.76,0xa98767),lmCyl(.0003,.0065,.76,1,0x5d6f6c),lmBox(.02,.2,.05,0,0,-.032,0xa98767),[new THREE.CylinderGeometry(.012,.012,.05,3).rotateX(Math.PI/2).scale(1,8,1).translate(0,.24,-.032),0x6a6f73]]};
+/* #179 (Christian 26 dec: 'geen bruine lijnen meer, ieder obstakel een mooie visual'): één vorm per soort obstakel uit ENR 5.4. Hoogte 1 = de top; breedte in km, net als LMK_VORM. De vorm is een illustratie, plek en hoogte komen uit de AIP. */
+const RW=[0xc0392b,0xf2f2ee],band=(r0,r1,y0,y1,n,z=6)=>Array.from({length:n},(_,i)=>{const a=i/n,b=(i+1)/n,R=t=>r0+(r1-r0)*t;return lmCyl(R(b),R(a),y0+(y1-y0)*a,y0+(y1-y0)*b,RW[i%2],z);});
+export const OB_VORM={
+  schoorsteen:LMK_VORM.C,gebouw:LMK_VORM.H,kerk:LMK_VORM.T,
+  mast:()=>[...band(.0022,.0012,0,1,9),lmCyl(.004,.004,.62,.64,0xe6e9ec),lmCyl(.004,.004,.8,.82,0xe6e9ec),lmBox(.016,.02,.012,0,0,0,0xaab0b6)],
+  toren:()=>[lmCyl(.0045,.0075,0,.6,0xc9c8c2,10),lmCyl(.0125,.0095,.6,.63,0x9aa3ab,12),lmCyl(.0125,.0125,.63,.66,0xe6e9ec,12),lmCyl(.0085,.0085,.66,.7,0x7d8790,12),...band(.0028,.001,.7,1,5)],
+  verkeerstoren:()=>[lmCyl(.0045,.006,0,.8,0xe6e9ec,10),lmCyl(.012,.007,.8,.85,0xaab0b6,12),lmCyl(.0125,.012,.85,.91,0x3f5566,12),lmCyl(.009,.0115,.91,.94,0xe6e9ec,12),lmCyl(.0005,.001,.94,1,0xc0392b,5)],
+  kraan:()=>{const g=0xe0a91b;return [lmCyl(.0022,.0022,0,.9,g,4),lmBox(.012,.02,.012,0,0,0,0x8f959b),lmBox(.055,.022,.003,.0185,.86,0,g),lmBox(.009,.05,.005,-.012,.82,0,0x6d7a86),lmCyl(.0004,.0022,.88,1,g,4),lmCyl(.0004,.0004,.5,.86,0x3a3f45,4,.034),lmBox(.005,.03,.005,.034,.47,0,0x6d7a86)];},
+  hoogspanningslijn:()=>[...[-1,1].flatMap(a=>[-1,1].map(b=>{const [g,c]=lmCyl(.0006,.0009,0,.8,0x7c8894,4),P=g.attributes.position;for(let i=0;i<P.count;i++){const t=1-P.getY(i)/.8*.85;P.setX(i,P.getX(i)+a*.007*t);P.setZ(i,P.getZ(i)+b*.007*t);}return [g,c];})),lmCyl(.0004,.0014,.8,1,0x7c8894,4),lmBox(.034,.014,.0016,0,.72,0,0x7c8894),lmBox(.024,.014,.0016,0,.86,0,0x7c8894)],
+  platform:()=>[...[[-1,-1],[1,-1],[0,1]].map(([a,b])=>lmCyl(.0022,.0022,0,1,0xd8b23a,6,a*.015,b*.013)),lmBox(.04,.09,.036,0,.24,0,0x9aa3ab),lmBox(.018,.1,.014,-.006,.33,-.004,0xe6e9ec)],
+  brug:()=>[lmBox(.006,.75,.004,0,0,-.012,0x9fc4d8),lmBox(.006,.75,.004,0,0,.012,0x9fc4d8),lmBox(.006,.03,.028,0,.72,0,0x9fc4d8),lmBox(.005,.27,.01,0,.73,0,0x9fc4d8)]};
 // herkenningspunten als kleine 3D-modellen (breedte aangedikt, hoogte op ware schaal × overdrijving)
 export const LM={
   'Evoluon':{icon:'🛸',build:g=>{// Ø 77 m, schotel op betonnen V-poten (ware maat; wordt gelijkmatig geschaald)
@@ -119,7 +130,7 @@ export const LM={
     const tw=new THREE.Mesh(new THREE.BoxGeometry(.03,.0826,.03),dg);tw.position.set(.069,.0413,.056);g.add(tw);for(const [x,z,sx,sz] of [[-.12,-.06,.161,.101],[-.1,.08,.121,.121],[.08,.07,.141,.111]]){const bb=new THREE.Mesh(new THREE.BoxGeometry(sx,.005,sz),b);bb.position.set(x,.02,z);g.add(bb);}/* #114: blauwe band op elke hal (huisstijl) */const tb=new THREE.Mesh(new THREE.BoxGeometry(.031,.006,.031),b);tb.position.set(.069,.078,.056);g.add(tb);}},
 };
 export const LM_EDGE=new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6});/* 4 dec (#5): gedeeld randmateriaal → flattenGroup voegt samen */
-export const BRM={deck:new THREE.MeshBasicMaterial({color:0x5b6168}),pier:new THREE.MeshBasicMaterial({color:0x9aa1a8}),edge:new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6}),mast:new THREE.LineBasicMaterial({color:0x3a3f45})};
+export const BRM={deck:new THREE.MeshBasicMaterial({color:0x5b6168}),pier:new THREE.MeshBasicMaterial({color:0x9aa1a8}),edge:new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6})};
 export function bridgeGroup(b){const g=new THREE.Group();g.rotation.y=-b.dir;/* three.js: lokale z wijst naar het zuiden; met +dir stond een NNO-brug bijna dwars (A50, Christian 22 nov) */
    const deck=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.7),BRM.deck);deck.position.y=.024;g.add(deck);
    for(let i=0;i<6;i++){const q=new THREE.Mesh(new THREE.BoxGeometry(.06,.018,.014),BRM.pier);q.position.set(0,.009,-.3+i*.12);g.add(q);}

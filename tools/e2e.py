@@ -2198,13 +2198,13 @@ async def d_obstakels(a):  # #166: hoge obstakels (ENR 5.4). Klassen: (1) meldin
       v.PROBE.x=T.x+.2;v.PROBE.n=T.n;v.PROBE.user=true;v.showProbe();o.sonde=document.getElementById('info').textContent;
       const R=v.planRoute([T.x,T.n-7],[T.x,T.n+7],1000,{ac:'motor'});o.route=R?Math.min(...R.slice(1).map((p,i)=>{const a=R[i];let d=9;for(let t=0;t<=1;t+=.05)d=Math.min(d,Math.hypot(a.x+(p.x-a.x)*t-T.x,a.n+(p.n-a.n)*t-T.n));return d})):null;o.vrij=v.misFree(T.x+.5,T.n,1000);return o}""")
     ok(r['n'] > 380 and r['top'] == [1234, 1033] and r['k'] == 1 and r['w'] < .05, f"obstakeldata: {r['n']} {r['top']} {r['k']} {r['w']}")
-    ok(len(r['rb'][0]) == 1 and '1234 ft' in r['rb'][0][0] and 'eromheen' in r['rb'][0][0] and not r['rb'][1], f"routebriefing: {r['rb']}"); ok('Toren Lopik' in r['sonde'] and '1234 ft' in r['sonde'], f"sonde: {r['sonde'][:200]}"); ok(not r['vrij'], 'start vlak naast de toren')
+    ok(len(r['rb'][0]) == 1 and '1234 ft' in r['rb'][0][0] and 'eromheen' in r['rb'][0][0] and not r['rb'][1], f"routebriefing: {r['rb']}"); ok('Gerbrandytoren' in r['sonde'] and '1234 ft' in r['sonde'], f"sonde: {r['sonde'][:200]}"); ok(not r['vrij'], 'start vlak naast de toren')
     ok(r['route'] is None or r['route'] > .55, f"planner gaat langs de toren op {r['route']} km")
     for ac, alt, want in (('motor', 1000, True), ('motor', 1800, False), ('balloon', 1000, True)):
         await a.fly(ac); await a.ev('()=>{const v=window.__vfr;v.misTimeOff();v.WIND=null}')
         q = await a.ev("""([alt])=>new Promise(res=>{const v=window.__vfr,T=v.OB.find(q=>q.id==='100'),b=v.ACTYPE==='balloon',h=b?(v.windAt(alt).from+180)%360:0,R=h*Math.PI/180;v.PAUSED=true;Object.assign(v.PLANE,{x:T.x-Math.sin(R)*2.4,n:T.n-Math.cos(R)*2.4,alt,hdg:b?(h+90)%360:h,bank:0,pitch:0,vs:0,heat:0});
           v.WARNED.clear();for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.WARNED.add('BUILT');v.GOAL=null;v.NOTICE='';v.PAUSED=false;let k=0;const f=()=>{/* afstand, geen beelden: 24 dec haalde de trage ballon op een snelle WebKit-runner in 40 beelden de meldgrens niet */const D=Math.hypot(v.PLANE.x-T.x,v.PLANE.n-T.n);if(v.PAUSED||D<1.6||++k>1500)res([v.PAUSED,(v.NOTICE||'').replace(/<[^>]+>/g,''),Math.hypot(v.PLANE.x-T.x,v.PLANE.n-T.n)]);else requestAnimationFrame(f)};requestAnimationFrame(f)})""", [alt])
-        got = bool(q[0]) and 'Toren Lopik' in q[1]; ok(got == want, f'{ac} op {alt} ft: melding {got}, verwacht {want}: {q}')
+        got = bool(q[0]) and 'Gerbrandytoren' in q[1]; ok(got == want, f'{ac} op {alt} ft: melding {got}, verwacht {want}: {q}')
         if want: ok(q[2] > .6 and '1234 ft' in q[1], f'{ac}: te laat of zonder top: {q}')
 EXTRA_DET.append(('hoge obstakels uit ENR 5.4 (#166)', d_obstakels))
 
@@ -4903,7 +4903,7 @@ async def d_landmarks_nl(a):  # #118/#119/#149/#109/#151 (22 dec): herkenningspu
         r = await a.ev("""([k,nm,lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la),o=v.LMK.list.filter(q=>q.nm===nm&&q.k===k),m=v.LMK.mesh[k],T=new v.THREE_V3();let best=9;const M=m.instanceMatrix.array;for(let i=0;i<m.count;i++)best=Math.min(best,Math.hypot(M[i*16+12]-x,-M[i*16+14]-n));
           return [o.length,+best.toFixed(3),v.labels.filter(L=>L.isLmk===k&&L.el.textContent.includes(nm.replace('Vuurtoren ',''))).length]}""", [k, nm, lo, la])
         ok(r[0] == 1 and r[1] < .15 and r[2] == 1, f'{nm}: {r[0]}× in de lijst, dichtstbijzijnde model {r[1]} km, {r[2]} labels; ' + str(await a.ev('()=>{const v=window.__vfr,L=v.LMK;return {at:L.at,dirty:L.dirty,doel:[v.controls.target.x,-v.controls.target.z],n:L.list.length,S:L.mesh.S.count,tegels:Object.entries(v.TILE_ST).map(([k,t])=>k+":"+t.state).join(" ")}}')))
-    ok(await a.ev("""async()=>{const v=window.__vfr,[x,n]=v.proj(5.1214,52.0907);for(const t of v.TILES)if(!v.TILE_ST[t.id]&&v.tileDist(t,x,n)<10)v.tileLoad(t);for(let i=0;i<100;i++){if(v.LMK.list.some(q=>/Domtoren/.test(q.nm)))return true;await new Promise(r=>setTimeout(r,100));}return false}"""), 'Domtoren weg na het opruimen van de toeristenmodus (#177): hij hoort als gewoon herkenningspunt terug te komen')
+    ok(await a.ev("""async()=>{const v=window.__vfr,[x,n]=v.proj(5.1214,52.0907);for(const t of v.TILES)if(!v.TILE_ST[t.id]&&v.tileDist(t,x,n)<10)v.tileLoad(t);for(let i=0;i<100;i++){if(v.labels.some(L=>L.isOb&&/Domtoren.*388 ft/.test(L.el.textContent)))return !v.LMK.list.some(q=>/Domtoren/.test(q.nm));await new Promise(r=>setTimeout(r,100));}return false}"""), 'Domtoren weg na het opruimen van de toeristenmodus (#177): hij hoort als gewoon herkenningspunt terug te komen')
     q = await a.ev("""()=>{const v=window.__vfr,o=[];for(const k in v.LMK.mesh)if(v.LMK.mesh[k].count>v.LMK.cap[k])o.push(k);const D=v.LMK.list.filter(p=>v.LMK.own.some(w=>Math.hypot(w[0]-p.x,w[1]-p.n)<.3)).map(p=>p.nm);return {o,D,own:v.LMK.own.length,n:v.LMK.list.length}}""")
     ok(not q['o'] and not q['D'] and q['own'] >= 10 and q['n'] > 500, f'capaciteit overschreden of dubbel met eigen model: {q}')
     # (3) masten
@@ -5501,15 +5501,15 @@ async def d_bovenbalk_feestdag(a):  # Christian 26 dec (foto A55): 'za 20:06 Twe
         b = await a.ctx.new_page(); await b.clock.set_fixed_time(dag); await b.goto(base + '?e2e'); await b.wait_for_function('()=>!!window.__vfr', timeout=60000)
         for modus in ('kaart', 'vlucht'):
             r = await b.evaluate("""async(m)=>{const v=window.__vfr;if(m==='kaart')document.querySelector('#modal [data-ac=map]').click();else v.setMode('fly','motor');v.applyTime();v.hudTick();await new Promise(r=>setTimeout(r,300));
-              return {t:document.getElementById('timeTxt').textContent,uit:[...document.querySelectorAll('header button')].filter(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width&&c.visibility!=='hidden'&&(r.right>%d+.5||r.left<-.5)}).map(e=>e.id),pop:document.getElementById('popWhat').textContent}}""" % W, modus)
-            ok(naam in r['t'], f'{dag}: feestdag niet herkend, de test zegt niets: {r["t"]}'); ok(not r['uit'], f'{naam}, {modus}: buiten beeld (scherm {W} px): {r["uit"]}'); ok(naam in r['pop'], f'{naam} staat niet in het tijdmenu: {r["pop"][:120]}')
+              return {t:document.getElementById('timeTxt').textContent,uit:[...document.querySelectorAll('header button')].filter(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width&&c.visibility!=='hidden'&&(r.right>%d+.5||r.left<-.5)}).map(e=>e.id),kort:(e=>!!e&&e.getBoundingClientRect().height>5&&e.getBoundingClientRect().bottom<=document.getElementById('timeBtn').getBoundingClientRect().bottom)(document.querySelector('#timeBtn .tfk')),lang:(e=>!!e&&e.getBoundingClientRect().height>5)(document.querySelector('#timeBtn .tfd')),pop:document.getElementById('popWhat').textContent}}""" % W, modus)
+            ok(naam in r['t'], f'{dag}: feestdag niet herkend, de test zegt niets: {r["t"]}'); ok(not r['uit'], f'{naam}, {modus}: buiten beeld (scherm {W} px): {r["uit"]}'); ok(r['kort'] or r['lang'], f'{naam}: niet te zien in de tijdknop dat het een feestdag is'); ok(naam in r['pop'], f'{naam} staat niet in het tijdmenu: {r["pop"][:120]}')
         await b.close()
 EXTRA_DET.append(('bovenbalk past ook op een feestdag', d_bovenbalk_feestdag))
 
-async def d_lier_hoogte(a):  # Christian 26 dec: op 3000 ft boven Nistelrode (kabel tot 2500 ft boven de grond) zei de briefing 'Lierkabels: niet doorheen, plan een route eromheen'. Klasse: bij elk lierterrein hangt rood af van je hoogte: eronder of binnen 200 ft = niet doorheen, erboven = let op; briefing, routelijn en vliegmelding zeggen hetzelfde.
+async def d_lier_hoogte(a):  # Christian 26 dec: op 3000 ft boven Nistelrode (kabel tot 2500 ft boven de grond) zei de briefing 'Lierkabels: niet doorheen, plan een route eromheen'. Klasse: bij elk lierterrein hangt rood af van je hoogte: in het gebied = niet doorheen, erboven = let op; briefing, routelijn en vliegmelding zeggen hetzelfde.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,o={n:0,fout:[]},H=v.HG.filter(h=>h.typ==='hg'||h.typ==='gld'),tekst=h=>{const d=document.createElement('div');d.innerHTML=h;return d};
-      for(const h of H){for(const [alt,moet] of [[h.topA-100,'no'],[h.topA+150,'no'],[h.topA+350,'op']]){if(alt<300)continue;o.n++;const P=v.rbPath([[h.x-4,h.n],[h.x+4,h.n]]),A=v.rbAnalyze(P,alt,'glider'),it=A.items.find(i=>i.key==='HG'+h.ident),bij=P.filter(s=>Math.abs(s.x-h.x)<.2);
+      for(const h of H){for(const [alt,moet] of [[h.topA-100,'no'],[h.topA-5,'no'],[h.topA+60,'op'],[h.topA+350,'op']]){if(alt<300)continue;o.n++;const P=v.rbPath([[h.x-4,h.n],[h.x+4,h.n]]),A=v.rbAnalyze(P,alt,'glider'),it=A.items.find(i=>i.key==='HG'+h.ident),bij=P.filter(s=>Math.abs(s.x-h.x)<.2);
         if(!it){o.fout.push(h.nm+' '+Math.round(alt)+': niet in de briefing');continue}const c=v.gCat(it),rood=c.o===0;if(rood!==(moet==='no'))o.fout.push(h.nm+' '+Math.round(alt)+' ft (top '+Math.round(h.topA)+'): '+c.v);
         v.PLANE.alt=alt;const d=tekst(v.hgWarn(h)).querySelector('.d[data-k="Let op"]');if(!d||d.classList.contains('no')!==(moet==='no'))o.fout.push(h.nm+' vliegmelding op '+Math.round(alt)+': '+(d&&d.className+' '+d.textContent.slice(0,60)));
         if(moet==='op'&&!/je zit erboven/.test(d.textContent+c.v))o.fout.push(h.nm+': zegt niet dat je erboven zit')}}
@@ -5539,6 +5539,24 @@ async def d_notam_status(a):  # #180 (Christian 26 dec: 'check NOTAM, maar waaro
             o.push([t.replace(/\\s+/g,' ').slice(0,260),!!(h&&(h===w||w.contains(h)))&&r.bottom<=K.bottom+1,document.querySelector('#rb .gwhyt').textContent.includes('opgehaald')])}return o}""", geval)
         ok(q and all(x[1] and x[2] for x in q), f'briefingkaart ({geval}): uitleg niet bereikbaar of zonder bron en tijd: {[x for x in q if not (x[1] and x[2])][:2] or q}'); await a.shot('notam_status_' + geval)
 EXTRA_DET.append(('NOTAM-status in plaats van alleen check NOTAM (#180)', d_notam_status))
+
+async def d_windpark_molens(a):  # #179 (Christian 26 dec, foto Nijmegen: 'bruine lijnen zonder label'; 'als het een windpark is, waarom zie ik geen windmolens?'; 'geen bruine lijnen meer, ieder obstakel een mooie visual met een hoogte erbij').
+    # Klassen: (1) punt uit ENR 5.4 zonder model, of nog als streep; (2) model niet op de AIP-hoogte; (3) obstakel zonder label met hoogte, of label weg met de zweefvelden uit; (4) hetzelfde bouwwerk ook nog uit OSM; (5) weg bij Landschap Rustig.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    r = await a.ev("""async()=>{const v=window.__vfr,o={n:0,m:0,zonder:[],laag:[],lijn:[],tekst:[]},M=new v.THREE.Matrix4(),W=v.windGroup.children[0],S=Math.max(1,v.EXAG/2),tops=[];for(let i=0;i<v.WTB.list.length;i++){W.getMatrixAt(i,M);tops.push(M.elements[5]*1.45*S)}
+      const L=v.scene.getObjectByName('obstakels'),P=L.geometry.attributes.position,A=L.geometry.attributes.aO,T=new Map();o.soort=L.type;for(let i=0;i<P.count;i++){const k=A.getX(i).toFixed(3)+','+(-A.getY(i)).toFixed(3);T.set(k,Math.max(T.get(k)||0,P.getY(i)))}const ps=[...T].map(([k,y])=>[...k.split(',').map(Number),y]);
+      const lb=new Map(v.labels.filter(l=>l.isOb).map(l=>[l.el.textContent,l]));
+      for(const b of v.OB){const top=b.hgt*.0003048;if(![...lb.keys()].some(t=>t.includes(b.nm)&&t.includes(b.top+' ft')))o.tekst.push(b.nm);for(const [x,n] of b.pts)if(/^wind/.test(b.soort)){o.n++;let i=-1,d=.2;v.WTB.list.forEach((w,j)=>{const e=Math.hypot(w[0]-x,w[1]-n);if(e<d){d=e;i=j}});if(i<0)o.zonder.push(b.nm);else if(tops[i]<top*v.EXAG*.7)o.laag.push(b.nm+' '+tops[i].toFixed(2)+' km, AIP '+(top*v.EXAG).toFixed(2))}
+        else{o.m++;const q=ps.find(q=>Math.hypot(q[0]-x,q[1]-n)<.003);if(!q)o.zonder.push(b.nm);else if(Math.abs(q[2]-top)>.004)o.laag.push(b.nm+' '+q[2].toFixed(3)+' km, AIP '+top.toFixed(3))}}
+      v.scene.traverse(q=>{if(q.isLineSegments&&q.name==='obstakels')o.lijn.push(q.name)});o.schaal=L.parent.scale.y===v.EXAG;
+      const [x,n]=v.proj(4.479,51.912);for(const t of v.TILES)if(!v.TILE_ST[t.id]&&v.tileDist(t,x,n)<10)v.tileLoad(t);for(let i=0;i<200&&(!v.LMK.list.length||Object.values(v.TILE_ST).some(t=>t.state==='loading'));i++)await new Promise(r=>setTimeout(r,100));
+      o.dub=v.LMK.list.filter(q=>!/[SMK]/.test(q.k)&&v.OB.some(b=>!/^wind/.test(b.soort)&&b.pts.some(p=>Math.hypot(p[0]-q.x,p[1]-q.n)<.07))).map(q=>q.k+q.nm);o.osm=v.LMK.list.length;
+      const vis=v.vis.gld;v.vis.gld=false;v.controls.target.set(x,0,-n);v.camera.position.set(x+3,3.5,-n+5);v.controls.update();v.update();await new Promise(r=>setTimeout(r,1500));o.zicht=v.labels.filter(l=>l.isOb&&l.show).length;v.vis.gld=vis;
+      document.querySelector('#segScene [data-v=rustig]').click();o.rustig=[v.windGroup,L].every(g=>{while(g){if(!g.visible)return false;g=g.parent}return true});document.querySelector('#segScene [data-v=rijk]').click();return o}""")
+    ok(r['n'] > 500 and r['m'] > 200 and not r['zonder'] and not r['laag'], f"obstakel zonder model {r['zonder'][:4]}, verkeerde hoogte {r['laag'][:3]} (van {r['n']}+{r['m']})")
+    ok(r['soort'] == 'Mesh' and not r['lijn'] and r['schaal'], f"nog strepen of verkeerde schaal: {r['soort']} {r['lijn']} {r['schaal']}"); ok(not r['tekst'], f"obstakel zonder naam met hoogte: {r['tekst'][:4]}")
+    ok(r['osm'] > 0 and not r['dub'], f"zelfde bouwwerk twee keer: {r['dub'][:5]} (osm {r['osm']})"); ok(r['zicht'] > 0, 'obstakelnamen weg met de zweefvelden uit'); ok(r['rustig'], 'obstakels weg bij Landschap Rustig')
+EXTRA_DET.append(('obstakels: model en hoogte in plaats van streep (#179)', d_windpark_molens))
 
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
