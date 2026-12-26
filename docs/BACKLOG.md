@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#174** VFR-aanvliegroutes: rest · 2. **#175** instructeurspunten · 3. **#54** refactor: ui (Boyd) · 4. **#81** speelronde: rest · 5. **#171** rest (Christians oordeel)
+1. **#174** VFR-aanvliegroutes: rest · 2. **#54** refactor: ui (Boyd) · 3. **#81** speelronde: rest · 4. **#169** ✕ gooit route weg · 5. **#171** rest (Christians oordeel)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -30,7 +30,6 @@
 ### Epic — UI: less is more
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#174** · 3 SP · **VFR-aanvliegroutes: rest** — gebouwd voor Rotterdam, Eindhoven, Lelystad, Schiphol en vertrek Maastricht. Open: aankomst Maastricht, Eelde, De Kooy en Seppe (staan alleen op de VFR-PROC-kaart; de ophaalactie haalt die nu op) en de echte knikken in de lijn (langs spoor of weg). Vangnet: tools/vfr_routes.py (in aip_check), d_vfr_route. (Christian 26 dec)
-- **#175** · 2 SP · **Instructeurspunten speelronde 26 dec** — open: sonde zegt '3000 ft – FL055' en uitgeklapt '1500 ft – FL065' voor hetzelfde gebied; 'als het actief is: toestemming mil. ATC' zonder te zeggen wie dat is; '+1 hier'; 'Tik' op een laptop. Eerst per punt tegen de AIP. Vangnet: tekst in d_sonde_kort en d_review_25dec. (speelronde 26 dec)
 - **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. Vangnet: d_vlieg_tekst. (spelers 24 dec)
 - **#81** · 1 SP · **Speelronde 26 dec: rest** — open: beginbeeld van de kaart is druk (2 van 4); toestel staat in de routeplanner op Motor, ook voor een zweefvlieger (2 van 4). Eerst varianten (UX-TESTEN). Vangnet: d_iconen_overal, d_route_rust, d_zoek. (speelronde 26 dec)
 

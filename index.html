@@ -398,11 +398,11 @@ body.sondeV:not(.flying) #tape{display:none}
 "app/notam":"./js/notam.js?v=37706814",
 "app/voortgangscode":"./js/voortgangscode.js?v=fa4c295d",
 "app/regels":"./js/regels.js?v=57af2a9b",
-"app/gebied":"./js/gebied.js?v=392177ff",
+"app/gebied":"./js/gebied.js?v=a57d4769",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=a0840709",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
-"app/iconen":"./js/iconen.js?v=7208a4e0",
+"app/iconen":"./js/iconen.js?v=ab545720",
 "app/vlucht":"./js/vlucht.js?v=983f018e",
 "app/grondglsl":"./js/grondglsl.js?v=cf09ea2c",
 "app/vormen":"./js/vormen.js?v=0686089d",
@@ -528,7 +528,8 @@ import {pgEncode,pgDecode,SET_IDS,SET_K} from 'app/voortgangscode';
 import {contains,MEM,memTxt,isMil,AUP_ID,viaNotam,typeKey,CTRL,governing,needsClr,exOn,applies,effLo,rtAdvice,R_AIP,R_WHEN,rNu,rTxt,VFR_BAN,rmzLive,tmzTxt} from 'app/regels';
 import {VFR_TA,vfrLvl,fmtAlt,waarschuwing,rtButton,laagKl,lagenVan,laagDoe,laagNaam,rij,laagRijen,blok,gebiedBlok,GK,overKm,meldBlok,laagH,tc,rtLine,unitS,HGT,hgPag,hgWanneer,terreinBlok,obBlok} from 'app/gebied';
 import {maakGebaren} from 'app/gebaren';
-import {ico,lijn} from 'app/iconen';
+import {ico,lijn,klik,zetMuis} from 'app/iconen';
+if(!matchMedia('(pointer:coarse)').matches)zetMuis(true);/* #175: op een laptop 'klik', op een telefoon 'tik' */
 import {maakZoek} from 'app/zoek';
 import {leesRoutes,kiesRoutes,eerder,voegIn} from 'app/vfrroute';
 import {AC,TEMPOS,WIND,zetWind,windAt,windKt,grondkoers,stuurStap,neusStap,hoogteStap,plaatsStap,driftStep,BAL_TAU,balLag,balloonStep,keerRuimte} from 'app/vlucht';
@@ -2255,7 +2256,7 @@ function newTask(){const st=randomStart(ACTYPE);if(st.pending){TASK='';GOAL=null
 function setHTML(el,h){if(el.__last!==h){el.__last=h;el.innerHTML=h;}}
 /* #81: vaste teksten in de pagina (bovenbalk, ⚙, quiz, startscherm); wat later wordt geschreven gaat zelf door lijn() */
 function lijnVast(root){const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];while(W.nextNode())L.push(W.currentNode);for(const t of L){if(!t.data.trim())continue;const h=t.data.replace(/&/g,'&amp;').replace(/</g,'&lt;'),q=lijn(h);if(q!==h){const e=document.createElement('template');e.innerHTML=q;t.replaceWith(e.content);}}}
-for(const e of document.querySelectorAll('header,#panel,#quiz,#modal,#relaxChip,#stillHint'))lijnVast(e);
+for(const e of document.querySelectorAll('header,#panel,#quiz,#modal,#relaxChip,#stillHint,#xsHint'))lijnVast(e);
 $('tSlow').innerHTML=ico('slow')+'<small>trager</small>';$('tFast').innerHTML=ico('fast')+'<small>sneller</small>';$('btnLoop').innerHTML=ico('again')+'<small>looping</small>';/* #81 */
 let PROBE_PEND=false;function probeTask(){PROBE_PEND=false;let t=null,hd=PLANE.hdg;const hs=ACTYPE==='balloon'?[(windAt(Math.max(300,PLANE.alt)).from+180)%360]:[0,45,90,135,180,225,270,315];for(const h of hs){t=pickTask(PLANE.x,PLANE.n,h,ACTYPE);if(t){hd=h;break;}}/* S1b panel (Fatima): ook vanaf de sonde een opdracht */
   TASK=t&&!RELAX?t:'';GOAL=TASK?{...LASTGOAL}:null;PLANE.hdg=hd;if(TASK){PAUSED=true;NOTICE=`🎯 ${t}<br><small>▶ = start</small>`;chase(0,true);}}
@@ -2593,8 +2594,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const g=$('g_notam'),d=document.createElement('p');d.id='ntSrcRow';d.className='note';const lg=document.querySelector('.lagen'),rw=g&&g.closest('.row');if(rw){if(lg)lg.before(rw,d);else rw.after(d);}ntPanel();$('btnPanel').addEventListener('click',()=>setTimeout(ntPanel,0));setInterval(()=>{if(!$('panel').classList.contains('hidden'))ntPanel();},1000);}
 evfrReturn();setInterval(()=>{if(EVFR.tok&&!document.hidden)evfrFetch();},30*60e3);
 
-function sondeKort(f,col){const r=aipRef(f.ident,f.layer),i=AIPINFO[f.ident],ex=EXCL[f.ident]&&col.some(g=>EXCL[f.ident].includes(g.ident)&&exOn(g));
-  return `<details class="item kort${f.lo>=BAND?' above':''}" style="border-left-color:${f.color}"><summary><span class="lim">${f.loTxt} – ${f.hiTxt}</span> ${f.name}${f.cls?' · klasse '+f.cls:''}${f.lo>=BAND?' <small>(boven jouw hoogte)</small>':''}</summary>`+
+function sondeKort(f,col,l=null){/* l = de laag waarin dit gebied staat; loopt het gebied verder dan die laag, zeg dat (instructeur 26 dec: '3000 ft – FL055' en uitgeklapt '1500 ft – FL065' leek tegenstrijdig) */const heel=l&&(l.a!==f.lo||l.b<Math.min(f.hi,CAP)-1);const r=aipRef(f.ident,f.layer),i=AIPINFO[f.ident],ex=EXCL[f.ident]&&col.some(g=>EXCL[f.ident].includes(g.ident)&&exOn(g));
+  return `<details class="item kort${f.lo>=BAND?' above':''}" style="border-left-color:${f.color}"><summary><span class="lim">${heel?'heel gebied: ':''}${f.loTxt} – ${f.hiTxt}</span> ${f.name}${f.cls?' · klasse '+f.cls:''}${f.lo>=BAND?' <small>(boven jouw hoogte)</small>':''}</summary>`+
    `<p>${sondeOne(f)}${notamFor(f)}${ex?' Het deel dat overlapt met '+col.filter(g=>EXCL[f.ident].includes(g.ident)&&exOn(g)).map(g=>g.name).join(', ')+' is uitgezonderd.':''}</p>`+
    `<p class="kl"><a class="aipl" target="_blank" rel="noopener" href="${r.url}" aria-label="Regels in de AIP, ${r.lbl}, opent in een nieuw tabblad">Regels: AIP ${r.lbl} ↗</a>${i&&i.freq?`<span class="rad"><span aria-hidden="true">📻</span> ${i.unit.replace(/\s*\(.*\)/,'')} ${i.freq} MHz</span>`:''}</p></details>`;}
 /* #25 (Christian 1 dec: de kolom 'Boven de sonde' is verwarrend). Eén lijst zoals je omhoog kijkt: bovenaan hoog, onderaan de grond. Per laag: welke hoogte, welk luchtruim telt daar, wat moet jij doen. Vervangt lijst én kolom.
@@ -2610,7 +2611,7 @@ function gebied(f,x,n,alt,pre='',anders=null){if(f.ident==='EHDP')dpUnit(x,n);re
 const gebiedMeld=(f,pre,o={})=>meldBlok(f,gebied(f,o.x??PLANE.x,o.n??PLANE.n,o.alt??PLANE.alt,pre,o.anders),{...o,knop:o.knop&&!RELAX,aip:aipA(f)});
 
 function lagenHtml(col){const h=laagH,ac=wieVlieg();
-  return `<div class="lgn">`+lagen(col).map(l=>`<details class="lg" style="border-left-color:${laagKl(l)}"><summary><span class="h">${h(l.a)} – ${h(l.b)}${l.b>=CAP?' en hoger':''}</span><span class="w">${l.g?laagNaam(l.g):'Klasse G'}</span>${laagRijen(l,ac)}</summary><div class="bin">${l.all.map(f=>sondeKort(f,col)).join('')||'<p>Geen bijzonder luchtruim. De gewone VFR-regels gelden (AIP ENR 1.2).</p>'}</div></details>`).join('')+'<div class="gr">Grond</div></div>';}
+  return `<div class="lgn">`+lagen(col).map(l=>`<details class="lg" style="border-left-color:${laagKl(l)}"><summary><span class="h">${h(l.a)} – ${h(l.b)}${l.b>=CAP?' en hoger':''}</span><span class="w">${l.g?laagNaam(l.g):'Klasse G'}</span>${laagRijen(l,ac)}</summary><div class="bin">${l.all.map(f=>sondeKort(f,col,l)).join('')||'<p>Geen bijzonder luchtruim. De gewone VFR-regels gelden (AIP ENR 1.2).</p>'}</div></details>`).join('')+'<div class="gr">Grond</div></div>';}
 function showProbe(){if(MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(selected||selHg){selected=selHg=null;update();}oneMenu('info');const col=featsAt(PROBE.x,PROBE.n).filter(f=>f.layer!=='LFA').sort((a,b)=>a.lo-b.lo||a.hi-b.hi);
   const fl=freeLine(col,PROBE.x,PROBE.n);
   const ovl=[];for(let a=0;a<CAP;a+=500){const c=applies(col,a).filter(f=>CTRL.includes(f.layer));if(c.length>1){const g=governing(c);ovl.push(`${fmtAlt(a)}: ${c.map(f=>f.name+' ('+f.cls+')').join(' + ')} → hier telt ${g.name}`);}}
@@ -3101,7 +3102,7 @@ function lmRender(){const e=lmEl(),n=LSM.stops.length,s=LSM.stops[LSM.sel],t=loc
         `</div>`+
         (LSM.msg?'':`<div class="lmprev"><b>${LSM.sel+1} · ${lesPlace(s.x,s.n)}</b>${P.fallback?` · deze vraag kan hier niet. De leerling krijgt: ${P.q.ask.replace(/<[^>]+>/g,'')}`:''}<br>Goed antwoord op ${tl}: <b class="lmgood">${P.q.good}</b></div>`);}
     h+=`<div class="tourbtns">${s?`<button id="lmDel" class="xsbtn sec" aria-label="Plek ${LSM.sel+1} wissen">Wis plek</button>`:'<span></span>'}<button id="lmShare" class="xsbtn">Delen ▶</button></div>`;}
-  const foc=document.activeElement&&document.activeElement.id==='lmName',pos=foc?document.activeElement.selectionStart:0;e.innerHTML=h;if(foc&&$('lmName')){$('lmName').focus();$('lmName').setSelectionRange(pos,pos);}}
+  const foc=document.activeElement&&document.activeElement.id==='lmName',pos=foc?document.activeElement.selectionStart:0;e.innerHTML=klik(h);if(foc&&$('lmName')){$('lmName').focus();$('lmName').setSelectionRange(pos,pos);}}
 function lmCopy(b){lmSave(true);const u=lesLinkUrl(),done=()=>{b.textContent='Gekopieerd ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Link kopiëren';},2000);},fb=()=>{prompt('Link naar deze les',u);};try{navigator.clipboard.writeText(u).then(done,fb);}catch(_){fb();}}
 $('btnLesMk').onclick=()=>lmOpen();
 const LES_Q=lesParse(location.search);
@@ -3252,7 +3253,7 @@ function rb3D(){rbClear3D();const P=RB.P,w=Math.max(.07,P.D*.003);
 const rbSnap=(x,n)=>proj(+(x/KX+LON0).toFixed(4),+(n/KY+LAT0).toFixed(4));
 function rbStart(x,n){oneMenu('rbHint');$('info').style.display='none';RB.pts=x===undefined?[]:[rbSnap(x,n)];RB.pick=true;RB.alt2=null;RB.alts=null;RB.vfr=null;rbHintUpd();rb3Dpick();}
 function rb3Dpick(){rbClear3D();for(let i=1;i<RB.pts.length;i++)rbBox(RB.pts[i-1],RB.pts[i],.09,0.5,RB_MAT.g);for(const p of RB.pts){const m=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.3,20),RB_MAT.alt);m.position.set(p[0],.3,-p[1]);m.renderOrder=1603;scene.add(m);{const h=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.35,.1,20),RB_HALO);h.position.set(p[0],.1,-p[1]);h.renderOrder=1602;scene.add(h);RB.objs.push(h);};RB.objs.push(m);}}
-function rbHintUpd(){const n=RB.pts.length;$('rbHint').classList.remove('hidden');$('rbHintTxt').textContent=n===0?'Tik het vertrekpunt':n===1?'Tik het volgende punt':`${n} punten · tik verder`;document.body.classList.add('xsopen');$('rbDone').disabled=n<2;$('rbUndo').disabled=n<1;$('rbLast').hidden=!(n===0&&RB.last);for(const k of ['rbUndo','rbDone'])$(k).hidden=n===0&&!!RB.last;/* nog niets te wissen of klaar: ruimte voor 'Vorige route' (4 spelers zagen 'Vorige rout') */}
+function rbHintUpd(){const n=RB.pts.length;$('rbHint').classList.remove('hidden');$('rbHintTxt').textContent=klik(n===0?'Tik het vertrekpunt':n===1?'Tik het volgende punt':`${n} punten · tik verder`);document.body.classList.add('xsopen');$('rbDone').disabled=n<2;$('rbUndo').disabled=n<1;$('rbLast').hidden=!(n===0&&RB.last);for(const k of ['rbUndo','rbDone'])$(k).hidden=n===0&&!!RB.last;/* nog niets te wissen of klaar: ruimte voor 'Vorige route' (4 spelers zagen 'Vorige rout') */}
 function rbAdd(x,n){if(!RB.pick)return;RB.pts.push(rbSnap(x,n));rb3Dpick();if(RB.pts.length>=10){rbShow();return;}rbHintUpd();}
 function rbHintClose(){RB.pick=false;$('rbHint').classList.add('hidden');if(!RB.open&&$('xs').classList.contains('hidden'))document.body.classList.remove('xsopen');}
 /* #81 (26 dec): zoeken zonder extra knop in de balk: de titel van de sonde ís het zoekveld; bij het kiezen van een route kiest zoeken het volgende punt. Alles lokaal, er gaat niets naar buiten. */
@@ -3305,7 +3306,7 @@ function gAction(it){if(it.kind==='near'){const e=it.near,w=it.f.cls==='A'?'Geen
   if(it.kind==='clr'||it.kind==='call')return 'Frequentie: zie de AIP';
   if(it.kind==='tmz')return rbSquawk(f,RB.ac).replace(/ \(AIP.*\)$/,'').replace(/^squawk/,'Squawk');
   if(c.o===0)return 'Plan een route eromheen';
-  if(c.o===1)return it.key.startsWith('OB')?'Blijf er ruim boven of eromheen':it.key.startsWith('HG')?'Blijf er hoog genoeg boven':f.layer==='PJA'?'Overdag mogelijk actief, ook zonder NOTAM: vlieg eromheen of bel de operator':MEM[f.ident]?'Tijdens de herdenking verboden (ENR 2.2). Check NOTAM':f.layer==='R'&&rNu(f.ident)===false?'Nu buiten de vaste tijden; via NOTAM kan het toch actief zijn':f.layer==='D'&&['EHD69','EHD69A','EHD70'].includes(f.ident)?'Gevaarlijk gebied: check NOTAM, zie AIP ENR 5.1':/^EHBDATZ/.test(f.ident)?'Plan een route eromheen of erboven':R_AIP[f.ident]==='h'||(R_AIP[f.ident]==='s'&&rNu(f.ident))?'Verboden: plan een route eromheen of erboven':R_AIP[f.ident]==='s'?'Ma–do verboden. Check NOTAM':f.ident==='EHTSA67'||viaNotam(f)||(R_AIP[f.ident]&&!/[A-Z]/.test(R_AIP[f.ident]))?'Actief? Verboden zonder toestemming mil. ATC. Check NOTAM':'Actief? Verboden zonder toestemming mil. ATC. Check AUP/NOTAM';/* ENR 5.1/5.2: 'Prohibited when activated, unless permission from MILATCC/military ATS provider'; EHD69/69A/70 hebben die zin niet (AIP-toets claude_chris 6 dec) */
+  if(c.o===1)return it.key.startsWith('OB')?'Blijf er ruim boven of eromheen':it.key.startsWith('HG')?'Blijf er hoog genoeg boven':f.layer==='PJA'?'Overdag mogelijk actief, ook zonder NOTAM: vlieg eromheen of bel de operator':MEM[f.ident]?'Tijdens de herdenking verboden (ENR 2.2). Check NOTAM':f.layer==='R'&&rNu(f.ident)===false?'Nu buiten de vaste tijden; via NOTAM kan het toch actief zijn':f.layer==='D'&&['EHD69','EHD69A','EHD70'].includes(f.ident)?'Gevaarlijk gebied: check NOTAM, zie AIP ENR 5.1':/^EHBDATZ/.test(f.ident)?'Plan een route eromheen of erboven':R_AIP[f.ident]==='h'||(R_AIP[f.ident]==='s'&&rNu(f.ident))?'Verboden: plan een route eromheen of erboven':R_AIP[f.ident]==='s'?'Ma–do verboden. Check NOTAM':f.ident==='EHTSA67'||viaNotam(f)||(R_AIP[f.ident]&&!/[A-Z]/.test(R_AIP[f.ident]))?'Actief? Verboden zonder toestemming van de militaire verkeersleiding. Check NOTAM':'Actief? Verboden zonder toestemming van de militaire verkeersleiding. Check AUP/NOTAM';/* ENR 5.1/5.2: 'Prohibited when activated, unless permission from MILATCC/military ATS provider'; EHD69/69A/70 hebben die zin niet (AIP-toets claude_chris 6 dec) */
   return '';}
 const gName=it=>{const f=it.f||{};return f.ident&&f.layer!=='OB'?short(f):(f.name||it.what);};
 const gRef=it=>{const f=it.f||{};return it.key.startsWith('HG')?aipRef(it.key.slice(2),'GLD'):aipRef(f.ident,f.layer);};
@@ -3353,7 +3354,7 @@ function gCard(){const c=$('rb'),S=G.S,v=rbVerdict(),n=o=>S.filter(s=>s.items.so
   /* #167: zelfde blok als de sonde en de vliegmeldingen */const q=rbAt(Math.min(RB.P.D,s.d+.3)),near=it.kind==='near',isG=f.ident&&!/^(HG|OB)/.test(it.key)&&f.layer!=='OB',doe=['clr','call','tmz'].includes(it.kind)||isG&&['TRA','TSA'].includes(f.layer)/* staat al in het blok; anders valt 'Wat doe je?' buiten de kaart (4 van 4 testers) */?'':act;
   const B=isG?gebied(f,q.x,q.n,near?(it.near.side==='boven'?it.near.lim+50:it.near.side==='onder'?it.near.lim-50:RB.alt):RB.alt,near?it.what[0].toUpperCase()+it.what.slice(1):''):blok(f.color||'#a3271c','',lim,gName(it),rij([it.key==='NL'?'op':'no','Let op',h.c.v,'']));
   c.innerHTML=gBand(h.c.i,`Stop ${G.i+1} van ${S.length}`,`km ${rbKm(s.d)}–${rbKm(s.end)} · ±${gMin(s.d)} min na vertrek`,9)+gDots()+
-    `<div class="gbody">${B}${doe?`<p class="rg">${doe}</p>`:''}<p class="gwhere">${src('')}<button class="gwhyb" aria-expanded="false">${ico('info')} Wat doe je?${more.length?` · +${more.length} hier`:''}</button></p><p class="gwhyt" hidden>${it.txt}</p>${mr?`<ul class="gmore">${mr}</ul>`:''}</div>
+    `<div class="gbody">${B}${doe?`<p class="rg">${doe}</p>`:''}<p class="gwhere">${src('')}<button class="gwhyb" aria-expanded="false">${ico('info')} Wat doe je?${more.length?` · nog ${more.length} hier`:''}</button></p><p class="gwhyt" hidden>${it.txt}</p>${mr?`<ul class="gmore">${mr}</ul>`:''}</div>
     <div class="gnav"><button class="xsbtn gico" id="rbPrev" aria-label="Vorige stop">${ico('prev')}</button><button class="gwhyb gwhy2" aria-expanded="false" aria-label="Wat doe je?">${ico('info')}</button>${src(' gsrc2')}<button class="xsbtn gmain" id="rbNext" aria-keyshortcuts="Space Enter">Verder ${ico('next')}</button></div>`;}
 // camera en toestel: meevliegen tot de volgende stop (rbRideTick stopt daar); terug of springen = direct naar het uitzicht op de stop
 function rbAt(d){const P=RB.P,k=Math.max(0,Math.min(P.length-2,Math.floor(d/P.D*(P.length-1)))),a=P[k],b=P[k+1],t=Math.max(0,Math.min(1,(d-a.d)/((b.d-a.d)||1)));return {x:a.x+(b.x-a.x)*t,n:a.n+(b.n-a.n)*t,alt:a.alt+(b.alt-a.alt)*t,k};}

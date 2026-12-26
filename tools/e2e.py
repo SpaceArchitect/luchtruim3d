@@ -2189,7 +2189,7 @@ async def d_review_25dec(a):  # losse review 25 dec: zeven punten die groene tes
     ok('Vrij' not in r['zee']['v']['t'] and 'vliegplan' in r['zee']['kn'] and 'Amsterdam Information' in r['zee']['kn'], f"(2) boven zee: {r['zee']}")
     for q in r['z']: ok('radio en vliegplan' in q[0] and q[0] == q[1] and 'VRIJ' not in q[2] and 'oproepen' in (q[3] or 'oproepen'), f'(2,3) RTMZ, hangt af van de volgorde of zegt vrij: {q}')
     ok('7020' in r['rd']['kn'] and '7000' in r['rd']['kn'], f"(4) TMZ Rotterdam op het kniebord: {r['rd']['kn'][:300]}")
-    ok('toestemming mil. ATC' in r['hk'][0] and 'klaring' in r['hk'][0], f"(5) Harskamp actief in klasse D: {r['hk']}")
+    ok('toestemming van de militaire verkeersleiding' in r['hk'][0] and 'klaring' in r['hk'][0], f"(5) Harskamp actief in klasse D: {r['hk']}")
     ok('Gasstation Beverwijk' in r['bw'] and 'Lierkabel' in r['bw'] or 'Gasstation' in r['bw'] and 'lier' in r['bw'].lower(), f"(6) lierterrein verdrongen door gasstation: {r['bw'][-600:]}")
 EXTRA_DET.append(('punten uit de losse review (25 dec)', d_review_25dec))
 
@@ -5367,6 +5367,16 @@ async def d_vfr_route(a):  # #174 (Christian 26 dec): gepubliceerde VFR-aankomst
     ok(len(q['k']) == 4 and all(all(x[1:]) for x in q['k']), f'keuzelijst niet helemaal in beeld: {q}'); ok(a.form in ('desk', 'p7l') or q['deel'] <= .334, f"kaart te hoog: {q['deel']:.2f}"); await a.shot('vfr_route')
 EXTRA_DET.append(('VFR-aankomst en -vertrek in de routeplanner (#174)', d_vfr_route))
 
+async def d_instructeur(a):  # #175 (speelronde 26 dec, instructeur). Klassen: (1) een laag en het gebied erin noemen verschillende hoogtes zonder uitleg; (2) afkorting 'mil. ATC'; (3) 'Tik' op een laptop, 'Klik' op een telefoon.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,o={n:0,fout:[],atc:0},ft=t=>/onbeperkt|UNL/i.test(t)?1e6:/FL/.test(t)?+t.replace(/\\D/g,'')*100:/grond|GND/i.test(t)?0:+t.replace(/\\D/g,'');
+      for(const [lo,la] of [[5.7078,51.6572],[5.3745,51.4501],[5.95,52.2],[4.95,51.57],[6.2,52.6],[5.0,52.2],[6.6,53.1],[5.78,50.9]]){const [x,n]=v.proj(lo,la);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();const I=document.getElementById('info');if(/mil\\. ?ATC/.test(I.textContent))o.atc++;
+        for(const L of I.querySelectorAll('details.lg')){const [a,b]=L.querySelector('.h').textContent.split('–').map(t=>ft(t.replace(' en hoger','')));for(const k of L.querySelectorAll('.bin .lim')){const t=k.textContent,[c,d]=t.replace('heel gebied: ','').split('–').map(ft);o.n++;const anders=c<a-1&&a>0||d>b+1&&!/hoger/.test(L.querySelector('.h').textContent);if(anders&&!t.startsWith('heel gebied'))o.fout.push([lo,la,L.querySelector('.h').textContent,t]);}}}
+      v.rbStart();o.hint=document.getElementById('rbHintTxt').textContent;o.info=document.getElementById('info').textContent;v.rbClose();return o}""")
+    ok(r['n'] > 20 and not r['fout'], f"gebied loopt verder dan de laag, zonder dat het er staat: {r['fout'][:3]}"); ok(not r['atc'], "'mil. ATC' staat nog in de sonde")
+    w, niet = ('Tik', 'Klik') if a.touch else ('Klik', 'Tik'); ok(r['hint'].startswith(w) and f'{w} op een laag' in r['info'] and niet not in r['info'], f"{w}/{niet} klopt niet bij dit apparaat: {r['hint']!r}")
+EXTRA_DET.append(('instructeurspunten: hoogtes, afkorting, tik of klik (#175)', d_instructeur))
+
 async def d_probe_pin_relief(a):  # #134 (Christian 9 dec, issue 93: 'onderkant van de sonde niet zichtbaar, verstopt onder het reliëf'). De sondestip stond op hoogte 0.
     # Klasse: op elke plek (laag, heuvel, hoog in Limburg) staat de voet van de sonde op het reliëf en reikt de stok tot dezelfde AMSL-bovenkant.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
@@ -5489,7 +5499,7 @@ async def d_les_maken(a):  # les-link deel 2 (Boyd 8 dec): de instructeur maakt 
     await a.hit('#modal [data-ac=map]'); await a.wait(1000); await a.frames(2)
     await a.hit('#btnPanel'); await a.wait(400); await a.hit('#btnLesMk'); await a.frames(3)
     ok(await a.visible('#lesMk') and not await a.visible('#panel'), 'lesmaker opent niet of het menu blijft open')
-    ok(not await a.visible('#lmTry') and 'Tik op de kaart' in await a.ev('()=>document.getElementById("lesMk").textContent'), 'lege lesmaker: geen uitleg of al knoppen')
+    ok(not await a.visible('#lmTry') and ('Tik' if a.touch else 'Klik') + ' op de kaart' in await a.ev('()=>document.getElementById("lesMk").textContent'), 'lege lesmaker: geen uitleg of al knoppen')
     vw = a.pg.viewport_size
     async def tap_free(i):  # tik in het vrije stuk tussen bovenbalk en lesmaker (die groeit na de eerste plek), steeds ergens anders
         fx = [.5, .3, .7, .4, .6, .25, .75, .5, .35][i % 9]; fy = [.5, .35, .65, .7, .3, .55, .45, .8, .6][i % 9]

@@ -19,4 +19,8 @@ export const ICO={/* lijn-iconen (eigen tekening, 24×24, stroke = currentColor)
 export const ico=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</g></svg>`;
 /* #81 (testpanel 6 dec: 'mix van emoji en iconen'): gekleurde emoji worden lijn-iconen, op één plek vlak vóór het tekenen. De teksten zelf (NOTICE, TASK) houden hun emoji; tekst binnen een tag blijft ongemoeid. */
 const LIJN={'🎯':'target','📻':'radio','📡':'xpdr','⚠':'warn','❌':'x','✅':'ok','🎓':'cap','📘':'book','🚫':'ban','🕐':'clock','🕙':'clock','🌙':'moon','📋':'copy','📅':'cal','🔄':'again','🏘':'house','🔶':'clr','🛬':'land','🛠':'tool','📏':'ruler','🧭':'route','💬':'chat','📱':'tel','🎬':'film','❓':'help','⚙':'gear','🏛':'monument','🌤':'zon','⌂':'home','🎉':'ok'},LIJN_RE=new RegExp('<[^>]*>|(?:'+Object.keys(LIJN).join('|')+')\uFE0F?','gu');
-export const lijn=h=>h.replace(LIJN_RE,m=>m[0]==='<'?m:ico(LIJN[m.replace('\uFE0F','')],'li'));
+export const lijn=h=>klik(h.replace(LIJN_RE,m=>m[0]==='<'?m:ico(LIJN[m.replace('\uFE0F','')],'li')));
+/* #175: 'Tik op de kaart' op een laptop met muis is 'Klik'; tekst binnen een tag blijft ongemoeid */
+let MUIS=false;
+export const zetMuis=v=>{MUIS=v;};
+export const klik=h=>MUIS?h.replace(/<[^>]*>|\b([Tt])ik(?= (?:op|het|een|verder|je)\b)/g,(m,t)=>t?(t==='T'?'Klik':'klik'):m):h;
