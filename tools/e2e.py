@@ -131,7 +131,7 @@ class App:
         ok(not e, f'JS-fouten ({where}): {e[:3]}')
     async def shot(s, name):
         os.makedirs(SHOTS, exist_ok=True); name = ''.join(c if c.isalnum() or c in '-_.' else '_' for c in name)  # geen ':' e.d.: upload-artifact weigert die (CI 4 dec)
-        await foto(s.pg, f'{SHOTS}/{s.form}_{name}.png')
+        await s.pg.screenshot(path=f'{SHOTS}/{s.form}_{name}.png')
     async def fly(s, ac):  # via de echte knoppen naar vliegen met toestel ac
         if not await s.visible('#modal [data-ac=%s]' % ac):
             if await s.v('v.MODE') != 'fly': await s.hit('#btnMode')
@@ -146,12 +146,6 @@ class App:
         ok(await s.v('v.MODE') == 'fly' and await s.v('v.ACTYPE') == ac, f'niet in vliegmodus met {ac}')
     async def place(s, x, n, alt, hdg, paused=False):
         await s.ev('([x,n,a,h,p])=>{const v=window.__vfr;Object.assign(v.PLANE,{x,n,alt:a,hdg:h,bank:0,pitch:0,vs:0,heat:0});v.NOTICE="";v.PAUSED=p;v.WARNED.clear();v.FAILS.clear();v.CLR.clear();v.REFUSED.clear();v.GOAL=null;v.TASK="";v.hudTick()}', [x, n, alt, hdg, paused])
-
-async def foto(pg, pad):  # 26 dec (testpoort desk, d_over): 'Unable to capture screenshot' is een storing van de browser op de runner, geen uitslag: één keer opnieuw, daarna alsnog rood
-    try: await pg.screenshot(path=pad)
-    except Exception as e:
-        if 'Unable to capture' not in str(e): raise
-        await asyncio.sleep(1); await pg.screenshot(path=pad)
 
 async def new_app(p, b, form, url):
     spec = FORMS[form]
@@ -5437,14 +5431,15 @@ async def d_over(a):  # #37: pagina 'Over' en vindbaarheid. Klassen: (1) onvindb
     ok(not re.search(r'(?i)google-analytics|gtag|plausible|gc\.zgo\.at|umami|cloudflareinsights', src), 'er zit een andere teller of een tellerscript in de app: afgesproken is alleen het telplaatje (#39)')
     hosts = set(re.findall(r"https://([a-z0-9.-]+)", re.sub(r'<(?:meta|link|a)\b[^>]*>|<script type="application/ld\+json">.*?</script>', '', src))) - {'luchtruim3d.nl', 'github.com', 'eaip.lvnl.nl', 'notambriefing.com', 'raw.githubusercontent.com', 'auth.easyvfr.app', 'dynam.easyvfr.stream', 'luchtruim3d.goatcounter.com'}
     ok(not hosts, f'nieuwe externe adressen in de app: staan ze in de privacytekst? {hosts}')
-    b = await a.ctx.new_page(); base = a.pg.url.split('?')[0].split('#')[0].rsplit('/', 1)[0]
+    b = a.pg; app = b.url; base = a.pg.url.split('?')[0].split('#')[0].rsplit('/', 1)[0]
+    # 26 dec (testpoort desk en p7l): dezelfde pagina, zoals een gebruiker; met de 3D-app in een tweede tabblad ernaast mislukte de schermfoto ('Unable to capture screenshot')
     await b.goto(base + '/over.html'); r = await b.evaluate("()=>({t:document.title,d:document.querySelector('meta[name=description]').content,w:document.documentElement.scrollWidth<=innerWidth,k:[...document.querySelectorAll('.btn')].every(e=>e.getBoundingClientRect().height>=44),x:document.body.innerText})")
-    await foto(b, f'{SHOTS}/{a.form}_over.png'); ok(r['w'] and r['k'], f'Over past niet of heeft een kleine knop: {r["w"]} {r["k"]}')
+    await b.screenshot(path=f'{SHOTS}/{a.form}_over.png'); ok(r['w'] and r['k'], f'Over past niet of heeft een kleine knop: {r["w"]} {r["k"]}')
     ok(all(w in r['x'] for w in ('Alleen voor educatie', 'AIP van LVNL is leidend', 'CC BY 4.0', 'ODbL', 'Copernicus', 'Geen cookies', 'GitHub', 'GoatCounter')), 'Over mist een bron, licentie of de disclaimer')
     ok(not re.search(r'(?i)\b(spel|game|games)\b', r['t'] + r['d'] + json.dumps(q['ld'])), "metadata noemt 'spel' of 'game'")
     await b.click('.btn'); await b.wait_for_load_state(); ok(b.url.rstrip('/') == base, f'knop gaat niet naar de app: {b.url}')
     for f in ('robots.txt', 'sitemap.xml'): z = await b.request.get(f'{base}/{f}'); ok(z.ok and 'luchtruim3d.nl' in await z.text(), f'{f} ontbreekt')
-    await b.close()
+    await b.goto(app); await b.wait_for_function('()=>!!window.__vfr', timeout=60000)
 EXTRA_DET.append(("pagina 'Over', privacytekst en vindbaarheid (#37)", d_over))
 
 async def d_consistent(a):  # #178 (Christian 26 dec: 'visuele consistentie is heilig'). Klassen, in elk scherm: (1) een venster is dekkend (labels schemerden erdoorheen); (2) elke keuzelijst heeft het lettertype, de ronding en de rand van de knoppen; (3) geen gekleurde emoji op het scherm, ook niet in kaartlabels: alles in de lijn-stijl.
