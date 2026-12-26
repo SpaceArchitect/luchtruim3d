@@ -2190,7 +2190,7 @@ async def d_review_25dec(a):  # losse review 25 dec: zeven punten die groene tes
     ok('Vrij' not in r['zee']['v']['t'] and 'vliegplan' in r['zee']['kn'] and 'Amsterdam Information' in r['zee']['kn'], f"(2) boven zee: {r['zee']}")
     for q in r['z']: ok('radio en vliegplan' in q[0] and q[0] == q[1] and 'VRIJ' not in q[2] and 'oproepen' in (q[3] or 'oproepen'), f'(2,3) RTMZ, hangt af van de volgorde of zegt vrij: {q}')
     ok('7020' in r['rd']['kn'] and '7000' in r['rd']['kn'], f"(4) TMZ Rotterdam op het kniebord: {r['rd']['kn'][:300]}")
-    ok('toestemming van de militaire verkeersleiding' in r['hk'][0] and 'klaring' in r['hk'][0], f"(5) Harskamp actief in klasse D: {r['hk']}")
+    ok('militaire toestemming' in r['hk'][0] and 'klaring' in r['hk'][0], f"(5) Harskamp actief in klasse D: {r['hk']}")
     ok('Gasstation Beverwijk' in r['bw'] and 'Lierkabel' in r['bw'] or 'Gasstation' in r['bw'] and 'lier' in r['bw'].lower(), f"(6) lierterrein verdrongen door gasstation: {r['bw'][-600:]}")
 EXTRA_DET.append(('punten uit de losse review (25 dec)', d_review_25dec))
 
@@ -4309,6 +4309,7 @@ async def d_route_in_beeld(a):  # UX-ronde 24 dec (4 van 4 routetesters): geen p
         ok(all(x['ok'] for x in r), f'{nm}: vertrek of aankomst niet in beeld: {r}')
     z = await a.ev("()=>{const v=window.__vfr,o=v.RB.objs.filter(m=>m.visible&&m.renderOrder>=1600);return {n:o.length,wit:o.some(m=>m.material.color.getHex()===0xffffff),op:o.every(m=>!m.material.depthTest)}}"); ok(z['n'] and z['wit'] and z['op'], f'route ligt niet zichtbaar boven het luchtruim: {z}')
     await a.ev("()=>{const v=window.__vfr;v.rbClose();v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow()}"); await a.wait(600); await a.settle(); mis = []
+    await a.pg.add_style_tag(content='#rb *{letter-spacing:.35px}')  # bredere letters van GitHub en de iPhone (26 dec: hier groen, in de testpoort rood)
     for i in range(await a.ev("()=>window.__vfr.G.S.length")):
         await a.ev("(i)=>window.__vfr.gGoto(i,true)", i); await a.wait(1000); await a.frames(4)
         o = await a.ev("()=>{const v=window.__vfr,A=v.acRect();if(!A||!v.RB.mk||!v.RB.mk.visible)return 'geen toestel in beeld';const p=v.RB.mk.position.clone().project(v.camera),X=(p.x+1)/2*innerWidth,Y=(1-p.y)/2*innerHeight;if(X<A[0]-5||X>A[2]+5||Y<A[1]-5||Y>A[3]+5)return 'vrije zone ligt niet om het toestel van de briefing';for(const l of v.labels){if(l.el.style.display!=='block'||l.isPin)continue;const b=l.el.getBoundingClientRect();if(b.left<A[2]&&b.right>A[0]&&b.top<A[3]&&b.bottom>A[1])return l.el.textContent.slice(0,40)}return ''}")
