@@ -21,5 +21,5 @@
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
 
 ## Onderweg
-- **[PR 224](https://github.com/SpaceArchitect/luchtruim3d/pull/224)**: Vlissingen ligt niet meer in zee, duidelijkere teksten tijdens het vliegen, uitleg bij de kleuren van je route, grotere blikvangers in de Efteling, rustigere iconen tijdens het vliegen
+- **[PR 224](https://github.com/SpaceArchitect/luchtruim3d/pull/224)**: Vlissingen ligt niet meer in zee, duidelijkere teksten tijdens het vliegen, uitleg bij de kleuren van je route, rustigere iconen tijdens het vliegen
 - **[PR 223](https://github.com/SpaceArchitect/luchtruim3d/pull/223)** van Boyd: vijfde stap van het opsplitsen van de code

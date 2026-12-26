@@ -6,7 +6,7 @@
 - **main (25 dec, 19:04 UTC, PR 221)**: AIRAC 13-2026, PR 215 plus Boyds modules (stap 2 en 3) en geen huizen meer op het water. Terug: `release/2026-12-25` = de versie van vóór PR 215.
 
 ## Onderweg
-- **PR 224 (claude_chris)**: kust uit OSM (#173), vliegteksten (#171), routelegenda (#169), Efteling-blikvangers ×3 (#164), lijn-iconen in het vliegscherm (#81). Raakt geen touch. Groen → develop, dan live.
+- **PR 224 (claude_chris)**: kust uit OSM (#173), vliegteksten (#171), routelegenda (#169), lijn-iconen in het vliegscherm (#81). Raakt geen touch. Groen → develop, dan live.
 - **develop**: ook stap 4 (vliegsimulatie, PR 222), nog niet live. **PR 223 (claude_boyd)**: stap 5; raakt `index.html`, dus na 224 bijwerken.
 
 ## ❗ Wacht op Christian

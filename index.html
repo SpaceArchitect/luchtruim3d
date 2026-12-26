@@ -1462,7 +1462,7 @@ const zweefGroup=new THREE.Group();scene.add(zweefGroup);
   {const [x,n]=at(.09,.15);doos(x,n,.03,.012,.06,rot,0x9aa3ab);doos(x,n,.032,.004,.062,rot,0x8a4a3c,.018);}}
  if(gras.length){const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,depthWrite:false});m.userData.noTree=2;const g=new THREE.Mesh(mergeGeometries(gras),m);g.renderOrder=-.2;g.userData.gras=true;zweefGroup.add(g);}
  if(spul.length)zweefGroup.add(new THREE.Mesh(mergeGeometries(spul),new THREE.MeshBasicMaterial({vertexColors:true})));}
-/* #117 (Christian 9 dec: 'Efteling lijkt niet op de Efteling'): het park zoals je het van boven ziet, op ware grootte uit OSM, de vier blikvangers ×3 (data/efteling.txt, tools/build_efteling.py): vijvers, parkeerterreinen,
+/* #117 (Christian 9 dec: 'Efteling lijkt niet op de Efteling'): het park zoals je het van boven ziet, op ware grootte uit OSM (data/efteling.txt, tools/build_efteling.py): vijvers, parkeerterreinen,
    gebouwen en achtbanen. Hoogtes ×EXAG/2 zoals de andere herkenningspunten. Geen eigen ondergrond: het bos uit de tegels loopt gewoon door, alleen water, asfalt, daken en een strook langs de banen gummen bomen uit.
    Vier gebouwen hebben een eigen vorm (Pagode, Huis van de Vijf Zintuigen, Symbolica, Fata Morgana); vorm, kleuren en het hoogteverloop van de banen zijn vereenvoudigd. Samen 3 draw calls. */
 const eftGroup=new THREE.Group();eftGroup.name='efteling';scene.add(eftGroup);
@@ -1475,7 +1475,7 @@ const eftGroup=new THREE.Group();eftGroup.name='efteling';scene.add(eftGroup);
  const punt=(x,n,r,h,c,y=0,s=8)=>bouw.push([new THREE.LatheGeometry([[r,0],[r*.62,h*.22],[r*.3,h*.5],[r*.1,h*.78],[0,h]].map(p=>new THREE.Vector2(...p)),s).translate(x,y,-n),c]);/* holle punt: rieten dak, torenspits */
  const koepel=(x,n,r,y,c)=>{bouw.push([new THREE.SphereGeometry(r,10,5,0,Math.PI*2,0,Math.PI/2).translate(x,y,-n),c]);cyl(x,n,r*.12,0,y+r*.95,r*.7,0xd9b23c,5);};
  const DAK={'Vogel Rok':0x2f5f8f,'Droomvlucht':0x4f6f5a,'Carnaval Festival':0xb5563c,'De Vliegende Hollander':0x6b4a35,'Station De Oost':0x8a4a3c,'Raveleijn':0x8a4a3c},mid=P=>P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);
- const MK=[];for(const l of DATA.efteling.split('\n')){const [k,nm,a,b]=l.split('|');MK.push([nm||'',bouw.length,k==='B'?mid(R(b)):k==='X'?R(a)[0]:null]);
+ for(const l of DATA.efteling.split('\n')){const [k,nm,a,b]=l.split('|');
   if(k==='W'){water.push(plat(new THREE.ShapeGeometry(shape(a))));if(/Siervijver|Fantasie/.test(nm)){const P=R(a.split(';')[0]);gras.push(strook([...P,P[0]],.05));}/* open oever */}
   else if(k==='P'){vlak.push(kleur(plat(new THREE.ShapeGeometry(shape(a))),0x8d9298));
    /* rijen auto's: lichte strepen om de 32 m, dwars geknipt op de rand (oneven-evenregel) */const P=R(a),lo=Math.min(...P.map(p=>p[1])),hi=Math.max(...P.map(p=>p[1]));for(let n=lo+.016;n<hi;n+=.032){const X=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length];if((p[1]>n)!==(q[1]>n))X.push(p[0]+(n-p[1])/(q[1]-p[1])*(q[0]-p[0]));});X.sort((u,v)=>u-v);for(let i=0;i+1<X.length;i+=2)if(X[i+1]-X[i]>.03)vlak.push(kleur(strook([[X[i]+.012,n],[X[i+1]-.012,n]],.009),0xc9ced3));}}
@@ -1491,8 +1491,6 @@ const eftGroup=new THREE.Group();eftGroup.name='efteling';scene.add(eftGroup);
    for(let i=1;i<P.length;i++){const [ax,an,ah]=P[i-1],[bx,bn,bh]=P[i],L=Math.hypot(bx-ax,bn-an)||1,ux=(bx-ax)/L*.0022,un=(bn-an)/L*.0022,Q=[[ax-un,ah,an+ux],[ax+un,ah,an-ux],[bx+un,bh,bn-ux],[bx-un,bh,bn+ux]],V=[[ax,ah,an],[ax,ah-.0022,an],[bx,bh-.0022,bn],[bx,bh,bn]];for(const q of [Q,V])for(const j of [0,1,2,0,2,3])o.push(q[j][0],q[j][1],-q[j][2]);}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o,3));bouw.push([g,c]);
    let w=0;for(let i=1;i<P.length;i++){w+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(w>.012&&P[i][2]>.004){w=0;doos(P[i][0],P[i][1],.0009,P[i][2],.0009,nm==='Joris en de Draak'?0xc9ad78:0xe8eaec);}}}}
- /* #164 (Christian 26 dec: 'doe maar groter'): op ware grootte zag je het park op 5 km niet; de vier blikvangers ×3, net als de andere herkenningspunten. Paden, vijvers en banen blijven op ware grootte */
- MK.forEach(([nm,i0,c],i)=>{if(c&&/^(Pagode|Symbolica|Fata Morgana)|Zintuigen/.test(nm)){eftGroup.userData[nm]=c;for(let j=i0;j<(MK[i+1]?MK[i+1][1]:bouw.length);j++)bouw[j][0].translate(-c[0],0,c[1]).scale(3,3,3).translate(c[0],0,-c[1]);}});
  const mat=o=>{const m=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,...o});return m;},M=(g,m,o,nm)=>{const q=new THREE.Mesh(g,m);q.renderOrder=o;q.name=nm;eftGroup.add(q);};
  const mv=mat({vertexColors:true,depthWrite:false}),mw=mat({color:0x5f9fd8,depthWrite:false});mv.userData.noTree=mw.userData.noTree=2;
  vlak.unshift(...gras.map(g=>kleur(g,0xb4d391)));/* open terrein rond water, gebouwen en banen: anders verstopt het (te groot getekende) bos alles */

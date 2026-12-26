@@ -97,4 +97,5 @@ Zie `docs/KENNIS.md` (regel 'Nog te verifiëren').
 
 ## Niet doen (besluit Christian)
 - 'Les van de week' uit de AIP · betaalde device-testdienst.
+- Efteling-blikvangers groter dan ware grootte (#164, 26 dec).
 - Voorbeeldcircuit en circuits per zweefveld · thermiek/zweven, en dus ook geen vanzelf zakkend zweefvliegtuig (#170, 26 dec: wie echt wil zweefvliegen, speelt Condor) · MSFS-export · accounts met inloggen · cookiemelding · "spel"/"game" in metadata · IGC op de openbare site · AR-bril (apart project).

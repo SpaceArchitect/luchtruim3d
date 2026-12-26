@@ -5164,8 +5164,7 @@ async def d_efteling(a):  # #117 (Christian 9 dec: 'Efteling lijkt niet op de Ef
         if(k==='S'){n++;const P=pt(a),i=P.length>>1,A=P[i-1],B=P[i],[x,y,h]=[0,1,2].map(q=>(A[q]+B[q])/2)/* midden van een stuk: precies op het eindpunt mist de straal */;let m=null;for(const [i,j] of [[0,0],[.5,0],[0,.5],[-.5,0],[0,-.5]])m=Math.max(m,hit(o('bouw'),x+i,y+j));if(!m||m<h-3)bad.push('spoor '+nm+' '+m+' i.p.v. '+h)}
         if(k==='B'){n++;const q=bin(pt(b));if(q&&hit(o('bouw'),...q)===null)bad.push('gebouw '+nm)}}
       const top=(x,n)=>{let m=0;for(let i=-24;i<=24;i+=1)for(let j=-24;j<=24;j+=1)m=Math.max(m,hit(o('bouw'),x+i,n+j)||0);return m};
-      /* #164 (Christian 26 dec): de vier blikvangers ×3, de rest op ware grootte */const pag=top(181,48),huis=top(-305,-55);if(pag<129||pag>144)bad.push('Pagode '+pag);if(huis<108||huis>138)bad.push('Huis v.d. Vijf Zintuigen '+huis);
-      for(const [k,nm,a] of L)if(k==='X'){const [x,y]=pt(a)[0],q=top(x,y);if(nm==='Symbolica'?q<100||q>125:q<45||q>110)bad.push(nm+' '+q)}const sd=L.find(l=>l[1]==='Station De Oost'),sq=sd&&bin(pt(sd[3]));if(sq&&hit(o('bouw'),...sq)>30)bad.push('gewoon gebouw meegeschaald');
+      const pag=top(181,48),huis=top(-305,-55);if(pag<43||pag>48)bad.push('Pagode '+pag);if(huis<36||huis>46)bad.push('Huis v.d. Vijf Zintuigen '+huis);
       const mx=k=>Math.max(...L.filter(l=>l[0]==='S'&&l[1]===k).flatMap(l=>pt(l[2]).map(p=>p[2])));for(const [k,h] of [['Python',29],['Baron 1898',30],['Joris en de Draak',25]])if(Math.abs(mx(k)-h)>3)bad.push(k+' '+mx(k)+' m i.p.v. '+h);
       return {bad:bad.slice(0,8),n,tri}}""")
     ok(not r['bad'] and r['n'] > 100, f'Efteling: {r}')
