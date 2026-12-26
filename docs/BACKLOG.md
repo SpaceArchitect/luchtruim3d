@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **#54** refactor stap 2 (PR 216 Boyd) · 2. **#169** routeplanner: rest · 3. **#81** testpanel: rest · 4. **#170** zweefvliegtuig zakt niet (keuze Christian) · 5. **#164** Efteling groter? (keuze Christian)
+1. **#54** refactor: render en ui (Boyd) · 2. **#169** routeplanner: rest · 3. **#81** testpanel: rest · 4. **#171** rest (Christians oordeel) · 5. **#124** A55: oordeel Christian
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -16,7 +16,7 @@
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
 
 ## P1 — nu
-- **#54** · 8 SP · **Refactor stap 2: ES-modules** — `index.html` (700 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Stap 1 (zes modules) is klaar. *Claim: claude_boyd.* Stap 2 (luchtruimregels en gebiedsblok) = PR 216; daarna kaartbediening, dan sim, render en ui, één per keer. Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
+- **#54** · 6 SP · **Refactor: ES-modules, rest** — `index.html` (670 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Klaar: tien modules (o.a. luchtruimregels, gebiedsblok, kaartbediening, vliegsimulatie). *Claim: claude_boyd.* Open: render, daarna ui, één per keer. Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
 ### Bugs
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
@@ -35,18 +35,15 @@
 ### Epic — Nederland moet op Nederland lijken ('MSFS 2004-stijl', Christian 8 dec)
 *Stijgende lijn, niet alles tegelijk. Grens = de Samsung A55: elke stap meten met ?fps=1 en alleen houden als het binnen het fps-budget past (#101). Doel blijft begrip: herkenbare landmarks helpen de vlieger zich te oriënteren.*
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
-- **#173** · 2 SP · **Kustlijn te grof bij Vlissingen** — de getekende zee (Natural Earth 10m, `data/zee.txt`) ligt over het zuiden van de stad. Nauwkeurigere kustlijn uit OSM voor Zeeland, en langs de rest van de kust nagaan waar de zee over bebouwing ligt. Bestand klein houden. Vangnet: d_sea uitbreiden met 'geen zee over een stadsvlak'. (Chris 25 dec, PR 218)
-- **#164** · 1 SP · **Efteling: blikvangers groter?** — het park staat op ware grootte; van ver valt het minder op dan andere herkenningspunten (×3). Voorstel: alleen Pagode, Vijf Zintuigen, Symbolica en Fata Morgana ×3. Christian twijfelt: eerst voor/na op 2 en 5 km laten zien. Vangnet: d_efteling, d_lm_size. (Christian 24 dec)
 - **#165** · 1 SP · **AIP heel NL: laatste verschillen** — open: klasse C of A boven CTR Schiphol en Rotterdam 1500–3000 ft: navragen bij LVNL. Bewust zo: TMA A boven Texel, EHR2 in EHR2A. Vangnet: aip_check, d_aip_toets_25dec. (25 dec)
 ### Epic — Rust in beeld (Christian 5 dec: 'alle luchtruimen zichtbaar zonder te overprikkelen')
 *Principe: alles bestaat, de nadruk volgt relevantie. Dichtbij en op jouw hoogte scherp; ver weg alleen omtrek; meldingen alleen voor wat jij moet doen.*
 - **#71** · 1 SP · **Vrijstellingen per toestel uit de AIP: rest** — open: paraglider/paramotor-vrijstelling TMZ (ENR 1.2 §4), pas als die toestellen er zijn. Vangnet: per regel een test zoals d_tmz_glider_free.
 
 ### Epic — UI: less is more
-- **#169** · 3 SP · **Routeplanner: rest van de UX-ronde** — open: een omweg met wisselende hoogte kun je niet overnemen (de briefing kent één hoogte); ✕ gooit je route weg (wel terug via 'Vorige route'); kniebord zonder frequentie bij TRA's; geen uitleg bij de lijnkleuren. Eerst varianten (UX-TESTEN). Vangnet: d_route_in_beeld, d_omweg_neem. (spelers 24 dec)
-- **#170** · 3 SP · **Zweefvliegtuig zakt niet en klimt vanzelf** — alle zeven instructeurs in de missies vonden dit leerzaam fout; de Eerste vlucht zegt nu 'vereenvoudigd'. Thermiek staat bij 'niet doen'; alleen een vaste daalsnelheid kan wel. Eerst Christian. (spelers 24 dec)
-- **#171** · 2 SP · **Rust en tekst tijdens het vliegen** — open: koersband zonder 'koers' leest als tijdbalk, tempo springt van ×2 naar ×10 na de Eerste vlucht, '✓ VRIJ' naast TMZ, 'UDP' en 'sqk' onuitgelegd, 'TMA E E' (naam plus klasse), modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. (spelers 24 dec)
-- **#81** · 3 SP · **Testpanel 6 dec: rest** — open: emoji in HUD/missievak → lijn-iconen, sondelade op p7 standaard ingeklapt, jargon in de sonde; daarna testpanel opnieuw.
+- **#169** · 2 SP · **Routeplanner: rest van de UX-ronde** — open: een omweg met wisselende hoogte kun je niet overnemen (de briefing kent één hoogte); ✕ gooit je route weg (wel terug via 'Vorige route'). Eerst varianten (UX-TESTEN). Vangnet: d_route_in_beeld, d_omweg_neem, d_route_kleuren. (spelers 24 dec)
+- **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. Vangnet: d_vlieg_tekst. (spelers 24 dec)
+- **#81** · 2 SP · **Testpanel 6 dec: rest** — open: emoji in de sonde, ⚙ en de labels van herkenningspunten → lijn-iconen; jargon in de sonde; daarna testpanel opnieuw. Vangnet: d_hud_iconen.
 - **#83** · 3 SP · **Routebriefing-lade ≤ ⅓ + 'Vlieg mee' met het echte toestel** — lade inklappen tot titel + hoogteprofiel, gladdere lijnen. *Claim: claude_boyd.* Vangnet: lade ≤ ⅓ per vorm, d_route_briefing. (Christian 5 dec)
 
 ### Epic — UX-flow en spel
@@ -100,4 +97,5 @@ Zie `docs/KENNIS.md` (regel 'Nog te verifiëren').
 
 ## Niet doen (besluit Christian)
 - 'Les van de week' uit de AIP · betaalde device-testdienst.
-- Voorbeeldcircuit en circuits per zweefveld · thermiek/zweven · MSFS-export · accounts met inloggen · cookiemelding · "spel"/"game" in metadata · IGC op de openbare site · AR-bril (apart project).
+- Efteling-blikvangers groter dan ware grootte (#164, 26 dec).
+- Voorbeeldcircuit en circuits per zweefveld · thermiek/zweven, en dus ook geen vanzelf zakkend zweefvliegtuig (#170, 26 dec: wie echt wil zweefvliegen, speelt Condor) · MSFS-export · accounts met inloggen · cookiemelding · "spel"/"game" in metadata · IGC op de openbare site · AR-bril (apart project).
