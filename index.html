@@ -1693,7 +1693,7 @@ const models=maakToestellen();for(const m of Object.values(models))scene.add(m);
 /* Sombrero (Christian 9 dec, vervangt de hoedentoren #32): easter egg. Typ 'sombrero' (of tik op een telefoon 5× snel op je toestel) → een echte Mexicaanse
    sombrero op je toestel, tot je het nog eens doet (#154; onthouden op dit toestel). Op 1 april draagt elk toestel de hele dag een sombrero. Eén lowpoly mesh per toestel (vertexkleuren, één draw call), al bij het laden
    aan het toestel gehangen en verborgen: warmGPU tekent hem onder het laadscherm mee, dus tijdens het vliegen niets nieuws naar de GPU (d_no_new_gpu). Vangnet d_sombrero */
-const SOMB={on:false,meshes:{},taps:[]};try{SOMB.on=localStorage.getItem('l3d_sombrero')==='1';}catch(_){}
+const SOMB={on:false,meshes:{},taps:0};try{SOMB.on=localStorage.getItem('l3d_sombrero')==='1';}catch(_){}
 
 Object.assign(SOMB,maakSombrero());
 const HAT_AT={glider:[0,.11,-.43+.22,.8],motor:[0,.167,-.12+.185,.8],balloon:[0,1.41,0,1.5]}/* #132: zelfde verschuiving als cg25 */;// anker (bovenop kap / vleugel / ballonkroon) + schaal
@@ -1701,8 +1701,14 @@ const april1=()=>{const d=new Date();return d.getMonth()===3&&d.getDate()===1;};
 function sombAttach(){for(const k of Object.keys(HAT_AT)){const m=models[k],a=HAT_AT[k];if(!m||SOMB.meshes[k])continue;const h=new THREE.Mesh(SOMB.geo,SOMB.mat);h.name='sombrero';h.position.set(a[0],a[1],a[2]);h.scale.setScalar(a[3]);h.visible=false;m.add(h);SOMB.meshes[k]=h;}}
 function sombrero(){SOMB.on=!SOMB.on;try{SOMB.on?localStorage.setItem('l3d_sombrero','1'):localStorage.removeItem('l3d_sombrero');}catch(_){}}
 function sombTick(){const on=april1()||SOMB.on;for(const k in SOMB.meshes)SOMB.meshes[k].visible=on;}
-addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,a,input,select,label,#panel,#info,#modal'))return;/* ook als een doorzichtige balk (#ctrl) over het toestel ligt (kleine iPhone) */const r=typeof acRect==='function'&&acRect();if(!r||e.clientX<r[0]-12||e.clientX>r[2]+12||e.clientY<r[1]-12||e.clientY>r[3]+12)return;/* telefoon: 5× snel op je toestel tikken */
-  const t=performance.now();SOMB.taps=SOMB.taps.filter(x=>t-x<4000);SOMB.taps.push(t);if(SOMB.taps.length>=5){SOMB.taps=[];sombrero();}},true);
+/* Telefoon: 5× tikken op je toestel, kort achter elkaar (Christian 26 dec: 'verschijnt soms onverwacht'). Telde 5 aanrakingen binnen 4 s, ook het begin van een veeg of knijp; rondkijken zette hem dus op.
+   Nu alleen echte tikken: één vinger, korter dan 0,3 s, minder dan 12 px bewogen, en hooguit 0,4 s na de vorige. Al het andere begint opnieuw bij nul. */
+SOMB.neer=null;SOMB.nul=()=>{SOMB.taps=0;SOMB.neer=null;};SOMB.nul();
+addEventListener('pointerdown',e=>{const t=e.timeStamp;/* moment van aanraken, ook als de app even hapert */if(!e.isPrimary||SOMB.neer||e.target.closest&&e.target.closest('button,a,input,select,label,#panel,#info,#modal')/* wel als een doorzichtige balk (#ctrl) over het toestel ligt (kleine iPhone) */){SOMB.nul();return;}
+  const r=typeof acRect==='function'&&acRect();if(!r||e.clientX<r[0]-12||e.clientX>r[2]+12||e.clientY<r[1]-12||e.clientY>r[3]+12){SOMB.nul();return;}
+  if(SOMB.taps&&t-SOMB.op>400)SOMB.taps=0;SOMB.neer={t,x:e.clientX,y:e.clientY};},true);
+addEventListener('pointerup',e=>{const d=SOMB.neer,t=e.timeStamp;if(!d)return;SOMB.neer=null;if(t-d.t>300||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12){SOMB.nul();return;}SOMB.op=t;if(++SOMB.taps>=5){SOMB.nul();sombrero();}},true);
+addEventListener('pointercancel',()=>SOMB.nul(),true);
 addEventListener('keydown',e=>{if(e.key.length!==1||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;SOMB.buf=((SOMB.buf||'')+e.key.toLowerCase()).slice(-8);if(SOMB.buf==='sombrero'){SOMB.buf='';sombrero();}});
 
 const drop=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineDashedMaterial({color:0x1c2024,dashSize:.18,gapSize:.12}));drop.computeLineDistances();scene.add(drop);

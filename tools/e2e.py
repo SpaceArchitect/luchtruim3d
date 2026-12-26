@@ -5969,21 +5969,26 @@ async def _gen_anywhere(a):  # #50 (Christian 5 dec: '6 km rechtuit vliegen is s
 
 async def d_sombrero(a):  # easter egg (Christian 9 dec, #32, #154): 'sombrero' typen (of op een telefoon 5× snel op je toestel tikken) = één sombrero, tot je het nog eens doet.
     # Klassen: (1) standaard geen hoed; (2) trigger toetsenbord én tikken werkt, op elk toestel; (3) blijft staan, ook na herladen, en gaat met dezelfde handeling weer af (ook na herladen);
-    # (4) één mesh per toestel, al bij het laden aanwezig (niets nieuws naar de GPU, d_no_new_gpu); (5) geen knop of vinkje meer voor hoedjes.
+    # (4) één mesh per toestel, al bij het laden aanwezig (niets nieuws naar de GPU, d_no_new_gpu); (5) geen knop of vinkje meer voor hoedjes; (6) verschijnt nooit vanzelf: vegen, knijpen, rustig tikken of vasthouden telt niet (26 dec).
     S = "()=>{const v=window.__vfr,m=v.model(),h=m.getObjectByName('sombrero');return {n:v.scene.getObjectsByProperty('name','sombrero').length,vis:!!(h&&h.visible),hats:!!document.getElementById('optHats')}}"
     async def trek(wil):
         if a.touch:
             rc = await a.v('v.acRect()'); ok(rc, 'toestel niet in beeld om op te tikken')
-            # 22 dec: zonder GPU duurt een frame ±0,9 s; vijf tikken pasten dan niet in de 4 s van 'snel tikken'. Tijdens het tikken de scène niet tekenen (tiklogica blijft echt).
-            await a.ev('()=>{window.__vfr.scene.visible=false}'); await a.frames(2)
-            for _ in range(5): await a.tap_xy((rc[0] + rc[2]) / 2, (rc[1] + rc[3]) / 2)
-            await a.ev('()=>{window.__vfr.scene.visible=true}')
+            await tikken([[0, 0, 60, 120]] * 5)
         else:
             await a.pg.mouse.click(5, 300); await a.pg.keyboard.type('sombrero')
         await a.frames(3); r = await a.ev(S); ok(r['vis'] == wil, f'sombrero {"verschijnt" if wil else "verdwijnt"} niet ({"5× tikken" if a.touch else "typen"}): {r}')
+    async def tikken(L, vingers=1):  # [dx, dy, duur ms, pauze erna ms]; in de pagina zelf, zodat het ritme klopt op een trage runner (scène niet tekenen)
+        await a.ev('()=>{window.__vfr.scene.visible=false}'); await a.frames(2)
+        await a.ev('''async([L,F])=>{const v=window.__vfr,A=v.acRect(),x=(A[0]+A[2])/2,y=(A[1]+A[3])/2,el=document.elementFromPoint(x,y),W=ms=>new Promise(r=>setTimeout(r,ms)),ev=(t,X,Y,id)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,isPrimary:id===1,pointerType:'touch',clientX:X,clientY:Y}));
+          for(const [dx,dy,d,p] of L){for(let i=1;i<=F;i++)ev('pointerdown',x+(i-1)*20,y,i);await W(d);for(let i=1;i<=F;i++)ev('pointerup',x+dx+(i-1)*20,y+dy,i);await W(p);}}''', [L, vingers])
+        await a.ev('()=>{window.__vfr.scene.visible=true}')
     async def vlieg():
         await a.fly('glider'); await a.frames(3); await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=true}")
     await vlieg()
+    if a.touch:  # Christian 26 dec: 'verschijnt soms onverwacht'. Alles wat geen vijf korte tikken vlak na elkaar is
+        for nm, L, F in (('vijf vegen (rondkijken)', [[70, 5, 90, 100]] * 5, 1), ('vijf rustige tikken', [[0, 0, 60, 620]] * 5, 1), ('knijpen met twee vingers', [[0, 0, 60, 120]] * 5, 2), ('vier tikken, pauze, vier tikken', [[0, 0, 60, 120]] * 3 + [[0, 0, 60, 700]] + [[0, 0, 60, 120]] * 4, 1), ('vijf keer vasthouden', [[0, 0, 420, 100]] * 5, 1), ('vier tikken en een veeg ertussen', [[0, 0, 60, 120]] * 2 + [[70, 0, 60, 120]] + [[0, 0, 60, 120]] * 3, 1)):
+            await tikken(L, F); await a.wait(500); await a.frames(2); ok(not (await a.ev(S))['vis'], f'sombrero verschijnt na {nm}')
     r = await a.ev(S); ok(r['n'] == 3 and not r['vis'] and not r['hats'], f'sombrero vooraf: {r} (verwacht 3 verborgen meshes, geen hoedjes-vinkje)')
     await trek(True)
     for ac in ('motor', 'balloon'):
