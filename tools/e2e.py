@@ -5499,14 +5499,14 @@ async def d_teller(a):  # #39: cookieloze teller. Klassen: (1) telt op een testp
 EXTRA_DET.append(('cookieloze teller (#39)', d_teller))
 
 async def d_bovenbalk_feestdag(a):  # Christian 26 dec (foto A55): 'za 20:06 Tweede Kerstdag' duwde Route en Weergave van het scherm. d_header_fits test alleen een gewone werkdag. Klasse: op elke feestdag, op echte tijd, past de bovenbalk in kaart en vlucht; de naam staat dan in het tijdmenu.
-    W = a.pg.viewport_size['width']; base = a.pg.url.split('?')[0].split('#')[0]
+    W = a.pg.viewport_size['width']; b = a.pg; await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    # 26 dec (testpoort p7l): drie keer een tweede volledige app naast de eerste laden duurde op de runner minuten; nu dezelfde pagina met een andere klok
     for dag, naam in (('2026-12-26T19:06:00Z', 'Tweede Kerstdag'), ('2027-05-05T10:00:00Z', 'Bevrijdingsdag'), ('2027-05-06T10:00:00Z', 'Hemelvaart')):
-        b = await a.ctx.new_page(); await b.clock.set_fixed_time(dag); await b.goto(base + '?e2e'); await b.wait_for_function('()=>!!window.__vfr', timeout=60000)
+        await b.clock.set_fixed_time(dag)
         for modus in ('kaart', 'vlucht'):
-            r = await b.evaluate("""async(m)=>{const v=window.__vfr;if(m==='kaart')document.querySelector('#modal [data-ac=map]').click();else v.setMode('fly','motor');v.applyTime();v.hudTick();await new Promise(r=>setTimeout(r,300));
+            r = await b.evaluate("""async(m)=>{const v=window.__vfr;v.setMode(m==='kaart'?'map':'fly','motor');v.TIMEMODE='now';v.applyTime();v.hudTick();await new Promise(r=>setTimeout(r,300));
               return {t:document.getElementById('timeTxt').textContent,uit:[...document.querySelectorAll('header button')].filter(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width&&c.visibility!=='hidden'&&(r.right>%d+.5||r.left<-.5)}).map(e=>e.id),kort:(e=>!!e&&e.getBoundingClientRect().height>5&&e.getBoundingClientRect().bottom<=document.getElementById('timeBtn').getBoundingClientRect().bottom)(document.querySelector('#timeBtn .tfk')),lang:(e=>!!e&&e.getBoundingClientRect().height>5)(document.querySelector('#timeBtn .tfd')),pop:document.getElementById('popWhat').textContent}}""" % W, modus)
             ok(naam in r['t'], f'{dag}: feestdag niet herkend, de test zegt niets: {r["t"]}'); ok(not r['uit'], f'{naam}, {modus}: buiten beeld (scherm {W} px): {r["uit"]}'); ok(r['kort'] or r['lang'], f'{naam}: niet te zien in de tijdknop dat het een feestdag is'); ok(naam in r['pop'], f'{naam} staat niet in het tijdmenu: {r["pop"][:120]}')
-        await b.close()
 EXTRA_DET.append(('bovenbalk past ook op een feestdag', d_bovenbalk_feestdag))
 
 async def d_lier_hoogte(a):  # Christian 26 dec: op 3000 ft boven Nistelrode (kabel tot 2500 ft boven de grond) zei de briefing 'Lierkabels: niet doorheen, plan een route eromheen'. Klasse: bij elk lierterrein hangt rood af van je hoogte: in het gebied = niet doorheen, erboven = let op; briefing, routelijn en vliegmelding zeggen hetzelfde.
