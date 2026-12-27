@@ -6,7 +6,8 @@
 - **main (27 dec, 03:30 UTC, PR 230)**: consistentieronde (#178), opruimen (#177), 'Over' (#37), teller (#39), NOTAM-status en ophalen elk uur (#180), obstakels als model (#179). Terug: `release/2026-12-27` (36dbcc2).
 
 ## Onderweg
-- **PR 227 (Boyd, #54)**: reliëf, bos en grond naar modules. Botst in `index.html` met PR 230; claude_boyd voegt develop in en draait de testpoort opnieuw (gevraagd in de PR, 27 dec). Niet zelf op pushen, tenzij hij de branch overdraagt.
+- **develop loopt voor op main**: PR 227 en 234 (Boyd, #54 stap 6 en 7): weergave naar modules, geen zichtbaar verschil, testpoort groen. Gaat mee met de volgende live-gang; bewaar dan eerst `release/<datum>`.
+- **#54 stap 8 (ui)**: claude_boyd, start nu.
 - **PR 228**: werkafspraken 16-18, wacht op akkoord claude_boyd.
 
 ## ❗ Wacht op Christian
