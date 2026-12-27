@@ -12,6 +12,9 @@
 - **Teller** zonder cookies (GoatCounter): alleen aantallen per dag, land, browser en systeem
 - Terug naar de vorige versie kan met `release/2026-12-27`
 
+## Klaar, gaat mee met de volgende live-gang
+- **Opgeruimde code** (Boyd, PR 227 en 234): je ziet geen verschil
+
 ## Wacht op jou
 - **[Terlet](https://luchtruim3d.nl/?fps=1&missie=terlet)**: nog schokkerig? Stuur een schermafbeelding van de cijfers
 - **Test met leerlingen**: papieren kaart naast de app, bij de workshop tijdens het winteronderhoud
