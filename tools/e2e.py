@@ -2719,6 +2719,10 @@ async def d_relief(a):  # #18/#19 (Christian 7 dec: 'glooiende landschappen'): r
     await a.ev("()=>{const c=document.getElementById('optRelief');c.click();}"); await a.frames(2)
     off = await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(6.02,52.03);return {ts:v.TU.uTS.value,h:v.terrM(x,n)}}")
     ok(off['ts'] == 0 and off['h'] == 0, f'reliëf uit werkt niet: {off}')
+    # 26 dec (#54): laadt data/relief.png niet (haperend netwerk), dan is het land plat, maar wel te zien: geen enkele shader mag dan stuk zijn (de grond werd niet getekend)
+    await a.pg.route('**/data/relief.png', lambda rt: rt.fulfill(status=200, content_type='image/png', body='x')); await a.pg.reload(); await a.wait(1800); await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    st = await a.ev("()=>{const v=window.__vfr,P=v.renderer.info.programs;return {terr:!!v.TERR,n:P.length,stuk:P.filter(p=>p.diagnostics&&!p.diagnostics.runnable).map(p=>p.name+' '+p.cacheKey.slice(0,40))}}")
+    ok(not st['terr'] and st['n'] > 3 and not st['stuk'], f'zonder reliëf is een shader stuk (grond onzichtbaar): {st}')
     await a.ev("()=>document.getElementById('optRelief').click()")
 
 async def d_no_tree_runway(a):  # #106 (Christian 8 dec, A55: bomen door het landingskruis van Malden). Klasse: geen boom, struik of dak op een

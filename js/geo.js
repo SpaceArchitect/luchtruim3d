@@ -13,3 +13,6 @@ export function clipBox(r){const [X0,N0]=proj(BBOX.x0,BBOX.y0),[X1,N1]=proj(BBOX
   return out;}
 export function insideRing(p,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;}
 export function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
+/* de rand van de kaart in km: gx0/gn0 = zuidwest, gx1/gn1 = noordoost */
+const ZW=proj(BBOX.x0,BBOX.y0),NO=proj(BBOX.x1,BBOX.y1);
+export const gx0=ZW[0],gn0=ZW[1],gx1=NO[0],gn1=NO[1];
