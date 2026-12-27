@@ -1114,9 +1114,10 @@ async def d_msfs_keys(a):  # Christian 21 nov: W/↑ = neus omlaag, S/↓ = neus
     await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false}')
     await a.pg.keyboard.press('Shift+S'); await a.frames(2)
     ok(await a.v('!!v.LOOP'), 'Shift+S start geen looping')
-    for _ in range(150):  # 6 dec: looping = 3 s vliegtijd; op een trage runner (dt begrensd) duurde dat > 5 s wandklok → wisselvallig rood (develop ef4d821)
-        await a.wait(100)
-        if not await a.v('!!v.LOOP'): break
+    async with a.ongetekend():  # 27 dec: ook 15 s wandklok was te krap (0,5 s per frame, dt ≤ 0,1 s: looping op 2,99 van 3 s)
+        for _ in range(150):  # 6 dec: looping = 3 s vliegtijd; op een trage runner (dt begrensd) duurde dat > 5 s wandklok → wisselvallig rood (develop ef4d821)
+            await a.wait(100)
+            if not await a.v('!!v.LOOP'): break
     ok(not await a.v('!!v.LOOP'), 'looping eindigt niet ' + json.dumps(await a.v('[v.PAUSED,v.NOTICE&&v.NOTICE.slice(0,60),v.LOOP&&v.LOOP.t,v.MODE]')))
     ok(not await a.visible('#ctrl [data-k=arrowup]') and await a.visible('#btnPause'), 'desktop: stuurknoppen zichtbaar of pauzeknop weg')
     await a.pg.keyboard.press('?'); await a.frames(2)  # 6 dec KISS: de toetsenregel op het startscherm is weg; de sneltoetskaart (?) is de uitleg
