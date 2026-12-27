@@ -389,7 +389,7 @@
 .banner .stars.alle{display:none}/* 5/5: opsomming zegt niets extra (3 testers 22 dec) */
 @media (max-width:700px) and (orientation:portrait){#loc:has(.udpx){white-space:normal;line-height:1.4}#loc .udpx{display:inline-block;min-height:24px}}/* #81 (Christian 21 dec, A55): 'buiten U…' afgekapt, terwijl je erop moet kunnen tikken → tweede regel */</style>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/three.module.min.js","three/addons/":"./vendor/three-0.160.0/addons/",
-"app/geo":"./js/geo.js?v=171bd430",
+"app/geo":"./js/geo.js?v=96b6bdf3",
 "app/tijd":"./js/tijd.js?v=9aee5662",
 "app/aip":"./js/aip.js?v=099a23eb",
 "app/missies":"./js/missies.js?v=a90881bc",
@@ -407,7 +407,10 @@
 "app/toestellen":"./js/toestellen.js?v=74211747",
 "app/relief":"./js/relief.js?v=5b7d3848",
 "app/bos":"./js/bos.js?v=02a7bf88",
-"app/grond":"./js/grond.js?v=7fad17f1"
+"app/grond":"./js/grond.js?v=7fad17f1",
+"app/stroom":"./js/stroom.js?v=46b0fa85",
+"app/herkenning":"./js/herkenning.js?v=b84a30b1",
+"app/tegels":"./js/tegels.js?v=b00dfa55"
 }}</script>
 </head>
 <body class="welcome">
@@ -516,7 +519,7 @@ const DATA=Object.fromEntries(await Promise.all(DATA_IDS.map(async k=>{const r=a
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import {LON0,LAT0,KX,KY,FT,proj,BBOX,gx0,gn0,gx1,gn1,decode,area,clipBox,insideRing,segDist} from 'app/geo';
+import {LON0,LAT0,KX,KY,FT,proj,BBOX,gx0,gn0,gx1,gn1,decode,area,clipBox,insideRing,segDist,labelPoint,along,plen} from 'app/geo';
 import {DAYS,zetKlok,localTime,perMinuut,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive} from 'app/tijd';
 import {EXCL,AIPINFO,HRS_TXT,TMA_WK,tmaWk,TMZ_OFF,LE_APP,LE_HRS,LE_MIL,isInfo,MIL_ATC,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
 import {MISSIONS} from 'app/missies';
@@ -531,11 +534,14 @@ import {maakZoek} from 'app/zoek';
 import {leesRoutes,kiesRoutes,eerder,voegIn} from 'app/vfrroute';
 import {AC,TEMPOS,WIND,zetWind,windAt,windKt,grondkoers,stuurStap,neusStap,hoogteStap,plaatsStap,driftStep,BAL_TAU,balLag,balloonStep,keerRuimte} from 'app/vlucht';
 import {TREE_LOD} from 'app/grondglsl';
-import {cvSplit,ribbonGeo,mergeStatic,flattenGroup,vcGeo,LMK_VORM,OB_VORM,LM,LM_EDGE,BRM,bridgeGroup,lineDist2} from 'app/vormen';
+import {mergeStatic,flattenGroup,vcGeo,OB_VORM,LM,LM_EDGE,bridgeGroup,lineDist2} from 'app/vormen';
 import {maakToestellen,maakSombrero} from 'app/toestellen';
 import {CV,zetBolling,TERR,laadRelief,LMU,TU,terrM0,TERR_MATS,terr} from 'app/relief';
-import {FOREST,LCM,maskAdd,FU,FAR3,FAR4,terrTree,maakBos} from 'app/bos';
+import {FOREST,LCM,FU,FAR3,FAR4,terrTree,maakBos} from 'app/bos';
 import {maakGrond} from 'app/grond';
+import {maakStroom} from 'app/stroom';
+import {maakHerkenning} from 'app/herkenning';
+import {REGION,TILES,inRegion,tileDist,tegelMaterialen,maakZee,maakTegels} from 'app/tegels';
 zetKlok(appTijd);/* alle modules rekenen met de gekozen tijd */
 /* #153 (idee Christian 22 dec): bolling van de aarde, alleen vliegend; standaard aan (Christian 22 dec). Alles wat getekend wordt zakt met d²/14669 km (straal incl. refractie, zelfde als de
    3,83·√h-regel van de labels) × de hoogteschaal: grond, objecten, luchtruim én labels buigen samen, dus er ontstaat een echte horizon en wat erachter ligt zakt weg. Eén ingreep in het gedeelde
@@ -665,9 +671,6 @@ const aboveBand=f=>FOCUS?!FOCUS.has(f):f.lo>=BAND&&!f.forceShow&&selected!==f&&!
 let selected=null,selHg=null;/* #140: het aangetikte volume, of het aangetikte ENR 5.5-terrein */
 const vis=Object.fromEntries(GROUPS.map(g=>[g.id,g.on]));
 
-function labelPoint(r){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [x,y] of r){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
-  let best=null,bd=-1;const N=24;for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const p=[x0+(x1-x0)*i/N,y0+(y1-y0)*j/N];if(!insideRing(p,r))continue;let d=1e9;for(let k=0;k<r.length;k++)d=Math.min(d,segDist(p,r[k],r[(k+1)%r.length]));if(d>bd){bd=d;best=p;}}
-  return best||r[0];}
 
 for(const f of LAYERS){
   f.hatch=['P','R','D'].includes(f.layer)||f.cls==='A';
@@ -1007,28 +1010,7 @@ const vrpGroup=new THREE.Group();scene.add(vrpGroup);const vrpM=new THREE.MeshBa
   if(a[1]){const lp=labelPoint(pts.map(p=>[p.x,p.y]));const LL=addLabel((a[0]==='S'?'🏜️ ':'💧 ')+a[1],'lm',()=>new THREE.Vector3(lp[0],.05,-lp[1]),2);LL.isLm=true;if(a[0]==='Q'){LL.isLake=true;LL.prio=1.8;}}}
  mergeStatic(areaGroup);mergeStatic(vrpGroup);}
 // ---------- hoogspanning (≥150 kV) en windmolens: eigen laag, standaard uit ----------
-/* #149 (Christian 21 dec: 'hoogspanningsmasten mooier'; buiten de oude regio stonden verticale streepjes). Eén systeem voor heel NL: dichtbij (< 14 km) vakwerkmast met traversen, bliksemdraad en
-   doorhangende draden als één instanced lijnobject met vaste capaciteit (elke ±2 km de dichtstbijzijnde overspanningen invullen, nooit nieuwe buffers); verder weg draad + mast als streep, dat deel
-   tekent dichtbij niets. Eén kleur voor alle hoogspanning (Christian 7 dec). Mast om de ±400 m langs de OSM-lijn (vereenvoudigd). */
-const PWM={R:14,N:900,list:[],at:null,dirty:false,u:{uPWc:{value:new THREE.Vector3(1e9,1e9,0)}},col:0x868c94};
-{const seg=[],S=(a,b)=>seg.push([...a,0],[...b,0]),w0=.14,w1=.03,arm=.28,c=(a,b,y)=>[a,b,y],bot=[c(-w0,-w0,0),c(w0,-w0,0),c(w0,w0,0),c(-w0,w0,0)],top=[c(-w1,-w1,1),c(w1,-w1,1),c(w1,w1,1),c(-w1,w1,1)];
- for(let k=0;k<4;k++){S(bot[k],top[k]);S(bot[k],top[(k+1)%4]);}
- for(const y of [.62,.82]){const q=w0+(w1-w0)*y;S(c(0,-arm,y),c(0,arm,y));S(c(0,-arm,y),c(0,-q,y+.08));S(c(0,arm,y),c(0,q,y+.08));}S(c(0,-w1,1),c(0,0,1.12));S(c(0,w1,1),c(0,0,1.12));
- for(const [b,y] of [[-arm,.62],[arm,.62],[-arm,.82],[arm,.82],[0,1.12]])for(let t=0;t<5;t++)for(const q of [t/5,(t+1)/5])seg.push([0,b,y-.22*4*q*(1-q)*(b?1:.7),q]);
- const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seg.flatMap(p=>[p[0],p[1],p[2]]),3));g.setAttribute('aT',new THREE.Float32BufferAttribute(seg.map(p=>p[3]),1));
- for(const [k,n] of [['iP',4],['iD',4],['iH',1]])g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(PWM.N*n),n));g.instanceCount=0;
- const m=terr(new THREE.LineBasicMaterial({color:PWM.col}),false),ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);sh.vertexShader='attribute float aT;attribute float iH;attribute vec4 iP;attribute vec4 iD;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec2 pwd=mix(iD.xy,iD.zw,aT),pwb=mix(iP.xy,iP.zw,aT)+(pwd*position.x+vec2(-pwd.y,pwd.x)*position.y)*iH;vec3 transformed=vec3(pwb.x,position.z*iH,pwb.y);');};
- m.customProgramCacheKey=()=>'pwm';PWM.mesh=new THREE.LineSegments(g,m);PWM.mesh.frustumCulled=false;PWM.mesh.userData.pwm=true;
- const f=PWM.far=terr(new THREE.LineBasicMaterial({color:PWM.col}),false),of=f.onBeforeCompile;f.onBeforeCompile=sh=>{of(sh);if(!TERR)return;/* zonder reliëf bestaat vTW niet */Object.assign(sh.uniforms,PWM.u);sh.fragmentShader='uniform vec3 uPWc;varying vec2 vTW;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(distance(vTW,uPWc.xy)<uPWc.z)discard;');};f.customProgramCacheKey=()=>'pwf';}
-/* lijn [[x,n],…] + masthoogte H (km) → overspanningen voor dichtbij, streep voor ver weg (in grp of als losse punten) */
-PWM.add=(pts,H,grp)=>{const T=[],S=[];for(let i=0;i<pts.length-1;i++){const [ax,an]=pts[i],[bx,bn]=pts[i+1],nS=Math.max(1,Math.round(Math.hypot(bx-ax,bn-an)/.4));for(let j=0;j<nS;j++)T.push([ax+(bx-ax)*j/nS,an+(bn-an)*j/nS]);}T.push(pts[pts.length-1]);
- const D=T.map((p,i)=>{const o=T[Math.max(0,i-1)],q=T[Math.min(T.length-1,i+1)],dx=q[0]-o[0],dz=-(q[1]-o[1]),l=Math.hypot(dx,dz)||1;return [dx/l,dz/l];});
- for(let i=0;i<T.length;i++){const q=Math.min(T.length-1,i+1);PWM.list.push([T[i][0],T[i][1],T[q][0],T[q][1],H,...D[i],...D[q]]);S.push(new THREE.Vector3(T[i][0],0,-T[i][1]),new THREE.Vector3(T[i][0],H,-T[i][1]));if(q>i)S.push(new THREE.Vector3(T[i][0],H*.9,-T[i][1]),new THREE.Vector3(T[q][0],H*.9,-T[q][1]));}
- PWM.dirty=true;if(grp)grp.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(S),PWM.far));return S;};
-function pwTick(){const c=MODE==='fly'?[PLANE.x,PLANE.n]:[controls.target.x,-controls.target.z],near=MODE==='fly'||camera.position.distanceTo(controls.target)<30;PWM.mesh.visible=near;PWM.u.uPWc.value.z=near?PWM.r||0:0;if(!near)return;
- if(!PWM.dirty&&PWM.at&&Math.hypot(PWM.at[0]-c[0],PWM.at[1]-c[1])<2)return;PWM.dirty=false;PWM.at=c;const L=[];for(const s of PWM.list){const d=Math.hypot(s[0]-c[0],s[1]-c[1]);if(d<PWM.R+.5)L.push([d,s]);}
- let r=PWM.R;if(L.length>PWM.N){L.sort((a,b)=>a[0]-b[0]);r=Math.min(r,L[PWM.N][0]-.5);L.length=PWM.N;}/* te druk: kleinere straal, geen gat tussen dichtbij en ver */
- const g=PWM.mesh.geometry,P=g.attributes.iP,D=g.attributes.iD,H=g.attributes.iH;L.forEach(([,s],i)=>{P.setXYZW(i,s[0],-s[1],s[2],-s[3]);D.setXYZW(i,s[5],s[6],s[7],s[8]);H.setX(i,s[4]);});P.needsUpdate=D.needsUpdate=H.needsUpdate=true;g.instanceCount=L.length;PWM.r=r;PWM.u.uPWc.value.set(c[0],-c[1],r);}
+const {PWM,tick:pwTick}=maakStroom({camera,controls,toestel:()=>PLANE,vliegt:()=>MODE==='fly'});
 const pwGroup=new THREE.Group();pwGroup.add(PWM.mesh);pwGroup.visible=true;scene.add(pwGroup);const windGroup=new THREE.Group();scene.add(windGroup);/* los van pwGroup: een windmolen is een obstakel en blijft ook bij Landschap Rustig staan */const WTB={list:[],u:{uWS:{value:1},uWR:{value:0}}};
 {const raw=DATA.pwdata.trim().split('\n');const dec=s=>{let x=0,y=0;return s.split(' ').map(p=>{const v=p.split(',').map(Number);x+=v[0];y+=v[1];return [x/1e4,y/1e4,v[2]||0];});};
  
@@ -1058,9 +1040,6 @@ function ribbon(pts,w,y,color,order){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
   const m=new THREE.Mesh(g,RIBM[color]||(RIBM[color]=Object.assign(new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,depthWrite:false}),{userData:{noTree:2}})));m.renderOrder=order;ribGroup.add(m);return m;}
 const ribGroup=new THREE.Group(),RIBM={};scene.add(ribGroup);/* 4 dec (#5): wegen en water in één groep met gedeeld materiaal per kleur → mergeStatic */
-function along(pts,every,first){const out=[];let acc=0,next=first;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const d=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  while(acc+d>=next){const t=(next-acc)/d;out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);next+=every;}acc+=d;}return out;}
-const plen=p=>{let t=0;for(let i=1;i<p.length;i++)t+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return t;};
 // steden als lichte vlekken
 const CITY_R={Eindhoven:4.2,Tilburg:3.6,"'s-Hertogenbosch":3,Breda:3.2,Helmond:2.6,Oss:2.2};
 if(!/\nU\|/.test('\n'+DATA.areadata))for(const [nm,lo,la] of CITIES){const [x,n]=proj(lo,la);const r=CITY_R[nm]||1.3;
@@ -1075,103 +1054,24 @@ for(const [t,name,s] of OSM){if(t==='L')continue;const pts=decode(s).map(([lo,la
 mergeStatic(ribGroup);
 for(const [nm,{pts}] of Object.entries(waterLab)){const L=plen(pts);for(const p of along(pts,28,L/2>14?8:L/2))addLabel(nm,'water',()=>new THREE.Vector3(p[0],.02,-p[1]),6);}
 // ---------- heel NL (28 nov): landschap buiten de regio per tegel (data/osm-nl/nl-XY.json, OSM ODbL), pas laden als je in de buurt komt ----------
-/* Waarom: heel NL is ±1 MB landschap; alles bij het openen bouwen kost een telefoon seconden en geheugen. Een tegel (1,0° × 0,6°) wordt geladen
-   binnen TILE_R km van toestel/kaartmidden en verborgen buiten TILE_R+20. Binnen de oorspronkelijke regio blijft de ingebakken data leidend
-   (handgemaakte herkenningspunten, VRP's); tegeldata daar wordt overgeslagen. Per tegel één mesh per soort (weinig draw calls). */
-const REGION={x0:4.75,y0:51.2,x1:6.15,y1:52.15},TILE_R=60,TILE_ST={},TILES=[],TILE_BR=[];
-for(const [i,la] of [50.7,51.3,51.9,52.5,53.1].entries())for(const [j,lo] of [3.3,4.3,5.3,6.3].entries()){if([[3,0],[4,0],[0,3]].some(([a,b])=>a===i&&b===j))continue;
-  const [x0,n0]=proj(lo,la),[x1,n1]=proj(lo+1,la+.6);TILES.push({id:`nl-${i}${j}`,x0,n0,x1,n1});}
-const inRegion=(lo,la)=>lo>=REGION.x0&&lo<=REGION.x1&&la>=REGION.y0&&la<=REGION.y1;
-const TM={urb:new THREE.MeshBasicMaterial({color:0xcdcac6,side:THREE.DoubleSide,depthWrite:false}),heath:new THREE.MeshBasicMaterial({color:0xc7b8d4,side:THREE.DoubleSide,depthWrite:false}),forest:new THREE.MeshBasicMaterial({color:0xa9c295,side:THREE.DoubleSide,depthWrite:false}),sand:new THREE.MeshBasicMaterial({color:0xe6dcc0,side:THREE.DoubleSide,depthWrite:false}),/* #20 (5 dec): bos gedempt groen (iets donkerder dan de grond 0xc9d8b0), zand licht beige; luchtruimkleuren blijven winnen */
-  lake:new THREE.MeshBasicMaterial({color:0x6fa8dc,side:THREE.DoubleSide,depthWrite:false}),road:new THREE.MeshBasicMaterial({color:0xf0a33a,side:THREE.DoubleSide,depthWrite:false}),
-  river:new THREE.MeshBasicMaterial({color:0x6fa8dc,side:THREE.DoubleSide,depthWrite:false}),paved:new THREE.MeshBasicMaterial({color:0x50565d}),grass:new THREE.MeshBasicMaterial({color:0x6fae3f}),
-  rail:new THREE.LineBasicMaterial({color:0x2d2f33,depthWrite:false}),railW:new THREE.LineDashedMaterial({color:0xffffff,dashSize:.25,gapSize:.25,depthWrite:false}),
-  pw3:new THREE.LineBasicMaterial({color:0x8f949b})/* Christian 8 dec: lichter */,pw1:null};TM.pw1=TM.pw3;/* één kleur hoogspanning (Christian 7 dec) */
-TM.forest.userData.lc=1;for(const k of ['heath','sand','urb','lake','road','river','paved','grass'])TM[k].userData.noTree=true;TM.taxi=new THREE.MeshBasicMaterial({color:0x969a9b,side:THREE.DoubleSide,depthWrite:false});TM.taxi.userData.noTree=TM.road.userData.noTree=TM.paved.userData.noTree=TM.grass.userData.noTree=TM.sand.userData.noTree=TM.lake.userData.noTree=TM.river.userData.noTree=2;/* 25 dec (Chris: huizen op de Waal bij Nijmegen): water stond in de boskaart onder de bebouwing, dus elk water in een stad kreeg daken *//* 22 dec: weg en taxibaan gummen ook huizen uit *//* #112: zand gumt ook heide-struikjes uit (zand ligt boven heide) */TM.heath.userData.lc=2;TM.sand.userData.lc=3;TM.urb.userData.lc=5;TM.lake.userData.lcm=6;/* #124 A2: meren/zee in het bodemmasker (rivieren niet: smal, blijven een vlak) */
-for(const m of Object.values(TM))terr(m,!m.isLineBasicMaterial);/* #19: alle tegelmaterialen volgen het reliëf, ook wat pas later in een tegel komt (d_relief) */
+const TM=tegelMaterialen();
 const {trees,treesN,treesX,treesH,tick:forestTick}=maakBos({renderer,scene,camera,controls,toestel:()=>PLANE,vliegt:()=>MODE==='fly',relief:()=>RELIEF,schaal:()=>EXAG});
 scene.add(treesN,treesX,treesH,trees);
 /* #74 (Christian 5 dec: 'ik mis de Noordzee en Waddenzee'): zee als water, één mesh onder het binnenwater (data/zee.txt; NL-kust uit OSM sinds #173, verder Natural Earth 10m; tools/build_sea_osm.py) */
 const seaGroup=new THREE.Group();scene.add(seaGroup);
-{const geos=[];for(const l of (DATA.zee||'').split('\n')){if(!l||l[0]==='#')continue;const rings=l.split(';').map(r=>r.trim().split(' ').map(p=>proj(...p.split(',').map(Number))));
-  const sh=new THREE.Shape(rings[0].map(([x,n])=>new THREE.Vector2(x,n)));for(const h of rings.slice(1))sh.holes.push(new THREE.Path(h.map(([x,n])=>new THREE.Vector2(x,n))));
-  const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);geos.push(BOL?cvSplit(g,20):g);}
- if(geos.length){const m=new THREE.Mesh(geos.length>1?mergeGeometries(geos):geos[0],TM.lake);m.position.y=-.037;m.renderOrder=-.46;m.userData.sea=true;seaGroup.add(m);}}
+{const m=maakZee(DATA.zee||'',TM.lake,BOL);if(m)seaGroup.add(m);}
 
-/* #118/#119 (Christian 9 dec: 'één systeem voor heel NL'): herkenningspunten uit OSM (tools/build_landscape.py landmarks2) met één vormenbibliotheek. Per soort één InstancedMesh met vaste
-   capaciteit; elke ±2 km worden de dichtstbijzijnde ingevuld (A3 van #124: elke soort heeft zijn eigen zichtafstand). Samen 7 draw calls, nooit nieuwe buffers tijdens het vliegen.
-   Hoogte uit OSM; staat die er niet, dan een gewone maat voor die soort (vereenvoudigd). Schaal op afstand zoals lmMinSize, maar in de vertex shader. */
-const LMK={own:[],cap:{M:300,W:70,V:50,C:14,K:14,S:48,H:190,T:70},R:{M:16,W:30,V:60,C:60,K:60,S:40,H:40,T:30},list:[],mesh:{},at:null,dirty:false,grp:new THREE.Group(),u:{uLK:{value:.02},uLB:{value:3}}};scene.add(LMK.grp);
-
-{const mat=lim=>{const m=terr(new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})),ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,LMK.u);sh.vertexShader='uniform float uLK;uniform float uLB;\n'+sh.vertexShader.replace('#include <begin_vertex>',`float lmS=clamp(uLK*distance(cameraPosition,instanceMatrix[3].xyz),uLB,uLB*3.0);vec3 transformed=position*${lim?'vec3(min(lmS,1.6),lmS,min(lmS,1.6))':'lmS'};`);};m.customProgramCacheKey=()=>'lmk'+(lim?1:0);return m;},A=mat(false),B=mat(true);
- for(const k in LMK.cap){const o=new THREE.InstancedMesh(vcGeo(LMK_VORM[k]()),k==='S'||k==='K'?B:A,LMK.cap[k]);o.frustumCulled=false;o.count=0;o.name='lmk'+k;LMK.mesh[k]=o;LMK.grp.add(o);}}
-const LMK_H={M:26,W:42,V:30,C:100,K:90,S:28,H:70,T:75},LMK_ICO={S:'🏟️',V:'🗼',H:'🏢',T:'⛪',W:'🗼'};
-/* een tegel levert zijn punten aan; wat al een eigen model heeft (Philips Stadion, Domtoren …) niet nog eens */
-function lmkAdd(m,AL,id){if(!LMK.own.length)LMK.own=[...lmGroup.children.filter(g=>!g.userData.bridge).map(g=>[g.position.x,-g.position.z])];
-  const [k0,nm,lo,la]=m,k=k0==='H'&&(m[5]||/kerk|toren.*(kerk|sint|st\.)|kathedraal|basiliek|^(sint|st\.?)[ -]/i.test(nm))?'T':k0,[x,n]=proj(lo,la),d=k==='M'?.9:.35;
-  if(LMK.own.some(o=>Math.hypot(o[0]-x,o[1]-n)<d))return;if(!/[SMK]/.test(k)&&obOp(x,n))return;/* #179: staat dit bouwwerk in ENR 5.4, dan staat het er al als obstakel, met naam en hoogte: geen tweede model erdoorheen */const h=(k==='S'?LMK_H.S:m[4]||LMK_H[k])/1000;LMK.list.push({k,x,n,h,w:k==='S'?m[5]/1000:1,l:k==='S'?m[4]/1000:1,r:k==='S'?-m[6]*Math.PI/180:(lo*7919%1)*(k==='M'?.8:.3),nm,tile:id});LMK.dirty=true;
-  if(nm&&!/Bunkertoren|Catharinakerk|Vestedatoren|De Regent|Strijp/.test(nm)/* Christian 22 nov: geen label (docs/herkenningspunten-voorstel.md) */&&(k==='S'||k==='T'||(k==='V'&&h>=.02&&(m[4]||/vuurtoren/i.test(nm)))||(k==='H'&&h>=.09))){const LL=AL((LMK_ICO[k]||'')+' '+nm.replace(/^Vuurtoren (van )?/,'Vuurtoren '),'lm',()=>new THREE.Vector3(x,h*LMK.u.uLB.value+.12,-n),k==='S'?2.1:2.2/* na de bruggen (2): de dichtstbijzijnde brug houdt zijn label (#84) */);LL.isLm=true;LL.isLmk=k;if(k==='S'||k==='V')LMS.push({nm,x,n,tile:id});}}
+const {LMK,add:lmkAdd,tick:lmkTick}=maakHerkenning({camera,controls,toestel:()=>PLANE,vliegt:()=>MODE==='fly',schaal:()=>EXAG,aan:()=>LM_ON,bol:BOL,eigen:()=>lmGroup.children.filter(g=>!g.userData.bridge).map(g=>[g.position.x,-g.position.z]),dubbel:(x,n)=>obOp(x,n),vindbaar:p=>LMS.push(p)});
+scene.add(LMK.grp);
 const obOp=(x,n)=>OB.some(o=>!/^wind/.test(o.soort)&&o.pts.some(q=>Math.hypot(q[0]-x,q[1]-n)<.07));
-function lmkTick(){const c=MODE==='fly'?[PLANE.x,PLANE.n]:[controls.target.x,-controls.target.z],z=MODE==='fly'?1:Math.max(1,camera.position.distanceTo(controls.target)/25);
-  LMK.grp.visible=LM_ON;const base=Math.max(1,EXAG/2),P=document.body.classList.contains('big')?22:14;LMK.u.uLB.value=base;LMK.u.uLK.value=P*2*Math.tan(camera.fov*Math.PI/360)/(.1*innerHeight);
-  if(!LMK.dirty&&LMK.at&&Math.hypot(LMK.at[0]-c[0],LMK.at[1]-c[1])<2&&Math.abs(LMK.at[2]-z)<.3*z)return;LMK.dirty=false;LMK.at=[c[0],c[1],z];
-  const B={},far=BOL&&MODE==='fly'?1.7:1;/* bol: objecten blijven tot de horizon staan */for(const o of LMK.list){const d=Math.hypot(o.x-c[0],o.n-c[1]);if(d<LMK.R[o.k]*z*far)(B[o.k]||(B[o.k]=[])).push([d,o]);}
-  const X=LMK.M||(LMK.M=new THREE.Matrix4()),R=LMK.M2||(LMK.M2=new THREE.Matrix4());
-  for(const k in LMK.mesh){const L=(B[k]||[]).sort((a,b)=>a[0]-b[0]),q=LMK.mesh[k],N=Math.min(L.length,LMK.cap[k]);for(let i=0;i<N;i++){const o=L[i][1];q.setMatrixAt(i,X.makeTranslation(o.x,0,-o.n).multiply(R.makeRotationY(o.r)).scale(LMK.V.set(o.w,o.h,o.l)));}q.count=N;q.instanceMatrix.needsUpdate=true;}}
-LMK.V=new THREE.Vector3();
-function tileMesh(geos,mat,y,order,grp){if(!geos.length)return;const g=mergeGeometries(geos.map(x=>x.index?x.toNonIndexed():x));geos.forEach(x=>x.dispose());const m=new THREE.Mesh(g,mat);m.position.y=y;if(mat===TM.forest)maskAdd(m,true);else if(mat.userData.noTree)maskAdd(m,false);m.position.y=y;m.renderOrder=order;grp.add(m);}
-async function buildTile(id,d){/* in plakjes van ±6 ms (telefoon ±4× trager): een tegel bouwen mag zelf geen stotter geven */let tY=performance.now(),busy=0;const Y=async()=>{if(performance.now()-tY>6){const dt=performance.now()-tY;busy+=dt;TILE_ST[id].max=Math.max(TILE_ST[id].max||0,Math.round(dt));await new Promise(r=>setTimeout(r));tY=performance.now();}};const AL=(...a)=>{const L=addLabel(...a);L.tile=id;st.nlab=(st.nlab||0)+1;return L;};const T0=performance.now(),st=TILE_ST[id],grp=new THREE.Group(),lab=[];grp.visible=false;scene.add(grp);
-  const G={U:[],H:[],F:[],Z:[],Q:[],road:[],river:[]},rail=[],P3=[],P1=[],rw={paved:[],grass:[]};
-  const pl=d.places||{},cities=(pl.cities||[]).filter(([,lo,la])=>!inRegion(lo,la)),towns=(pl.towns||[]).filter(([,lo,la])=>!inRegion(lo,la));
-  const cxy=cities.map(([nm,lo,la])=>{const [x,n]=proj(lo,la);return {nm,x,n};}),txy=towns.map(([nm,lo,la])=>{const [x,n]=proj(lo,la);return {nm,x,n};});
-  const TF=(t,name,pts)=>{if(t==='L'){if(!TASKF.some(f=>f.t==='L'&&f.name===name))TASKF.push({t,name,pts,tile:true});return;}const o=TASKF.find(f=>f.t===t&&f.name===name);if(o){o.pts=o.pts.concat(pts);o.lines.push(pts);}else TASKF.push({t,name,pts,lines:[pts]});};/* opdrachten vanaf de sonde, overal in NL */
-  for(const c of cxy){TF('L',c.nm,[[c.x,c.n]]);if(!CITYXY.some(o=>o.nm===c.nm)){c.tile=true;CITYXY.push(c);AL('● '+c.nm,'city',()=>new THREE.Vector3(c.x,0,-c.n),9);}}
-  for(const l of d.areadata||[]){await Y();const a=l.split('|'),ll=decode(a[2]||'');if(ll.length<2||(inRegion(...ll[0])&&a[0]!=='F'&&a[0]!=='Z'))continue;/* #20: bos en zand alleen uit de tegels, ook in de oude regio (die data heeft ze niet) */const pts=ll.map(([lo,la])=>proj(lo,la));
-    if(a[0]==='T'){rail.push(pts);continue;}if(pts.length<4)continue;
-    if(a[0]==='U'){const big=cxy.filter(c=>insideRing([c.x,c.n],pts)),sm=txy.filter(c=>insideRing([c.x,c.n],pts));if(!big.length&&!sm.length)continue;window.__URBAN.push(pts);
-      for(const t of sm)if(!big.some(c=>Math.hypot(c.x-t.x,c.n-t.n)<3)&&!TOWNXY.some(o=>o.nm===t.nm)){t.tile=true;TOWNXY.push(t);TF('L',t.nm,[[t.x,t.n]]);const LL=AL('• '+t.nm,'city town',()=>new THREE.Vector3(t.x,0,-t.n),9.5);LL.isTown=true;}}
-    if(!G[a[0]])continue;const sh=new THREE.Shape(pts.map(([x,n])=>new THREE.Vector2(x,n)));/* #141 (Maxwell 17 dec: 'Beemster onder water'): gaten (4e veld, ';'-gescheiden) = polder binnen de ringvaart, open plek in het bos */
-    if(a[3])for(const hs of a[3].split(';')){const hl=decode(hs);if(hl.length>=4)sh.holes.push(new THREE.Path(hl.map(([lo,la])=>{const [x,n]=proj(lo,la);return new THREE.Vector2(x,n);})));}
-    const geo=new THREE.ShapeGeometry(sh);geo.rotateX(-Math.PI/2);G[a[0]].push(geo);
-    if(a[1]&&a[0]==='Q'){const lp=labelPoint(pts);const LL=AL('💧 '+a[1],'lm',()=>new THREE.Vector3(lp[0],.05,-lp[1]),2);LL.isLm=true;LL.isLake=true;LL.prio=1.8;}}
-  const wl={};
-  for(const l of d.osm||[]){await Y();const [t,name,str]=l.split('|');if(t==='L')continue;const ll=decode(str);if(ll.length<2||inRegion(...ll[0]))continue;const pts=ll.map(([lo,la])=>proj(lo,la));
-    if(name)TF(t==='W'?'W':'R',t==='W'?name:name.replace('A ','A'),pts);if(t==='W'){G.river.push(ribbonGeo(pts,/Maas|Amer|Waal|IJssel|Rijn|Lek/.test(name)?.32:.14,0));if(!wl[name]||plen(pts)>wl[name].len)wl[name]={len:plen(pts),pts};}
-    else{G.road.push(ribbonGeo(pts,.16,0));const ref=name.replace(' ','');for(const p of along(pts,24,Math.min(6,plen(pts)/2)))AL(ref,'road',()=>new THREE.Vector3(p[0],.02,-p[1]),4.5);}}
-  for(const [nm,{pts}] of Object.entries(wl)){const L=plen(pts);for(const p of along(pts,28,L/2>14?8:L/2))AL(nm,'water',()=>new THREE.Vector3(p[0],.02,-p[1]),6);}
-  for(const l of d.rwdata||[]){await Y();const a=l.split('|');if(a.length<7)continue;const ll=a[6].split(' ').map(q=>q.split(',').map(Number));if(inRegion(...ll[0]))continue;const pts=ll.map(q=>proj(...q));for(const o of scene.children)if(o.userData.fd&&o.visible&&pts.some(p=>Math.hypot(p[0]-o.userData.fd[0],p[1]-o.userData.fd[1])<3))o.visible=false;/* zwarte schijf (veld zonder baan) weg waar een echte baan ligt, zoals in de regio (Christian 9 dec: kunstmatige schijven weg) */
-    const isG=a[2]==='grass',W=Math.max(.09,(+a[3]||(isG?30:45))/1000*2.5);rw[isG?'grass':'paved'].push(ribbonGeo(pts,W,0));}
-  /* #109 (Christian 8 dec): taxibanen en platformen, gedempt grijs, onder de baan; ook in de oude regio (die data kende ze niet). Banen zijn ×2,5 breed getekend, taxibanen ±45 m */
-  G.taxi=[];for(const l of d.twdata||[]){await Y();const [k,b]=l.split('|');let x=0,y=0;const v=b.split(',').map(Number),pts=[];for(let i=0;i<v.length;i+=2){x+=v[i];y+=v[i+1];pts.push(proj(x/1e5,y/1e5));}if(pts.length<2)continue;
-    if(k==='T')G.taxi.push(ribbonGeo(pts,.045,0));else if(pts.length>3){const g=new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x,n])=>new THREE.Vector2(x,n))));g.rotateX(-Math.PI/2);G.taxi.push(g);}}
-  for(const l of d.pwdata||[]){await Y();const [k,body]=l.split('|');if(!body)continue;let x=0,y=0;const ll=body.split(' ').map(q=>{const v=q.split(',').map(Number);x+=v[0];y+=v[1];return [x/1e4,y/1e4];});
-    if(k[0]!=='P'||ll.length<2||inRegion(...ll[0]))continue;P3.push(...PWM.add(ll.map(q=>proj(...q)),k==='P3'?.055:.045));}
-  /* #16 herkenningspunten heel NL (Christian 26 nov): bruggen over grote rivieren (alleen echte bruggen, geen tunnels), knooppunten en hoge bouwwerken uit de tegel
-     (data-osm-pbf, OSM ODbL). Zelfde vorm als in de regio; alle brugmodellen van een tegel samen = 3 draw calls; labels via het gewone labelbudget. */
-  {const bg=new THREE.Group();for(const m of d.lm||[]){await Y();const k=m[0],nm=m[1];
-    if(k==='b'){const [,,ref,river,lo,la,deg]=m;if((inRegion(lo,la)&&(()=>{const [x,n]=proj(lo,la);return BRIDGES.some(b=>Math.hypot(b.x-x,b.n-n)<.8);})())/* #16: in de oude regio alleen wat daar nog niet stond (Nelson Mandelabrug, Sacharovbrug …) */||TILE_BR.some(b=>Math.abs(b.lo-lo)<.015&&Math.abs(b.la-la)<.01))continue;const [x,n]=proj(lo,la),b={ref:nm,road:ref,river,lo,la,x,n,dir:deg*Math.PI/180,tile:id};
-      TILE_BR.push(b);bg.add(bridgeGroup(b));const LL=AL(`🌉 ${nm}${ref&&ref!==nm?' ('+ref+')':''} · ${river}`,'lm',()=>new THREE.Vector3(x,.03*EXAG+.06,-n),2);LL.isLm=true;LMS.push({nm,x,n,tile:id});TF('L',nm,[[x,n]]);}
-    else if(k==='k'){const [,,lo,la]=m;if(inRegion(lo,la))continue;const [x,n]=proj(lo,la);const LL=AL('✕ Knp '+nm,'lm knp',()=>new THREE.Vector3(x,.05,-n),1.5);LL.isLm=true;LL.isKnp=true;LMS.push({nm:'knooppunt '+nm,x,n,tile:id});}
-    else if(k==='t'){const [,,lo,la,h]=m;if(inRegion(lo,la))continue;const [x,n]=proj(lo,la);if(!obOp(x,n))continue;/* #179: deze masten staan (op een meetmast op zee na) in ENR 5.4 en hebben daar hun model en naam met hoogte; hier alleen nog vindbaar */LMS.push({nm,x,n,tile:id});TF('L',nm,[[x,n]]);}
-    else if(LMK.mesh[k]&&k!=='T')lmkAdd(m,AL,id);}
-    if(bg.children.length){flattenGroup(bg);grp.add(bg);}}
-  await Y();tileMesh(G.F,TM.forest,-.044,-.6,grp);tileMesh(G.Z,TM.sand,-.041,-.54,grp)/* #112: zand boven heide (natural=sand ligt vaak binnen heide; dat is juist het stuifzand) */;tileMesh(G.U,TM.urb,-.04,-.5,grp);await Y();tileMesh(G.H,TM.heath,-.042,-.55,grp);tileMesh(G.Q,TM.lake,-.035,-.45,grp);tileMesh(G.river,TM.river,-.03,-.4,grp);tileMesh(G.road,TM.road,-.02,-.3,grp);for(const g of G.taxi)for(const a of ['uv','normal'])g.deleteAttribute(a);tileMesh(G.taxi,TM.taxi,-.015,-.25,grp);
-  tileMesh(rw.paved,TM.paved,.006,2,grp);tileMesh(rw.grass,TM.grass,.006,2,grp);
-  if(rail.length){const S=[],D=[];for(const pts of rail)for(let i=1;i<pts.length;i++){S.push(new THREE.Vector3(pts[i-1][0],.006,-pts[i-1][1]),new THREE.Vector3(pts[i][0],.006,-pts[i][1]));D.push(new THREE.Vector3(pts[i-1][0],.007,-pts[i-1][1]),new THREE.Vector3(pts[i][0],.007,-pts[i][1]));}
-    const a=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(S),TM.rail),b=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(D),TM.railW);b.computeLineDistances();a.renderOrder=2;b.renderOrder=3;grp.add(a,b);}
-  if(P3.length)pwGroup.add(st.pw3=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P3),PWM.far));if(st.pw3)st.pw3.visible=st.on;if(P1.length)pwGroup.add(st.pw1=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P1),TM.pw1));
-  terrTree(grp);st.group=grp;grp.visible=st.on;st.state='ready';if(typeof GATE!=='undefined'&&GATE&&!GATE.on)premeasureLabels();/* 4 dec: labels van een tegel die tijdens het vliegen klaarkomt in één keer meten (één layout), niet per label in placeLabels */if(PROBE_PEND&&MODE==='fly'&&!TASK&&PAUSED){probeTask();if(!TASK&&GATE_WAIT())PROBE_PEND=true;}/* 4 dec: de eerste klare tegel is niet altijd die met het doel; zolang er in de buurt nog tegels laden opnieuw proberen */busy+=performance.now()-tY;st.ms=Math.round(busy);st.wall=Math.round(performance.now()-T0);}
+const {TILE_ST,TILE_BR,tileLoad,tileTick,wacht}=maakTegels({scene,controls,toestel:()=>PLANE,vliegt:()=>MODE==='fly',schaal:()=>EXAG,TM,PWM,pwGroup,LMK,lmkAdd,addLabel,dubbel:obOp,vindbaar:p=>LMS.push(p),lijsten:()=>({TASKF,CITYXY,TOWNXY,BRIDGES,URBAN:window.__URBAN}),klaar:()=>{
+  if(typeof GATE!=='undefined'&&GATE&&!GATE.on)premeasureLabels();/* 4 dec: labels van een tegel die tijdens het vliegen klaarkomt in één keer meten (één layout), niet per label in placeLabels */
+  if(PROBE_PEND&&MODE==='fly'&&!TASK&&PAUSED){probeTask();if(!TASK&&GATE_WAIT())PROBE_PEND=true;}/* 4 dec: de eerste klare tegel is niet altijd die met het doel; zolang er in de buurt nog tegels laden opnieuw proberen */}});
 /* laadscherm wacht op tegels vlak bij het toestel/kaartmidden (heel NL): nooit beginnen in een leeg landschap */
-window.GATE_WAIT=()=>{const c=MODE==='fly'?[PLANE.x,PLANE.n]:[controls.target.x,-controls.target.z];if(!TILE_AT||Math.hypot(c[0]-TILE_AT[0],c[1]-TILE_AT[1])>=2)tileTick();return TILES.some(t=>TILE_ST[t.id]&&TILE_ST[t.id].state==='loading'&&tileDist(t,c[0],c[1])<30);};
-function tileDist(t,x,n){const dx=Math.max(t.x0-x,0,x-t.x1),dn=Math.max(t.n0-n,0,n-t.n1);return Math.hypot(dx,dn);}
-function tileLoad(t){const st=TILE_ST[t.id]={state:'loading',on:true};fetch(`data/osm-nl/${t.id}.json`).then(r=>r.ok?r.json():null).then(j=>{if(j)buildTile(t.id,j);else st.state='missing';}).catch(()=>{st.state='missing';});return st;}
+window.GATE_WAIT=wacht;
 /* #148: de ballonplanner mijdt bebouwing onder 1000 ft, maar de bebouwing buiten de regio zit in de tegels. Zonder die tegels koos de generator een andere missie (22 dec: koud Buitenpost, warm Swalmen), dwars over dorpen die hij niet kende: 5 sterren onhaalbaar en niet voor iedereen gelijk. Dus: eerst alle tegels waar de vlucht kan komen, dan pas rekenen. */
 function genTiles(ac,L,seed){if(ac!=='balloon')return [];const own=GEN_AREA&&!seed,reg=own?GEN_AREA:genReg(L,seed),a=proj(REGION.x0,REGION.y0),b=proj(REGION.x1,REGION.y1),B=own?[]:[[a[0]-25,a[1]-25,b[0]+25,b[1]+25]];
   if(reg)B.push([reg[0]-65,reg[1]-65,reg[0]+65,reg[1]+65]);return TILES.filter(t=>B.some(q=>t.x1>q[0]&&t.x0<q[2]&&t.n1>q[1]&&t.n0<q[3]));}
-let TILE_AT=null;function tileTick(cc){const c=cc||(MODE==='fly'?[PLANE.x,PLANE.n]:[controls.target.x,-controls.target.z]);if(!cc){if(TILE_AT&&Math.hypot(c[0]-TILE_AT[0],c[1]-TILE_AT[1])<2)return;TILE_AT=c;}/* cc: tegels vooraf laden rond een punt (#61 camerarit) */
-  for(const t of TILES){const d=tileDist(t,c[0],c[1]);let st=TILE_ST[t.id];
-    if(!st&&d<TILE_R)st=tileLoad(t);
-    if(st){st.on=d<TILE_R+20;if(st.group)st.group.visible=st.on;if(st.pw3)st.pw3.visible=st.on;if(st.pw1)st.pw1.visible=st.on;}}}
 
 /* #108 (Christian 8 dec: Terlet en Malden zien er heel anders uit): elk zweefveld dezelfde look, uit de échte grasbanen (data/zweef.txt, OSM; tools/build_glidfields.py):
    open gemaaid veld rond de banen (gumt bos uit), lierkabel over de langste baan met lier aan het ene en een rijtje kisten aan het andere eind, hangaar ernaast.
