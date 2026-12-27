@@ -216,7 +216,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - Na 22:00 vraag je hem niets meer. Doorwerken op de achtergrond mag wel.
 - **Testen door Christian:** vraag het gericht, met wat hij moet doen, op welk apparaat
   (mobiel/desktop) en via welke link. Een preview van een werkbranch zonder te publiceren:
-  `https://raw.githack.com/SpaceArchitect/luchtruim3d/<branch>/index.html`.
+  `https://raw.githack.com/SpaceArchitect/luchtruim3d/<commit>/index.html`.
 - **Zuinig met context:** zeg het als een nieuwe chat goedkoper is (lange chat, ander
   onderwerp) of als Sonnet volstaat (teksten, data, routinefixes).
 

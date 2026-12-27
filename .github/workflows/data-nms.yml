@@ -2,7 +2,7 @@ name: data-nms
 # #105 (Christian 8 dec): NOTAMs rond NL via de FAA NMS-API (testomgeving), dagelijks → branch data/nms (per dag een bestand, voor de vergelijkingsweek).
 # Eén token + één vraag per run (limiet 1 request / 3 min). Raakt main/live niet. Nooit sleutels in de uitvoer.
 on:
-  schedule: [{cron: '23 5,11,17,21 * * *'}]  # #46 (18 dec): 4× per dag voor de app (limiet 1 vraag / 3 min: ruim)
+  schedule: [{cron: '23 * * * *'}]  # elk uur (Christian 26 dec): GitHub slaat geplande runs over; van de 4 per dag kwamen er ±2 door. Limiet 1 vraag / 3 min: ruim
   push:
     branches: ['claude/105-nms']
     paths: ['tools/fetch_nms.py', '.github/workflows/data-nms.yml']
