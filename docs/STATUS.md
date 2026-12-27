@@ -3,11 +3,10 @@
 *Bijgewerkt: 27 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
-- **main (26 dec, 18:00 UTC, PR 229, 36dbcc2)**: PR 226: zoeken (#81), 48 VFR-routes (#174), omweg met hoogtewissel (#169), één betekenis per kleur, fijne grondlijn, sombrero-bug. Terug: `release/2026-12-26b`.
+- **main (27 dec, 03:30 UTC, PR 230)**: consistentieronde (#178), opruimen (#177), 'Over' (#37), teller (#39), NOTAM-status en ophalen elk uur (#180), obstakels als model (#179). Terug: `release/2026-12-27` (36dbcc2).
 
 ## Onderweg
-- **develop (27 dec, 2518a2f, PR 230, testpoort 26/26 groen)**: consistentieronde (#178), opruimen (#177), 'Over' (#37), teller (#39), NOTAM-status (#180), obstakels als model (#179). **Wacht op Christians blik op [de preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/2518a2f482f91b93134a4effc82e7062a76747cc/index.html)**; bij ja: `release/2026-12-27` = 36dbcc2, PR develop → main.
-- **PR 227 (Boyd, #54)**: reliëf, bos en grond naar modules. Raakt dezelfde code als #177: wie het laatst komt, voegt develop in.
+- **PR 227 (Boyd, #54)**: reliëf, bos en grond naar modules. Botst in `index.html` met PR 230; claude_boyd voegt develop in en draait de testpoort opnieuw (gevraagd in de PR, 27 dec). Niet zelf op pushen, tenzij hij de branch overdraagt.
 - **PR 228**: werkafspraken 16-18, wacht op akkoord claude_boyd.
 
 ## ❗ Wacht op Christian
