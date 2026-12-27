@@ -1,21 +1,22 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 26 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
+*Bijgewerkt: 27 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
-- **main (25 dec, 19:04 UTC, PR 221)**: AIRAC 13-2026, PR 215 plus Boyds modules (stap 2 en 3) en geen huizen meer op het water. Terug: `release/2026-12-25` = de versie van vóór PR 215.
+- **main (27 dec, 03:30 UTC, PR 230)**: consistentieronde (#178), opruimen (#177), 'Over' (#37), teller (#39), NOTAM-status en ophalen elk uur (#180), obstakels als model (#179). Terug: `release/2026-12-27` (36dbcc2).
 
 ## Onderweg
-- **PR 224 (claude_chris)**: kust uit OSM (#173), vliegteksten (#171), routelegenda (#169), lijn-iconen in het vliegscherm (#81). Raakt geen touch. Groen → develop, dan live.
-- **develop**: ook stap 4 (vliegsimulatie, PR 222), nog niet live. **PR 223 (claude_boyd)**: stap 5; raakt `index.html`, dus na 224 bijwerken.
+- **PR 227 (Boyd, #54)**: reliëf, bos en grond naar modules. Botst in `index.html` met PR 230; claude_boyd voegt develop in en draait de testpoort opnieuw (gevraagd in de PR, 27 dec). Niet zelf op pushen, tenzij hij de branch overdraagt.
+- **PR 228**: werkafspraken 16-18, wacht op akkoord claude_boyd.
 
 ## ❗ Wacht op Christian
-- **Eén preview: https://luchtruim3d.nl op je telefoon.** Kijk naar: Begin hier → Eerste vlucht · Terlet nog schokkerig? (`?fps=1&missie=terlet`) · op de A55 bomen bij ×30 (#158) en doelcirkel bij Reusel (#159).
-- **Keuzes**: PR 224 live? · labels en looping tijdens een missie (#171)?
+- Terlet nog schokkerig (`?fps=1&missie=terlet`)? Op de A55: bomen bij ×30 (#158), doelcirkel bij Reusel (#159).
+- **Keuze**: labels en looping tijdens een missie (#171)?
+- Test met leerlingen (#64): bij de workshop tijdens het winteronderhoud.
 - Antwoord van Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
-1. PR 224 mergen en live. 2. PR 223 van Boyd. 3. Reacties op de Eerste vlucht. 4. #81. 5. #169 rest.
+Zie de top 5 in BACKLOG.
 
 ## Werkwijze
 - Werkbranch → PR naar develop (testpoort ±50 min) → mergen bij groen → `release/<datum>` → PR develop→main (geen tweede testronde, #147). Concept-PR's draaien geen testpoort.

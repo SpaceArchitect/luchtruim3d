@@ -13,3 +13,14 @@ export function clipBox(r){const [X0,N0]=proj(BBOX.x0,BBOX.y0),[X1,N1]=proj(BBOX
   return out;}
 export function insideRing(p,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;}
 export function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
+/* de rand van de kaart in km: gx0/gn0 = zuidwest, gx1/gn1 = noordoost */
+const ZW=proj(BBOX.x0,BBOX.y0),NO=proj(BBOX.x1,BBOX.y1);
+export const gx0=ZW[0],gn0=ZW[1],gx1=NO[0],gn1=NO[1];
+/* het punt in een vlak dat het verst van de rand ligt: daar komt het label */
+export function labelPoint(r){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [x,y] of r){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+  let best=null,bd=-1;const N=24;for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const p=[x0+(x1-x0)*i/N,y0+(y1-y0)*j/N];if(!insideRing(p,r))continue;let d=1e9;for(let k=0;k<r.length;k++)d=Math.min(d,segDist(p,r[k],r[(k+1)%r.length]));if(d>bd){bd=d;best=p;}}
+  return best||r[0];}
+/* punten om de zoveel km langs een lijn, en de lengte van een lijn */
+export function along(pts,every,first){const out=[];let acc=0,next=first;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  while(acc+d>=next){const t=(next-acc)/d;out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);next+=every;}acc+=d;}return out;}
+export const plen=p=>{let t=0;for(let i=1;i<p.length;i++)t+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return t;};

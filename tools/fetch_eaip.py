@@ -37,5 +37,12 @@ try:
         try: open(os.path.join('eaip', 'eSUP_' + h.replace('/', '__').replace(' ', '_')), 'wb').write(get(sb + urllib.parse.quote(h))); got.append('eSUP/' + h)
         except Exception as e: bad.append(f'eSUP/{h}: {e}')
 except Exception as e: bad.append(f'eSUP/menu.html: {e}')
+# #174 (26 dec, tip Christian): VFR-kaarten per veld (VFR-PROC, VFR-CIR, VAC) → eaip/charts/. De aanvliegroutes van o.a. Maastricht, Eelde en De Kooy staan alleen daarop.
+os.makedirs(os.path.join('eaip', 'charts'), exist_ok=True); kaart = set()
+for f in os.listdir('eaip'):
+    if '-AD_2_' in f: kaart |= set(re.findall(r'href="\.\./(documents/[^"]*(?:VFR|VAC)[^"]*\.pdf)"', open(os.path.join('eaip', f), encoding='utf-8', errors='replace').read()))
+for h in sorted(kaart):
+    try: open(os.path.join('eaip', 'charts', h.rsplit('/', 1)[1]), 'wb').write(get(base.rsplit('eAIP/', 1)[0] + urllib.parse.quote(h))); got.append(h)
+    except Exception as e: bad.append(f'{h}: {e}')
 json.dump({'edition': ed, 'effective': f'{y}-{m}-{d}', 'pages': got, 'failed': bad, 'source': base}, open('eaip/meta.json', 'w'), indent=1)
 print(ed, len(got), 'pagina\'s', len(bad), 'mislukt')

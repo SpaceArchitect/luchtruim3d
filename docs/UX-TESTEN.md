@@ -20,6 +20,7 @@ We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee kee
    - knoppen ≥ 44 px, UI ≤ ⅓ van het scherm in de app, disclaimer zichtbaar, één menu tegelijk;
    - bovenbalk past (geen horizontale overloop: `innerWidth` = schermbreedte).
 4. **Galerij van de héle app**, niet alleen het gewijzigde scherm: start, missie klaar, vliegen, ⌂ Home, kaart + sonde, ⚙, rondleiding, quiz, uitdaging van vandaag, toestel wisselen — × 4 vormen, per vorm één overzichtsblad. Script: zie `tools/` (galerij) of LOG 6 dec; screenshots voor eigen controle op `deviceScaleFactor` 1.
+   **Ook op echte scherpte kijken (Christian 26 dec).** De testsuite tekent het 3D-beeld op 0,35× en een overzichtsblad is verkleind: lijndikte en rafels zie je daar niet. Bekijk daarom elk geraakt scherm óók los, op `deviceScaleFactor` 2 en volle 3D-scherpte, en beantwoord apart: *klopt het?* en *is het mooi?* Gebruik een stand die een gebruiker ook kan bereiken.
 5. **Testteam (subagents, Sonnet, parallel, elk een vaste rol, zonder code, ontwerp of mijn mening).** Uiterlijk (kleur, tekst, uitlijning): op screenshots. Gebruik (knop, menu, volgorde, uitleg, missie): **ze spelen de app echt**, zie 'Spelen' hieronder. Gevoel (sturen, kantelen, tempo): een mens op een telefoon. Rollen:
    - leerling-vlieger 17 jr, alleen telefoon, ongeduldig, leest weinig;
    - instructeur PPL/zweef, desktop/tablet, let op didactiek en luchtvaarttaal;

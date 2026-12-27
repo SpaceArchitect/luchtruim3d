@@ -1,6 +1,6 @@
 name: branches-archief
 # BACKLOG #87 (Christian 5 dec, akkoord A3 in issue 39): eenmalige opruimronde van oude branches.
-# - werkbranches (wip/, claude/, ccr-) met laatste commit vóór 28 nov 2026 en zonder open PR
+# - werkbranches (wip/, claude/, ccr-) met laatste commit vóór 19 dec 2026 en zonder open PR (26 dec, #60: tweede ronde, akkoord Christian); wip/vindbaar blijft tot #37 live is
 # - release/*: alleen de nieuwste 5 (op commitdatum) blijven
 # Elke branch wordt eerst bewaard als tag archief/<branchnaam>; terughalen = git push origin archief/<naam>:refs/heads/<naam>.
 # Droge run (alleen de lijst) bij een push naar develop; uitvoeren pas als dit bestand op main staat (na de droge run).
@@ -27,11 +27,11 @@ jobs:
           set -eu
           git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
           open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[].head.ref')
-          cutoff=$(date -u -d '2026-11-28T00:00:00Z' +%s)
+          cutoff=$(date -u -d '2026-12-19T00:00:00Z' +%s)
           lijst=""
           for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin); do
             b=${ref#origin/}
-            case "$b" in wip/*|claude/*|ccr-*) ;; *) continue ;; esac
+            case "$b" in wip/vindbaar*) continue ;; wip/*|claude/*|ccr-*) ;; *) continue ;; esac
             if echo "$open" | grep -qx "$b"; then echo "blijft (open PR): $b"; continue; fi
             [ "$(git log -1 --format=%ct "$ref")" -lt "$cutoff" ] || continue
             lijst="$lijst $b"

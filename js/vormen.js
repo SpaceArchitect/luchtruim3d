@@ -63,6 +63,17 @@ export const LMK_VORM={
   S:()=>{const P=[lmBox(.52,.05,.62,0,0,0,0x4f9d4f)];for(const q of [-1,1]){P.push(lmBox(.2,.75,1,q*.4,0,0,0xaab0b6),lmBox(.6,.75,.17,0,0,q*.415,0xaab0b6),lmBox(.24,.12,1.02,q*.39,.88,0,0xe6e9ec),lmBox(.56,.12,.2,0,.88,q*.41,0xe6e9ec),lmBox(.05,.6,.62,q*.28,.1,0,0x7f8890));}return P;},
   H:()=>[lmBox(.03,.93,.024,0,0,0,0xaeb7bf),lmBox(.0305,.02,.0245,0,.3,0,0x6d7a86),lmBox(.0305,.02,.0245,0,.5,0,0x6d7a86),lmBox(.0305,.02,.0245,0,.7,0,0x6d7a86),lmBox(.016,.07,.013,0,.93,0,0x7d8790)],
   T:()=>[lmBox(.016,.62,.016,0,0,0,0xa98767),lmBox(.0175,.03,.0175,0,.6,0,0xcbb294),lmCyl(.0055,.007,.63,.76,0xa98767),lmCyl(.0003,.0065,.76,1,0x5d6f6c),lmBox(.02,.2,.05,0,0,-.032,0xa98767),[new THREE.CylinderGeometry(.012,.012,.05,3).rotateX(Math.PI/2).scale(1,8,1).translate(0,.24,-.032),0x6a6f73]]};
+/* #179 (Christian 26 dec: 'geen bruine lijnen meer, ieder obstakel een mooie visual'): één vorm per soort obstakel uit ENR 5.4. Hoogte 1 = de top; breedte in km, net als LMK_VORM. De vorm is een illustratie, plek en hoogte komen uit de AIP. */
+const RW=[0xc0392b,0xf2f2ee],band=(r0,r1,y0,y1,n,z=6)=>Array.from({length:n},(_,i)=>{const a=i/n,b=(i+1)/n,R=t=>r0+(r1-r0)*t;return lmCyl(R(b),R(a),y0+(y1-y0)*a,y0+(y1-y0)*b,RW[i%2],z);});
+export const OB_VORM={
+  schoorsteen:LMK_VORM.C,gebouw:LMK_VORM.H,kerk:LMK_VORM.T,
+  mast:()=>[...band(.0022,.0012,0,1,9),lmCyl(.004,.004,.62,.64,0xe6e9ec),lmCyl(.004,.004,.8,.82,0xe6e9ec),lmBox(.016,.02,.012,0,0,0,0xaab0b6)],
+  toren:()=>[lmCyl(.0045,.0075,0,.6,0xc9c8c2,10),lmCyl(.0125,.0095,.6,.63,0x9aa3ab,12),lmCyl(.0125,.0125,.63,.66,0xe6e9ec,12),lmCyl(.0085,.0085,.66,.7,0x7d8790,12),...band(.0028,.001,.7,1,5)],
+  verkeerstoren:()=>[lmCyl(.0045,.006,0,.8,0xe6e9ec,10),lmCyl(.012,.007,.8,.85,0xaab0b6,12),lmCyl(.0125,.012,.85,.91,0x3f5566,12),lmCyl(.009,.0115,.91,.94,0xe6e9ec,12),lmCyl(.0005,.001,.94,1,0xc0392b,5)],
+  kraan:()=>{const g=0xe0a91b;return [lmCyl(.0022,.0022,0,.9,g,4),lmBox(.012,.02,.012,0,0,0,0x8f959b),lmBox(.055,.022,.003,.0185,.86,0,g),lmBox(.009,.05,.005,-.012,.82,0,0x6d7a86),lmCyl(.0004,.0022,.88,1,g,4),lmCyl(.0004,.0004,.5,.86,0x3a3f45,4,.034),lmBox(.005,.03,.005,.034,.47,0,0x6d7a86)];},
+  hoogspanningslijn:()=>[...[-1,1].flatMap(a=>[-1,1].map(b=>{const [g,c]=lmCyl(.0006,.0009,0,.8,0x7c8894,4),P=g.attributes.position;for(let i=0;i<P.count;i++){const t=1-P.getY(i)/.8*.85;P.setX(i,P.getX(i)+a*.007*t);P.setZ(i,P.getZ(i)+b*.007*t);}return [g,c];})),lmCyl(.0004,.0014,.8,1,0x7c8894,4),lmBox(.034,.014,.0016,0,.72,0,0x7c8894),lmBox(.024,.014,.0016,0,.86,0,0x7c8894)],
+  platform:()=>[...[[-1,-1],[1,-1],[0,1]].map(([a,b])=>lmCyl(.0022,.0022,0,1,0xd8b23a,6,a*.015,b*.013)),lmBox(.04,.09,.036,0,.24,0,0x9aa3ab),lmBox(.018,.1,.014,-.006,.33,-.004,0xe6e9ec)],
+  brug:()=>[lmBox(.006,.75,.004,0,0,-.012,0x9fc4d8),lmBox(.006,.75,.004,0,0,.012,0x9fc4d8),lmBox(.006,.03,.028,0,.72,0,0x9fc4d8),lmBox(.005,.27,.01,0,.73,0,0x9fc4d8)]};
 // herkenningspunten als kleine 3D-modellen (breedte aangedikt, hoogte op ware schaal × overdrijving)
 export const LM={
   'Evoluon':{icon:'🛸',build:g=>{// Ø 77 m, schotel op betonnen V-poten (ware maat; wordt gelijkmatig geschaald)
@@ -119,54 +130,10 @@ export const LM={
     const tw=new THREE.Mesh(new THREE.BoxGeometry(.03,.0826,.03),dg);tw.position.set(.069,.0413,.056);g.add(tw);for(const [x,z,sx,sz] of [[-.12,-.06,.161,.101],[-.1,.08,.121,.121],[.08,.07,.141,.111]]){const bb=new THREE.Mesh(new THREE.BoxGeometry(sx,.005,sz),b);bb.position.set(x,.02,z);g.add(bb);}/* #114: blauwe band op elke hal (huisstijl) */const tb=new THREE.Mesh(new THREE.BoxGeometry(.031,.006,.031),b);tb.position.set(.069,.078,.056);g.add(tb);}},
 };
 export const LM_EDGE=new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6});/* 4 dec (#5): gedeeld randmateriaal → flattenGroup voegt samen */
-export const BRM={deck:new THREE.MeshBasicMaterial({color:0x5b6168}),pier:new THREE.MeshBasicMaterial({color:0x9aa1a8}),edge:new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6}),mast:new THREE.LineBasicMaterial({color:0x3a3f45})};
+export const BRM={deck:new THREE.MeshBasicMaterial({color:0x5b6168}),pier:new THREE.MeshBasicMaterial({color:0x9aa1a8}),edge:new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6})};
 export function bridgeGroup(b){const g=new THREE.Group();g.rotation.y=-b.dir;/* three.js: lokale z wijst naar het zuiden; met +dir stond een NNO-brug bijna dwars (A50, Christian 22 nov) */
    const deck=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.7),BRM.deck);deck.position.y=.024;g.add(deck);
    for(let i=0;i<6;i++){const q=new THREE.Mesh(new THREE.BoxGeometry(.06,.018,.014),BRM.pier);q.position.set(0,.009,-.3+i*.12);g.add(q);}
    g.traverse(o=>{if(o.isMesh)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),BRM.edge));});g.position.set(b.x,0,-b.n);return g;}
-export const TOER_VORM={
-  tuibrug:(g,t)=>{// Erasmusbrug: lang dek, knikkende witte pyloon ('De Zwaan'), tuikabels naar het dek
-    const D=tC(0x8fa3b8),W=tC(0xf4f5f7),H=t.h/1000;tBox(g,D,.045,.014,.8,0,.03,0);for(const z of [-.3,-.1,.32])tBox(g,tC(0x9aa1a8),.05,.03,.02,0,.015,z);
-    const p1=tBox(g,W,.016,H*.55,.016,0,H*.27,.12);p1.rotation.x=-.12;const p2=tBox(g,W,.014,H*.5,.014,0,H*.74,.17);p2.rotation.x=.22;
-    const pts=[];for(let i=0;i<8;i++){pts.push(new THREE.Vector3(0,H*(.55+i*.05),.12+H*.03+i*.004),new THREE.Vector3(0,.028,.1-.07*(i+1)));}for(let i=0;i<3;i++)pts.push(new THREE.Vector3(0,H*(.7+i*.08),.17),new THREE.Vector3(0,.028,.24+i*.05));
-    tLines(g,pts,0xf4f5f7);},
-  mast:(g,t)=>{// Euromast / Gerbrandytoren: slanke schacht, kraaiennest, antenne
-    const H=t.h/1000,B=tC(0xd9dcdf),R=tC(0xc0453a),bs=t.h>250?.012:.009;tCyl(g,B,bs*.7,bs,H*.55,0,H*.275,0);
-    tCyl(g,B,bs*2.6,bs*2.6,H*.03,0,H*.56,0);tCyl(g,B,bs*.45,bs*.6,H*.42,0,H*.79,0);
-    if(t.h>250)for(const y of [.86,.93])tCyl(g,R,bs*.5,bs*.5,H*.03,0,H*y,0);else tCyl(g,R,bs*.5,bs*.5,H*.04,0,H*.97,0);},
-  kerktoren:(g,t)=>{// Domtoren / Martinitoren: vierkante romp in geledingen, achtkantige lantaarn
-    const H=t.h/1000,S=tC(0xb7a07e),T=tC(0x6d7f7a);tBox(g,S,.022,H*.5,.022,0,H*.25,0);tBox(g,S,.018,H*.18,.018,0,H*.59,0);
-    tCyl(g,S,.009,.011,H*.17,0,H*.765,0,8);const sp=tCone(g,T,.008,H*.15,0,H*.925,0,8);sp.rotation.y=Math.PI/8;},
-  scheef:(g,t)=>{// Oldehove: korte scheve toren
-    const H=t.h/1000,S=tC(0xa8694a),k=new THREE.Group();k.rotation.z=.07;g.add(k);tBox(k,S,.016,H,.016,0,H/2,0);tBox(k,S,.019,.002,.019,0,H,0);},
-  paleis:(g,t)=>{// Vredespaleis / Het Loo: brede vleugel met zadeldak en hoektorens
-    const H=t.h/1000,W=tC(0xc29b77),D=tC(0x55636a);tBox(g,W,.12,.02,.04,0,.01,0);tBox(g,D,.122,.008,.042,0,.024,0);
-    for(const x of [-.055,.055])tBox(g,W,.025,.024,.06,x,.012,.01);tBox(g,W,.018,H*.6,.018,-.045,H*.3,-.01);tCone(g,D,.014,H*.4,-.045,H*.8,-.01,4);},
-  museum:(g,t)=>{// Rijksmuseum: rechthoek met twee binnenhoven en twee torens in het midden
-    const W=tC(0xa8553f),D=tC(0x4d5a5f),H=t.h/1000;tBox(g,W,.14,.025,.012,0,.0125,-.04);tBox(g,W,.14,.025,.012,0,.0125,.04);
-    for(const x of [-.065,0,.065])tBox(g,W,.012,.025,.09,x,.0125,0);for(const x of [-.012,.012]){tBox(g,W,.012,H*.75,.012,x,H*.375,.04);tCone(g,D,.01,H*.25,x,H*.875,.04,4);}},
-  molens:(g,t)=>{// Zaanse Schans / Kinderdijk: rij molens met wieken
-    const B=tC(0x4b5a4f),R=tC(0x7a4a2e),Wk=tC(0xece6da),H=t.h/1000;
-    for(let i=0;i<8;i++){const z=-.28+i*.08,x=(i%2)*.04;tCyl(g,B,.006,.011,H*.75,x,H*.375,z,8);tCone(g,R,.008,H*.18,x,H*.84,z,8);
-      for(let k=0;k<4;k++){const w=tBox(g,Wk,.002,H*.55,.006,x+.012,H*.82,z);w.rotation.x=k*Math.PI/2+.4;w.translateY(H*.27);}}},
-  kering:(g,t)=>{// Oosterscheldekering: rij pijlers met schuiven over ±3 km, dam eromheen
-    const P=tC(0x9aa1a8),D=tC(0x5b6168),H=t.h/1000;tBox(g,D,.03,.008,8,0,.004,0);for(let i=0;i<24;i++)tBox(g,P,.05,H,.012,0,H/2,-1.5+i*.13);tBox(g,P,.06,.006,3.1,0,H*.85,0);},
-  uitkijktoren:(g,t)=>{// Wilhelminatoren Drielandenpunt: open toren met platform, vlaggen van NL/BE/DE
-    const S=tC(0x8c8f93),H=t.h/1000;for(const [x,z] of [[-.004,-.004],[.004,-.004],[.004,.004],[-.004,.004]])tBox(g,S,.0015,H,.0015,x,H/2,z);tBox(g,S,.014,.0015,.014,0,H,0);
-    [[0xae1c28,-.01],[0x111111,0],[0xffcc00,.01]].forEach(([c,x])=>tBox(g,tC(c),.006,.004,.0005,x,H+.008,.012));},
-};
-export function tC(c){return new THREE.MeshBasicMaterial({color:c});}
-export function tBox(g,m,sx,sy,sz,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);g.add(o);return o;}
-export function tCyl(g,m,r0,r1,h,x,y,z,seg=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,seg),m);o.position.set(x,y,z);g.add(o);return o;}
-export function tCone(g,m,r,h,x,y,z,seg=8){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg),m);o.position.set(x,y,z);g.add(o);return o;}
-export function tLines(g,pts,c){const o=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:c}));g.add(o);return o;}
-// samenvoegen: per kleur één mesh, alle randen in één lijnenset (lichter op telefoons)
-export function toerMerge(src){src.updateMatrixWorld(true);const byC=new Map(),edges=[],ln=[];
-  src.traverse(o=>{if(o.isMesh){const ge=o.geometry.clone().applyMatrix4(o.matrixWorld),k=o.material.color.getHex();for(const a of Object.keys(ge.attributes))if(a!=='position')ge.deleteAttribute(a);const gi=ge.index?ge.toNonIndexed():ge;
-    (byC.get(k)||byC.set(k,[]).get(k)).push(gi);edges.push(new THREE.EdgesGeometry(o.geometry,30).applyMatrix4(o.matrixWorld));}
-    else if(o.isLineSegments)ln.push([o.geometry.clone().applyMatrix4(o.matrixWorld),o.material]);});
-  const out=new THREE.Group();for(const [k,gs] of byC)out.add(new THREE.Mesh(mergeGeometries(gs),new THREE.MeshBasicMaterial({color:k})));
-  if(edges.length)out.add(new THREE.LineSegments(mergeGeometries(edges),new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6})));
-  for(const [ge,m] of ln)out.add(new THREE.LineSegments(ge,m));return out;}
 /* 1 dec (BACKLOG 0h): computeLineDistances() maakt elke keer een nieuw attribuut → per frame een nieuwe GL-buffer die nooit vrijkomt (GPU-lek, ballon). Tweepuntslijn: afstand in de bestaande buffer zetten. Vangnet d_no_new_gpu */
 export function lineDist2(l){const g=l.geometry,p=g.attributes.position,d=g.attributes.lineDistance;if(!d){l.computeLineDistances();return;}d.setX(0,0);d.setX(1,Math.hypot(p.getX(1)-p.getX(0),p.getY(1)-p.getY(0),p.getZ(1)-p.getZ(0)));d.needsUpdate=true;}
