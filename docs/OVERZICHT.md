@@ -1,6 +1,6 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 26 dec 2026.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 27 dec 2026.*
 
 ## Live sinds 26 dec, 19:00
 - **Zoeken** op plaats, vliegveld of VFR-meldpunt, ook om een keerpunt toe te voegen
@@ -10,7 +10,7 @@
 - **Sombrero** alleen nog na 5 snelle tikken
 - Terug naar de vorige versie kan met `release/2026-12-26b`
 
-## Onderweg (volgende PR)
+## Klaar en getest, wacht op jouw blik
 - **Elk scherm in dezelfde stijl**: geen labels meer die door een menu schemeren, overal lijn-iconen, nette keuzelijsten
 - **Opgeruimd**: toeristenmodus, minikaartje, hoogteband en oude testversies zijn weg
 - **Pagina 'Over'** met makers, bronnen en privacy
@@ -20,7 +20,7 @@
 - **Teller** zonder cookies (GoatCounter): alleen aantallen per dag, land, browser en systeem
 
 ## Wacht op jou
-- **Telefooncheck** van PR 230 (obstakels en NOTAM-status), vóór hij live gaat
+- **Telefooncheck** vóór live: [open de preview](https://raw.githack.com/SpaceArchitect/luchtruim3d/2518a2f482f91b93134a4effc82e7062a76747cc/index.html) en kijk naar obstakels, NOTAM-status en vloeiend vliegen
 - **[Terlet](https://luchtruim3d.nl/?fps=1&missie=terlet)**: nog schokkerig? Stuur een schermafbeelding van de cijfers
 - **Test met leerlingen**: papieren kaart naast de app, bij de workshop tijdens het winteronderhoud
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
