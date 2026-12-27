@@ -1,25 +1,18 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 26 dec 2026.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 27 dec 2026.*
 
-## Live sinds 25 dec
-- **Alles uit PR 211, 212 en 213** in één keer:
-  - Begin hier → Eerste vlucht, en missies met zijwind
-  - sonde per hoogtelaag, met steeds dezelfde volgorde: klaring, transponder, let op
-  - kaart bedienen zoals Google Maps
-  - 'Wat is er veranderd?' na een nieuwe AIRAC
-- **Fouten uit twee losse AIP-controles**, hersteld:
-  - drie windparken stonden te laag, bij Reusel 587 in plaats van 922 ft, waardoor de app te laat waarschuwde
-  - briefing en quiz: militaire gebieden, klasse A naast je route, vliegen buiten de daglichtperiode, vliegplan in de CTR's
-- **Nieuw uit de AIP**: 15 gasstations waar je beter niet overheen vliegt (ENR 5.3)
-- **Namen bij torens en molens** blijven in beeld · een blauwe omweg kun je overnemen als route
+## Live sinds 27 dec, 04:30
+- **Elk scherm in dezelfde stijl**: geen labels meer die door een menu schemeren, overal lijn-iconen, nette keuzelijsten
+- **Opgeruimd**: toeristenmodus, minikaartje, hoogteband en oude testversies zijn weg
+- **Pagina 'Over'** met makers, bronnen en privacy
+- **Obstakels** (windmolens, masten, torens, kranen) als model met hoogte, geen bruine lijnen meer
+- **NOTAM-status** staat er meteen bij, en de lijst wordt elk uur opgehaald
+- **Lierkabels** alleen rood als je erin zit; op een feestdag past de bovenbalk weer
+- **Teller** zonder cookies (GoatCounter): alleen aantallen per dag, land, browser en systeem
+- Terug naar de vorige versie kan met `release/2026-12-27`
 
 ## Wacht op jou
-- **Bekijk [luchtruim3d.nl](https://luchtruim3d.nl) op je telefoon**, liefst in een privévenster: Begin hier → Eerste vlucht. Vergelijken? De uitkomst van de 42 testspelers staat in `docs/ONTWERP-88b.md`
 - **[Terlet](https://luchtruim3d.nl/?fps=1&missie=terlet)**: nog schokkerig? Stuur een schermafbeelding van de cijfers
-- **Keuze**: mag PR 224 live?
+- **Test met leerlingen**: papieren kaart naast de app, bij de workshop tijdens het winteronderhoud
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
-
-## Onderweg
-- **[PR 224](https://github.com/SpaceArchitect/luchtruim3d/pull/224)**: Vlissingen ligt niet meer in zee, duidelijkere teksten tijdens het vliegen, uitleg bij de kleuren van je route, rustigere iconen tijdens het vliegen
-- **[PR 223](https://github.com/SpaceArchitect/luchtruim3d/pull/223)** van Boyd: vijfde stap van het opsplitsen van de code
