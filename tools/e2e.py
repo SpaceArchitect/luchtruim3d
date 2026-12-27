@@ -203,7 +203,7 @@ async def d_vendor_three(a):  # #57 (4 dec): three.js komt uit vendor/ in de rep
     ok(await a.ev('()=>!!window.__vfr&&!!window.__vfr.THREE'), 'app start niet met three.js uit vendor/')
     # hele klasse (4 dec, claude_chris): elke three/addons-import in index.html moet in vendor/ staan. BufferGeometryUtils (heel NL) ontbrak na de merge van #57 + #14: app startte niet
     import re as _re
-    html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    html = ''.join(open(p, encoding='utf-8').read() for p in [os.path.join(ROOT, 'index.html')] + [e.path for e in os.scandir(os.path.join(ROOT, 'js'))])  # #54: ook de modules
     miss = [m for m in sorted(set(_re.findall(r"three/addons/([\w/]+\.js)", html))) if not os.path.isfile(os.path.join(VENDOR, 'three-0.160.0', 'addons', m))]
     ok(not miss, f'three/addons ontbreekt in vendor/: {miss}')
 EXTRA_DET.append(('three.js uit vendor/', d_vendor_three))
@@ -2598,7 +2598,7 @@ async def d_label_budget(a):  # Christian 26 nov: niet te druk. (1) overige labe
 async def d_mission_order(a):  # 5 dec: nieuwe missies (#15) stonden niet in MIS_ORDER → sorteerden vóór de rest; 'Langs Witten' werd de eerste zweefmissie
     # i.p.v. het opwarmertje Vught. Klasse: elke vaste missie staat in MIS_ORDER, en per toestel is de eerste missie van de reeks die uit MIS_ORDER.
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
-    r = await a.ev("()=>{const v=window.__vfr,src=document.querySelector('script[type=module]').textContent,mo=(src.match(/MIS_ORDER=\\[([^\\]]*)\\]/)||[,''])[1];return {miss:v.MISSIONS.filter(m=>!mo.includes(\"'\"+m.id+\"'\")).map(m=>m.id),first:['glider','motor','balloon'].map(ac=>v.misSeries(ac)[0].id)}}")
+    r = await a.ev("()=>{const v=window.__vfr;return {miss:v.MISSIONS.filter(m=>!v.MIS_ORDER.includes(m.id)).map(m=>m.id),first:['glider','motor','balloon'].map(ac=>v.misSeries(ac)[0].id)}}")
     ok(not r['miss'], f'missies niet in MIS_ORDER (sorteren dan willekeurig vooraan): {r["miss"]}')
     ok(r['first'] == ['vught', 'volkelm', 'bwaal'], f'eerste missie per toestel veranderd: {r["first"]}')
 
@@ -5264,7 +5264,7 @@ async def d_hud_iconen(a):  # #81 (testpanel 6 dec: 'mix van emoji en lijn-icone
     await a.fly('motor'); await a.frames(3)
     r = await a.ev("""async()=>{const v=window.__vfr,re=/(?=[^\\u2713\\u2715\\u25b6\\u2B05-\\u2B07\\u27A1\\u275A\\u2B50\\u2605\\u2606])[\\u{1F300}-\\u{1FAFF}\\u2600-\\u27BF\\u23E9-\\u23EC\\u23EF]/u,bad=[];let n=0;
       const b=document.getElementById('banner'),kijk=w=>{n++;const t=document.getElementById('ctrl').textContent+b.textContent,m=t.match(re);if(m)bad.push(w+': '+m[0]+' in '+t.slice(Math.max(0,m.index-15),m.index+25))};
-      const src=await(await fetch('index.html')).text(),E=new Set();for(const m of src.matchAll(/NOTICE=[^\\n]{0,40}?[`'](\\p{Extended_Pictographic})/gu))E.add(m[1]);
+      const html=await(await fetch('index.html')).text(),src=(await Promise.all([html,...[...html.matchAll(/"(\\.\\/js\\/\\w+\\.js)/g)].map(m=>fetch(m[1]).then(r=>r.text()))])).join('\\n'),E=new Set();/* #54: meldingen staan ook in js/ */for(const m of src.matchAll(/NOTICE=[^\\n]{0,40}?[`'](\\p{Extended_Pictographic})/gu))E.add(m[1]);
       for(const e of E){v.NOTICE=e+' <b>Proef</b> met tekst';v.PAUSED=true;v.hudTick();kijk('melding '+e);if(!b.textContent.includes('Proef met tekst'))bad.push('tekst weg bij '+e);}
       v.NOTICE='';v.PAUSED=false;for(const [lo,la,al] of [[4.76,52.31,900],[5.38,51.45,900],[5.70,51.66,900],[5.3,51.63,900],[4.3,52.6,2000],[6.9,52.28,900],[5.0,52.0,1400]]){const [x,n]=v.proj(lo,la);Object.assign(v.PLANE,{x,n,alt:al});v.NOTICE='';v.hudTick();v.NOTICE='';v.hudTick();kijk('status '+lo+','+la);}
       v.PAUSED=true;return {bad,n,soort:E.size,svg:document.querySelectorAll('#ctrl svg').length}}""")
