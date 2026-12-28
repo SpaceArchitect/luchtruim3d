@@ -1,6 +1,6 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 27 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
+*Bijgewerkt: 28 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
 - **main (27 dec, 03:30 UTC, PR 230)**: consistentieronde (#178), opruimen (#177), 'Over' (#37), teller (#39), NOTAM-status en ophalen elk uur (#180), obstakels als model (#179). Terug: `release/2026-12-27` (36dbcc2).
@@ -17,7 +17,7 @@
 - Antwoord van Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
-Zie de top 5 in BACKLOG.
+Eerst de bugs #181 (bruine strepen), #182 (te hoge torens) en #183 (missiedoel vóór de propeller), daarna de top 5 in BACKLOG.
 
 ## Werkwijze
 - Werkbranch → PR naar develop (testpoort ±50 min) → mergen bij groen → `release/<datum>` → PR develop→main (geen tweede testronde, #147). Concept-PR's draaien geen testpoort.
