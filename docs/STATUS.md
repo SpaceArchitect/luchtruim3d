@@ -17,7 +17,7 @@
 - Antwoord van Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
-Eerst de bugs #181 (bruine strepen), #182 (te hoge torens) en #183 (missiedoel vóór de propeller), daarna de top 5 in BACKLOG.
+Eerst de bugs #181 (bruine strepen), #182 (te hoge torens), #183 (missiedoel vóór de propeller) en #184 (sombrero), daarna de top 5 in BACKLOG.
 
 ## Werkwijze
 - Werkbranch → PR naar develop (testpoort ±50 min) → mergen bij groen → `release/<datum>` → PR develop→main (geen tweede testronde, #147). Concept-PR's draaien geen testpoort.

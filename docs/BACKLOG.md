@@ -4,11 +4,11 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #184**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #185**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Top 5 nu
-1. **Bugs #181, #182, #183** bruine strepen, te hoge torens, missiedoel vóór de propeller · 2. **#176** paramotor, paraglider, delta · 3. **#54** refactor: ui (Boyd) · 4. **#64** test met leerlingen (workshop winteronderhoud)
+1. **Bugs #181–#184** bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero · 2. **#176** paramotor, paraglider, delta · 3. **#54** refactor: ui (Boyd) · 4. **#64** test met leerlingen (workshop winteronderhoud)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -18,9 +18,10 @@
 ## P1 — nu
 - **#54** · 6 SP · **Refactor: ES-modules, rest** — `index.html` (670 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Klaar: rekenwerk, regels, vliegsimulatie, kaartbediening en de hele weergave. *Claim: claude_boyd.* Open: ui (stap 8). Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
 ### Bugs
-- **#181** · 2 SP · **Nog steeds bruine strepen in de kaart** — bij Venlo nagebootst (motor, 700–2500 ft), twee kandidaten: (a) dunne rood-witte masten (Antenne Venlo), van ver één bruinige streep; (b) de staande hoeklijnen van de TMZ (1200 ft tot boven in beeld), donker en gestreept, zonder naam: blijven staan als je de obstakels verbergt. Beide aanpakken. Vangnet: pixeltest op Venlo; d_windpark_molens ziet dit niet. (Christian 28 dec: Antenne en Windpark Venlo e.a.)
+- **#181** · 2 SP · **Nog steeds bruine strepen in de kaart** — op volle scherpte bij Venlo gezien: Antenne Venlo is een haardunne rood-witte lijn (6× hoogte, ware breedte ×3–9), van ver een bruinige streep, vaak zonder naam in beeld. Tweede, zwakkere verdachte: de staande hoeklijnen van de TMZ. Richting: mast herkenbaar dikker, samen met #182. Vangnet: minimale breedte in pixels op Venlo. (Christian 28 dec: Antenne en Windpark Venlo e.a.)
 - **#182** · 2 SP · **Torens onrealistisch hoog** — oorzaak: sinds #179 staat elk obstakel op de hoogteschaal van het luchtruim (6×). Windpark Venlo (663 ft) is zo ±1,2 km hoog met even grote wieken. Lager tekenen botst met 'top = AIP-hoogte': varianten naast elkaar (UX-TESTEN). Vangnet: d_windpark_molens, plus een grens op de hoogte in beeld. (Christian 28 dec: Venlo e.a.)
 - **#183** · 1 SP · **Missiedoel lijkt vóór de propeller te zitten** — het doel hoort achter het toestel te vallen. Nabootsen in de vliegmodus; verdacht: tekenvolgorde van lichtbundel, punt en ring, en het label (HTML, ligt altijd bovenop). Vangnet: pixeltest met het doel recht achter het toestel, per toestel. (Christian 28 dec)
+- **#184** · 1 SP · **Sombrero is terug** — nagebootst: de fix van 26 dec stopt alleen nieuw per ongeluk opzetten; een hoed die toen al bewaard was (`l3d_sombrero`), staat na elke keer laden weer op. Richting: oude stand één keer wissen. Had Christian hem na 27 dec al afgezet, dan is er nog een andere oorzaak. Vangnet: d_sombrero met een bewaarde oude stand. (Christian 28 dec)
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
 
