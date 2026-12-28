@@ -13,7 +13,7 @@
 - Terug naar de vorige versie kan met `release/2026-12-27`
 
 ## Als eerste aan de beurt
-- **Vier bugs van jou (28 dec)**: bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero
+- **Vijf bugs van jou (28 dec)**: bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug
 
 ## Klaar, gaat mee met de volgende live-gang
 - **Opgeruimde code** (Boyd, PR 227 en 234): je ziet geen verschil
