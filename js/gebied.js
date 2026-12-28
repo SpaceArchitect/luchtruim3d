@@ -40,10 +40,10 @@ export const blok=(kleur,pre,hoogte,naam,rijen)=>`<div class="lgn een"><div clas
 /* anders = eigen regel voor Klaring (bv. 'geweigerd') */
 export function gebiedBlok(f,F,ac,pre='',anders=null){if(!F.includes(f))F=[...F,f];const g=CTRL.includes(f.layer)?f:governing(F)||null,R=laagDoe({g,o:F.filter(q=>q===f||['P','RMZ','TMZ'].includes(q.layer))},ac).map(q=>[q[0],q[1],q[2].replace(tc(f.name)+': ',''),q[3]]);/* alleen dit gebied en wat Klaring of Transponder bepaalt; andere gebieden krijgen hun eigen melding of stop */
   return blok(f.color,pre,`${f.loTxt} – ${f.hiTxt}`,laagNaam(f),(anders?[anders,...R.filter(q=>q[1]!=='Klaring')]:R).map(rij).join(''));}
-/* melding tijdens het vliegen: blok + (zo nodig) één zin + 'Wat doe je?' + verder/AIP + knop */
+/* melding tijdens het vliegen: blok + (zo nodig) één zin + 'Wat doe je?' + AIP + knop (geen uitleg over ← → en ▶: Christian 28 dec) */
 export const GK='<!--gk-->',overKm=d=>`Over ${d.toFixed(1).replace('.',',')} km`;
 export function meldBlok(f,kop,o={}){const i=AIPINFO[f.ident],u=o.uitleg??rtAdvice(f);
-  return `${GK}${kop}${o.zin?`<p class="rg">${o.zin}</p>`:''}<div class="vt">${u||i?`<details><summary>Wat doe je?</summary><p class="rtadv">${u||''}</p>${u&&i&&i.freq?'':rtLine(i)}</details>`:''}<small>${o.verder||'▶ = verder'}${o.aip||''}</small></div>${o.knop?rtButton(f):''}`;}
+  return `${GK}${kop}${o.zin?`<p class="rg">${o.zin}</p>`:''}<div class="vt">${u||i?`<details><summary>Wat doe je?</summary><p class="rtadv">${u||''}</p>${u&&i&&i.freq?'':rtLine(i)}</details>`:''}${o.aip?`<small>${o.aip}</small>`:''}</div>${o.knop?rtButton(f):''}`;}
 export const laagH=a=>a===0?'grond':fmtAlt(a).replace(/ \(.*\)/,'');
 export const tc=w=>w.toLowerCase().replace(/(^|[\s/-])([a-z'])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Tmz|Rmz|Ctr|Tma|Atz|Cta|Tra|Tsa)\b/g,m=>m.toUpperCase());
 export function rtLine(i){if(!i)return '';return i.freq?`<br>📻 ${unitS(i.unit)} <b>${i.freq}</b>`:i.unit?`<br>📻 Frequentie: ${i.unit}`:'';}// S1: Kleine-Brogel had geen frequentie → toon waar je hem vindt

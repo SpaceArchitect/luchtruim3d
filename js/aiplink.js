@@ -8,7 +8,7 @@ const AIPREF={},AIRAC=(()=>{let ed='',eff='';for(const l of (tekst||'').trim().s
 const AIP_PAGE={GAS:'ENR 5.3',OB:'ENR 5.4',LFA:'ENR 5.2',CTR:'ENR 2.1',TMA:'ENR 2.1',CTA:'ENR 2.1',ATZ:'ENR 2.2',RMZ:'ENR 2.2',TMZ:'ENR 2.2',P:'ENR 5.1',R:'ENR 5.1',D:'ENR 5.1',TRA:'ENR 5.2',TSA:'ENR 5.2',UAS:'ENR 5.2',PJA:'ENR 5.5',GLD:'ENR 5.5',CLIMB:'ENR 5.5'};
 /* link naar de eAIP van deze AIRAC; met tekstfragment (#:~:text=) scrolt de browser naar de tekst en markeert hem. Alleen tekst die echt op die pagina staat (tools/build_aiptxt.py) */
 /* #152 (Christian 21 dec: 'zowel in kaart als vliegen directe klikbare links naar de juiste paragraaf in de AIP'): dezelfde link als in de sonde, ook in meldingen en in de tiklijst tijdens het vliegen.
-   In een melding achter '▶ = verder' (geen extra regel). Opent een nieuw tabblad; de vlucht staat dan al op pauze. */
+   In een melding naast 'Wat doe je?' (geen extra regel). Opent een nieuw tabblad; de vlucht staat dan al op pauze. */
 function aipA(f,pre=' · '){if(!f||!f.ident)return '';const r=aipRef(f.ident,f.layer||'GLD');return `${pre}<a class="aipl nta" target="_blank" rel="noopener" href="${r.url}" aria-label="Regels in de AIP, ${r.lbl}, opent in een nieuw tabblad">AIP ${r.lbl} ↗</a>`;}
 const aipP=(f,l)=>{const r=aipRef(f.ident,l||f.layer);return `<p class="kl"><a class="aipl" target="_blank" rel="noopener" href="${r.url}" aria-label="Regels in de AIP, ${r.lbl}, opent in een nieuw tabblad">Regels: AIP ${r.lbl} ↗</a></p>`;};
 function aipRef(ident,layer){const r=AIPREF[ident]||AIPREF[String(ident).replace(/U$/,'')]/* EHMCC2DU, EHMCEDU: bovenste deel van een gesplitst gebied */||{page:AIP_PAGE[/^EHVGAS/.test(ident)?'GAS':layer]||'ENR 2.1',anchor:'',text:''},enc=t=>encodeURIComponent(t).replace(/-/g,'%2D');

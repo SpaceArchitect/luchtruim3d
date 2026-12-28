@@ -80,7 +80,7 @@ const wieVlieg=()=>app.MODE==='fly'?app.ACTYPE:app.RB.open?app.RB.ac:null,lagen=
 
 /* de plek, de tijd en het toestel van nu erbij; de opmaak en de regels staan in js/gebied.js en js/regels.js */
 function gebied(f,x,n,alt,pre='',anders=null){if(f.ident==='EHDP')dpUnit(x,n);return gebiedBlok(f,applies(featsAt(x,n),alt),wieVlieg(),pre,anders);}
-const gebiedMeld=(f,pre,o={})=>meldBlok(f,gebied(f,o.x??PLANE.x,o.n??PLANE.n,o.alt??PLANE.alt,pre,o.anders),{...o,knop:o.knop&&!app.RELAX,aip:app.aipA(f)});
+const gebiedMeld=(f,pre,o={})=>meldBlok(f,gebied(f,o.x??PLANE.x,o.n??PLANE.n,o.alt??PLANE.alt,pre,o.anders),{...o,knop:o.knop&&!app.RELAX,aip:app.aipA(f,'')});
 
 function lagenHtml(col){const h=laagH,ac=wieVlieg();
   return `<div class="lgn">`+lagen(col).map(l=>`<details class="lg" style="border-left-color:${laagKl(l)}"><summary><span class="h">${h(l.a)} – ${h(l.b)}${l.b>=app.CAP?' en hoger':''}</span><span class="w">${l.g?laagNaam(l.g):'Klasse G'}</span>${laagRijen(l,ac)}</summary><div class="bin">${l.all.map(f=>sondeKort(f,col,l)).join('')||'<p>Geen bijzonder luchtruim. De gewone VFR-regels gelden (AIP ENR 1.2).</p>'}</div></details>`).join('')+'<div class="gr">Grond</div></div>';}

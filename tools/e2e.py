@@ -2319,7 +2319,7 @@ EXTRA_DET.append(('sonde als lagen (#25)', d_sonde_lagen))
 BLOK_JS = "(sel)=>[...document.querySelectorAll(sel)].map(e=>({naam:(e.querySelector('.w')||{}).textContent,kleur:e.style.borderLeftColor,rij:[...e.querySelectorAll('.d')].map(d=>d.className+'|'+d.textContent)}))"
 
 async def d_beeldtaal(a):  # #167 (Christian 24 dec: 'kaart, routeplanner en vliegen één consistente stijl'). Klassen: (1) hetzelfde gebied heet, kleurt en adviseert overal gelijk (sonde, briefingstop, vliegmelding);
-    # (2) elk soort gebied krijgt het blok, nergens meer de oude zinnen; (3) de melding klopt met de regels op die plek; (4) alles leesbaar bij nacht.
+    # (2) elk soort gebied krijgt het blok, nergens meer de oude zinnen, ook geen uitleg over ← → en ▶ (Christian 28 dec: 'heeft 0 toegevoegde waarde'); (3) de melding klopt met de regels op die plek; (4) alles leesbaar bij nacht.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.37,51.45);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await a.frames(2)
     son = [b for b in await a.ev(BLOK_JS, '#info .lg') if 'Eindhoven CTR' in (b['naam'] or '')]
@@ -2341,9 +2341,9 @@ async def d_beeldtaal(a):  # #167 (Christian 24 dec: 'kaart, routeplanner en vli
     await a.shot('beeldtaal_stop')
     r = await a.ev("""()=>{const v=window.__vfr,o=[],D=new DOMParser();let n=0;for(const f of v.LAYERS){if(!f.lp||f.layer==='LFA')continue;n++;const [x,y]=f.lp,alt=Math.min(9000,f.lo+50),w=['P','R','PJA','UAS','TRA','TSA'].includes(f.layer);
       const h=w?v.warnText(f,'Vlak voor je',{x,n:y,alt}):v.gebiedMeld(f,'Over 1,0 km',{x,n:y,alt}),d=D.parseFromString(h,'text/html'),L=[...d.querySelectorAll('.lg')],R=[...d.querySelectorAll('.d')].map(e=>e.dataset.k),k=d.querySelector('[data-k=Klaring] b');
-      if(L.length!==1||!R.includes('Klaring')||!R.includes('Transponder')||/undefined|null|NaN/.test(d.body.textContent))o.push(f.ident+' '+R.join()+' '+d.body.textContent.slice(0,90));
+      if(L.length!==1||!R.includes('Klaring')||!R.includes('Transponder')||/undefined|null|NaN|uitwijken|▶ =/.test(d.body.textContent))o.push(f.ident+' '+R.join()+' '+d.body.textContent.slice(0,90));
       if(['CTR','TMA','CTA'].includes(f.layer)&&k){const t=k.textContent,e=f.cls==='A'?'VFR mag hier niet':v.needsClr(f)?'nodig':null;if(e&&t!==e&&t!=='verboden gebied')o.push(f.ident+' klaring: '+t+', verwacht '+e);}}
-      for(const h of v.HG.slice(0,400)){const d=D.parseFromString(v.hgWarn(h),'text/html');if(d.querySelectorAll('.lg').length!==1||/undefined|null|NaN/.test(d.body.textContent))o.push('terrein '+h.ident);}return {n,o:o.slice(0,8),m:o.length}}""")
+      for(const h of v.HG.slice(0,400)){const d=D.parseFromString(v.hgWarn(h),'text/html');if(d.querySelectorAll('.lg').length!==1||/undefined|null|NaN|▶ =/.test(d.body.textContent))o.push('terrein '+h.ident);}return {n,o:o.slice(0,8),m:o.length}}""")
     ok(r['n'] > 100 and not r['m'], f"blok per gebied ({r['n']} gebieden, {r['m']} fout): {r['o']}")
 EXTRA_DET.append(('één beeldtaal kaart, route, vliegen (#167)', d_beeldtaal))
 
