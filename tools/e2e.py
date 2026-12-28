@@ -5476,8 +5476,9 @@ async def d_ballon_koers(a):  # Christian 26 dec: in een plaatje stond de grondk
     await a.ev("()=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;for(const f of v.LAYERS)v.WARNED.add(f.ident);v.WIND={f0:240,f1:330,k0:10,k1:20};v.PLANE.hdg=(v.windAt(v.PLANE.alt).from+180)%360;v.NOTICE='';v.chase(0,true);v.PAUSED=false}")  # camera meteen goed: de test verzet de wind, niet de speler (testpoort p7l: 21 graden in de eerste meting)
     m = 0; h0 = await a.ev("()=>window.__vfr.PLANE.alt")
     await a.pg.keyboard.down('ArrowUp')
-    for _ in range(12):
+    for i in range(60):  # minstens 12 metingen, en door tot hij 300 ft gestegen is: de sim rekent hooguit 0,1 s per beeld, dus een testmachine met één beeld per seconde kwam in 4,8 s maar 76 ft hoger (testpoort desk 28 dec)
         await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.pg.wait_for_timeout(400); r = await a.ev(D); m = max(m, r[0], r[1])
+        if i >= 11 and await a.ev("()=>window.__vfr.PLANE.alt") > h0 + 300: break
     await a.pg.keyboard.up('ArrowUp'); h1 = await a.ev("()=>window.__vfr.PLANE.alt")
     ok(h1 > h0 + 100, f'ballon steeg niet: {h0} -> {h1}'); ok(m < 10, f'tijdens stijgen wijst het beeld {m:.0f} graden naast de drift')
 EXTRA_DET.append(('ballon: beeld en grondkoers wijzen dezelfde kant op', d_ballon_koers))
