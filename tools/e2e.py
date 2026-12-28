@@ -230,6 +230,65 @@ async def d_modules(a):  # #54 (24 dec): index.html in js/-modules. Klassen: mod
     ok(sorted(got) == sorted(f'/js/{k}.js?v={modules.versie(v)}' for k, v in js.items()), f'geladen modules wijken af (dubbel of niet geladen): {got}')
 EXTRA_DET.append(('modules in js/ kloppen', d_modules))
 
+async def d_hemel(a):  # dag en nacht met zon, maan en sterren op de klok (Christian 9 dec). Klassen: (1) zon of maan op de verkeerde plek, of een andere zonsondergang dan de UDP in het tijdmenu; (2) overdag verandert het beeld toch;
+    # (3) 's nachts valt donker luchtruim (klasse A, B, RMZ/TMZ) weg of dimt het mee; (4) de klok omzetten doet niets; (5) uit of hoog contrast = nog steeds nacht; (6) nieuw GPU-werk als het donker wordt terwijl je vliegt
+    r = await a.ev("""async()=>{const m=await import('app/hemel'),t=await import('app/tijd'),az=v=>(Math.atan2(v[0],-v[2])*180/Math.PI+360)%360,o={ref:[],udp:[]};
+      for(const d of ['2026-06-21T12:00Z','2026-12-28T15:00Z','2027-01-12T18:45Z','2027-01-22T21:00Z']){const s=m.stand(Date.parse(d));o.ref.push([s.zon.h,az(s.zon.v),s.maan.h,az(s.maan.v),s.maan.deel])}
+      for(let k=0;k<365;k+=13){const D=Date.UTC(2027,0,1+k),[op,neer]=t.udpUTC(new Date(D));o.udp.push(m.stand(D+(op+15)*6e4).zon.h,m.stand(D+(neer-15)*6e4).zon.h)}
+      o.tien=m.stand(Date.UTC(2026,11,21,9)).zon.h;o.licht=m.licht(o.tien);return o}""")
+    REF = [[61.23, 188.69, 5.32, 97.79, .458], [3.39, 224.49, -31.32, 344.16, .728], [-25.47, 267.01, 18.73, 236.34, .207], [-43.55, 297.76, 39.58, 112.14, .998]]
+    for g, w in zip(r['ref'], REF):  # gerekend met PyEphem (los van onze code), 52 N 5 O: hoogte en richting van zon en maan, verlicht deel; onder de horizon telt alleen 'onder'
+        for i in (0, 2):
+            if w[i] < 0: ok(g[i] < 0, f'staat boven de horizon, hoort eronder: {g} / {w}'); continue
+            ok(abs(g[i] - w[i]) < .6 and abs((g[i + 1] - w[i + 1] + 180) % 360 - 180) < .8, f'{"zon" if i == 0 else "maan"} op de verkeerde plek: {g} / {w}')
+        ok(abs(g[4] - w[4]) < .02, f'maanfase klopt niet: {g[4]:.2f} / {w[4]:.2f}')
+    ok(max(abs(h) for h in r['udp']) < .5, f'zon staat bij zonsop- of ondergang uit de UDP niet op de horizon: {max(r["udp"], key=abs):.2f} graden')
+    ok(r['licht']['dim'] == [1, 1, 1] and r['licht']['stad'] == 0, f'di 10:00 op de kortste dag (missietijd, zon {r["tien"]:.1f} graden) is geen gewoon daglicht')
+    await a.fly('motor'); x, n = await a.ev('()=>window.__vfr.proj(5.2,52.25)'); await a.place(x, n, 1400, 240, paused=True); await a.frames(4)
+    ST = "()=>{const H=window.__hemel,v=window.__vfr;return {h:H.S.st&&H.S.st.zon.h,dim:H.dim.visible,ster:H.sterren.visible,lucht:H.lucht.visible,stad:H.steden.filter(m=>m.visible).length,n:H.steden.length,abN:v.AB.u.abN.value,cls:document.body.classList.contains('avond')}}"
+    d = await a.ev(ST); ok(d['lucht'] and not d['dim'] and not d['ster'] and not d['stad'] and d['abN'] == 0 and not d['cls'], f'overdag staat er nachtwerk aan: {d}'); ok(d['n'] >= 3, f'stadsvormen zonder lichten: {d}')
+    # beeld: het landschap dimt, luchtruim niet. Tekenen en meteen teruglezen (onderste 30% = grond)
+    PIX = """(ms)=>{const v=window.__vfr,H=window.__hemel,R=v.renderer,g=R.getContext(),W=g.drawingBufferWidth,Q=Math.floor(g.drawingBufferHeight*.3),air=v.AB.out.map(o=>o.visible);
+      const lum=()=>{H.S.vast=ms;H.tick(0,ms,false);v.AB.u.abN.value=H.dim.visible?Math.min(1,(1-H.S.dim[1])/.6):0;R.render(v.scene,v.camera);const b=new Uint8Array(W*Q*4);g.readPixels(0,0,W,Q,g.RGBA,g.UNSIGNED_BYTE,b);let s=0;for(let i=0;i<b.length;i+=4)s+=.2126*b[i]+.7152*b[i+1]+.0722*b[i+2];return s/(b.length/4)};
+      v.AB.out.forEach(o=>o.visible=false);const land=lum();v.AB.out.forEach((o,i)=>o.visible=air[i]);const met=lum();return {land,met,fog:'#'+v.scene.fog.color.getHexString(),fout:g.getError()}}"""
+    dag = await a.ev(PIX, 1782043200000); nacht = await a.ev(PIX, 1799779500000)  # 21 jun 2026 12:00 UTC en 12 jan 2027 18:45 UTC
+    ok(.18 < nacht['land'] / dag['land'] < .5, f'landschap wordt niet donker, of onleesbaar donker: {dag} / {nacht}')
+    ok(nacht['met'] / nacht['land'] > dag['met'] / dag['land'], f"luchtruim valt 's nachts weg tegen het landschap: {dag} / {nacht}")
+    ok(dag['fog'] == '#e6edf4' and nacht['fog'] != dag['fog'] and not nacht['fout'], f"nevel van ver luchtruim hoort 's nachts mee te kleuren: {dag} / {nacht}")
+    vs = await a.ev("()=>{const v=window.__vfr,L=v.THREE.ShaderLib.basic,s={uniforms:{},vertexShader:L.vertexShader,fragmentShader:L.fragmentShader};v.AB.out[0].material.onBeforeCompile(s);return s.vertexShader}")
+    ok('abN' in vs, "donkere luchtruimkleuren worden 's nachts niet lichter")
+    await a.frames(2); s = await a.ev(ST); ok(s['dim'] and s['ster'] and s['stad'] >= 1 and s['abN'] > .8 and s['cls'], f"'s nachts ontbreekt er iets: {s}")
+    await a.shot('hemel_nacht')
+    # (6) dag -> nacht zonder nieuw GPU-werk
+    await a.ev("""()=>{const gl=window.__vfr.renderer.getContext(),C=window.__GH={};for(const n of ['compileShader','linkProgram','createBuffer','createTexture','texStorage2D','createVertexArray']){const f=gl[n];if(f)gl[n]=function(...x){C[n]=(C[n]||0)+1;return f.apply(this,x)}}}""")
+    for h in (12, 17, 23):
+        await a.ev('h=>{const H=window.__hemel;H.S.vast=Date.UTC(2026,9,20,h);H.zet(H.S.vast)}', h); await a.frames(3)
+    g = await a.ev('()=>window.__GH'); ok(not g, f'nieuw GPU-werk als het donker wordt: {g}')
+    # (4) de klok van de app: schuif naar 23:30 en 13:00
+    await a.ev('()=>{window.__hemel.S.vast=null}')
+    for kwart, donker in ((94, True), (52, False)):
+        await a.ev("q=>{const s=document.getElementById('tSlide');s.value=q;s.dispatchEvent(new Event('input'))}", kwart)
+        for _ in range(60):
+            await a.frames(2); s = await a.ev(ST)
+            if s['cls'] == donker and s['ster'] == donker: break
+        ok(s['cls'] == donker and s['ster'] == donker, f'klok op {kwart / 4:.1f} uur: {s}')
+    # (5) uit, hoog contrast, onthouden
+    await a.ev("()=>{const H=window.__hemel;H.S.vast=Date.UTC(2027,0,12,18,45);H.zet(H.S.vast)}"); await a.frames(2)
+    ZET = "([i,on])=>{const o=document.getElementById(i);o.checked=on;o.dispatchEvent(new Event('change'))}"
+    for i, uit in (('optHemel', False), ('optHC', True)):
+        await a.ev(ZET, [i, uit]); await a.frames(3); s = await a.ev(ST)
+        ok(not (s['dim'] or s['ster'] or s['stad'] or s['lucht'] or s['abN'] or s['cls']), f'{i}: nog steeds nacht: {s}')
+        if i == 'optHemel': ok(await a.ev("()=>JSON.parse(localStorage.getItem('l3d_weergave')).optHemel") == 0, 'keuze niet onthouden')
+        await a.ev(ZET, [i, not uit]); await a.frames(3)
+        for _ in range(60):
+            s = await a.ev(ST)
+            if s['dim'] and s['ster']: break
+            await a.frames(2)
+        ok(s['dim'] and s['ster'], f'{i} terugzetten: nacht komt niet terug: {s}')
+    await a.hit('#btnPanel'); await a.wait(400); ok(await a.visible('label[for=optHemel]'), 'geen schakelaar in Weergave')
+    await a.ev("()=>document.querySelector('label[for=optHemel]').scrollIntoView({block:'center'})"); await a.shot('hemel_weergave')
+EXTRA_DET.append(('dag en nacht: zon, maan en sterren', d_hemel))
+
 # ---------------- smoke ----------------
 async def t_load(a):
     ok(await a.ev('()=>!!window.__vfr'), 'app niet gestart (JS-fout bij laden)')
