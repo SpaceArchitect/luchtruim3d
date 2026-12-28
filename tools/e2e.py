@@ -231,7 +231,7 @@ async def d_modules(a):  # #54 (24 dec): index.html in js/-modules. Klassen: mod
 EXTRA_DET.append(('modules in js/ kloppen', d_modules))
 
 async def d_hemel(a):  # dag en nacht met zon, maan en sterren op de klok (Christian 9 dec). Klassen: (1) zon of maan op de verkeerde plek, of een andere zonsondergang dan de UDP in het tijdmenu; (2) overdag verandert het beeld toch;
-    # (3) 's nachts valt donker luchtruim (klasse A, B, RMZ/TMZ) weg of dimt het mee; (4) de klok omzetten doet niets; (5) uit of hoog contrast = nog steeds nacht; (6) nieuw GPU-werk als het donker wordt terwijl je vliegt
+    # (3) 's nachts valt donker luchtruim (klasse A, B, RMZ/TMZ) weg of dimt het mee; (4) de klok omzetten doet niets; (5) Landschap op Rustig of hoog contrast = nog steeds nacht; (6) nieuw GPU-werk als het donker wordt terwijl je vliegt
     r = await a.ev("""async()=>{const m=await import('app/hemel'),t=await import('app/tijd'),az=v=>(Math.atan2(v[0],-v[2])*180/Math.PI+360)%360,o={ref:[],udp:[]};
       for(const d of ['2026-06-21T12:00Z','2026-12-28T15:00Z','2027-01-12T18:45Z','2027-01-22T21:00Z']){const s=m.stand(Date.parse(d));o.ref.push([s.zon.h,az(s.zon.v),s.maan.h,az(s.maan.v),s.maan.deel])}
       for(let k=0;k<365;k+=13){const D=Date.UTC(2027,0,1+k),[op,neer]=t.udpUTC(new Date(D));o.udp.push(m.stand(D+(op+15)*6e4).zon.h,m.stand(D+(neer-15)*6e4).zon.h)}
@@ -259,7 +259,8 @@ async def d_hemel(a):  # dag en nacht met zon, maan en sterren op de klok (Chris
     ok('abN' in vs, "donkere luchtruimkleuren worden 's nachts niet lichter")
     await a.frames(2); s = await a.ev(ST); ok(s['dim'] and s['ster'] and s['stad'] >= 1 and s['abN'] > .8 and s['cls'], f"'s nachts ontbreekt er iets: {s}")
     await a.shot('hemel_nacht')
-    # (6) dag -> nacht zonder nieuw GPU-werk
+    # (6) dag -> nacht zonder nieuw GPU-werk; eerst alle tegels binnen, want een nieuwe tegel hoort wel naar de GPU te gaan
+    await a.pg.wait_for_function("()=>!Object.values(window.__vfr.TILE_ST).some(t=>t.state==='loading')", timeout=90000); await a.frames(4)
     await a.ev("""()=>{const gl=window.__vfr.renderer.getContext(),C=window.__GH={};for(const n of ['compileShader','linkProgram','createBuffer','createTexture','texStorage2D','createVertexArray']){const f=gl[n];if(f)gl[n]=function(...x){C[n]=(C[n]||0)+1;return f.apply(this,x)}}}""")
     for h in (12, 17, 23):
         await a.ev('h=>{const H=window.__hemel;H.S.vast=Date.UTC(2026,9,20,h);H.zet(H.S.vast)}', h); await a.frames(3)
@@ -272,21 +273,18 @@ async def d_hemel(a):  # dag en nacht met zon, maan en sterren op de klok (Chris
             await a.frames(2); s = await a.ev(ST)
             if s['cls'] == donker and s['ster'] == donker: break
         ok(s['cls'] == donker and s['ster'] == donker, f'klok op {kwart / 4:.1f} uur: {s}')
-    # (5) uit, hoog contrast, onthouden
+    # (5) Rustig en hoog contrast = altijd daglicht
     await a.ev("()=>{const H=window.__hemel;H.S.vast=Date.UTC(2027,0,12,18,45);H.zet(H.S.vast)}"); await a.frames(2)
     ZET = "([i,on])=>{const o=document.getElementById(i);o.checked=on;o.dispatchEvent(new Event('change'))}"
-    for i, uit in (('optHemel', False), ('optHC', True)):
+    for i, uit in (('optLm', False), ('optHC', True)):
         await a.ev(ZET, [i, uit]); await a.frames(3); s = await a.ev(ST)
         ok(not (s['dim'] or s['ster'] or s['stad'] or s['lucht'] or s['abN'] or s['cls']), f'{i}: nog steeds nacht: {s}')
-        if i == 'optHemel': ok(await a.ev("()=>JSON.parse(localStorage.getItem('l3d_weergave')).optHemel") == 0, 'keuze niet onthouden')
         await a.ev(ZET, [i, not uit]); await a.frames(3)
         for _ in range(60):
             s = await a.ev(ST)
             if s['dim'] and s['ster']: break
             await a.frames(2)
         ok(s['dim'] and s['ster'], f'{i} terugzetten: nacht komt niet terug: {s}')
-    await a.hit('#btnPanel'); await a.wait(400); ok(await a.visible('label[for=optHemel]'), 'geen schakelaar in Weergave')
-    await a.ev("()=>document.querySelector('label[for=optHemel]').scrollIntoView({block:'center'})"); await a.shot('hemel_weergave')
 EXTRA_DET.append(('dag en nacht: zon, maan en sterren', d_hemel))
 
 # ---------------- smoke ----------------
@@ -4995,7 +4993,7 @@ async def d_horizon(a):  # #153 (idee Christian 22 dec; standaard aan sinds 22 d
     ok(await a.v('v.BOL'), 'bolling staat niet standaard aan')
     await a.fly('glider'); await gate_off(a)
     await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(4.60,51.85);Object.assign(v.PLANE,{x,n,alt:1500,hdg:300,bank:0,pitch:0});v.PAUSED=true;v.NOTICE='';v.tileTick();document.querySelectorAll('#toggles input').forEach(e=>{if(e.checked)e.click()});v.chase(0,true)}"); await a.wait(3000); await a.frames(4)
-    r = await a.ev("""()=>new Promise(res=>requestAnimationFrame(()=>{const v=window.__vfr,g=v.renderer.getContext(),W=g.drawingBufferWidth,H=g.drawingBufferHeight,c=v.camera,k=v.CV[0];v.renderer.render(v.scene,c);
+    r = await a.ev("""()=>new Promise(res=>requestAnimationFrame(()=>{const v=window.__vfr,g=v.renderer.getContext(),W=g.drawingBufferWidth,H=g.drawingBufferHeight,c=v.camera,k=v.CV[0];window.__hemel.lucht.visible=false;/* zonder getekende lucht: alfa 0 = niets ervoor */v.renderer.render(v.scene,c);
       const hz=Math.sqrt(c.position.y/k),d=new v.THREE_V3();c.getWorldDirection(d);const p=new v.THREE_V3(c.position.x+d.x/Math.hypot(d.x,d.z)*hz,0,c.position.z+d.z/Math.hypot(d.x,d.z)*hz);v.cvDrop(p);p.project(c);const y=Math.round((p.y+1)/2*H),b=new Uint8Array(4);
       const px=dy=>{const o=[];for(const fx of [.2,.35,.65,.8]){g.readPixels(Math.round(W*.5+(fx-.5)*W*.2),y+dy,1,1,g.RGBA,g.UNSIGNED_BYTE,b);o.push(b[3]);}return o};res({k,y,H,hz,up:px(Math.round(H*.03)),dn:px(-Math.round(H*.02))})}))""")
     ok(abs(r['k'] - await a.v('v.EXAG') / 14669) < 1e-6 and 60 < r['hz'] < 140, f'horizonafstand onlogisch: {r}')

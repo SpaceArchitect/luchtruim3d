@@ -392,12 +392,12 @@
 <script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/three.module.min.js","three/addons/":"./vendor/three-0.160.0/addons/",
 "app/geo":"./js/geo.js?v=96b6bdf3",
 "app/sterren":"./js/sterren.js?v=56348b3d",
-"app/hemel":"./js/hemel.js?v=96a628d9",
+"app/hemel":"./js/hemel.js?v=24d51a14",
 "app/tijd":"./js/tijd.js?v=9aee5662",
 "app/aip":"./js/aip.js?v=099a23eb",
 "app/missies":"./js/missies.js?v=a90881bc",
 "app/notam":"./js/notam.js?v=37706814",
-"app/voortgangscode":"./js/voortgangscode.js?v=cee04da0",
+"app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=57af2a9b",
 "app/gebied":"./js/gebied.js?v=8d8a7a3f",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
@@ -475,7 +475,6 @@
   <h3>Hulpmiddelen</h3>
   <div class="row"><input type="checkbox" id="optBig"><label for="optBig">Grote letters</label></div>
   <div class="row"><input type="checkbox" id="optRelief" checked><label for="optRelief">Landschap in 3D: heuvels, bomen en duinen</label></div>
-  <div class="row"><input type="checkbox" id="optHemel" checked><label for="optHemel">Zon, maan en sterren</label></div>
   <div class="row"><input type="checkbox" id="optLm" checked><label for="optLm">Herkenningspunten</label></div>
   <div class="row"><input type="checkbox" id="optRelax"><label for="optRelax">Relaxmodus: luchtruim en meldingen verbergen</label></div>
   <div class="row"><input type="checkbox" id="optHC"><label for="optHC">Hoog contrast</label></div>
@@ -1814,7 +1813,6 @@ document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dat
   const notes=[...q.querySelectorAll('.flysec .note')];notes[0].textContent='×1 = echte snelheid.';notes[1].classList.add('kbOnly');
   $('band').closest('.row');$('segBand').nextElementSibling.textContent='Wat boven je hoogte begint, wordt vaag.';
   $('showNote').textContent='Gevaren = P, R, D, militair, para, drones, laagvliegen.';$('segScene').nextElementSibling.style.display='none';
-  $('segScene').after(row('optHemel'));/* dag en nacht: hoort bij Landschap */
   /* Christian 9 dec: overdrijvingsschuif weg, vast 6× (EXAG-standaard) */{const r=$('exag').closest('.row');r.previousElementSibling.style.display='none';r.nextElementSibling.style.display='none';r.classList.add('schoonWeg');}
   for(const [id,t] of [['btnTour','Rondleiding'],['btnQuiz','Waar ben ik?'],['btnLesMk','Les maken']])$(id).textContent=t;
   const rr=row('optRelax'),hh=rr.previousElementSibling;lagen.after(rr);rr.querySelector('label').textContent='Relaxmodus: luchtruim en meldingen verbergen';
@@ -2156,7 +2154,7 @@ function warmAll(done){terrAll();hemelStad();try{forestTick(true);}catch(e){cons
 sombAttach();
 /* dag en nacht op de klok van de app (js/hemel.js). In de testsuite staat de zon vast op een zomermiddag, anders hangt een pixeltest van het uur af; d_hemel_* zetten hem los. */
 var HEMEL=maakHemel({scene,renderer,rustig:()=>REDUCED||GATE.on})/* var: een tegel kan eerder klaar zijn dan deze regel */;function hemelStad(){HEMEL.stad(scene,m=>m.userData.lc===5);}window.__hemel=HEMEL;/* voor de tests */if(E2E)HEMEL.S.vast=Date.UTC(2026,5,21,12);
-function hemelTick(dt){HEMEL.tick(dt,moment(localTime().min,utcOffsetMin()),!$('optHemel').checked||HC);AB.u.abN.value=HEMEL.dim.visible?Math.min(1,(1-HEMEL.S.dim[1])/.6):0;const d=!!HEMEL.S.nacht&&HEMEL.dim.visible;if(d!==HEMEL.S.cls){HEMEL.S.cls=d;document.body.classList.toggle('avond',d);}}
+function hemelTick(dt){HEMEL.tick(dt,moment(localTime().min,utcOffsetMin()),!LM_ON||HC/* Landschap op Rustig, of hoog contrast: altijd daglicht. Geen eigen knop (#177: hooguit 38) */);AB.u.abN.value=HEMEL.dim.visible?Math.min(1,(1-HEMEL.S.dim[1])/.6):0;const d=!!HEMEL.S.nacht&&HEMEL.dim.visible;if(d!==HEMEL.S.cls){HEMEL.S.cls=d;document.body.classList.toggle('avond',d);}}
 /* Laadscherm-poort: weg na 4 vloeiende frames (≤ max(70 ms, 1,6× het snelste frame), zodat het ook op trage apparaten en headless werkt), minstens GATE.min ms, uiterlijk 8 s. */
 var GATE={on:true,ok:0,t0:performance.now(),min:0,best:1e9,work:true};warmAll(()=>{GATE.work=false;GATE.ok=0;});
 /* 28 nov (Christian): één laadscherm per nieuwe missie; daarna nooit haperen (30 fps = harde eis). Zwaar werk (missie maken, startpunt, eerste vliegbeeld) gebeurt hieronder. */

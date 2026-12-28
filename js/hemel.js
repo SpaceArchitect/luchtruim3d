@@ -95,7 +95,7 @@ vec3 lpLaag(vec2 p,float s,float vol,float r0){vec2 q=p*s,i=floor(q),f=fract(q)-
     DU.uDim.value.set(...D);dim.visible=D.some(x=>x<.999);FN.setRGB(...NEVEL.map((x,i)=>x/255*D[i]),THREE.SRGBColorSpace);
     SU.uSt.value=l.ster*(1-.25*mh);sterren.visible=l.ster>0;if(l.ster>0){const d=draaiing(ms),a=d([1,0,0]),b=d([0,1,0]),e=d([0,0,1]);SU.uH.value.set(a[0],b[0],e[0],a[1],b[1],e[1],a[2],b[2],e[2]);}
     LU.uStad.value=l.stad;for(const m of steden)m.visible=S.nacht;}
-  /* elk beeld. Zet je de klok om, dan loopt de zon in ±1 s naar zijn nieuwe plek; staat de tijd stil, dan gebeurt hier niets. dag = altijd daglicht (uitgezet, of hoog contrast) */
+  /* elk beeld. Zet je de klok om, dan loopt de zon in ±1 s naar zijn nieuwe plek; staat de tijd stil, dan gebeurt hier niets. dag = altijd daglicht (Landschap op Rustig, of hoog contrast) */
   function tick(dt,doel,dag){scene.fog.color.copy(FD);SU.uPx.value=renderer.getPixelRatio();LU.uVer.value.set(scene.fog.near,scene.fog.far);
     lucht.visible=S.aan&&!dag;if(!lucht.visible){dim.visible=sterren.visible=false;if(S.ms===S.ms){for(const m of steden)m.visible=false;S.ms=NaN;}return;}
     const t=S.vast===null?doel:S.vast;if(t===S.ms)return;const v=t-S.ms;if(!(Math.abs(v)>4*6e4)||rustig()||!(dt>0))zet(t);else zet(S.ms+v*Math.min(1,dt*4));}
