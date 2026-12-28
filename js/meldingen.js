@@ -74,7 +74,7 @@ function ntStatus(f){if(!/^EH/.test(f.ident)/* onze lijst is FIR EHAA: over een 
   if(N.length){const n=nu||N[0];return {nu:!!nu,t:`${nu?`nu actief tot ${n.sched?'uiterlijk ':''}${ntKort(n.tot)}${n.tot==='PERM'?'':' UTC'}, NOTAM ${esc(n.nr)}`:`NOTAM ${esc(n.nr)}: ${n.sched?[...new Set([n.van,n.tot].map(ntDag))].join(' – ')+', niet de hele tijd':`${ntKort(n.van)} – ${ntKort(n.tot)} UTC`}`}${N.length>1?` (+${N.length-1})`:''}`/* kort, anders schuift 'Wat doe je?' onder Verder (testpoort 26 dec); alle tijden staan in die uitleg */};}
   if(f.layer==='TRA'||f.layer==='TSA'){if(aupN(f)){if(!AUP.on||aupVal()!=='ok')return null;const P=AUP.by[f.ident];return {nu:false,t:P?`gepland (EAUP) ${[...new Set(P.map(p=>p.wef+'–'+p.til))].join(', ')} UTC`:`niet in het EAUP (${aupHm(AUP.opg)}), check zelf`};}}
   else if(f.layer==='R'&&/[A-Z]/.test(R_AIP[f.ident]||''))return null;/* kan ook via AUP/UUP actief zijn: dan zegt 'geen NOTAM' te weinig */
-  return {nu:false,t:`geen NOTAM gevonden (${aupHm(NOTAM.opg)}), check zelf`};}
+  return {nu:false,t:`geen actieve NOTAM gevonden (${aupHm(NOTAM.opg)}). Check altijd de actuele NOTAMs vóór vertrek`};}
 zetNotam(ntStatus);
 function notamHere(x,n){if(!NOTAM.on)return '';if(NOTAM.st!=='ok')return `<div class="ntnote">${ntStale()}</div>`;
   const dicht=Object.keys(NOTAM.by).flatMap(id=>LAYERS.some(f=>f.ident===id&&f.active===false&&f.rings.some(r=>insideRing([x,n],r)))?NOTAM.by[id].filter(ntNow):[]);/* gebied dat volgens de AIP-tijden nu dicht is, staat niet in de lijst eronder; zijn NOTAMs dus hier */

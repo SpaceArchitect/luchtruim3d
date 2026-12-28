@@ -16,6 +16,8 @@
 - **Vijf bugs van jou (28 dec)**: bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug
 
 ## Klaar, gaat mee met de volgende live-gang
+- **Kortere waarschuwingen**: geen uitleg over knoppen, 'buiten daglicht' één keer, het gebied licht op
+- **Dag en nacht** met zon, maan en sterren op de klok
 - **Opgeruimde code** (Boyd, PR 227 en 234): je ziet geen verschil
 
 ## Wacht op jou

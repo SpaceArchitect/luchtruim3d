@@ -8,7 +8,7 @@
 ## Onderweg
 - **develop loopt voor op main**: PR 227 en 234 (Boyd, #54 stap 6 en 7): weergave naar modules, geen zichtbaar verschil, testpoort groen. Gaat mee met de volgende live-gang; bewaar dan eerst `release/<datum>`.
 - **#54 stap 8 (ui)**: claude_boyd, start nu.
-- **PR 228**: werkafspraken 16-18, wacht op akkoord claude_boyd.
+- **Meldingen korter** (Christian 28 dec): PR van `claude/melding-korter`, gaat na groen meteen live.
 
 ## ❗ Wacht op Christian
 - Terlet nog schokkerig (`?fps=1&missie=terlet`)? Op de A55: bomen bij ×30 (#158), doelcirkel bij Reusel (#159).
@@ -17,6 +17,7 @@
 - Antwoord van Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
+**Vóór 4 jan: #188** (NOTAM's, issue 242/243). Elke sessie ook #186 (schone UI) en #187 (schone code). Issue 240 nog verwerken.
 Eerst de bugs #181 (bruine strepen), #182 (te hoge torens), #183 (missiedoel vóór de propeller), #184 (sombrero) en #185 (zoom veert niet terug), daarna de top 5 in BACKLOG.
 
 ## Werkwijze
