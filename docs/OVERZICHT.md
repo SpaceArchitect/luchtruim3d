@@ -1,16 +1,19 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 27 dec 2026.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 28 dec 2026.*
 
 ## Live sinds 27 dec, 04:30
 - **Elk scherm in dezelfde stijl**: geen labels meer die door een menu schemeren, overal lijn-iconen, nette keuzelijsten
 - **Opgeruimd**: toeristenmodus, minikaartje, hoogteband en oude testversies zijn weg
 - **Pagina 'Over'** met makers, bronnen en privacy
-- **Obstakels** (windmolens, masten, torens, kranen) als model met hoogte, geen bruine lijnen meer
+- **Obstakels** (windmolens, masten, torens, kranen) als model met hoogte (nog niet goed, zie hieronder)
 - **NOTAM-status** staat er meteen bij, en de lijst wordt elk uur opgehaald
 - **Lierkabels** alleen rood als je erin zit; op een feestdag past de bovenbalk weer
 - **Teller** zonder cookies (GoatCounter): alleen aantallen per dag, land, browser en systeem
 - Terug naar de vorige versie kan met `release/2026-12-27`
+
+## Als eerste aan de beurt
+- **Drie bugs van jou (28 dec)**: bruine strepen, te hoge torens, missiedoel vóór de propeller
 
 ## Klaar, gaat mee met de volgende live-gang
 - **Opgeruimde code** (Boyd, PR 227 en 234): je ziet geen verschil
