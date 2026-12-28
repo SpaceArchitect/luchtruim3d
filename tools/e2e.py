@@ -259,6 +259,14 @@ async def d_hemel(a):  # dag en nacht met zon, maan en sterren op de klok (Chris
     ok('abN' in vs, "donkere luchtruimkleuren worden 's nachts niet lichter")
     await a.frames(2); s = await a.ev(ST); ok(s['dim'] and s['ster'] and s['stad'] >= 1 and s['abN'] > .8 and s['cls'], f"'s nachts ontbreekt er iets: {s}")
     await a.shot('hemel_nacht')
+    # (7) dubbele horizon (Christian 28 dec): de gloed hield op bij de wiskundige horizon, terwijl de getekende horizon door de bolling graden lager ligt. Eis: de lucht loopt zonder sprong door tot aan het land, op elke hoogte en ook op de kaart
+    SPR = """([ms,alt,kaart])=>{const v=window.__vfr,H=window.__hemel,R=v.renderer,g=R.getContext(),c=v.camera,T=v.THREE,pr=R.getPixelRatio();R.setPixelRatio(1);H.S.vast=ms;H.zet(ms);const z=H.S.st.zon.v,q=Math.hypot(z[0],z[2]),ux=z[0]/q,uz=z[2]/q;
+      const [x,n]=v.proj(5.2,52.25),cv=v.CV[0];if(kaart)v.CV[0]=0;c.position.set(x,alt,-n);c.lookAt(x+ux,alt,-n+uz);c.updateMatrixWorld();const W=g.drawingBufferWidth,Q=g.drawingBufferHeight,X=Math.floor(W*.38),lees=()=>{R.render(v.scene,c);const b=new Uint8Array(Q*4);g.readPixels(X,0,1,Q,g.RGBA,g.UNSIGNED_BYTE,b);return b};
+      const uit=[...v.AB.out,v.goalViz,v.model(),H.lucht,H.sterren],was=uit.map(o=>o.visible);uit.forEach(o=>o.visible=false);const m=lees();H.lucht.visible=true;const b=lees();uit.forEach((o,i)=>o.visible=was[i]);v.CV[0]=cv;R.setPixelRatio(pr);
+      let y=0;for(let i=0;i<Q;i++)if(m[i*4+3]>0)y=i+1;let mx=0,bij=0;for(let i=y+2;i<Q-1;i++){const d=Math.max(...[0,1,2].map(k=>Math.abs(b[i*4+4+k]-b[i*4+k])));if(d>mx){mx=d;bij=i-y}}return {land:y,Q,mx,bij}}"""
+    for ms in (1792513680000, 1792514700000):  # 20 okt 2026 16:28 en 16:45 UTC: zon net boven en net onder de horizon
+        for alt, kaart in ((1.8, False), (9, False), (12, True)):
+            s = await a.ev(SPR, [ms, alt, kaart]); ok(0 < s['land'] < s['Q'] * .6 and s['mx'] <= 8, f'dubbele horizon: sprong in de lucht boven het land ({"kaart" if kaart else "vliegen"}, camera {alt}): {s}')
     # (6) dag -> nacht zonder nieuw GPU-werk; eerst alle tegels binnen, want een nieuwe tegel hoort wel naar de GPU te gaan
     await a.pg.wait_for_function("()=>!Object.values(window.__vfr.TILE_ST).some(t=>t.state==='loading')", timeout=90000); await a.frames(4)
     await a.ev("""()=>{const gl=window.__vfr.renderer.getContext(),C=window.__GH={};for(const n of ['compileShader','linkProgram','createBuffer','createTexture','texStorage2D','createVertexArray']){const f=gl[n];if(f)gl[n]=function(...x){C[n]=(C[n]||0)+1;return f.apply(this,x)}}}""")

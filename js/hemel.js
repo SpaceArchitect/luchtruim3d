@@ -5,7 +5,7 @@
    en houdt het luchtruim zijn eigen kleur: kleur = betekenis, ook 's nachts. Overdag staan dimvlak, sterren en stadslichten uit en kosten ze niets. */
 import * as THREE from 'three';
 import {STERREN} from 'app/sterren';
-import {terr} from 'app/relief';
+import {CV,terr} from 'app/relief';
 
 const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R);
 /* zelfde plek als de UDP in GEN 2.7, zodat de zon in beeld ondergaat op de tijd die het tijdmenu noemt */
@@ -31,19 +31,28 @@ const mengel=(a,b,k)=>Array.isArray(a)?a.map((x,i)=>x+(b[i]-x)*k):a+(b-a)*k;
 export function licht(h){let i=1;while(i<L.length-1&&h>L[i][0])i++;const a=L[i-1],b=L[i],k=Math.max(0,Math.min(1,(h-a[0])/(b[0]-a[0]))),q=j=>mengel(a[j],b[j],k);
   return {top:q(1),mid:q(2),dim:q(3),gloed:q(4),gl:q(5),ster:q(6),stad:q(7)};}
 
+/* waar de getekende horizon ligt (rad onder waterpas), per kijkrichting. Vliegend door de bolling (relief.js: voorbij de raaklijn een rechte met helling 2·√(h·k)); door de hoogteschaal is dat graden, geen
+   tienden. Op de kaart is de aarde plat en is de rand van het grondvlak (600 × 600 km) de horizon. De hele hemel schuift mee (recht boven je verandert niets), anders zie je twee horizons: het land en
+   daarboven de streep waar de gloed ophoudt (Christian 28 dec). op() = van beeld naar hemel, neer() = terug, voor de sterren. */
+const KIM=`uniform float uCv[1];
+float kim(vec2 a){float h=max(cameraPosition.y,0.01);if(uCv[0]>0.0)return atan(2.0*sqrt(h*uCv[0]));vec2 t=(sign(a)*300.0-cameraPosition.xz)/(a+sign(a)*1e-5+1e-9);return atan((h+0.2)/max(min(t.x,t.y),1.0));}
+vec3 el(vec3 d,float e){return vec3(normalize(d.xz+1e-6)*cos(e),sin(e)).xzy;}
+vec3 op(vec3 d){float k=kim(normalize(d.xz+1e-6));return el(d,(asin(clamp(d.y,-1.0,1.0))+k)*1.5707963/(1.5707963+k));}
+vec3 neer(vec3 d){float k=kim(normalize(d.xz+1e-6));return el(d,asin(clamp(d.y,-1.0,1.0))*(1.5707963+k)/1.5707963-k);}
+`;
 const VOL='void main(){gl_Position=vec4(position.xy,1.0,1.0);}';
 const vlak=()=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
 const NEVEL=[230,237,244];/* = scene.fog overdag */
 
 export function maakHemel({scene,renderer,rustig}){
-  const V=()=>({value:new THREE.Vector3()}),U={uTop:V(),uMid:V(),uHor:V(),uGk:V(),uGl:{value:0},uZon:V(),uMaan:V(),uMs:{value:0}};
+  const V=()=>({value:new THREE.Vector3()}),U={uCv:{value:CV},uTop:V(),uMid:V(),uHor:V(),uGk:V(),uGl:{value:0},uZon:V(),uMaan:V(),uMs:{value:0}};
   const S={aan:true,ms:NaN,st:null,l:null,vast:null,nacht:false};
   const erin=(o,order,nm)=>{o.frustumCulled=false;o.renderOrder=order;o.name=nm;o.raycast=()=>{};scene.add(o);return o;};
   /* de lucht: alleen de beeldpunten waar niets voor staat (diepte = oneindig) */
   const lucht=erin(new THREE.Mesh(vlak(),new THREE.ShaderMaterial({uniforms:U,depthWrite:false,depthFunc:THREE.LessEqualDepth,toneMapped:false,
     vertexShader:'varying vec3 vD;void main(){vD=vec3(position.x/projectionMatrix[0][0],position.y/projectionMatrix[1][1],-1.0)*mat3(viewMatrix);gl_Position=vec4(position.xy,1.0,1.0);}',
-    fragmentShader:`varying vec3 vD;uniform vec3 uTop,uMid,uHor,uGk,uZon,uMaan;uniform float uGl,uMs;
-void main(){vec3 d=normalize(vD);float e=max(d.y,0.0);vec3 c=mix(uHor,uMid,smoothstep(0.0,0.2,e));c=mix(c,uTop,smoothstep(0.12,0.75,e));
+    fragmentShader:KIM+`varying vec3 vD;uniform vec3 uTop,uMid,uHor,uGk,uZon,uMaan;uniform float uGl,uMs;
+void main(){vec3 d=op(normalize(vD));float e=max(d.y,0.0);vec3 c=mix(uHor,uMid,smoothstep(0.0,0.2,e));c=mix(c,uTop,smoothstep(0.12,0.75,e));
   /* gloed: breed langs de horizon aan de kant van de zon, en een krans om de zon zelf */
   float a=max(dot(normalize(d.xz+1e-5),normalize(uZon.xz+1e-5)),0.0),z=dot(d,uZon);c=mix(c,uGk,clamp(uGl*pow(a,3.0)*exp(-e*6.5),0.0,1.0));
   float boven=smoothstep(-0.003,0.003,d.y);c+=vec3(1.0,0.85,0.6)*(0.35*pow(max(z,0.0),220.0)+0.12*pow(max(z,0.0),24.0))*boven*smoothstep(-0.12,0.02,uZon.y);
@@ -60,10 +69,10 @@ void main(){vec3 d=normalize(vD);float e=max(d.y,0.0);vec3 c=mix(uHor,uMid,smoot
   const n=STERREN.length/6,A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',P=new Float32Array(n*3),Q=new Float32Array(n*2);
   for(let i=0;i<n;i++){const c=k=>A.indexOf(STERREN[i*6+k]),ra=(c(0)*64+c(1))/4096*360,de=(c(2)*64+c(3))/4095*180-90;P.set([cos(de)*cos(ra),cos(de)*sin(ra),sin(de)],i*3);Q.set([c(4)/10-1.5,c(5)],i*2);}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(P,3));sg.setAttribute('aM',new THREE.BufferAttribute(Q,2));
-  const SU={uH:{value:new THREE.Matrix3()},uSt:{value:0},uPx:{value:1},uMaan:U.uMaan};
+  const SU={uCv:U.uCv,uH:{value:new THREE.Matrix3()},uSt:{value:0},uPx:{value:1},uMaan:U.uMaan};
   const sterren=erin(new THREE.Points(sg,new THREE.ShaderMaterial({uniforms:SU,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,toneMapped:false,
-    vertexShader:`attribute vec2 aM;uniform mat3 uH;uniform float uSt,uPx;uniform vec3 uMaan;varying vec4 vC;
-void main(){vec3 d=uH*position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*d,1.0);gl_Position.z=gl_Position.w;
+    vertexShader:KIM+`attribute vec2 aM;uniform mat3 uH;uniform float uSt,uPx;uniform vec3 uMaan;varying vec4 vC;
+void main(){vec3 d=uH*position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*neer(d),1.0);gl_Position.z=gl_Position.w;
   /* helder genoeg voor hoe donker het al is; laag boven de horizon zwakker; niet door de maan heen */
   float a=clamp(uSt*7.5-1.6-aM.x,0.0,1.0)*smoothstep(0.0,0.22,d.y)*step(dot(d,uMaan),0.99993);
   gl_PointSize=clamp(4.2-0.62*aM.x,1.5,5.2)*uPx;a*=clamp(1.15-0.17*aM.x,0.3,1.0);
