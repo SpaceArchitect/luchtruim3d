@@ -3208,8 +3208,8 @@ async def d_daily(a):  # BACKLOG P2-D (Christian 23 nov): dagelijkse uitdaging: 
         await a.wait(200); m = await a.v('v.MISSION||{}')
         if m.get('day'): break
     ok(m.get('day') == await a.ev('()=>window.__vfr.daySeed()'), f'geen dagopdracht gestart: {m.get("id")}')
-    legs = m['legs']
-    reach = '()=>{const v=window.__vfr,g=v.GOAL;Object.assign(v.PLANE,{x:g.x+.5,n:g.n,alt:1000});v.FAILS.clear();v.CLR.clear();for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident);v.NOTICE="";v.PAUSED=false;v.hudTick()}'
+    # 30 dec: hier stond g.x+.5; het doel ligt vrij, maar 500 m ernaast kan een CTR zijn (Nieuw-Roden naast CTR Eelde): die dag was de test rood, ook op develop. Dus op het doel zelf
+    reach = '()=>{const v=window.__vfr,g=v.GOAL;Object.assign(v.PLANE,{x:g.x,n:g.n,alt:1000});v.FAILS.clear();v.CLR.clear();for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident);v.NOTICE="";v.PAUSED=false;v.hudTick()}'
     for _ in range(4):
         if not await a.v('v.GOAL'): break
         await a.ev(reach); await a.frames(2)
@@ -3220,13 +3220,16 @@ async def d_daily(a):  # BACKLOG P2-D (Christian 23 nov): dagelijkse uitdaging: 
     st = await a.ev('()=>window.__vfr.dayStreak()'); ok(st == 2, f'reeks met gisteren erbij ≠ 2: {st}')
     t = await a.ev('()=>window.__vfr.dayShareText({day:window.__vfr.daySeed(),ac:"glider"},3)')
     ok('luchtruim3d.nl' in t and '⭐⭐⭐' in t and 'reeks 2' in t, f'deeltekst: {t}')
-    # zelfde dag = zelfde opdracht (na herladen)
-    await a.pg.reload(); await a.frames(3)
-    await a.hit('#modal [data-tile=day]'); await a.frames(2)  # zoals de gebruiker: weer de tegel (toestel van de dag)
-    for _ in range(150):
-        await a.wait(200); m2 = await a.v('v.MISSION||{}')
-        if m2.get('day'): break
-    ok(m2.get('legs') == legs, f'andere dagopdracht na herladen: {m2.get("legs")} vs {legs}')
+    # zelfde dag = zelfde opdracht (na herladen). Valt middernacht (NL) ertussen, dan is een nieuwe opdracht juist goed: vergelijk dan binnen de nieuwe dag (30 dec: rood op een run die om 23:59 begon)
+    for _ in range(2):
+        await a.pg.reload(); await a.frames(3)
+        await a.hit('#modal [data-tile=day]'); await a.frames(2)  # zoals de gebruiker: weer de tegel (toestel van de dag)
+        for _ in range(150):
+            await a.wait(200); m2 = await a.v('v.MISSION||{}')
+            if m2.get('day'): break
+        if m2.get('day') == m['day']: break
+        m = m2
+    ok(m2.get('day') == m['day'] and m2.get('legs') == m['legs'], f'andere dagopdracht na herladen: {m2.get("legs")} vs {m["legs"]}')
 
 async def d_progress_code(a):  # #34 (4 dec): voortgang als tekstcode met controlegetal. Export → wissen → import = identieke stand; foute code = nette melding, niets gewijzigd
     st = {'l3d_missies': ['vught', 'tmag', 'gen-glider-3', 'day-20261204-motor', 'zz-onbekend-2027'],
@@ -5768,23 +5771,23 @@ async def d_doel_achter(a):  # #183 (Christian 28 dec: 'missiedoel lijkt vóór 
         await a.frames(4); r = await a.ev("()=>{const v=window.__vfr,A=v.acRect(),e=v.labels.find(l=>l.isGoal).el,q=e.getBoundingClientRect();return e.style.display!=='block'||!A||q.right<A[0]||q.left>A[2]||q.bottom<A[1]||q.top>A[3]}"); ok(r, f'{ac}: naam van het doel over het toestel')
 EXTRA_DET.append(('missiedoel achter het toestel (#183)', d_doel_achter))
 
-async def d_obstakel_afstand(a):  # #182 en #181 (Christian 28 dec: 'overal wolkenkrabbers', 'nog steeds bruine strepen'). Klassen: (1) obstakel verder dan 30 km / hoogteschaal nog in beeld, als model of als naam; (2) dichtbij juist weg, of niet op volle hoogte;
+async def d_obstakel_afstand(a):  # #182 en #181 (Christian 28 dec: 'overal wolkenkrabbers', 'nog steeds bruine strepen'). Klassen: (1) obstakel verder dan 40 km / hoogteschaal nog in beeld, als model of als naam; (2) dichtbij juist weg, of niet op volle hoogte;
     # (3) hard in- of uitspringen; (4) mast zo dun dat rood en wit één bruine lijn worden. Echte pixels van alleen het obstakel. De melding vooruit staat hier los van: d_obstakels.
     await a.fly('motor'); await a.frames(3)
     r = await a.ev("""async()=>{const fr=()=>new Promise(r=>requestAnimationFrame(r)),v=window.__vfr,gl=v.renderer.getContext(),pr=v.renderer.getPixelRatio(),o={};let W,H,u;v.PAUSED=true;v.NOTICE='';v.GOAL=null;v.WIND=null;
       const L=v.scene.getObjectByName('obstakels'),keep=new Set();for(const g of [L,v.windGroup]){let q=g;while(q){keep.add(q);q=q.parent}g.traverse(c=>keep.add(c))}
       const V=v.OB.find(b=>b.id==='308'),M=v.OB.find(b=>/^windpark/.test(b.soort)&&b.pts.length>5&&b.hgt>500),bg=v.scene.background;
-      for(const [nm,b] of [['mast',V],['molen',M]]){const [bx,bn]=b.pts[0];o[nm]=[];for(const d of [3,3.6,4.5,6,12]){Object.assign(v.PLANE,{x:bx,n:bn-d,alt:1200,hdg:0,bank:0,pitch:0});await fr();await fr();await fr();v.placeLabels();v.camera.updateMatrixWorld(true);
+      for(const [nm,b] of [['mast',V],['molen',M]]){const [bx,bn]=b.pts[0];o[nm]=[];for(const d of [3,3.6,6.3,8,12]){Object.assign(v.PLANE,{x:bx,n:bn-d,alt:1200,hdg:0,bank:0,pitch:0});await fr();await fr();await fr();v.placeLabels();v.camera.updateMatrixWorld(true);
         v.renderer.setPixelRatio(1.5);/* scherp als op een telefoon; headless kiest de app zelf een grof beeld */W=gl.drawingBufferWidth;H=gl.drawingBufferHeight;u=new Uint8Array(W*H*4);const weg=[];v.scene.traverse(q=>{if(!q.isLight&&!keep.has(q)&&q.visible&&(q.isMesh||q.isLine||q.isLineSegments||q.isPoints||q.isSprite)){weg.push(q);q.layers.disable(0)}});const G=[L,v.windGroup],zien=nm==='mast'?L:v.windGroup;
         const tel=aan=>{for(const g of G)g.traverse(c=>{(aan&&(g===zien))?c.layers.enable(0):c.layers.disable(0)});v.renderer.render(v.scene,v.camera);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,u);return u.slice()};const P=new v.THREE.Vector3(bx,v.terrY(bx,bn),-bn),t=P.clone();t.y+=b.hgt*.0003048*v.EXAG;P.project(v.camera);t.project(v.camera);
         const A=tel(true),B=tel(false),cx=Math.round((t.x+1)/2*W),y0=Math.max(0,Math.round((P.y+1)/2*H)),y1=Math.min(H-1,Math.round((t.y+1)/2*H)),R=Math.max(12,Math.round((y1-y0)*.12));let n=0,rij=0;for(let y=y0;y<=y1;y++){let w=0;for(let x=Math.max(0,cx-R);x<=Math.min(W-1,cx+R);x++){const i=(y*W+x)*4;if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>24)w++}n+=w;if(w)rij++}
         for(const g of G)g.traverse(c=>c.layers.enable(0));for(const q of weg)q.layers.enable(0);v.renderer.setPixelRatio(pr);const lb=v.labels.find(l=>l.isOb&&l.el.textContent.includes(b.nm)&&l.el.textContent.includes(b.top+' ft'));
-        o[nm].push({d,n,rij,hoog:y1-y0,breed:rij?+(n/rij).toFixed(1):0,naam:!!(lb&&lb.show&&Math.hypot(lb.pos3().x-v.PLANE.x,-lb.pos3().z-v.PLANE.n)>30/v.EXAG)/* de naam van een windpark hangt boven het midden, niet boven molen 1 */});}}
-      return {...o,km:30/v.EXAG}}""")
+        o[nm].push({d,n,rij,hoog:y1-y0,breed:rij?+(n/rij).toFixed(1):0,naam:!!(lb&&lb.show&&Math.hypot(lb.pos3().x-v.PLANE.x,-lb.pos3().z-v.PLANE.n)>40/v.EXAG)/* de naam van een windpark hangt boven het midden, niet boven molen 1 */});}}
+      return {...o,km:40/v.EXAG}}""")
     for nm in ('mast', 'molen'):
         q = r[nm]; ok(q[0]['n'] > 0 and q[0]['rij'] >= .7 * q[0]['hoog'], f"{nm} op 3 km niet (helemaal) te zien: {q}")
         ok(all(z['n'] == 0 and not z['naam'] for z in q if z['d'] > r['km']), f"{nm} verder dan {r['km']} km nog in beeld: {q}")
-        ok(0 < q[2]['n'] < .8 * q[1]['n'], f'{nm} komt niet zacht in beeld op 4,5 km: {q}')
+        ok(0 < q[2]['n'] < .5 * q[1]['n'], f'{nm} komt niet zacht in beeld op 6,3 km: {q}')
     ok(r['mast'][0]['breed'] >= 2.5, f"mast bij Venlo is een streep: {r['mast']}")
 EXTRA_DET.append(('obstakels pas dichtbij in beeld, mast geen streep (#181, #182)', d_obstakel_afstand))
 
