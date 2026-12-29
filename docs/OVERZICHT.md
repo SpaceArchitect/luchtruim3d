@@ -14,6 +14,8 @@
 - **NOTAM's betrouwbaar ophalen** (#189, hoogste prioriteit): op 28 dec was de lijst 20 uur oud
 - **Zes bugs van jou (28 dec)**: bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug, relaxmodus stopt na een looping
 
+- **RT-toets** (#193): alle RT-teksten naast de AIP en de syllabus, af vóór we op 1 feb delen met de RT-groep
+
 ## Later, als Nederland af is
 - **Delen van België en Duitsland** (#191, #192): eerst bronnen en regels uitzoeken, dan als eerste Niederrhein. Claude meldt wanneer het zover is
 
