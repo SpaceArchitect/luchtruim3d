@@ -670,7 +670,7 @@ async def d_banner_rmz(a):
         txt = await a.ev('()=>document.querySelector("#banner .head")?.innerText||""')
         if 'RMZ' in txt: hit = txt; break
     ok(hit is not None, 'RMZ niet actief op gekozen tijd (geen test mogelijk)')
-    ico = await a.ev("()=>[...document.querySelectorAll('#banner .head svg.ic')].some(e=>/^\\s*Dutch MIL Info 132\\.350/.test((e.nextSibling||{}).textContent||'')&&e.getBoundingClientRect().width>8)")  # #81: lijn-icoon in plaats van het radio-emoji
+    ico = await a.ev("()=>[...document.querySelectorAll('#banner .head svg.ic')].some(e=>/^\\s*Dutch MIL Info 132\\.350/.test((e.closest('b')||{}).textContent||'')&&e.getBoundingClientRect().width>8)")  # #81: lijn-icoon in plaats van het radio-emoji
     ok('Dutch MIL Info 132.350' in hit and ico, f'RMZ-frequentie (met radio-icoon) niet zichtbaar: {hit!r}')
     ok('MHz' not in hit and '▾' not in hit, f'MHz of ▾ in banner: {hit!r}')
     h = await a.ev('()=>{const t=document.querySelector("#banner .head");return [t.scrollHeight,parseFloat(getComputedStyle(t).lineHeight)||18]}')
@@ -681,7 +681,7 @@ async def d_banner_rmz(a):
 async def d_balk_naam(a):  # 29 dec (Boyd, bij PR 260; keuze Christian): boven Amsterdam op 550 ft stond er op een staande telefoon alleen 'Klaring …'. Oorzaak: één regel met '…' aan het eind, en de naam stond achter de labels.
     # Klasse: op een raster over heel NL staat de gebiedsnaam er voluit en binnen de balk, past elk zichtbaar label, blijft 'als actief verboden' staan, hooguit twee regels, en nooit Klaring én Oproepen naast elkaar. Liggend en desktop: één regel, zoals het was.
     await a.fly('motor')
-    if a.form not in ('desk', 'p7l'): await a.ev("()=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.banner *{letter-spacing:.35px}'}))")  # iPhone-letters zijn breder
+    if a.form not in ('desk', 'p7l'): await a.ev("()=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.banner *{letter-spacing:.9px!important}'}))")  # WebKit op de runner is nog breder dan .35px: 29 dec daar rood, lokaal groen
     async with a.ongetekend():
         r = await a.ev("""(staand)=>{const v=window.__vfr,b=document.getElementById('banner'),fout=[],Z={};let n=0,twee=0,ctr=0;v.SIM_HOLD=true;v.CUSTOM={dow:2,min:720,hol:false};v.TIMEMODE='custom';v.applyTime();
           const P=[[4.9,52.37,550],[5.87,52.06,550]];for(let lo=3.5;lo<7.2;lo+=.2)for(let la=50.8;la<53.5;la+=.15)for(const alt of [550,3000])P.push([lo,la,alt]);
