@@ -4,13 +4,18 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #186**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #190**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
+
+## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
+- **#186** · 2 SP · **Schone UI, elke sessie** — één scherm kiezen (staand én liggend), tellen wat er staat, en minstens één ding weghalen of samenvoegen: dubbele informatie, uitleg over knoppen, regels die niets van de vlieger vragen. Vóór/na in het eindbericht. Eerst: liggend vliegen. (Christian 28 dec)
+- **#187** · 2 SP · **Schone code, elke sessie** — één stuk refactoren of dode code weg; ook na #54. Grootte van `index.html` in LOG. Vangnet: suite groen. (Christian 28 dec)
 
 ## Top 5 nu
 1. **Bugs #181–#185** bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug · 2. **#176** paramotor, paraglider, delta · 3. **#54** refactor: ui (Boyd) · 4. **#64** test met leerlingen (workshop winteronderhoud)
 
 ## P0 — gaat altijd voor
+- **#189** · 3 SP · **NOTAM's betrouwbaar ophalen: eerst, sessie 29 dec** — 28 dec twee keer HTTP 403 bij het token en veel overgeslagen uren: één verversing in 20 uur. Oorzaak zoeken (log van fetch_nms.py), ophalen dat niet van GitHubs planning afhangt, en een melding zodra de lijst ouder is dan 3 uur. Al gedaan: na 6 uur zegt de app niet meer 'geen NOTAM gevonden'. Vangnet: versheidscontrole in Actions, d_notam_status. (Christian 28 dec: hoogste prioriteit)
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
 - **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools en workflows, `?sonde=oud`, `?bediening=oud`, `?v=`-varianten, dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. (Christian 2 dec)
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
@@ -18,6 +23,7 @@
 ## P1 — nu
 - **#54** · 6 SP · **Refactor: ES-modules, rest** — `index.html` (670 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Klaar: rekenwerk, regels, vliegsimulatie, kaartbediening en de hele weergave. *Claim: claude_boyd.* Open: ui (stap 8). Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
 ### Bugs
+- **#188** · 3 SP · **NOTAM-koppeling: verkeerd gebied en gemiste CTR** — issue 242 (vóór 4 jan: EHR66 staat er als 'excluded', het echte gebied ontbreekt) en issue 243 (vóór 1 feb: CTR Eindhoven opgeschort, Q-code QA valt weg). Vangnet: tests op beide NOTAM-teksten. (projectenhub 28 dec)
 - **#181** · 2 SP · **Nog steeds bruine strepen in de kaart** — op volle scherpte bij Venlo gezien: Antenne Venlo is een haardunne rood-witte lijn (6× hoogte, ware breedte ×3–9), van ver een bruinige streep, vaak zonder naam in beeld. Tweede, zwakkere verdachte: de staande hoeklijnen van de TMZ. Richting: mast herkenbaar dikker, samen met #182. Vangnet: minimale breedte in pixels op Venlo. (Christian 28 dec: Antenne en Windpark Venlo e.a.)
 - **#182** · 2 SP · **Overal wolkenkrabbers** — obstakels staan 6× te hoog, zonder afstandsgrens, en worden van ver zelfs breder. Eerste variant (idee Christian): 6× zo hoog = ook 6× zo dichtbij pas zichtbaar (in het echt ±30 km → ±5 km), zacht in- en uitfaden. Top blijft dan gelijk aan de AIP-hoogte. Obstakel op je pad blijft wel gemeld. Naast de huidige stand leggen (UX-TESTEN). Vangnet: test op zichtafstand, d_obstakels, d_windpark_molens. (Christian 28 dec)
 - **#183** · 1 SP · **Missiedoel lijkt vóór de propeller te zitten** — het doel hoort achter het toestel te vallen. Nabootsen in de vliegmodus; verdacht: tekenvolgorde van lichtbundel, punt en ring, en het label (HTML, ligt altijd bovenop). Vangnet: pixeltest met het doel recht achter het toestel, per toestel. (Christian 28 dec)

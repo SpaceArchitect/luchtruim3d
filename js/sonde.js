@@ -69,7 +69,7 @@ function sondeOne(f){if(f.ident==='EHAAGLD087')return 'Zweefvlieggebied van vrij
 function sondeKort(f,col,l=null){/* l = de laag waarin dit gebied staat; loopt het gebied verder dan die laag, zeg dat (instructeur 26 dec: '3000 ft – FL055' en uitgeklapt '1500 ft – FL065' leek tegenstrijdig) */const heel=l&&(l.a!==f.lo||l.b<Math.min(f.hi,app.CAP)-1);const r=app.aipRef(f.ident,f.layer),i=AIPINFO[f.ident],ex=EXCL[f.ident]&&col.some(g=>EXCL[f.ident].includes(g.ident)&&exOn(g));
   return `<details class="item kort${f.lo>=app.BAND?' above':''}" style="border-left-color:${f.color}"><summary><span class="lim">${heel?'heel gebied: ':''}${f.loTxt} – ${f.hiTxt}</span> ${f.name}${f.cls?' · klasse '+f.cls:''}${f.lo>=app.BAND?' <small>(boven jouw hoogte)</small>':''}</summary>`+
    `<p>${sondeOne(f)}${notamFor(f)}${ex?' Het deel dat overlapt met '+col.filter(g=>EXCL[f.ident].includes(g.ident)&&exOn(g)).map(g=>g.name).join(', ')+' is uitgezonderd.':''}</p>`+
-   `<p class="kl"><a class="aipl" target="_blank" rel="noopener" href="${r.url}" aria-label="Regels in de AIP, ${r.lbl}, opent in een nieuw tabblad">Regels: AIP ${r.lbl} ↗</a>${i&&i.freq?`<span class="rad"><span aria-hidden="true">📻</span> ${i.unit.replace(/\s*\(.*\)/,'')} ${i.freq} MHz</span>`:''}</p></details>`;}
+   `<p class="kl">${app.aipL(r)}${i&&i.freq?`<span class="rad"><span aria-hidden="true">📻</span> ${i.unit.replace(/\s*\(.*\)/,'')} ${i.freq} MHz</span>`:''}</p></details>`;}
 /* #25 (Christian 1 dec: de kolom 'Boven de sonde' is verwarrend). Eén lijst zoals je omhoog kijkt: bovenaan hoog, onderaan de grond. Per laag: welke hoogte, welk luchtruim telt daar, wat moet jij doen. Vervangt lijst én kolom.
    Testpanel 24 dec: 3 van 4 rollen kozen deze boven de versie met een hoogtebalk ernaast (die is weg). */
 document.body.classList.add('sondeV');
@@ -80,7 +80,7 @@ const wieVlieg=()=>app.MODE==='fly'?app.ACTYPE:app.RB.open?app.RB.ac:null,lagen=
 
 /* de plek, de tijd en het toestel van nu erbij; de opmaak en de regels staan in js/gebied.js en js/regels.js */
 function gebied(f,x,n,alt,pre='',anders=null){if(f.ident==='EHDP')dpUnit(x,n);return gebiedBlok(f,applies(featsAt(x,n),alt),wieVlieg(),pre,anders);}
-const gebiedMeld=(f,pre,o={})=>meldBlok(f,gebied(f,o.x??PLANE.x,o.n??PLANE.n,o.alt??PLANE.alt,pre,o.anders),{...o,knop:o.knop&&!app.RELAX,aip:app.aipA(f)});
+const gebiedMeld=(f,pre,o={})=>meldBlok(f,gebied(f,o.x??PLANE.x,o.n??PLANE.n,o.alt??PLANE.alt,pre,o.anders),{...o,knop:o.knop&&!app.RELAX,aip:app.aipA(f,'')});
 
 function lagenHtml(col){const h=laagH,ac=wieVlieg();
   return `<div class="lgn">`+lagen(col).map(l=>`<details class="lg" style="border-left-color:${laagKl(l)}"><summary><span class="h">${h(l.a)} – ${h(l.b)}${l.b>=app.CAP?' en hoger':''}</span><span class="w">${l.g?laagNaam(l.g):'Klasse G'}</span>${laagRijen(l,ac)}</summary><div class="bin">${l.all.map(f=>sondeKort(f,col,l)).join('')||'<p>Geen bijzonder luchtruim. De gewone VFR-regels gelden (AIP ENR 1.2).</p>'}</div></details>`).join('')+'<div class="gr">Grond</div></div>';}
@@ -88,8 +88,8 @@ function showProbe(){if(app.MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(app.s
   const fl=freeLine(col,PROBE.x,PROBE.n);
   const ovl=[];for(let a=0;a<app.CAP;a+=500){const c=applies(col,a).filter(f=>CTRL.includes(f.layer));if(c.length>1){const g=governing(c);ovl.push(`${fmtAlt(a)}: ${c.map(f=>f.name+' ('+f.cls+')').join(' + ')} → hier telt ${g.name}`);}}
   const PB='<div class="pbtns"><button class="xsbtn" id="xsStart">📏 Doorsnede vanaf hier</button><button class="xsbtn" id="rbStart">🧭 Route vanaf hier</button></div>';
-  /* NOTAMs, terreinen en obstakels: onder de lagen, zodat de lagen altijd op dezelfde plek beginnen */const EX=`${(()=>{const A=hgNear(PROBE.x,PROBE.n,2),K=A.find(q=>q.typ==='gld'||q.typ==='hg');/* 25 dec: een gasstation verdrong het lierterrein ernaast; lierkabels eerst */return [...new Set([K,A[0]].filter(Boolean))].map(h=>`<div class="hgnote">${terreinBlok(h,'Dichtbij')}${winchNote(h)?`<p class="tip">${winchNote(h).trim()}</p>`:''}<p>${[h,...h.shared].map(g=>{const r=app.aipRef(g.ident,'GLD');return `<a class="aipl" target="_blank" rel="noopener" href="${r.url}">Regels: AIP ${r.lbl} ↗</a>`}).join(' ')}</p></div>`).join('')})()}
-   ${obNear(PROBE.x,PROBE.n,1,0).slice(0,2).map(o=>`<div class="hgnote">${obBlok(o,'Binnen 1 km')}<p><a class="aipl" target="_blank" rel="noopener" href="${app.aipRef('OB'+o.id,'OB').url}">AIP ${app.aipRef('OB'+o.id,'OB').lbl} ↗</a></p></div>`).join('')}
+  /* NOTAMs, terreinen en obstakels: onder de lagen, zodat de lagen altijd op dezelfde plek beginnen */const EX=`${(()=>{const A=hgNear(PROBE.x,PROBE.n,2),K=A.find(q=>q.typ==='gld'||q.typ==='hg');/* 25 dec: een gasstation verdrong het lierterrein ernaast; lierkabels eerst */return [...new Set([K,A[0]].filter(Boolean))].map(h=>`<div class="hgnote">${terreinBlok(h,'Dichtbij')}${winchNote(h)?`<p class="tip">${winchNote(h).trim()}</p>`:''}<p>${[h,...h.shared].map(g=>{const r=app.aipRef(g.ident,'GLD');return app.aipL(r)}).join(' ')}</p></div>`).join('')})()}
+   ${obNear(PROBE.x,PROBE.n,1,0).slice(0,2).map(o=>`<div class="hgnote">${obBlok(o,'Binnen 1 km')}<p>${app.aipL(app.aipRef('OB'+o.id,'OB'))}</p></div>`).join('')}
    ${notamHere(PROBE.x,PROBE.n)}`;
   const box=$('info');
   box.innerHTML=lijn(`<button class="close" aria-label="Sluiten">✕</button><h4 class="ptitle"><button id="zkOpen" aria-label="Sonde: ${PROBE.name}. Zoek een andere plaats">${ico('zoek','li')}<span>Sonde: ${PROBE.name}</span></button></h4>

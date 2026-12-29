@@ -1071,7 +1071,7 @@ async def d_udp(a):  # #71b (5 dec, AIP ENR 1.2 §3.1a + GEN 2.7): zweef/MLA/MLH
     ok(all(abs(g[0] - w[0]) <= 4 and abs(g[1] - w[1]) <= 4 for g, w in zip(r, want)), f'UDP-berekening wijkt af: {r} vs {want}')
     tag = "([dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=false;v.hudTick();const t=document.getElementById('banner').innerText+' | '+document.getElementById('loc').innerText;v.PAUSED=true;return t}"
     night, day = await a.ev(tag, [2, 2]), await a.ev(tag, [2, 12])
-    ok('BUITEN DAGLICHT' in night.upper() and 'buiten daglicht' in night.split(' | ')[1], f'zweef om 02:00 zonder melding buiten de UDP: {night[:120]}')
+    ok(night.upper().count('BUITEN DAGLICHT') == 1 and 'VRIJ' not in night.split(' | ')[0], f'zweef om 02:00 zonder melding buiten de UDP: {night[:120]}')
     ok('BUITEN DAGLICHT' not in day.upper(), f'zweef om 12:00 toch BUITEN UDP: {day[:120]}')
     # #81 (leerling 6 dec: 'buiten UDP snap ik niet'): tik op 'buiten UDP ⓘ' = uitleg met de AIP-bron
     await a.ev(tag, [2, 2]); await a.ev("()=>document.querySelector('#loc .udpx').click()"); await a.frames(2)
@@ -1120,7 +1120,7 @@ async def d_balloon_aip(a):  # #49b (5 dec, eAIP ENR 1.2 AIRAC 12-2026): ballonr
     await a.hit('#modal [data-ac=balloon]'); await a.frames(3)
     tag = "([dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=false;v.hudTick();const t=document.getElementById('banner').innerText+' | '+document.getElementById('loc').innerText;v.PAUSED=true;return t}"
     night, day = await a.ev(tag, [2, 2]), await a.ev(tag, [2, 12])
-    ok('BUITEN DAGLICHT' in night.upper() and 'buiten daglicht' in night.split(' | ')[1], f'ballon om 02:00 zonder melding buiten de UDP: {night[:160]}')
+    ok(night.upper().count('BUITEN DAGLICHT') == 1 and 'VRIJ' not in night.split(' | ')[0], f'ballon om 02:00 zonder melding buiten de UDP: {night[:160]}')
     ok('BUITEN DAGLICHT' not in day.upper(), f'ballon om 12:00 toch BUITEN UDP: {day[:120]}')
     ok('ballon' in (await a.ev("()=>document.getElementById('timeWhat').innerHTML")).lower(), 'tijdmenu noemt de ballon niet bij de UDP')
     lp = await a.ev('()=>window.__vfr.LAYERS.find(f=>f.ident==="EHEH").lp')
@@ -2304,7 +2304,7 @@ async def d_sonde_lagen(a):  # #25: sonde als lagen (standaard; ?sonde=oud = de 
     # (3) elke laag zegt wat je doet; (4) tikken klapt open en toont elk gebied van die laag; (5) paneel past, zonder horizontaal scrollen, tikdoel ≥ 44 px; (6) elke laag dezelfde regels in dezelfde volgorde (Christian 24 dec).
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,bad=[];let n=0;for(let i=0;i<60;i++)for(let j=0;j<60;j++){const [x,y]=v.proj(3.4+3.8*i/59,50.75+2.75*j/59);if(!v.inNL(x,y))continue;n++;const c=v.featsAt(x,y).filter(f=>f.layer!=='LFA'),L=v.lagen(c),w=i+','+j;
-      if(L[0].b!==10000||L[L.length-1].a!==0||L.some((l,k)=>k&&l.b!==L[k-1].a))bad.push(w+' gat: '+L.map(l=>l.a+'-'+l.b));const s=v.freeStop(c),R=[...L].reverse(),e=R.find(l=>v.laagDoe(l).some(q=>/^nodig$|^verboden gebied$|VFR mag|verboden|militaire toestemming|^niet mogelijk als/.test(q[2]))&&(l.o.some(f=>'PR'.includes(f.layer))||(l.g&&'ABCD'.includes(l.g.cls))));
+      if(L[0].b!==10000||L[L.length-1].a!==0||L.some((l,k)=>k&&l.b!==L[k-1].a))bad.push(w+' gat: '+L.map(l=>l.a+'-'+l.b));const s=v.freeStop(c),R=[...L].reverse(),e=R.find(l=>v.laagDoe(l).some(q=>/^nodig$|^verboden gebied$|VFR mag|verboden|militaire toestemming|^verboden als/.test(q[2]))&&(l.o.some(f=>'PR'.includes(f.layer))||(l.g&&'ABCD'.includes(l.g.cls))));
       if((s?s.a:-1)!==(e?e.a:-1)&&!(s&&e&&Math.abs(s.a-e.a)<=50))bad.push(w+' vrij tot '+(s&&s.a)+', laag '+(e&&e.a));if(L.some(l=>{const k=v.laagDoe(l).map(q=>q[1]);return k[0]!=='Klaring'||k[1]!=='Transponder'||k.slice(2).some(q=>q!=='Let op')}))bad.push(w+' andere volgorde');}return {n,bad}}""")
     ok(r['n'] > 1000 and not r['bad'], f"lagen ({r['n']} plekken, {len(r['bad'])} fout): {r['bad'][:5]}")
     await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.92,52.06);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await a.frames(2)
@@ -2319,7 +2319,7 @@ EXTRA_DET.append(('sonde als lagen (#25)', d_sonde_lagen))
 BLOK_JS = "(sel)=>[...document.querySelectorAll(sel)].map(e=>({naam:(e.querySelector('.w')||{}).textContent,kleur:e.style.borderLeftColor,rij:[...e.querySelectorAll('.d')].map(d=>d.className+'|'+d.textContent)}))"
 
 async def d_beeldtaal(a):  # #167 (Christian 24 dec: 'kaart, routeplanner en vliegen één consistente stijl'). Klassen: (1) hetzelfde gebied heet, kleurt en adviseert overal gelijk (sonde, briefingstop, vliegmelding);
-    # (2) elk soort gebied krijgt het blok, nergens meer de oude zinnen; (3) de melding klopt met de regels op die plek; (4) alles leesbaar bij nacht.
+    # (2) elk soort gebied krijgt het blok, nergens meer de oude zinnen, ook geen uitleg over ← → en ▶ (Christian 28 dec: 'heeft 0 toegevoegde waarde'); (3) de melding klopt met de regels op die plek; (4) alles leesbaar bij nacht.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.37,51.45);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await a.frames(2)
     son = [b for b in await a.ev(BLOK_JS, '#info .lg') if 'Eindhoven CTR' in (b['naam'] or '')]
@@ -2341,9 +2341,9 @@ async def d_beeldtaal(a):  # #167 (Christian 24 dec: 'kaart, routeplanner en vli
     await a.shot('beeldtaal_stop')
     r = await a.ev("""()=>{const v=window.__vfr,o=[],D=new DOMParser();let n=0;for(const f of v.LAYERS){if(!f.lp||f.layer==='LFA')continue;n++;const [x,y]=f.lp,alt=Math.min(9000,f.lo+50),w=['P','R','PJA','UAS','TRA','TSA'].includes(f.layer);
       const h=w?v.warnText(f,'Vlak voor je',{x,n:y,alt}):v.gebiedMeld(f,'Over 1,0 km',{x,n:y,alt}),d=D.parseFromString(h,'text/html'),L=[...d.querySelectorAll('.lg')],R=[...d.querySelectorAll('.d')].map(e=>e.dataset.k),k=d.querySelector('[data-k=Klaring] b');
-      if(L.length!==1||!R.includes('Klaring')||!R.includes('Transponder')||/undefined|null|NaN/.test(d.body.textContent))o.push(f.ident+' '+R.join()+' '+d.body.textContent.slice(0,90));
+      if(L.length!==1||!R.includes('Klaring')||!R.includes('Transponder')||/undefined|null|NaN|uitwijken|▶ =/.test(d.body.textContent))o.push(f.ident+' '+R.join()+' '+d.body.textContent.slice(0,90));
       if(['CTR','TMA','CTA'].includes(f.layer)&&k){const t=k.textContent,e=f.cls==='A'?'VFR mag hier niet':v.needsClr(f)?'nodig':null;if(e&&t!==e&&t!=='verboden gebied')o.push(f.ident+' klaring: '+t+', verwacht '+e);}}
-      for(const h of v.HG.slice(0,400)){const d=D.parseFromString(v.hgWarn(h),'text/html');if(d.querySelectorAll('.lg').length!==1||/undefined|null|NaN/.test(d.body.textContent))o.push('terrein '+h.ident);}return {n,o:o.slice(0,8),m:o.length}}""")
+      for(const h of v.HG.slice(0,400)){const d=D.parseFromString(v.hgWarn(h),'text/html');if(d.querySelectorAll('.lg').length!==1||/undefined|null|NaN|▶ =/.test(d.body.textContent))o.push('terrein '+h.ident);}return {n,o:o.slice(0,8),m:o.length}}""")
     ok(r['n'] > 100 and not r['m'], f"blok per gebied ({r['n']} gebieden, {r['m']} fout): {r['o']}")
 EXTRA_DET.append(('één beeldtaal kaart, route, vliegen (#167)', d_beeldtaal))
 
@@ -5604,21 +5604,35 @@ async def d_notam_status(a):  # #180 (Christian 26 dec: 'check NOTAM, maar waaro
       const zet=(N,opg=-1)=>{v.NOTAM.st='ok';v.NOTAM.opg=z(opg);v.NOTAM.by={};for(const n of N)for(const i of n.ids)(v.NOTAM.by[i]=v.NOTAM.by[i]||[]).push(n)},rij=id=>{const f=F(id),D=v.laagDoe({g:null,o:[f]},'motor');return {k:D.find(q=>q[1]==='Klaring').slice(0,3).join(' '),l:D.filter(q=>q[1]==='Let op').map(q=>q[0]+' '+q[2]).join(' | '),b:v.betekenis(null,[f],'motor')}};
       v.TIMEMODE='now';v.applyTime();zet([mk('Z1/26',['EHTRA81'],z(-1),z(3))]);o.nu=rij('EHTRA81');zet([mk('Z2/26',['EHTRA81'],z(30),z(33))]);o.straks=rij('EHTRA81');zet([mk('Z3/26',['EHTRA81'],z(-9),z(-3))]);o.voorbij=rij('EHTRA81');zet([mk('Z4/26',['EHTRA81'],z(24*20),z(24*21))]);o.ver=rij('EHTRA81');
       const u=new Date(Date.now()+5*H).getUTCHours(),hh=x=>String(x%24).padStart(2,'0')+'00';zet([mk('Z5/26',['EHTRA81'],z(-24),z(48),'DAILY '+hh(u)+'-'+hh(u+1))]);o.schema=rij('EHTRA81');zet([]);o.geen=rij('EHTRA81');o.eaup0=rij('EHTRA10A');{const A=v.AUP,k={...A};Object.assign(A,{on:true,st:'ok',tot:Date.now()+9*H,opg:z(-1),plans:[{type:'EAUP',uit:z(-20)}],by:{}});o.eaup=rij('EHTRA10A');A.by={EHTRA10A:[{wef:'08:00',til:'16:00',lo:'GND',hi:'FL065',type:'EAUP',uit:z(-20)}]};o.eaup1=rij('EHTRA10A');Object.assign(A,k);}o.R=rij('EHR64');o.BE=rij('EBTRAN3');
-      zet([mk('Z1/26',['EHTRA81'],z(-1),z(3))]);v.TIMEMODE='custom';v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();o.gekozen=rij('EHTRA81');v.TIMEMODE='now';v.applyTime();zet([],-30);o.oud=rij('EHTRA81');v.NOTAM.st='fout';o.fout=rij('EHTRA81');return o}""")
+      zet([mk('Z1/26',['EHTRA81'],z(-1),z(3))]);v.TIMEMODE='custom';v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();o.gekozen=rij('EHTRA81');v.TIMEMODE='now';v.applyTime();zet([],-30);o.oud=rij('EHTRA81');v.NOTAM.st='fout';o.fout=rij('EHTRA81');zet([],-7);o.oud7=rij('EHTRA81');o.oudtxt=v.ntStale();zet([mk('Z6/26',['EHTRA81'],z(-1),z(3))],-7);o.oudnu=rij('EHTRA81');return o}""")
     ok(re.search(r'nu actief tot .*UTC, NOTAM Z1/26', r['nu']['l']) and r['nu']['l'].startswith('no ') and r['nu']['b'] == 'no' and 'nu alleen met militaire toestemming' in r['nu']['k'], f"geldt nu: {r['nu']}")
     ok('NOTAM Z2/26:' in r['straks']['l'] and 'nu actief' not in r['straks']['l'] and r['straks']['b'] == 'op', f"straks: {r['straks']}")
-    for k in ('voorbij', 'ver', 'geen', 'R'): ok('geen NOTAM gevonden (' in r[k]['l'] and 'UTC), check zelf' in r[k]['l'] and r[k]['b'] == 'op', f'{k}: {r[k]}')
+    for k in ('voorbij', 'ver', 'geen', 'R'): ok('geen actieve NOTAM gevonden (' in r[k]['l'] and 'Check altijd de actuele NOTAMs' in r[k]['l'] and r[k]['b'] == 'op', f'{k}: {r[k]}')
     for k in ('schema', 'gekozen'): ok('NOTAM Z' in r[k]['l'] and 'nu actief' not in r[k]['l'] and r[k]['b'] == 'op', f'{k}: {r[k]}')
-    ok('niet in het EAUP (' in r['eaup']['l'] and 'check zelf' in r['eaup']['l'] and 'gepland (EAUP) 08:00–16:00 UTC' in r['eaup1']['l'] and 'check NOTAM' in r['eaup0']['l'] and not any('geen NOTAM' in r[k]['l'] for k in ('eaup', 'eaup0', 'eaup1')), f"EAUP-gebied: {r['eaup0']} {r['eaup']} {r['eaup1']}")
-    for k in ('oud', 'fout', 'BE'): ok('check NOTAM' in r[k]['l'] and 'gevonden' not in r[k]['l'], f'{k}: {r[k]}')
+    ok('niet in het EAUP (' in r['eaup']['l'] and 'check zelf' in r['eaup']['l'] and 'gepland (EAUP) 08:00–16:00 UTC' in r['eaup1']['l'] and 'check de actuele NOTAMs' in r['eaup0']['l'] and not any('geen NOTAM' in r[k]['l'] for k in ('eaup', 'eaup0', 'eaup1')), f"EAUP-gebied: {r['eaup0']} {r['eaup']} {r['eaup1']}")
+    ok('Geen actuele NOTAMs (laatst opgehaald' in r.pop('oudtxt') and 'nu actief tot' in r['oudnu']['l'], f"lijst van 7 uur oud: {r['oudnu']}")  # 28 dec: lijst van 20 uur oud zei nog 'geen NOTAM gevonden'
+    for k in ('oud', 'oud7', 'fout', 'BE'): ok('check de actuele NOTAMs' in r[k]['l'] and 'gevonden' not in r[k]['l'], f'{k}: {r[k]}')
     ok(not [k for k, x in r.items() if re.search(r'(?i)inactief|niet actief|\bvrij\b', x['l'] + x['k'])], f'verboden woord: {r}')
-    await a.pg.add_style_tag(content='#rb *{letter-spacing:%s}' % ('.35px' if os.environ.get('CI') else '1px'))
+    await a.pg.add_style_tag(content='#rb *{letter-spacing:%s}' % ('.35px' if os.environ.get('CI') else '1.6px' if a.form == 'desk' else '1px'))
     for geval in ('geen', 'nu'):
         q = await a.ev("""async(g)=>{const v=window.__vfr,H=36e5,z=u=>new Date(Date.now()+u*H).toISOString();v.rbClose();v.TIMEMODE='now';v.applyTime();v.NOTAM.st='ok';v.NOTAM.opg=z(-1);v.NOTAM.by=g==='nu'?{EHTRA81:[{nr:'Z0999/26',ids:['EHTRA81'],van:z(-1),tot:z(30),sched:'MON WED THU SR MINUS15-SS PLUS15',lo:'GND',hi:'3000FT AMSL',loFt:0,hiFt:3000,e:'TEMPORARY RESERVED AIRSPACE EHTRA81 (MAAS/WAAL) ACTIVATED. AREA PROHIBITED.'}]}:{};
-          v.RB.ac='motor';v.RB.alt=1500;v.RB.alts=null;v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow();const o=[];for(let i=0;i<v.G.S.length;i++){v.gGoto(i,true);await new Promise(r=>setTimeout(r,500));const b=document.querySelector('#rb .gbody'),t=b.innerText;if(!/TRA\\d/.test(t))continue;const kijk=()=>{const K=document.getElementById('rb').getBoundingClientRect(),w=[...document.querySelectorAll('#rb .gwhyb')].find(e=>e.offsetParent),r=w&&w.getBoundingClientRect(),h=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),raak=!!(h&&(h===w||w.contains(h)));
+          v.RB.ac='motor';v.RB.alt=1500;v.RB.alts=null;v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow();const o=[];for(let i=0;i<v.G.S.length;i++){v.gGoto(i,true);await new Promise(r=>setTimeout(r,500));const b=document.querySelector('#rb .gbody'),t=b.innerText;if(!/NOTAM/.test(t))continue;const kijk=()=>{const K=document.getElementById('rb').getBoundingClientRect(),w=[...document.querySelectorAll('#rb .gwhyb')].find(e=>e.offsetParent),r=w&&w.getBoundingClientRect(),h=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),raak=!!(h&&(h===w||w.contains(h)));
             return [raak&&r.bottom<=K.bottom+1,document.querySelector('#rb .gwhyt').textContent.includes('opgehaald'),raak?'':'op die plek: '+(h?(h.id||h.className||h.tagName):'niets')+(r?', knop '+Math.round(r.top)+'-'+Math.round(r.bottom)+', kaart tot '+Math.round(K.bottom):', geen knop')]};
             let q=kijk();for(let k=0;k<50&&!(q[0]&&q[1]);k++){/* trage runner: de kaart schuift nog (testpoort desk 26 dec) */await new Promise(r=>setTimeout(r,100));q=kijk()}o.push([t.replace(/\\s+/g,' ').slice(0,120),...q])}return o}""", geval)
         ok(q and all(x[1] and x[2] for x in q), f'briefingkaart ({geval}): uitleg niet bereikbaar of zonder bron en tijd: {[x for x in q if not (x[1] and x[2])][:2] or q}'); await a.shot('notam_status_' + geval)
+
+async def d_melding_kort(a):  # 28 dec (Christian, Roermond: 'instructies verwarrend', 'te veel informatie', 'TSA was bijna onzichtbaar'). Klassen: (1) het gebied van de waarschuwing licht op zolang de melding er staat, daarna niet meer;
+    # (2) geen regel die niets van je vraagt, geen dubbel woord uit de kop; (3) het tikvenster en een halve melding staan niet samen; (4) de status staat ook in het tikvenster.
+    await a.fly('glider'); f = "v.LAYERS.find(q=>q.ident==='EHTSA28')"
+    r = await a.ev("()=>{const v=window.__vfr,f=" + f + ",z=v.NOTAM;z.on=true;z.st='ok';z.opg=new Date().toISOString();z.by={};v.CUSTOM={dow:2,min:720,hol:false};v.TIMEMODE='custom';v.applyTime();const P=v.PLANE,[x,n]=f.lp;Object.assign(P,{x:x-1,n:n-14,alt:1500});v.NOTICE='';v.PAUSED=true;v.hudTick();const o=()=>Math.max(...f.meshes.filter(m=>!m.userData.floor&&m.material.visible!==false).map(m=>m.material.opacity)),voor=o();v.NOTICE=v.warnText(f,'Over 9,8 km');v.hudTick();const licht=o(),B=document.getElementById('banner'),S=B.querySelector('details.mr>summary'),L=B.querySelector('a.aipl');return {voor,licht,t:B.innerText,meer:S&&getComputedStyle(S,'::before').content,uitleg:B.querySelector('.rtadv').textContent.length,boek:!!L&&!!L.querySelector('svg')&&L.textContent.trim()}}")
+    ok(r['licht'] > .3 and r['licht'] > r['voor'] * 1.5, f'gebied van de waarschuwing licht niet op: {r}')
+    ok('▾ meer' in (r['meer'] or '') and r['uitleg'] > 20 and r['boek'] == 'ENR 2.2', f'▾ meer of boekje: {r}')
+    ok('herdenking:' not in r['t'] and 'als je er een hebt' not in r['t'] and 'Wat doe je' not in r['t'] and 'Regels' not in r['t'] and 'geen actieve NOTAM gevonden' in r['t'] and 'actuele NOTAMs vóór vertrek' in r['t'], f"melding: {r['t']}"); await a.shot('melding_kort')
+    q = await a.ev("()=>{const v=window.__vfr,f=" + f + ";v.showInfo([f],[],true);v.hudTick();const i=document.getElementById('info'),b=document.getElementById('banner'),B=b.getBoundingClientRect(),I=i.getBoundingClientRect(),n=b.querySelector('.notice');const half=getComputedStyle(b).display!=='none'&&n&&b.scrollHeight>b.clientHeight+2&&b.clientHeight<90;return {half,t:i.innerText}}")
+    ok(not q['half'] and 'Geen actieve NOTAM gevonden' in q['t'], f'tikvenster: {q}'); await a.shot('melding_tik')
+    d = await a.ev("()=>{const v=window.__vfr,f=" + f + ";document.querySelector('#info .close').click();v.NOTICE='';v.hudTick();return Math.max(...f.meshes.filter(m=>!m.userData.floor&&m.material.visible!==false).map(m=>m.material.opacity))}")
+    ok(d < r['licht'], 'gebied blijft oplichten na de melding')
+EXTRA_DET.append(('waarschuwing kort en gebied licht op', d_melding_kort))
 EXTRA_DET.append(('NOTAM-status in plaats van alleen check NOTAM (#180)', d_notam_status))
 
 async def d_windpark_molens(a):  # #179 (Christian 26 dec, foto Nijmegen: 'bruine lijnen zonder label'; 'als het een windpark is, waarom zie ik geen windmolens?'; 'geen bruine lijnen meer, ieder obstakel een mooie visual met een hoogte erbij').

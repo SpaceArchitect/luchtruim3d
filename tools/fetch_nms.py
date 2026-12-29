@@ -27,8 +27,9 @@ def token():
     auth = base64.b64encode(f'{ID}:{SECRET}'.encode()).decode()
     code, body = call(H + '/v1/auth/token', data=b'grant_type=client_credentials', headers={'Authorization': 'Basic ' + auth, 'Content-Type': 'application/x-www-form-urlencoded'})
     print('token: HTTP', code)
-    t = json.loads(body or b'{}').get('access_token')
-    if not t: sys.exit('geen token')
+    try: t = json.loads(body or b'{}').get('access_token')
+    except ValueError: t = None  # 28 dec: HTTP 403 met een webpagina in plaats van JSON; laat zien wat er stond (geen sleutels: dit is het antwoord van de server)
+    if not t: sys.exit(f'geen token (HTTP {code}): ' + re.sub(r'<[^>]+>|\s+', ' ', body.decode('utf8', 'replace'))[:300])
     return t
 
 def notams_in(d, out):
