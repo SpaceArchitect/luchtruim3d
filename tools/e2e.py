@@ -4277,7 +4277,7 @@ async def d_uitleg_klopt(a):  # UX-ronde 24 dec (A2, B2, C2): de Eerste vlucht z
         await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}")
         async with a.ongetekend():
             for woord, veld, teken in ((('rechts', 'hdg', 1), ('links', 'hdg', -1)) if ac != 'balloon' else ()) + (('Klim', 'alt', 1), ('Daal', 'alt', -1)):
-                i = await a.ev("(w)=>{const v=window.__vfr;for(let i=0;i<5;i++){v.EV.i=i;v.evTaak();if(v.TASK.includes(w))return i}return -1}", woord); t = await a.v('v.TASK')
+                i, t = await a.ev("(w)=>{const v=window.__vfr;for(let i=0;i<5;i++){v.EV.i=i;v.evTaak();if(v.TASK.includes(w))return [i,v.TASK]}return [-1,v.TASK]}", woord)  # tekst in dezelfde aanroep: de app speelt door, en is 'daal terug' al gehaald, dan staat een beeld later de volgende oefening er (testpoort se 29 dec)
                 pijl = next((q for q in '←→↑↓' if q in t.split('(')[-1]), None); ok(i >= 0 and pijl, f'{ac}: geen toets genoemd bij {woord}: {t}')
                 k = {'←': 'ArrowLeft', '→': 'ArrowRight', '↑': 'ArrowUp', '↓': 'ArrowDown'}[pijl]; v0 = await a.v(f'v.PLANE.{veld}')
                 await a.ev("()=>{Object.assign(window.__vfr.PLANE,{vs:0,heat:0})}"); v0 = await a.v(f'v.PLANE.{veld}')  # ballon: geen restwarmte van de vorige oefening
@@ -5087,6 +5087,7 @@ async def d_notam_sched(a):  # #46 (22 dec): schema (regel D) van een NOTAM. Kla
 
 async def d_udp_chip(a):  # #81 (Christian 21 dec, A55): de hoogtechip kapte 'buiten UDP ⓘ' af tot 'buiten U…'. Klasse: het tikbare UDP-woord staat er op elke vorm helemaal, met een doel ≥ 24 px, en tikken geeft de uitleg.
     await a.fly('glider'); await a.ev("()=>{const v=window.__vfr;v.CUSTOM={dow:2,min:23*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=true;v.hudTick()}"); await a.frames(4)
+    w = await a.ev("()=>{const L=document.getElementById('loc'),A=L.querySelector('.acsw'),e=L.querySelector('.udpx');if(!A||!e)return null;const p=A.getBoundingClientRect(),q=e.getBoundingClientRect();return Math.round(Math.min(p.right-q.left,q.right-p.left,p.bottom-q.top,q.bottom-p.top)*10)/10}"); ok(w is not None and w <= -2, f"'buiten daglicht' valt over of tegen de toestelknop (overlap {w} px, moet ≤ -2)")  # schermfoto Christian 28 dec (A55, 22:00): de knop steekt met een negatieve marge uit zijn regel, over de tweede regel heen
     r = await a.ev("()=>{const e=document.querySelector('#loc .udpx'),L=document.getElementById('loc').getBoundingClientRect();if(!e)return null;const q=e.getBoundingClientRect();return [q.left>=L.left-1&&q.right<=L.right+1&&q.top>=L.top-1&&q.bottom<=L.bottom+1,q.height,e.textContent,L.height,L.right<=innerWidth]}")
     ok(r and r[0] and r[1] >= 14 and 'daglicht' in r[2] and r[3] < 90 and r[4], f"'buiten UDP' afgekapt in de hoogtechip: {r}"); await a.shot('udp_chip')
 
