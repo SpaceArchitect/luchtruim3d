@@ -2572,6 +2572,18 @@ async def d_rt_info(a):  # #157 (Christian 22 dec): Dutch MIL Info gaf in de app
     ok('300 ft boven je' in n, f'klasse D 300 ft boven de route ontbreekt in de briefing: {n[:200]}')
 EXTRA_DET.append(('RT: Dutch MIL Info geeft geen klaring (#157)', d_rt_info))
 
+async def d_rt_contact(a):  # #193 (Christian 29 dec): een oproep begint met contact maken; pas na het antwoord volgt het hele bericht. Klasse: elke oproep in de app, elk gebied en elke eenheid.
+    await a.hit('#modal [data-ac=motor]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,bad=[],P=v.PLANE;let n=0,info=0;v.PAUSED=true;for(const [dow,h] of [[2,11],[6,14],[2,3]]){v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime();
+      for(const f of v.LAYERS){const i=v.AIPINFO[f.ident];if(!i||!i.freq||f.active===false||!(v.needsClr(f)||v.rmzLive(f)))continue;P.x=f.lp[0]-6;P.n=f.lp[1]+2;P.alt=Math.max(1000,f.lo+100);v.NOTICE='';v.rtClick('open:'+f.ident);if(!v.NOTICE)continue;n++;
+        const d=document.createElement('div');d.innerHTML=v.NOTICE;const q=[...d.querySelectorAll('i')].map(e=>e.textContent).filter(t=>/^"/.test(t)),st=i.unit.replace(/\\s*\\(.*$/,''),id=f.ident+' '+st+': ',I=/Info(rmation)?$/.test(st);if(I)info++;
+        const pos=I?[...d.querySelectorAll('[data-rt^=pick]')].map(e=>[...e.querySelectorAll('span')].map(x=>x.textContent)).find(o=>o[0]===st&&o.length>=6)[3]:'';
+        if(q[0]!==`"${st}, PH-ABC${I?', '+pos:''}"`)bad.push(id+'eerste oproep '+q[0]);if(q[1]!==`"PH-ABC, ${st}"`)bad.push(id+'antwoord '+q[1]);
+        const first=d.innerHTML.indexOf('PH-ABC'),keus=d.innerHTML.indexOf('data-rt="pick');if(!(first>0&&first<keus))bad.push(id+'bericht vóór het contact');if(/go ahead/i.test(d.textContent))bad.push(id+'go ahead');}}
+      v.NOTICE='';return {n,info,bad}}""")
+    ok(r['n'] > 60 and r['info'] > 10, f'te weinig oproepen getest: {r}'); ok(not r['bad'], f"eerst contact, dan het bericht ({len(r['bad'])}x): {r['bad'][:5]}")
+EXTRA_DET.append(('RT: eerst contact maken (#193)', d_rt_contact))
+
 async def d_rt_cross(a):  # #161: AIP ENR 1.2 §3.2.5.3: de oproep om een CTR over te steken bevat roepnaam + type, vliegregels, vertrek- en bestemmingsveld, positie, 'request crossing' met route en hoogte.
     # Klassen: een onderdeel ontbreekt; het veld ligt in de CTR zelf (dan steek je niet over); vertrek = bestemming; de foute keuze legt het niet uit; het past niet op het scherm.
     await a.hit('#modal [data-ac=motor]'); await a.frames(2)

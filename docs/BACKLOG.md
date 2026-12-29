@@ -12,17 +12,16 @@
 - **#187** · 2 SP · **Schone code, elke sessie** — één stuk refactoren of dode code weg; ook na #54. Grootte van `index.html` in LOG. Vangnet: suite groen. (Christian 28 dec)
 
 ## Top 5 nu
-1. **Bugs #181–#185, #190** bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug, relaxmodus stopt · 2. **#193** RT-toets, af vóór 1 feb · 3. **#176** paramotor, paraglider, delta · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
+1. **Bugs #181–#185** (Boyd) bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug · 2. **#193** RT-toets, af vóór 1 feb · 3. **#176** paramotor, paraglider, delta · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
 
 ## P0 — gaat altijd voor
-- **#189** · 3 SP · **NOTAM's betrouwbaar ophalen: eerst, sessie 29 dec** — 28 dec twee keer HTTP 403 bij het token en veel overgeslagen uren: één verversing in 20 uur. Oorzaak zoeken (log van fetch_nms.py), ophalen dat niet van GitHubs planning afhangt, en een melding zodra de lijst ouder is dan 3 uur. Al gedaan: na 6 uur zegt de app niet meer 'geen NOTAM gevonden'. Vangnet: versheidscontrole in Actions, d_notam_status. (Christian 28 dec: hoogste prioriteit)
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
 - **#2** · 2 SP · **Opruimronde (terugkerend, direct na elke AIRAC-wissel)** — ongebruikte tools en workflows, `?sonde=oud`, `?bediening=oud`, `?v=`-varianten, dode code, oude docs/wip-branches weg; BACKLOG/CLAUDE.md inkorten, LOG per maand archiveren. Suite groen vóór live. (Christian 2 dec)
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
 
 ## P1 — nu
 - **#54** · 6 SP · **Refactor: ES-modules, rest** — `index.html` (670 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Klaar: rekenwerk, regels, vliegsimulatie, kaartbediening en de hele weergave. *Claim: claude_boyd.* Open: ui (stap 8). Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
-- **#193** · 5 SP · **RT-blokken: volledige toets, af vóór 1 feb** — voorwaarde voor delen met de RT-groep. Elk gebied en elke RT-tekst (roepnaam, frequentie, tijden, squawk, oproep, klaring, teruglezen) naast de AIP én de RT-syllabus; bij twijfel wint de AIP. Ook nieuw: eerst contact maken, dan pas het hele bericht. Aanpak en grenzen: `docs/RT-157.md`. Vangnet: toetslijst per gebied, d_rt_advice, d_rt_info, d_rt_notice, d_rmz_call, d_vrp. (Christian 29 dec)
+- **#193** · 3 SP · **RT-blokken: volledige toets, rest; af vóór 1 feb** — voorwaarde voor delen met de RT-groep. Klaar: eenheden, frequenties en tijden naast ENR 2.1/2.2, en eerst contact maken. Open: elke zin (oproep, klaring, teruglezen) naast de RT-syllabus; die staat in het claude.ai-project, dus alleen in een sessie die daarbij kan. Bij twijfel wint de AIP. Aanpak: `docs/RT-157.md`. Vangnet: d_rt_contact, d_rt_advice, d_rt_info, d_rmz_call. (Christian 29 dec)
 ### Bugs
 - **#188** · 3 SP · **NOTAM-koppeling: verkeerd gebied en gemiste CTR** — issue 242 (vóór 4 jan: EHR66 staat er als 'excluded', het echte gebied ontbreekt) en issue 243 (vóór 1 feb: CTR Eindhoven opgeschort, Q-code QA valt weg). Vangnet: tests op beide NOTAM-teksten. (projectenhub 28 dec)
 - **#181** · 2 SP · **Nog steeds bruine strepen in de kaart** — op volle scherpte bij Venlo gezien: Antenne Venlo is een haardunne rood-witte lijn (6× hoogte, ware breedte ×3–9), van ver een bruinige streep, vaak zonder naam in beeld. Tweede, zwakkere verdachte: de staande hoeklijnen van de TMZ. Richting: mast herkenbaar dikker, samen met #182. Vangnet: minimale breedte in pixels op Venlo. (Christian 28 dec: Antenne en Windpark Venlo e.a.)
@@ -30,7 +29,6 @@
 - **#183** · 1 SP · **Missiedoel lijkt vóór de propeller te zitten** — het doel hoort achter het toestel te vallen. Nabootsen in de vliegmodus; verdacht: tekenvolgorde van lichtbundel, punt en ring, en het label (HTML, ligt altijd bovenop). Vangnet: pixeltest met het doel recht achter het toestel, per toestel. (Christian 28 dec)
 - **#184** · 0,5 SP · **Sombrero: oude stand wissen** — hij verscheen bij pannen en zoomen, waarschijnlijk in een nog open oude versie; dat is de bug die sinds 27 dec live verholpen is. Rest: een hoed die toen is bewaard (`l3d_sombrero`), komt ook in de nieuwe versie na elke keer laden terug (nagebootst). Eén keer wissen. Vangnet: d_sombrero met een bewaarde oude stand. (Christian 28 dec)
 - **#185** · 1 SP · **Camera tijdens het vliegen: zoom veert niet terug, draaien wel** — nooit gefixt; 28 dec opnieuw gemeld. Alleen `camYaw` en `CAM.pitch` veren terug (`index.html`, regel met `REL_T>1500`), `CAM.dist` niet. Let op: `REL_T` wordt alleen bij `pointerup` gezet; zet hem ook bij Shift/Ctrl+scrollen, anders veert het wiel meteen terug. Vangnet: test op beginstand na draaien, kantelen, knijpen én wiel, plus d_zoom_desktop en d_cam_no_jump. (Christian 28 dec)
-- **#190** · 1 SP · **Relaxmodus mag nooit stoppen** — nu pauzeert hij zonder dat je ziet waarom: `setRelax` verbergt `#banner`, maar `startLoop` en `loopStep` zetten nog `PAUSED` (te laag, geen ruimte, geen kunstvlucht in CTR/TMA). In relax: looping altijd laten doorgaan, geen enkele automatische pauze; alleen de speler pauzeert. Loop elke `PAUSED=true` na. Vangnet: in relax door CTR, NOTAM, obstakel en zweefveld vliegen met loopings → nooit pauze. (Christian 28 dec)
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
 
@@ -68,7 +66,7 @@
 - **#46** · 1 SP · **NOTAM-laag: rest** — standaard aan sinds 22 dec (productie-API). Open: obstakels (gat #105). Vangnet: d_notam_layer, d_notam_sched, d_route_notams.
 
 ### Epic — over de grens: delen van België en Duitsland (Christian 29 dec)
-*Start zodra Nederland 'af' is: #188, #189 en de bugs weg, #176 klaar, en een sessie levert vooral polijstwerk op. Claude meldt dat moment. Alleen delen langs de grens, niet de hele landen.*
+*Start zodra Nederland 'af' is: #188 en de bugs weg, #176 klaar, en een sessie levert vooral polijstwerk op. Claude meldt dat moment. Alleen delen langs de grens, niet de hele landen.*
 - **#191** · 2 SP · **BE/DE: bronnen en regels uitzoeken** — mag eerder, als vulwerk. Per land: officiële AIP-bron (skeyes, DFS), mogen we de data publiceren, in welk formaat, en welke VFR-regels wijken af van NL. openAIP alleen als controle. Uitkomst: ja/nee per land in KENNIS. (Christian 29 dec)
 - **#192** · 8 SP · **BE/DE: eerste proefstrook = Niederrhein** — na #191, dus eerst de Duitse bron en regels. Luchtruim rond Niederrhein met landschap, labels en de Duitse regels; let op de TMZ (KENNIS, nog te verifiëren). Daarna pas meer stroken inschatten. Pagina < 2 MB en 30 fps blijven gelden. Vangnet: bronvergelijking zoals aip_check, inNL-tests, d_smooth_flight. (Christian 29 dec)
 
