@@ -3,11 +3,10 @@
 *Bijgewerkt: 28 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
-- **main (27 dec, 03:30 UTC, PR 230)**: consistentieronde (#178), opruimen (#177), 'Over' (#37), teller (#39), NOTAM-status en ophalen elk uur (#180), obstakels als model (#179). Terug: `release/2026-12-27` (36dbcc2).
+- **main (29 dec, 03:23 UTC, PR 247)**: waarschuwingen korter, gebied licht op, boekje met AIP-vindplaats, NOTAM-terugvaltekst na 6 uur (PR 245); dag en nacht (244, Boyd); modules #54 (227, 234, 237–239, 241, Boyd). Terug: `release/2026-12-28` (47e8a81).
 
 ## Onderweg
-- **develop loopt voor op main**: PR 227, 234, 237, 238, 239, 241 (Boyd, #54: modules) en 244 (dag en nacht). Gaat mee met de volgende live-gang.
-- **Meldingen korter** (Christian 28 dec): PR van `claude/melding-korter`, gaat na groen meteen live.
+- develop en main hebben dezelfde code. #54: rest van de ui bij claude_boyd.
 
 ## ❗ Wacht op Christian
 - Terlet nog schokkerig (`?fps=1&missie=terlet`)? Op de A55: bomen bij ×30 (#158), doelcirkel bij Reusel (#159).
