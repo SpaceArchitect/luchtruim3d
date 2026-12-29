@@ -3240,7 +3240,8 @@ async def d_daily(a):  # BACKLOG P2-D (Christian 23 nov): dagelijkse uitdaging: 
         if m.get('day'): break
     ok(m.get('day') == await a.ev('()=>window.__vfr.daySeed()'), f'geen dagopdracht gestart: {m.get("id")}')
     legs = m['legs']
-    reach = '()=>{const v=window.__vfr,g=v.GOAL;Object.assign(v.PLANE,{x:g.x+.5,n:g.n,alt:1000});v.FAILS.clear();v.CLR.clear();for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident);v.NOTICE="";v.PAUSED=false;v.hudTick()}'
+    # 30 dec: de dagopdracht eindigde in CTR Eelde en de test sprong daar zonder klaring heen → rood vanaf middernacht. Deze test gaat over reeks en delen, dus: klaring voor de plek van het doel
+    reach = '()=>{const v=window.__vfr,g=v.GOAL;Object.assign(v.PLANE,{x:g.x+.5,n:g.n,alt:1000});v.FAILS.clear();v.CLR.clear();for(const f of v.featsAt(g.x+.5,g.n))v.CLR.add(f.ident);for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add("HG"+h.ident);v.NOTICE="";v.PAUSED=false;v.hudTick()}'
     for _ in range(4):
         if not await a.v('v.GOAL'): break
         await a.ev(reach); await a.frames(2)
