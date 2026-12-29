@@ -10,6 +10,12 @@
 - **Risico's:** fout in data (AIRAC zichtbaar, meldroute, correctie/uitzetten, wijzigingslog), overbelofte, privacy (alleen eigen groepen met akkoord beheer, clubmail via bestuur in BCC, GitHub-issues zijn openbaar), overbelasting (één actie per week).
 - **Weekritme:** vrijdag zet Claude 1–3 dingen klaar op de pagina, Christian klikt in het weekend, goedgekeurde berichten als Gmail-concept.
 
+### Planning (29 dec, Christian: 'help me met de PR')
+- **Klaar:** drie Gmail-concepten (RT-coördinator, clubbestuur, CVZ) en twee WhatsApp-teksten (RT-groep, club-app). Christian verstuurt.
+- **11 jan** RT-groep · **18 jan** reacties verwerken, voorstel clubavond in maart · **8 feb** club-app en CVZ-agendapunt · **23 feb** CVZ-demo.
+- **Vóór 11 jan:** #189, #188 en de bugs #181–#185 en #190 opgelost. Niet gehaald? Dan schuift de RT-groep op.
+- vfr3d.nl weet al van ons project (12 dec); bericht (e) hieronder is niet meer nodig.
+
 ### Stand fase 0 (25 dec)
 - **Klaar:** disclaimer altijd zichtbaar · bron en AIRAC bij elke uitleg · 'Feedback of klopt iets niet?' in ⚙ · les-link voor instructeurs · AIP-toets per AIRAC (ook door een losse controleur).
 - **Nog open vóór fase 1:** fouten melden zonder GitHub-account (#36) · check door 1 of 2 instructeurs · tekst 'wat het niet is'.

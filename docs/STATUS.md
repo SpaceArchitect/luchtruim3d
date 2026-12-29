@@ -18,7 +18,7 @@
 **Eerst #189 (P0, Christian): NOTAM's worden niet betrouwbaar opgehaald.** Dan #188 vóór 4 jan (NOTAM's, issue 242/243). Elke sessie ook #186 (schone UI) en #187 (schone code). Issue 240 nog verwerken.
 Eerst de bugs #181 (bruine strepen), #182 (te hoge torens), #183 (missiedoel vóór de propeller), #184 (sombrero), #185 (zoom veert niet terug; opnieuw gemeld, nooit gefixt) en #190 (relaxmodus stopt zonder melding), daarna stories uit de top 5 in BACKLOG tot de sessie op 25 SP zit (Christian 28 dec).
 
-**Daarna, als NL af is: delen van België en Duitsland (#191, #192, Christian 29 dec).** Nu nog niet; meld het moment.
+**Daarna, als NL af is: delen van België en Duitsland (#191, #192), te beginnen met Niederrhein (Christian 29 dec).** Nu nog niet; meld het moment.
 
 ## Werkwijze
 - Werkbranch → PR naar develop (testpoort ±50 min) → mergen bij groen → `release/<datum>` → PR develop→main (geen tweede testronde, #147). Concept-PR's draaien geen testpoort.

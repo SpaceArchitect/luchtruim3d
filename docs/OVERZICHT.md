@@ -15,7 +15,7 @@
 - **Zes bugs van jou (28 dec)**: bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug, relaxmodus stopt na een looping
 
 ## Later, als Nederland af is
-- **Delen van België en Duitsland** (#191, #192): eerst bronnen en regels uitzoeken, dan één proefstrook langs de grens. Claude meldt wanneer het zover is
+- **Delen van België en Duitsland** (#191, #192): eerst bronnen en regels uitzoeken, dan als eerste Niederrhein. Claude meldt wanneer het zover is
 
 ## Wacht op jou
 - **[Terlet](https://luchtruim3d.nl/?fps=1&missie=terlet)**: nog schokkerig? Stuur een schermafbeelding van de cijfers
