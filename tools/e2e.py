@@ -670,12 +670,34 @@ async def d_banner_rmz(a):
         txt = await a.ev('()=>document.querySelector("#banner .head")?.innerText||""')
         if 'RMZ' in txt: hit = txt; break
     ok(hit is not None, 'RMZ niet actief op gekozen tijd (geen test mogelijk)')
-    ico = await a.ev("()=>[...document.querySelectorAll('#banner .head svg.ic')].some(e=>/^\\s*Dutch MIL Info 132\\.350/.test((e.nextSibling||{}).textContent||'')&&e.getBoundingClientRect().width>8)")  # #81: lijn-icoon in plaats van het radio-emoji
+    ico = await a.ev("()=>[...document.querySelectorAll('#banner .head svg.ic')].some(e=>/^\\s*Dutch MIL Info 132\\.350/.test((e.closest('b')||{}).textContent||'')&&e.getBoundingClientRect().width>8)")  # #81: lijn-icoon in plaats van het radio-emoji
     ok('Dutch MIL Info 132.350' in hit and ico, f'RMZ-frequentie (met radio-icoon) niet zichtbaar: {hit!r}')
     ok('MHz' not in hit and '▾' not in hit, f'MHz of ▾ in banner: {hit!r}')
     h = await a.ev('()=>{const t=document.querySelector("#banner .head");return [t.scrollHeight,parseFloat(getComputedStyle(t).lineHeight)||18]}')
-    ok(h[0] <= h[1] * 1.6 + 2, f'statusregel niet één regel: {h}')
+    n = 2 if a.form in ('p7', 'se') else 1  # 29 dec (keuze Christian, PR 261): staand mag de statusregel een tweede regel krijgen, nooit een derde
+    ok(h[0] <= (h[1] * 1.6 + 2) * n, f'statusregel hoger dan {n} regel(s): {h}')
     await a.shot('banner_rmz')
+
+async def d_balk_naam(a):  # 29 dec (Boyd, bij PR 260; keuze Christian): boven Amsterdam op 550 ft stond er op een staande telefoon alleen 'Klaring …'. Oorzaak: één regel met '…' aan het eind, en de naam stond achter de labels.
+    # Klasse: op een raster over heel NL staat de gebiedsnaam er voluit en binnen de balk, past elk zichtbaar label, blijft 'als actief verboden' staan, hooguit twee regels, en nooit Klaring én Oproepen naast elkaar. Liggend en desktop: één regel, zoals het was.
+    await a.fly('motor')
+    # letters verschillen per toestel (WebKit op de runner: 29 dec twee keer rood, lokaal groen) → staand op een reeks letterbreedtes, niet op één
+    await a.ev("()=>document.head.appendChild(Object.assign(document.createElement('style'),{id:'lb'}))")
+    async with a.ongetekend():
+        r = await a.ev("""(staand)=>{const v=window.__vfr,b=document.getElementById('banner'),fout=[],Z={};let n=0,twee=0,ctr=0;v.SIM_HOLD=true;v.CUSTOM={dow:2,min:720,hol:false};v.TIMEMODE='custom';v.applyTime();
+          const P=[[4.9,52.37,550],[5.87,52.06,550]];for(let lo=3.5;lo<7.2;lo+=.2)for(let la=50.8;la<53.5;la+=.15)for(const alt of [550,3000])P.push([lo,la,alt]);
+          for(const ls of staand?[0,.5,.9,1.25]:[0])for(const [lo,la,alt] of P){document.getElementById('lb').textContent='.banner *{letter-spacing:'+ls+'px!important}';if(!ls)document.getElementById('lb').textContent='';b.__last='';const [x,q]=v.proj(lo,la);Object.assign(v.PLANE,{x,n:q,alt,hdg:200,bank:0,pitch:0,vs:0});v.NOTICE='';v.PAUSED=true;v.CLR.clear();v.GOAL=null;v.TASK='';v.hudTick();
+            const h=b.querySelector('.head');if(!v.INSIDE.length||!h||!h.offsetHeight)continue;n++;const w=ls+'px '+lo.toFixed(2)+','+la.toFixed(2)+' '+alt+' ft: '+h.innerText.replace(/\\s+/g,' '),B=h.getBoundingClientRect(),N=h.querySelector('.hn').getBoundingClientRect();
+            const kn=[...h.querySelectorAll('[data-rt^=open]')];if(kn.length>1)fout.push('twee knoppen '+w);if(/CTR/.test(h.textContent)&&kn.length)ctr++;
+            if(!staand){if(B.height>34)fout.push('hoger dan één regel '+w);continue;}
+            if(!N.width||N.right>B.right+1||N.bottom>B.bottom+1)fout.push('naam niet voluit '+w);
+            if(/ALS ACTIEF/.test(h.textContent)&&!/ALS ACTIEF VERBODEN/.test(h.innerText))fout.push('verbod weg '+w);
+            for(const e of h.children){const q=e.getBoundingClientRect();if(q.width&&q.right>B.right+1)fout.push('label afgekapt '+w);}
+            if(B.height>66)fout.push('meer dan twee regels '+Math.round(B.height)+' '+w);if(B.height>34)twee++;}
+          v.SIM_HOLD=false;return {n,twee,ctr,k:fout.length,fout:fout.slice(0,6)}}""", a.form in ('p7', 'se'))
+    ok(r['n'] > 150 and r['ctr'] > 5, f'te weinig plekken gemeten: {r}'); ok(not r['k'], f"{r['k']} fout van {r['n']}: {r['fout']}")
+    if a.form in ('p7', 'se'): ok(0 < r['twee'] < r['n'] * .35, f'tweede regel hoort de uitzondering te zijn: {r}')
+EXTRA_DET.append(('statusregel: gebiedsnaam altijd voluit (PR 261)', d_balk_naam))
 
 async def d_refused(a):
     await a.hit('#modal [data-ac=motor]')
@@ -4277,7 +4299,7 @@ async def d_uitleg_klopt(a):  # UX-ronde 24 dec (A2, B2, C2): de Eerste vlucht z
         await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}")
         async with a.ongetekend():
             for woord, veld, teken in ((('rechts', 'hdg', 1), ('links', 'hdg', -1)) if ac != 'balloon' else ()) + (('Klim', 'alt', 1), ('Daal', 'alt', -1)):
-                i = await a.ev("(w)=>{const v=window.__vfr;for(let i=0;i<5;i++){v.EV.i=i;v.evTaak();if(v.TASK.includes(w))return i}return -1}", woord); t = await a.v('v.TASK')
+                i, t = await a.ev("(w)=>{const v=window.__vfr;for(let i=0;i<5;i++){v.EV.i=i;v.evTaak();if(v.TASK.includes(w))return [i,v.TASK]}return [-1,v.TASK]}", woord)  # tekst in dezelfde aanroep: de app speelt door, en is 'daal terug' al gehaald, dan staat een beeld later de volgende oefening er (testpoort se 29 dec)
                 pijl = next((q for q in '←→↑↓' if q in t.split('(')[-1]), None); ok(i >= 0 and pijl, f'{ac}: geen toets genoemd bij {woord}: {t}')
                 k = {'←': 'ArrowLeft', '→': 'ArrowRight', '↑': 'ArrowUp', '↓': 'ArrowDown'}[pijl]; v0 = await a.v(f'v.PLANE.{veld}')
                 await a.ev("()=>{Object.assign(window.__vfr.PLANE,{vs:0,heat:0})}"); v0 = await a.v(f'v.PLANE.{veld}')  # ballon: geen restwarmte van de vorige oefening
@@ -5087,6 +5109,7 @@ async def d_notam_sched(a):  # #46 (22 dec): schema (regel D) van een NOTAM. Kla
 
 async def d_udp_chip(a):  # #81 (Christian 21 dec, A55): de hoogtechip kapte 'buiten UDP ⓘ' af tot 'buiten U…'. Klasse: het tikbare UDP-woord staat er op elke vorm helemaal, met een doel ≥ 24 px, en tikken geeft de uitleg.
     await a.fly('glider'); await a.ev("()=>{const v=window.__vfr;v.CUSTOM={dow:2,min:23*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=true;v.hudTick()}"); await a.frames(4)
+    w = await a.ev("()=>{const L=document.getElementById('loc'),A=L.querySelector('.acsw'),e=L.querySelector('.udpx');if(!A||!e)return null;const p=A.getBoundingClientRect(),q=e.getBoundingClientRect();return Math.round(Math.min(p.right-q.left,q.right-p.left,p.bottom-q.top,q.bottom-p.top)*10)/10}"); ok(w is not None and w <= -2, f"'buiten daglicht' valt over of tegen de toestelknop (overlap {w} px, moet ≤ -2)")  # schermfoto Christian 28 dec (A55, 22:00): de knop steekt met een negatieve marge uit zijn regel, over de tweede regel heen
     r = await a.ev("()=>{const e=document.querySelector('#loc .udpx'),L=document.getElementById('loc').getBoundingClientRect();if(!e)return null;const q=e.getBoundingClientRect();return [q.left>=L.left-1&&q.right<=L.right+1&&q.top>=L.top-1&&q.bottom<=L.bottom+1,q.height,e.textContent,L.height,L.right<=innerWidth]}")
     ok(r and r[0] and r[1] >= 14 and 'daglicht' in r[2] and r[3] < 90 and r[4], f"'buiten UDP' afgekapt in de hoogtechip: {r}"); await a.shot('udp_chip')
 
