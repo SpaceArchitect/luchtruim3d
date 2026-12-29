@@ -637,3 +637,4 @@ Oudere geschiedenis: claude.ai-project `claude/03-beslissingen-log.md` en `claud
 - 29 dec (Christian, in een chat): #185 opnieuw gemeld, hij dacht dat het gefixt was. Nagekeken: er is nooit een fix geweest. Sinds 13 nov (9a51e3d) veren alleen draaien en kantelen terug.
 - 29 dec (Christian, in een chat): volgende sessie: na de NOTAM's en de bugs doorgaan met stories tot 25 SP.
 - 29 dec (Christian, een speler in de relaxmodus): liggend 'lelijk' → #186; stopte steeds na een looping → #190. Nagebootst op p7l in CTR Eindhoven: `PAUSED` aan met 'Geen ruimte voor een looping' of 'Te laag', banner onzichtbaar; buiten de CTR gaat hij door. Nog niet opgelost; analyse en vangnet staan bij #190. Besluit Christian: in relax stopt hij helemaal niet.
+- 29 dec (Christian, zelfde speler): er staat te veel informatie op het scherm; alle luchtruim verbergen was 'een goed begin'. Dus ook zonder luchtruim is het nog te vol → #186, liggend vliegen eerst.
