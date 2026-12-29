@@ -12,8 +12,8 @@
 
 ### Planning (29 dec, Christian: 'help me met de PR')
 - **Klaar:** drie Gmail-concepten (RT-coördinator, clubbestuur, CVZ) en twee WhatsApp-teksten (RT-groep, club-app). Christian verstuurt.
-- **11 jan** RT-groep · **18 jan** reacties verwerken, voorstel clubavond in maart · **8 feb** club-app en CVZ-agendapunt · **23 feb** CVZ-demo.
-- **Vóór 11 jan:** #189, #188 en de bugs #181–#185 en #190 opgelost. Niet gehaald? Dan schuift de RT-groep op.
+- **18 jan** voorstel clubavond in maart · **1 feb** RT-groep (na de examens van 13 en 29 jan) · **8 feb** reacties verwerken, CVZ-agendapunt · **15 feb** club-app · **23 feb** CVZ-demo.
+- **Vóór 1 feb:** #189, #188 en de bugs #181–#185 en #190 opgelost. Niet gehaald? Dan schuift de RT-groep op.
 - vfr3d.nl weet al van ons project (12 dec); bericht (e) hieronder is niet meer nodig.
 
 ### Stand fase 0 (25 dec)
