@@ -4435,6 +4435,20 @@ async def d_review_24dec(a):  # losse review PR 213: vijf klassen die groene tes
         await a.ev("()=>document.activeElement.blur()"); await a.hit('#btnPanel'); await a.pg.keyboard.press('ArrowLeft'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), '(3) sturen achter een open menu neemt de waarschuwing weg')
 EXTRA_DET.append(('punten uit de losse review (24 dec)', d_review_24dec))
 
+async def d_relax_nooit_pauze(a):  # #190 (Christian 28 dec, een speler): de relaxmodus stopte steeds na een looping. Oorzaak: setRelax verbergt de melding, maar startLoop en loopStep zetten nog PAUSED.
+    # Klasse: élke automatische pauze. Kris kras door CTR, verboden gebied, NOTAM, obstakel, zweefveld en laag bij de grond, met loopings; alleen de speler mag pauzeren.
+    await a.fly('glider'); await a.hit('#btnPause'); await a.frames(2)
+    async with a.ongetekend():
+        r = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,uit=[];v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;
+          /* 1. een open melding toen de speler relax koos: ook die houdt hem niet tegen */
+          v.PAUSED=false;v.NOTICE=v.gebiedMeld(v.LAYERS.find(q=>q.ident==='EHP29'),'Over 2 km');v.PAUSED=true;v.setRelax(true);if(v.PAUSED)uit.push('open melding blijft pauzeren');v.PAUSED=false;
+          const f=i=>v.LAYERS.find(q=>q.ident===i).lp,pr=q=>q.isVector3?[q.x,-q.z]:q,ob=v.OB[0],hg=v.HG.find(q=>q.typ==='gld'),nt=v.NOTAM.list.find(m=>m.xy),plek=[['CTR Eindhoven',f('EHEH')],['EHP29',f('EHP29')],['TMA Schiphol',f('EHAM1')],['obstakel',[ob.x,ob.n]],['zweefveld',[hg.x,hg.n]]];if(nt)plek.push(['NOTAM',nt.xy]);
+          let loops=0;for(const [naam,p] of plek)for(const alt of [250,900,1450,2600]){Object.assign(P,{x:p[0]-2,n:p[1],alt,hdg:90,bank:0,pitch:0});v.WARNED.clear();v.NOTICE='';v.PAUSED=false;
+            for(let i=0;i<140;i++){if(i%45===5){v.startLoop();if(v.PAUSED){uit.push(naam+' '+alt+' ft, looping: '+v.NOTICE.slice(0,60));v.PAUSED=false;v.NOTICE=''}if(v.dbg.LOOP||v.LOOP)loops++}v.sim(.1);v.hudTick();if(v.PAUSED){uit.push(naam+' '+alt+' ft: '+v.NOTICE.slice(0,60));v.PAUSED=false;v.NOTICE=''}}}
+          v.setRelax(false);v.SIM_HOLD=false;return {uit:[...new Set(uit)].slice(0,8),loops,n:plek.length}}""")
+    ok(not r['uit'], f"relaxmodus pauzeert uit zichzelf: {r['uit']}"); ok(r['loops'] >= r['n'] * 8, f'te weinig loopings begonnen om iets te bewijzen: {r}')
+EXTRA_DET.append(('relaxmodus stopt nooit vanzelf (#190)', d_relax_nooit_pauze))
+
 async def d_geen_intl_in_vlucht(a):  # Christian 24 dec: 'bij Terlet wat schokkerig'. Oorzaak: elke hudTick een nieuwe Intl.DateTimeFormat + zonsberekening (UDP), op 'nu'-tijd nog vaker; de suite staat op een vaste tijd en zag het niet.
     # Klasse: duur opzetwerk van de browser (Intl, nieuwe canvas, JSON van localStorage) hoort niet in elk beeld, ook niet op de echte klok, met een UDP-gebied in de buurt.
     await a.fly('glider')
