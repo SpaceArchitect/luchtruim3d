@@ -12,7 +12,7 @@
 
 ## Als eerste aan de beurt
 - **NOTAM's betrouwbaar ophalen** (#189, hoogste prioriteit): op 28 dec was de lijst 20 uur oud
-- **Vijf bugs van jou (28 dec)**: bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug
+- **Zes bugs van jou (28 dec)**: bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug, relaxmodus stopt na een looping
 
 ## Wacht op jou
 - **[Terlet](https://luchtruim3d.nl/?fps=1&missie=terlet)**: nog schokkerig? Stuur een schermafbeelding van de cijfers
