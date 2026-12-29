@@ -393,10 +393,10 @@
 "app/tijd":"./js/tijd.js?v=9aee5662",
 "app/aip":"./js/aip.js?v=099a23eb",
 "app/missies":"./js/missies.js?v=a90881bc",
-"app/notam":"./js/notam.js?v=37706814",
+"app/notam":"./js/notam.js?v=093a1590",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=57af2a9b",
-"app/gebied":"./js/gebied.js?v=819664e9",
+"app/gebied":"./js/gebied.js?v=cfcb07e5",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
@@ -417,9 +417,9 @@
 "app/pdf":"./js/pdf.js?v=6c5ca6d2",
 "app/aiplink":"./js/aiplink.js?v=a9fcecd6",
 "app/doorsnede":"./js/doorsnede.js?v=a7e3ba6c",
-"app/route":"./js/route.js?v=efc5861a",
+"app/route":"./js/route.js?v=952c97e2",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
-"app/meldingen":"./js/meldingen.js?v=26b1dad4",
+"app/meldingen":"./js/meldingen.js?v=703fc561",
 "app/sonde":"./js/sonde.js?v=c5d308ca",
 "app/planner":"./js/planner.js?v=6a7e62cc",
 "app/opdracht":"./js/opdracht.js?v=833a534d",
@@ -538,7 +538,7 @@ import {LON0,LAT0,KX,KY,FT,proj,BBOX,gx0,gn0,gx1,gn1,decode,area,clipBox,insideR
 import {DAYS,zetKlok,localTime,perMinuut,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive} from 'app/tijd';
 import {AIPINFO,HRS_TXT,TMA_WK,tmaWk,TMZ_OFF,LE_APP,LE_HRS,LE_MIL,isInfo,MIL_ATC,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
 import {MISSIONS} from 'app/missies';
-import {ntSched} from 'app/notam';
+import {ntSched,ntUur,ntNu} from 'app/notam';
 import {pgEncode,pgDecode,SET_IDS,SET_K} from 'app/voortgangscode';
 import {contains,MEM,memTxt,isMil,typeKey,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu,rTxt,VFR_BAN,rmzLive} from 'app/regels';
 import {VFR_TA,vfrLvl,fmtAlt,waarschuwing,rtButton,laagDoe,betekenis,laagNaam,rij,blok,GK,overKm,tc,rtLine,unitS,HGT,hgPag,hgWanneer,terreinBlok,obBlok} from 'app/gebied';
@@ -1007,7 +1007,7 @@ const hgItem=h=>{if(h.nt)return `<div class="item" style="border-left-color:#D55
 function showInfo(fs,hs=[],tapped=false,hgTop=false){
   const box=$('info');box.classList.remove('mini');/* Christian 28 nov: sonde-lade 'mini' uit de kaart bleef staan → in de vliegmodus alleen ✕ zichtbaar */box.scrollTop=0;box.innerHTML='<button class="close">✕</button><div class="note">'+(tapped&&fs.length+hs.length>1?'Aangetikt, daaronder de rest langs de kijklijn (hoog → laag):':'Langs deze kijklijn, van hoog naar laag:')+'</div>'+(F=>hgTop||!F.length||!tapped?hs.map(hgItem).join('')+F.join(''):F[0]+hs.map(hgItem).join('')+F.slice(1).join(''))(fs.map(f=>`<div class="item" style="border-left-color:${f.color}"><h4>${f.name}</h4>
   <div class="lim">${f.layer}${f.cls?' · klasse '+f.cls:''} · ${f.loTxt} – ${f.hiTxt}</div>
-  <p>${(()=>{const t=MEM[f.ident]?memTxt(f.ident):TYPE_TXT[typeKey(f)]||'',au=aupTxt(f)||(z=>z?z.t[0].toUpperCase()+z.t.slice(1)+'.':'')(['TRA','TSA','R','D'].includes(f.layer)&&ntStatus(f));return au?(/weet deze app niet/.test(t)?t.replace(/Of het nu actief is, weet deze app niet\.\s*/,''):t)+' <b>'+au+'</b>':t;})()}</p>${CLS_TXT[f.cls]&&['CTR','TMA','CTA'].includes(f.layer)?`<p>${CLS_TXT[f.cls]}</p>`:''}${aipP(f)}</div>`))+'<p class="note">Vereenvoudigd. Controleer altijd de AIP en NOTAMs.</p>';
+  <p>${(()=>{const t=MEM[f.ident]?memTxt(f.ident):TYPE_TXT[typeKey(f)]||'',au=aupTxt(f)||(z=>z?z.t[0].toUpperCase()+z.t.slice(1)+'.':'')(['TRA','TSA','R','D'].concat('CTR').includes(f.layer)&&(q=>q&&{t:q.t+(q.u||'')})(ntStatus(f)));return au?(/weet deze app niet/.test(t)?t.replace(/Of het nu actief is, weet deze app niet\.\s*/,''):t)+' <b>'+au+'</b>':t;})()}</p>${CLS_TXT[f.cls]&&['CTR','TMA','CTA'].includes(f.layer)?`<p>${CLS_TXT[f.cls]}</p>`:''}${aipP(f)}</div>`))+'<p class="note">Vereenvoudigd. Controleer altijd de AIP en NOTAMs.</p>';
   lijnVast(box);box.style.display='block';infoBelowHeader();box.querySelector('.close').onclick=closeInfo;}
 
 // ---------- HERKENNINGSPUNTEN (variant C) ----------
@@ -1227,6 +1227,7 @@ function applyTime(){const t=localTime();const wk=t.dow>=1&&t.dow<=5&&!t.hol;
   const act={eh:ehOpen,ehoff:!ehOpen,mil:milOpen,miloff:!milOpen};
   let changed=false;
   for(const f of LAYERS){const inf=AIPINFO[f.ident];let a=true;if(inf&&act[inf.hrs]!==undefined&&(f.layer==='CTR'||f.layer==='RMZ'))a=act[inf.hrs];else if(f.layer==='CTR'||f.layer==='RMZ'||f.layer==='ATZ'){const h=hrsActive(inf,t);if(h!==undefined)a=h;}
+    if(!a&&f.ntN&&TIMEMODE==='now'&&f.ntN.some(ntUur))a=true;/* #188: NOTAM met andere openingstijden: de CTR kan nu open zijn, dus klaring vragen (veilige kant) */
     if(f.ident==='EHAATMZG1')a=tmzLow;/* ENR 2.2: TMZ G1 alleen ma–vr 0800–1600 UTC (zomer 0700–1500), niet op HOL */
     /* 23 dec: een R-gebied verdween buiten zijn vaste tijden uit de sonde, de planner en de meldingen, alsof het vrij was. ENR 5.1: 'Activated by NOTAM outside defined period' → het blijft staan; de tekst zegt wat er geldt (rNu). */
     if(f.active!==a){f.active=a;changed=true;}
@@ -1243,6 +1244,7 @@ function applyTime(){const t=localTime();const wk=t.dow>=1&&t.dow<=5&&!t.hol;
   const what=[];what.push(milOpen?'Volkel en Gilze-Rijen CTR: <b>open</b>':'Volkel en Gilze-Rijen CTR: toren dicht → <b>RMZ</b>: eerst Dutch MIL Info 132.350');
   what.push(ehOpen?'Eindhoven en De Peel CTR: <b>open</b>':'Eindhoven en De Peel CTR: toren dicht → <b>RMZ</b>: eerst Dutch MIL Info 132.350');
   {const e=t.min>=18*60&&t.min<22*60,up=sup0322Cls('EHMCC2DU',t);what.push('Lelystad TMA 3–5 en Nieuw Milligen TMA B/C2/E (SUP 03/2022): '+(e?'klasse <b>D</b>, klaring nodig: '+(leOpen(t)?'Lelystad Arrival 134.530':'Lelystad via Dutch MIL 128.355, Nieuw Milligen via Dutch MIL Info 132.350'):'klasse <b>E</b> (18–22 uur D), FIS Dutch MIL Info 132.350'+(up==='D'?'; Nieuw Milligen C2/E boven FL065 blijft <b>D</b>':'')));}/* 5 dec: het D-deel boven FL065 is op werkdagen buiten 18–22 nog D (SUP noot 3) */
+  {const N=TIMEMODE==='now'?LAYERS.filter(f=>f.ntN&&f.ntN.some(ntNu)).map(f=>f.name.replace(/ CTR.*/,'')):[];if(N.length)what.push(`NOTAM voor de CTR van ${[...new Set(N)].join(', ')}: tik die CTR aan`);}/* #188 */
   {const u=udpNow(t);what.push(`Zweef, MLA, MLH en ballon: alleen VFR binnen de UDP, vandaag ${hm(u.from)}–${hm(u.to)} (GEN 2.7, ENR 1.2)${u.inUdp?'':' · <b>nu buiten de UDP</b>'}`);}
   what.push('Transponder (TMZ D) vanaf <b>'+(tmzLow?'1200':'2500')+' ft</b>');
   {const fd=/\d\d:\d\d (.+)$/.exec(t.label);if(fd)what.unshift(`<b>${fd[1][0].toUpperCase()+fd[1].slice(1)}</b>`);}

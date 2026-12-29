@@ -5703,6 +5703,57 @@ async def d_melding_kort(a):  # 28 dec (Christian, Roermond: 'instructies verwar
 EXTRA_DET.append(('waarschuwing kort en gebied licht op', d_melding_kort))
 EXTRA_DET.append(('NOTAM-status in plaats van alleen check NOTAM (#180)', d_notam_status))
 
+async def d_notam_ctr(a):  # #188 (issue 242 en 243, letterlijke NOTAM-teksten). Klassen: (1) gebied dat de NOTAM uitzondert (EXCLUDED/EXCLUDING/EXCEPT, ook een rijtje) krijgt hem niet, en de NOTAM wordt zelf getekend; (2) eigen vorm in de tekst = altijd zelf getekend, ook als hij een gebied noemt;
+    # (3) NOTAM over een CTR of veld (QAC, QFALC, QFAAH) staat bij de CTR met tekst, nooit als cirkel; veld zonder CTR = niets; (4) de CTR verdwijnt nooit: niet bij opgeschort, niet bij gesloten; (5) andere tijden = de CTR telt ook buiten de AIP-tijden, met toren én Dutch MIL Info; (6) alleen op echte tijd en alleen zolang de NOTAM geldt;
+    # (7) build_notam_app.py laat precies deze Q-codes door.
+    import datetime as _dt, importlib.util as _iu
+    sp = _iu.spec_from_file_location('bna', os.path.join(ROOT, 'tools', 'build_notam_app.py')); bna = _iu.module_from_spec(sp); sp.loader.exec_module(bna)
+    def R(nr, q, van, tot, text, ad='EHAA', lo=None, hi=None, c=None, r=None, sched=None):
+        return {'properties': {'coreNOTAMData': {'notam': {'number': nr, 'selectionCode': q, 'type': 'N', 'affectedFir': 'EHAA', 'icaoLocation': ad, 'effectiveStart': van, 'effectiveEnd': tot, 'text': text, 'lowerLimit': lo, 'upperLimit': hi, 'minimumFl': '000', 'maximumFl': '999', 'coordinates': c, 'radius': r, 'schedule': sched}}}}
+    nlr = "TEMPORARY RESTRICTED AREA 'NLR TESTCENTRUM HIGH' ACTIVATED FOR\r\nTEST FLIGHTS WITH UAS.\r\nAREA: 524335N 0055705E - 524119N 0055713E - 524027N 0055549E - \r\n524007N 0055551E - 524000N 0055506E - 524136N 0055309E - 524255N \r\n0055305E BACK TO 524335N 0055705E. RESTRICTED AREA EHR66 (NLR RPAS \r\nTESTCENTRUM LOW) EXCLUDED.\r\nAREA PROHIBITED."
+    ruw = [R('Z0005/26', 'QRTLP', '2027-01-04T07:32:00.000Z', '2027-02-04T15:55:00.000Z', nlr, lo='GND', hi='3500FT AMSL', c='5242N00556E', r='3', sched='MON WED THU SR MINUS15-SS PLUS15'),
+           R('T0001/26', 'QRTCA', '2026-12-28T00:00:00.000Z', '2027-02-04T00:00:00.000Z', 'EHTRA83 ACTIVATED, EXCLUDING RESTRICTED AREAS EHR2A AND EHR66.', lo='GND', hi='3000FT AMSL', c='5200N00530E', r='5'),
+           R('T0002/26', 'QRTCA', '2026-12-28T00:00:00.000Z', '2027-02-04T00:00:00.000Z', 'EHTRA83 AND AREA WI 2NM RADIUS OF 520000N 0053000E ACTIVATED.', lo='GND', hi='3000FT AMSL', c='5200N00530E', r='2'),
+           R('Z0367/26', 'QFALC', '2026-12-21T07:00:00.000Z', '2027-01-01T15:45:00.000Z', 'AD CLOSED.', 'EHVK', c='5139N00542E', r='5'),
+           R('Z0379/26', 'QFAAH', '2027-01-11T06:00:00.000Z', '2027-01-14T22:00:00.000Z', 'AD OPR HRS CHANGED TO:\r\n- MON 1330-2200,\r\n- TUE-THU 1400-2200.', 'EHVK', c='5139N00542E', r='5'),
+           R('Z0374/26', 'QACCD', '2027-02-01T00:00:00.000Z', '2027-04-30T09:00:00.000Z', 'EHEH CTR SUSPENDED, AIRSPACE GND/A015 CLASS G, AIRSPACE A015/A030 CLASS C (EHEH TMA 1).', 'EHEH', c='5127N00522E', r='5'),
+           R('B1445/26', 'QFALC', '2026-12-21T08:00:00.000Z', '2027-03-01T16:00:00.000Z', 'AD CLSD.', 'EHTW', c='5217N00653E', r='5')]
+    ruw += [R('T01%02d/26' % i, q, '2026-12-21T08:00:00.000Z', '2027-03-01T16:00:00.000Z', 'X', 'EHVK') for i, q in enumerate(('QFALT', 'QFAAP', 'QFAHX', 'QAACH', 'QACTT', 'QACCN', 'QOBCE'))]
+    N = bna.build({'pages': [{'data': {'geojson': ruw}}]}, '2026-12-01T00:00:00Z')
+    ok({n['nr'] for n in N} == {'Z0005/26', 'T0001/26', 'T0002/26', 'Z0367/26', 'Z0379/26', 'Z0374/26', 'B1445/26'}, f"build_notam_app: {[n['nr'] for n in N]}")
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    async def op(iso, mode='now'):
+        await a.pg.clock.set_fixed_time(_dt.datetime.fromisoformat(iso + ':00+00:00')); await a.pg.unroute('**/data/nms/**')
+        async def h(rt): await rt.fulfill(status=200, content_type='application/json', body=json.dumps({'opgehaald': iso + ':00Z', 'notams': N}))
+        await a.pg.route('**/data/nms/**', h)
+        return await a.ev("""async([iso,mode])=>{const v=window.__vfr,F=id=>v.LAYERS.find(f=>f.ident===id);v.TIMEMODE=mode;if(mode==='custom')v.CUSTOM={dow:2,min:1200,hol:false};v.applyTime();v.NOTAM.opg=null;v.notamLoad();for(let i=0;i<100&&v.NOTAM.opg!==iso+':00Z';i++)await new Promise(r=>setTimeout(r,50));
+          const rij=id=>{const f=F(id);return {actief:f.active!==false,mil:!!f.viaRmz,rij:v.laagDoe({g:f,o:[]},'motor').filter(q=>q[1]==='Let op').map(q=>q[2]+q[3]).join(' | '),klaring:v.laagDoe({g:f,o:[]},'motor')[0].slice(0,3).join(' '),sonde:v.notamFor(f).replace(/<[^>]+>/g,'')}};
+          return {VK:rij('EHVK'),EH:rij('EHEH'),R66:v.notamFor(F('EHR66')),R2A:v.notamFor(F('EHR2A')),T83:v.notamFor(F('EHTRA83')),getekend:[...v.NOTAM.drawn].sort(),opg:v.NOTAM.opg}}""", [iso, mode])
+    toe = 'geen antwoord van de toren? Dutch MIL Info 132.350'
+    r = await op('2027-01-04T12:00')  # ma 13:00 lokaal: issue 242
+    ok('Z0005/26' not in r['R66'] and 'T0001/26' not in r['R66'] + r['R2A'] and 'T0001/26' in r['T83'], f"uitgezonderd gebied krijgt de NOTAM toch: {r['R66'][:200]} {r['R2A'][:200]}")
+    ok(r['getekend'] == ['T0002/26', 'Z0005/26'] and 'T0002/26' in r['T83'], f"eigen vorm niet (of veld-NOTAM wel) getekend: {r['getekend']}")
+    r = await op('2026-12-30T13:00')  # wo 14:00 lokaal, Volkel gesloten
+    ok(r['VK']['actief'] and 'cl Klaring nodig' == r['VK']['klaring'] and 'NOTAM Z0367/26 t/m 1 jan: veld gesloten' in r['VK']['rij'] and toe in r['VK']['rij'] and 'AD CLOSED' in r['VK']['sonde'] and '?–?' not in r['VK']['sonde'], f"Volkel gesloten: {r['VK']}")
+    ok(not r['EH']['rij'] and 'Z0374' not in r['EH']['sonde'], f"NOTAM van over een maand al getoond: {r['EH']}")
+    await a.ev("()=>{const v=window.__vfr,f=v.LAYERS.find(q=>q.ident==='EHVK');Object.assign(v.PROBE,{x:f.lp[0],n:f.lp[1],user:true,name:'Volkel'});v.showProbe()}"); await a.frames(3)
+    ok('Z0367/26' in await a.ev("()=>document.getElementById('info').textContent"), 'sonde bij Volkel noemt de NOTAM niet'); await a.shot('notam_ctr_sonde')
+    r = await op('2026-12-30T20:00')  # wo 21:00 lokaal: AIP zegt dicht, veld ook → gewoon RMZ
+    ok(not r['VK']['actief'] and r['VK']['mil'], f"Volkel gesloten, na sluitingstijd geen RMZ: {r['VK']}")
+    r = await op('2027-01-05T13:00')  # di 14:00 lokaal, gewoon open (de NOTAM van 11 jan komt eraan)
+    ok(r['VK']['actief'] and 'Z0367' not in r['VK']['rij'] and 'NOTAM Z0379/26 vanaf 11 jan: andere openingstijden' in r['VK']['rij'] and toe not in r['VK']['rij'], f"Volkel gewoon open: {r['VK']}")
+    r = await op('2027-01-05T19:00'); ok(not r['VK']['actief'] and r['VK']['mil'], f"NOTAM geldt nog niet, toch CTR buiten de AIP-tijden: {r['VK']}")
+    r = await op('2027-01-12T19:00')  # di 20:00 lokaal: AIP dicht, NOTAM open tot 22:00 UTC
+    ok(r['VK']['actief'] and not r['VK']['mil'] and 'cl Klaring nodig' == r['VK']['klaring'] and 'NOTAM Z0379/26 t/m 14 jan: andere openingstijden' in r['VK']['rij'] and toe in r['VK']['rij'], f"Volkel met andere tijden: {r['VK']}")
+    m = await a.ev("()=>{const v=window.__vfr,f=v.LAYERS.find(q=>q.ident==='EHVK');return v.warnText(f,'Over 3 km').replace(/<[^>]+>/g,'')}")
+    ok('Z0379/26' in m and toe in m, f'melding tijdens het vliegen mist de NOTAM: {m[:300]}')
+    r = await op('2027-01-12T19:00', 'custom'); ok(not r['VK']['rij'] and not r['VK']['actief'], f"gekozen tijd: NOTAM van vandaag telt mee: {r['VK']}")
+    r = await op('2027-01-15T19:00'); ok(not r['VK']['actief'] and r['VK']['mil'], f"NOTAM voorbij, CTR blijft buiten de tijden staan: {r['VK']}")
+    r = await op('2027-02-02T12:00')  # Eindhoven opgeschort
+    ok(r['EH']['actief'] and 'cl Klaring nodig' == r['EH']['klaring'] and 'NOTAM Z0374/26 t/m 30 apr: deze CTR is gewijzigd' in r['EH']['rij'] and 'EHEH CTR SUSPENDED' in r['EH']['sonde'], f"Eindhoven opgeschort: {r['EH']}")
+    ok(not re.search(r'(?i)inactief|niet actief|\bvrij\b', json.dumps(r)), 'verboden woord')
+EXTRA_DET.append(('NOTAM bij het goede gebied en bij de CTR (#188)', d_notam_ctr))
+
 async def d_windpark_molens(a):  # #179 (Christian 26 dec, foto Nijmegen: 'bruine lijnen zonder label'; 'als het een windpark is, waarom zie ik geen windmolens?'; 'geen bruine lijnen meer, ieder obstakel een mooie visual met een hoogte erbij').
     # Klassen: (1) punt uit ENR 5.4 zonder model, of nog als streep; (2) model niet op de AIP-hoogte; (3) obstakel zonder label met hoogte, of label weg met de zweefvelden uit; (4) hetzelfde bouwwerk ook nog uit OSM; (5) weg bij Landschap Rustig.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
