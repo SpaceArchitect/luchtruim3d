@@ -4277,7 +4277,7 @@ async def d_uitleg_klopt(a):  # UX-ronde 24 dec (A2, B2, C2): de Eerste vlucht z
         await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}")
         async with a.ongetekend():
             for woord, veld, teken in ((('rechts', 'hdg', 1), ('links', 'hdg', -1)) if ac != 'balloon' else ()) + (('Klim', 'alt', 1), ('Daal', 'alt', -1)):
-                i = await a.ev("(w)=>{const v=window.__vfr;for(let i=0;i<5;i++){v.EV.i=i;v.evTaak();if(v.TASK.includes(w))return i}return -1}", woord); t = await a.v('v.TASK')
+                i, t = await a.ev("(w)=>{const v=window.__vfr;for(let i=0;i<5;i++){v.EV.i=i;v.evTaak();if(v.TASK.includes(w))return [i,v.TASK]}return [-1,v.TASK]}", woord)  # tekst in dezelfde aanroep: de app speelt door, en is 'daal terug' al gehaald, dan staat een beeld later de volgende oefening er (testpoort se 29 dec)
                 pijl = next((q for q in '←→↑↓' if q in t.split('(')[-1]), None); ok(i >= 0 and pijl, f'{ac}: geen toets genoemd bij {woord}: {t}')
                 k = {'←': 'ArrowLeft', '→': 'ArrowRight', '↑': 'ArrowUp', '↓': 'ArrowDown'}[pijl]; v0 = await a.v(f'v.PLANE.{veld}')
                 await a.ev("()=>{Object.assign(window.__vfr.PLANE,{vs:0,heat:0})}"); v0 = await a.v(f'v.PLANE.{veld}')  # ballon: geen restwarmte van de vorige oefening
