@@ -5087,6 +5087,7 @@ async def d_notam_sched(a):  # #46 (22 dec): schema (regel D) van een NOTAM. Kla
 
 async def d_udp_chip(a):  # #81 (Christian 21 dec, A55): de hoogtechip kapte 'buiten UDP ⓘ' af tot 'buiten U…'. Klasse: het tikbare UDP-woord staat er op elke vorm helemaal, met een doel ≥ 24 px, en tikken geeft de uitleg.
     await a.fly('glider'); await a.ev("()=>{const v=window.__vfr;v.CUSTOM={dow:2,min:23*60,hol:false};v.TIMEMODE='custom';v.applyTime();v.NOTICE='';v.PAUSED=true;v.hudTick()}"); await a.frames(4)
+    w = await a.ev("()=>{const L=document.getElementById('loc'),A=L.querySelector('.acsw'),e=L.querySelector('.udpx');if(!A||!e)return null;const p=A.getBoundingClientRect(),q=e.getBoundingClientRect();return Math.round(Math.min(p.right-q.left,q.right-p.left,p.bottom-q.top,q.bottom-p.top)*10)/10}"); ok(w is not None and w <= -2, f"'buiten daglicht' valt over of tegen de toestelknop (overlap {w} px, moet ≤ -2)")  # schermfoto Christian 28 dec (A55, 22:00): de knop steekt met een negatieve marge uit zijn regel, over de tweede regel heen
     r = await a.ev("()=>{const e=document.querySelector('#loc .udpx'),L=document.getElementById('loc').getBoundingClientRect();if(!e)return null;const q=e.getBoundingClientRect();return [q.left>=L.left-1&&q.right<=L.right+1&&q.top>=L.top-1&&q.bottom<=L.bottom+1,q.height,e.textContent,L.height,L.right<=innerWidth]}")
     ok(r and r[0] and r[1] >= 14 and 'daglicht' in r[2] and r[3] < 90 and r[4], f"'buiten UDP' afgekapt in de hoogtechip: {r}"); await a.shot('udp_chip')
 
