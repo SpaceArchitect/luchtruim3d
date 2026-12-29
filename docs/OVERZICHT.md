@@ -13,9 +13,12 @@
 - Terug naar de vorige versie kan met `release/2026-12-27`
 
 ## Als eerste aan de beurt
+- **NOTAM's betrouwbaar ophalen** (#189, hoogste prioriteit): op 28 dec was de lijst 20 uur oud
 - **Vijf bugs van jou (28 dec)**: bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug
 
 ## Klaar, gaat mee met de volgende live-gang
+- **Kortere waarschuwingen**: geen uitleg over knoppen, 'buiten daglicht' één keer, het gebied licht op
+- **Dag en nacht** met zon, maan en sterren op de klok
 - **Opgeruimde code** (Boyd, PR 227 en 234): je ziet geen verschil
 
 ## Wacht op jou
