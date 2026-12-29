@@ -5,10 +5,10 @@ name: docs-check
 on:
   pull_request:
     branches: [develop, main]
-    paths: ['docs/**', '*.md', 'tools/check_*.py', 'tools/test_check_*.py', 'tools/bugregister.*', '.github/workflows/docs-check.yml']
+    paths: ['docs/**', '*.md', 'tools/check_*.py', 'tools/test_check_*.py', 'tools/bugregister.*', 'tools/nms_vers.py', 'tools/fetch_nms.py', '.github/workflows/docs-check.yml']
   push:
     branches: [develop, main]
-    paths: ['docs/**', '*.md', 'tools/check_*.py', 'tools/test_check_*.py', 'tools/bugregister.*', '.github/workflows/docs-check.yml']
+    paths: ['docs/**', '*.md', 'tools/check_*.py', 'tools/test_check_*.py', 'tools/bugregister.*', 'tools/nms_vers.py', 'tools/fetch_nms.py', '.github/workflows/docs-check.yml']
 permissions:
   contents: read
 jobs:
@@ -20,3 +20,4 @@ jobs:
       - run: python3 tools/test_check_docs.py
       - run: python3 tools/check_docs.py           # de echte docs (incl. BACKLOG)
       - run: python3 tools/bugregister.py          # elke bug-regel in LOG heeft een test of een bekend gat
+      - run: python3 tools/nms_vers.py --test       # #189: versheid van de NOTAM-lijst en opnieuw proberen na HTTP 403

@@ -22,15 +22,19 @@ def call(url, data=None, headers=None, tries=4):
             print('fout', type(e).__name__); time.sleep(30)
     return 0, b''
 
-def token():
+def token(tries=3, wacht=190):
+    """#189: op 21 en 28 dec gaf de server een paar keer HTTP 403 met een webpagina, een uur later weer 200. Dus niet meteen opgeven (limiet: 1 vraag per 3 minuten)."""
     if not (ID and SECRET): sys.exit('secrets NMS_CLIENT_ID/NMS_CLIENT_SECRET ontbreken')
     auth = base64.b64encode(f'{ID}:{SECRET}'.encode()).decode()
-    code, body = call(H + '/v1/auth/token', data=b'grant_type=client_credentials', headers={'Authorization': 'Basic ' + auth, 'Content-Type': 'application/x-www-form-urlencoded'})
-    print('token: HTTP', code)
-    try: t = json.loads(body or b'{}').get('access_token')
-    except ValueError: t = None  # 28 dec: HTTP 403 met een webpagina in plaats van JSON; laat zien wat er stond (geen sleutels: dit is het antwoord van de server)
-    if not t: sys.exit(f'geen token (HTTP {code}): ' + re.sub(r'<[^>]+>|\s+', ' ', body.decode('utf8', 'replace'))[:300])
-    return t
+    for k in range(tries):
+        code, body = call(H + '/v1/auth/token', data=b'grant_type=client_credentials', headers={'Authorization': 'Basic ' + auth, 'Content-Type': 'application/x-www-form-urlencoded'})
+        print('token: HTTP', code, flush=True)
+        try: t = json.loads(body or b'{}').get('access_token')
+        except (ValueError, AttributeError): t = None  # webpagina in plaats van JSON
+        if t: return t
+        print(f'geen token ({k + 1}/{tries}): ' + re.sub(r'<[^>]+>|\s+', ' ', body.decode('utf8', 'replace'))[:300], flush=True)  # geen sleutels: dit is het antwoord van de server
+        if k < tries - 1: time.sleep(wacht)
+    sys.exit('geen token: opgegeven')
 
 def notams_in(d, out):
     """Zoek NOTAM-objecten in een onbekende structuur (GeoJSON/AIXM-achtig): dicts met een tekst- en nummerveld."""
@@ -74,4 +78,4 @@ def main():
     print(f'NOTAMs: {len(rows)} totaal, {len(eh)} EH · per locatie {summ["per_locatie"]} · per serie {ser}')
     if not pages: print('eerste antwoord (begin):', body[:300]); sys.exit(1)
 
-main()
+if __name__ == '__main__': main()

@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  issues: write   # alleen voor de versheidscontrole van de NOTAM-lijst (#189)
 jobs:
   # 24 dec: van de acht extra ochtendrondes voerde GitHub er geen enkele uit; de nachtronde (±00:30 UTC) komt wel. Die wacht nu zelf tot het nieuwe plan geldt (06:00 UTC)
   # en start dan data-aup, daarna nog elk uur zolang de taak mag duren (6 uur). De rem van 50 minuten in 'fetch' blijft gelden.
@@ -34,6 +35,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: NOTAM-lijst nog vers? (#189, ziet het ook als data-nms zelf stilvalt)
+        continue-on-error: true
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: git fetch -q --depth 1 origin data/nms && git show FETCH_HEAD:notam/app.json > /tmp/nms.json; python3 tools/nms_vers.py /tmp/nms.json --meld
       - id: vers
         name: Minder dan 50 minuten geleden al opgehaald?
         run: |

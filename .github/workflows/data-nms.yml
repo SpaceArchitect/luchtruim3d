@@ -1,34 +1,63 @@
 name: data-nms
-# #105 (Christian 8 dec): NOTAMs rond NL via de FAA NMS-API (testomgeving), dagelijks → branch data/nms (per dag een bestand, voor de vergelijkingsweek).
-# Eén token + één vraag per run (limiet 1 request / 3 min). Raakt main/live niet. Nooit sleutels in de uitvoer.
+# #105 (Christian 8 dec): NOTAMs rond NL via de NMS-API → branch data/nms. Eén token + één vraag per run (limiet 1 request / 3 min). Raakt main/live niet. Nooit sleutels in de uitvoer.
+# #189 (Christian 28 dec): GitHub voert maar 3 tot 5 van de 24 geplande rondes per dag uit. Daarom start 'wachter' (zelfde aanpak als in data-aup) elke 55 minuten zelf een ronde
+# en na 5,5 uur zijn eigen opvolger; de planning is alleen nog de reserve die de ketting weer op gang brengt. Er draait er altijd maar één. Stoppen: deze workflow uitzetten in Actions.
 on:
-  schedule: [{cron: '23 * * * *'}]  # elk uur (Christian 26 dec): GitHub slaat geplande runs over; van de 4 per dag kwamen er ±2 door. Limiet 1 vraag / 3 min: ruim
-  push:
-    branches: ['claude/105-nms']
-    paths: ['tools/fetch_nms.py', '.github/workflows/data-nms.yml']
+  schedule: [{cron: '23,53 * * * *'}]
   workflow_dispatch:
+    inputs:
+      keten: {description: 'ja = ook de wachter starten (elk uur ophalen)', required: false, default: 'nee'}
 permissions:
-  contents: write
-concurrency: {group: data-nms, cancel-in-progress: false}
+  contents: read
 jobs:
+  wachter:
+    if: github.event_name == 'schedule' || inputs.keten == 'ja'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions: {actions: write}
+    concurrency: {group: data-nms-wachter, cancel-in-progress: false}
+    steps:
+      - name: Elke 55 minuten een ronde starten
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            sleep 3300; k=nee; [ "$i" = 6 ] && k=ja
+            for p in 1 2 3; do gh workflow run data-nms.yml -R "$GITHUB_REPOSITORY" --ref main -f keten=$k && { echo "$(date -u +%H:%M) gestart (keten=$k)"; break; }; sleep 60; done
+          done
   fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions: {contents: write, issues: write}
+    concurrency: {group: data-nms, cancel-in-progress: false}
     steps:
       - uses: actions/checkout@v4
+      - id: vers
+        name: Minder dan 45 minuten geleden al opgehaald?
+        run: |
+          git fetch -q --depth 1 origin data/nms && git show FETCH_HEAD:notam/app.json > /tmp/app.json || echo '{}' > /tmp/app.json
+          m=$(python3 tools/nms_vers.py /tmp/app.json); echo "lijst: $m minuten oud"
+          [ "$m" -lt 45 ] && echo "skip=true" >> "$GITHUB_OUTPUT" || echo "skip=false" >> "$GITHUB_OUTPUT"
       - name: NOTAMs ophalen
+        if: steps.vers.outputs.skip != 'true'
         env:
-          # 22 dec (ticket INC0038487): zodra Christian de productiesleutels als secret zet, schakelt het ophalen vanzelf over; tot dan de testomgeving
+          # 22 dec (ticket INC0038487): productiesleutels als secret → productie; anders de testomgeving
           NMS_CLIENT_ID: ${{ secrets.NMS_PROD_CLIENT_ID || secrets.NMS_CLIENT_ID }}
           NMS_CLIENT_SECRET: ${{ secrets.NMS_PROD_CLIENT_ID && secrets.NMS_PROD_CLIENT_SECRET || secrets.NMS_CLIENT_SECRET }}
           NMS_HOST: ${{ secrets.NMS_PROD_CLIENT_ID && (vars.NMS_PROD_HOST || 'https://api-nms.aim.faa.gov') || 'https://api-staging.cgifederal-aim.com' }}
         run: python3 tools/fetch_nms.py
       - name: Compact bestand voor de app (#46)
-        run: python3 tools/build_notam_app.py notam/$(date -u +%F).json notam/app.json
+        if: steps.vers.outputs.skip != 'true'
+        run: python3 tools/build_notam_app.py "$(ls notam/????-??-??.json | tail -1)" notam/app.json && cp notam/app.json /tmp/app.json
       - name: Naar branch data/nms (geschiedenis blijft)
+        if: steps.vers.outputs.skip != 'true'
         run: |
           git config user.name "luchtruim3d-bot"; git config user.email "bot@luchtruim3d.nl"
           mkdir -p /tmp/n && cp notam/* /tmp/n/ && rm -rf notam   # 10 dec: tweede run op dezelfde dag → checkout botste met het dagbestand
-          if git ls-remote --exit-code origin data/nms >/dev/null; then git fetch -q origin data/nms && git checkout -q -B data/nms FETCH_HEAD; else git checkout -q --orphan data/nms && git rm -rq --cached . ; fi
-          mkdir -p notam && cp /tmp/n/* notam/ && git add -f notam
-          git commit -qm "NMS $(date -u +%FT%H%MZ)" && git push origin HEAD:refs/heads/data/nms
+          git fetch -q origin data/nms && git checkout -q -B data/nms FETCH_HEAD
+          mkdir -p notam; for f in /tmp/n/????-??-??.json; do [ -e "notam/$(basename "$f")" ] && rm "$f"; done   # #189: het ruwe bestand (1,3 MB) één keer per dag, anders groeit de repo met een gigabyte per jaar
+          cp /tmp/n/* notam/ && git add -f notam
+          git commit -qm "NMS $(date -u +%FT%H%MZ)" && git push origin HEAD:refs/heads/data/nms && git checkout -q -
+      - name: Ouder dan 3 uur? Dan een issue
+        if: always()
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: git checkout -q "$GITHUB_SHA" 2>/dev/null; python3 tools/nms_vers.py /tmp/app.json --meld
