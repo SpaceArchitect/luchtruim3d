@@ -1,7 +1,7 @@
 /* Lijn-iconen van de app (#61, #81): één icoonstijl, currentColor. Alleen tekst in, tekst uit. */
 export const ICO={/* lijn-iconen (eigen tekening, 24×24, stroke = currentColor) */
   warn:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
-  radio:'<path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1.2"/><path d="M12 13v8"/>',xpdr:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h2l1.5-3 3 6 1.5-3h2"/>',
+  radio:'<path d="M4.5 14v-2.5a7.5 7.5 0 0 1 15 0V14"/><rect x="2.8" y="13" width="4" height="6" rx="1.8"/><rect x="17.2" y="13" width="4" height="6" rx="1.8"/><path d="M19.2 19c0 1.8-1.7 2.5-5.2 2.5"/>',xpdr:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h2l1.5-3 3 6 1.5-3h2"/>',
   clr:'<path d="M9 21V10h6v11M7 10h10l-1-4H8l-1 4zM10 6V3h4v3"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   chute:'<path d="M3 11a9 7 0 0 1 18 0M3 11l9 8 9-8M8 11l4 8 4-8"/>',book:'<path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1V5zM12 6v14"/>',
   dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',

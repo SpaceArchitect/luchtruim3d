@@ -699,6 +699,18 @@ async def d_balk_naam(a):  # 29 dec (Boyd, bij PR 260; keuze Christian): boven A
     if a.form in ('p7', 'se'): ok(0 < r['twee'] < r['n'] * .35, f'tweede regel hoort de uitzondering te zijn: {r}')
 EXTRA_DET.append(('statusregel: gebiedsnaam altijd voluit (PR 261)', d_balk_naam))
 
+RT_KIES = '''window.__rtK=root=>{const sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent),B=[...root.querySelectorAll('[data-rt^=pick]')];return B.sort((x,y)=>sp(y).length-sp(x).length||(sp(x)[0]==='PH-ABC')-(sp(y)[0]==='PH-ABC'))[0]};
+  window.__rtAlles=()=>{const v=window.__vfr,z=[];for(let i=0;i<6;i++){const d=document.createElement('div');d.innerHTML=v.NOTICE;const b=__rtK(d);if(!b)break;z.push([...b.querySelectorAll('span')].map(x=>x.textContent));v.rtClick(b.dataset.rt)}return z};'''  # 29 dec: de oproep gaat in rondes; kies per ronde wat een vlieger weet: volledig, en eerst het station (niet de app om het antwoord vragen)
+
+async def rt_rondes(a):  # tik de oproep af zoals een gebruiker, ronde voor ronde
+    for _ in range(5):
+        k = await a.ev('()=>{' + RT_KIES + "const e=__rtK(document.getElementById('banner'));return e?e.dataset.rt:null}")
+        if not k: return
+        n0 = await a.v('v.NOTICE'); await a.hit(f'#banner [data-rt="{k}"]')
+        for _ in range(30):
+            if await a.v('v.NOTICE') != n0: break
+            await a.frames(2)
+
 async def d_refused(a):
     await a.hit('#modal [data-ac=motor]')
     ctr = await a.ev('()=>{const v=window.__vfr;const f=v.LAYERS.find(g=>g.layer==="CTR"&&g.ident==="EHEH");return f&&f.ident}')
@@ -716,12 +728,11 @@ async def d_refused(a):
     await a.frames(2)  # 9 dec (CI p7l): de plakkende knoppenrij (#93) lag over het onderste antwoord → tik kwam niet aan. Klasse: elk antwoord is op zijn midden zelf aanraakbaar
     cov = await a.ev("()=>[...document.querySelectorAll('#banner .rt')].filter(b=>{b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect();return r.height>0&&r.y+r.height*.85<innerHeight&&[.5,.85].some(f=>{const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height*f);return !(e&&b.contains(e))})}).map(b=>b.textContent.slice(0,30))")
     ok(not cov, f'antwoordknop bedekt (niet aan te tikken): {cov}')
-    good = await a.ev('()=>[...document.querySelectorAll("#banner .rt")].findIndex(b=>b.querySelectorAll("span").length>=6&&!/PH-/.test(b.querySelector("span").textContent))')
-    await a.hit(f'#banner .rt >> nth={good}')
+    await rt_rondes(a)
     for _ in range(30):  # 9 dec (PR 74/85, p7l op een trage runner): de melding volgt een frame later; wachten i.p.v. direct kijken
         if 'Geweigerd' in (await a.v('v.NOTICE') or ''): break
         await a.frames(2)
-    ok('Geweigerd' in (await a.v('v.NOTICE') or ''), f"weigering niet getoond (melding: {(await a.v('v.NOTICE') or '')[:100]!r}, goed antwoord nr {good})")
+    ok('Geweigerd' in (await a.v('v.NOTICE') or ''), f"weigering niet getoond (melding: {(await a.v('v.NOTICE') or '')[:100]!r})")
     await a.hit('#banner [data-rt=close]')
     if await a.v('v.PAUSED'): await a.hit('#btnPause')
     for _ in range(200):
@@ -784,8 +795,7 @@ async def d_rmz_call(a):  # Christian 14 nov + AIP ENR 2.1/2.2: Volkel CTR dicht
         ok('eerst oproepen' in n and '132.350' in n, f'geen oproep-melding voor RMZ Volkel: {n[:90]!r}')
         if call:
             await a.hit('#banner [data-rt^=open]')
-            good = await a.ev('()=>[...document.querySelectorAll("#banner .rt")].findIndex(b=>b.querySelectorAll("span").length>=6&&!/PH-/.test(b.querySelector("span").textContent))')
-            await a.hit(f'#banner .rt >> nth={good}')
+            await rt_rondes(a)
             ok('Opgeroepen' in (await a.v('v.NOTICE') or ''), 'oproep niet bevestigd')
             await a.hit('#banner [data-rt=close]') if await a.visible('#banner [data-rt=close]') else None
         await a.ev('()=>{window.__vfr.NOTICE="";window.__vfr.PAUSED=false}')
@@ -1345,8 +1355,7 @@ async def d_rmz_inside_call(a):  # Christian 14 nov: in RMZ Gilze-Rijen stond 'o
     await a.place(lp[0], lp[1], 1000, 0, paused=False); await a.frames(3)
     ok(await a.visible('#banner [data-rt="open:EHGRRMZ"]'), 'geen knop Oproepen in de RMZ: ' + await a.ev('()=>document.getElementById("banner").innerText'))
     await a.hit('#banner [data-rt="open:EHGRRMZ"]')
-    good = await a.ev('()=>[...document.querySelectorAll("#banner .rt")].findIndex(b=>b.querySelectorAll("span").length>=6&&!/PH-/.test(b.querySelector("span").textContent))')
-    await a.hit(f'#banner .rt >> nth={good}')
+    await rt_rondes(a)
     ok('Opgeroepen' in (await a.v('v.NOTICE') or '') and '132.350' in (await a.v('v.NOTICE') or ''), 'oproep Dutch MIL Info 132.350 niet bevestigd')
     for _ in range(6):  # ENR 5.5-terreinen bij Gilze-Rijen geven elk één melding; die eerst wegklikken
         await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false;v.hudTick()}'); await a.frames(2)
@@ -2530,7 +2539,7 @@ async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist
 async def d_rt_info(a):  # #157 (Christian 22 dec): Dutch MIL Info gaf in de app een klaring. Klasse: elk gebied x elk tijdstip, hele RT-dialoog
     # AIP: ENR 1.2 §8.3 (Info = FIS), ENR 2.1 (132.350 = VFR traffic in Nieuw Milligen TMA en Eindhoven TMA buiten uren), ENR 1.7 §1.1 (boven 3500 ft: FL)
     await a.hit('#modal [data-ac=motor]'); await a.frames(2)
-    r = await a.ev("""()=>{const v=window.__vfr,bad=new Set(),P=v.PLANE,alt0=P.alt;let n=0;v.PAUSED=true;Date.now=()=>Date.UTC(2026,11,24,12);
+    r = await a.ev("""()=>{""" + RT_KIES + """const v=window.__vfr,bad=new Set(),P=v.PLANE,alt0=P.alt;let n=0;v.PAUSED=true;Date.now=()=>Date.UTC(2026,11,24,12);
       const click=re=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;const b=[...d.querySelectorAll('[data-rt]')].find(e=>re(e));if(b)v.rtClick(b.dataset.rt);return !!b;},sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent);
       for(const [dow,hh,hol] of [[2,10,false],[2,18.1,false],[2,20,false],[2,23.5,false],[2,3,false],[5,17.5,false],[6,14,false],[6,19,false],[0,4,false],[1,11,true]]){
         v.CUSTOM={dow,min:Math.round(hh*60),hol};v.TIMEMODE='custom';v.applyTime();
@@ -2540,7 +2549,7 @@ async def d_rt_info(a):  # #157 (Christian 22 dec): Dutch MIL Info gaf in de app
             v.rtClick('open:'+f.ident);const t0=say(),need=/[BCD]/.test(f.cls||'')&&f.layer!=='RMZ';
             if(f.layer!=='RMZ'&&!need){if(v.NOTICE)bad.add(id+'klaringsdialoog in klasse '+f.cls);continue;}
             if(!t0){bad.add(id+'geen dialoog');continue;}
-            const st=i.unit.replace(/\\s*\\(.*$/,'');if(!click(e=>sp(e).length>=6&&sp(e)[0]===st)){bad.add(id+'geen goede oproep');continue;}
+            const st=i.unit.replace(/\\s*\\(.*$/,'');const Z=__rtAlles();if(Z.length<2||Z[0][0]!==st||!Z.flat().some(q=>(P.alt>3500?/^FL\\d{3}/:/^altitude /).test(q))){bad.add(id+'geen goede oproep');continue;}
             const t1=say();if(f.layer==='RMZ')continue;
             if(/Info$/.test(st)&&!/militaire verkeersleiding/.test(t1))bad.add(id+'niet gezegd wie de klaring geeft: '+t1.slice(0,90));
             if(out==='yes'){if(!click(e=>/^rb/.test(e.dataset.rt)&&/maintain/.test(e.textContent)))bad.add(id+'geen readback');say();if(!v.cleared(f))bad.add(id+'klaring niet verwerkt');}
@@ -2559,10 +2568,10 @@ async def d_rt_info(a):  # #157 (Christian 22 dec): Dutch MIL Info gaf in de app
         if g != want: bad.append(f'{id_} dag {dow} {hh}:00: {g}, AIP {want}')
     ok(not bad, f'eenheid per tijdstip: {bad[:5]}')
     # review 22 dec: (a) klaring telt alleen voor aangrenzend gebied dat nu klaring vraagt; (b) tijd verspringt tijdens de oproep; (c) 's nachts 10 minuten vooraf; (d) routebriefing: klasse D vlak boven je op een frequentie die klasse E ook gebruikt
-    s = await a.ev("""()=>{const v=window.__vfr,L=id=>v.LAYERS.find(g=>g.ident===id),T=(dow,h)=>{v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime()},o={},txt=()=>v.NOTICE.replace(/<[^>]+>/g,'');v.PAUSED=true;
+    s = await a.ev("""()=>{""" + RT_KIES + """const v=window.__vfr,L=id=>v.LAYERS.find(g=>g.ident===id),T=(dow,h)=>{v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime()},o={},txt=()=>v.NOTICE.replace(/<[^>]+>/g,'');v.PAUSED=true;
       T(2,10);v.CLR.clear();v.CLR.add('EHMCC2DU');o.ver=['EHMCAB','EHMCD1B'].filter(k=>v.cleared(L(k)));o.naast=v.cleared(L('EHMCEDU'))&&v.nextTo(L('EHEH'),L('EHDP'));
       T(2,21);v.CLR.clear();v.CLR.add('EHLE3');T(2,23);o.oud=v.LAYERS.filter(g=>v.needsClr(g)&&v.cleared(g)).map(g=>g.ident);v.CLR.clear();
-      const pick=()=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;const b=[...d.querySelectorAll('[data-rt^=pick]')].find(e=>e.querySelectorAll('span').length>=6);if(b)v.rtClick(b.dataset.rt)};
+      const pick=()=>{__rtAlles()};
       T(2,16);v.rtClick('open:EHVK');T(2,18);pick();o.dicht=txt();T(2,21);v.PLANE.alt=6000;v.rtClick('open:EHMCED');T(2,22);pick();o.klasse=txt();v.NOTICE='oude melding';v.rtClick('open:EHMCED');o.dood=txt();
       T(1,2);o.nacht=v.rtAdvice(L('EHLE2T')).replace(/<[^>]+>/g,'');T(1,12);o.dag=v.rtAdvice(L('EHMCAB')).replace(/<[^>]+>/g,'');v.NOTICE='';return o}""")
     ok(not s['ver'] and s['naast'] and not s['oud'], f'klaring geldt voor een ver of oud gebied, of niet voor het buurgebied: {s}')
@@ -2574,29 +2583,27 @@ EXTRA_DET.append(('RT: Dutch MIL Info geeft geen klaring (#157)', d_rt_info))
 
 async def d_rt_contact(a):  # #193 (Christian 29 dec): een oproep begint met contact maken; pas na het antwoord volgt het hele bericht. Klasse: elke oproep in de app, elk gebied en elke eenheid.
     await a.hit('#modal [data-ac=motor]'); await a.frames(2)
-    r = await a.ev("""()=>{const v=window.__vfr,bad=[],P=v.PLANE;let n=0,info=0;v.PAUSED=true;for(const [dow,h] of [[2,11],[6,14],[2,3]]){v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime();
+    r = await a.ev("""()=>{""" + RT_KIES + """const v=window.__vfr,bad=[],P=v.PLANE;let n=0,info=0,mx=0;v.PAUSED=true;for(const [dow,h] of [[2,11],[6,14],[2,3]]){v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime();
       for(const f of v.LAYERS){const i=v.AIPINFO[f.ident];if(!i||!i.freq||f.active===false||!(v.needsClr(f)||v.rmzLive(f)))continue;P.x=f.lp[0]-6;P.n=f.lp[1]+2;P.alt=Math.max(1000,f.lo+100);v.NOTICE='';v.rtClick('open:'+f.ident);if(!v.NOTICE)continue;n++;
-        const d=document.createElement('div');d.innerHTML=v.NOTICE;const q=[...d.querySelectorAll('i')].map(e=>e.textContent).filter(t=>/^"/.test(t)),st=i.unit.replace(/\\s*\\(.*$/,''),id=f.ident+' '+st+': ',I=/Info(rmation)?$/.test(st);if(I)info++;
-        const pos=I?[...d.querySelectorAll('[data-rt^=pick]')].map(e=>[...e.querySelectorAll('span')].map(x=>x.textContent)).find(o=>o[0]===st&&o.length>=6)[3]:'';
-        if(q[0]!==`"${st}, PH-ABC${I?', '+pos:''}"`)bad.push(id+'eerste oproep '+q[0]);if(q[1]!==`"PH-ABC, ${st}"`)bad.push(id+'antwoord '+q[1]);
-        const first=d.innerHTML.indexOf('PH-ABC'),keus=d.innerHTML.indexOf('data-rt="pick');if(!(first>0&&first<keus))bad.push(id+'bericht vóór het contact');if(/go ahead/i.test(d.textContent))bad.push(id+'go ahead');}}
-      v.NOTICE='';return {n,info,bad}}""")
-    ok(r['n'] > 60 and r['info'] > 10, f'te weinig oproepen getest: {r}'); ok(not r['bad'], f"eerst contact, dan het bericht ({len(r['bad'])}x): {r['bad'][:5]}")
+        const st=i.unit.replace(/\\s*\\(.*$/,''),id=f.ident+' '+st+': ',I=/Info(rmation)?$/.test(st);if(I)info++;
+        const lees=()=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;return {t:d.textContent,k:[...d.querySelectorAll('[data-rt^=pick]')].map(e=>[...e.querySelectorAll('span')].map(x=>x.textContent)),b:__rtK(d)}};let q=lees(),al=[];
+        const c1=q.b?[...q.b.querySelectorAll('span')].map(x=>x.textContent):[];if(c1[0]!==st||c1[1]!=='PH-ABC'||(I?!c1[2]:c1.length!==2))bad.push(id+'eerste oproep '+c1);if(/request|entering/.test(q.t))bad.push(id+'bericht vóór het contact');
+        for(let r=1;q.k.length;r++){if(q.k.length!==2)bad.push(id+'ronde '+r+': '+q.k.length+' keuzes');if(!q.t.includes(' '+r+'/'))bad.push(id+'stand ontbreekt in ronde '+r);if(/go ahead/i.test(q.t))bad.push(id+'go ahead');mx=Math.max(mx,q.t.length);
+          const g=q.b.dataset.rt,w=g==='pick:0'?'pick:1':'pick:0';v.rtClick(w);if(!/❌/.test(v.NOTICE)||!v.NOTICE.includes(' '+r+'/'))bad.push(id+'ronde '+r+': verkeerde keuze niet uitgelegd');v.rtClick(g);if(r===1&&!v.NOTICE.includes('"PH-ABC, '+st+'"'))bad.push(id+'station antwoordt niet');q=lees();if(r>4){bad.push(id+'geen einde');break;}}}}
+      v.NOTICE='';return {n,info,mx,bad}}""")
+    ok(r['n'] > 60 and r['info'] > 10, f'te weinig oproepen getest: {r}'); ok(not r['bad'], f"eerst contact, dan het bericht ({len(r['bad'])}x): {r['bad'][:5]}"); ok(r['mx'] < 260, f"muur van tekst: een ronde telt {r['mx']} tekens (Christian 29 dec)")
 EXTRA_DET.append(('RT: eerst contact maken (#193)', d_rt_contact))
 
 async def d_rt_cross(a):  # #161: AIP ENR 1.2 §3.2.5.3: de oproep om een CTR over te steken bevat roepnaam + type, vliegregels, vertrek- en bestemmingsveld, positie, 'request crossing' met route en hoogte.
     # Klassen: een onderdeel ontbreekt; het veld ligt in de CTR zelf (dan steek je niet over); vertrek = bestemming; de foute keuze legt het niet uit; het past niet op het scherm.
     await a.hit('#modal [data-ac=motor]'); await a.frames(2)
-    r = await a.ev("""()=>{const v=window.__vfr,bad=[],P=v.PLANE;let n=0;v.PAUSED=true;v.CUSTOM={dow:2,min:600,hol:false};v.TIMEMODE='custom';v.applyTime();const sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent);
-      const opts=()=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;return [...d.querySelectorAll('[data-rt^=pick]')].map(e=>({k:e.dataset.rt,s:sp(e)}))};
+    r = await a.ev("""()=>{""" + RT_KIES + """const v=window.__vfr,bad=[],P=v.PLANE;let n=0;v.PAUSED=true;v.CUSTOM={dow:2,min:600,hol:false};v.TIMEMODE='custom';v.applyTime();const sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent);
       for(const ac of ['glider','motor','balloon']){v.setMode('fly',ac);for(const f of v.LAYERS){if(f.layer!=='CTR'||!v.needsClr(f)||!(v.AIPINFO[f.ident]||{}).freq)continue;
-        const id=ac+' '+f.ident+': ',[x,m]=f.lp;for(const [dx,dn] of [[-9,0],[7,7]]){n++;P.x=x+dx;P.n=m+dn;P.alt=1500;v.NOTICE='';v.rtClick('open:'+f.ident);const st=v.AIPINFO[f.ident].unit.replace(/\\s*\\(.*$/,''),O=opts(),g=O.find(o=>o.s.length>=6&&o.s[0]===st);
-          if(!g){bad.push(id+'geen volledige oproep');continue;}const t=g.s.join(' | ');
-          if(v.MISSION&&v.MISSION.land)continue;
-          const ft=/^from (.+) to (.+)$/.exec(g.s[3]);if(g.s[1]!=='PH-ABC'||!/VFR/.test(g.s[2])||!ft||!/^request crossing control zone (via .+|direct)$/.test(g.s[5])||!/^(altitude\\s\\d+\\sft|FL\\d{3})$/.test(g.s[6]))bad.push(id+'onderdeel ontbreekt: '+t);
+        const id=ac+' '+f.ident+': ',[x,m]=f.lp;for(const [dx,dn] of [[-9,0],[7,7]]){n++;P.x=x+dx;P.n=m+dn;P.alt=1500;v.NOTICE='';v.rtClick('open:'+f.ident);if(v.MISSION&&v.MISSION.land)continue;const st=v.AIPINFO[f.ident].unit.replace(/\\s*\\(.*$/,''),Z=__rtAlles(),t=Z.map(q=>q.join(' | ')).join(' // ');
+          if(Z.length!==3||Z[0][0]!==st||Z[0][1]!=='PH-ABC'){bad.push(id+'geen drie rondes: '+t);continue;}
+          const ft=/^from (.+) to (.+)$/.exec(Z[1][3]);if(Z[1][0]!=='PH-ABC'||Z[1][2]!=='VFR'||!ft||!Z[2][0]||!/^request crossing control zone (via .+|direct)$/.test(Z[2][1])||!/^(altitude\\s\\d+\\sft|FL\\d{3})$/.test(Z[2][2]))bad.push(id+'onderdeel ontbreekt: '+t);
           if(ft){if(ft[1]===ft[2])bad.push(id+'vertrek = bestemming: '+t);for(const q of [ft[1],ft[2]]){const F=v.FIELDS.find(c=>c[1]===q);if(ac!=='balloon'&&!F)bad.push(id+'onbekend veld '+q);if(F&&ac!=='balloon'&&f.rings.some(r=>v.insideRing(v.proj(F[2],F[3]),r)))bad.push(id+'veld in de CTR zelf: '+t);}}
-          if(/undefined|null|NaN|</.test(t))bad.push(id+'rommel: '+t);
-          if(O.length!==3)bad.push(id+O.length+' keuzes');v.rtClick(O.find(o=>o.s.length===5).k);const w=v.NOTICE.replace(/<[^>]+>/g,' ');if(!/vertrek en bestemming/.test(w)||!/route/.test(w)||!/hoogte/.test(w))bad.push(id+'foute keuze niet uitgelegd: '+w.slice(0,120));}}}
+          if(/undefined|null|NaN|</.test(t))bad.push(id+'rommel: '+t);}}}
       v.NOTICE='';return {n,bad}}""")
     ok(r['n'] > 40, f"te weinig CTR's getest: {r['n']}")
     ok(not r['bad'], f"oproep CTR tegen ENR 1.2 ({len(r['bad'])}x): {r['bad'][:5]}")
@@ -2604,11 +2611,12 @@ async def d_rt_cross(a):  # #161: AIP ENR 1.2 §3.2.5.3: de oproep om een CTR ov
     await a.fly('motor'); q = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,f=v.LAYERS.find(g=>g.ident==='EHRD'),o=[];v.PAUSED=true;for(const d of [0,40,80]){P.x+=d;P.n+=d;o.push(v.rtPlan(f).from);}const e=[];for(const id of ['EHLE1','EHLE2','EHBK1','EHBK3']){const g=v.LAYERS.find(q=>q.ident===id);if(!g)continue;const [x,n]=g.lp;P.x=x;P.n=n;const p=v.rtPlan(g);if([p.from,p.to].some(q=>/Lelystad/.test(q)&&/EHLE/.test(id)||/Maastricht/.test(q)&&/EHBK/.test(id)))e.push(id+': '+p.from+' > '+p.to);}return {o,e}}""")
     ok(len(set(q['o'])) == 1 and not q['e'], f'vertrekveld schuift mee of ligt in een ander deel van de CTR: {q}')
     # op het scherm: de langste oproep past, elke keuze en Sluiten zijn te bereiken en de UI blijft binnen het beeld
-    await a.ev("()=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHEH'),P=v.PLANE;v.setMode('fly','motor');P.x=f.lp[0]-9;P.n=f.lp[1]+3;P.alt=1500;v.PAUSED=true;v.rtClick('open:EHEH')}")
+    await a.ev("()=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHEH'),P=v.PLANE;v.setMode('fly','motor');P.x=f.lp[0]-9;P.n=f.lp[1]+3;P.alt=1500;v.PAUSED=true;v.rtClick('open:EHEH');v.rtClick('pick:0');v.rtClick('pick:1')}")  # ronde 1 klaar, of met uitleg erbij
+    for _ in range(2): await a.ev("()=>{" + RT_KIES + "const v=window.__vfr;if(v.NOTICE.includes(' 1/')||v.NOTICE.includes(' 2/'))v.rtClick(__rtK(document.getElementById('banner')).dataset.rt);v.hudTick()}")
     await a.frames(4); await a.wait(400)
     os.makedirs(SHOTS, exist_ok=True); await a.pg.screenshot(path=os.path.join(SHOTS, f'rt-cross-{a.form}.png'))
     q = await a.ev("""()=>{const n=document.querySelector('#banner .notice'),b=n.getBoundingClientRect(),o=[];for(const e of n.querySelectorAll('[data-rt]')){e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);o.push([e.dataset.rt,!!h&&(h===e||e.contains(h)),Math.round(r.height)])}return {o,b:[b.left,b.top,b.right,b.bottom].map(Math.round),w:innerWidth,h:innerHeight}}""")
-    ok(len(q['o']) == 4 and all(x[1] for x in q['o']), f'keuze of Sluiten niet te bereiken: {q}')
+    ok(len(q['o']) == 3 and all(x[1] for x in q['o']), f'keuze of Sluiten niet te bereiken: {q}')
     ok(q['b'][0] >= 0 and q['b'][2] <= q['w'] and (a.form == 'se' or q['b'][3] - q['b'][1] <= q['h'] * .8), f'oproep te hoog of te breed: {q}')  # kleinste iPhone scrolt binnen de balk, Sluiten blijft staan
 EXTRA_DET.append(('RT: oversteken van een CTR volledig (#161)', d_rt_cross))
 
@@ -3494,7 +3502,7 @@ FLY_STEP = '''(noClr)=>{const v=window.__vfr;
 
 RT_PICK = '''(wrong)=>{const B=[...document.querySelectorAll("#banner [data-rt^=pick],#banner [data-rt^=rb]")];if(!B.length)return null;
   const sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent);
-  const good=B.find(e=>e.dataset.rt.startsWith('pick')?(sp(e).length>=6&&sp(e)[0]!=='PH-ABC'):/maintain (altitude|FL)/.test(e.textContent));
+  const P=B.filter(e=>e.dataset.rt.startsWith('pick')).sort((x,y)=>sp(y).length-sp(x).length||(sp(x)[0]==='PH-ABC')-(sp(y)[0]==='PH-ABC')),good=P[0]||B.find(e=>/maintain (altitude|FL)/.test(e.textContent));
   if(wrong){const w=B.find(e=>e!==good);if(w)return 'wrong'+w.dataset.rt;}return good?good.dataset.rt:B[0].dataset.rt}'''  # #31: kies zoals een vlieger die de volgorde kent (station · roepnaam · toestel · positie · hoogte · verzoek; readback mét hoogte)
 
 async def fly_mission(a, mid, mode, stats=None, **kw):  # #69: de app-simulatie staat stil zolang de test zelf vliegt (de test is de enige klok)
@@ -4266,8 +4274,8 @@ async def d_mission_day(a):  # #43 (22 dec): zelfde route, andere dag. Klassen: 
     r = await a.ev(go, 'harlingz')
     ok(r['m'] == 'harlingz' and 'za' in r['t'] and '14:00' in r['t'] and not r['ctr'] and r['rmz'], f'zaterdagmissie niet op zaterdag of RMZ niet actief: {r}')
     for call in (False, True):
-        x = await a.ev("""(call)=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHLWRMZ'),P=v.PLANE;P.alt=9000;/* boven de RMZ: eerst buiten, dan oproepen, dan erin */v.PAUSED=true;v.hudTick();v.FAILS.clear();v.CLR.clear();v.NOTICE='';v.rtClick('open:EHLW');const ctr=/data-rt=.pick/.test(v.NOTICE);v.NOTICE='';v.rtClick('open:EHLWRMZ');
-          if(call){const d=document.createElement('div');d.innerHTML=v.NOTICE;const b=[...d.querySelectorAll('[data-rt^=pick]')].find(e=>{const s=[...e.querySelectorAll('span')].map(q=>q.textContent);return s.length>=6&&s[0]==='Dutch MIL Info'});v.rtClick(b.dataset.rt);}
+        x = await a.ev("""(call)=>{""" + RT_KIES + """const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHLWRMZ'),P=v.PLANE;P.alt=9000;/* boven de RMZ: eerst buiten, dan oproepen, dan erin */v.PAUSED=true;v.hudTick();v.FAILS.clear();v.CLR.clear();v.NOTICE='';v.rtClick('open:EHLW');const ctr=/data-rt=.pick/.test(v.NOTICE);v.NOTICE='';v.rtClick('open:EHLWRMZ');
+          if(call){const d=document.createElement('div');d.innerHTML=v.NOTICE;__rtAlles();}
           const txt=v.NOTICE.replace(/<[^>]+>/g,'');Object.assign(P,{x:f.lp[0],n:f.lp[1],alt:1500});v.NOTICE='';v.PAUSED=false;v.hudTick();return {ctr,txt,fails:[...v.FAILS.values()]}}""", call)
         ok(not x['ctr'], f'klaringsdialoog bij een dichte toren: {x}')
         ok(any('oproep' in q for q in x['fails']) != call and (not call or 'Opgeroepen' in x['txt']), f'RMZ {"met" if call else "zonder"} oproep: {x}')
@@ -4348,7 +4356,7 @@ EXTRA_DET.append(('richting en afstand naar het doel altijd zichtbaar', d_doel_r
 async def d_les_niet_omzeilen(a):  # UX-ronde 24 dec: in 'Onder de TMA door' vroeg iedereen klaring en vloog dwars door de TMA. Klasse: in een missie met 'zelf' krijg je voor het lesgebied nooit een klaring, hoe vaak je ook vraagt; in andere missies wel.
     await a.fly('glider')
     r = await a.ev("""()=>{const v=window.__vfr,uit=[];for(const m of v.MISSIONS.filter(q=>q.zelf)){if(v.ACTYPE!==m.ac)v.setMode('fly',m.ac);v.kiesMissie({ac:m.ac,id:m.id});v.newTask();if(v.MISSION.id!==m.id){uit.push(m.id+': andere missie');continue;}
-      for(let k=0;k<12;k++){v.RTOUT.clear();v.rtClick('open:'+m.les);if(!/pick:0/.test(v.NOTICE)){uit.push(m.id+': geen oproep');break;}for(let j=0;j<3&&/pick:/.test(v.NOTICE);j++)v.rtClick('pick:'+j);if(v.CLR.size||!/remain outside/.test(v.NOTICE)){uit.push(m.id+': toch klaring');break;}v.rtClick('close');}
+      for(let k=0;k<12;k++){v.RTOUT.clear();v.rtClick('open:'+m.les);if(!/pick:0/.test(v.NOTICE)){uit.push(m.id+': geen oproep');break;}for(let j=0;j<12&&/pick:/.test(v.NOTICE);j++)v.rtClick('pick:'+j%2);if(v.CLR.size||!/remain outside/.test(v.NOTICE)){uit.push(m.id+': toch klaring');break;}v.rtClick('close');}
       if(!/eronder/.test(v.NOTICE)&&!v.REFUSED.has(m.les))uit.push(m.id+': weigering niet onthouden');}return {uit,n:v.MISSIONS.filter(q=>q.zelf).length}}""")
     ok(r['n'] >= 2 and not r['uit'], f'les te omzeilen met een klaring: {r}')
 EXTRA_DET.append(('les niet te omzeilen met een klaring', d_les_niet_omzeilen))
