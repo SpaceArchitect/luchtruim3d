@@ -6,8 +6,7 @@
 - **main (27 dec, 03:30 UTC, PR 230)**: consistentieronde (#178), opruimen (#177), 'Over' (#37), teller (#39), NOTAM-status en ophalen elk uur (#180), obstakels als model (#179). Terug: `release/2026-12-27` (36dbcc2).
 
 ## Onderweg
-- **develop loopt voor op main**: PR 227 en 234 (Boyd, #54 stap 6 en 7): weergave naar modules, geen zichtbaar verschil, testpoort groen. Gaat mee met de volgende live-gang; bewaar dan eerst `release/<datum>`.
-- **#54 stap 8 (ui)**: claude_boyd, start nu.
+- **develop loopt voor op main**: PR 227, 234, 237, 238, 239, 241 (Boyd, #54: modules) en 244 (dag en nacht). Gaat mee met de volgende live-gang.
 - **Meldingen korter** (Christian 28 dec): PR van `claude/melding-korter`, gaat na groen meteen live.
 
 ## ❗ Wacht op Christian
@@ -17,7 +16,7 @@
 - Antwoord van Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
-**Vóór 4 jan: #188** (NOTAM's, issue 242/243). Elke sessie ook #186 (schone UI) en #187 (schone code). Issue 240 nog verwerken.
+**Eerst #189 (P0, Christian): NOTAM's worden niet betrouwbaar opgehaald.** Dan #188 vóór 4 jan (NOTAM's, issue 242/243). Elke sessie ook #186 (schone UI) en #187 (schone code). Issue 240 nog verwerken.
 Eerst de bugs #181 (bruine strepen), #182 (te hoge torens), #183 (missiedoel vóór de propeller), #184 (sombrero) en #185 (zoom veert niet terug), daarna de top 5 in BACKLOG.
 
 ## Werkwijze
