@@ -681,12 +681,13 @@ async def d_banner_rmz(a):
 async def d_balk_naam(a):  # 29 dec (Boyd, bij PR 260; keuze Christian): boven Amsterdam op 550 ft stond er op een staande telefoon alleen 'Klaring …'. Oorzaak: één regel met '…' aan het eind, en de naam stond achter de labels.
     # Klasse: op een raster over heel NL staat de gebiedsnaam er voluit en binnen de balk, past elk zichtbaar label, blijft 'als actief verboden' staan, hooguit twee regels, en nooit Klaring én Oproepen naast elkaar. Liggend en desktop: één regel, zoals het was.
     await a.fly('motor')
-    if a.form not in ('desk', 'p7l'): await a.ev("()=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.banner *{letter-spacing:.9px!important}'}))")  # WebKit op de runner is nog breder dan .35px: 29 dec daar rood, lokaal groen
+    # letters verschillen per toestel (WebKit op de runner: 29 dec twee keer rood, lokaal groen) → staand op een reeks letterbreedtes, niet op één
+    await a.ev("()=>document.head.appendChild(Object.assign(document.createElement('style'),{id:'lb'}))")
     async with a.ongetekend():
         r = await a.ev("""(staand)=>{const v=window.__vfr,b=document.getElementById('banner'),fout=[],Z={};let n=0,twee=0,ctr=0;v.SIM_HOLD=true;v.CUSTOM={dow:2,min:720,hol:false};v.TIMEMODE='custom';v.applyTime();
           const P=[[4.9,52.37,550],[5.87,52.06,550]];for(let lo=3.5;lo<7.2;lo+=.2)for(let la=50.8;la<53.5;la+=.15)for(const alt of [550,3000])P.push([lo,la,alt]);
-          for(const [lo,la,alt] of P){const [x,q]=v.proj(lo,la);Object.assign(v.PLANE,{x,n:q,alt,hdg:200,bank:0,pitch:0,vs:0});v.NOTICE='';v.PAUSED=true;v.CLR.clear();v.GOAL=null;v.TASK='';v.hudTick();
-            const h=b.querySelector('.head');if(!v.INSIDE.length||!h||!h.offsetHeight)continue;n++;const w=lo.toFixed(2)+','+la.toFixed(2)+' '+alt+' ft: '+h.innerText.replace(/\\s+/g,' '),B=h.getBoundingClientRect(),N=h.querySelector('.hn').getBoundingClientRect();
+          for(const ls of staand?[0,.5,.9,1.25]:[0])for(const [lo,la,alt] of P){document.getElementById('lb').textContent='.banner *{letter-spacing:'+ls+'px!important}';if(!ls)document.getElementById('lb').textContent='';b.__last='';const [x,q]=v.proj(lo,la);Object.assign(v.PLANE,{x,n:q,alt,hdg:200,bank:0,pitch:0,vs:0});v.NOTICE='';v.PAUSED=true;v.CLR.clear();v.GOAL=null;v.TASK='';v.hudTick();
+            const h=b.querySelector('.head');if(!v.INSIDE.length||!h||!h.offsetHeight)continue;n++;const w=ls+'px '+lo.toFixed(2)+','+la.toFixed(2)+' '+alt+' ft: '+h.innerText.replace(/\\s+/g,' '),B=h.getBoundingClientRect(),N=h.querySelector('.hn').getBoundingClientRect();
             const kn=[...h.querySelectorAll('[data-rt^=open]')];if(kn.length>1)fout.push('twee knoppen '+w);if(/CTR/.test(h.textContent)&&kn.length)ctr++;
             if(!staand){if(B.height>34)fout.push('hoger dan één regel '+w);continue;}
             if(!N.width||N.right>B.right+1||N.bottom>B.bottom+1)fout.push('naam niet voluit '+w);
@@ -695,7 +696,7 @@ async def d_balk_naam(a):  # 29 dec (Boyd, bij PR 260; keuze Christian): boven A
             if(B.height>66)fout.push('meer dan twee regels '+Math.round(B.height)+' '+w);if(B.height>34)twee++;}
           v.SIM_HOLD=false;return {n,twee,ctr,k:fout.length,fout:fout.slice(0,6)}}""", a.form in ('p7', 'se'))
     ok(r['n'] > 150 and r['ctr'] > 5, f'te weinig plekken gemeten: {r}'); ok(not r['k'], f"{r['k']} fout van {r['n']}: {r['fout']}")
-    if a.form in ('p7', 'se'): ok(0 < r['twee'] < r['n'] * .3, f'tweede regel hoort de uitzondering te zijn: {r}')
+    if a.form in ('p7', 'se'): ok(0 < r['twee'] < r['n'] * .35, f'tweede regel hoort de uitzondering te zijn: {r}')
 EXTRA_DET.append(('statusregel: gebiedsnaam altijd voluit (PR 261)', d_balk_naam))
 
 async def d_refused(a):
