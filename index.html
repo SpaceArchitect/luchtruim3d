@@ -400,7 +400,7 @@
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
-"app/iconen":"./js/iconen.js?v=4207241a",
+"app/iconen":"./js/iconen.js?v=924d3e63",
 "app/vlucht":"./js/vlucht.js?v=983f018e",
 "app/grondglsl":"./js/grondglsl.js?v=cf09ea2c",
 "app/vormen":"./js/vormen.js?v=17c3c9b9",
@@ -830,11 +830,15 @@ function acRect(){const o=MODE!=='fly'&&RB.open&&RB.mk&&RB.mk.visible?RB.mk/* 24
 /* 26 nov: verborgen labels maten 0 → standaard 80×16 (2–5× te klein: overlap, budget). Meten in één batch: eerst alles uitklappen (schrijven), dan alles lezen (één layout), dan terug. Per label meten gaf op de Galaxy A55 een frame van 112 ms bij ▶ (Christian, ?fps=1) */
 function measureLabels(list){const todo=list.filter(L=>L.ok&&!L.w);if(!todo.length)return;const hid=todo.filter(L=>L.el.style.display!=='block');
   for(const L of hid){L.el.style.visibility='hidden';L.el.style.display='block';}for(const L of todo){L.w=L.el.offsetWidth||80;L.h=L.el.offsetHeight||16;}for(const L of hid){L.el.style.display='none';L.el.style.visibility='';}}
+/* #194 (proef, ?rust=1|2): rustiger vliegbeeld. 1 = hooguit 6 labels, alleen luchtruim dat ertoe doet en geen verre herkenningspunten; 2 = ook meer nevel en zachter luchtruim waar je nu niets mee te maken hebt */
+const RUST=+(new URLSearchParams(location.search).get('rust')||0),RUST_N=6;
+/* doet dit gebied ertoe? Je bent erin, of het ligt binnen 15 km en begint niet meer dan 1500 ft boven je en eindigt niet meer dan 1000 ft onder je */
+function telt(f){if(f.forceShow||selected===f||INSIDE.includes(f))return true;farAway(f);const b=f.bb;return !!b&&Math.hypot(Math.max(b[0]-PLANE.x,0,PLANE.x-b[2]),Math.max(b[1]-PLANE.n,0,PLANE.n-b[3]))<15&&f.lo<=PLANE.alt+1500&&f.hi>=PLANE.alt-1000;}
 function placeLabels(){lmMinSize();
   const W=innerWidth,H=innerHeight,placed=[];const cam=camera.position;
   /* Christian 5 dec ('alleen labels, geen kaart' ver uitgezoomd; 'Leeuwarden boven de Amercentrale', labels > 200 km): een label alleen als wat erbij hoort zichtbaar is.
      Kaart: mist schuift mee met de zoom (kaart blijft zichtbaar), labels niet voorbij de mist. Vliegen: niet verder dan het zicht (40 km) en de horizon vanaf je hoogte. Doel blijft. */
-  LF.value=HC?0:MODE==='fly'?1:.73;if(MODE==='fly')FD.value.set(12,35,20,50);if(MODE!=='fly'){const vd=cam.distanceTo(controls.target),fa=vd+Math.max(25,vd*.6),fb=vd+Math.max(80,vd*2);FD.value.set(fa,fb,vd+(fa-vd)*1.6,vd+(fb-vd)*1.5);scene.fog.near=Math.max(160,vd*1.4);scene.fog.far=Math.max(340,vd*2.8);}else if(BOL){const hz=Math.max(35,3.83*Math.sqrt(Math.max(30,cam.y/EXAG*1000)));scene.fog.near=hz*.55;scene.fog.far=hz*1.35;}/* nevel naar de horizon toe: ver = minder scherp */else{scene.fog.near=160;scene.fog.far=340;}
+  LF.value=HC?0:MODE==='fly'?1:.73;if(MODE==='fly')FD.value.set(12,35,20,50);if(MODE!=='fly'){const vd=cam.distanceTo(controls.target),fa=vd+Math.max(25,vd*.6),fb=vd+Math.max(80,vd*2);FD.value.set(fa,fb,vd+(fa-vd)*1.6,vd+(fb-vd)*1.5);scene.fog.near=Math.max(160,vd*1.4);scene.fog.far=Math.max(340,vd*2.8);}else if(BOL){const hz=Math.max(35,3.83*Math.sqrt(Math.max(30,cam.y/EXAG*1000)));scene.fog.near=hz*.55;scene.fog.far=hz*1.35;}/* nevel naar de horizon toe: ver = minder scherp */else{scene.fog.near=RUST>1?6:160;scene.fog.far=RUST>1?62:340;}
   /* Christian 12 dec: 'dichtbij meer labels, verder minder; voorbij de horizon sowieso geen' (vervangt de vaste 40 km van 5 dec). Horizon = 3,83·√h[m] km (met refractie,
      9 dec) op de echte hoogte, ook voor de kaartcamera als die laag kijkt. Dichtheid: een label reikt tot LBL_R/prio km (belangrijker = verder). */
   const hzn=m=>3.83*Math.sqrt(Math.max(30,m)),LBLMAX=MODE==='fly'?hzn(PLANE.alt*.3048):Math.min(scene.fog.near,hzn(cam.y/EXAG*1000)),LBL_R=80+(MODE==='fly'?PLANE.alt*.3048*.04:0);/* hoger = meer overzicht: op 2000 m reikt een label 2× zo ver */
@@ -877,7 +881,8 @@ function placeLabels(){lmMinSize();
   const AR=(()=>{const A=acRect();return A&&((typeof MODE!=='undefined'&&MODE==='fly')||(A[2]-A[0])*(A[3]-A[1])>400)?A:null;})();/* 1 dec (Christian, A55 kaartmodus): toestel staat ook in de kaart in beeld → labels ook daar eromheen (was alleen vliegmodus); een stipje in de verte (< 400 px²) blokkeert niets (d_label_near_air p7l: CTR-label weg door 11×2 px toestel) */
   /* Christian 26 nov: niet te druk. Budget: luchtruim, doel en sonde altijd; de rest (wegen, water, plaatsen, herkenningspunten, terreinen) samen ≤ 15% van het scherm in de kaart, ≤ 10% in vliegmodus. Al getoond = 10% marge (geen knipperen). */
   const FLY=typeof MODE!=='undefined'&&MODE==='fly',BUD=W*H*(FLY?.10:.15);let usedA=0;// Christian 25 nov: labels bedekten het eigen toestel → vrije zone; hysterese (al getoond = kleinere marge) tegen knipperen
-  for(const L of list){if(!L.ok)continue;if(!L.w){const e=L.el,hid=e.style.display!=='block';if(hid){e.style.visibility='hidden';e.style.display='block';}L.w=e.offsetWidth||80;L.h=e.offsetHeight||16;if(hid){e.style.display='none';e.style.visibility='';}}/* stotter-a: per label meten (zoals vóór 26 nov 20:58) */
+  let nL=0,nR=0;const rustig=RUST&&FLY;
+  for(const L of list){if(!L.ok)continue;const vrij=!rustig||L.isGoal||L.isPin;if(!vrij){if(nL>=RUST_N+(L.prev?1:0))continue;if(L.isAir){if(L.ref&&!telt(L.ref))continue;}else if(dG(L)>(L.isOb||L.isLm?12:20)||nR>=3+(L.prev?1:0))continue;}if(!L.w){const e=L.el,hid=e.style.display!=='block';if(hid){e.style.visibility='hidden';e.style.display='block';}L.w=e.offsetWidth||80;L.h=e.offsetHeight||16;if(hid){e.style.display='none';e.style.visibility='';}}/* stotter-a: per label meten (zoals vóór 26 nov 20:58) */
     const isTick=L.tickFt!==undefined;if(!isTick&&(L.sx<(L.prev?-6:2)||L.sx>W-(L.prev?-6:2)))continue;let x0=isTick?L.sx:Math.max(4,Math.min(W-L.w-4,L.sx-L.w/2))/* #81: helemaal in beeld of niet; bij de rand schuift het label mee naar binnen */;let y0=L.isPin?L.sy-L.h-6:L.sy-L.h/2;/* #61: ▼ wijst naar de tikplek op de grond */const r=[x0-2,y0-2,x0+L.w+2,y0+L.h+2];
     /* 24 dec: raakt het een knop of het kompas aan de rand, dan schuift het ernaast, zolang het punt onder het label blijft; anders was een CTR-label op 320 px weg door één pixel kompas */
     if(!isTick&&!L.isPin){const B=BR.find(B=>r[0]<B[2]&&r[2]>B[0]&&r[1]<B[3]&&r[3]>B[1]);if(B){const nx=(B[0]+B[2])/2<L.sx?B[2]+4:B[0]-L.w-4;if(nx>=4&&nx+L.w<=W-4&&nx<L.sx&&nx+L.w>L.sx){x0=nx;r[0]=x0-2;r[2]=x0+L.w+2;}
@@ -889,7 +894,7 @@ function placeLabels(){lmMinSize();
       if(nx<L.sx&&nx+L.w>L.sx&&vrij([nx-2,r[1],nx+L.w+2,r[3]])){x0=nx;r[0]=nx-2;r[2]=nx+L.w+2;}else if(gev&&op<=110&&vrij([r[0]+2,r[1]-op,r[2]-2,r[3]-op])){y0-=op;r[1]-=op;r[3]-=op;}else continue;}}
     if(L.prio>=9&&L.d>140&&!(kies&&L.stad))continue;
     {const ess=L.isAir||L.isGoal||L.isPin||gev,la=L.w*L.h;if(!ess&&usedA+la>BUD*(L.prev?1.1:1))continue;usedA+=la;}
-    if(!L.isPin)placed.push(r);/* #61: de sonde ligt bovenop (z-index) en duwt geen luchtruimlabel weg (d_defaults_labels/d_label_near_air 6 dec) */L.show=true;{const tf=`translate(${Math.round(x0)}px,${Math.round(y0)}px)`;if(L.tf!==tf){L.tf=tf;L.el.style.transform=tf;}}/* 28 nov: alleen bij verandering (minder stijlwerk) */}
+    if(!L.isPin)placed.push(r);/* #61: de sonde ligt bovenop (z-index) en duwt geen luchtruimlabel weg (d_defaults_labels/d_label_near_air 6 dec) */L.show=true;if(!vrij){nL++;if(!L.isAir)nR++;}{const tf=`translate(${Math.round(x0)}px,${Math.round(y0)}px)`;if(L.tf!==tf){L.tf=tf;L.el.style.transform=tf;}}/* 28 nov: alleen bij verandering (minder stijlwerk) */}
   for(const L of labels){const disp=L.show?'block':'none';if(L.el.style.display!==disp)L.el.style.display=disp;}
 }
 
@@ -897,15 +902,15 @@ function placeLabels(){lmMinSize();
 /* heel NL 26 nov: in vliegmodus geen volumes tekenen die > 80 km van het toestel liggen (tekenkosten; je ziet ze toch niet). bbox per volume, eenmalig */
 function farAway(f){if(typeof MODE==='undefined'||MODE!=='fly'||typeof PLANE==='undefined')return false;if(!f.bb){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const r of f.rings)for(const [x,n] of r){a=Math.min(a,x);b=Math.min(b,n);c=Math.max(c,x);d=Math.max(d,n);}f.bb=[a,b,c,d];}
   const dx=Math.max(f.bb[0]-PLANE.x,0,PLANE.x-f.bb[2]),dn=Math.max(f.bb[1]-PLANE.n,0,PLANE.n-f.bb[3]);return Math.hypot(dx,dn)>80;}
-let FAR_AT=null;function farTick(){if(MODE!=='fly')return;if(!FAR_AT||Math.hypot(PLANE.x-FAR_AT[0],PLANE.n-FAR_AT[1])>5){FAR_AT=[PLANE.x,PLANE.n];update();}}
+let FAR_AT=null;function farTick(){if(MODE!=='fly')return;if(!FAR_AT||Math.hypot(PLANE.x-FAR_AT[0],PLANE.n-FAR_AT[1])>5||RUST>1&&Math.abs(PLANE.alt-FAR_AT[2])>300){FAR_AT=[PLANE.x,PLANE.n,PLANE.alt];update();}}
 let HGSEL=null;
 function update(){try{if(HGSEL){HGSEL.visible=!!selHg;if(selHg){const g0=selHg.gft*FT,H=Math.max(.01,selHg.topA*FT-g0);HGSEL.position.set(selHg.x,g0+H/2,-selHg.n);HGSEL.scale.set(selHg.r*1.01,H*1.02,selHg.r*1.01);HGSEL.material.color.set(selHg.nt?0xD55E00:HGT[selHg.typ].c);}HGSEL.parent.scale.y=EXAG;}hgGroup.visible=vis.gld&&!RELAX;hgCyl.scale.y=EXAG;if(window.__ntG){window.__ntG.scale.y=EXAG;window.__ntG.visible=vis.notam!==false&&!RELAX;}/* 22 dec: 'Verberg' (relaxmodus) liet de NOTAM-cilinders staan */}catch(_){/* nog niet gemaakt */}
   airGroup.scale.y=EXAG;rulerGroup.scale.y=EXAG;terrSet();
   for(const f of LAYERS){if(f.hidden)continue;
-    const on=(vis[f.group.id]||!!f.forceShow)&&!farAway(f);const dim=aboveBand(f);
+    const on=(vis[f.group.id]||!!f.forceShow)&&!farAway(f);const dim=aboveBand(f),zacht=RUST>1&&MODE==='fly'&&!telt(f)?.25:1;
     const hl=selected===f||f.ident===MELD_F/* 28 dec (Christian): het gebied waar de waarschuwing over gaat was bijna onzichtbaar */||(!!FOCUS&&FOCUS.has(f));/* #127 (9 dec): oplichten werd ×klassegewicht (E ×0,35) en ×0 als inactief → TMA Nieuw Milligen/TSA lichtten niet op. Opgelicht = altijd zichtbaar, gewicht ≥ 1 */
-    for(const m of f.meshes){m.visible=on;if(m.material.visible!==false){m.material.opacity=hl&&!m.userData.floor&&!f.camInside?.4*Math.max(1,WEIGHT(f)):(m.userData.floor?(HC?.08:(typeof MODE!=='undefined'&&MODE==='fly')?.12:(dim?.12:.3)):(dim?.04:.1))*WEIGHT(f)*(f.camInside&&!m.userData.floor?0:1)*(f.active===false&&!f.viaRmz?0:1);}}
-    for(const e of f.edges){e.visible=on;e.material.opacity=hl&&!e.userData.floor?1:aboveBand(f)?.1:f.active===false&&!f.viaRmz?.18:e.userData.floor?(dim?.3:.95):(dim?.15:.55)*(WEIGHT(f)<1?.6:1);}
+    for(const m of f.meshes){m.visible=on;if(m.material.visible!==false){m.material.opacity=hl&&!m.userData.floor&&!f.camInside?.4*Math.max(1,WEIGHT(f)):(m.userData.floor?(HC?.08:(typeof MODE!=='undefined'&&MODE==='fly')?.12:(dim?.12:.3)):(dim?.04:.1))*zacht*WEIGHT(f)*(f.camInside&&!m.userData.floor?0:1)*(f.active===false&&!f.viaRmz?0:1);}}
+    for(const e of f.edges){e.visible=on;e.material.opacity=hl&&!e.userData.floor?1:aboveBand(f)?.1:f.active===false&&!f.viaRmz?.18:e.userData.floor?(dim?.3:.95):(dim?.15:.55)*zacht*(WEIGHT(f)<1?.6:1);}
   }
   document.getElementById('exagVal').textContent=EXAG+'×';
 }

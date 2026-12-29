@@ -2694,6 +2694,17 @@ async def d_label_budget(a):  # Christian 26 nov: niet te druk. (1) overige labe
         bad += [f'vlieg {lo},{la}: overlap {o}' for o in r['ov']]
     ok(not bad, f'te druk of labels over elkaar: {bad[:5]}')
 
+async def d_rust_labels(a):  # #194 (proef ?rust=1|2): 14 tot 18 labels tegelijk in de vliegmodus. Klasse: overal in NL hooguit 6 (7 met marge tegen knipperen), en wat ertoe doet valt niet weg:
+    # luchtruim waar je in zit of dat binnen 15 km ligt (tot 1500 ft boven en 1000 ft onder je) wordt nooit zachter getekend.
+    await a.pg.goto(a.pg.url.split('#')[0] + '&rust=2'); await a.pg.wait_for_function('()=>window.__vfr&&__vfr.LAYERS.length>50', timeout=60000); await a.fly('motor')
+    r = await a.ev("""async()=>{const v=window.__vfr,P=v.PLANE,bad=[];let zacht=0,mx=0;v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;v.PAUSED=true;
+      for(const [lo,la,alt,h] of [[5.7,51.76,2000,180],[5.35,52.05,1200,300],[4.75,52.1,1000,20],[6.5,53.0,1400,0],[5.9,50.95,2500,200],[5.4,51.5,900,90]]){const [x,n]=v.proj(lo,la);Object.assign(P,{x,n,alt,hdg:h});for(const f of v.LAYERS)v.WARNED.add(f.ident);v.NOTICE='';v.chase(0,true);v.hudTick();for(let i=0;i<6;i++)await new Promise(q=>requestAnimationFrame(q));
+        const L=v.labels.filter(q=>q.show&&!q.isGoal&&!q.isPin);mx=Math.max(mx,L.length);if(L.length>7)bad.push(lo+','+la+': '+L.length+' labels');
+        for(const f of v.LAYERS){const w=f.meshes.find(m=>!m.userData.floor&&m.visible);if(!w||f.camInside||f.active===false)continue;const b=f.bb;if(!b)continue;const d=Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-n,0,n-b[3])),bij=v.INSIDE.includes(f)||d<14.9&&f.lo<=alt+1500&&f.hi>=alt-1000,laag=w.material.opacity<.03*(['P','R','D'].includes(f.layer)?1:.3);if(!bij)zacht++;if(bij&&['P','R','D'].includes(f.layer)&&laag)bad.push(f.ident+' te zacht');}}
+      return {bad,zacht,mx}}""")
+    ok(not r['bad'], f"rustig vliegbeeld: {r['bad'][:5]}"); ok(r['zacht'] > 20 and r['mx'] >= 2, f'te weinig bekeken om iets te bewijzen: {r}')
+EXTRA_DET.append(('rustig vliegbeeld: labels en gevaren (#194, proef)', d_rust_labels))
+
 async def d_mission_order(a):  # 5 dec: nieuwe missies (#15) stonden niet in MIS_ORDER → sorteerden vóór de rest; 'Langs Witten' werd de eerste zweefmissie
     # i.p.v. het opwarmertje Vught. Klasse: elke vaste missie staat in MIS_ORDER, en per toestel is de eerste missie van de reeks die uit MIS_ORDER.
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
