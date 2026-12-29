@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #194**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #195**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -46,6 +46,8 @@
 - **#176** · 6 SP · **Paramotor, paraglider en deltavlieger als toestel** — eigen snelheid, daalsnelheid en regels: vrijstelling TMZ (ENR 1.2 §4), alleen binnen de UDP, hoogtes en verboden gebieden. Eerst de AIP en de Nederlandse regels per soort (gemotoriseerd of niet) uitzoeken, dan bouwen; missies later. Toestelkeuze blijft in één rij op een telefoon. Vangnet: per regel een test zoals d_tmz_glider_free. (Christian 26 dec)
 - **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. Vangnet: d_vlieg_tekst. (spelers 24 dec)
 - **#81** · 1 SP · **Beginbeeld van de kaart is druk** — 2 van 4 spelers noemden het een kluwen of wirwar. Eerst varianten naast elkaar (UX-TESTEN), bv. hoger luchtruim bij de start alleen als omtrek. Vangnet: d_label_budget. (speelronde 26 dec)
+
+- **#194** · 3 SP · **Vliegbeeld rustiger** — gemeten 29 dec op desktop, zweefvliegtuig, 2000 ft, net ten noorden van CTR Volkel: 14 labels tegelijk, en fel groen en blauw dat met het luchtruim concurreert. Richting: hooguit ±6 labels, gedempter landschap met meer nevel, luchtruim dat er nu niet toe doet zachter. De kaart houdt het volledige beeld. Varianten volgens UX-TESTEN. Vangnet: d_label_budget, d_smooth_flight. (spelers en Christian 28-29 dec)
 
 ### Overig
 - **#64** · 1 SP · **Mijlpaal: delen met de RT-groep** — Claude geeft een seintje als de app klaar is: eerste indruk op de telefoon goed, testpoort groen, feedbackweg (#36), disclaimer. Hele club: na heel NL en de rondleiding (#23); informatieavond feb/mrt. (Christian 3 dec) Test met 3–5 leerlingen (papieren kaart vs. app): bij de workshop tijdens het winteronderhoud (Christian 26 dec).
