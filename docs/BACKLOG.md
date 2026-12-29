@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #191**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #193**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -64,6 +64,11 @@
 - **#139** · 1 SP · **EasyVFR: link naar de NOTAMbriefing-kaart** — inloggen zelf is af (⚙ en sonde). Open: deeplink naar de kaart, vraag ligt bij Tim. Vangnet: d_easyvfr.
 - **#46** · 1 SP · **NOTAM-laag: rest** — standaard aan sinds 22 dec (productie-API). Open: obstakels (gat #105). Vangnet: d_notam_layer, d_notam_sched, d_route_notams.
 
+### Epic — over de grens: delen van België en Duitsland (Christian 29 dec)
+*Start zodra Nederland 'af' is: #188, #189 en de bugs weg, #176 klaar, en een sessie levert vooral polijstwerk op. Claude meldt dat moment. Alleen delen langs de grens, niet de hele landen.*
+- **#191** · 2 SP · **BE/DE: bronnen en regels uitzoeken** — mag eerder, als vulwerk. Per land: officiële AIP-bron (skeyes, DFS), mogen we de data publiceren, in welk formaat, en welke VFR-regels wijken af van NL. openAIP alleen als controle. Uitkomst: ja/nee per land in KENNIS. (Christian 29 dec)
+- **#192** · 8 SP · **BE/DE: eerste proefstrook** — na #191. Eén strook met luchtruim, landschap, labels en de regels van dat land; welke strook volgt uit #191. Daarna pas meer stroken inschatten. Pagina < 2 MB en 30 fps blijven gelden. Vangnet: bronvergelijking zoals aip_check, inNL-tests, d_smooth_flight. (Christian 29 dec)
+
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
 - **#133** BrowserStack: pas na 3 maanden → feb 2027 opnieuw (Christian); dan oude Android, oude iPhone, laptop; LOD aan prestaties koppelen (#124/#5). (issue 132)
 - **#165** Klasse C of A boven CTR Schiphol en Rotterdam 1500–3000 ft: navragen bij LVNL. Bewust zo: TMA A boven Texel, EHR2 in EHR2A. Vangnet: aip_check, d_aip_toets_25dec.
@@ -73,7 +78,6 @@
 - Transition level uit het actuele weer (was #47): spike 25 dec zegt niet bouwen. De AIP geeft geen tabel QNH → TL, alleen dat de TL ≥ 4000 ft ligt; ATC geeft hem. Voor VFR telt het kruisniveau per koers, en dat zit erin.
 - Nachtvliegen / zonsop- en ondergang simuleren (Maxwell 17 dec): eerst AIP-regels VFR bij nacht (NVFR, ENR 1.2) en UDP; alleen als het leerdoel duidelijk is.
 - Hapering na draaien (A55 ±219 ms): alleen als het stoort.
-- BE/DE: grensstrook zonder landschap → extracten van BE/DE; labels eerst, DFS-AIP.
 - Hoog contrast in de 3D-scène · IFR-naderingsgebieden · legenda/afkortingen.
 - Anonieme terugkeer-gebeurtenissen (na juridische check) · IGC-import lokaal.
 - Test met Christians zweefclub: papieren kaart vs. app (#64).
