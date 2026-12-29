@@ -4,15 +4,15 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #190**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #191**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
-- **#186** · 2 SP · **Schone UI, elke sessie** — één scherm kiezen (staand én liggend), tellen wat er staat, en minstens één ding weghalen of samenvoegen: dubbele informatie, uitleg over knoppen, regels die niets van de vlieger vragen. Vóór/na in het eindbericht. Eerst: liggend vliegen. (Christian 28 dec)
+- **#186** · 2 SP · **Schone UI, elke sessie** — één scherm kiezen (staand én liggend), tellen wat er staat, en minstens één ding weghalen of samenvoegen: dubbele informatie, uitleg over knoppen, regels die niets van de vlieger vragen. Vóór/na in het eindbericht. Eerst: liggend vliegen (een speler vond het 28 dec lelijk, in de relaxmodus). (Christian 28 dec)
 - **#187** · 2 SP · **Schone code, elke sessie** — één stuk refactoren of dode code weg; ook na #54. Grootte van `index.html` in LOG. Vangnet: suite groen. (Christian 28 dec)
 
 ## Top 5 nu
-1. **Bugs #181–#185** bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug · 2. **#176** paramotor, paraglider, delta · 3. **#54** refactor: ui (Boyd) · 4. **#64** test met leerlingen (workshop winteronderhoud)
+1. **Bugs #181–#185, #190** bruine strepen, te hoge torens, missiedoel vóór de propeller, sombrero, zoom veert niet terug, relaxmodus stopt · 2. **#176** paramotor, paraglider, delta · 3. **#54** refactor: ui (Boyd) · 4. **#64** test met leerlingen (workshop winteronderhoud)
 
 ## P0 — gaat altijd voor
 - **#189** · 3 SP · **NOTAM's betrouwbaar ophalen: eerst, sessie 29 dec** — 28 dec twee keer HTTP 403 bij het token en veel overgeslagen uren: één verversing in 20 uur. Oorzaak zoeken (log van fetch_nms.py), ophalen dat niet van GitHubs planning afhangt, en een melding zodra de lijst ouder is dan 3 uur. Al gedaan: na 6 uur zegt de app niet meer 'geen NOTAM gevonden'. Vangnet: versheidscontrole in Actions, d_notam_status. (Christian 28 dec: hoogste prioriteit)
@@ -29,6 +29,7 @@
 - **#183** · 1 SP · **Missiedoel lijkt vóór de propeller te zitten** — het doel hoort achter het toestel te vallen. Nabootsen in de vliegmodus; verdacht: tekenvolgorde van lichtbundel, punt en ring, en het label (HTML, ligt altijd bovenop). Vangnet: pixeltest met het doel recht achter het toestel, per toestel. (Christian 28 dec)
 - **#184** · 0,5 SP · **Sombrero: oude stand wissen** — hij verscheen bij pannen en zoomen, waarschijnlijk in een nog open oude versie; dat is de bug die sinds 27 dec live verholpen is. Rest: een hoed die toen is bewaard (`l3d_sombrero`), komt ook in de nieuwe versie na elke keer laden terug (nagebootst). Eén keer wissen. Vangnet: d_sombrero met een bewaarde oude stand. (Christian 28 dec)
 - **#185** · 1 SP · **Camera tijdens het vliegen: zoom veert niet terug, draaien wel** — nooit gefixt; 28 dec opnieuw gemeld. Alleen `camYaw` en `CAM.pitch` veren terug (`index.html`, regel met `REL_T>1500`), `CAM.dist` niet. Let op: `REL_T` wordt alleen bij `pointerup` gezet; zet hem ook bij Shift/Ctrl+scrollen, anders veert het wiel meteen terug. Vangnet: test op beginstand na draaien, kantelen, knijpen én wiel, plus d_zoom_desktop en d_cam_no_jump. (Christian 28 dec)
+- **#190** · 1 SP · **Relaxmodus mag nooit stoppen** — nu pauzeert hij zonder dat je ziet waarom: `setRelax` verbergt `#banner`, maar `startLoop` en `loopStep` zetten nog `PAUSED` (te laag, geen ruimte, geen kunstvlucht in CTR/TMA). In relax: looping altijd laten doorgaan, geen enkele automatische pauze; alleen de speler pauzeert. Loop elke `PAUSED=true` na. Vangnet: in relax door CTR, NOTAM, obstakel en zweefveld vliegen met loopings → nooit pauze. (Christian 28 dec)
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
 
