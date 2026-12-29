@@ -1654,7 +1654,7 @@ function rtPlan(f){const s=ST0||[PLANE.x,PLANE.n],P=MPT(),g=GOAL?goalNear(GOAL,P
 /* hoogste hoogte voor VFR in een CTR volgens AD 2: Eelde 'at or below 1500 FT AMSL' (AD 2 EHGG); De Kooy oversteken 'at 1500 FT AMSL' (AD 2 EHKD §4.1) */const RT_MAX={EHGG:1500,EHKD:1500};
 /* één ronde van het gesprek: kop met de stand, wat het station net zei, de vraag en twee antwoorden. fout = uitleg bij een verkeerde keuze, in dezelfde ronde */
 const rtKop=()=>`📻 <b>${RT.st} ${RT.kop}</b> · ${RT.n+1}/${RT.N}<br>`;
-function rtRonde(fout=''){const r=RT.R[RT.n],i1=isInfo(RT.st);NOTICE=rtKop()+(fout?`❌ ${fout}`:(RT.n===1?`<i>"${CALLSIGN}, ${RT.st}"</i> Contact! `:'')+r.t)+r.k.map((q,j)=>rtBtn(q[0],'pick:'+j)).join('')+(RT.n||fout?'':`<small class="rtnote">${i1?'Je positie noem je meteen (AIP ENR 1.2). ':''}${RT.note}Eerst contact maken: RT-les, vereenvoudigd.</small>`)+RTCLOSE;hudTick();}
+function rtRonde(fout=''){const r=RT.R[RT.n],i1=isInfo(RT.st);NOTICE=rtKop()+(fout?`❌ ${fout}`:(RT.n===1?`<i>"${CALLSIGN}, ${RT.st}"</i> Contact! `:'')+r.t)+r.k.map((q,j)=>rtBtn(q[0],'pick:'+j)).join('')+(RT.n||fout?'':`<small class="rtnote">${i1?'Positie meteen: AIP ENR 1.2. ':''}${RT.note}Contact: RT-les.</small>`)+RTCLOSE;hudTick();}
 /* #193 (Christian 29 dec, uit de RT-cursus): eerst station + volledige roepnaam, het station antwoordt met beide roepnamen, dan pas het hele bericht. Bij Dutch MIL Info hoort je positie al in de eerste oproep (AIP ENR 1.2 §8.3) */
 function rtClick(k){dpUnit(PLANE.x,PLANE.n);const [act,arg]=k.split(':');
   if(act==='close'){RT=null;NOTICE='';hudTick();return;}
@@ -1668,9 +1668,11 @@ function rtClick(k){dpUnit(PLANE.x,PLANE.n);const [act,arg]=k.split(':');
       R=[{t:'Maak eerst contact:',k:[[[st,CALLSIGN,...pos],1],[[CALLSIGN,st,...pos],0]],f:'Eerst wie je roept (het station), dan wie je bent.',m:'eerst het station, dan je roepnaam'}];
     if(X)R.push({t:'Wie ben je en waar ga je heen?',k:[[[CALLSIGN,ac,'VFR',`from ${pl.from} to ${pl.to}`],1],[[CALLSIGN,ac],0]],f:'Noem ook je vliegregels (VFR), vertrek en bestemming.',m:'oproep zonder vertrek en bestemming'},
       {t:'Waar ben je en wat wil je?',k:[[[where,req+(pl.via?' via '+pl.via:' direct'),rtLvl(alt)],1],[[where,req],0]],f:'Noem ook je route en je hoogte: dan weet de verkeersleider waar je heen gaat.',m:'oproep zonder route en hoogte'});
-    else R.push({t:isR?'Wie en waar ben je, en wat ga je doen?':'Wie en waar ben je, en wat wil je?',k:[[[CALLSIGN,'VFR '+ac,...(pos.length?[]:[where]),rtLvl(alt),req],1],[[CALLSIGN,req],0]],f:`Noem ook je toestel${pos.length?'':', positie'} en hoogte: dan weet de verkeersleider waar hij je zoekt.`,m:'oproep zonder toestel, positie en hoogte'});
+    else if(pos.length)R.push({t:isR?'Wie ben je en wat ga je doen?':'Wie ben je en wat wil je?',k:[[[CALLSIGN,'VFR '+ac,rtLvl(alt),req],1],[[CALLSIGN,req],0]],f:'Noem ook je toestel en je hoogte.',m:'oproep zonder toestel en hoogte'});
+    else R.push({t:'Wie en waar ben je?',k:[[[CALLSIGN,'VFR '+ac,where],1],[[CALLSIGN,'VFR '+ac],0]],f:'Noem ook je positie: dan weet het station waar het je zoekt.',m:'oproep zonder positie'},
+      {t:isR?'Wat ga je doen?':'Wat wil je?',k:[[[rtLvl(alt),req],1],[[req],0]],f:'Noem ook je hoogte.',m:'oproep zonder hoogte'});
     for(const r of R)if(Math.random()<.5)r.k.reverse();
-    RT={f,st,alt,R,n:0,X,N:R.length+(isR?0:1),kop:i.freq||'',note:X?'Vraag dit minstens 2 minuten vóór de grens (AIP ENR 1.2). ':f.layer==='CTR'?(req.endsWith('landing')?'Noem in het echt ook de ATIS-letter, je route en wat je wilt (full stop'+(/^EHLE/.test(f.ident)?', AD 2 EHLE':'')+'). ':'Noem in het echt ook vertrek en bestemming (AIP ENR 1.2). '):''};rtRonde();return;}
+    RT={f,st,alt,R,n:0,X,N:R.length+(isR?0:1),kop:i.freq||'',note:X?'Vraag dit minstens 2 minuten vóór de grens (AIP ENR 1.2). ':req.endsWith('landing')?'Noem in het echt ook de ATIS-letter, je route en wat je wilt (full stop'+(/^EHLE/.test(f.ident)?', AD 2 EHLE':'')+'). ':''};rtRonde();return;}
   if(act==='pick'&&RT){const r=RT.R[RT.n],o=r&&r.k[+arg];if(!o)return;
     if(!o[1]){if(MISSION)MRT.push(r.m);rtRonde(r.f);return;}
     if(++RT.n<RT.R.length){rtRonde();return;}

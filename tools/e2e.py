@@ -2549,7 +2549,7 @@ async def d_rt_info(a):  # #157 (Christian 22 dec): Dutch MIL Info gaf in de app
             v.rtClick('open:'+f.ident);const t0=say(),need=/[BCD]/.test(f.cls||'')&&f.layer!=='RMZ';
             if(f.layer!=='RMZ'&&!need){if(v.NOTICE)bad.add(id+'klaringsdialoog in klasse '+f.cls);continue;}
             if(!t0){bad.add(id+'geen dialoog');continue;}
-            const st=i.unit.replace(/\\s*\\(.*$/,'');const Z=__rtAlles();if(Z.length<2||Z[0][0]!==st||!Z.flat().some(q=>(P.alt>3500?/^FL\\d{3}/:/^altitude /).test(q))){bad.add(id+'geen goede oproep');continue;}
+            const st=i.unit.replace(/\\s*\\(.*$/,'');const Z=__rtAlles();if(Z.length<2||Z[0][0]!==st||!Z.flat().some(q=>(P.alt>3500?/^FL\\d{3}/:/^altitude\\s/).test(q))){bad.add(id+'geen goede oproep');continue;}
             const t1=say();if(f.layer==='RMZ')continue;
             if(/Info$/.test(st)&&!/militaire verkeersleiding/.test(t1))bad.add(id+'niet gezegd wie de klaring geeft: '+t1.slice(0,90));
             if(out==='yes'){if(!click(e=>/^rb/.test(e.dataset.rt)&&/maintain/.test(e.textContent)))bad.add(id+'geen readback');say();if(!v.cleared(f))bad.add(id+'klaring niet verwerkt');}
@@ -2583,15 +2583,15 @@ EXTRA_DET.append(('RT: Dutch MIL Info geeft geen klaring (#157)', d_rt_info))
 
 async def d_rt_contact(a):  # #193 (Christian 29 dec): een oproep begint met contact maken; pas na het antwoord volgt het hele bericht. Klasse: elke oproep in de app, elk gebied en elke eenheid.
     await a.hit('#modal [data-ac=motor]'); await a.frames(2)
-    r = await a.ev("""()=>{""" + RT_KIES + """const v=window.__vfr,bad=[],P=v.PLANE;let n=0,info=0,mx=0;v.PAUSED=true;for(const [dow,h] of [[2,11],[6,14],[2,3]]){v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime();
+    r = await a.ev("""()=>{""" + RT_KIES + """const v=window.__vfr,bad=[],P=v.PLANE;let n=0,info=0,mx=0,lang='';v.PAUSED=true;for(const [dow,h] of [[2,11],[6,14],[2,3]]){v.CUSTOM={dow,min:h*60,hol:false};v.TIMEMODE='custom';v.applyTime();
       for(const f of v.LAYERS){const i=v.AIPINFO[f.ident];if(!i||!i.freq||f.active===false||!(v.needsClr(f)||v.rmzLive(f)))continue;P.x=f.lp[0]-6;P.n=f.lp[1]+2;P.alt=Math.max(1000,f.lo+100);v.NOTICE='';v.rtClick('open:'+f.ident);if(!v.NOTICE)continue;n++;
         const st=i.unit.replace(/\\s*\\(.*$/,''),id=f.ident+' '+st+': ',I=/Info(rmation)?$/.test(st);if(I)info++;
         const lees=()=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;return {t:d.textContent,k:[...d.querySelectorAll('[data-rt^=pick]')].map(e=>[...e.querySelectorAll('span')].map(x=>x.textContent)),b:__rtK(d)}};let q=lees(),al=[];
         const c1=q.b?[...q.b.querySelectorAll('span')].map(x=>x.textContent):[];if(c1[0]!==st||c1[1]!=='PH-ABC'||(I?!c1[2]:c1.length!==2))bad.push(id+'eerste oproep '+c1);if(/request|entering/.test(q.t))bad.push(id+'bericht vóór het contact');
-        for(let r=1;q.k.length;r++){if(q.k.length!==2)bad.push(id+'ronde '+r+': '+q.k.length+' keuzes');if(!q.t.includes(' '+r+'/'))bad.push(id+'stand ontbreekt in ronde '+r);if(/go ahead/i.test(q.t))bad.push(id+'go ahead');mx=Math.max(mx,q.t.length);
+        for(let r=1;q.k.length;r++){if(q.k.length!==2)bad.push(id+'ronde '+r+': '+q.k.length+' keuzes');if(!q.t.includes(' '+r+'/'))bad.push(id+'stand ontbreekt in ronde '+r);if(/go ahead/i.test(q.t))bad.push(id+'go ahead');if(q.t.length>mx){mx=q.t.length;lang=id+'ronde '+r+': '+q.t.slice(0,120);}
           const g=q.b.dataset.rt,w=g==='pick:0'?'pick:1':'pick:0';v.rtClick(w);if(!/❌/.test(v.NOTICE)||!v.NOTICE.includes(' '+r+'/'))bad.push(id+'ronde '+r+': verkeerde keuze niet uitgelegd');v.rtClick(g);if(r===1&&!v.NOTICE.includes('"PH-ABC, '+st+'"'))bad.push(id+'station antwoordt niet');q=lees();if(r>4){bad.push(id+'geen einde');break;}}}}
-      v.NOTICE='';return {n,info,mx,bad}}""")
-    ok(r['n'] > 60 and r['info'] > 10, f'te weinig oproepen getest: {r}'); ok(not r['bad'], f"eerst contact, dan het bericht ({len(r['bad'])}x): {r['bad'][:5]}"); ok(r['mx'] < 260, f"muur van tekst: een ronde telt {r['mx']} tekens (Christian 29 dec)")
+      v.NOTICE='';return {n,info,mx,lang,bad}}""")
+    ok(r['n'] > 60 and r['info'] > 10, f'te weinig oproepen getest: {r}'); ok(not r['bad'], f"eerst contact, dan het bericht ({len(r['bad'])}x): {r['bad'][:5]}"); ok(r['mx'] < 260, f"muur van tekst: een ronde telt {r['mx']} tekens (Christian 29 dec): {r['lang']}")
 EXTRA_DET.append(('RT: eerst contact maken (#193)', d_rt_contact))
 
 async def d_rt_cross(a):  # #161: AIP ENR 1.2 §3.2.5.3: de oproep om een CTR over te steken bevat roepnaam + type, vliegregels, vertrek- en bestemmingsveld, positie, 'request crossing' met route en hoogte.

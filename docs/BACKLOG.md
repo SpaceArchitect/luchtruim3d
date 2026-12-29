@@ -45,7 +45,6 @@
 - **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. Vangnet: d_vlieg_tekst. (spelers 24 dec)
 - **#81** · 1 SP · **Beginbeeld van de kaart is druk** — 2 van 4 spelers noemden het een kluwen of wirwar. Eerst varianten naast elkaar (UX-TESTEN), bv. hoger luchtruim bij de start alleen als omtrek. Vangnet: d_label_budget. (speelronde 26 dec)
 
-- **#195** · 0,5 SP · **Radiosymbool vervangen** — Christian vindt de antenne lelijk. Keuze tussen A (headset, tekening in commit 6c8d190) en D (zendgolven); tot die keuze blijft het oude staan. Eén plek: `js/iconen.js`. Vangnet: d_rt_cross, d_header_fits. (Christian 29 dec)
 - **#194** · 2 SP · **Vliegbeeld rustiger: keuze en afmaken** — proef staat klaar achter `?rust=1` (hooguit 6 labels, alleen wat ertoe doet) en `?rust=2` (ook zachter luchtruim dat er nu niet toe doet en meer nevel). Open: Christians keuze, daarna standaard maken, de andere variant weg, en A55 (30 fps). Landschap nog te fel. Vangnet: d_rust_labels, d_label_budget, d_smooth_flight. (spelers en Christian 28-29 dec)
 
 ### Overig
