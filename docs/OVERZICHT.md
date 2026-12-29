@@ -2,7 +2,7 @@
 
 *Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 28 dec 2026.*
 
-## Live sinds 29 dec, 04:23
+## Live sinds 29 dec, 04:16
 - **Kortere waarschuwingen**: geen uitleg over knoppen, 'buiten daglicht' één keer, '▾ meer' voor de uitleg, het gebied licht op
 - **Boekje** met de vindplaats (ENR 2.2) bij elke AIP-link
 - **NOTAM's**: is de lijst ouder dan 6 uur, dan zegt de app dat je zelf moet checken

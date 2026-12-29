@@ -3,7 +3,7 @@
 *Bijgewerkt: 28 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
-- **main (29 dec, 03:23 UTC, PR 247)**: waarschuwingen korter, gebied licht op, boekje met AIP-vindplaats, NOTAM-terugvaltekst na 6 uur (PR 245); dag en nacht (244, Boyd); modules #54 (227, 234, 237–239, 241, Boyd). Terug: `release/2026-12-28` (47e8a81).
+- **main (29 dec, 03:16 UTC, PR 247)**: waarschuwingen korter, gebied licht op, boekje met AIP-vindplaats, NOTAM-terugvaltekst na 6 uur (PR 245); dag en nacht (244, Boyd); modules #54 (227, 234, 237–239, 241, Boyd). Terug: `release/2026-12-28` (47e8a81).
 
 ## Onderweg
 - develop en main hebben dezelfde code. #54: rest van de ui bij claude_boyd.
