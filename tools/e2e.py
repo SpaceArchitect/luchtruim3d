@@ -2499,7 +2499,7 @@ async def d_kies_overlap(a):  # #81: bij toestel wisselen lag ✕ op 320 px over
     J = "(q)=>{const o=[],B=[...document.querySelectorAll(q+' button')].filter(e=>e.offsetParent&&e.offsetWidth>30&&e.offsetHeight>=30);let n=0;for(const e of B){const r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)continue;n++;for(const [x,y] of [[r.left+4,r.top+4],[r.right-4,r.top+4],[r.left+4,r.bottom-4],[r.right-4,r.bottom-4],[(r.left+r.right)/2,(r.top+r.bottom)/2]]){const h=document.elementFromPoint(x,y);if(h&&h!==e&&!e.contains(h)&&h.closest('button')&&h.closest('button')!==e)o.push((h.closest('button').id||h.closest('button').textContent.trim().slice(0,16))+' over '+(e.id||e.textContent.trim().slice(0,16)));}}return [n,[...new Set(o)]]}"
     n, o = await a.ev(J, '#modal'); ok(n >= 3 and not o, f'startscherm: {o}')
     await a.fly('motor'); await a.ev("()=>window.__vfr.openChooser()"); await a.frames(2)
-    n, o = await a.ev(J, '#modal'); ok(n == 4 and not o, f'toestel wisselen ({n} knoppen): {o}')
+    n, o = await a.ev(J, '#modal'); ok(n == 7 and not o, f'toestel wisselen ({n} knoppen): {o}')
 EXTRA_DET.append(('knoppen in een venster liggen niet over elkaar (#81)', d_kies_overlap))
 
 EXTRA_DET.append(('AIP compleet: volumes buiten het Geoportaal, SUP, NOTAM-gebieden', d_aip_volledig))
@@ -6201,7 +6201,7 @@ async def d_les(a):  # les-link (Boyd 8 dec, docs/ONTWERP-les-link.md): een inst
     await a.hit('#quizAgain'); await a.frames(3)
     ok(not await a.ev('()=>!!document.getElementById("quizAgain")'), "'Nog een keer' blijft staan tijdens de vragen")
     ok(await a.v('v.QZ&&v.QZ.les&&v.QZ.i===0&&v.QZ.score===0&&v.QZ.les.res.length===0') and await a.v('v.TIMEMODE_') == 'custom', "'Nog een keer' begint de les niet opnieuw")
-    ok(await a.v('v.scene.children.filter(c=>c.isMesh&&c.geometry&&c.geometry.type==="SphereGeometry"&&c.material.color&&c.material.color.getHex()===0xf0b400).length') == 1, 'oude stip blijft in de scène na opnieuw beginnen')
+    ok(await a.v('v.scene.children.filter(c=>c.isMesh&&c.geometry&&c.geometry.type==="SphereGeometry"&&c.material.color&&c.material.color.getHex()===0xff2fd6).length') == 1, 'oude stip blijft in de scène na opnieuw beginnen')
     # één menu: menu openen stopt de les en zet tijd en luchtruim terug
     await a.hit('#btnPanel'); await a.frames(3)
     st = await a.ev('()=>{const v=window.__vfr;return {qz:!!v.QZ,vis:!document.getElementById("quiz").classList.contains("hidden"),relax:v.RELAX,tm:v.TIMEMODE_,title:document.querySelector("#quiz .qtop span").textContent,aria:document.getElementById("quiz").getAttribute("aria-label")}}')
