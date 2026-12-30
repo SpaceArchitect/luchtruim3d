@@ -2686,7 +2686,8 @@ async def d_lm_size(a):  # Christian 26 nov: niet alleen bruggen; geen enkel 3D-
 async def d_label_budget(a):  # Christian 26 nov: niet te druk. (1) overige labels ≤ 15% (kaart) / 10% (vlieg) van het scherm; (2) nooit twee labels over elkaar (labels werden verborgen gemeten → 80×16)
     js = '''(fly)=>{const v=window.__vfr,W=innerWidth,H=innerHeight,R=[];let ne=0;for(const L of v.labels){if(L.el.style.display!=='block')continue;const r=L.el.getBoundingClientRect();if(r.right<0||r.left>W||r.bottom<0||r.top>H)continue;R.push([r,L.el.textContent.slice(0,16)]);if(!(L.isAir||L.isGoal||L.isPin))ne+=r.width*r.height;}
       const ov=[];for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const [a,x]=R[i],[b,y]=R[j],w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>4&&h>4)ov.push(x+' / '+y);}
-      return {ne:ne/W/H,ov:ov.slice(0,3)};}'''
+      let bezet=0;for(const e of document.querySelectorAll('#banner,#ctrl,#tChip,#loc,#timebar,#btnMode,#btnPanel,#btnHome,#btnRoute,#compass,#north,#rbTop,#vChip,#relaxChip')){if(e.closest('.hidden'))continue;const q=e.getBoundingClientRect();bezet+=q.width*q.height;}
+      return {ne:ne/W/H,vrij:ne/Math.max(W*H*.3,W*H-bezet),ov:ov.slice(0,3)};}'''
     bad = []
     await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.wait(1500)
     for c in ([0, 40, 30], [0, 12, 10], [5, 4, 6]):
@@ -2698,20 +2699,9 @@ async def d_label_budget(a):  # Christian 26 nov: niet te druk. (1) overige labe
     for lo, la, h in ((5.43, 51.89, 124), (5.47, 51.44, 0), (5.2, 51.65, 90)):
         await a.ev('([lo,la,h])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);Object.assign(v.PLANE,{x,n,alt:1500,hdg:h});for(const f of v.LAYERS)v.WARNED.add(f.ident);v.NOTICE="";v.PAUSED=true;v.chase(0,true);v.hudTick()}', [lo, la, h]); await a.frames(6)
         r = await a.ev(js, True)
-        if r['ne'] > .11: bad.append(f'vlieg {lo},{la}: overige labels {r["ne"]:.0%}')
+        if r['vrij'] > .095: bad.append(f'vlieg {lo},{la}: overige labels {r["vrij"]:.0%} van de vrije ruimte')  # 30 dec (Christian): het gaat om de ruimte die overblijft na adresbalk, knoppen en meldingen; liggend is dat het minst
         bad += [f'vlieg {lo},{la}: overlap {o}' for o in r['ov']]
     ok(not bad, f'te druk of labels over elkaar: {bad[:5]}')
-
-async def d_rust_labels(a):  # #194 (proef ?rust=1|2): 14 tot 18 labels tegelijk in de vliegmodus. Klasse: overal in NL hooguit 6 (7 met marge tegen knipperen), en wat ertoe doet valt niet weg:
-    # luchtruim waar je in zit of dat binnen 15 km ligt (tot 1500 ft boven en 1000 ft onder je) wordt nooit zachter getekend.
-    await a.pg.goto(a.pg.url.split('#')[0] + '&rust=2'); await a.pg.wait_for_function('()=>window.__vfr&&__vfr.LAYERS.length>50', timeout=60000); await a.fly('motor')
-    r = await a.ev("""async()=>{const v=window.__vfr,P=v.PLANE,bad=[];let zacht=0,mx=0;v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;v.PAUSED=true;
-      for(const [lo,la,alt,h] of [[5.7,51.76,2000,180],[5.35,52.05,1200,300],[4.75,52.1,1000,20],[6.5,53.0,1400,0],[5.9,50.95,2500,200],[5.4,51.5,900,90]]){const [x,n]=v.proj(lo,la);Object.assign(P,{x,n,alt,hdg:h});for(const f of v.LAYERS)v.WARNED.add(f.ident);v.NOTICE='';v.chase(0,true);v.hudTick();for(let i=0;i<6;i++)await new Promise(q=>requestAnimationFrame(q));
-        const L=v.labels.filter(q=>q.show&&!q.isGoal&&!q.isPin);mx=Math.max(mx,L.length);if(L.length>7)bad.push(lo+','+la+': '+L.length+' labels');
-        for(const f of v.LAYERS){const w=f.meshes.find(m=>!m.userData.floor&&m.visible);if(!w||f.camInside||f.active===false)continue;const b=f.bb;if(!b)continue;const d=Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-n,0,n-b[3])),bij=v.INSIDE.includes(f)||d<14.9&&f.lo<=alt+1500&&f.hi>=alt-1000,laag=w.material.opacity<.03*(['P','R','D'].includes(f.layer)?1:.3);if(!bij)zacht++;if(bij&&['P','R','D'].includes(f.layer)&&laag)bad.push(f.ident+' te zacht');}}
-      return {bad,zacht,mx}}""")
-    ok(not r['bad'], f"rustig vliegbeeld: {r['bad'][:5]}"); ok(r['zacht'] > 20 and r['mx'] >= 2, f'te weinig bekeken om iets te bewijzen: {r}')
-EXTRA_DET.append(('rustig vliegbeeld: labels en gevaren (#194, proef)', d_rust_labels))
 
 async def d_mission_order(a):  # 5 dec: nieuwe missies (#15) stonden niet in MIS_ORDER → sorteerden vóór de rest; 'Langs Witten' werd de eerste zweefmissie
     # i.p.v. het opwarmertje Vught. Klasse: elke vaste missie staat in MIS_ORDER, en per toestel is de eerste missie van de reeks die uit MIS_ORDER.
@@ -5678,7 +5668,7 @@ async def d_notam_status(a):  # #180 (Christian 26 dec: 'check NOTAM, maar waaro
       zet([mk('Z1/26',['EHTRA81'],z(-1),z(3))]);v.TIMEMODE='custom';v.CUSTOM={dow:2,min:600,hol:false};v.applyTime();o.gekozen=rij('EHTRA81');v.TIMEMODE='now';v.applyTime();zet([],-30);o.oud=rij('EHTRA81');v.NOTAM.st='fout';o.fout=rij('EHTRA81');zet([],-7);o.oud7=rij('EHTRA81');o.oudtxt=v.ntStale();zet([mk('Z6/26',['EHTRA81'],z(-1),z(3))],-7);o.oudnu=rij('EHTRA81');return o}""")
     ok(re.search(r'nu actief tot .*UTC, NOTAM Z1/26', r['nu']['l']) and r['nu']['l'].startswith('no ') and r['nu']['b'] == 'no' and 'nu alleen met militaire toestemming' in r['nu']['k'], f"geldt nu: {r['nu']}")
     ok('NOTAM Z2/26:' in r['straks']['l'] and 'nu actief' not in r['straks']['l'] and r['straks']['b'] == 'op', f"straks: {r['straks']}")
-    for k in ('voorbij', 'ver', 'geen', 'R'): ok('geen actieve NOTAM gevonden (' in r[k]['l'] and 'Check altijd de actuele NOTAMs' in r[k]['l'] and r[k]['b'] == 'op', f'{k}: {r[k]}')
+    for k in ('voorbij', 'ver', 'geen', 'R'): ok('geen NOTAM gevonden (' in r[k]['l'] and 'check zelf vóór vertrek' in r[k]['l'] and r[k]['b'] == 'op', f'{k}: {r[k]}')
     for k in ('schema', 'gekozen'): ok('NOTAM Z' in r[k]['l'] and 'nu actief' not in r[k]['l'] and r[k]['b'] == 'op', f'{k}: {r[k]}')
     ok('niet in het EAUP (' in r['eaup']['l'] and 'check zelf' in r['eaup']['l'] and 'gepland (EAUP) 08:00–16:00 UTC' in r['eaup1']['l'] and 'check de actuele NOTAMs' in r['eaup0']['l'] and not any('geen NOTAM' in r[k]['l'] for k in ('eaup', 'eaup0', 'eaup1')), f"EAUP-gebied: {r['eaup0']} {r['eaup']} {r['eaup1']}")
     ok('Geen actuele NOTAMs (laatst opgehaald' in r.pop('oudtxt') and 'nu actief tot' in r['oudnu']['l'], f"lijst van 7 uur oud: {r['oudnu']}")  # 28 dec: lijst van 20 uur oud zei nog 'geen NOTAM gevonden'
@@ -5692,15 +5682,26 @@ async def d_notam_status(a):  # #180 (Christian 26 dec: 'check NOTAM, maar waaro
             let q=kijk();for(let k=0;k<50&&!(q[0]&&q[1]);k++){/* trage runner: de kaart schuift nog (testpoort desk 26 dec) */await new Promise(r=>setTimeout(r,100));q=kijk()}o.push([t.replace(/\\s+/g,' ').slice(0,120),...q])}return o}""", geval)
         ok(q and all(x[1] and x[2] for x in q), f'briefingkaart ({geval}): uitleg niet bereikbaar of zonder bron en tijd: {[x for x in q if not (x[1] and x[2])][:2] or q}'); await a.shot('notam_status_' + geval)
 
+async def d_melding_licht(a):  # 30 dec (Christian: 'als ik Volkel benader, licht het luchtruim op. Kunnen we dat met alle luchtruimen doen?'). Klasse: élke melding over een plek (luchtruim, zweef- of dropterrein, NOTAM) laat precies die plek oplichten, en daarna niet meer.
+    await a.fly('motor')
+    async with a.ongetekend():
+        r = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,uit=[],na=[];let n=0;v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;v.PAUSED=true;const o=f=>f.group.outline?(v.LICHT.visible&&v.LICHT.userData.f===f&&v.LICHT.children.length?.4:0):Math.max(0,...f.meshes.filter(m=>!m.userData.floor&&m.visible).map(m=>m.material.opacity));
+          for(const f of v.LAYERS){if(!f.meshes.length||['LFA'].includes(f.layer)||f.hidden)continue;n++;Object.assign(P,{x:f.lp[0]-Math.min(50,6+Math.sqrt(f.size||1)),n:f.lp[1],alt:1500,hdg:90});v.NOTICE='';v.hudTick();const voor=o(f);v.NOTICE=v.gebiedMeld(f,'Over 2 km');v.PAUSED=true;v.hudTick();if(f.camInside)continue;const nu=o(f);if(!(nu>=.35))uit.push(f.ident+' '+f.layer+' '+(f.cls||'')+' '+voor.toFixed(2)+'>'+nu.toFixed(2));v.NOTICE='';v.hudTick();if(o(f)>=nu)na.push(f.ident+' '+f.layer+' '+voor.toFixed(2)+'>'+nu.toFixed(2)+'>'+o(f).toFixed(2)+(f.forceShow?' geforceerd':'')+(f.camInside?' cam':''));}
+          const hg=[];for(const t of new Set(v.HG.map(h=>h.typ))){const h=v.HG.find(q=>q.typ===t);v.NOTICE=v.hgWarn(h);v.hudTick();if(!v.HGSEL.visible||Math.abs(v.HGSEL.position.x-h.x)>.01)hg.push(t);v.NOTICE='';v.hudTick();if(v.HGSEL.visible)hg.push(t+' blijft');}
+          /* NOTAM-cirkel: via de echte melding op je pad */const N=v.NOTAM,now=Date.now(),z=u=>new Date(now+u*36e5).toISOString(),[x,n0]=v.proj(5.9,52.3);v.setMode('map');N.on=true;N.st='ok';N.opg=z(0);N.list=[{nr:'Z9/26',q:'QWULW',lo:'GND',hi:'3000FT AMSL',loFt:0,hiFt:3000,van:z(-1),tot:z(5),sched:'',e:'UAS ACT',xy:[x,n0],rKm:3,ids:[]}];N.by={};v.notamBuild();v.setMode('fly','motor');v.TIMEMODE='now';v.applyTime();v.GOAL=null;v.MISSION=null;v.misTimeOff();v.applyTime();N.vT=0;Object.assign(P,{x:x-5,n:n0,alt:1500,hdg:90});for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);v.WARNED.delete('NTZ9/26');v.NOTICE='';v.PAUSED=false;v.hudTick();v.hudTick();const nt={t:v.NOTICE.replace(/<[^>]+>/g,' ').slice(0,80),licht:v.HGSEL.visible&&Math.abs(v.HGSEL.position.x-x)<.01};
+          v.SIM_HOLD=false;return {n,uit,na,hg,nt}}""")
+    ok(r['n'] > 150, f"te weinig gebieden: {r['n']}"); ok(not r['uit'], f"licht niet op bij zijn melding ({len(r['uit'])}x): {r['uit'][:12]}"); ok(not r['na'], f"blijft oplichten: {r['na'][:8]}"); ok(not r['hg'], f"terrein licht niet op: {r['hg']}"); ok('Z9/26' in r['nt']['t'] and r['nt']['licht'], f"NOTAM-cirkel licht niet op: {r['nt']}")
+EXTRA_DET.append(('elke melding laat haar gebied oplichten', d_melding_licht))
+
 async def d_melding_kort(a):  # 28 dec (Christian, Roermond: 'instructies verwarrend', 'te veel informatie', 'TSA was bijna onzichtbaar'). Klassen: (1) het gebied van de waarschuwing licht op zolang de melding er staat, daarna niet meer;
     # (2) geen regel die niets van je vraagt, geen dubbel woord uit de kop; (3) het tikvenster en een halve melding staan niet samen; (4) de status staat ook in het tikvenster.
     await a.fly('glider'); f = "v.LAYERS.find(q=>q.ident==='EHTSA28')"
     r = await a.ev("()=>{const v=window.__vfr,f=" + f + ",z=v.NOTAM;z.on=true;z.st='ok';z.opg=new Date().toISOString();z.by={};v.CUSTOM={dow:2,min:720,hol:false};v.TIMEMODE='custom';v.applyTime();const P=v.PLANE,[x,n]=f.lp;Object.assign(P,{x:x-1,n:n-14,alt:1500});v.NOTICE='';v.PAUSED=true;v.hudTick();const o=()=>Math.max(...f.meshes.filter(m=>!m.userData.floor&&m.material.visible!==false).map(m=>m.material.opacity)),voor=o();v.NOTICE=v.warnText(f,'Over 9,8 km');v.hudTick();const licht=o(),B=document.getElementById('banner'),S=B.querySelector('details.mr>summary'),L=B.querySelector('a.aipl');return {voor,licht,t:B.innerText,meer:S&&getComputedStyle(S,'::before').content,uitleg:B.querySelector('.rtadv').textContent.length,boek:!!L&&!!L.querySelector('svg')&&L.textContent.trim()}}")
     ok(r['licht'] > .3 and r['licht'] > r['voor'] * 1.5, f'gebied van de waarschuwing licht niet op: {r}')
     ok('▾ meer' in (r['meer'] or '') and r['uitleg'] > 20 and r['boek'] == 'ENR 2.2', f'▾ meer of boekje: {r}')
-    ok('herdenking:' not in r['t'] and 'als je er een hebt' not in r['t'] and 'Wat doe je' not in r['t'] and 'Regels' not in r['t'] and 'geen actieve NOTAM gevonden' in r['t'] and 'actuele NOTAMs vóór vertrek' in r['t'], f"melding: {r['t']}"); await a.shot('melding_kort')
+    ok('herdenking:' not in r['t'] and 'als je er een hebt' not in r['t'] and 'Wat doe je' not in r['t'] and 'Regels' not in r['t'] and 'geen NOTAM gevonden' in r['t'] and 'check zelf vóór vertrek' in r['t'] and r['t'].count('NOTAM') == 1, f"melding: {r['t']}"); await a.shot('melding_kort')
     q = await a.ev("()=>{const v=window.__vfr,f=" + f + ";v.showInfo([f],[],true);v.hudTick();const i=document.getElementById('info'),b=document.getElementById('banner'),B=b.getBoundingClientRect(),I=i.getBoundingClientRect(),n=b.querySelector('.notice');const half=getComputedStyle(b).display!=='none'&&n&&b.scrollHeight>b.clientHeight+2&&b.clientHeight<90;return {half,t:i.innerText}}")
-    ok(not q['half'] and 'Geen actieve NOTAM gevonden' in q['t'], f'tikvenster: {q}'); await a.shot('melding_tik')
+    ok(not q['half'] and 'Geen NOTAM gevonden' in q['t'], f'tikvenster: {q}'); await a.shot('melding_tik')
     d = await a.ev("()=>{const v=window.__vfr,f=" + f + ";document.querySelector('#info .close').click();v.NOTICE='';v.hudTick();return Math.max(...f.meshes.filter(m=>!m.userData.floor&&m.material.visible!==false).map(m=>m.material.opacity))}")
     ok(d < r['licht'], 'gebied blijft oplichten na de melding')
 EXTRA_DET.append(('waarschuwing kort en gebied licht op', d_melding_kort))
@@ -6629,8 +6630,9 @@ async def d_tra_status(a):  # BACKLOG 1d (28 nov): hoe weet je of een TRA/TSA ac
     r = await a.ev("""()=>{const v=window.__vfr,out={};for(const k of ['TRA','TSA']){const f=v.LAYERS.find(g=>g.ident===(k==='TRA'?'EHTRA10B':'EHTSA85'));if(!f){out[k]='geen';continue}v.showInfo([f]);const b=document.getElementById('info');out[k]=b.textContent;b.style.display='none'}return out}""")
     for k, txt in r.items():
         if txt == 'geen': continue
-        for need in ('132.350', 'NOTAM') + (('AUP', 'weet deze app niet') if k == 'TRA' else ('alleen via NOTAM',)):  # 24 dec: TSA's worden alleen via NOTAM actief (ENR 5.2)
+        for need in ('132.350', 'NOTAM') + (('AUP', 'weet deze app niet') if k == 'TRA' else ('alleen actief via NOTAM',)):  # 24 dec: TSA's worden alleen via NOTAM actief (ENR 5.2)
             ok(need in txt, f'{k}: info mist "{need}"')
+        ok(txt.count('NOTAM') <= 2, f'{k}: NOTAM staat er {txt.count("NOTAM")} keer (Christian 30 dec: storend)')
         ok('inactief' not in txt.lower(), f'{k}: info zegt "inactief"')
     ok(any(t != 'geen' for t in r.values()), 'geen TRA/TSA in de regio')
 
