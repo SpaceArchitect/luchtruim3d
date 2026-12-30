@@ -262,7 +262,7 @@
   #info .item{border-left:4px solid #999;padding:4px 0 6px 10px;margin:8px 0}
   #info .item h4{margin:0 0 2px;font-size:14px}
   #info .item .lim{font-weight:650;font-variant-numeric:tabular-nums}
-  #info .item p{margin:4px 0;line-height:1.4}.notice.gk details .kl{margin:2px 0 14px!important}.notice.gk .vt details[open]~a.nta{margin:4px 0 0}#info .item>.lgn .lg{border:0;padding:2px 0;background:none}#info .item>details.mr>summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer;color:#0b4a86;font-weight:600}/* 30 dec (Christian: 'steeds hele lappen tekst'): na een tik dezelfde korte regels als in de melding, uitleg achter ▾ meer */
+  #info .item p{margin:4px 0;line-height:1.4}.notice.gk details .kl{margin:2px 0 14px!important}#info .item>.lgn .lg{border:0;padding:2px 0;background:none}#info .item>details.mr>summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer;color:#0b4a86;font-weight:600}/* 30 dec (Christian: 'steeds hele lappen tekst'): na een tik dezelfde korte regels als in de melding, uitleg achter ▾ meer */
   #info .close{float:right;padding:2px 8px}
   /* startscherm (6 dec, KISS B): elke kaart dezelfde opbouw = kop (icoon + titel) · uitleg · eventueel knoppen; alles op één raster */
   #modal .pick{display:grid;gap:10px;margin:12px 0 10px}
@@ -374,7 +374,7 @@
   #loadScr .box{background:var(--panel);border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.15);padding:14px 22px;font-weight:700;font-size:17px;color:var(--ink);text-align:center;min-width:200px}
   #loadScr .bar{height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}#loadScr .bar i{display:block;height:100%;width:35%;background:var(--accent);border-radius:2px;animation:ldb 1.1s ease-in-out infinite}
   @keyframes ldb{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
-  .banner a.nta{color:inherit;font-weight:650;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:12px 6px;margin:-12px -6px;pointer-events:auto}
+  .banner a.nta{color:inherit;font-weight:650;text-decoration:underline;text-underline-offset:2px;position:relative;margin:2px 0;pointer-events:auto}.banner a.nta::after{content:'';position:absolute;inset:-5px 0}/* 30 dec (Christian: knop over 'Ga eromheen…'): geen negatieve marge meer, de knop neemt zijn eigen plek in; het onzichtbare tikvlak blijft 44 px hoog */
   @media (prefers-reduced-motion: reduce){#loadScr .bar i{animation:none;width:100%;opacity:.5}#loadScr,#loadScr.off{transition:none}}
 /* #25: sonde als lagen (standaard sinds Christians ja, 24 dec; ?sonde=oud = de vorige) */
 .lgn{position:relative;margin:8px 0 6px}.lgn .lg{border-left:8px solid #888;background:#fff;margin:0 0 3px;border-radius:4px}.lgn .lg>summary{list-style:none;cursor:pointer;min-height:44px;padding:6px 8px;display:block;line-height:1.3}.lgn .lg>summary::-webkit-details-marker{display:none}
@@ -1006,7 +1006,7 @@ const hgItem=h=>{if(h.nt)return `<div class="item" style="border-left-color:#D55
 function showInfo(fs,hs=[],tapped=false,hgTop=false){
   const box=$('info');box.classList.remove('mini');/* Christian 28 nov: sonde-lade 'mini' uit de kaart bleef staan → in de vliegmodus alleen ✕ zichtbaar */box.scrollTop=0;box.innerHTML='<button class="close">✕</button><div class="note">'+(fs.length+hs.length<2?'':tapped?'Aangetikt, daaronder de rest langs de kijklijn (hoog → laag):':'Langs deze kijklijn, van hoog naar laag:')+'</div>'+(F=>hgTop||!F.length||!tapped?hs.map(hgItem).join('')+F.join(''):F[0]+hs.map(hgItem).join('')+F.slice(1).join(''))(fs.map(f=>`<div class="item" style="border-left-color:${f.color}"><h4>${f.name}</h4>
   <div class="lim">${f.layer}${f.cls?' · klasse '+f.cls:''} · ${f.loTxt} – ${f.hiTxt}</div>
-  ${(R=>R?`<div class="lgn een"><div class="lg">${R}</div></div>`:'')(gebiedRijen(f,[f],ACTYPE).filter(q=>q[0]!=='ok').map(rij).join(''))}${(t=>t?`<details class="mr"><summary aria-label="Meer uitleg"></summary>${t}</details>`:'')((t=>t?`<p>${t}</p>`:'')([MEM[f.ident]?memTxt(f.ident):TYPE_TXT[typeKey(f)]||'',aupTxt(f)].filter(Boolean).join(' '))+(CLS_TXT[f.cls]&&['CTR','TMA','CTA'].includes(f.layer)?`<p>${CLS_TXT[f.cls]}</p>`:''))}${aipP(f)}</div>`))+(/check zelf/i.test(box.innerHTML)?'':'<p class="note">Vereenvoudigd. Controleer altijd de AIP en NOTAMs.</p>');
+  ${(R=>R?`<div class="lgn een"><div class="lg">${R}</div></div>`:'')(gebiedRijen(f,[f],ACTYPE).filter(q=>q[0]!=='ok').map(rij).join(''))}${(t=>t?`<details class="mr"><summary aria-label="Meer uitleg"></summary>${t}</details>`:'')((t=>t?`<p>${t}</p>`:'')([MEM[f.ident]?memTxt(f.ident):TYPE_TXT[typeKey(f)]||'',aupTxt(f)].filter(Boolean).join(' '))+(CLS_TXT[f.cls]&&['CTR','TMA','CTA'].includes(f.layer)?`<p>${CLS_TXT[f.cls]}</p>`:''))}${aipP(f)}</div>`));if(!/check zelf/i.test(box.innerHTML))box.insertAdjacentHTML('beforeend','<p class="note">Vereenvoudigd. Controleer altijd de AIP en NOTAMs.</p>');
   lijnVast(box);box.style.display='block';infoBelowHeader();box.querySelector('.close').onclick=closeInfo;}
 
 // ---------- HERKENNINGSPUNTEN (variant C) ----------
