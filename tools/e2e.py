@@ -5723,6 +5723,42 @@ async def d_melding_net(a):  # 30 dec (Christian, Malden: 'dit ziet er lelijk ui
     ok(r['n'] >= 30, f"te weinig meldingen: {r['n']}"); ok(not r['uit'], f"melding rommelig ({len(r['uit'])}x): {r['uit'][:6]}")
 EXTRA_DET.append(('elke melding netjes: niets over elkaar, bron één keer', d_melding_net))
 
+async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekdag aan de andere kant van de klokwissel rekent met de tijd en de UDP van die dag, niet van vandaag; (2) een NOTAM die de hoogte wijzigt, noemt die hoogte in de korte regel;
+    # (3) data ouder dan de lopende AIRAC: dat staat in de voetregel, bij het punt en in de routeplanner. Op de laatste geldige dag nog niet. (4) Een gewone dag geeft geen verschil.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    async def op(iso, dow):
+        await a.pg.clock.set_fixed_time(iso)
+        return await a.ev("""(dow)=>{const v=window.__vfr,I=v.AIPINFO.EHTWRMZ,u=v.udpNow({dow,min:600});v.TIMEMODE='custom';v.CUSTOM={dow,min:18*60+30,hol:false};v.applyTime();const r={u:[u.from,u.to],zes:v.hrsActive(I,{dow,min:18*60+30}),acht:v.hrsActive(I,{dow,min:8*60+30}),utc:document.querySelector('#timeTxt .utc').textContent};v.TIMEMODE='now';v.applyTime();return r}""", dow)
+    # wissel naar zomertijd op zondag 28 maart 2027; Twente: winter 09-17, zomer 08-20 lokaal
+    vr, ma, na = await op('2027-03-26T10:00:00Z', 5), await op('2027-03-26T10:00:00Z', 1), await op('2027-03-29T10:00:00Z', 1)
+    ok('17:30 UTC' in vr['utc'] and not vr['zes'] and not vr['acht'], f'vrijdag vóór de wissel is wintertijd: {vr}')
+    ok('16:30 UTC' in ma['utc'] and ma['zes'] and ma['acht'] and ma == na, f'maandag na de wissel, gekozen op vrijdag: {ma}; op die maandag zelf: {na}')
+    ok(ma['u'][0] - vr['u'][0] > 40, f'UDP van maandag schuift niet mee: {vr} {ma}')
+    he, hn = await op('2026-10-23T10:00:00Z', 1), await op('2026-10-26T10:00:00Z', 1)
+    ok(he == hn and not he['zes'], f'terug naar wintertijd: {he} {hn}')
+    h = await a.ev("""()=>{const v=window.__vfr,z=u=>new Date(Date.now()+u*36e5).toISOString(),f=v.LAYERS.find(f=>f.ident==='EHTRA72'),mk=e=>({nr:'Z0009/26',ids:['EHTRA72'],van:z(-1),tot:z(3),sched:'',q:'QRRCA',lo:'GND',hi:'3500FT AMSL',loFt:0,hiFt:3500,e});v.NOTAM.st='ok';v.NOTAM.opg=z(-1);
+      return ['EHTRA72 (WAMEL) ACTIVATED. AREA PROHIBITED. VERTICAL LIMITS CHANGED DURING ACTIVATION.','EHTRA72 (WAMEL) ACTIVATED. AREA PROHIBITED.'].map(e=>{v.NOTAM.by={EHTRA72:[mk(e)]};return v.ntStatus(f).t})}""")
+    ok('hoogte dan GND–3500 ft AMSL' in h[0] and 'hoogte' not in h[1], f'hoogte uit de NOTAM: {h}')
+    eind = await a.ev('()=>window.__vfr.AIRAC.eind'); app = a.pg.url
+    for dt, oud in ((-3600e3, False), (3600e3, True)):
+        await a.pg.clock.set_fixed_time((eind + dt) / 1000); await a.pg.goto(app); await a.pg.wait_for_function('()=>!!window.__vfr', timeout=60000)
+        r = await a.ev("""async()=>{const v=window.__vfr;document.querySelector('#modal [data-ac=map]').click();v.RB.ac='motor';v.RB.alt=1500;v.RB.alts=null;v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow();await new Promise(r=>setTimeout(r,300));const f=document.getElementById('foot'),k=f.getBoundingClientRect(),B=[...f.querySelectorAll('b')].map(e=>e.getBoundingClientRect());
+          return {voet:f.textContent,past:B.every(b=>b.left>=-.5&&b.right<=innerWidth+.5&&b.bottom<=k.bottom+1&&b.top>=k.top-1),rb:document.getElementById('rbValid').textContent}}""")
+        ok(('data verlopen op' in r['voet']) == oud and ('verlopen' in r['rb']) == oud and r['past'] and 'Alleen voor educatie' in r['voet'], f'AIRAC {"voorbij" if oud else "nog geldig"}: {r}')
+    await a.shot('airac_oud')
+EXTRA_DET.append(('andere dag, andere hoogte, verlopen AIRAC (#197)', d_andere_datum))
+
+async def d_brug_soorten(a):  # #196 (Christian 30 dec: bruggen 'poeplelijk'): elke brug was dezelfde zwarte plank van 700 m, ook over een kanaal van 100 m. Klassen: (1) bekende bruggen hebben hun eigen soort; (2) geen brug is veel langer dan zijn water;
+    # (3) kleur en schaduw blijven over na het samenvoegen per tegel (anders weer een egale plank); (4) licht genoeg: hooguit 2 tekenopdrachten en 2500 driehoeken per brug.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""async()=>{const v=window.__vfr,uit=[];for(const t of v.TILES)if(!v.TILE_ST[t.id])v.tileLoad(t).on=false;for(let i=0;i<600&&v.TILES.some(t=>v.TILE_ST[t.id].state==='loading');i++)await new Promise(q=>setTimeout(q,50));
+      const B=[...v.BRIDGES,...v.TILE_BR],T={};for(const b of B){const [s,L=0]=v.brugSoort(b);T[s]=(T[s]||0)+1;if(b.river==='Amsterdam-Rijnkanaal'&&L>.35)uit.push(b.ref+' '+L+' km over een kanaal');const g=v.bridgeGroup(b);let tri=0,n=0;for(const o of g.children){n++;if(o.isMesh)tri+=o.geometry.attributes.position.count/3;if(o.geometry.attributes.position.array.some(q=>!isFinite(q)))uit.push(b.ref+' kapotte vorm');}if(n>2||tri>2500)uit.push(b.ref+' '+n+' objecten, '+tri+' driehoeken');g.children.forEach(o=>o.geometry.dispose());}
+      for(const [re,s] of [[/^Waalbrug/,'boog'],[/Oversteek/,'boog'],[/Brienenoord/,'boog'],[/Erasmus/,'tui'],[/Nijhoff|^A2$/,'tui'],[/Spoorbrug Nijmegen/,'vakwerk'],[/Moerdijk/,'ligger']]){const b=B.find(q=>re.test(q.ref)&&(q.ref!=='A2'||q.river==='Waal'));if(!b)uit.push(re+' ontbreekt');else if(v.brugSoort(b)[0]!==s)uit.push(b.ref+' is '+v.brugSoort(b)[0]);}
+      let kl=0,plat=0;v.scene.traverse(o=>{if(o.isMesh&&o.material.vertexColors&&o.material===v.bridgeGroup({ref:'x',river:'Maas',x:0,n:0,dir:0}).children[0].material){const c=o.geometry.attributes.color;if(c&&new Set(Array.from(c.array).map(q=>q.toFixed(2))).size>4)kl++;else plat++;}});
+      return {n:B.length,T,uit,kl,plat}}""")
+    ok(r['n'] > 70 and not r['uit'], f"bruggen ({r['n']}): {r['uit'][:6]}"); ok(all(r['T'].get(k) for k in ('boog', 'tui', 'vakwerk', 'ligger', 'hef')), f"soorten: {r['T']}"); ok(r['kl'] > 10 and not r['plat'], f"brugkleuren weg na samenvoegen: {r}")
+EXTRA_DET.append(('bruggen: eigen soort, lengte en kleur (#196)', d_brug_soorten))
+
 async def d_melding_licht(a):  # 30 dec (Christian: 'als ik Volkel benader, licht het luchtruim op. Kunnen we dat met alle luchtruimen doen?'). Klasse: élke melding over een plek (luchtruim, zweef- of dropterrein, NOTAM) laat precies die plek oplichten, en daarna niet meer.
     await a.fly('motor')
     async with a.ongetekend():
