@@ -5689,6 +5689,18 @@ async def d_tik_kort(a):  # 30 dec (Christian: 'steeds hele lappen tekst, dat li
     ok(await a.ev("()=>document.querySelector('#info details.mr').open&&document.querySelector('#info details.mr p').getBoundingClientRect().height>10"), 'uitleg gaat niet open met een tik')
 EXTRA_DET.append(('luchtruim aantikken: kort, uitleg achter meer', d_tik_kort))
 
+async def d_tik_regel(a):  # Christian 30 dec, EHR63 Riel: 'redelijk nutteloos knopje meer, overbodige tekst kan weg; de voorwaarde is de NOTAM'. Klassen: (1) P, R, D, paradrop en drones: geen 'meer', wel wanneer actief en van wie toestemming; (2) nooit 'zie AIP' of twee keer 'nu verboden'; (3) de ✕ ligt nergens over tekst, ook niet na schuiven.
+    await a.fly('motor')
+    r = await a.ev("""()=>{const v=window.__vfr,b=document.getElementById('info'),f1=[],f2=[];let n=0;v.PAUSED=true;v.TIMEMODE='custom';v.CUSTOM={dow:3,min:630,hol:false};v.applyTime();
+      for(const f of v.LAYERS){if(f.hidden)continue;v.showInfo([f],[],true);const it=b.querySelector('.item'),t=it.innerText.replace(/\\s+/g,' ');
+        if(['P','R','PJA','UAS'].includes(f.layer)){n++;if(it.querySelector('details')||/zie AIP/i.test(t)||(t.match(/verboden/g)||[]).length>1||(t.match(/toestemming/g)||[]).length>1||!/Actief/.test(t))f1.push(f.ident+': '+t.slice(0,170));}
+        if(f.layer==='CTA')continue;for(const s of [0,30,9999]){b.scrollTop=s;const x=b.querySelector('.close').getBoundingClientRect(),w=document.createTreeWalker(it,4);for(let q;q=w.nextNode();){if(!q.data.trim()||q.parentElement.closest('.close'))continue;const R=document.createRange();R.selectNodeContents(q);for(const c of R.getClientRects())if(c.width>1&&c.right>x.left+1&&c.left<x.right&&c.bottom>x.top+1&&c.top<x.bottom-1&&f2.length<8)f2.push(f.ident+' '+s+': '+q.data.trim().slice(0,40));}}}
+      v.showInfo([v.LAYERS.find(q=>q.ident==='EHR63')],[],true);return {n,f1,f2:[...new Set(f2)],riel:b.innerText.replace(/\\s+/g,' ')}}""")
+    ok(r['n'] > 40 and not r['f1'], f"aangetikt gebied zonder bruikbare regel ({r['n']}): {r['f1'][:5]}"); ok(not r['f2'], f"✕ over de tekst: {r['f2']}")
+    ok('ma–do 08:00–24:00, vr 08:00–17:00, anders per NOTAM' in r['riel'] and 'nu alleen via MILATCC Schiphol' in r['riel'] and 'toestemming' not in r['riel'], f"Riel: {r['riel']}"); await a.frames(2)
+    h = await a.ev("()=>{const b=document.getElementById('info'),r=b.getBoundingClientRect();return [r.height,b.scrollHeight-b.clientHeight]}"); ok(h[0] >= 140 and (a.form == 'p7l' or h[1] <= 30), f'tikvenster te laag om te lezen: {h}'); await a.shot('tik_riel')
+EXTRA_DET.append(('gebied aantikken: wanneer actief en van wie toestemming', d_tik_regel))
+
 async def d_tmz_balk(a):  # 30 dec (Christian: 'bij de Schiphol-TMZ mis ik uitluisterplicht'). Klasse: wat in een TMZ verplicht is (squawk, en in TMZ Schiphol Area uitluisteren met frequentie, ENR 1.2 §4.2) staat altijd in beeld, ook op de smalste telefoon en met grote letters.
     await a.fly('motor'); fout = []
     for w, groot in ((None, False), (360, False), (320, True)) if a.form in ('p7', 'se') else ((None, False),):

@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #202**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #203**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -40,6 +40,7 @@
 - **#174** · 1 SP · **VFR-routes: echte knikken in de lijn** — 48 routes van 9 velden gebouwd; de app tekent tussen meldpunten een rechte lijn, in het echt volg je spoor, weg of kanaal. Eerst kijken of dat voor een leerling uitmaakt. (Christian 26 dec)
 - **#176** · 6 SP · **Missies voor alle zes toestellen** — paraglider, ULV en helikopter vliegen nu alleen vrij rond. Elk toestel krijgt missies van makkelijk naar moeilijk, met één leerdoel per missie dat bij zijn eigen regel past: paraglider de hogere TMZ-ondergrens (ENR 2.2), ULV vóór het einde van de UDP binnen zijn (ENR 1.2 §3.1a), helikopter de klaring (na #201). Ook oefenvluchten. Vangnet: elke missie uitvliegen (d_missions_flown), d_scherm. (Christian 30 dec)
 - **#201** · 3 SP · **Helikopter beweegt realistisch** — nu vliegt hij als een motorvliegtuig. Geen Hover-knop (Christian). Voorstel: pijlen of kantelen = stick (neus omlaag is versnellen, neus omhoog is afremmen tot stilhangen; stilstaand draai je om je as, in vaart maak je een bocht), en een schuif links voor de hoogte, zoals de collective. Geleidelijk, met wat uitdrijven. Eerst laten zien; telefoontest door Christian vóór live. Vangnet: nog te schrijven. (Christian 30 dec)
+- **#202** · 2 SP · **Tijden rekenen in UTC, tonen in Nederlandse tijd** — besluit Christian 30 dec. NOTAM, EAUP en openingstijden doen dat al. Nog over: `R_AIP`/`R_WHEN`, TRA/TSA, herdenkingen en de TMZ-ondergrens. Sla ze op zoals in de AIP ('0700-2300 (0600-2200)') en laat ze door `hrsSched()` in js/tijd.js lopen; aip_check vergelijkt dan letterlijk. Vangnet: d_andere_datum, d_r_hours, plus een test in winter, zomer en rond de klokwissel.
 - **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Herkenningspunten reiken er 8 km: Christians oordeel (de looping is goed, 27 dec). Vangnet: d_vlieg_tekst. (spelers 24 dec)
 - **#81** · 1 SP · **Beginbeeld van de kaart is druk** — 2 van 4 spelers noemden het een kluwen of wirwar. Eerst varianten naast elkaar (UX-TESTEN), bv. hoger luchtruim bij de start alleen als omtrek. Vangnet: d_label_budget. (speelronde 26 dec)
 

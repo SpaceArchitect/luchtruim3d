@@ -1,7 +1,7 @@
 /* Eén beeldtaal voor een gebied (#167, #54): kop, rijen, lagen en de melding met 'Wat doe je?'. Geeft HTML-tekst terug; wat van de app afhangt (plek, hoogte, toestel, AIP-link) komt binnen als argument. Sonde, melding en briefing gebruiken dezelfde functies. */
 import {AIPINFO,isInfo} from 'app/aip';
 import {SCHERM,zonderMotor} from 'app/vlucht';
-import {MEM,isMil,viaNotam,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu,VFR_BAN,rmzLive} from 'app/regels';
+import {MEM,isMil,viaNotam,R_WHEN,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu,VFR_BAN,rmzLive} from 'app/regels';
 
 /* #47 (5 dec, AIP ENR 1.7 §1.1/§3.2/§3.4, AIRAC 12-2026): transitiehoogte VFR = 3500 ft in de hele Amsterdam FIR (IFR 3000 ft; was hier 3000). Boven 3500 ft kruist VFR op een FL bij de magnetische koers:
    000–179° FL055, 075, 095 …; 180–359° FL045, 065, 085 … (FL035 ligt onder de TL, die ≥ 4000 ft is). Vereenvoudigd: ware koers (variatie ±2°) en hoogte = FL (QNH 1013). */
@@ -21,6 +21,12 @@ export function kern(f,erboven){const r=R_AIP[f.ident],mil=/[A-Z]/.test(r||''),i
   if(MEM[f.ident])return 'herdenking · '+MEM[f.ident];
   if(f.layer==='TRA'||f.layer==='TSA')return `toestemming: ${TRA_WIE[f.ident]||'MILATCC Schiphol'}`;
   return f.layer;}
+/* tikvenster (Christian 30 dec, EHR63 Riel: 'redelijk nutteloos knopje meer; de voorwaarde is de NOTAM'): één regel met wanneer het actief is en van wie je toestemming krijgt, in plaats van 'zie AIP' achter ▾ meer. null = geen eigen regel (CTR, TMA, TRA: daar blijft de uitleg) */
+export function tikRegel(f){const c=R_AIP[f.ident],k=(c||'').toLowerCase();if(f.layer==='P'||k==='h')return 'altijd (H24)';if(k==='s')return R_WHEN.s+' · drones tot 500 ft AGL';if(f.layer==='UAS')return 'per NOTAM · drones tot 600 ft';if(f.layer==='PJA')return kern(f,()=>false);
+  if(!c)return null;const per=c===k?'per NOTAM':'per AUP/UUP of NOTAM';return R_WHEN[k]?`${R_WHEN[k].replace('binnen de daglichtperiode (UDP)','in de UDP').replace(' en vr',', vr')}, anders ${per}`:per;}
+/* van wie, in plaats van twee keer 'toestemming' (Christian 30 dec) */
+const tikWie=f=>{const c=R_AIP[f.ident];return c===c.toLowerCase()?'MILATCC Schiphol':'de militaire verkeersleiding';};
+export const tikRij=(f,q)=>R_AIP[f.ident]?[q[0],q[1],q[2].replace('nu alleen met militaire toestemming','nu alleen via '+tikWie(f)).replace('militaire toestemming als actief','als actief via '+tikWie(f)),q[3]]:q;
 export function rtButton(f){if(VFR_BAN(f))return '';return ` <button class="nt" data-rt="open:${f.ident}">📻 ${f.layer==='RMZ'?'Oproepen':'Klaring aanvragen'}</button>`;}
 export const laagKl=l=>l.g?l.g.color:l.o[0]?l.o[0].color:'#c9d8b0';
 export function lagenVan(col,top,ac=null){const cut=[...new Set([0,top,...col.flatMap(f=>[effLo(f,col)??f.lo,f.lo,f.hi===9501?9500:f.hi]).filter(a=>a>0&&a<top)])].sort((a,b)=>a-b),L=[];

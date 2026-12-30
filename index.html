@@ -255,6 +255,7 @@
   #info{position:absolute;right:10px;top:70px;width:330px;max-height:calc(100% - 80px);overflow:auto;background:var(--panel);border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.15);padding:12px 14px;font-size:13px;display:none}
   #info .item{border-left:4px solid #999;padding:4px 0 6px 10px;margin:8px 0}
   #info .item h4{margin:0 0 2px;font-size:14px}
+  #info>.close+.note~.item{padding-right:46px}#info>.close+.note~.item .lgn .d{grid-template-columns:76px 1fr}/* 30 dec: de ✕ blijft staan bij het schuiven en lag dan over 'toestemming' */
   #info .item .lim{font-weight:650;font-variant-numeric:tabular-nums}
   #info .item p{margin:4px 0;line-height:1.4}.notice.gk details .kl{margin:2px 0 14px!important}#info .item>.lgn .lg{border:0;padding:2px 0;background:none}#info .item>details.mr>summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer;color:#0b3a6e;font-weight:600}/* 30 dec (Christian: 'steeds hele lappen tekst'): na een tik dezelfde korte regels als in de melding, uitleg achter ▾ meer */
   #info .close{float:right;padding:2px 8px}
@@ -359,7 +360,7 @@
     body:not(.looking) #info{bottom:181px!important;overflow:auto}
     body:not(.looking).tiltmode #info{bottom:97px!important}body:not(.looking).kbd:not(.tiltmode) #info{bottom:181px!important}}
   /* #6 staand: in de vliegmodus lag het infovak (onderlade) over stuurknoppen, tempochip en statusregel → lade boven statusregel en tempochip. Vangnet d_ui_states. */
-  @media (max-width:700px) and (orientation:portrait){body:not(.looking) #info{bottom:310px!important;max-height:calc(100% - 500px)!important}body:not(.looking):has(#info[style*="block"]) .banner{max-height:60px!important;overflow:auto}body:not(.looking):has(#info[style*="block"]) .banner.noticeonly{display:none}}/* 28 dec: een halve melding boven het tikvenster; ✕ brengt hem terug */
+  @media (max-width:700px) and (orientation:portrait){body:not(.looking) #info{bottom:310px!important;max-height:calc(100% - 500px)!important}body:not(.looking):has(#info[style*="block"]) .banner{max-height:60px!important;overflow:auto}body:not(.looking):has(#info[style*="block"]) .banner.noticeonly{display:none}}/* 28 dec: een halve melding boven het tikvenster; ✕ brengt hem terug */@media (max-width:700px) and (max-height:640px) and (orientation:portrait){body:not(.looking) #info{bottom:200px!important;max-height:calc(100% - 348px)!important;padding:4px 10px}body:not(.looking) #info .item{margin:4px 0}}/* 30 dec: op de kleinste iPhone was het tikvenster 50 px hoog, één regel */
   /* 28 nov (Christian): laadscherm. Stotter van seconden bij openen/▶ (GPU-pipelines, A55) valt achter dit scherm; weg zodra het beeld vloeiend loopt. Blokkeert nooit klikken. */
   #loadScr{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(214,224,214,.97);pointer-events:none;transition:opacity .25s}
   #loadScr.soft{background:rgba(214,224,214,.55)}
@@ -390,7 +391,7 @@
 "app/notam":"./js/notam.js?v=94aa9d27",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=28020a63",
-"app/gebied":"./js/gebied.js?v=a930a805",
+"app/gebied":"./js/gebied.js?v=c68a8181",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
@@ -535,7 +536,7 @@ import {MISSIONS} from 'app/missies';
 import {ntSched,ntUur,ntNu,ntKern} from 'app/notam';
 import {pgEncode,pgDecode,SET_IDS,SET_K} from 'app/voortgangscode';
 import {contains,MEM,memTxt,isMil,typeKey,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu,rTxt,VFR_BAN,rmzLive,CTR_FPL} from 'app/regels';
-import {gebiedRijen,VFR_TA,vfrLvl,fmtAlt,kern,rtButton,laagDoe,betekenis,laagNaam,rij,blok,GK,overKm,tc,rtLine,unitS,HGT,hgPag,hgWanneer,terreinBlok,obBlok} from 'app/gebied';
+import {tikRegel,tikRij,gebiedRijen,VFR_TA,vfrLvl,fmtAlt,kern,rtButton,laagDoe,betekenis,laagNaam,rij,blok,GK,overKm,tc,rtLine,unitS,HGT,hgPag,hgWanneer,terreinBlok,obBlok} from 'app/gebied';
 import {maakGebaren} from 'app/gebaren';
 import {ico,lijn,klik,zetMuis} from 'app/iconen';
 if(!matchMedia('(pointer:coarse)').matches)zetMuis(true);/* #175: op een laptop 'klik', op een telefoon 'tik' */
@@ -1000,7 +1001,7 @@ const hgItem=h=>{if(h.nt)return `<div class="item" style="border-left-color:#ff9
 function showInfo(fs,hs=[],tapped=false,hgTop=false){
   const box=$('info');box.classList.remove('mini');/* Christian 28 nov: sonde-lade 'mini' uit de kaart bleef staan → in de vliegmodus alleen ✕ zichtbaar */box.scrollTop=0;box.innerHTML='<button class="close">✕</button><div class="note">'+(fs.length+hs.length<2?'':tapped?'Aangetikt, daaronder de rest langs de kijklijn (hoog → laag):':'Langs deze kijklijn, van hoog naar laag:')+'</div>'+(F=>hgTop||!F.length||!tapped?hs.map(hgItem).join('')+F.join(''):F[0]+hs.map(hgItem).join('')+F.slice(1).join(''))(fs.map(f=>`<div class="item" style="border-left-color:${f.color}"><h4>${f.name}</h4>
   <div class="lim">${f.layer}${f.cls?' · klasse '+f.cls:''} · ${f.loTxt} – ${f.hiTxt}</div>
-  ${(R=>R?`<div class="lgn een"><div class="lg">${R}</div></div>`:'')(gebiedRijen(f,[f],ACTYPE).filter(q=>q[0]!=='ok').map(rij).join(''))}${(t=>t?`<details class="mr"><summary aria-label="Meer uitleg"></summary>${t}</details>`:'')((t=>t?`<p>${t}</p>`:'')((au=>[MEM[f.ident]?memTxt(f.ident):(TYPE_TXT[typeKey(f)]||'').replace(au?/ Of het nu actief is, weet deze app niet\./:/$^/,'')/* staat het plan eronder, dan weet de app het wél (testpoort 30 dec) */,au])(aupTxt(f)).filter(Boolean).join(' '))+(CLS_TXT[f.cls]&&['CTR','TMA','CTA'].includes(f.layer)?`<p>${CLS_TXT[f.cls]}</p>`:''))}${aipP(f)}</div>`));if(!/check zelf/i.test(box.innerHTML))box.insertAdjacentHTML('beforeend','<p class="note">Vereenvoudigd. Controleer altijd de AIP en NOTAMs.</p>');
+  ${(R=>R?`<div class="lgn een"><div class="lg">${R}</div></div>`:'')(gebiedRijen(f,[f],ACTYPE).filter((q,i,R)=>q[0]!=='ok'&&!(/^(nu|altijd) verboden$/.test(q[2])&&q[1]==='Let op'&&R.some(x=>x[1]==='Klaring'&&/^nu |^verboden gebied/.test(x[2])))/* anders staat het er twee keer */).map(q=>tikRij(f,q)).concat((t=>t?[['','Actief',t.replace(/(ma–do|vr|ma–vr) (\d\d:\d\d–\d\d:\d\d)/g,'<span style="white-space:nowrap">$1 $2</span>'),'']]:[])(tikRegel(f))).map(rij).join(''))}${(tr=>tr!==null?'':(t=>t?`<details class="mr"><summary aria-label="Meer uitleg"></summary>${t}</details>`:'')((t=>t?`<p>${t}</p>`:'')((au=>[MEM[f.ident]?memTxt(f.ident):(TYPE_TXT[typeKey(f)]||'').replace(au?/ Of het nu actief is, weet deze app niet\./:/$^/,'')/* staat het plan eronder, dan weet de app het wél (testpoort 30 dec) */,au])(aupTxt(f)).filter(Boolean).join(' '))+(CLS_TXT[f.cls]&&['CTR','TMA','CTA'].includes(f.layer)?`<p>${CLS_TXT[f.cls]}</p>`:'')))(tikRegel(f))}${aipP(f)}</div>`));if(!/check zelf/i.test(box.innerHTML))box.insertAdjacentHTML('beforeend','<p class="note">Vereenvoudigd. Controleer altijd de AIP en NOTAMs.</p>');
   lijnVast(box);box.style.display='block';infoBelowHeader();box.querySelector('.close').onclick=closeInfo;}
 
 // ---------- HERKENNINGSPUNTEN (variant C) ----------

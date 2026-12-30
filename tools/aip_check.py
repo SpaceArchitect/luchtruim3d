@@ -103,6 +103,16 @@ app_para = {q[0]: (int(q[1]), bool(q[2])) for q in re.findall(r"(EH[A-Z0-9]+):\[
 for i in sorted(set(para) | set(app_para)):
     if para.get(i) != app_para.get(i): bad += 1; print(f'AFWIJKING   {i:9} ondergrens schermen: AIP {para.get(i)}, app {app_para.get(i)}')
 print(len(para), 'TMZ-ondergrenzen voor schermen getoetst')
+# 30 dec (Christian: 'reken in UTC'; 'skeptisch'): R_AIP, TRA/TSA en TMZ staan in Nederlandse tijd. Dat mag alleen zolang winter (UTC+1) en zomer (tussen haakjes, UTC+2) dezelfde Nederlandse tijd geven (GEN 2.1).
+wn = 0; twente = 0
+for pg in ('EH-ENR_5.1-en-GB.html', 'EH-ENR_5.2-en-GB.html', 'EH-ENR_2.2-en-GB.html'):
+    for x in re.finditer(r'(\d{4})\s*-\s*(\d{4})\s*\((?:[A-Z, \-]*?)(\d{4})\s*-\s*(\d{4})\)', plat(pg)):
+        wn += 1; w1, w2, z1, z2 = [int(q[:2]) * 60 + int(q[2:]) for q in x.groups()]
+        if ((w1 + 60) % 1440, (w2 + 60) % 1440) == ((z1 + 120) % 1440, (z2 + 120) % 1440): continue
+        if '2.2' in pg and 'TWENTE' in plat(pg)[max(0, x.start() - 420):x.start()]: twente += 1; continue  # Twente: hrsSched() in js/tijd.js rekent met UTC, winter en zomer apart
+        bad += 1; print(f'AFWIJKING   {pg[3:10]} {x[0]}: winter en zomer geven een andere Nederlandse tijd → de app moet hier per seizoen rekenen')
+if wn < 80: bad += 1; print(f'AFWIJKING   maar {wn} UTC-tijden gevonden: is de opmaak van ENR 5.1/5.2/2.2 veranderd?')
+print(wn, 'UTC-tijden: winter en zomer zijn dezelfde Nederlandse tijd,', twente, 'uitzonderingen bij Twente (rekent per seizoen)')
 from build_vrp import verschil  # 24 dec: VFR-meldpunten van alle velden (AD 2)
 vn, vw, vt = verschil()
 if vn or vw or vt < 40: bad += 1; print(f'AFWIJKING   VFR-meldpunten: {vt} in de AIP, nieuw of gewijzigd {vn}, vervallen {vw}')
