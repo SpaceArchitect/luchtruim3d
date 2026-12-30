@@ -3,6 +3,7 @@
 
   python tools/raakt.py [basis [tot]]    basis = tak of commit om mee te vergelijken (standaard origin/develop)
   python tools/raakt.py --test           zelftest
+  python tools/raakt.py --bestaat        roept een test iets aan dat de app niet (meer) heeft? (30 dec: een test van een andere tak kwam mee en kostte een testpoort)
 
 Geeft per test de namen die hij deelt, met de zeldzaamste eerst, en een kant-en-klare -k regel. Een hulpmiddel, geen bewijs: de testpoort draait altijd alles.
 Aanleiding (30 dec 2026): d_aip_lesstof en d_aup_status werden lokaal vergeten en kostten elk een extra testpoort van ruim een uur."""
@@ -62,7 +63,19 @@ def raakt(N, T):
     return sorted(((sum(1 / c for c, _ in v), k, [n for _, n in sorted(v)]) for k, v in uit.items()), reverse=True)
 
 
+def bestaat():
+    app = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read(); app = app[app.index('window.__vfr={'):]
+    test = open(os.path.join(ROOT, 'tools', 'e2e.py'), encoding='utf-8').read()
+    uit = []
+    for n in sorted(set(re.findall(r'(?<![\w.])v\.([A-Za-z_]\w+)\(', test))):
+        if re.search(r'v\.' + n + r'(?:&&|\?)', test): continue  # de test vraagt zelf eerst of het bestaat
+        if not re.search(r'(?<![\w$])' + n + r'(?![\w$])', app): uit.append(n)
+    return uit
+
+
 if __name__ == '__main__':
+    if '--bestaat' in sys.argv:
+        u = bestaat(); print('✗ de tests roepen iets aan dat niet op __vfr staat: ' + ', '.join(u) if u else '✓ alles wat de tests aanroepen, bestaat'); sys.exit(1 if u else 0)
     if '--test' in sys.argv:
         T = tests("async def d_een(a):\n    await a.ev('v.showInfo([f])')\n\nasync def d_twee(a):\n    await a.ev('v.rbShow()')\n\nasync def d_drie(a): await d_een(a)\nX = 1\n")
         assert set(T) == {'d_een', 'd_twee', 'd_drie'}, T.keys()

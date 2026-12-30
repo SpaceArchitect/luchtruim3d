@@ -5761,17 +5761,6 @@ async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekd
     await a.shot('airac_oud')
 EXTRA_DET.append(('andere dag, andere hoogte, verlopen AIRAC (#197)', d_andere_datum))
 
-async def d_brug_soorten(a):  # #196 (Christian 30 dec: bruggen 'poeplelijk'): elke brug was dezelfde zwarte plank van 700 m, ook over een kanaal van 100 m. Klassen: (1) bekende bruggen hebben hun eigen soort; (2) geen brug is veel langer dan zijn water;
-    # (3) kleur en schaduw blijven over na het samenvoegen per tegel (anders weer een egale plank); (4) licht genoeg: hooguit 2 tekenopdrachten en 2500 driehoeken per brug.
-    await a.hit('#modal [data-ac=map]'); await a.frames(2)
-    r = await a.ev("""async()=>{const v=window.__vfr,uit=[];for(const t of v.TILES)if(!v.TILE_ST[t.id])v.tileLoad(t).on=false;for(let i=0;i<600&&v.TILES.some(t=>v.TILE_ST[t.id].state==='loading');i++)await new Promise(q=>setTimeout(q,50));
-      const B=[...v.BRIDGES,...v.TILE_BR],T={};for(const b of B){const [s,L=0]=v.brugSoort(b);T[s]=(T[s]||0)+1;if(b.river==='Amsterdam-Rijnkanaal'&&L>.35)uit.push(b.ref+' '+L+' km over een kanaal');const g=v.bridgeGroup(b);let tri=0,n=0;for(const o of g.children){n++;if(o.isMesh)tri+=o.geometry.attributes.position.count/3;if(o.geometry.attributes.position.array.some(q=>!isFinite(q)))uit.push(b.ref+' kapotte vorm');}if(n>2||tri>2500)uit.push(b.ref+' '+n+' objecten, '+tri+' driehoeken');g.children.forEach(o=>o.geometry.dispose());}
-      for(const [re,s] of [[/^Waalbrug/,'boog'],[/Oversteek/,'boog'],[/Brienenoord/,'boog'],[/Erasmus/,'tui'],[/Nijhoff|^A2$/,'tui'],[/Spoorbrug Nijmegen/,'vakwerk'],[/Moerdijk/,'ligger']]){const b=B.find(q=>re.test(q.ref)&&(q.ref!=='A2'||q.river==='Waal'));if(!b)uit.push(re+' ontbreekt');else if(v.brugSoort(b)[0]!==s)uit.push(b.ref+' is '+v.brugSoort(b)[0]);}
-      let kl=0,plat=0;v.scene.traverse(o=>{if(o.isMesh&&o.material.vertexColors&&o.material===v.bridgeGroup({ref:'x',river:'Maas',x:0,n:0,dir:0}).children[0].material){const c=o.geometry.attributes.color;if(c&&new Set(Array.from(c.array).map(q=>q.toFixed(2))).size>4)kl++;else plat++;}});
-      return {n:B.length,T,uit,kl,plat}}""")
-    ok(r['n'] > 70 and not r['uit'], f"bruggen ({r['n']}): {r['uit'][:6]}"); ok(all(r['T'].get(k) for k in ('boog', 'tui', 'vakwerk', 'ligger', 'hef')), f"soorten: {r['T']}"); ok(r['kl'] > 10 and not r['plat'], f"brugkleuren weg na samenvoegen: {r}")
-EXTRA_DET.append(('bruggen: eigen soort, lengte en kleur (#196)', d_brug_soorten))
-
 async def d_melding_licht(a):  # 30 dec (Christian: 'als ik Volkel benader, licht het luchtruim op. Kunnen we dat met alle luchtruimen doen?'). Klasse: élke melding over een plek (luchtruim, zweef- of dropterrein, NOTAM) laat precies die plek oplichten, en daarna niet meer.
     await a.fly('motor')
     async with a.ongetekend():
@@ -5896,7 +5885,7 @@ async def d_cam_terug(a):  # #185 (Christian 28 dec: 'zoom veert niet terug, dra
     G = """async([soort,eind])=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),c=document.querySelector('canvas'),x=innerWidth*.4,y=innerHeight*.5,ev=(t,X,Y,id)=>(t==='pointerdown'?c:window).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,isPrimary:id===1,pointerType:'touch',button:0,buttons:1,clientX:X,clientY:Y}));
       const n=soort==='knijp'?2:1;for(let i=1;i<=n;i++)ev('pointerdown',x+(i-1)*60,y,i);
       for(let k=1;k<=12;k++){if(soort==='knijp'){ev('pointermove',x-k*2,y+k,1);ev('pointermove',x+60+k*6,y+k,2);}else ev('pointermove',x+k*(soort==='draai'?7:0),y+k*(soort==='kantel'?6:0),1);await W(30);}/* rond: verder dan een halve slag */if(soort==='rond')for(let k=1;k<=12;k++){ev('pointermove',x+k*58,y,1);await W(30);}
-      await W(250);for(let i=1;i<=n;i++)ev(eind,x,y,i);return (%s)();}""" % M
+      await W(250);/* de camera volgt de vinger gedempt, per beeld: op een trage server (desk 2/5, 30 dec) was hij nog onderweg. Pas loslaten als hij stilstaat */{const Y=()=>{const v=window.__vfr,C=v.dbg.CAM;return [v.dbg.camYaw,C.pitch,C.dist,C.panX,C.panN]},R=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));let a=Y(),stil=0;for(let q=0;q<400&&stil<4;q++){await R();const b=Y();stil=b.every((z,i)=>Math.abs(z-a[i])<.002)?stil+1:0;a=b;}}for(let i=1;i<=n;i++)ev(eind,x,y,i);return (%s)();}""" % M
     for soort, eind in (('draai', 'pointerup'), ('kantel', 'pointerup'), ('knijp', 'pointerup'), ('knijp', 'pointercancel')):
         await terug(f'{soort}/{eind}', await a.ev(G, [soort, eind]))
     # 30 dec (Christian, telefoon): na meer dan een halve slag draaide de camera de lange weg terug. Oorzaak: de hoek telde door voorbij 180 graden. Klasse: hoe ver je ook draait, terug is nooit meer dan een halve slag, en steeds dichterbij
@@ -6378,6 +6367,8 @@ async def d_label_near_air(a):  # 0j (Christian 1 dec, A55): 'ik moet er bovenop
             if(!f.near)return id+' '+b+'°: 3 km buiten de rand niet "dichtbij"';}return ''}""", ident)
         if r: bad.append(r)
     await a.hit('#btnMode'); await a.frames(3); await a.wait(600)
+    # 30 dec (testpoort desk 4/5): op een trage server vloog de camera nog naar de kaart en schoof hij de testopzet weg → wachten tot hij stilstaat
+    await a.ev("()=>new Promise(res=>{const v=window.__vfr;let o=v.camera.position.clone(),stil=0,k=0;const g=()=>{const p=v.camera.position;stil=p.distanceTo(o)<1e-4?stil+1:0;o=p.clone();if(stil>8||++k>900)res();else requestAnimationFrame(g)};requestAnimationFrame(g)})")
     for ident, breed in (('EHEH', 0), ('EHVK', 0), ('EHEH', 1)):
         if breed: await a.pg.add_style_tag(content='.lbl{letter-spacing:.9px}'); await a.ev("()=>{for(const f of window.__vfr.LAYERS)if(f.label)f.label.w=0}")  # 24 dec: WebKit zet de tekst breder; dan paste het CTR-label op 320 px niet naast het kompas
         r = await a.ev("""(id)=>new Promise(res=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===id),L=f.label,p=L.pos3();
