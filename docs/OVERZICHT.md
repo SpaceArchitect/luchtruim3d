@@ -18,6 +18,7 @@
 - **Bug: kleuren van gebieden lijken te veel op elkaar** (#206): je krijgt eerst plaatjes te zien
 - **Terlet hapert nog** (#198) en het scherm na een mislukte missie wordt opgeruimd (#208); de klaring in TRA/TSA-meldingen wordt rechtgezet (#209)
 - **Jouw bugs van 30 dec**: AIP-links die op de verkeerde plek landen, alle links zijn nagelopen (#211), je vlucht is weg na terugkeren uit een ander tabblad (#212), en codes als EHTRA14 staan niet in hoofdletters (#213)
+- **Meldingen korter** (#214): geen kolom met kopjes meer, en geen 'Let op' als er niets aan de hand is; je krijgt eerst plaatjes te zien
 - NOTAM's komen bijna elk uur binnen; soms weigert de FAA een ronde (#205)
 - **RT-toets** (#193): de rest naast de AIP en de syllabus, af vóór 1 feb
 - **Missies voor alle zes toestellen** (#176) en een helikopter die realistisch beweegt (#201)
