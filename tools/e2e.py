@@ -1000,6 +1000,8 @@ async def d_panel_fixes(a):  # panelronde 14 nov (Fatima, Noor, Daan): elk punt 
     await a.hit('#banner [data-rt^=open]')
     b = await a.pg.locator('#banner [data-rt=close]').bounding_box(); vw = a.pg.viewport_size
     ok(b and b['y'] >= 0 and b['y'] + b['height'] <= vw['height'] + 1, f'Sluiten niet in beeld: {b}')
+    q = await a.ev("()=>{const n=document.querySelector('#banner .notice'),r=n.getBoundingClientRect(),x=n.querySelector('[data-rt=close]').getBoundingClientRect();return [x.top-r.top,r.right-x.right,x.width,x.height,r.height/innerHeight]}")  # 30 dec (UX-ronde): 'Sluiten' kostte een hele regel; ✕ staat rechtsboven zoals bij elk venster
+    ok(-1 <= q[0] <= 8 and -1 <= q[1] <= 14 and min(q[2:4]) >= 43.5 and q[4] <= .36, f'✕ van het radiogesprek niet rechtsboven, of melding te hoog: {q}')
     await a.hit('#banner [data-rt=close]')
     # looping wist geen open melding (Daan 2)
     await a.ev('()=>{const v=window.__vfr;v.PLANE.alt=2000;v.NOTICE="🔶 test melding";v.PAUSED=true;v.hudTick()}')
@@ -5514,7 +5516,7 @@ EXTRA_DET.append(('routeplanner: één betekenis, één kleur', d_kleur_betekeni
 
 async def d_kleur_vlucht(a):  # Christian 26 dec: 'gebruik dezelfde kleuren in het blokje bovenaan, tijdens het vliegen'. Klasse: rand van de balk, waarschuwingsregel en gebiedsmelding hebben de kleur van dezelfde betekenis als de routelijn, ook na een klaring; alle vier de kleuren komen voor.
     await a.fly('motor'); await a.frames(3)
-    r = await a.ev("""()=>{const v=window.__vfr,b=document.getElementById('banner'),o={fout:[],zien:{},ah:{},gk:{}},W={ok:'#009e73',cl:'#0072b2',op:'#e69f00',no:'#b3261e'},rgb=h=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')',C=f=>['CTR','TMA','CTA'].includes(f.layer);
+    r = await a.ev("""()=>{const v=window.__vfr,b=document.getElementById('banner'),o={fout:[],zien:{},ah:{},gk:{}},W={ok:'#009e73',cl:'#0072b2',op:'#ff9800',no:'#b3261e'},rgb=h=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')',C=f=>['CTR','TMA','CTA'].includes(f.layer);
       for(const k in W)if(v.BET[k].c!==W[k])o.fout.push('tabel '+k);v.misTimeOff();v.GOAL=null;v.PAUSED=true;let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,L=[];
       for(const f of v.LAYERS)if(f.active!==false&&['P','R','TRA','CTR','RMZ','PJA','TMA'].includes(f.layer)&&f.lo<6000&&v.inNL(...f.lp))L.push([f.lp,Math.max(300,f.lo+200)]);for(let i=0;i<60;i++)L.push([v.proj(3.8+R()*2.9,51.4+R()*1.8),800+R()*3500]);
       for(const [p,al] of L){if(!v.inNL(...p))continue;Object.assign(v.PLANE,{x:p[0],n:p[1],alt:al,hdg:R()*360});v.CLR.clear();v.NOTICE='';v.hudTick();v.NOTICE='';v.hudTick();const ins=v.applies(v.featsAt(...p),v.PLANE.alt),k=v.betekenis(v.governing(ins),ins.filter(f=>!C(f)),'motor'),kl=getComputedStyle(b).borderLeftColor;o.zien[k]=(o.zien[k]||0)+1;if(kl!==rgb(W[k]))o.fout.push('balk '+k+' is '+kl);
@@ -5881,6 +5883,31 @@ async def d_brug_soorten(a):  # #196 (Christian 30 dec: bruggen 'poeplelijk'): e
       return {n:B.length,T,uit,kl,plat}}""")
     ok(r['n'] > 70 and not r['uit'], f"bruggen ({r['n']}): {r['uit'][:6]}"); ok(all(r['T'].get(k) for k in ('boog', 'tui', 'vakwerk', 'ligger', 'hef')), f"soorten: {r['T']}"); ok(r['kl'] > 10 and not r['plat'], f"brugkleuren weg na samenvoegen: {r}")
 EXTRA_DET.append(('bruggen: eigen soort, lengte en kleur (#196)', d_brug_soorten))
+
+KLEUR_VAST = {'009e73', '0072b2', 'ff9800', 'b3261e', '0a6b4d', '0b3a6e', '5a4500', 'ffb000'}  # vrij, klaring, let op, verboden · donkere tekst bij groen, blauw en oranje · het doel
+KLEUR_BIJNA = 'e69f00 b87a00 b34700 d55e00 f0b400 a3271c b42318 8a1c1c 0b6e3a 18794e 007a5a 163a80 1f4e8c 0b4a86 0b4f7a 3e63dd 6b4c00 8a3c00 8a6100'.split()
+async def d_kleur_vast(a):  # Christian 30 dec: 'denk aan stoplichten' en 'zelfde hex code enzo'. Er waren 3 tinten voor 'let op', 4 voor rood, 4 voor groen en 6 blauwtjes. Klasse: een betekeniskleur heeft overal één code, ook als iemand later een bijna-gelijke tint toevoegt.
+    def lab(h):
+        c = [int(h[k:k + 2], 16) / 255 for k in (0, 2, 4)]; c = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c]
+        X, Y, Z = [sum(m * x for m, x in zip(r, c)) / w for r, w in (((.4124, .3576, .1805), .9505), ((.2126, .7152, .0722), 1), ((.0193, .1192, .9505), 1.089))]
+        f = [x ** (1 / 3) if x > .008856 else 7.787 * x + 16 / 116 for x in (X, Y, Z)]; return 116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])
+    vast = {h: lab(h) for h in KLEUR_VAST}; fout = []
+    import pathlib; R0 = pathlib.Path(ROOT)
+    for p in [R0 / 'index.html'] + sorted((R0 / 'js').glob('*.js')):
+        if p.name in ('toestellen.js', 'vormen.js', 'tegels.js', 'bos.js'): continue  # tekeningen en landschap
+        for i, l in enumerate(p.read_text(encoding='utf-8').split('\n'), 1):
+            if '<path d=' in l or 'MeshBasicMaterial({color:' in l and 'NT_M' not in l: continue
+            for m in re.finditer(r'(?:(?:color|background|c|border|solid|dashed|fillStyle|strokeStyle)[:= \'"]+)(?:#|0x)([0-9a-fA-F]{6})\b', l):
+                h = m[1].lower()
+                if h in KLEUR_VAST: continue
+                d, n = min((sum((x - y) ** 2 for x, y in zip(lab(h), v)) ** .5, k) for k, v in vast.items())
+                if h in KLEUR_BIJNA or d < 7: fout.append(f'{p.name}:{i} #{h} lijkt op #{n} ({d:.0f})')
+    ok(not fout, f'bijna dezelfde kleur als een vaste kleur: {fout[:12]}')
+    r = await a.ev("""()=>{const v=window.__vfr,R=q=>{const e=document.createElement('div');e.innerHTML=q;document.body.append(e);const x=e.querySelector('.t'),c=getComputedStyle(x),o=[c.backgroundColor,c.borderLeftColor];e.remove();return o};return {bet:Object.fromEntries(Object.entries(v.BET).map(([k,x])=>[k,x.c])),
+      tag:['ok','clr','warn','bad'].map(k=>R('<span class="tag t '+k+'">x</span>')[1])}}""")
+    rgb = lambda h: 'rgb(' + ', '.join(str(int(h[k:k + 2], 16)) for k in (1, 3, 5)) + ')'
+    ok(r['tag'] == [rgb(r['bet'][k]) for k in ('ok', 'cl', 'op', 'no')] and r['bet']['op'] == '#ff9800', f'labels en route gebruiken een andere kleur: {r}')
+EXTRA_DET.append(('één betekenis, één kleurcode (Christian 30 dec)', d_kleur_vast))
 
 async def d_melding_licht(a):  # 30 dec (Christian: 'als ik Volkel benader, licht het luchtruim op. Kunnen we dat met alle luchtruimen doen?'). Klasse: élke melding over een plek (luchtruim, zweef- of dropterrein, NOTAM) laat precies die plek oplichten, en daarna niet meer.
     await a.fly('motor')

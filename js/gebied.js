@@ -47,7 +47,7 @@ export function laagDoe(l,ac=null){const o=l.o,g=l.g,has=k=>o.find(f=>f.layer===
 export function betekenis(g,o,ac,heb=false){const D=laagDoe({g:g||null,o},ac),k=D.find(q=>q[1]==='Klaring')[0],b=k==='cl'&&heb?'ok':k;return b==='ok'&&D.some(q=>q[1]==='Let op'&&!/zweefvliegers|klimmend|^NOTAM/.test(q[2])/* NOTAM bij de CTR (#188): met een klaring van de toren is dat geregeld */)?'op':b;}
 /* #167 (Christian 24 dec: 'dezelfde soort informatie in één stijl'): kop en regels van één gebied; de sonde, de melding tijdens het vliegen en de briefingstop gebruiken alle drie deze functies, dus dezelfde naam, volgorde, kleur en tekst */
 export const laagNaam=f=>CTRL.includes(f.layer)?`Klasse ${f.cls} · ${tc(f.name).replace(/\b([a-z])$/,m=>m.toUpperCase())}`:tc(f.name)+(MEM[f.ident]?' (herdenking)':'');
-export const rij=([c,k,t,u])=>`<span class="d ${c}" data-k="${k}"><span class="k">${k}</span><span><b>${t}</b>${u||''}</span></span>`,laagRijen=(l,ac)=>laagDoe(l,ac).map(rij).join('');
+export const rij=([c,k,t,u])=>`<span class="d ${/^aan, als/.test(t)?'':c/* geen betekenis, dus zwart: groen is 'vrij' */}" data-k="${k}"><span class="k">${k}</span><span><b>${t}</b>${u||''}</span></span>`,laagRijen=(l,ac)=>laagDoe(l,ac).map(rij).join('');
 export const blok=(kleur,pre,hoogte,naam,rijen)=>`<div class="lgn een"><div class="lg" style="border-left-color:${kleur}"><span class="h">${pre?`<span class="km">${pre}</span>${hoogte?' · ':''}`:''}${hoogte}</span><span class="w">${naam}</span>${rijen}</div></div>`;
 /* anders = eigen regel voor Klaring (bv. 'geweigerd') */
 export function gebiedRijen(f,F,ac){if(!F.includes(f))F=[...F,f];const g=CTRL.includes(f.layer)?f:governing(F)||null;return laagDoe({g,o:F.filter(q=>q===f||['P','RMZ','TMZ'].includes(q.layer))},ac).map(q=>[q[0],q[1],q[2].replace(tc(f.name)+': ','').replace(/^(herdenking|TRA\w+|TSA\w+): /,''),q[3]]);}/* alleen dit gebied en wat Klaring of Transponder bepaalt; andere gebieden krijgen hun eigen melding of stop */
@@ -66,12 +66,12 @@ export const unitS=u=>{const m=u.match(/(Tower|Arrival|Approach|Ground|Radio|MIL
 // Christian 21 nov: hoogte tonen als cilinder (GND–bovengrens, ware straal). Gevaren gaan voor.
 export const HGT={hg:{c:0x7a3ea8,icon:'🪁',lbl:'Lier',what:'Lierterrein',kort:'lierkabels, scherm- en deltavliegers',txt:'scherm- en deltavliegers met lierkabels, tot ±1 NM rond het terrein'},
   gld:{c:0x009e73,icon:'🪢',lbl:'Lierstart',what:'Zweefvliegveld',kort:'lierkabel en zweefvliegtuigen',txt:'lierstarts: staalkabel (tot ±1 NM rond het veld) en zweefvliegtuigen'},
-  uas:{c:0xd55e00,icon:'🛩',lbl:'Modelvliegen',what:'Modelvliegterrein',txt:'modelvliegtuigen en drones'},
-  ulm:{c:0xe69f00,icon:'🛺',lbl:'ULV',what:'ULV-terrein',kort:'ultralichte vliegtuigen',txt:'ultralichte vliegtuigen starten en landen'},
+  uas:{c:0xff9800,icon:'🛩',lbl:'Modelvliegen',what:'Modelvliegterrein',txt:'modelvliegtuigen en drones'},
+  ulm:{c:0xff9800,icon:'🛺',lbl:'ULV',what:'ULV-terrein',kort:'ultralichte vliegtuigen',txt:'ultralichte vliegtuigen starten en landen'},
   gas:{c:0x7a5c2e,icon:'💨',lbl:'Gas afblazen',what:'Gasstation',kort:'gas afblazen: plots zware turbulentie',txt:'als er gas wordt afgeblazen: plots zware turbulentie en een haperende motor; zelden, maar niet te voorspellen'}};/* 25 dec: ENR 5.3 §1.1 'severe turbulence and engine power fluctuations', 'Avoid flying in and in close vicinity' */
 export const hgPag=h=>h.typ==='gas'?'ENR 5.3':'ENR 5.5',hgWanneer=h=>h.typ==='gas'?'kan altijd, dag en nacht':'mogelijk actief tijdens de UDP (daglichtperiode)';
 const lier=h=>h.typ==='hg'||h.typ==='gld';
 /* raakt een lierkabel je op deze hoogte (ft AMSL)? Rood = in het gebied zelf (Christian 26 dec); tot 500 ft erboven = let op. topA = bovengrens uit de AIP + maaiveld. Zonder hoogte (sonde): ja */
 export const inLier=(h,alt=0)=>lier(h)&&!(alt>h.topA),lierTop=h=>Math.ceil(h.topA/50)*50;/* lierkabels = niet doorheen (rood); de rest = let op (oranje) */
 export const terreinBlok=(h,pre='',alt=0)=>blok('#'+HGT[h.typ].c.toString(16).padStart(6,'0'),pre,`grond – ${h.top} ft ${h.ref}`,`${HGT[h.typ].what} ${h.nm}`,rij([inLier(h,alt)?'no':'op','Let op',HGT[h.typ].kort||HGT[h.typ].txt,(h.nowinch?' (geen lierstarts)':'')+(lier(h)&&!inLier(h,alt)?` · tot ${lierTop(h)} ft AMSL, je zit erboven`:'')])+(h.com?rij(['cl','Radio',h.com,' · uitluisteren']):'')+h.shared.map(g=>rij([inLier(g,alt)?'no':'op','Ook hier',`${HGT[g.typ].what} ${g.nm}`,` · tot ${g.top} ft ${g.ref}`])).join(''));
-export const obBlok=(o,pre,extra='')=>blok('#a3271c',pre,`top ${o.top} ft (AMSL)`,o.nm,rij(['op','Let op','hoog obstakel',extra]));
+export const obBlok=(o,pre,extra='')=>blok('#b3261e',pre,`top ${o.top} ft (AMSL)`,o.nm,rij(['op','Let op','hoog obstakel',extra]));
