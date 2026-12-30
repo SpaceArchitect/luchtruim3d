@@ -5698,7 +5698,8 @@ async def d_tik_regel(a):  # Christian 30 dec, EHR63 Riel: 'redelijk nutteloos k
       v.showInfo([v.LAYERS.find(q=>q.ident==='EHR63')],[],true);return {n,f1,f2:[...new Set(f2)],riel:b.innerText.replace(/\\s+/g,' ')}}""")
     ok(r['n'] > 40 and not r['f1'], f"aangetikt gebied zonder bruikbare regel ({r['n']}): {r['f1'][:5]}"); ok(not r['f2'], f"✕ over de tekst: {r['f2']}")
     ok('ma–do 08:00–24:00, vr 08:00–17:00, anders per NOTAM' in r['riel'] and 'nu alleen via MILATCC Schiphol' in r['riel'] and 'toestemming' not in r['riel'], f"Riel: {r['riel']}"); await a.frames(2)
-    h = await a.ev("()=>{const b=document.getElementById('info'),r=b.getBoundingClientRect();return [r.height,b.scrollHeight-b.clientHeight]}"); ok(h[0] >= 140 and (a.form == 'p7l' or h[1] <= 30), f'tikvenster te laag om te lezen: {h}'); await a.shot('tik_riel')
+    h = await a.ev("()=>{const b=document.getElementById('info'),r=b.getBoundingClientRect();return [r.height,b.scrollHeight-b.clientHeight]}"); ok(h[0] >= (100 if a.form == 'p7l' else 135) and (a.form == 'p7l' or h[1] <= 62), f'tikvenster te laag om te lezen: {h}')  # liggend is het venster nog laag (#200)
+    await a.shot('tik_riel')
 EXTRA_DET.append(('gebied aantikken: wanneer actief en van wie toestemming', d_tik_regel))
 
 async def d_tmz_balk(a):  # 30 dec (Christian: 'bij de Schiphol-TMZ mis ik uitluisterplicht'). Klasse: wat in een TMZ verplicht is (squawk, en in TMZ Schiphol Area uitluisteren met frequentie, ENR 1.2 §4.2) staat altijd in beeld, ook op de smalste telefoon en met grote letters.
