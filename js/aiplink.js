@@ -6,7 +6,7 @@ import {ico} from 'app/iconen';
 export function maakAipLink(tekst){
 const AIPREF={},AIRAC=(()=>{let ed='',eff='';for(const l of (tekst||'').trim().split('\n')){const p=l.split('|');if(p[0]==='#edition'){ed=p[1];eff=p[2];}else if(p[0])AIPREF[p[0]]={page:p[1],anchor:p[2],text:p[3]};}
   const d0=new Date(eff+'T00:00:00Z'),d1=new Date(d0.getTime()+27*864e5),fm=(d,y)=>d.toLocaleDateString('nl-NL',{day:'numeric',month:'short',...(y?{year:'numeric'}:{}),timeZone:'UTC'}).replace('.','');
-  const m=ed.match(/AMDT (\d\d-\d{4})/);return {ed,nr:m?m[1]:'?',from:fm(d0,true),to:fm(d1,true),fromS:fm(d0),toS:fm(d1)};})();/* geldigheid = 28 dagen (AIRAC-cyclus) */
+  const m=ed.match(/AMDT (\d\d-\d{4})/);return {ed,nr:m?m[1]:'?',from:fm(d0,true),to:fm(d1,true),fromS:fm(d0),toS:fm(d1),eind:d1.getTime()+864e5,get oud(){return Date.now()>=this.eind;}/* #197: de volgende AIRAC is ingegaan */};})();/* geldigheid = 28 dagen (AIRAC-cyclus) */
 const AIP_PAGE={GAS:'ENR 5.3',OB:'ENR 5.4',LFA:'ENR 5.2',CTR:'ENR 2.1',TMA:'ENR 2.1',CTA:'ENR 2.1',ATZ:'ENR 2.2',RMZ:'ENR 2.2',TMZ:'ENR 2.2',P:'ENR 5.1',R:'ENR 5.1',D:'ENR 5.1',TRA:'ENR 5.2',TSA:'ENR 5.2',UAS:'ENR 5.2',PJA:'ENR 5.5',GLD:'ENR 5.5',CLIMB:'ENR 5.5'};
 /* link naar de eAIP van deze AIRAC; met tekstfragment (#:~:text=) scrolt de browser naar de tekst en markeert hem. Alleen tekst die echt op die pagina staat (tools/build_aiptxt.py) */
 /* #152 (Christian 21 dec: 'zowel in kaart als vliegen directe klikbare links naar de juiste paragraaf in de AIP'): dezelfde link als in de sonde, ook in meldingen en in de tiklijst tijdens het vliegen.

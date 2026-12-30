@@ -7,8 +7,11 @@ export const zetKlok=f=>{klok=f;};
 export const localTime=()=>klok();
 /* 24 dec (Christian: 'bij Terlet wat schokkerig'): hudTick vroeg ±6× per seconde de UDP op, en elke keer kwam er een nieuwe Intl.DateTimeFormat plus een zonsberekening: 5 ms hier, ±20 ms op een telefoon. De uitkomst verandert hooguit per minuut. Vangnet d_geen_intl_in_vlucht. */
 export function perMinuut(k,f){const c=perMinuut.c||(perMinuut.c={}),q=Math.floor(Date.now()/6e4),e=c[k];if(e&&e.q===q)return e.v;const v=f();c[k]={q,v};return v;}
-export function utcOffsetMin(){return perMinuut('utc',utcOffsetMin0);}
-function utcOffsetMin0(){const d=new Date();const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).map(x=>[x.type,x.value]));let o=((+p.hour%24)*60+(+p.minute))-(d.getUTCHours()*60+d.getUTCMinutes());if(o<-720)o+=1440;if(o>720)o-=1440;return o;}
+/* #197 (issue 262): een gekozen dag is de eerstvolgende met die weekdag. Rond de klokwissel hoort daar de andere tijd (zomer of winter) en een andere UDP bij dan bij vandaag. Zonder weekdag, of bij vandaag: nu. */
+export function dagVan(t,nu=new Date()){if(!t||t.dow===undefined)return nu;const w=NLDAG.indexOf(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',weekday:'short'}).format(nu)),n=w<0?0:(t.dow-w+7)%7;return n?new Date(Date.UTC(nu.getUTCFullYear(),nu.getUTCMonth(),nu.getUTCDate()+n,12)):nu;}
+const NLDAG=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],dagK=t=>perMinuut('dagVan'+(t&&t.dow!==undefined?t.dow:''),()=>dagVan(t));
+export function utcOffsetMin(t){return perMinuut('utcVan'+(t&&t.dow!==undefined?t.dow:''),()=>utcOffsetMin0(dagK(t)));}
+export function utcOffsetMin0(d){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).map(x=>[x.type,x.value]));let o=((+p.hour%24)*60+(+p.minute))-(d.getUTCHours()*60+d.getUTCMinutes());if(o<-720)o+=1440;if(o>720)o-=1440;return o;}
 export const hm=m=>String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')+':'+String(((m%60)+60)%60).padStart(2,'0');
 /* #71b (5 dec): UDP = 15 min vóór zonsopkomst tot 15 min na zonsondergang op 52°00'N 005°00'E (AIP GEN 2.7); zweef, MLA en MLH geen VFR buiten de UDP
    (AIP ENR 1.2 §3.1a). Zon op/onder berekend (NOAA, zenit 90,833°); de tabel in GEN 2.7 is leidend, afwijking ±1–2 min. Uitvoer in minuten UTC. */
@@ -18,7 +21,7 @@ function udpUTC0(date){const rad=Math.PI/180,lat=52,lon=5,N=Math.floor((Date.UTC
     RA=(RA+(Math.floor(L/90)*90-Math.floor(RA/90)*90))/15;const sd=.39782*Math.sin(L*rad),cd=Math.cos(Math.asin(sd)),ch=(Math.cos(90.833*rad)-sd*Math.sin(lat*rad))/(cd*Math.cos(lat*rad));
     let H=rise?360-Math.acos(ch)/rad:Math.acos(ch)/rad;H/=15;const T=H+RA-.06571*t-6.622;return (((T-lh)%24)+24)%24*60;};
   return [Math.round(ev(true))-15,Math.round(ev(false))+15];}
-export function udpNow(t){const [a,b]=udpUTC(new Date()),off=utcOffsetMin(),m=((t.min-off)%1440+1440)%1440;return {inUdp:m>=a&&m<b,from:(a+off)%1440,to:(b+off)%1440};}
+export function udpNow(t){const [a,b]=udpUTC(dagK(t)),off=utcOffsetMin(t),m=((t.min-off)%1440+1440)%1440;return {inUdp:m>=a&&m<b,from:(a+off)%1440,to:(b+off)%1440};}
 // feestdagen volgens AIP GEN 2.1 §6 (HOL): op deze dagen geldt het weekendregime
 export function holidayName(y,m,d){const a=y%19,b=Math.floor(y/100),c=y%100,dd=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-dd-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,mm=Math.floor((a+11*h+22*l)/451),em=Math.floor((h+l-7*mm+114)/31),ed=(h+l-7*mm+114)%31+1;
   const E=Date.UTC(y,em-1,ed),D=Date.UTC(y,m-1,d),off=Math.round((D-E)/864e5);
@@ -37,6 +40,6 @@ export function hrsSched(txt,off=utcOffsetMin()){const zo=off>=120,ck=(zo?'z':'w
       const c2=cl.replace(/excluding HOL/i,''),wk=/MON-FRI/.test(c2),sa=/SAT/.test(c2),su=/SUN|HOL/.test(c2),we=sa||su;/* za en zo/feestdag apart: RMZ Twente begint zondag een uur later (23 dec) *//* 'excluding HOL' is géén weekendregel (bug 28 nov: Leeuwarden in het weekend open) */if(wk||!we)S.wk=(S.wk||[]).concat(loc);if(sa||(!wk&&!we&&!excl))S.sa=(S.sa||[]).concat(loc);if(su||(!wk&&!we&&!excl))S.su=(S.su||[]).concat(loc);}
     if(S.wk||S.sa||S.su)r={wk:S.wk||[],sa:S.sa||[],su:S.su||[]};}
   HRS_CACHE.set(ck,r);return r;}
-export function hrsActive(inf,t){if(!inf||!inf.hrsTxt||!/^AIP:/.test(inf.hrsTxt))return undefined;const sc=hrsSched(inf.hrsTxt);if(!sc)return undefined;
+export function hrsActive(inf,t){if(!inf||!inf.hrsTxt||!/^AIP:/.test(inf.hrsTxt))return undefined;const sc=hrsSched(inf.hrsTxt,utcOffsetMin(t));if(!sc)return undefined;
   const wk=t.dow>=1&&t.dow<=5&&!t.hol;if(!(wk?sc.wk:t.dow===6?t.hol?[...sc.sa,...sc.su]/* za én feestdag: de AIP zegt niet welke voorgaat → allebei */:sc.sa:sc.su).some(([a,b])=>t.min>=a&&t.min<b))return false;
   const u=/\b(during|outside) UDP\b/.exec(inf.hrsTxt);return !u||udpNow(t).inUdp===(u[1]==='during');}
