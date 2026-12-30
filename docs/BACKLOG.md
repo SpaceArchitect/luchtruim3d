@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #197**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #199**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -12,7 +12,7 @@
 - **#187** · 2 SP · **Schone code, elke sessie** — één stuk refactoren of dode code weg; ook na #54. Grootte van `index.html` in LOG. Vangnet: suite groen. (Christian 28 dec)
 
 ## Top 5 nu
-1. **#188** CTR Eindhoven, vóór 1 feb · 2. **#193** RT-toets, af vóór 1 feb · 3. **#176** paramotor, paraglider, delta · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
+1. **#193** RT-toets, af vóór 1 feb · 2. **#198** Terlet hapert · 3. **#176** paramotor, paraglider, delta · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -23,7 +23,8 @@
 - **#54** · 6 SP · **Refactor: ES-modules, rest** — `index.html` (670 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Klaar: rekenwerk, regels, vliegsimulatie, kaartbediening en de hele weergave. *Claim: claude_boyd.* Open: ui (stap 8). Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
 - **#193** · 3 SP · **RT-blokken: volledige toets, rest; af vóór 1 feb** — voorwaarde voor delen met de RT-groep. Klaar: eenheden, frequenties en tijden naast ENR 2.1/2.2, en eerst contact maken. Open: elke zin (oproep, klaring, teruglezen) naast de RT-syllabus; die staat in het claude.ai-project, dus alleen in een sessie die daarbij kan. Bij twijfel wint de AIP. Aanpak: `docs/RT-157.md`. Vangnet: d_rt_contact, d_rt_advice, d_rt_info, d_rmz_call. (Christian 29 dec)
 ### Bugs
-- **#188** · 2 SP · **NOTAM's over een CTR: rest** — vóór 1 feb: klassen bij CTR Eindhoven met de hand overnemen (G tot 1500 ft, daarboven C), na controle of Z0374/26 dan nog geldt, en uitzoeken wat er voor de RMZ geldt. Ook: vorm uit de tekst in plaats van de cirkel (Z0154/26), NOTAM's voor een TMA en QS-codes. Vangnet: d_notam_ctr. (projectenhub 28 dec, issue 243)
+- **#188** · 1 SP · **NOTAM's over een CTR: rest** — CTR Eindhoven gaat van 1 feb t/m 30 apr vanzelf om, zolang Z0374/26 in de lijst staat. Open: begin februari nakijken; vorm uit de tekst in plaats van de cirkel (Z0154/26), NOTAM's voor een TMA en QS-codes. Vangnet: d_notam_ctr. (projectenhub 28 dec, issue 243)
+- **#198** · 2 SP · **Terlet hapert na ▶ op de A55** — ×30, versie 101: pieken van 53 tot 100 ms in de eerste 1,7 s; gewone frames 18 tot 25 ms; hooguit 28 ms is eigen rekenwerk. Vermoeden: tekenen of browser. Eerst meten wat er in die frames voor het eerst getekend wordt. Vangnet: d_start_smooth, d_no_new_gpu. (Christian 27 dec, issue 240)
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
 
@@ -37,7 +38,7 @@
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#174** · 1 SP · **VFR-routes: echte knikken in de lijn** — 48 routes van 9 velden gebouwd; de app tekent tussen meldpunten een rechte lijn, in het echt volg je spoor, weg of kanaal. Eerst kijken of dat voor een leerling uitmaakt. (Christian 26 dec)
 - **#176** · 6 SP · **Paramotor, paraglider en deltavlieger als toestel** — eigen snelheid, daalsnelheid en regels: vrijstelling TMZ (ENR 1.2 §4), alleen binnen de UDP, hoogtes en verboden gebieden. Eerst de AIP en de Nederlandse regels per soort (gemotoriseerd of niet) uitzoeken, dan bouwen; missies later. Toestelkeuze blijft in één rij op een telefoon. Vangnet: per regel een test zoals d_tmz_glider_free. (Christian 26 dec)
-- **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Looping is weg tijdens missies en herkenningspunten reiken er 8 km: Christians oordeel. Vangnet: d_vlieg_tekst. (spelers 24 dec)
+- **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Herkenningspunten reiken er 8 km: Christians oordeel (de looping is goed, 27 dec). Vangnet: d_vlieg_tekst. (spelers 24 dec)
 - **#81** · 1 SP · **Beginbeeld van de kaart is druk** — 2 van 4 spelers noemden het een kluwen of wirwar. Eerst varianten naast elkaar (UX-TESTEN), bv. hoger luchtruim bij de start alleen als omtrek. Vangnet: d_label_budget. (speelronde 26 dec)
 
 
