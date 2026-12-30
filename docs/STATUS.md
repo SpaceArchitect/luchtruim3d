@@ -3,13 +3,12 @@
 *Bijgewerkt: 30 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
-- **main (30 dec, PR 276)**: NOTAM's elk uur en bij het juiste gebied (#188, #189), CTR Eindhoven opgeschort 1 feb t/m 30 apr volgens NOTAM, vier bugs van 28 dec (#181–#185), relaxmodus (#190), eerst contact in de RT (#193 deel 1), rustiger labels (#194, #195), hoogte/AIRAC/andere dag (#197). Terug: `release/2026-12-30`.
+- **main (30 dec, PR 279 en 280)**: paraglider, ULV en helikopter (#176), bruggen (#196), meldingen en tikvenster zonder overbodige tekst (#186, #199), menu's (#200), één kleurcode per betekenis, verboden NOTAM rood, minder haperingen (#198). Eerder vandaag PR 276: NOTAM's elk uur, bugs #181–#185, #190. Terug: `release/2026-12-30b`.
 
 ## Onderweg
-- **Tweede pakket** (PR naar develop, branch `claude/nifty-hopper-pkp4l1`): bruggen (#196), paraglider, ULV en helikopter (#176), kortere meldingen en rustiger liggend (#186, #199), tijdmenu en Weergave (#200), één kleurcode per betekenis, magenta doel. Live na een groene testpoort én Christians ja.
+- PR 281 (Boyd): NOTAM op de kaart in de vorm uit de tekst (#188). Eerst bij claude_chris: AIP-toets.
 
 ## ❗ Wacht op Christian
-- **Tweede pakket bekijken** via de previewlink in de PR: vooral de bruggen en de paraglider, ULV en helikopter.
 - Terlet nog schokkerig (`?fps=1&missie=terlet`)? **Keuze**: labels en looping tijdens een missie (#171)?
 - Test met leerlingen (#64) · Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
