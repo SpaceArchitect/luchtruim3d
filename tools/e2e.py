@@ -1000,8 +1000,8 @@ async def d_panel_fixes(a):  # panelronde 14 nov (Fatima, Noor, Daan): elk punt 
     await a.hit('#banner [data-rt^=open]')
     b = await a.pg.locator('#banner [data-rt=close]').bounding_box(); vw = a.pg.viewport_size
     ok(b and b['y'] >= 0 and b['y'] + b['height'] <= vw['height'] + 1, f'Sluiten niet in beeld: {b}')
-    q = await a.ev("()=>{const n=document.querySelector('#banner .notice'),r=n.getBoundingClientRect(),x=n.querySelector('[data-rt=close]').getBoundingClientRect();return [x.top-r.top,r.right-x.right,x.width,x.height,r.height/innerHeight]}")  # 30 dec (UX-ronde): 'Sluiten' kostte een hele regel; ✕ staat rechtsboven zoals bij elk venster
-    ok(-1 <= q[0] <= 8 and -1 <= q[1] <= 14 and min(q[2:4]) >= 43.5 and q[4] <= .36, f'✕ van het radiogesprek niet rechtsboven, of melding te hoog: {q}')
+    q = await a.ev("()=>{const n=document.querySelector('#banner .notice'),r=n.getBoundingClientRect(),x=n.querySelector('[data-rt=close]').getBoundingClientRect();return [x.top-r.top,r.right-x.right,x.width,x.height,r.width*r.height/innerWidth/innerHeight]}")  # 30 dec (UX-ronde): 'Sluiten' kostte een hele regel; ✕ staat rechtsboven zoals bij elk venster
+    ok(-1 <= q[0] <= 8 and -1 <= q[1] <= 14 and min(q[2:4]) >= 43.5 and q[4] <= .34, f'✕ van het radiogesprek niet rechtsboven, of melding te hoog: {q}')
     await a.hit('#banner [data-rt=close]')
     # looping wist geen open melding (Daan 2)
     await a.ev('()=>{const v=window.__vfr;v.PLANE.alt=2000;v.NOTICE="🔶 test melding";v.PAUSED=true;v.hudTick()}')
