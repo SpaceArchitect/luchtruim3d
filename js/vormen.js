@@ -135,8 +135,8 @@ export const LM_EDGE=new THREE.LineBasicMaterial({color:0x3a3f45,transparent:tru
    Illustratie: plek en richting komen uit OSM, vorm en maten zijn vereenvoudigd. Per brug één gekleurde vorm en één lijnobject (tuien, hangers). */
 export const BRM={vc:new THREE.MeshBasicMaterial({vertexColors:true}),kabel:new THREE.LineBasicMaterial({color:0xdfe5ea,transparent:true,opacity:.85})};
 /* naam → [soort, lengte, grootste overspanning, breedte (km), kleur of aantal pylonen] */
-const BRUG=[[/^Waalbrug/,'boog',.6,.244,.026],[/^De Oversteek/,'boog',.6,.285,.026,0xf0f3f5],[/Brienenoord/,'boog',.9,.3,.07,0xc3ced6],[/^Brug over de Noord|^Verkeersbrug Dordrecht/,'boog',.4,.18,.026],[/^Hogeweidebrug/,'boog',.2,.15,.03,0xe3b93c],
-  [/^Erasmusbrug/,'tui',.6,.28,.034,1,.139],[/^Prins Clausbrug/,'tui',.24,.15,.03,1,.09],[/^Martinus Nijhoff|^A2 Waal/,'tui',.9,.256,.045,2,.075],[/^Tacitus|^A50 Waal/,'tui',.9,.27,.045,2,.08],[/^Galecopper/,'tui',.32,.18,.06,2,.05],[/^Muiderbrug/,'tui',.32,.16,.06,2,.05],[/^Molenbrug|^Eilandbrug/,'tui',.5,.194,.024,2,.07],[/^Dafne/,'tui',.2,.11,.008,2,.03],
+const BRUG=[[/^Waalbrug/,'boog',.6,.244,.026],[/^De Oversteek/,'boog',.6,.285,.026,0xf0f3f5],[/Brienenoord/,'boog',.8,.3,.07,0xc3ced6],[/^Brug over de Noord|^Verkeersbrug Dordrecht/,'boog',.4,.18,.026],[/^Hogeweidebrug/,'boog',.2,.15,.03,0xe3b93c],
+  [/^Erasmusbrug/,'tui',.6,.28,.034,1,.139],[/^Prins Clausbrug/,'tui',.24,.15,.03,1,.09],[/^Martinus Nijhoff|^A2 Waal/,'tui',.8,.256,.045,2,.075],[/^Tacitus|^A50 Waal/,'tui',.8,.27,.045,2,.08],[/^Galecopper/,'tui',.32,.18,.06,2,.05],[/^Muiderbrug/,'tui',.32,.16,.06,2,.05],[/^Molenbrug|^Eilandbrug/,'tui',.5,.194,.024,2,.07],[/^Dafne/,'tui',.2,.11,.008,2,.03],
   [/^Botlekbrug|^Spijkenisserbrug/,'hef',.6,.1,.04],[/^Pijler/,'pijler'],[/^Sint Servaas/,'steen',.2,0,.012],[/^Moerdijkbrug/,'ligger',1,.1,.04],
   [/[Ss]poorbrug|^John S\. Thompson/,'vakwerk',.5,.13,.013]];
 const WATER={'Amsterdam-Rijnkanaal':.17,Noordzeekanaal:.32,Waal:.7,'Hollandsch Diep':1,'Nieuwe Maas':.5,Lek:.45,Nederrijn:.4,IJssel:.36};
