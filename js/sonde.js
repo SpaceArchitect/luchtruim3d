@@ -6,7 +6,7 @@ import {fmtAlt,laagKl,lagenVan,laagNaam,laagRijen,gebiedBlok,meldBlok,laagH,terr
 import {LON0,LAT0,KX,KY,gx0,gn0,gx1,gn1} from 'app/geo';
 import {ico,lijn} from 'app/iconen';
 import {LSM} from 'app/leslink';
-import {MEM,memTxt,isMil,viaNotam,typeKey,CTRL,governing,needsClr,exOn,applies,effLo,rtAdvice,R_AIP,R_WHEN,rNu,rTxt,tmzTxt} from 'app/regels';
+import {MEM,memTxt,isMil,viaNotam,typeKey,governing,needsClr,exOn,applies,effLo,rtAdvice,R_AIP,R_WHEN,rNu,rTxt,tmzTxt} from 'app/regels';
 
 export function maakSonde(app){
 const {TYPE_TXT,camera,update,$,oneMenu,ray,pickHits,infoBelowHeader,winchNote,featsAt,inNL,PLANE,PROBE,aupTxt,notamFor,notamHere,whereText,dpUnit,hudTick,obNear,hgNear}=app;
@@ -86,7 +86,6 @@ function lagenHtml(col){const h=laagH,ac=wieVlieg();
   return `<div class="lgn">`+lagen(col).map(l=>`<details class="lg" style="border-left-color:${laagKl(l)}"><summary><span class="h">${h(l.a)} – ${h(l.b)}${l.b>=app.CAP?' en hoger':''}</span><span class="w">${l.g?laagNaam(l.g):'Klasse G'}</span>${laagRijen(l,ac)}</summary><div class="bin">${l.all.map(f=>sondeKort(f,col,l)).join('')||'<p>Geen bijzonder luchtruim. De gewone VFR-regels gelden (AIP ENR 1.2).</p>'}</div></details>`).join('')+'<div class="gr">Grond</div></div>';}
 function showProbe(){if(app.MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(app.selected||app.selHg){app.selected=app.selHg=null;update();}oneMenu('info');const col=featsAt(PROBE.x,PROBE.n).filter(f=>f.layer!=='LFA').sort((a,b)=>a.lo-b.lo||a.hi-b.hi);
   const fl=freeLine(col,PROBE.x,PROBE.n);
-  const ovl=[];for(let a=0;a<app.CAP;a+=500){const c=applies(col,a).filter(f=>CTRL.includes(f.layer));if(c.length>1){const g=governing(c);ovl.push(`${fmtAlt(a)}: ${c.map(f=>f.name+' ('+f.cls+')').join(' + ')} → hier telt ${g.name}`);}}
   const PB='<div class="pbtns"><button class="xsbtn" id="xsStart">📏 Doorsnede vanaf hier</button><button class="xsbtn" id="rbStart">🧭 Route vanaf hier</button></div>';
   /* NOTAMs, terreinen en obstakels: onder de lagen, zodat de lagen altijd op dezelfde plek beginnen */const EX=`${(()=>{const A=hgNear(PROBE.x,PROBE.n,2),K=A.find(q=>q.typ==='gld'||q.typ==='hg');/* 25 dec: een gasstation verdrong het lierterrein ernaast; lierkabels eerst */return [...new Set([K,A[0]].filter(Boolean))].map(h=>`<div class="hgnote">${terreinBlok(h,'Dichtbij')}${winchNote(h)?`<p class="tip">${winchNote(h).trim()}</p>`:''}<p>${[h,...h.shared].map(g=>{const r=app.aipRef(g.ident,'GLD');return app.aipL(r)}).join(' ')}</p></div>`).join('')})()}
    ${obNear(PROBE.x,PROBE.n,1,0).slice(0,2).map(o=>`<div class="hgnote">${obBlok(o,'Binnen 1 km')}<p>${app.aipL(app.aipRef('OB'+o.id,'OB'))}</p></div>`).join('')}
@@ -97,7 +96,6 @@ function showProbe(){if(app.MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(app.s
    <div class="note">Wat geldt er op welke hoogte? Hoogtes in ft AMSL. Tik op een laag voor uitleg.</div>`+
    (inNL(PROBE.x,PROBE.n)?lagenHtml(col):col.length?col.map(f=>sondeKort(f,col)).join('')+(col.some(f=>f.layer==='TRA'||f.layer==='TSA')?`<details class="note trats"><summary>Wat is TRA/TSA?</summary><p>${TYPE_TXT.TRA.replace(/^Tijdelijk gereserveerd gebied \(militair\)\. /,'')}</p></details>`:''):'')+
    (col.length||inNL(PROBE.x,PROBE.n)?'':(inNL(PROBE.x,PROBE.n)?'<p>Hier ligt geen bijzonder luchtruim: klasse G.</p>':'<p>Buiten Nederland staat de luchtruimindeling (nog) niet in deze app. Kijk in de AIP van dat land.</p>'))+
-   (false&&ovl.length?`<details class="ovl"><summary>Overlap: welke geldt?</summary><p>${[...new Set(ovl)].slice(0,4).join('<br>')}</p><p class="note">Vereenvoudigd: een CTR gaat voor, daarna het kleinste (meest lokale) gebied. Check de AIP.</p></details>`:'')+
    EX+PB+`<p class="note">Tijdstip: ${app.TIMELABEL.replace(/^nu:\s*/,'')}. Bron: eAIP LVNL AIRAC ${app.AIRAC.nr}${app.AIRAC.oud?`, <b>verlopen op ${app.AIRAC.to}</b>`:''}. Vereenvoudigd; controleer altijd de AIP en NOTAMs.</p><p class="fbline"><a class="fb" target="_blank" rel="noopener" href="${fbUrl('sonde')}">💬 Klopt dit niet? Meld het</a></p>`);
   /* de laag bij de grond is voor jou het belangrijkst: die moet meteen in beeld */const naarGrond=()=>{const e=box.querySelector('.lgn');if(e){const o=e.getBoundingClientRect().bottom-box.getBoundingClientRect().bottom+6;if(o>0)box.scrollTop+=o;}};
   const MOB=matchMedia('(max-width:700px),(max-height:500px)').matches;// mobiel: elke nieuwe sondeplek start ingeklapt tot één regel (Christian 14 nov)

@@ -5,6 +5,15 @@ export const AC={
   motor:{name:'Motorvliegtuig',kt:100,turn:25,fpm:700},
   balloon:{name:'Ballon',kt:0,turn:0,fpm:500},
 };
+/* #176: SCHERM = paraglider, ULV of helikopter: vliegen als het zweef- of motorvliegtuig, met eigen snelheden; regels die afwijken vragen zelf naar SCHERM. zetKist zet de getallen in AC,
+   zodat app, planner en waarschuwingen met hetzelfde toestel rekenen. Snelheid en stijgen zijn vereenvoudigd (geen AIP-gegeven). */
+export const KIST={para:{basis:'glider',name:'Paraglider',kt:20,turn:35,fpm:300},ulv:{basis:'motor',name:'ULV',kt:70,turn:30,fpm:500},heli:{basis:'motor',name:'Helikopter',kt:90,turn:35,fpm:800}};
+const AC0={glider:{...AC.glider},motor:{...AC.motor}};
+export let SCHERM='';
+/* paraglider: vrijgesteld in de TMZ Schiphol Area, hogere TMZ-ondergrens. Alleen binnen de UDP: paraglider en ULV (MLA, ENR 1.2 §3.1a); een helikopter volgt de regels voor motorvliegtuigen */
+export const alleenDag=()=>SCHERM==='ulv'||zonderMotor();
+export const zonderMotor=()=>!!SCHERM&&KIST[SCHERM].basis==='glider';
+export function zetKist(k){SCHERM=KIST[k]?k:'';for(const b of ['glider','motor']){const q=KIST[SCHERM];Object.assign(AC[b],q&&q.basis===b?{name:q.name,kt:q.kt,turn:q.turn,fpm:q.fpm}:AC0[b]);}return SCHERM;}
 export const TEMPOS=[1,2,5,10,20,30,60];
 export let WIND=null;
 export const zetWind=w=>{WIND=w||null;};// missie kan de wind zetten: {f0,f1,k0,k1} (grond → 6000 ft)
@@ -35,4 +44,5 @@ export function balloonStep(x,n,a,B,t,ds){const secs=ds/(Math.max(1,windAt(a).kt
   [x,n]=driftStep(x,n,a,ds);return [x,n,a];}
 /* 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóór EHP29, omkeren onmogelijk → direct mislukt). Draaien gaat in échte tijd, vooruit ×tempo: de afstand die je nodig hebt om zelf om te keren
    (6 s reactie + 2,5 × draaicirkelstraal, zelfde formule als de waarschuwing) groeit met het tempo. Hoogste tempo waarbij dat nog past vóór het eerste gebied op de koers. */
-export function keerRuimte(ti,ac,alt){const wd=windKt(ac,alt)*1.852/3600*TEMPOS[ti]*13/* #44: tijdens reactie en bocht (±13 s) duwt de wind je verder */,spd=(ac==='balloon'?windAt(alt).kt:AC[ac].kt)*1.852/3600*TEMPOS[ti],TR=AC[ac].turn?spd/(AC[ac].turn*Math.PI/180):0;return spd*6+2.5*TR+wd;}
+/* #176: altijd met het zweef- of motorvliegtuig zelf: missies worden daarvoor gemaakt, ook als je intussen met een scherm vliegt */
+export function keerRuimte(ti,ac,alt){const wd=windKt(ac,alt)*1.852/3600*TEMPOS[ti]*13/* #44: tijdens reactie en bocht (±13 s) duwt de wind je verder */,spd=(ac==='balloon'?windAt(alt).kt:(AC0[ac]||AC[ac]).kt)*1.852/3600*TEMPOS[ti],TR=(AC0[ac]||AC[ac]).turn?spd/((AC0[ac]||AC[ac]).turn*Math.PI/180):0;return spd*6+2.5*TR+wd;}

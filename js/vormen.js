@@ -38,7 +38,7 @@ export function mergeStatic(par){const B=new Map();
     const k=(o.isMesh?'M':'L')+'|'+o.material.uuid+'|'+o.renderOrder;o.updateMatrix();if(!B.has(k))B.set(k,[]);B.get(k).push([o,o.matrix]);}
   for(const it of B.values()){if(it.length<2)continue;for(const [o] of it)par.remove(o);par.add(mergedObj(it));}}
 export function mergedObj(it){const o0=it[0][0],V=new THREE.Vector3();let obj;/* it = [[object, matrix t.o.v. de nieuwe ouder]], allemaal zelfde soort, materiaal en renderOrder */
-  if(o0.isMesh){const gs=it.map(([o,M])=>{let g=new THREE.BufferGeometry();g.setAttribute('position',o.geometry.attributes.position);if(o.geometry.index)g.setIndex(o.geometry.index);g=g.index?g.toNonIndexed():g.clone();return g.applyMatrix4(M);});
+  if(o0.isMesh){const gs=it.map(([o,M])=>{let g=new THREE.BufferGeometry();g.setAttribute('position',o.geometry.attributes.position);if(o.material.vertexColors&&o.geometry.attributes.color)g.setAttribute('color',o.geometry.attributes.color);if(o.geometry.index)g.setIndex(o.geometry.index);g=g.index?g.toNonIndexed():g.clone();return g.applyMatrix4(M);});
     obj=new THREE.Mesh(mergeGeometries(gs),o0.material);}
   else{const P=[];for(const [o,M] of it){const a=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:a.count,pt=i=>V.fromBufferAttribute(a,ix?ix.getX(i):i).applyMatrix4(M).clone();
       if(o.isLineSegments)for(let i=0;i+1<n;i+=2)P.push(pt(i),pt(i+1));else{for(let i=0;i+1<n;i++)P.push(pt(i),pt(i+1));if(o.isLineLoop&&n>2)P.push(pt(n-1),pt(0));}}
@@ -130,10 +130,35 @@ export const LM={
     const tw=new THREE.Mesh(new THREE.BoxGeometry(.03,.0826,.03),dg);tw.position.set(.069,.0413,.056);g.add(tw);for(const [x,z,sx,sz] of [[-.12,-.06,.161,.101],[-.1,.08,.121,.121],[.08,.07,.141,.111]]){const bb=new THREE.Mesh(new THREE.BoxGeometry(sx,.005,sz),b);bb.position.set(x,.02,z);g.add(bb);}/* #114: blauwe band op elke hal (huisstijl) */const tb=new THREE.Mesh(new THREE.BoxGeometry(.031,.006,.031),b);tb.position.set(.069,.078,.056);g.add(tb);}},
 };
 export const LM_EDGE=new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6});/* 4 dec (#5): gedeeld randmateriaal → flattenGroup voegt samen */
-export const BRM={deck:new THREE.MeshBasicMaterial({color:0x5b6168}),pier:new THREE.MeshBasicMaterial({color:0x9aa1a8}),edge:new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6})};
+/* #196 (Christian 30 dec: 'poeplelijk'): elke brug was dezelfde zwarte plank van 700 m. Nu zes soorten met lichte kleuren en schaduw, en een lengte die bij het water past.
+   De soort van de bekende bruggen staat in BRUG; de rest krijgt een rustige liggerbrug (over het Amsterdam-Rijnkanaal een kleine boog, daar staan geen pijlers in de vaargeul).
+   Illustratie: plek en richting komen uit OSM, vorm en maten zijn vereenvoudigd. Per brug één gekleurde vorm en één lijnobject (tuien, hangers). */
+export const BRM={vc:new THREE.MeshBasicMaterial({vertexColors:true}),kabel:new THREE.LineBasicMaterial({color:0xdfe5ea,transparent:true,opacity:.85})};
+/* naam → [soort, lengte, grootste overspanning, breedte (km), kleur of aantal pylonen] */
+const BRUG=[[/^Waalbrug/,'boog',.6,.244,.026],[/^De Oversteek/,'boog',.6,.285,.026,0xf0f3f5],[/Brienenoord/,'boog',.8,.3,.07,0xc3ced6],[/^Brug over de Noord|^Verkeersbrug Dordrecht/,'boog',.4,.18,.026],[/^Hogeweidebrug/,'boog',.2,.15,.03,0xe3b93c],
+  [/^Erasmusbrug/,'tui',.6,.28,.034,1,.139],[/^Prins Clausbrug/,'tui',.24,.15,.03,1,.09],[/^Martinus Nijhoff|^A2 Waal/,'tui',.8,.256,.045,2,.075],[/^Tacitus|^A50 Waal/,'tui',.8,.27,.045,2,.08],[/^Galecopper/,'tui',.32,.18,.06,2,.05],[/^Muiderbrug/,'tui',.32,.16,.06,2,.05],[/^Molenbrug|^Eilandbrug/,'tui',.5,.194,.024,2,.07],[/^Dafne/,'tui',.2,.11,.008,2,.03],
+  [/^Botlekbrug|^Spijkenisserbrug/,'hef',.6,.1,.04],[/^Pijler/,'pijler'],[/^Sint Servaas/,'steen',.2,0,.012],[/^Moerdijkbrug/,'ligger',1,.1,.04],
+  [/[Ss]poorbrug|^John S\. Thompson/,'vakwerk',.5,.13,.013]];
+const WATER={'Amsterdam-Rijnkanaal':.17,Noordzeekanaal:.32,Waal:.7,'Hollandsch Diep':1,'Nieuwe Maas':.5,Lek:.45,Nederrijn:.4,IJssel:.36};
+export function brugSoort(b){const nm=b.ref||'',r=BRUG.find(q=>q[0].test(nm)||q[0].test(nm+' '+b.river));if(r){const q=r.slice(1);if(/^[A-Z]/.test(b.river)&&b.river==='Amsterdam-Rijnkanaal'&&q[0]==='vakwerk'){q[1]=.2;q[2]=.16;}return q;}
+  const w=/^A\s?\d/.test(b.road||nm)?.042:.02,L=WATER[b.river]||.36;return b.river==='Amsterdam-Rijnkanaal'?['boog',L,.12,w]:['ligger',L,.09,w];}
 export function bridgeGroup(b){const g=new THREE.Group();g.rotation.y=-b.dir;/* three.js: lokale z wijst naar het zuiden; met +dir stond een NNO-brug bijna dwars (A50, Christian 22 nov) */
-   const deck=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.7),BRM.deck);deck.position.y=.024;g.add(deck);
-   for(let i=0;i<6;i++){const q=new THREE.Mesh(new THREE.BoxGeometry(.06,.018,.014),BRM.pier);q.position.set(0,.009,-.3+i*.12);g.add(q);}
-   g.traverse(o=>{if(o.isMesh)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),BRM.edge));});g.position.set(b.x,0,-b.n);return g;}
+  const [soort,L=.4,S=.1,w=.02,x1,x2]=brugSoort(b),P=[],K=[],Y=.018,beton=0xc6cacc,asfalt=0x8b9298,bx=(a,h,l,x,y,z,c)=>P.push([new THREE.BoxGeometry(a,h,l).translate(x,y+h/2,z),c]),lijn=(...p)=>K.push(...p);
+  /* balk tussen twee punten in het vlak langs de brug */const balk=(x,z0,y0,z1,y1,d,c)=>{const l=Math.hypot(z1-z0,y1-y0);P.push([new THREE.BoxGeometry(d,d,l+d*.5).rotateX(-Math.atan2(y1-y0,z1-z0)).translate(x,(y0+y1)/2,(z0+z1)/2),c]);};
+  if(soort==='pijler'){bx(.012,.03,.02,0,0,0,0xa58a72);}
+  else{bx(w,.004,L,0,Y-.004,0,soort==='steen'?0xb79c80:beton);bx(w*.86,.0008,L,0,Y,0,asfalt);if(soort!=='steen')for(const q of[-1,1])bx(.0008,.0016,L,q*w*.48,Y,0,0xe8ebed);
+    const pijl=z=>bx(w*.8,Y-.004,.006,0,0,z,beton);
+    if(soort==='steen'){for(let z=-L/2+.012;z<=L/2;z+=.025)bx(w,Y-.004,.008,0,0,z,0xb79c80);}
+    else if(soort==='ligger'){const n=Math.max(2,Math.round(L/S));for(let i=1;i<n;i++)pijl(-L/2+L*i/n);bx(w*.6,.004,L*.98,0,Y-.008,0,0xaeb4b8);}
+    else{for(const q of[-1,1]){pijl(q*S/2);for(let z=S/2+.07;z<L/2-.02;z+=.07)pijl(q*z);}}
+    if(soort==='boog'){const H=S*.19,n=12,c=x1||0xd5dce1,d=Math.max(.0028,S*.017),y=t=>Y+H*(1-t*t);for(const q of[-1,1]){const x=q*w*.52;for(let i=0;i<n;i++){const a=-1+2*i/n,e=-1+2*(i+1)/n;balk(x,a*S/2,y(a),e*S/2,y(e),d,c);if(i)lijn(x,y(a),a*S/2,x,Y,a*S/2);}}
+      for(let i=4;i<=8;i+=2){const a=-1+2*i/n;bx(w*1.04,d*.7,d*.7,0,y(a),a*S/2,c);}}
+    if(soort==='tui'){const h=x2||.07,c=0xeef1f3,m=x1===1?[-S*.36]:[-S/2,S/2];for(const z of m){for(const q of[-1,1])P.push([new THREE.BoxGeometry(.0042,h,.0075).rotateZ(q*.5*w*.7/h).translate(q*w*.36,h/2,z),c]);bx(w*.5,.0025,.004,0,h*.8,z,c);
+        for(const q of[-1,1])for(const e of[-1,1])for(let i=1;i<=7;i++){const r=i/7*(x1===1?(e>0?S*.95:S*.4):S*.47);lijn(q*w*.12,h*(.72+.26*i/7),z,q*w*.46,Y+.001,z+e*r);}}}
+    if(soort==='vakwerk'){const c=0x8fa79b,n=Math.max(1,Math.round(L*.8/S)),h=S*.13,m=6;for(let k=0;k<n;k++){const z0=(k-n/2)*S;for(const q of[-1,1]){const x=q*w*.6;balk(x,z0+S/m,Y+h,z0+S-S/m,Y+h,.0026,c);for(let i=0;i<m;i++){const a=z0+S*i/m,e=z0+S*(i+1)/m,op=i%2===0;balk(x,a,Y+(op?0:h),e,Y+(op?h:0),.0022,c);}}for(let i=1;i<m;i+=2)bx(w*1.2,.001,.001,0,Y+h,z0+S*i/m,c);}}
+    if(soort==='hef'){const c=0xb9c2c9;for(const z of[-S/2,S/2]){for(const q of[-1,1])bx(.005,.06,.006,q*w*.55,0,z,c);bx(w*1.25,.005,.008,0,.058,z,c);}}}
+  /* gebouwen en masten staan in de app ook vergroot; op ware hoogte viel een brug daar volledig bij weg */const VB=1.9,VH=2.6;for(const [q] of P)q.scale(VB,VH,1);
+  g.add(new THREE.Mesh(vcGeo(P),BRM.vc));if(K.length){const k=new THREE.BufferGeometry();k.setAttribute('position',new THREE.Float32BufferAttribute(K,3));k.scale(VB,VH,1);g.add(new THREE.LineSegments(k,BRM.kabel));}
+  g.position.set(b.x,0,-b.n);return g;}
 /* 1 dec (BACKLOG 0h): computeLineDistances() maakt elke keer een nieuw attribuut → per frame een nieuwe GL-buffer die nooit vrijkomt (GPU-lek, ballon). Tweepuntslijn: afstand in de bestaande buffer zetten. Vangnet d_no_new_gpu */
 export function lineDist2(l){const g=l.geometry,p=g.attributes.position,d=g.attributes.lineDistance;if(!d){l.computeLineDistances();return;}d.setX(0,0);d.setX(1,Math.hypot(p.getX(1)-p.getX(0),p.getY(1)-p.getY(0),p.getZ(1)-p.getZ(0)));d.needsUpdate=true;}
