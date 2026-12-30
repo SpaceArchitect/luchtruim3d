@@ -23,6 +23,7 @@
 - **Delen van België en Duitsland** (#191, #192): eerst bronnen en regels uitzoeken, dan als eerste Niederrhein. Claude meldt wanneer het zover is
 
 ## Wacht op jou
+- **Zwarte stippellijn weg** (#207): akkoord met de camera die meekijkt waar je heen gaat?
 - **[Terlet](https://luchtruim3d.nl/?fps=1&missie=terlet)**: nog schokkerig? Stuur een schermafbeelding van de cijfers
 - **Test met leerlingen**: papieren kaart naast de app, bij de workshop tijdens het winteronderhoud
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
