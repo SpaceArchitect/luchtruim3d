@@ -37,8 +37,6 @@ export const AIPINFO={
 };
 AIPINFO.EHMCC2DU={...AIPINFO.EHMCC2D};
 AIPINFO.EHMCEDU={...AIPINFO.EHMCED};/* #51: bovenste deel FL065–FL095 (SUP 03/2022) */
-export const HRS_TXT={ho:'actief wanneer operationeel nodig (HO): check NOTAM',eh:'open 07:00–24:00',mil:'open ma–vr 08:00–16:45 (niet op feestdagen)',be:'tijden: zie AIP België',de:'tijden: zie AIP Duitsland',h24:'H24',
-  ehoff:'actief 00:00–07:00 (als Eindhoven Tower dicht is)',miloff:'actief buiten ma–vr 08:00–16:45 (als de toren dicht is)'};
 /* AIP ENR 2.2 (AMDT 12-2026): TMZ-ondergrens 1200 ft AMSL op werkdagen 09–17 lokaal (0800–1600 UTC, zomer 0700–1500), anders deze waarde (ft; FL = ×100). Hang/para-uitzonderingen niet (geen toestel in de app). */
 /* ENR 2.1 (AMDT 13-2026): Nieuw Milligen TMA A en C1 'Classified E up to and including FL 095: FRI 1600 (1500) - SUN 2300 (2200), HOL H24' (UTC) = vr 17:00 t/m zo 24:00 lokaal en feestdagen. De grens tussen klasse E en B schuift dan van FL065 naar FL095. */
 export const TMA_WK={EHMCAE:'hi',EHMCAB:'lo',EHMCC1E:'hi',EHMCC1B:'lo'},tmaWk=t=>!!t.hol||t.dow===6||t.dow===0||(t.dow===5&&t.min>=17*60);
