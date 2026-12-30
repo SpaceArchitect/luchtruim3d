@@ -19,12 +19,12 @@
 - NOTAM's komen bijna elk uur binnen; soms weigert de FAA een ronde (#205)
 - **RT-toets** (#193): de rest naast de AIP en de syllabus, af vóór 1 feb
 - **Missies voor alle zes toestellen** (#176) en een helikopter die realistisch beweegt (#201)
+- **Zwarte stippellijn weg** (#207): de camera kijkt waar je echt heen gaat; daarna test jij op je telefoon
 
 ## Later, als Nederland af is
 - **Delen van België en Duitsland** (#191, #192): eerst bronnen en regels uitzoeken, dan als eerste Niederrhein. Claude meldt wanneer het zover is
 
 ## Wacht op jou
-- **Zwarte stippellijn weg** (#207): akkoord met de camera die meekijkt waar je heen gaat?
 - **[Terlet](https://luchtruim3d.nl/?fps=1&missie=terlet)**: nog schokkerig? Stuur een schermafbeelding van de cijfers
 - **Test met leerlingen**: papieren kaart naast de app, bij de workshop tijdens het winteronderhoud
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
