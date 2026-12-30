@@ -398,7 +398,7 @@
 "app/notam":"./js/notam.js?v=093a1590",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=28020a63",
-"app/gebied":"./js/gebied.js?v=7d45d181",
+"app/gebied":"./js/gebied.js?v=d0fc1f43",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
@@ -1255,8 +1255,8 @@ function applyTime(){const t=localTime();const wk=t.dow>=1&&t.dow<=5&&!t.hol;
   what.push(ehOpen?'Eindhoven en De Peel CTR: <b>open</b>':'Eindhoven en De Peel CTR: toren dicht → <b>RMZ</b>: eerst Dutch MIL Info 132.350');
   {const e=t.min>=18*60&&t.min<22*60,up=sup0322Cls('EHMCC2DU',t);what.push('Lelystad TMA 3–5 en Nieuw Milligen TMA B/C2/E (SUP 03/2022): '+(e?'klasse <b>D</b>, klaring nodig: '+(leOpen(t)?'Lelystad Arrival 134.530':'Lelystad via Dutch MIL 128.355, Nieuw Milligen via Dutch MIL Info 132.350'):'klasse <b>E</b> (18–22 uur D), FIS Dutch MIL Info 132.350'+(up==='D'?'; Nieuw Milligen C2/E boven FL065 blijft <b>D</b>':'')));}/* 5 dec: het D-deel boven FL065 is op werkdagen buiten 18–22 nog D (SUP noot 3) */
   {const N=TIMEMODE==='now'?LAYERS.filter(f=>f.ntN&&f.ntN.some(ntNu)).map(f=>f.name.replace(/ CTR.*/,'')):[];if(N.length)what.push(`NOTAM voor de CTR van ${[...new Set(N)].join(', ')}: tik die CTR aan`);}/* #188 */
-  {const u=udpNow(t);what.push(`Zweef, MLA, MLH en ballon: alleen VFR binnen de UDP, vandaag ${hm(u.from)}–${hm(u.to)} (GEN 2.7, ENR 1.2)${u.inUdp?'':' · <b>nu buiten de UDP</b>'}`);}
-  what.push('Transponder (TMZ D) vanaf <b>'+(tmzLow?'1200':'2500')+' ft</b>');
+  {const u=udpNow(t);what.push(`Zweef, scherm, MLA, MLH en ballon: alleen VFR binnen de UDP, vandaag ${hm(u.from)}–${hm(u.to)} (GEN 2.7, ENR 1.2)${u.inUdp?'':' · <b>nu buiten de UDP</b>'}`);}
+  what.push('Transponder (TMZ D) vanaf <b>'+(tmzLow&&!(SCHERM==='para'&&MODE==='fly')?'1200':'2500')+' ft</b>');
   {const fd=/\d\d:\d\d (.+)$/.exec(t.label);if(fd)what.unshift(`<b>${fd[1][0].toUpperCase()+fd[1].slice(1)}</b>`);}
   const el=document.getElementById('timeTxt');if(el){el.innerHTML=t.label.replace(/^nu: /,'<span class="tnu">nu: </span>').replace(/^((?:<span class="tnu">nu: <\/span>)?)(ma|di|wo|do|vr|za|zo) /,'$1<span class="tdag">$2 </span>').replace(/(\d\d:\d\d) ([^<(]+)$/,'$1<span class="tfd"> $2</span><span class="tfk">feestdag</span>')/* feestdag: op een telefoon klein onder de tijd, zoals de woorden onder de iconen; de naam ernaast duwde Route en Weergave van het scherm (Christian 26 dec). De naam staat in het tijdmenu */+'<span class="utc"> ('+hm(((t.min-utcOffsetMin(t))%1440+1440)%1440)+' UTC)</span>';document.getElementById('timeWhat').innerHTML=what.join('<br>');document.getElementById('tUtc').textContent=', '+hm(((t.min-utcOffsetMin(t))%1440+1440)%1440)+' UTC';const pw=document.getElementById('popWhat');if(pw)pw.innerHTML=what.join('<br>');syncTimeUI(t);}
   if(changed&&typeof build==='function'){build();}
@@ -1404,7 +1404,7 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
 // #8/#9 (Christian 28 nov + 2 dec): vaste schaal per toestel (zweef/motor ×1–×30, ballon ×1–×60), geen dynamische begrenzing; standaard ×10 / ballon ×30; laatste keuze per toestel onthouden (localStorage, geen ID)
 const tiMax=(ac=ACTYPE)=>ac==='balloon'?TEMPOS.length-1:TEMPOS.indexOf(30),T_DEF={glider:10,motor:10,balloon:30};
 function tempoMem(){try{return JSON.parse(localStorage.getItem('l3d_tempo'))||{}}catch(e){return {}}}
-function tempoLoad(){const t=tempoMem()[SCHERM||ACTYPE]||(SCHERM?30:T_DEF[ACTYPE])||10;setTempo(TEMPOS.indexOf(t)<0?TEMPOS.indexOf(T_DEF[ACTYPE]||10):TEMPOS.indexOf(t));}
+function tempoLoad(){const t=tempoMem()[SCHERM||ACTYPE]||(SCHERM?20:T_DEF[ACTYPE])||10;setTempo(TEMPOS.indexOf(t)<0?TEMPOS.indexOf(T_DEF[ACTYPE]||10):TEMPOS.indexOf(t));}
 function setTempo(i){TI=Math.max(0,Math.min(tiMax(),i));$('tempo').max=tiMax();$('tempo').value=TI;$('tempoVal').textContent='×'+TEMPO();$('tChip').textContent='×'+TEMPO();}
 /* Op desktop heet ▶ gewoon Spatie; een afgeronde missie toont 'Volgende missie (spatie)' (Christian 21 nov) */
 /* ?v=kort: geslaagd = sterren, één les, één knop; de rest achter een regel */
@@ -1419,7 +1419,7 @@ function keyCard(){if($('keycard'))return;const b=ACTYPE==='balloon',d=document.
   const r=(k,t)=>`<tr><td>${k}</td><td>${t}</td></tr>`;
   d.innerHTML=`<h3>⌨ Sneltoetsen · ${b?'ballon':SCHERM?KIST[SCHERM].name.toLowerCase():ACTYPE==='glider'?'zweefvliegtuig':'motorvliegtuig'}</h3><table>`+
    (b?r('<kbd>W</kbd> <kbd>↑</kbd>','stijgen (branden)')+r('<kbd>S</kbd> <kbd>↓</kbd>','dalen')+r('','sturen doe je met de wind: elke hoogte heeft een andere windrichting')
-     :r('<kbd>S</kbd> <kbd>↓</kbd>','neus omhoog (klimmen)')+r('<kbd>W</kbd> <kbd>↑</kbd>','neus omlaag (dalen)')+r('<kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd>','bocht links / rechts')+r('<kbd>Shift</kbd>+<kbd>S</kbd>','looping'))+
+     :r('<kbd>S</kbd> <kbd>↓</kbd>',SCHERM?'klimmen':'neus omhoog (klimmen)')+r('<kbd>W</kbd> <kbd>↑</kbd>',SCHERM?'dalen':'neus omlaag (dalen)')+r('<kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd>','bocht links / rechts')+(SCHERM?'':r('<kbd>Shift</kbd>+<kbd>S</kbd>','looping')))+
    r('<kbd>Spatie</kbd>','pauze / verder · na een keerpunt: door naar het volgende')+r('scrollen, <kbd>+</kbd> <kbd>−</kbd>','tempo')+r('slepen, <kbd>C</kbd>','rondkijken, camera terug')+r('<kbd>?</kbd>','deze kaart')+
    `</table><div class="go"><label><input type="checkbox" id="kcNo"> Niet meer tonen</label><span>Elke toets of klik = sluiten</span></div>`;
   document.body.appendChild(d);}
@@ -1905,7 +1905,7 @@ function status(inside,x,n){
   const ctrlIn=inside.filter(f=>CTRL.includes(f.layer));
   let radio='';if(needsClr(g)){const i=AIPINFO[g.ident];if(i)radio=`📻 ${unitS(i.unit)} ${i.freq}`;}
   const rmz=inside.find(rmzLive);if(!radio&&rmz)radio=`📻 ${AIPINFO[rmz.ident].unit} ${AIPINFO[rmz.ident].freq}`;// D2: RMZ-frequentie zichtbaar in de ene regel
-  if(!radio&&inside.some(f=>f.layer==='TMZ'&&!TMZ_FREE(f)))radio='squawk '+sqkOf(inside).replace(/ \(advies.*/,'')/* de kopregel blijft kort */;
+  if(!radio&&inside.some(f=>f.layer==='TMZ'&&!TMZ_FREE(f)))radio=(SCHERM?'transponder verplicht, ':'')/* testers 30 dec: een scherm heeft er vaak geen, 'squawk 7000' zegt dan niet dat je eruit moet blijven */+'squawk '+sqkOf(inside).replace(/ \(advies.*/,'')/* de kopregel blijft kort */;
   if(onGround()&&ACTYPE==='balloon')sub.unshift('Geland');
   if(!inNL(x,n))sub.push('Buiten NL: data onvolledig');
   /* dezelfde vier betekenissen als de routelijn (Christian 26 dec: 'ook in het blokje bovenaan') */

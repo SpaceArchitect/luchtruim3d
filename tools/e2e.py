@@ -5775,6 +5775,8 @@ async def d_scherm(a):  # #176. Klassen: (1) paraglider en paramotor vliegen met
         s = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHAMTMZ');v.startLoop();return {ac:v.ACTYPE,kt:v.AC[v.ACTYPE].kt,mis:v.MISSION&&v.MISSION.id,goal:!!v.GOAL,ev:!!v.EV,n:v.NOTICE,vrij:v.TMZ_FREE(f),tr:v.laagDoe({g:null,o:[f]},v.ACTYPE).find(q=>q[1]==='Transponder').join(' '),lus:!!v.LOOP}}""")
         ok(s['ac'] == bas and s['kt'] < 30 and not s['mis'] and not s['goal'] and not s['ev'] and 'Vrij vliegen' in s['n'] and s['vrij'] and naam in s['tr'] and 'niet verplicht' in s['tr'] and not s['lus'], f'{ac}: {s}')
         kt[ac] = {t: await tmz(t) for t in ('wkday', 'weekend')}
+        d = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHTMZD1'),[x,n]=v.proj(5.35,52.05);v.TIMEMODE='wkday';v.applyTime();v.keyCardClose();v.keyCard();const k=document.getElementById('keycard').textContent;v.keyCardClose();return {rij:v.laagDoe({g:null,o:[f]},v.ACTYPE).find(q=>q[1]==='Transponder').join(' '),pop:document.getElementById('popWhat').textContent,k}}""")
+        ok('zonder transponder blijf je hier uit' in d['rij'] and 'scherm' in d['pop'] and ('vanaf 2500 ft' if ac == 'para' else 'vanaf 1200 ft') in d['pop'] and 'looping' not in d['k'] and 'neus' not in d['k'], f'{ac}, uitleg van een ander toestel: {d}')  # testers 30 dec
         await a.ev("()=>{window.__vfr.TIMEMODE='wkday';window.__vfr.applyTime()}"); await a.shot('scherm_' + ac)
     P = await a.ev('()=>window.__vfr.TMZ_PARA')
     ok(kt['pmot'] == basis, f"paramotor heeft een motor, dus de gewone ondergrens: {[(k, kt['pmot']['wkday'][k], basis['wkday'][k]) for k in P if kt['pmot']['wkday'][k] != basis['wkday'][k]]}")
