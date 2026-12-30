@@ -5692,7 +5692,8 @@ async def d_tik_kort(a):  # 30 dec (Christian: 'steeds hele lappen tekst, dat li
 EXTRA_DET.append(('luchtruim aantikken: kort, uitleg achter meer', d_tik_kort))
 
 async def d_tik_regel(a):  # Christian 30 dec, EHR63 Riel: 'redelijk nutteloos knopje meer, overbodige tekst kan weg; de voorwaarde is de NOTAM'. Klassen: (1) P, R, D, paradrop en drones: geen 'meer', wel wanneer actief en van wie toestemming; (2) nooit 'zie AIP' of twee keer 'nu verboden'; (3) de ✕ ligt nergens over tekst, ook niet na schuiven.
-    await a.fly('motor')
+    # letters van GitHub en iPhone zijn breder: ook met .6px extra mag niets onder de ✕ komen (testpoort 30 dec, liggend)
+    await a.fly('motor'); await a.pg.add_style_tag(content='#info *{letter-spacing:.6px}')
     r = await a.ev("""()=>{const v=window.__vfr,b=document.getElementById('info'),f1=[],f2=[];let n=0;v.PAUSED=true;v.TIMEMODE='custom';v.CUSTOM={dow:3,min:630,hol:false};v.applyTime();
       for(const f of v.LAYERS){if(f.hidden)continue;v.showInfo([f],[],true);const it=b.querySelector('.item'),t=it.innerText.replace(/\\s+/g,' ');
         if(['P','R','PJA','UAS'].includes(f.layer)){n++;if(it.querySelector('details')||/zie AIP/i.test(t)||(t.match(/verboden/g)||[]).length>1||(t.match(/toestemming/g)||[]).length>1||!/Actief/.test(t))f1.push(f.ident+': '+t.slice(0,170));}
