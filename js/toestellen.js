@@ -66,7 +66,7 @@ function rod(p1,p2,r,sides=6){const a=new THREE.Vector3(...p1),b=new THREE.Vecto
   const m=a.add(b).multiplyScalar(.5);g.translate(m.x,m.y,m.z);return g;}
 function wheel(x,y,z,r,w,seg=10){const g=new THREE.CylinderGeometry(r,r,w,seg);g.rotateZ(Math.PI/2);g.translate(x,y,z);return g;}
 function blob(x,y,z,sx,sy,sz,ws=10,hs=6){const g=new THREE.SphereGeometry(1,ws,hs);g.scale(sx,sy,sz);g.translate(x,y,z);return g;}
-function propDisc(z,r,seg){const d=new THREE.Mesh(new THREE.CircleGeometry(r,seg),new THREE.MeshBasicMaterial({color:0x60646c,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));d.position.z=z;return d;}
+function propDisc(z,r,seg){const d=new THREE.Mesh(new THREE.CircleGeometry(r,seg),new THREE.MeshBasicMaterial({color:0x60646c,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));d.position.z=z;d.renderOrder=40;/* #183: de schijf is doorzichtig en schrijft geen diepte; de lichtbundel van het doel (3) en de gebieden (tot ±10) werden er daarna overheen getekend, alsof ze vóór de propeller stonden. Na die twee, vóór de nacht (hemel.js) */return d;}
 /* ballonhuls: profiel [[r,y]] van keel naar kroon; G banen, S segmenten per baan, bolling tussen de naden */
 function envelope(prof,G,S,bulge){
   const pos=[],idx=[],K=G*S;
