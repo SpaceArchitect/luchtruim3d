@@ -5748,6 +5748,18 @@ async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekd
     await a.shot('airac_oud')
 EXTRA_DET.append(('andere dag, andere hoogte, verlopen AIRAC (#197)', d_andere_datum))
 
+async def d_liggend_smal(a):  # #186 (Christian 28 en 30 dec: liggend te druk). Klassen: (1) de statusbalk is niet breder dan zijn tekst; (2) UTC staat op een telefoon in het tijdmenu, niet in de knop, en klopt;
+    # (3) '▾ meer' in de ingeklapte sonde staat naast de tekst, ligt er niet overheen en blijft 44 px hoog.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3); mob = a.form != 'desk'
+    r = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(4.75,52.1);Object.assign(v.PROBE,{x,n,user:true});v.TIMEMODE='wkday';v.applyTime();v.showProbe();const q=e=>e&&e.getBoundingClientRect(),f=document.querySelector('#info .free'),m=f.querySelector('.more'),R=document.createRange();let raak=0;if(m){const k=q(m),W=document.createTreeWalker(f,NodeFilter.SHOW_TEXT);while(W.nextNode()){if(m.contains(W.currentNode))continue;R.selectNodeContents(W.currentNode);for(const c of R.getClientRects())if(c.right>k.left+.5&&c.left<k.right-.5&&c.bottom>k.top+.5&&c.top<k.bottom-.5&&c.width>3)raak++}}
+      const u=document.querySelector('#timeTxt .utc');return {mini:document.getElementById('info').classList.contains('mini'),free:q(f).height,meer:m&&[q(m).width,q(m).height],raak,utc:u&&q(u).width,menu:document.getElementById('tUtc').textContent,off:v.TIMELABEL}}""")
+    ok(r['mini'] == mob and (not mob or (r['meer'][1] >= 44 and r['meer'][0] >= 44 and not r['raak'] and r['free'] <= 72)), f'ingeklapte sonde: {r}')
+    ok(re.search(r'0[89]:00 UTC', r['menu']) and (bool(r['utc']) != mob), f'UTC: {r}')
+    if a.form == 'p7l':
+        await a.fly('motor'); b = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(4.75,52.1);Object.assign(v.PLANE,{x,n,alt:1000,hdg:20});for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const f of v.HG)v.WARNED.add('HG'+f.ident);for(const o of v.OB)v.WARNED.add('OB'+o.id);v.GOAL=null;v.MISSION=null;v.TASK='';v.NOTICE='';v.PAUSED=false;v.SIM_HOLD=true;v.hudTick();const e=document.getElementById('banner'),R=document.createRange();R.selectNodeContents(e);return [e.innerText,e.getBoundingClientRect().width,R.getBoundingClientRect().width,e.scrollWidth-e.clientWidth]}""")
+        ok('uitluisterplicht' in b[0] and b[1] - b[2] < 40 and b[3] <= 1 and b[1] < 460, f'statusbalk breder dan zijn tekst of afgekapt: {b}')
+EXTRA_DET.append(('liggend minder balken (#186)', d_liggend_smal))
+
 async def d_scherm(a):  # #176. Klassen: (1) paraglider en paramotor vliegen met eigen snelheid, en daarna is het zweef- of motorvliegtuig weer gewoon zichzelf (geen lek naar missies);
     # (2) de TMZ begint voor een scherm zonder motor hoger (ENR 2.2), niet voor een paramotor, en niet op de kaart; (3) TMZ Schiphol Area: allebei vrijgesteld (ENR 1.2); (4) vrij vliegen: geen missie, ook niet na 'nieuwe opdracht' of via Eerste vlucht; (5) vijf toestellen leesbaar en ≥ 24 px op elke vorm.
     r = await a.ev("""()=>{const o=[...document.querySelectorAll('#modal .acrow button')].map(b=>{const r=b.getBoundingClientRect(),q=b.querySelector('span').getBoundingClientRect(),R=document.createRange();R.selectNodeContents(b.querySelector('span'));const t=R.getBoundingClientRect();return [b.dataset.ac,Math.round(r.width),Math.round(r.height),t.left>=r.left-.5&&t.right<=r.right+.5&&t.bottom<=r.bottom]});const x=document.querySelector('#modal .box');return {o,rol:x.scrollHeight-x.clientHeight}}""")
