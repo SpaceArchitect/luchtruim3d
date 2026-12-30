@@ -57,7 +57,7 @@
   @media (max-height:500px) and (orientation:landscape){#lesMk{left:8px;bottom:22px;transform:none;width:min(400px,47vw);max-height:calc(100vh - 96px)}}/* liggende telefoon: lesmaker links, de rechterhelft van de kaart blijft vrij om te tikken */
   #lesMk .lmlist{max-height:min(128px,32vh);overflow-y:auto;margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}#lesMk .lmles{display:flex;gap:6px}#lesMk .lmopen{flex:1;min-width:0;min-height:44px;text-align:left;border:0;border-radius:8px;padding:4px 10px;background:#fff;color:#1c2024;font:inherit;line-height:1.25;cursor:pointer}#lesMk .lmopen b,#lesMk .lmopen span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lesMk .lmopen span{font-size:13px}#quiz .qtop{gap:6px}#quiz .qtop span{flex:1;min-width:0}#quiz .qtop .xsbtn{flex:none}#quiz #lesEdit{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.75)}
   body.lesmk #info{visibility:hidden}
-  #lesPins{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}#lesPins .lespin{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 system-ui,sans-serif;background:#ffb000;color:#1c2024;border:2px solid #1c2024;box-shadow:0 1px 4px rgba(0,0,0,.4);will-change:transform}#lesPins .lespin.sel{width:36px;height:36px;font-size:19px;background:#1c2024;color:#fff;border:3px solid #fff;box-shadow:0 0 0 2px #1c2024,0 1px 6px rgba(0,0,0,.5)}
+  #lesPins{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}#lesPins .lespin{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 system-ui,sans-serif;background:#ff2fd6;color:#1c2024;border:2px solid #1c2024;box-shadow:0 1px 4px rgba(0,0,0,.4);will-change:transform}#lesPins .lespin.sel{width:36px;height:36px;font-size:19px;background:#1c2024;color:#fff;border:3px solid #fff;box-shadow:0 0 0 2px #1c2024,0 1px 6px rgba(0,0,0,.5)}
   @media (max-width:340px){#quizOpts{gap:4px}#quiz .qopt{font-size:12.5px!important;padding:6px!important}}#quiz .qopt{font-size:13.5px;line-height:1.25}
   body.quiz #info,body.quiz #relaxChip{visibility:hidden}
   #rbHint.hidden,#rb.hidden,#rbTop.hidden{display:none}
@@ -104,7 +104,7 @@
   #tour{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(560px,94vw);background:#0b3a6e;color:#fff;border-radius:12px;padding:10px 12px;z-index:9;font-size:15px;line-height:1.4;box-shadow:0 4px 18px rgba(0,0,0,.25)}#tour.hidden{display:none}#tour .tourbtns{display:flex;justify-content:space-between;gap:8px;margin-top:8px}#tour .xsbtn{margin:0;color:#0b3a6e}#tourTxt small{opacity:.85}#tourTxt{max-height:24vh;overflow:auto}@media (max-height:500px) and (orientation:landscape){body.wijz #tour:not(.hidden){display:flex;align-items:center;gap:12px;width:min(780px,calc(100vw - 170px));padding:8px 12px}body.wijz #tour #tourTxt{flex:1;font-size:14px;max-height:30vh}body.wijz #tour .tourbtns{margin:0;flex:none}}body.wijz #tourTxt{max-height:21vh}@media (max-width:380px){body.wijz #tourTxt{font-size:14px;line-height:1.35}}#tourTxt .wjoud{border-bottom:2px dashed #ff9d4d}#tourTxt .wjrest{margin:4px 0;padding-left:20px}#wjRow .mllink{padding-left:0;margin-left:0;min-height:44px}
   .xsbtn{margin-top:6px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #c9ced6;background:#fff;font-size:14px;cursor:pointer}#xsHint{position:absolute;top:104px;left:50%;transform:translateX(-50%);background:#1c2024;color:#fff;border-radius:14px;padding:6px 14px;font-size:14px;z-index:6;display:none;pointer-events:none}
   .banner .notice{pointer-events:auto;cursor:pointer}/* Fleur 14 nov: tik op melding = verder; viel eerst door naar de 3D-scène */
-  .lbl.goal{background:#ffb000;color:#1c2024;font-weight:700;border-left-color:#1c2024}
+  .lbl.goal{background:#ff2fd6;color:#1c2024;font-weight:700;border-left-color:#1c2024}
   .lbl b{font-weight:650}
   .lbl .lim{color:var(--muted);font-variant-numeric:tabular-nums}
   .lbl.city{background:none;box-shadow:none;border:none;color:#2b2f33;font-size:12px;font-weight:600;text-shadow:0 0 3px #fff,0 0 3px #fff;padding:0}
@@ -405,8 +405,8 @@
 "app/stroom":"./js/stroom.js?v=46b0fa85",
 "app/herkenning":"./js/herkenning.js?v=b84a30b1",
 "app/tegels":"./js/tegels.js?v=b00dfa55",
-"app/rondleiding":"./js/rondleiding.js?v=9ff83a4c",
-"app/quiz":"./js/quiz.js?v=4be48c8e",
+"app/rondleiding":"./js/rondleiding.js?v=6cab4670",
+"app/quiz":"./js/quiz.js?v=a58fd77a",
 "app/leslink":"./js/leslink.js?v=25be11f5",
 "app/pdf":"./js/pdf.js?v=6c5ca6d2",
 "app/aiplink":"./js/aiplink.js?v=8f855e35",
@@ -2134,14 +2134,14 @@ var hgR=h=>(h.typ==='gld'||h.typ==='hg')&&!h.nowinch?Math.max(h.r,1.852):h.r;
 function hgNear(x,n,r){return HG.filter(h=>Math.hypot(h.x-x,h.n-n)<r).sort((a,b)=>Math.hypot(a.x-x,a.n-n)-Math.hypot(b.x-x,b.n-n));}
 // ---------- missiedoel in de wereld (Boyd 14 nov: "kon de A67 niet vinden") ----------
 const goalViz=new THREE.Group();goalViz.visible=false;scene.add(goalViz);let GVK=null;
-const GOLD=0xffb000;
-const BEAMTX=(()=>{const c=document.createElement('canvas');c.width=4;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,176,0,0)');gr.addColorStop(.55,'rgba(255,196,60,.45)');gr.addColorStop(1,'rgba(255,176,0,.95)');g.fillStyle=gr;g.fillRect(0,0,4,128);return new THREE.CanvasTexture(c);})();
-const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.14,.32,1,24,1,true).translate(0,.5,0),new THREE.MeshBasicMaterial({map:BEAMTX,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));beacon.renderOrder=3;
+/* Christian 30 dec: niet meer goud, dat leek op 'let op'. Magenta ligt het verst van alle gebieds- en betekeniskleuren, en is de kleur van de koerslijn op een vliegtuig-GPS. */const DOEL_C=0xff2fd6;
+const BEAMTX=(()=>{const c=document.createElement('canvas');c.width=4;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,47,214,0)');gr.addColorStop(.55,'rgba(255,47,214,.3)');gr.addColorStop(1,'rgba(255,47,214,.7)');g.fillStyle=gr;g.fillRect(0,0,4,128);return new THREE.CanvasTexture(c);})();
+const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.14,.32,1,24,1,true).translate(0,.5,0),new THREE.MeshBasicMaterial({map:BEAMTX,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide}));beacon.renderOrder=3;
 /* #159 (Christian 22 dec, Reusel: maar een stuk van de ring te zien): ring, golf en wegstrook lagen op een vaste hoogte (y=0,07), onder het reliëf. Nu volgen ze het reliëf (terr) en worden ze zoals
    wegen en bos direct na de grond getekend, zonder dieptetest: verderop is het grondraster grof (1,6 km) en stak het er anders alsnog doorheen. Bomen, toestel en luchtruim komen er gewoon overheen (d_goal_ring). */
-const gFlat=o=>{const m=new THREE.MeshBasicMaterial({color:GOLD,transparent:false,blending:THREE.CustomBlending,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,/* anders wordt het canvas daar doorzichtig en de ring lichtgeel */opacity:o,depthWrite:false,depthTest:false,fog:false,side:THREE.DoubleSide});m.userData.goal=1;return terr(m,false);},ribMat=gFlat(.85);
+const gFlat=o=>{const m=new THREE.MeshBasicMaterial({color:DOEL_C,transparent:false,blending:THREE.CustomBlending,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,/* anders wordt het canvas daar doorzichtig en de ring lichtgeel */opacity:o,depthWrite:false,depthTest:false,fog:false,side:THREE.DoubleSide});m.userData.goal=1;return terr(m,false);},ribMat=gFlat(.85);
 const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,64,2).rotateX(-Math.PI/2),gFlat(.8));ring.position.y=.07;ring.renderOrder=-.1;ring.frustumCulled=false;
-const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.45,0).scale(1,1.6,1),new THREE.MeshBasicMaterial({color:GOLD,fog:false}));const ripple=new THREE.Mesh(new THREE.RingGeometry(1.1,1.25,64).rotateX(-Math.PI/2),gFlat(.7));ripple.position.y=.08;ripple.renderOrder=-.1;ripple.frustumCulled=false;
+const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.45,0).scale(1,1.6,1),new THREE.MeshBasicMaterial({color:DOEL_C,fog:false}));const ripple=new THREE.Mesh(new THREE.RingGeometry(1.1,1.25,64).rotateX(-Math.PI/2),gFlat(.7));ripple.position.y=.08;ripple.renderOrder=-.1;ripple.frustumCulled=false;
 driftLine.material.dispose();driftLine.material=gFlat(.95);driftLine.material.color.set(0x1c2024);/* Christian 26 dec: neutraal; oranje en rood betekenen iets anders *//* volgt het reliëf, zoals de doelring */
 const goalLbl=addLabel('','goal',()=>cap.position.clone().add(new THREE.Vector3(0,.9*cap.scale.y,0)),0);goalLbl.isGoal=true;
 function nearestOn(pts,x,n){let b=null,bd=1e9;for(let i=0;i+1<pts.length;i++){const [ax,an]=pts[i],[bx,bn]=pts[i+1],dx=bx-ax,dn=bn-an,L=dx*dx+dn*dn||1;let t=((x-ax)*dx+(n-an)*dn)/L;t=Math.max(0,Math.min(1,t));const px=ax+t*dx,pn=an+t*dn,d=Math.hypot(px-x,pn-n);if(d<bd){bd=d;b=[px,pn];}}return b||pts[0];}

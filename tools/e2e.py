@@ -1407,7 +1407,7 @@ async def d_goal_marker(a):  # Boyd 14 nov: kon de A67 niet vinden → doel als 
     ok(not await a.v('v.goalViz.visible'), 'doelbaken zichtbaar in kaartmodus')
 
 async def d_goal_ring(a):  # #159 (Christian 22 dec, A55, Reusel: van de oranje doelcirkel is maar een deel te zien). Klasse: doelmarkering onder het reliëf, dichtbij en ver, vlak en heuvels.
-    # Meet echte pixels: op 16 punten van de ring staat goud.
+    # Meet echte pixels: op 16 punten van de ring staat de doelkleur (magenta).
     await a.fly('motor'); await a.frames(3)
     r = await a.ev("""()=>{const v=window.__vfr,T=v.THREE,gl=v.renderer.getContext(),out=[];v.PAUSED=true;v.NOTICE='';
       let alfa=255;const R=v.goalViz.children;const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,px=new Uint8Array(4);
@@ -1415,13 +1415,13 @@ async def d_goal_ring(a):  # #159 (Christian 22 dec, A55, Reusel: van de oranje 
         v.GOAL={x,n,name:nm};Object.assign(v.PLANE,{x,n:n+D,alt:2500,hdg:180,bank:0,pitch:0});v.chase(0,true);const tk=()=>{v.goalVizTick(1600);v.forestTick(true);v.fgTick();};tk();
         const hide=[];v.scene.traverse(o=>{if((o.isMesh||o.isLine||o.isLineSegments)&&o.visible&&o.renderOrder>=0&&!R.includes(o)){hide.push(o);o.visible=false;}});/* alleen grond + doelcirkel: bomen en luchtruim mogen ervóór staan */
         v.renderer.render(v.scene,v.camera);let hit=0,n2=0;for(let k=0;k<16;k++){const t=k/16*2*Math.PI,X=x+Math.cos(t)*1.07,N=n+Math.sin(t)*1.07,p=new T.Vector3(X,v.terrY(X,N)+.07,-N).project(v.camera);if(Math.abs(p.x)>.97||Math.abs(p.y)>.97||p.z>1)continue;n2++;
-          let g=false;for(const dy of [0,1,-1,2,-2,3,-3]){gl.readPixels(Math.round((p.x+1)/2*W),Math.round((p.y+1)/2*H)+dy,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[0]>200&&px[1]>130&&px[2]<110){g=true;if(px[3]<250)alfa=Math.min(alfa,px[3]);}}if(g)hit++;}
+          let g=false;for(const dy of [0,1,-1,2,-2,3,-3]){gl.readPixels(Math.round((p.x+1)/2*W),Math.round((p.y+1)/2*H)+dy,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[0]>190&&px[1]<150&&px[2]>120){g=true;if(px[3]<250)alfa=Math.min(alfa,px[3]);}}if(g)hit++;}
         for(const o of hide)o.visible=true;const b=v.GVB;out.push([nm,D,hit,n2,+(b[0]-v.terrY(x,n)).toFixed(3),+(b[1]-v.terrY(x,n)).toFixed(2),alfa]);}
       return out}""")
     ok(sum(1 for q in r if q[3] >= 8) >= 8, f'ring te vaak buiten beeld om te meten: {r}')
-    # gemeten: ring onder het terrein = 0–3 van 16 goud, goed = 13–16 (iPhone SE: ver weg is de ring soms dunner dan een beeldpunt)
+    # gemeten: ring onder het terrein = 0–3 van 16 in de doelkleur, goed = 13–16 (iPhone SE: ver weg is de ring soms dunner dan een beeldpunt)
     bad = [q for q in r if q[2] < q[3] * .7 or abs(q[4]) > .01 or q[5] < 1 or q[6] < 250]
-    ok(not bad, f'doelcirkel deels onder het terrein of doorzichtig (plaats, km, goud, punten, voet, top, alfa): {bad}')
+    ok(not bad, f'doelcirkel deels onder het terrein of doorzichtig (plaats, km, doelkleur, punten, voet, top, alfa): {bad}')
 EXTRA_DET.append(('doelcirkel boven het terrein (#159)', d_goal_ring))
 
 async def d_start_next(a):  # Christian 25 nov: ▶ Start na geslaagd/mislukt = volgende missie (vloog verder zonder opdracht)
@@ -5884,8 +5884,8 @@ async def d_brug_soorten(a):  # #196 (Christian 30 dec: bruggen 'poeplelijk'): e
     ok(r['n'] > 70 and not r['uit'], f"bruggen ({r['n']}): {r['uit'][:6]}"); ok(all(r['T'].get(k) for k in ('boog', 'tui', 'vakwerk', 'ligger', 'hef')), f"soorten: {r['T']}"); ok(r['kl'] > 10 and not r['plat'], f"brugkleuren weg na samenvoegen: {r}")
 EXTRA_DET.append(('bruggen: eigen soort, lengte en kleur (#196)', d_brug_soorten))
 
-KLEUR_VAST = {'009e73', '0072b2', 'ff9800', 'b3261e', '0a6b4d', '0b3a6e', '5a4500', 'ffb000'}  # vrij, klaring, let op, verboden · donkere tekst bij groen, blauw en oranje · het doel
-KLEUR_BIJNA = 'e69f00 b87a00 b34700 d55e00 f0b400 a3271c b42318 8a1c1c 0b6e3a 18794e 007a5a 163a80 1f4e8c 0b4a86 0b4f7a 3e63dd 6b4c00 8a3c00 8a6100'.split()
+KLEUR_VAST = {'009e73', '0072b2', 'ff9800', 'b3261e', '0a6b4d', '0b3a6e', '5a4500', 'ff2fd6'}  # vrij, klaring, let op, verboden · donkere tekst bij groen, blauw en oranje · het doel
+KLEUR_BIJNA = 'ffb000 e69f00 b87a00 b34700 d55e00 f0b400 a3271c b42318 8a1c1c 0b6e3a 18794e 007a5a 163a80 1f4e8c 0b4a86 0b4f7a 3e63dd 6b4c00 8a3c00 8a6100'.split()
 async def d_kleur_vast(a):  # Christian 30 dec: 'denk aan stoplichten' en 'zelfde hex code enzo'. Er waren 3 tinten voor 'let op', 4 voor rood, 4 voor groen en 6 blauwtjes. Klasse: een betekeniskleur heeft overal één code, ook als iemand later een bijna-gelijke tint toevoegt.
     def lab(h):
         c = [int(h[k:k + 2], 16) / 255 for k in (0, 2, 4)]; c = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c]
