@@ -12,7 +12,7 @@
 - **#187** · 2 SP · **Schone code, elke sessie** — nagaan of er dode code is of iets te refactoren valt dat echt iets oplevert (minder dubbel, sneller, makkelijker te testen). Niet refactoren of verwijderen om het verwijderen. Grootte van `index.html` in LOG als er iets verandert. Vangnet: suite groen. (Christian 28 en 30 dec)
 
 ## Top 5 nu
-0. **#202** UTC-bug, eerst · 1. **#193** RT-toets, af vóór 1 feb · 2. **#198** Terlet hapert · 3. **#176** missies voor alle zes, en **#201** helikopter · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
+0. **#202** UTC-bug, eerst · 1. **#193** RT-toets, af vóór 1 feb · 2. **#198** Terlet: bevestigen op de A55 · 3. **#176** missies voor alle zes, en **#201** helikopter · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -27,7 +27,7 @@
 - **#202** · 2 SP · **Bug: niet alle tijden rekenen in UTC** — moet de eerstvolgende sessie opgelost zijn (Christian 30 dec). NOTAM, EAUP en openingstijden doen dat al. Nog over: `R_AIP`/`R_WHEN`, TRA/TSA, herdenkingen en de TMZ-ondergrens. Sla ze op zoals in de AIP ('0700-2300 (0600-2200)') en laat ze door `hrsSched()` in js/tijd.js lopen; aip_check vergelijkt dan letterlijk. Vangnet: d_andere_datum, d_r_hours, plus een test in winter, zomer en rond de klokwissel.
 - **#203** · 2 SP · **Verboden NOTAM-gebied: ook in melding, statusbalk en route rood** — het volume is rood als de NOTAM verboden is én nu geldt (Z0154/26 rond Volkel, scherpe munitie). Nakijken of de melding, de statusbalk en de routelijn dan ook 'niet doorheen' zeggen, en of een missie er nooit doorheen gaat. Vangnet: d_notam_rood. (Christian 30 dec)
 - **#205** · 1 SP · **NOTAM-ophalen: na een weigering meteen een nieuwe machine** — 30 dec weigerde de FAA (403) om 05:55 en 06:50, om 07:45 lukte het in één keer. Binnen een ronde lukken alle pogingen of geen, dus het ligt waarschijnlijk aan de machine van GitHub. Laat een mislukte ronde na 5 min zelf een nieuwe starten, hooguit 4 keer. Vangnet: nms_vers meldt boven 3 uur. (sessie 30 dec)
-- **#198** · 2 SP · **Terlet hapert na ▶ op de A55** — ×30, versie 101: pieken van 53 tot 100 ms in de eerste 1,7 s; gewone frames 18 tot 25 ms; hooguit 28 ms is eigen rekenwerk. Vermoeden: tekenen of browser. Eerst meten wat er in die frames voor het eerst getekend wordt. Vangnet: d_start_smooth, d_no_new_gpu. (Christian 27 dec, issue 240)
+- **#198** · 1 SP · **Terlet hapert na ▶ op de A55: bevestigen** — twee oorzaken weg (Boyd, PR 280) en twee trage stijlregels (PR 279). Open: Christian opent op de A55 `?fps=1&missie=terlet`, vliegt een paar minuten op ×30 en stuurt een schermfoto van de meter. Vangnet: d_opmaak_zuinig, d_kaart_per_beeld, d_css_snel. (Christian 27 dec)
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
 
