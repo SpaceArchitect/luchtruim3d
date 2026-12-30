@@ -1,7 +1,7 @@
 /* Eén beeldtaal voor een gebied (#167, #54): kop, rijen, lagen en de melding met 'Wat doe je?'. Geeft HTML-tekst terug; wat van de app afhangt (plek, hoogte, toestel, AIP-link) komt binnen als argument. Sonde, melding en briefing gebruiken dezelfde functies. */
 import {AIPINFO,isInfo} from 'app/aip';
 import {SCHERM} from 'app/vlucht';
-import {MEM,memTxt,isMil,viaNotam,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu,VFR_BAN,rmzLive} from 'app/regels';
+import {MEM,isMil,viaNotam,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu,VFR_BAN,rmzLive} from 'app/regels';
 
 /* #47 (5 dec, AIP ENR 1.7 §1.1/§3.2/§3.4, AIRAC 12-2026): transitiehoogte VFR = 3500 ft in de hele Amsterdam FIR (IFR 3000 ft; was hier 3000). Boven 3500 ft kruist VFR op een FL bij de magnetische koers:
    000–179° FL055, 075, 095 …; 180–359° FL045, 065, 085 … (FL035 ligt onder de TL, die ≥ 4000 ft is). Vereenvoudigd: ware koers (variatie ±2°) en hoogte = FL (QNH 1013). */
@@ -9,8 +9,16 @@ export const VFR_TA=3500;
 export function vfrLvl(alt,hdg){if(alt<=VFR_TA+100)return '';const b=hdg%360<180?5500:4500,f=x=>String(x/100).padStart(3,'0');if(alt<b-150)return 'FL'+f(b);
   const lo=b+Math.floor((alt-b)/2000)*2000;return alt-lo<=150||lo+2000-alt<=150?'':'FL'+f(lo)+'/'+f(lo+2000);}
 export const fmtAlt=a=>{a=Math.floor(a/50)*50;return a>VFR_TA?'FL'+String(Math.floor(a/100)).padStart(3,'0')+' ('+a+' ft)':a+' ft';};
-export function waarschuwing(f,erboven){const i=AIPINFO[f.ident]||{};
-  return {P:`<b>verboden gebied</b>: hier nooit in. Vlieg eromheen${f.layer==='P'&&erboven(f)?', of ruim boven '+f.hiTxt:''}`,R:R_AIP[f.ident]==='s'?(rNu(f.ident)?'tijdelijk dronegebied, <b>nu actief</b>: verboden tot 500 ft boven de grond (AIP SUP 28/2026)':'tijdelijk dronegebied tot 500 ft boven de grond, ma–do verboden (AIP SUP 28/2026): check de NOTAMs'):R_AIP[f.ident]==='h'?'beperkt gebied, <b>altijd verboden</b> (H24)':rNu(f.ident)?'beperkt gebied, volgens de AIP <b>nu actief</b>: verboden zonder toestemming van '+(/[A-Z]/.test(R_AIP[f.ident])?'de militaire verkeersleiding':'MILATCC Schiphol'):rNu(f.ident)===false?'beperkt gebied, nu buiten de vaste tijden, maar kan via '+(/[A-Z]/.test(R_AIP[f.ident])?'AUP/UUP of ':'')+'NOTAM actief zijn: check dat':'beperkt gebied, wordt via NOTAM actief: check de NOTAMs',PJA:i.warn?i.warn.replace(/^Paradropzone/,'<b>Paradropzone</b>'):'<b>parachutisten</b> tot '+f.hiTxt+' · operator: zie AIP ENR 5.5',UAS:'<b>dronegebied</b> tot 600 ft, actief via NOTAM',TRA:'militair, kan actief zijn: check '+(viaNotam(f)?'de NOTAMs':'AUP/UUP en NOTAMs'),TSA:MEM[f.ident]?memTxt(f.ident).replace(/^./,c=>c.toLowerCase()):(isMil(f)?'militair':'drones')+', kan via NOTAM actief zijn: check de NOTAMs'}[f.layer]||f.layer;}
+/* #199 (Christian 30 dec: 'hoe kan ik de belangrijkste punten uit de AIP in sleutelwoorden weergeven?'): de kern per gebied voor een melding tijdens het vliegen: wat, wanneer, van wie. Geen zinnen; de hele regel staat achter het boekje en in de sonde (rTxt).
+   Bronnen: P en R = ENR 5.1, TRA/TSA = ENR 5.2, PJA = ENR 5.5, herdenkingen = ENR 2.2, drones Zwolle = SUP 28/2026. */
+export function kern(f,erboven){const r=R_AIP[f.ident],mil=/[A-Z]/.test(r||''),i=AIPINFO[f.ident]||{},op=/Operator: ([^,.(]+)[,.(]/.exec(i.warn||'');
+  if(f.layer==='P')return 'eromheen'+(erboven(f)?', of ruim boven '+f.hiTxt:'');
+  if(f.layer==='R'){if(r==='s')return rNu(f.ident)?'drones · <b>nu actief</b> tot 500 ft AGL':'drones tot 500 ft AGL · ma–do';if(r==='h')return '<b>altijd verboden</b> (H24)';const n=rNu(f.ident);return n?`toestemming: ${mil?'militaire verkeersleiding':'MILATCC Schiphol'}`:n===false?`buiten vaste tijden · kan via ${mil?'AUP/UUP of ':''}NOTAM`:'actief via NOTAM';}
+  if(f.layer==='PJA')return `overdag (UDP)${/daarbuiten via NOTAM/.test(i.warn||'')?' en via NOTAM':''}${op&&!/^zie /.test(op[1])?' · '+op[1].trim():''}`;
+  if(f.layer==='UAS')return 'drones tot 600 ft · actief via NOTAM';
+  if(MEM[f.ident])return 'herdenking · '+MEM[f.ident];
+  if(f.layer==='TRA'||f.layer==='TSA')return `${isMil(f)?'militair':'drones'} · actief via ${isMil(f)&&!viaNotam(f)?'AUP/UUP of ':''}NOTAM`;
+  return f.layer;}
 export function rtButton(f){if(VFR_BAN(f))return '';return ` <button class="nt" data-rt="open:${f.ident}">📻 ${f.layer==='RMZ'?'Oproepen':'Klaring aanvragen'}</button>`;}
 export const laagKl=l=>l.g?l.g.color:l.o[0]?l.o[0].color:'#c9d8b0';
 export function lagenVan(col,top,ac=null){const cut=[...new Set([0,top,...col.flatMap(f=>[effLo(f,col)??f.lo,f.lo,f.hi===9501?9500:f.hi]).filter(a=>a>0&&a<top)])].sort((a,b)=>a-b),L=[];

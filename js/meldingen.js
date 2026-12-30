@@ -32,8 +32,8 @@ function aupMark(){for(const f of LAYERS)f.aupNo=AUP.st==='ok'&&AUP_ID.test(f.id
 /* #13: één korte regel voor de melding vliegend (de sonde heeft de lange tekst) */
 /* 24 dec: gebieden die alleen via NOTAM actief worden, staan niet in het EAUP; 'niet gepland, lijkt vrij' zegt daar niets. Staat er toch een in het plan, dan tonen we dat wel */
 const aupN=f=>f.layer==='TRA'||f.layer==='TSA'?!MEM[f.ident]&&(AUP_ID.test(f.ident)||(AUP.st==='ok'&&!!AUP.by[f.ident])):true;
-function aupShort(f){if(!AUP.on||!aupN(f)||!(f.layer==='TRA'||f.layer==='TSA'))return '';if(aupVal()!=='ok')return 'Geen actuele EAUP/EUUP: ga uit van actief.';const P=AUP.by[f.ident];
-  if(P)return 'EAUP/EUUP: gepland '+[...new Set(P.map(p=>`${p.wef}–${p.til} UTC, ${p.lo}–${p.hi}`))].join('; ')+'.';return ntAct(f)?'Niet in de EAUP/EUUP, maar er geldt een NOTAM: ga uit van actief.':'EAUP/EUUP: niet gepland (opgehaald '+aupHm(AUP.opg)+'), kan alsnog actief worden.';}
+function aupShort(f){if(!AUP.on||!aupN(f)||!(f.layer==='TRA'||f.layer==='TSA'))return '';if(aupVal()!=='ok')return 'geen actueel dagplan (AUP): ga uit van actief';const P=AUP.by[f.ident];
+  if(P)return 'AUP: gepland '+[...new Set(P.map(p=>`${p.wef}–${p.til} UTC, ${p.lo}–${p.hi}`))].join('; ');return ntAct(f)?'er geldt een NOTAM: ga uit van actief':'AUP: niet gepland ('+aupHm(AUP.opg)+'), kan alsnog';}
 function aupTxt(f){if(!AUP.on||!aupN(f)||!['TRA','TSA','R','D'].includes(f.layer))return '';aupVal();const mil=f.layer==='TRA'||f.layer==='TSA',P=AUP.by[f.ident],src=`Bron: EUROCONTROL NOP (EAUP/EUUP)${AUP.opg?', opgehaald '+aupHm(AUP.opg):''}. Alleen voor educatie: LVNL/AIP en NOTAMs zijn leidend.`;
   const dag=app.TIMEMODE!=='now'?' Dit plan geldt voor vandaag, niet voor de gekozen tijd.':'';
   if(AUP.st==='laden')return mil?'EAUP/EUUP wordt opgehaald…':'';

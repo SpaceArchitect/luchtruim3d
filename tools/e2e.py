@@ -4045,10 +4045,10 @@ async def d_rt_notice(a):  # #48 (4 dec): naderingsmelding bevat precies de 'Wat
         if layer != 'TMZ': ok('7000' not in tn, f'{layer} {ident}: squawk in de melding, maar alleen bij een TMZ: {tn}')
         else: ok('7000' in tn, f'TMZ {ident}: geen squawk 7000: {tn}')
         await a.frames(2)
-        await a.hit('#banner .notice details>summary'); await a.frames(2)  # #167: de uitleg staat achter 'Wat doe je?'; openklappen is geen 'verder'
+        if await a.visible('#banner .notice details>summary'): await a.hit('#banner .notice details>summary'); await a.frames(2)  # 30 dec: '▾ meer' alleen als het nodig is (meerNodig) · #167: de uitleg staat achter 'Wat doe je?'; openklappen is geen 'verder'
         ok(await a.v('v.PAUSED'), f'{layer} {ident}: tik op Wat doe je? vliegt door')
         r = await a.ev("""()=>{const b=document.getElementById('banner'),r=b.getBoundingClientRect(),c=document.getElementById('ctrl'),cr=c&&getComputedStyle(c).display!=='none'?c.getBoundingClientRect():null;
-          const t=b.querySelector('.rtadv'),tr=t&&t.getBoundingClientRect();return {sh:b.scrollHeight,ch:b.clientHeight,bot:Math.round(r.bottom),h:innerHeight,vis:!!t&&getComputedStyle(t).display!=='none'&&tr.height>0,
+          const t=b.querySelector('.rtadv'),tr=t&&t.getBoundingClientRect();return {sh:b.scrollHeight,ch:b.clientHeight,bot:Math.round(r.bottom),h:innerHeight,vis:!!t&&getComputedStyle(t).display!=='none'&&tr.height>0||!!b.querySelector('details.weg')&&!!b.querySelector('.ntrow [data-rt]')/* staat in het venster van de knop */,
           ov:!!cr&&r.left<cr.right&&cr.left<r.right&&r.top<cr.bottom&&cr.top<r.bottom}}""")
         ok(r['vis'], f'{layer} {ident}: RT-tekst niet zichtbaar ({a.form}): {r}')
         ok(r['sh'] <= r['ch'] + 1 and r['bot'] <= r['h'] and not r['ov'], f'{layer} {ident}: melding past niet ({a.form}): {r}')
@@ -5730,11 +5730,22 @@ async def d_melding_open(a):  # 30 dec (testpoort p7l): met de uitleg open paste
         r = await a.ev("""async(id)=>{const v=window.__vfr,B=document.getElementById('banner'),fr=()=>new Promise(r=>requestAnimationFrame(r)),f=v.LAYERS.find(g=>g.ident===id),[x,n]=f.lp;for(let k=0;k<8;k++){const h=k*45,q=h*Math.PI/180;let d=30;while(d>1&&!v.featsAt(x-Math.sin(q)*d,n-Math.cos(q)*d).includes(f))d-=.5;d+=2.5;v.WARNED.clear();for(const g of v.LAYERS)if(g!==f)v.WARNED.add(g.ident);for(const g of v.HG)v.WARNED.add('HG'+g.ident);for(const g of v.OB)v.WARNED.add('OB'+g.id);
             Object.assign(v.PLANE,{x:x-Math.sin(q)*d,n:n-Math.cos(q)*d,alt:1000,hdg:h,bank:0,pitch:0});v.NOTICE='';v.PAUSED=false;for(let i=0;i<14&&!v.NOTICE;i++)await fr();v.PAUSED=true;if(!v.NOTICE)continue;v.hudTick();const D=B.querySelector('.notice details');if(!D)continue;D.open=true;await fr();const t=B.querySelector('.rtadv');if(!t)continue;
             const A=[...B.querySelectorAll('a.nta')].map(e=>e.getBoundingClientRect()),R=document.createRange();let raak=0;const W=document.createTreeWalker(B,NodeFilter.SHOW_TEXT);while(W.nextNode()){if(W.currentNode.parentElement.closest('a.nta')||!W.currentNode.data.trim())continue;R.selectNodeContents(W.currentNode);for(const c of R.getClientRects())for(const b of A)if(c.right>b.left+1&&c.left<b.right-1&&c.bottom>b.top+2&&c.top<b.bottom-2)raak++}
-            return {over:B.scrollHeight-B.clientHeight,onder:Math.round(B.getBoundingClientRect().bottom),h:innerHeight,raak}}return null}""", i)
+            const kn=B.querySelector('.ntrow [data-rt]'),q0=e=>e.getBoundingClientRect(),L=B.querySelector('.lgn');return {over:B.scrollHeight-B.clientHeight,onder:Math.round(q0(B).bottom),h:innerHeight,raak,knop:!!kn,meer:!!D.querySelector('summary').offsetHeight,hoog:Math.round(q0(B).height),naast:!!kn&&q0(kn).top<q0(L).bottom&&q0(kn).left>=q0(L).right-1}}return null}""", i)
         if r: n += 1
-        if r and (r['over'] > 1 or r['onder'] > r['h'] or r['raak']): uit.append((i, r))
+        if r and (r['over'] > 1 or r['onder'] > r['h'] or r['raak'] or (r['knop'] and r['meer']) or (a.form == 'p7l' and r['knop'] and (not r['naast'] or r['hoog'] > 112))): uit.append((i, r))  # Christian 30 dec: liggend gebied, knop en boekje naast elkaar, zonder '▾ meer'
     ok(n >= 10, f'te weinig CTR-meldingen: {n} van {len(ids)}'); ok(not uit, f'melding met uitleg open past niet of ligt over de tekst: {uit[:5]}')
 EXTRA_DET.append(('CTR-melding met uitleg open past (30 dec)', d_melding_open))
+
+async def d_meer_nodig(a):  # #186 (Christian 30 dec: 'de meer-knop is alleen nodig als het echt nodig is; de rest laat je weg, of je laat het passen op één regel'). Klassen: (1) '▾ meer' terwijl de uitleg op één regel past; (2) uitleg die niet past toch open; (3) uitleg herhaalt wat in de rij erboven staat; (4) uitleg weg zonder dat hij ergens anders staat.
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""()=>{const v=window.__vfr,B=document.getElementById('banner'),o={n:0,meer:0,direct:0,uit:[]};v.GOAL=null;v.MISSION=null;v.TASK='';v.SIM_HOLD=true;v.PAUSED=true;v.TIMEMODE='wkday';v.applyTime();const q=e=>e.getBoundingClientRect();
+      for(const [nm,t] of [...v.LAYERS.map(f=>[f.ident,v.warnText(f,'Over 3 km')]),...v.HG.map(h=>[h.nm,v.hgWarn(h)])]){v.NOTICE='';v.hudTick();v.NOTICE=t;v.hudTick();for(const d of B.querySelectorAll('details.mr')){o.n++;const p=d.querySelector('p'),V=d.parentElement,a=V.querySelector('a.nta');if(!p){o.uit.push(nm+': lege uitleg');continue}
+        if(d.classList.contains('weg')){if(!B.querySelector('.ntrow [data-rt]'))o.uit.push(nm+': uitleg weg zonder knop');continue}
+        if(d.classList.contains('direct')){o.direct++;if(q(p).height>24||q(p).right>q(B).right||(a&&q(a).right>q(B).right+1))o.uit.push(nm+': past niet: '+p.textContent.slice(0,50));const b=p.querySelector('b'),R=B.querySelector('.lgn').textContent.toLowerCase();if(b&&p.firstChild===b&&/verboden/.test(b.textContent)&&R.includes(b.textContent.toLowerCase()))o.uit.push(nm+': dubbel: '+b.textContent)}
+        else{o.meer++;if(d.open)o.uit.push(nm+': staat al open');d.open=true;const w=document.createRange();w.selectNodeContents(p);const br=[...w.getClientRects()],t=p.textContent.length;d.open=false;if(d.querySelectorAll('p').length===1&&!p.querySelector('br')&&!d.querySelector('.kl')){const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:'+getComputedStyle(p).font;m.textContent=p.textContent;document.body.append(m);const nodig=m.offsetWidth+(a?q(a).width+14:0);m.remove();if(nodig<V.clientWidth-30&&V.clientWidth>0&&!/^verboden|^nu/i.test(p.textContent))o.uit.push(nm+': meer-knop niet nodig ('+Math.round(nodig)+' van '+V.clientWidth+'): '+p.textContent.slice(0,40))}}}}
+      return o}""")
+    ok(r['n'] > 400 and r['meer'] > 20 and r['direct'] > 50, f"te weinig getest: {r['n']}, {r['meer']} meer, {r['direct']} direct"); ok(not r['uit'], f"{len(r['uit'])}x: {r['uit'][:6]}")
+EXTRA_DET.append(("'▾ meer' alleen als het nodig is (#186)", d_meer_nodig))
 
 async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekdag aan de andere kant van de klokwissel rekent met de tijd en de UDP van die dag, niet van vandaag; (2) een NOTAM die de hoogte wijzigt, noemt die hoogte in de korte regel;
     # (3) data ouder dan de lopende AIRAC: dat staat in de voetregel, bij het punt en in de routeplanner. Op de laatste geldige dag nog niet. (4) Een gewone dag geeft geen verschil.
