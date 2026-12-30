@@ -4,22 +4,23 @@ Geldt voor elke wijziging die de gebruiker ziet: startscherm, menu's, knoppen, m
 Doel: Christian ziet alleen **presentabele** opties en een gefundeerde keuze, nooit iets dat schots en scheef staat.
 
 ## De UI staat (Christian 6 dec)
-We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee keer nadenken vóór je iets aanpast.
+Bij **elke** wijziging die de gebruiker ziet: eerst twee keer nadenken.
 - Iets nieuws past zich aan de bestaande schermen aan, niet andersom. Bestaande schermen (startscherm, bovenbalk, sonde, HUD) verbouw je niet om een nieuwe functie passend te krijgen; dat is een eigen story met een eigen UX-ronde.
 - Eerst een korte **ontwerpnotitie** (in de story of `docs/`): waar past het in de flow, welke schermen raakt het (liefst geen), wat gebeurt er op alle 4 vormen, wat valt weg. Pas dan code.
-- Christian ziet screenshots vóór er een PR is.
 - **Less is more (Christian 7 dec).** Elke ronde telt de knoppen op de geraakte schermen en vraagt: welke kan weg, samen, of achter een bestaand element? Een knop minder is winst, ook als niemand erom vroeg. Een nieuwe knop kost er liefst één elders. Testers krijgen de vraag 'wat kan weg?' altijd mee.
-- Les #88 (6 dec): poort + overzicht + twee varianten + verbouwing van het startscherm in één sessie gestapeld → 'bochten afgesneden'. Geparkeerd en opnieuw.
+
+- **Sleutelwoorden eerst (Christian 30 dec).** Bij elke AIP-, NOTAM- of AUP-tekst: wat móét de vlieger weten (wat, mag het, wanneer, van wie)? Dat in sleutelwoorden, elk feit één keer. De hele regel staat achter het boekje.
+- **'▾ meer' is de uitzondering (Christian 30 dec).** De meeste meldingen passen zonder, en geen melding neemt meer dan een derde van het scherm. Vangnet: d_meer_nodig.
 
 ## Volgorde (niet overslaan)
-1. **KISS eerst.** Per knop/vinkje: moet dit er zijn? Wat zelden gebruikt wordt, gaat weg of achter één 'Meer'. Geen dubbele wegen naar hetzelfde (bv. Rondleiding op start én in ⚙ → één plek).
-2. **Varianten bouwen** (2–3), echt in de app (tijdelijk achter een URL-parameter, bv. `?menu=kort`), niet als ruwe mock met tekens als ☐/▭▭●. Een mock mag alleen voor een allereerste richting, en moet dan net zo netjes zijn.
+1. **KISS eerst.** Per knop/vinkje: moet dit er zijn? Wat zelden gebruikt wordt, gaat weg of achter één 'Meer'. Geen dubbele wegen naar hetzelfde.
+2. **Varianten bouwen** (2–3), echt in de app (tijdelijk achter een URL-parameter, bv. `?menu=kort`), niet als ruwe mock met tekens als ☐/▭▭●.
 3. **Zelf eerst presentabel maken, vóór iemand anders kijkt:**
    - uitlijning: koppen op één lijn, knoppen even breed/hoog, zelfde marges, één icoonstijl (lijn-SVG, geen mix met emoji), geen afgekapte of afbrekende labels;
    - alle 4 vormen: desk 1280×800, Pixel 7 staand, Pixel 7 liggend, kleine iPhone (320–375 px);
    - knoppen ≥ 44 px, UI ≤ ⅓ van het scherm in de app, disclaimer zichtbaar, één menu tegelijk;
    - bovenbalk past (geen horizontale overloop: `innerWidth` = schermbreedte).
-4. **Galerij van de héle app**, niet alleen het gewijzigde scherm: start, missie klaar, vliegen, ⌂ Home, kaart + sonde, ⚙, rondleiding, quiz, uitdaging van vandaag, toestel wisselen — × 4 vormen, per vorm één overzichtsblad. Script: zie `tools/` (galerij) of LOG 6 dec; screenshots voor eigen controle op `deviceScaleFactor` 1.
+4. **Galerij van de héle app**, niet alleen het gewijzigde scherm: start, missie klaar, vliegen, ⌂ Home, kaart + sonde, ⚙, rondleiding, quiz, uitdaging van vandaag, toestel wisselen — × 4 vormen, per vorm één overzichtsblad. **Verplicht vóór Christian iets ziet, ook na een kleine wijziging:** `python tools/galerij.py <map>` (±2 min) en bekijk alle bladen. Vlieg daarna 2 minuten met `tools/speel.py` en tik onderweg 3 gebieden aan.
    **Ook op echte scherpte kijken (Christian 26 en 28 dec).** Ook bij bugs nabootsen en beelden voor Christian: `__vfr.renderer.setPixelRatio(2)`. De testsuite tekent 3D op 0,35× en een overzichtsblad is verkleind: lijndikte zie je zo niet. Bekijk elk geraakt scherm óók los op `deviceScaleFactor` 2, en beantwoord apart: *klopt het?* en *is het mooi?* Kies een haalbare stand.
 5. **Testteam (subagents, Sonnet, parallel, elk een vaste rol, zonder code, ontwerp of mijn mening).** Uiterlijk (kleur, tekst, uitlijning): op screenshots. Gebruik (knop, menu, volgorde, uitleg, missie): **ze spelen de app echt**, zie 'Spelen' hieronder. Gevoel (sturen, kantelen, tempo): een mens op een telefoon. Rollen:
    - leerling-vlieger 17 jr, alleen telefoon, ongeduldig, leest weinig;
@@ -42,6 +43,6 @@ We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee kee
 6. Grote verandering: ook een of twee echte mensen.
 
 ## Wat we betaald hebben
-- 6 dec: eerste previews waren 'schots en scheef' (labels liepen over elkaar, kolommen ongelijk) en de eerste mock gebruikte tekens als knoppen → testers en Christian beoordeelden lelijkheid i.p.v. de flow.
-- 6 dec: een nieuwe knop (⌂) maakte de bovenbalk breder dan een telefoon → hele pagina breder dan het scherm. Altijd de bovenbalk meten op elke vorm.
-- Playwright `page.click` haalt op een trage desktop-render de stabiliteitscheck niet: klik op coördinaten (zoals de e2e-helper `hit`).
+- 6 dec: de eerste previews waren 'schots en scheef' → testers en Christian beoordeelden lelijkheid in plaats van de flow.
+- 6 dec: een nieuwe knop (⌂) maakte de bovenbalk breder dan een telefoon. Altijd de bovenbalk meten op elke vorm.
+- 30 dec: Christian vond in 2 minuten wat 250 tests en 5 testers misten: ik keek alleen naar het gewijzigde scherm.

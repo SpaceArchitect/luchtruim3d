@@ -58,7 +58,7 @@ function qzStart(){if(app.MODE!=='map')setMode('map');oneMenu('quiz');$('panel')
   let s=(Date.now()^0x9e3779b9)>>>0;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
   const lvl=qzLvl();QZ={qs:qzMake(rnd,lvl),lvl,i:0,score:0,relax0:app.RELAX,answered:false};if(!QZ.qs.length){QZ=null;return;}
   document.body.classList.add('quiz');$('quiz').classList.remove('hidden');qzShow();}
-function qzDot(q){if(!QZ.dot){QZ.dot=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),new THREE.MeshBasicMaterial({color:0xf0b400}));QZ.stick=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,6),new THREE.MeshBasicMaterial({color:0x1c2024}));scene.add(QZ.dot,QZ.stick);}
+function qzDot(q){if(!QZ.dot){QZ.dot=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),new THREE.MeshBasicMaterial({color:0xff2fd6}));QZ.stick=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,6),new THREE.MeshBasicMaterial({color:0x1c2024}));scene.add(QZ.dot,QZ.stick);}
   /* Christian 4 dec: 'bij vraag 3 ben ik ineens de sonde kwijt': bij 'hoe hoog zonder klaring' (geen hoogte) was de stip verborgen. Nu altijd een stip; zonder hoogte
      staat hij op de grond met een paal tot de bovenkant van de kaart, zoals de sonde in kaartmodus (de vraag gaat over de hele kolom). */
   const y=Math.max(.3,q.alt*FT*app.EXAG),top=q.alt>0?y:app.CAP*FT*app.EXAG;QZ.dot.position.set(q.x,y,-q.n);QZ.dot.visible=true;QZ.stick.scale.y=top;QZ.stick.position.set(q.x,top/2,-q.n);QZ.stick.visible=true;}
