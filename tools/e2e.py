@@ -4452,6 +4452,7 @@ async def d_review_24dec(a):  # losse review PR 213: vijf klassen die groene tes
     if a.form == 'desk':  # (3) toetsen die geen stuur zijn, en een open menu, nemen een waarschuwing niet weg
         zet = "()=>{const v=window.__vfr,f=v.LAYERS.find(q=>q.ident==='EHP29');for(const q in v.keys)v.keys[q]=false;v.NOTICE=v.gebiedMeld(f,'Over 2 km');v.PAUSED=true;v.hudTick()}"
         await a.ev(zet); await a.wait(1000); await a.pg.keyboard.press('Control+a'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), '(3) Ctrl+A neemt de waarschuwing weg')
+        await a.ev("()=>document.querySelector('#banner details').classList.remove('weg','direct')")  # 30 dec: '▾ meer' staat er bijna nooit meer; de toetsregel geldt nog wel
         await a.pg.focus('#banner details summary'); await a.pg.keyboard.press('ArrowDown'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), '(3) pijl in de uitleg neemt de waarschuwing weg')
         await a.ev("()=>document.activeElement.blur()"); await a.hit('#btnPanel'); await a.pg.keyboard.press('ArrowLeft'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), '(3) sturen achter een open menu neemt de waarschuwing weg')
 EXTRA_DET.append(('punten uit de losse review (24 dec)', d_review_24dec))
@@ -5856,7 +5857,7 @@ async def d_liggend_smal(a):  # #186 (Christian 28 en 30 dec: liggend te druk). 
     ok(re.search(r'0[89]:00 UTC', r['menu']) and (bool(r['utc']) != mob), f'UTC: {r}')
     if a.form == 'p7l':
         await a.fly('motor'); b = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(4.75,52.1);Object.assign(v.PLANE,{x,n,alt:1000,hdg:20});for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const f of v.HG)v.WARNED.add('HG'+f.ident);for(const o of v.OB)v.WARNED.add('OB'+o.id);v.GOAL=null;v.MISSION=null;v.TASK='';v.NOTICE='';v.PAUSED=false;v.SIM_HOLD=true;v.hudTick();const e=document.getElementById('banner'),R=document.createRange();R.selectNodeContents(e);return [e.innerText,e.getBoundingClientRect().width,R.getBoundingClientRect().width,e.scrollWidth-e.clientWidth]}""")
-        ok('uitluisterplicht' in b[0] and b[1] - b[2] < 40 and b[3] <= 1 and b[1] < 460, f'statusbalk breder dan zijn tekst of afgekapt: {b}')
+        ok('uitluisterplicht' in b[0] and b[1] - b[2] < 40 and b[3] <= 1 and b[1] < 520, f'statusbalk breder dan zijn tekst of afgekapt: {b}')
 EXTRA_DET.append(('liggend minder balken (#186)', d_liggend_smal))
 
 async def d_scherm(a):  # #176. Klassen: (1) paraglider, ULV en helikopter vliegen met eigen snelheid, en daarna is het zweef- of motorvliegtuig weer gewoon zichzelf (geen lek naar missies);

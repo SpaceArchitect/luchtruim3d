@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #205**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #206**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -26,6 +26,7 @@
 - **#188** · 1 SP · **NOTAM's over een CTR: rest** — CTR Eindhoven gaat van 1 feb t/m 30 apr vanzelf om, zolang Z0374/26 in de lijst staat. Open: begin februari nakijken; vorm uit de tekst in plaats van de cirkel (Z0154/26), NOTAM's voor een TMA en QS-codes. Vangnet: d_notam_ctr. (projectenhub 28 dec, issue 243)
 - **#202** · 2 SP · **Bug: niet alle tijden rekenen in UTC** — moet de eerstvolgende sessie opgelost zijn (Christian 30 dec). NOTAM, EAUP en openingstijden doen dat al. Nog over: `R_AIP`/`R_WHEN`, TRA/TSA, herdenkingen en de TMZ-ondergrens. Sla ze op zoals in de AIP ('0700-2300 (0600-2200)') en laat ze door `hrsSched()` in js/tijd.js lopen; aip_check vergelijkt dan letterlijk. Vangnet: d_andere_datum, d_r_hours, plus een test in winter, zomer en rond de klokwissel.
 - **#203** · 2 SP · **Verboden NOTAM-gebied: ook in melding, statusbalk en route rood** — het volume is rood als de NOTAM verboden is én nu geldt (Z0154/26 rond Volkel, scherpe munitie). Nakijken of de melding, de statusbalk en de routelijn dan ook 'niet doorheen' zeggen, en of een missie er nooit doorheen gaat. Vangnet: d_notam_rood. (Christian 30 dec)
+- **#205** · 1 SP · **NOTAM-ophalen: na een weigering meteen een nieuwe machine** — 30 dec weigerde de FAA (403) om 05:55 en 06:50, om 07:45 lukte het in één keer. Binnen een ronde lukken alle pogingen of geen, dus het ligt waarschijnlijk aan de machine van GitHub. Laat een mislukte ronde na 5 min zelf een nieuwe starten, hooguit 4 keer. Vangnet: nms_vers meldt boven 3 uur. (sessie 30 dec)
 - **#198** · 2 SP · **Terlet hapert na ▶ op de A55** — ×30, versie 101: pieken van 53 tot 100 ms in de eerste 1,7 s; gewone frames 18 tot 25 ms; hooguit 28 ms is eigen rekenwerk. Vermoeden: tekenen of browser. Eerst meten wat er in die frames voor het eerst getekend wordt. Vangnet: d_start_smooth, d_no_new_gpu. (Christian 27 dec, issue 240)
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 

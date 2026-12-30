@@ -14,7 +14,7 @@
 
 ## Als eerste aan de beurt
 - **Bug: alle tijden rekenen in UTC**, tonen in Nederlandse tijd (#202)
-- Controleren of de NOTAM's echt elk uur binnenkomen
+- NOTAM's komen bijna elk uur binnen; soms weigert de FAA een ronde (#205)
 - **RT-toets** (#193): de rest naast de AIP en de syllabus, af vóór 1 feb
 - **Missies voor alle zes toestellen** (#176) en een helikopter die realistisch beweegt (#201)
 - **Terlet** (#198): nog schokkerig
