@@ -388,10 +388,10 @@
 "app/tijd":"./js/tijd.js?v=e88c4569",
 "app/aip":"./js/aip.js?v=ad926895",
 "app/missies":"./js/missies.js?v=a90881bc",
-"app/notam":"./js/notam.js?v=94aa9d27",
+"app/notam":"./js/notam.js?v=59832776",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=dab3487a",
-"app/gebied":"./js/gebied.js?v=0f407fb1",
+"app/gebied":"./js/gebied.js?v=b3a61d4b",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
@@ -414,12 +414,12 @@
 "app/doorsnede":"./js/doorsnede.js?v=a34cfe4e",
 "app/route":"./js/route.js?v=f18d164b",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
-"app/meldingen":"./js/meldingen.js?v=3120e599",
+"app/meldingen":"./js/meldingen.js?v=0d33e4c5",
 "app/sonde":"./js/sonde.js?v=64ee54b1",
 "app/planner":"./js/planner.js?v=6a7e62cc",
 "app/opdracht":"./js/opdracht.js?v=833a534d",
 "app/voortgang":"./js/voortgang.js?v=42f3e46e",
-"app/generator":"./js/generator.js?v=db5b20f1",
+"app/generator":"./js/generator.js?v=e3ee2567",
 "app/eerstevlucht":"./js/eerstevlucht.js?v=4498e23b"
 }}</script>
 </head>
@@ -533,10 +533,10 @@ import {LON0,LAT0,KX,KY,FT,proj,BBOX,gx0,gn0,gx1,gn1,decode,area,clipBox,insideR
 import {DAYS,zetKlok,localTime,perMinuut,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive} from 'app/tijd';
 import {AIPINFO,TMA_WK,tmaWk,TMZ_OFF,TMZ_PARA,CTR_OPG,LE_APP,LE_HRS,LE_MIL,isInfo,MIL_ATC,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
 import {MISSIONS} from 'app/missies';
-import {ntSched,ntUur,ntNu,ntKern} from 'app/notam';
+import {ntVerboden,ntSched,ntUur,ntNu,ntKern} from 'app/notam';
 import {pgEncode,pgDecode,SET_IDS,SET_K} from 'app/voortgangscode';
 import {contains,MEM,memTxt,isMil,typeKey,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu,rTxt,VFR_BAN,rmzLive,CTR_FPL} from 'app/regels';
-import {tikRegel,tikRij,gebiedRijen,VFR_TA,vfrLvl,fmtAlt,kern,rtButton,laagDoe,betekenis,laagNaam,rij,blok,GK,overKm,tc,rtLine,unitS,HGT,hgPag,hgWanneer,terreinBlok,obBlok} from 'app/gebied';
+import {tikRijen,meldFeit,gebiedRijen,VFR_TA,vfrLvl,fmtAlt,kern,rtButton,laagDoe,betekenis,laagNaam,rij,blok,GK,overKm,tc,rtLine,unitS,HGT,hgPag,hgWanneer,terreinBlok,obBlok} from 'app/gebied';
 import {maakGebaren} from 'app/gebaren';
 import {ico,lijn,klik,zetMuis} from 'app/iconen';
 if(!matchMedia('(pointer:coarse)').matches)zetMuis(true);/* #175: op een laptop 'klik', op een telefoon 'tik' */
@@ -997,11 +997,11 @@ new MutationObserver(()=>{if($('info').style.display==='none'&&(selHg||selected&
 /* #71c (5 dec): AIP ENR 1.6 (AIRAC 12-2026): 'Gliders starting with the use of a winch are advised to activate the transponder only after the winch is disconnected' (anders ACAS-RA's door de steile klim). Advies, geen plicht. */
 const winchNote=h=>ACTYPE==='glider'&&!SCHERM&&h.typ==='gld'&&!h.nowinch?' Advies bij een lierstart: zet je transponder pas aan na het ontkoppelen (AIP ENR 1.6).':'';
 const WINCH_TIP=' · advies: transponder pas aan na het ontkoppelen (AIP ENR 1.6)';
-const hgItem=h=>{if(h.nt)return `<div class="item" style="border-left-color:#ff9800"><h4>⚠️ ${h.nm}</h4><p>${ntLine(h.nt)}</p><p><small>${ntSrc()}</small></p></div>`;const t=HGT[h.typ];return `<div class="item hgitem" style="border-left-color:#${t.c.toString(16).padStart(6,'0')}"><h4>${t.icon} ${t.what} ${h.nm}</h4><div class="lim">${hgPag(h)} · GND – ${h.top} ft ${h.ref}</div><p>${t.txt}${h.nowinch?' (geen lierstarts)':''}.${winchNote(h)} Blijf erbuiten of eroverheen; ${hgWanneer(h)} (AIP ${hgPag(h)}).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}</p>${aipP(h,'GLD')}</div>`;};
+const hgItem=h=>{if(h.nt)return `<div class="item" style="border-left-color:${ntVerboden(h.nt)&&ntNu(h.nt)?'#b3261e':'#ff9800'}"><h4>⚠️ ${h.nm}</h4><p>${ntLine(h.nt)}</p><p><small>${ntSrc()}</small></p></div>`;const t=HGT[h.typ];return `<div class="item hgitem" style="border-left-color:#${t.c.toString(16).padStart(6,'0')}"><h4>${t.icon} ${t.what} ${h.nm}</h4><div class="lim">${hgPag(h)} · GND – ${h.top} ft ${h.ref}</div><p>${t.txt}${h.nowinch?' (geen lierstarts)':''}.${winchNote(h)} Blijf erbuiten of eroverheen; ${hgWanneer(h)} (AIP ${hgPag(h)}).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}</p>${aipP(h,'GLD')}</div>`;};
 function showInfo(fs,hs=[],tapped=false,hgTop=false){
   const box=$('info');box.classList.remove('mini');/* Christian 28 nov: sonde-lade 'mini' uit de kaart bleef staan → in de vliegmodus alleen ✕ zichtbaar */box.scrollTop=0;box.innerHTML='<button class="close">✕</button><div class="note">'+(fs.length+hs.length<2?'':tapped?'Aangetikt, daaronder de rest langs de kijklijn (hoog → laag):':'Langs deze kijklijn, van hoog naar laag:')+'</div>'+(F=>hgTop||!F.length||!tapped?hs.map(hgItem).join('')+F.join(''):F[0]+hs.map(hgItem).join('')+F.slice(1).join(''))(fs.map(f=>`<div class="item" style="border-left-color:${f.color}"><h4>${f.name}</h4>
   <div class="lim">${f.layer}${f.cls?' · klasse '+f.cls:''} · ${f.loTxt} – ${f.hiTxt}</div>
-  ${(R=>R?`<div class="lgn een"><div class="lg">${R}</div></div>`:'')(gebiedRijen(f,[f],ACTYPE).filter((q,i,R)=>q[0]!=='ok'&&!(/^(nu|altijd) verboden$/.test(q[2])&&q[1]==='Let op'&&R.some(x=>x[1]==='Klaring'&&/^nu |^verboden gebied/.test(x[2])))/* anders staat het er twee keer */).map(q=>tikRij(f,q)).concat((t=>t?[['','Actief',t.replace(/(ma–do|vr|ma–vr) (\d\d:\d\d–\d\d:\d\d)/g,'<span style="white-space:nowrap">$1 $2</span>'),'']]:[])(tikRegel(f))).map(rij).join(''))}${(tr=>tr!==null?'':(t=>t?`<details class="mr"><summary aria-label="Meer uitleg"></summary>${t}</details>`:'')((t=>t?`<p>${t}</p>`:'')((au=>[MEM[f.ident]?memTxt(f.ident):(TYPE_TXT[typeKey(f)]||'').replace(au?/ Of het nu actief is, weet deze app niet\./:/$^/,'')/* staat het plan eronder, dan weet de app het wél (testpoort 30 dec) */,au])(aupTxt(f)).filter(Boolean).join(' '))+(CLS_TXT[f.cls]&&['CTR','TMA','CTA'].includes(f.layer)?`<p>${CLS_TXT[f.cls]}</p>`:'')))(tikRegel(f))}${aipP(f)}</div>`));if(!/check zelf/i.test(box.innerHTML))box.insertAdjacentHTML('beforeend','<p class="note">Vereenvoudigd. Controleer altijd de AIP en NOTAMs.</p>');
+  ${(R=>R?`<div class="lgn een"><div class="lg">${R}</div></div>`:'')(tikRijen(f,ACTYPE).map(rij).join(''))}${(au=>au?`<details class="mr"><summary aria-label="Dagplan"></summary><p>${au}</p></details>`:'')(aupTxt(f))/* alleen het actuele dagplan (EAUP) is een klik waard */}${aipP(f)}</div>`));if(!/check zelf/i.test(box.innerHTML))box.insertAdjacentHTML('beforeend','<p class="note">Vereenvoudigd. Controleer altijd de AIP en NOTAMs.</p>');
   lijnVast(box);box.style.display='block';box.scrollTop=0;/* 30 dec: op 0 zetten terwijl hij dicht is, doet niets; hij opende dan halverwege, zonder titel */infoBelowHeader();box.querySelector('.close').onclick=closeInfo;}
 
 // ---------- HERKENNINGSPUNTEN (variant C) ----------
@@ -1271,7 +1271,7 @@ const SEEN=new Map(),WARNED=new Set(),REFUSED=new Set(),REFW=new Set(),WARN_LAYE
 /* 'ruim erboven' alleen als dat voor VFR ook echt kan: boven Den Haag (EHP26) begint op 1500 ft klasse A (losse review 24 dec) */
 function bovenVrij(f){if(f.hi>3500)return false;const pts=[f.lp,...f.rings.flatMap(R=>R.filter((_,i)=>i%Math.max(1,Math.floor(R.length/8))===0))];return pts.every(([x,n])=>[200,700].every(d=>{const F=applies(featsAt(x,n),f.hi+d),g=governing(F);return !VFR_BAN(g)&&!needsClr(g)&&!F.some(q=>['P','R'].includes(q.layer));}));}
 
-function warnText(f,pre='Vlak voor je',o={}){const au=aupShort(f);return gebiedMeld(f,pre,{...o,uitleg:kern(f,bovenVrij).replace(/^(<b>)?[a-z]/,c=>c.toUpperCase().replace('<B>','<b>'))+(au&&!ntStatus(f)?' · '+au:'')/* staat de status al in 'Let op', dan niet nog eens */});}
+function warnText(f,pre='Vlak voor je',o={}){const au=aupShort(f),mf=meldFeit(f);if(mf){const h=gebiedMeld(f,pre,{...o,geen:true});if(h.includes(mf[0]))return h.replace(mf[0],mf[1]);}return gebiedMeld(f,pre,{...o,uitleg:kern(f,bovenVrij).replace(/^(<b>)?[a-z]/,c=>c.toUpperCase().replace('<B>','<b>'))+(au&&!ntStatus(f)?' · '+au:'')/* staat de status al in 'Let op', dan niet nog eens */});}
 /* #62 (Christian 4 dec, liggend): de relaxmelding bleef staan zolang relax aan was, over labels en horizon → ±4 s tonen, dan wegfaden (minder beweging: direct weg) */
 let RELAX_T=0;function relaxChipShow(on){const c=$('relaxChip');clearTimeout(RELAX_T);c.classList.remove('fade');c.style.display=on?'block':'none';
   /* 5 dec: de 4 s tellen pas als het laadscherm dicht is (anders was de melding op een trage telefoon al weg vóór je hem zag) */

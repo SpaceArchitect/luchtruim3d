@@ -43,6 +43,8 @@ export const ntVorm=e=>/\b\d{4,6}[NS]\s*\d{5,7}[EW]\b/.test(String(e||''));
 /* #188 (issue 243): NOTAMs die een CTR veranderen: de CTR zelf (QAC*), veld gesloten (QFALC), andere openingstijden (QFAAH). Zelfde keuze als VELD in tools/build_notam_app.py */
 export const ntVeld=q=>/^Q(?:AC(?!TT|XX|CN|CC)..|FALC|FAAH)$/.test(q||'');
 /* de tijden staan in vrije tekst en elk veld schrijft ze anders: niet lezen, maar de CTR als mogelijk actief behandelen zolang de NOTAM geldt */
+/* de tekst zegt zelf dat je er niet in mag, bv. 'AREA PROHIBITED' (Z0154/26 Volkel) */
+export const ntVerboden=n=>/^Q?R/.test(n.q||'')&&/\bPROHIBITED\b/.test(n.e||'');
 export const ntNu=n=>ntVal(n)&&ntSched(n)!==false,ntUur=n=>/(?:AH|CA)$/.test(n.q)&&ntNu(n);
 /* #199 (Christian 30 dec: 'hoe geef ik de belangrijkste punten in sleutelwoorden weer?'): de kern van een NOTAM, uit de Engelse tekst zelf: wat, wat moet je, en voor wie. De hele tekst staat in de sonde.
    Zinnen over uitzonderingen (EXEMPTED, EXCLUDED …) tellen niet mee. Herkent de app niets, dan is wat = '' en blijft de tekst zelf staan. De Q-code is hier geen houvast: lasershows staan onder QWO, vuurwerk onder QWZ. */
