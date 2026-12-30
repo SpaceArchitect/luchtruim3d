@@ -21,7 +21,7 @@
 
 ## P1 — nu
 - **#54** · 6 SP · **Refactor: ES-modules, rest** — `index.html` (670 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Klaar: rekenwerk, regels, vliegsimulatie, kaartbediening en de hele weergave. *Claim: claude_boyd.* Open: ui (stap 8). Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
-- **#193** · 3 SP · **RT-blokken: volledige toets, rest; af vóór 1 feb** — voorwaarde voor delen met de RT-groep. Klaar: eenheden, frequenties en tijden naast ENR 2.1/2.2, en eerst contact maken. Open: elke zin (oproep, klaring, teruglezen) naast de RT-syllabus; die staat in het claude.ai-project, dus alleen in een sessie die daarbij kan. Bij twijfel wint de AIP. Aanpak: `docs/RT-157.md`. Vangnet: d_rt_contact, d_rt_advice, d_rt_info, d_rmz_call. (Christian 29 dec)
+- **#193** · 2 SP · **RT-blokken: volledige toets, rest; af vóór 1 feb** — klaar: eenheden, tijden, contact, oversteken en het bericht aan Dutch MIL Info. Open: QNH in klaring en teruglezen, de volgorde bij aankomst (positie, hoogte, vliegregels, ATIS, landen), 'WILCO' en melden bij binnenkomst en verlaten; elke zin naast de RT-syllabus (claude.ai-project). Bij twijfel wint de AIP. Aanpak: `docs/RT-157.md`. Vangnet: d_rt_contact, d_rt_cross. (Christian 29 en 30 dec)
 ### Bugs
 - **#188** · 1 SP · **NOTAM's over een CTR: rest** — CTR Eindhoven gaat van 1 feb t/m 30 apr vanzelf om, zolang Z0374/26 in de lijst staat. Open: begin februari nakijken; vorm uit de tekst in plaats van de cirkel (Z0154/26), NOTAM's voor een TMA en QS-codes. Vangnet: d_notam_ctr. (projectenhub 28 dec, issue 243)
 - **#198** · 2 SP · **Terlet hapert na ▶ op de A55** — ×30, versie 101: pieken van 53 tot 100 ms in de eerste 1,7 s; gewone frames 18 tot 25 ms; hooguit 28 ms is eigen rekenwerk. Vermoeden: tekenen of browser. Eerst meten wat er in die frames voor het eerst getekend wordt. Vangnet: d_start_smooth, d_no_new_gpu. (Christian 27 dec, issue 240)
@@ -35,7 +35,7 @@
 
 ## P2 — daarna
 ### Epic — UI: less is more
-- **#200** · 2 SP · **UX-ronde 30 dec: rest** — tijdmenu en Weergave: groter dan een derde van het scherm, geen titel of ✕; radio-oproep noemt vliegvelden ('to Hilversum') terwijl de missie naar Ravenstein gaat (bij #193 toetsen); een scherm heeft geen PH-roepletters; de regel vooruit zegt bij een TRA niet of je erin mag; afgekapte plaatsnaam in de hoogtechip. Vangnet: d_ux_30dec. (UX-ronde 30 dec)
+- **#200** · 1 SP · **UX-ronde 30 dec: rest** — een scherm heeft geen PH-roepletters; de regel vooruit zegt bij een TRA niet of je erin mag; afgekapte plaatsnaam in de hoogtechip; Weergave vult op de kleinste iPhone de helft van het scherm. Vangnet: d_ux_30dec, d_menu_kop. (UX-ronde 30 dec)
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#174** · 1 SP · **VFR-routes: echte knikken in de lijn** — 48 routes van 9 velden gebouwd; de app tekent tussen meldpunten een rechte lijn, in het echt volg je spoor, weg of kanaal. Eerst kijken of dat voor een leerling uitmaakt. (Christian 26 dec)
 - **#176** · 3 SP · **Paraglider en paramotor: rest** — vrij vliegen is gebouwd (eigen snelheid, TMZ-ondergrens uit ENR 2.2, vrijstelling TMZ Schiphol Area, UDP). Ook in de routeplanner. Open: deltavlieger, een eerste missie, en de Nederlandse regels buiten de AIP (hoogte, afstand; wetten.overheid.nl is vanuit de cloud niet bereikbaar). Vangnet: d_scherm, d_scherm_route, aip_check. (Christian 26 dec)

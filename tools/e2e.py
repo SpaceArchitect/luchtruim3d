@@ -1154,7 +1154,6 @@ async def d_balloon_aip(a):  # #49b (5 dec, eAIP ENR 1.2 AIRAC 12-2026): ballonr
     night, day = await a.ev(tag, [2, 2]), await a.ev(tag, [2, 12])
     ok(night.upper().count('BUITEN DAGLICHT') == 1 and 'VRIJ' not in night.split(' | ')[0], f'ballon om 02:00 zonder melding buiten de UDP: {night[:160]}')
     ok('BUITEN DAGLICHT' not in day.upper(), f'ballon om 12:00 toch BUITEN UDP: {day[:120]}')
-    ok('ballon' in (await a.ev("()=>document.getElementById('timeWhat').innerHTML")).lower(), 'tijdmenu noemt de ballon niet bij de UDP')
     lp = await a.ev('()=>window.__vfr.LAYERS.find(f=>f.ident==="EHEH").lp')
     up = "async()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false;v.keys['arrowup']=true;for(let i=0;i<40&&!v.NOTICE;i++)await new Promise(r=>requestAnimationFrame(r));v.keys['arrowup']=false;v.hudTick();return [v.NOTICE||'',...("+NOTICE_H+")()]}"  # meten in dezelfde stap als de melding (WebKit SE: een aanroep later stond de klaringsbalk er al)
     for ac in ('balloon', 'motor'):
@@ -2531,10 +2530,6 @@ async def d_sup0322(a):  # #51 (4 dec): AIP SUP 03/2022 (in force, SUP-checklist
     lo = await a.ev(js, ['EHMCC2D', 2, 10, False]); up = await a.ev(js, ['EHMCC2DU', 2, 10, False])
     ok(lo and up and abs(lo['hi'] - 6500) < 1 and abs(up['lo'] - 6500) < 1 and abs(up['hi'] - 9500) < 1, f'C2 niet gesplitst op FL065: {lo} {up}')
     ok(not bad, f'SUP 03/2022 niet goed toegepast: {bad[:5]}')
-    # 5 dec (claude_chris, toets eAIP): de tijdtekst zei 'buiten 18–22 klasse E' ook voor C2/E boven FL065, dat op werkdagen D blijft (SUP noot 3)
-    tw = "([dow,hh])=>{const v=window.__vfr;v.CUSTOM={dow,min:hh*60,hol:false};v.TIMEMODE='custom';v.applyTime();return document.getElementById('timeWhat').textContent}"
-    wk, we = await a.ev(tw, [2, 10]), await a.ev(tw, [6, 10])
-    ok('boven FL065 blijft D' in wk and 'boven FL065 blijft D' not in we, f'tijdtekst SUP 03/2022 noemt het D-deel boven FL065 niet goed: werkdag {wk!r} / zaterdag {we!r}')
 
 async def d_rt_info(a):  # #157 (Christian 22 dec): Dutch MIL Info gaf in de app een klaring. Klasse: elk gebied x elk tijdstip, hele RT-dialoog
     # AIP: ENR 1.2 §8.3 (Info = FIS), ENR 2.1 (132.350 = VFR traffic in Nieuw Milligen TMA en Eindhoven TMA buiten uren), ENR 1.7 §1.1 (boven 3500 ft: FL)
@@ -2589,7 +2584,7 @@ async def d_rt_contact(a):  # #193 (Christian 29 dec): een oproep begint met con
         const lees=()=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;return {t:d.textContent,k:[...d.querySelectorAll('[data-rt^=pick]')].map(e=>[...e.querySelectorAll('span')].map(x=>x.textContent)),b:__rtK(d)}};let q=lees(),al=[];
         const c1=q.b?[...q.b.querySelectorAll('span')].map(x=>x.textContent):[];if(c1[0]!==st||c1[1]!=='PH-ABC'||(I?!c1[2]:c1.length!==2))bad.push(id+'eerste oproep '+c1);if(/request|entering/.test(q.t))bad.push(id+'bericht vóór het contact');
         for(let r=1;q.k.length;r++){if(q.k.length!==2)bad.push(id+'ronde '+r+': '+q.k.length+' keuzes');if(!q.t.includes(' '+r+'/'))bad.push(id+'stand ontbreekt in ronde '+r);if(/go ahead/i.test(q.t))bad.push(id+'go ahead');if(q.t.length>mx){mx=q.t.length;lang=id+'ronde '+r+': '+q.t.slice(0,120);}
-          const g=q.b.dataset.rt,w=g==='pick:0'?'pick:1':'pick:0';v.rtClick(w);if(!/❌/.test(v.NOTICE)||!v.NOTICE.includes(' '+r+'/'))bad.push(id+'ronde '+r+': verkeerde keuze niet uitgelegd');v.rtClick(g);if(r===1&&!v.NOTICE.includes('"PH-ABC, '+st+'"'))bad.push(id+'station antwoordt niet');q=lees();if(r>4){bad.push(id+'geen einde');break;}}}}
+          const g=q.b.dataset.rt,w=g==='pick:0'?'pick:1':'pick:0';v.rtClick(w);if(!/❌/.test(v.NOTICE)||!v.NOTICE.includes(' '+r+'/'))bad.push(id+'ronde '+r+': verkeerde keuze niet uitgelegd');v.rtClick(g);if(r===1&&!v.NOTICE.includes('"PH-ABC, '+st+'"'))bad.push(id+'station antwoordt niet');q=lees();if(q.b&&r===1&&I){const s=[...q.b.querySelectorAll('span')].map(x=>x.textContent);if(!s.includes('VFR')||!s.some(z=>/^from .+ to .+$/.test(z))||/\\bETA\\b/.test(q.t))bad.push(id+'bericht aan Info zonder vliegregels, vertrek en bestemming, of met ETA: '+s);}/* RT-lesblad, 30 dec */if(r>4){bad.push(id+'geen einde');break;}}}}
       v.NOTICE='';return {n,info,mx,lang,bad}}""")
     ok(r['n'] > 60 and r['info'] > 10, f'te weinig oproepen getest: {r}'); ok(not r['bad'], f"eerst contact, dan het bericht ({len(r['bad'])}x): {r['bad'][:5]}"); ok(r['mx'] < 260, f"muur van tekst: een ronde telt {r['mx']} tekens (Christian 29 dec): {r['lang']}")
 EXTRA_DET.append(('RT: eerst contact maken (#193)', d_rt_contact))
@@ -2601,7 +2596,7 @@ async def d_rt_cross(a):  # #161: AIP ENR 1.2 §3.2.5.3: de oproep om een CTR ov
       for(const ac of ['glider','motor','balloon']){v.setMode('fly',ac);for(const f of v.LAYERS){if(f.layer!=='CTR'||!v.needsClr(f)||!(v.AIPINFO[f.ident]||{}).freq)continue;
         const id=ac+' '+f.ident+': ',[x,m]=f.lp;for(const [dx,dn] of [[-9,0],[7,7]]){n++;P.x=x+dx;P.n=m+dn;P.alt=1500;v.NOTICE='';v.rtClick('open:'+f.ident);if(v.MISSION&&v.MISSION.land)continue;const st=v.AIPINFO[f.ident].unit.replace(/\\s*\\(.*$/,''),Z=__rtAlles(),t=Z.map(q=>q.join(' | ')).join(' // ');
           if(Z.length!==3||Z[0][0]!==st||Z[0][1]!=='PH-ABC'){bad.push(id+'geen drie rondes: '+t);continue;}
-          const ft=/^from (.+) to (.+)$/.exec(Z[1][3]);if(Z[1][0]!=='PH-ABC'||Z[1][2]!=='VFR'||!ft||!Z[2][0]||!/^request crossing control zone (via .+|direct)$/.test(Z[2][1])||!/^(altitude\\s\\d+\\sft|FL\\d{3})$/.test(Z[2][2]))bad.push(id+'onderdeel ontbreekt: '+t);
+          const ft=/^from (.+) to (.+)$/.exec(Z[1][3]);if(Z[1][0]!=='PH-ABC'||Z[1][2]!=='VFR'||!ft||!Z[2][0]||!/^request crossing control zone (via .+|direct)$/.test(Z[2][1])||!/^(altitude\\s\\d+\\sft|FL\\d{3})$/.test(Z[2][2])||Z[2][3]!=='PH-ABC'/* loopt het gesprek, dan roepnaam achteraan */)bad.push(id+'onderdeel ontbreekt: '+t);
           if(ft){if(ft[1]===ft[2])bad.push(id+'vertrek = bestemming: '+t);for(const q of [ft[1],ft[2]]){const F=v.FIELDS.find(c=>c[1]===q);if(ac!=='balloon'&&!F)bad.push(id+'onbekend veld '+q);if(F&&ac!=='balloon'&&f.rings.some(r=>v.insideRing(v.proj(F[2],F[3]),r)))bad.push(id+'veld in de CTR zelf: '+t);}}
           if(/undefined|null|NaN|</.test(t))bad.push(id+'rommel: '+t);}}}
       v.NOTICE='';return {n,bad}}""")
@@ -5643,7 +5638,7 @@ async def d_bovenbalk_feestdag(a):  # Christian 26 dec (foto A55): 'za 20:06 Twe
         await b.clock.set_fixed_time(dag)
         for modus in ('kaart', 'vlucht'):
             r = await b.evaluate("""async(m)=>{const v=window.__vfr;v.setMode(m==='kaart'?'map':'fly','motor');v.TIMEMODE='now';v.applyTime();v.hudTick();await new Promise(r=>setTimeout(r,300));
-              return {t:document.getElementById('timeTxt').textContent,uit:[...document.querySelectorAll('header button')].filter(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width&&c.visibility!=='hidden'&&(r.right>%d+.5||r.left<-.5)}).map(e=>e.id),kort:(e=>!!e&&e.getBoundingClientRect().height>5&&e.getBoundingClientRect().bottom<=document.getElementById('timeBtn').getBoundingClientRect().bottom)(document.querySelector('#timeBtn .tfk')),lang:(e=>!!e&&e.getBoundingClientRect().height>5)(document.querySelector('#timeBtn .tfd')),pop:document.getElementById('popWhat').textContent}}""" % W, modus)
+              return {t:document.getElementById('timeTxt').textContent,uit:[...document.querySelectorAll('header button')].filter(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width&&c.visibility!=='hidden'&&(r.right>%d+.5||r.left<-.5)}).map(e=>e.id),kort:(e=>!!e&&e.getBoundingClientRect().height>5&&e.getBoundingClientRect().bottom<=document.getElementById('timeBtn').getBoundingClientRect().bottom)(document.querySelector('#timeBtn .tfk')),lang:(e=>!!e&&e.getBoundingClientRect().height>5)(document.querySelector('#timeBtn .tfd')),pop:document.getElementById('tNaam').textContent}}""" % W, modus)
             ok(naam in r['t'], f'{dag}: feestdag niet herkend, de test zegt niets: {r["t"]}'); ok(not r['uit'], f'{naam}, {modus}: buiten beeld (scherm {W} px): {r["uit"]}'); ok(r['kort'] or r['lang'], f'{naam}: niet te zien in de tijdknop dat het een feestdag is'); ok(naam in r['pop'], f'{naam} staat niet in het tijdmenu: {r["pop"][:120]}')
 EXTRA_DET.append(('bovenbalk past ook op een feestdag', d_bovenbalk_feestdag))
 
@@ -5756,6 +5751,17 @@ async def d_donker(a):  # 30 dec (Christian: 'heb je ook de donkere modus gecont
     await a.ev("()=>document.body.classList.remove('night')")
 EXTRA_DET.append(('contrast licht en donker (30 dec)', d_donker))
 
+async def d_menu_kop(a):  # #200 (UX-ronde 30 dec, Christian: 'die hele uitleg mag weg uit het tijdmenu'). Klassen: (1) een menu zonder titel of ✕, of met een ✕ die uit beeld scrolt; (2) het tijdmenu groter dan nodig of met een lap tekst; (3) Weergave opent liggend niet bij zijn knop.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    for knop, menu, x, titel in (('#timeBtn', '#timePop', '#tpX', 'Tijd'), ('#btnPanel', '#panel', '#pnX', 'Weergave')):
+        await a.hit(knop); await a.wait(300)
+        r = await a.ev("""([m,x])=>{const M=document.querySelector(m),q=M.getBoundingClientRect(),k=M.querySelector('.mkop');M.scrollTop=1e5;const z=document.querySelector(x).getBoundingClientRect(),h=document.elementFromPoint(z.left+z.width/2,z.top+z.height/2);const o={titel:k&&k.textContent,x:!!h&&!!h.closest(x),maat:[Math.round(z.width),Math.round(z.height)],breed:Math.round(q.width),hoog:Math.round(q.height),rechts:Math.round(innerWidth-q.right),binnen:q.top>=0&&q.bottom<=innerHeight,tekst:M.innerText.length};M.scrollTop=0;return o}""", [menu, x])
+        ok(titel in (r['titel'] or '') and r['x'] and min(r['maat']) >= 44 and r['binnen'], f'{menu}: {r}')
+        if menu == '#timePop': ok(r['hoog'] <= 260 and r['tekst'] < 120, f'tijdmenu te groot of te veel tekst: {r}')
+        elif a.form == 'p7l': ok(r['rechts'] < 40, f'Weergave opent niet bij zijn knop: {r}')
+        await a.hit(x); await a.wait(200); ok(not await a.visible(menu), f'{menu} gaat niet dicht met ✕')
+EXTRA_DET.append(('menu: titel, ✕ en geen lap tekst (#200)', d_menu_kop))
+
 async def d_ux_30dec(a):  # UX-ronde 30 dec (4 testers). Klassen: (1) de tip bij 'mislukt' raadt nooit iets aan wat niet kan (eronder bij een gebied vanaf de grond, erboven waar klasse A begint); (2) titel en ✕ van de sonde blijven in beeld als je scrolt; (3) het boekje is leesbaar op een donkere melding (≥ 4,5:1).
     await a.fly('motor'); await a.frames(3)
     r = await a.ev("""async()=>{const v=window.__vfr,o={tip:[],n:0},B=document.getElementById('banner'),fr=()=>new Promise(r=>requestAnimationFrame(r));v.kiesMissie({ac:'motor',id:v.MISSIONS.find(m=>m.ac==='motor').id});v.newTask();await fr();v.SIM_HOLD=true;
@@ -5852,8 +5858,8 @@ async def d_scherm(a):  # #176. Klassen: (1) paraglider en paramotor vliegen met
         s = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHAMTMZ');v.startLoop();return {ac:v.ACTYPE,kt:v.AC[v.ACTYPE].kt,mis:v.MISSION&&v.MISSION.id,goal:!!v.GOAL,ev:!!v.EV,n:v.NOTICE,vrij:v.TMZ_FREE(f),tr:v.laagDoe({g:null,o:[f]},v.ACTYPE).find(q=>q[1]==='Transponder').join(' '),lus:!!v.LOOP}}""")
         ok(s['ac'] == bas and s['kt'] < 30 and not s['mis'] and not s['goal'] and not s['ev'] and 'Vrij vliegen' in s['n'] and s['vrij'] and naam in s['tr'] and 'niet verplicht' in s['tr'] and not s['lus'], f'{ac}: {s}')
         kt[ac] = {t: await tmz(t) for t in ('wkday', 'weekend')}
-        d = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHTMZD1'),[x,n]=v.proj(5.35,52.05);v.TIMEMODE='wkday';v.applyTime();v.keyCardClose();v.keyCard();const k=document.getElementById('keycard').textContent;v.keyCardClose();return {rij:v.laagDoe({g:null,o:[f]},v.ACTYPE).find(q=>q[1]==='Transponder').join(' '),pop:document.getElementById('popWhat').textContent,k}}""")
-        ok('zonder transponder blijf je hier uit' in d['rij'] and 'scherm' in d['pop'] and ('vanaf 2500 ft' if ac == 'para' else 'vanaf 1200 ft') in d['pop'] and 'looping' not in d['k'] and 'neus' not in d['k'], f'{ac}, uitleg van een ander toestel: {d}')  # testers 30 dec
+        d = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHTMZD1'),[x,n]=v.proj(5.35,52.05);v.TIMEMODE='wkday';v.applyTime();v.keyCardClose();v.keyCard();const k=document.getElementById('keycard').textContent;v.keyCardClose();return {rij:v.laagDoe({g:null,o:[f]},v.ACTYPE).find(q=>q[1]==='Transponder').join(' '),k}}""")
+        ok('zonder transponder blijf je hier uit' in d['rij'] and 'looping' not in d['k'] and 'neus' not in d['k'], f'{ac}, uitleg van een ander toestel: {d}')  # testers 30 dec
         await a.ev("()=>{window.__vfr.TIMEMODE='wkday';window.__vfr.applyTime()}"); await a.shot('scherm_' + ac)
     P = await a.ev('()=>window.__vfr.TMZ_PARA')
     ok(kt['pmot'] == basis, f"paramotor heeft een motor, dus de gewone ondergrens: {[(k, kt['pmot']['wkday'][k], basis['wkday'][k]) for k in P if kt['pmot']['wkday'][k] != basis['wkday'][k]]}")
