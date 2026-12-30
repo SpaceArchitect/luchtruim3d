@@ -5736,6 +5736,36 @@ async def d_melding_open(a):  # 30 dec (testpoort p7l): met de uitleg open paste
     ok(n >= 10, f'te weinig CTR-meldingen: {n} van {len(ids)}'); ok(not uit, f'melding met uitleg open past niet of ligt over de tekst: {uit[:5]}')
 EXTRA_DET.append(('CTR-melding met uitleg open past (30 dec)', d_melding_open))
 
+async def d_kaart_per_beeld(a):  # #198 (Christian 27 dec, A55: haperingen). Oorzaak: boskaart, bodemmasker en de verre kaart werden in één beeld getekend, met elke geladen tegel erin, ook wat ver buiten de kaart lag: bijna evenveel werk als het hele scherm. De meetstand telde het niet mee.
+    # Klassen: (1) nooit twee kaarten in één beeld, ook niet als er een tegel bij komt; (2) wat buiten de kaart ligt wordt overgeslagen; (3) alle kaarten komen wél aan de beurt en liggen goed; (4) overslaan laat geen bos of bodem weg.
+    await a.fly('motor'); await gate_off(a)
+    r = await a.ev("""async()=>{const v=window.__vfr,gl=v.renderer.getContext(),o={max:0,calls:0,n:0,mid:[]},P=v.PLANE,fr=()=>new Promise(r=>requestAnimationFrame(r));v.SIM_HOLD=true;await fr();let fb=null,K=new Set(),c=0;const bf=gl.bindFramebuffer,D={};
+      gl.bindFramebuffer=function(t,f){fb=f;return bf.call(this,t,f)};for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){D[n]=gl[n];gl[n]=function(...x){if(fb){K.add(fb);c++}return D[n].apply(this,x)}}
+      const stap=()=>{K=new Set();c=0;v.forestTick();if(K.size)o.n++;o.max=Math.max(o.max,K.size);o.calls=Math.max(o.calls,c)};
+      const [x,n]=v.proj(5.85,52.05);P.x=x;P.n=n;v.chase(0,true);for(let i=0;i<8;i++)stap();o.eerst=o.n;for(let i=0;i<60;i++){P.x+=.5;v.chase(0,true);if(i===20)v.FOREST.dirty=true;stap()}for(let i=0;i<8;i++)stap();
+      const F=v.FU.uFB.value,c0=[F.x+F.z/2,F.y+F.z/2],L=v.LMU.uLMB.value;o.mid=[Math.hypot(c0[0]-L.x-L.z/2,c0[1]-L.y-L.z/2),Math.hypot(c0[0]-v.FU.uTC.value.x,c0[1]-v.FU.uTC.value.y),L.z];o.rust=(()=>{const q=o.n;stap();return o.n-q})();
+      /* (4) dezelfde kaart met en zonder overslaan */const px=t=>{const b=new Uint8Array(4*1024*1024);v.renderer.readRenderTargetPixels(t,0,0,1024,1024,b);return b},S=[v.FOREST.scene,v.LCM.scene],zet=k=>S.forEach(s=>s.traverse(m=>{if(m.isMesh)m.frustumCulled=k}));
+      const maak=()=>{v.FOREST.dirty=true;for(let i=0;i<5;i++)v.forestTick();return [px(v.FOREST.rt),px(v.LCM.rt),px(v.FAR3.rt)]},A=maak();zet(false);const B=maak();zet(true);o.anders=A.map((q,i)=>{let k=0;for(let j=0;j<q.length;j++)if(q[j]!==B[i][j])k++;return k});o.vol=A.map(q=>{let k=0;for(let j=0;j<q.length;j+=4)if(q[j]||q[j+1]||q[j+2])k++;return k});
+      gl.bindFramebuffer=bf;for(const n in D)gl[n]=D[n];v.SIM_HOLD=false;return o}""")
+    ok(r['max'] == 1, f"meer dan één kaart in één beeld: {r}"); ok(r['n'] >= 14 and r['rust'] == 0, f"kaarten komen niet aan de beurt, of blijven bezig: {r}"); ok(r['calls'] < 120, f"kaart tekent te veel (tegels ver buiten de kaart?): {r}")
+    ok(r['mid'][0] < 3.2 and r['mid'][1] <= 3.1 and r['mid'][2] == 18, f'kaarten liggen niet goed: {r}'); ok(r['anders'] == [0, 0, 0] and min(r['vol']) > 5000, f'overslaan laat iets weg: {r}')
+EXTRA_DET.append(('bos- en bodemkaart: hooguit één per beeld (#198)', d_kaart_per_beeld))
+
+async def d_opmaak_zuinig(a):  # #198 (Christian 27 dec, A55: pieken van 53 tot 100 ms, hooguit 28 ms eigen rekenwerk). Oorzaak: body:has(#info[style*="block"]): elk label dat verschoof (style) liet de browser de hele pagina opnieuw doorrekenen (2.474 elementen, zes keer per seconde). d_smooth_flight zag het niet: daar telt de mediaan mee, en die was zelf traag.
+    # Klassen: (1) geen enkele regel hangt :has() aan body of html; (2) tijdens het vliegen rekent geen beeld meer dan een kwart van de pagina door; (3) het infovak werkt nog: open = klasse op body, dicht = weg.
+    r = await a.ev("""()=>{const o=[],loop=R=>{for(const q of R){if(q.selectorText&&/(^|[\\s,>])(body|html|:root)[^\\s,>+~]*:has\\(/.test(q.selectorText))o.push(q.selectorText.slice(0,120));if(q.cssRules)loop(q.cssRules)}};for(const s of document.styleSheets)loop(s.cssRules);return o}""")
+    ok(not r, f':has() op de hele pagina: {r}')
+    await a.fly('glider'); await gate_off(a)
+    if not BROWSER.get(a.form):  # alleen Chromium kan het aantal elementen vertellen
+        await a.ev("()=>{const v=window.__vfr;v.GOAL=null;v.MISSION=null;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);v.NOTICE='';v.PAUSED=false}")
+        await a.wait(1500); c = await a.ctx.new_cdp_session(a.pg); ev, klaar = [], asyncio.Event(); c.on('Tracing.dataCollected', lambda d: ev.extend(d['value'])); c.on('Tracing.tracingComplete', lambda d: klaar.set())
+        await c.send('Tracing.start', {'traceConfig': {'includedCategories': ['devtools.timeline']}, 'transferMode': 'ReportEvents'}); await a.wait(5000); await c.send('Tracing.end'); await asyncio.wait_for(klaar.wait(), 60)
+        n = [e['args'].get('elementCount', 0) for e in ev if e['name'] == 'UpdateLayoutTree' and e.get('ph') == 'X']; alles = await a.ev("()=>document.querySelectorAll('*').length")
+        ok(len(n) > 5 and alles > 1000, f'niets gemeten: {len(n)} keer, {alles} elementen'); ok(max(n) < alles / 4, f'opmaak van (bijna) de hele pagina opnieuw tijdens het vliegen: {sorted(n)[-5:]} van {alles} elementen, {sum(q > alles / 4 for q in n)} van {len(n)} keer')
+    r = await a.ev("""async()=>{const v=window.__vfr,B=document.body.classList,o=[],w=()=>new Promise(r=>setTimeout(r,60));v.setMode('map');const [x,n]=v.proj(5.7,51.6);Object.assign(v.PROBE,{x,n,user:true});v.showProbe();await w();o.push(B.contains('sondeopen'));document.querySelector('#info .close').click();await w();o.push(B.contains('sondeopen'));return o}""")
+    ok(r == [True, False], f'klasse sondeopen [open, dicht]: {r}')
+EXTRA_DET.append(('opmaak: nooit de hele pagina opnieuw tijdens het vliegen (#198)', d_opmaak_zuinig))
+
 async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekdag aan de andere kant van de klokwissel rekent met de tijd en de UDP van die dag, niet van vandaag; (2) een NOTAM die de hoogte wijzigt, noemt die hoogte in de korte regel;
     # (3) data ouder dan de lopende AIRAC: dat staat in de voetregel, bij het punt en in de routeplanner. Op de laatste geldige dag nog niet. (4) Een gewone dag geeft geen verschil.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
