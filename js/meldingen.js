@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import {zetNotam} from 'app/gebied';
 import {FT,proj,insideRing} from 'app/geo';
-import {ntVal,ntNow,ntSched,ntLang} from 'app/notam';
+import {AIPINFO} from 'app/aip';
+import {ntVal,ntNow,ntSched,ntLang,ntUitz,ntVorm,ntVeld,ntNu} from 'app/notam';
 import {MEM,AUP_ID,R_AIP} from 'app/regels';
 import {hm} from 'app/tijd';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -51,17 +52,19 @@ const NOTAM_DEF=!/[?&]notam=0\b/.test(location.search),NOTAM={on:NOTAM_DEF,st:'l
 const ntEsc=t=>esc(t);/* rbBriefingHtml heeft een eigen esc */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function notamIngest(d){const by={},L=[];
-  for(const n of d.notams||[]){if(!n||!n.nr)continue;const ids=(n.ids||[]).filter(i=>LAYERS.some(f=>f.ident===i));n.xy=Array.isArray(n.c)?proj(n.c[1],n.c[0]):null;n.rKm=(+n.rNM||0)*1.852;
-    if(ids.length)for(const i of ids)(by[i]=by[i]||[]).push(n);else L.push(n);}
-  NOTAM.by=by;NOTAM.list=L;NOTAM.opg=d.opgehaald;NOTAM.st=Date.now()-new Date(d.opgehaald)>864e5||isNaN(new Date(d.opgehaald))?'oud':'ok';notamBuild();if(typeof aupMark==='function'&&AUP.st==='ok')aupMark();}
+function notamIngest(d){const by={},L=[],C=LAYERS.filter(f=>f.layer==='CTR'),had=C.some(f=>f.ntN&&f.ntN.length);for(const f of C)f.ntN=[];
+  for(const n of d.notams||[]){if(!n||!n.nr)continue;
+    if(ntVeld(n.q)){/* #188: hoort bij de CTR van dat veld; geen CTR = niets te melden over het luchtruim */if(/^EH[A-Z]{2}$/.test(n.ad||''))for(const f of C)if(f.ident.replace(/\d+$/,'')===n.ad){f.ntN.push(n);(by[f.ident]=by[f.ident]||[]).push(n);}continue;}
+    const uit=ntUitz(n.e),ids=(n.ids||[]).filter(i=>!uit.has(i)&&LAYERS.some(f=>f.ident===i));n.xy=Array.isArray(n.c)?proj(n.c[1],n.c[0]):null;n.rKm=(+n.rNM||0)*1.852;
+    if(ids.length)for(const i of ids)(by[i]=by[i]||[]).push(n);if(!ids.length||ntVorm(n.e))L.push(n);}
+  NOTAM.by=by;NOTAM.list=L;NOTAM.opg=d.opgehaald;NOTAM.st=Date.now()-new Date(d.opgehaald)>864e5||isNaN(new Date(d.opgehaald))?'oud':'ok';notamBuild();if(had||C.some(f=>f.ntN.length))app.applyTime();if(typeof aupMark==='function'&&AUP.st==='ok')aupMark();}
 function notamLoad(){if(!NOTAM.on||NOTAM.src==='easyvfr')return;fetch(NOTAM_URL,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(notamIngest).catch(()=>{if(NOTAM.src!=='easyvfr')NOTAM.st='fout';}).then(ntRedraw);}
 /* 22 dec: een sonde die al open stond bleef 'NOTAMs worden opgehaald…' zeggen */
 function ntRedraw(){const I=$('info');if(app.MODE==='map'&&I.style.display==='block'&&(I.querySelector('.ntnote,.ntm')||I.textContent.includes('worden opgehaald')))app.showProbe();}/* alleen een sonde die nog open staat: anders sloot dit de rondleiding of quiz die er intussen overheen kwam (22 dec, d_notam_late) */
 const ntT=iso=>iso==='PERM'?'tot nader order':aupHm(iso);
 
 const ntSchedTxt=n=>{if(!n.sched||!(new Date(n.van)<=Date.now()))return '';const s=ntSched(n);const e=app.TIMEMODE==='now'?'':' (echte tijd, niet de tijd in de app)';return s===true?` · <b>nu binnen het schema</b>${e}`:s===false?` · nu buiten het schema${e} (kan wijzigen: check zelf)`:'';};
-function ntLine(n){return `<b>NOTAM ${esc(n.nr)}</b> · ${esc(n.lo||'?')}–${esc(n.hi||'?')} · geldig ${ntT(n.van)} – ${ntT(n.tot)}${n.sched?(ntLang(n)?'':' · alleen '+esc(n.sched)+' (UTC)')+ntSchedTxt(n):''}: ${n.e.length>160?`<q>${esc(n.e.slice(0,140))}…</q> <details class="ntfull"><summary>hele tekst</summary><q>${esc(n.e)}</q></details>`:`<q>${esc(n.e)}</q>`}${ntLang(n)?` <details class="ntfull nttijd"><summary>alle tijden van het schema (UTC)</summary>alleen ${esc(n.sched)}</details>`:''}`;}/* lange tekst (coördinatenlijsten) ingeklapt: de sonde blijft kort */
+function ntLine(n){return `<b>NOTAM ${esc(n.nr)}</b> ${ntVeld(n.q)?'':`· ${esc(n.lo||'?')}–${esc(n.hi||'?')} `}· geldig ${ntT(n.van)} – ${ntT(n.tot)}${n.sched?(ntLang(n)?'':' · alleen '+esc(n.sched)+' (UTC)')+ntSchedTxt(n):''}: ${n.e.length>160?`<q>${esc(n.e.slice(0,140))}…</q> <details class="ntfull"><summary>hele tekst</summary><q>${esc(n.e)}</q></details>`:`<q>${esc(n.e)}</q>`}${ntLang(n)?` <details class="ntfull nttijd"><summary>alle tijden van het schema (UTC)</summary>alleen ${esc(n.sched)}</details>`:''}`;}/* lange tekst (coördinatenlijsten) ingeklapt: de sonde blijft kort */
 function ntSrc(){if(NOTAM.src==='easyvfr'){const a=NOTAM.attr||{};return `<a href="${esc(/^https:\/\//.test(a.url||'')?a.url:'https://notambriefing.com')}" target="_blank" rel="noopener">${esc(a.text||'© EasyVFR · NOTAMbriefing.com')}</a>, voor jou opgehaald ${aupHm(NOTAM.opg)}${NOTAM.scope==='static'?' (Essential: alleen vandaag)':''}. Geen officiële briefing: de pilot in command blijft verantwoordelijk; LVNL/AIP is leidend.`;}
   return `Bron: internationale NOTAM-uitwisseling${NOTAM.opg?', opgehaald '+aupHm(NOTAM.opg):''}. Niet volledig (o.a. obstakels ontbreken): de officiële briefing en LVNL/AIP zijn leidend.`;}
 /* 28 dec (Christian): 'geen NOTAM gevonden' op een lijst van 20 uur oud mag niet. Ouder dan 6 uur: niet meer zeggen dat er niets is; NOTAM's die er wél in staan blijven we tonen */
@@ -71,13 +74,19 @@ function notamFor(f){if(!NOTAM.on)return '';if(NOTAM.st!=='ok')return ['TRA','TS
   return N.length?`<span class="ntm">${N.slice(0,3).map(ntLine).join('<br>')}${N.length>3?`<br>+ ${N.length-3} NOTAM(s) meer`:''}<br><small>${ntSrc()}</small></span>`:'';}
 /* #180: status achter 'Let op' (briefing, sonde, vliegmelding). Volgorde: een NOTAM die geldt of binnen 7 dagen gaat gelden → het EAUP (gebieden die daarin horen) → 'geen NOTAM gevonden'. Onze lijst is niet volledig, dus altijd met ophaaltijd en 'check zelf'. Alleen op echte tijd kan iets 'nu' gelden. */
 const ntDag=iso=>iso==='PERM'?'nader order':aupHm(iso).replace(/ \d\d:\d\d UTC$/,''),ntKort=iso=>iso==='PERM'?'nader order':aupHm(iso).replace(' UTC','');
-function ntStatus(f){if(!/^EH/.test(f.ident)/* onze lijst is FIR EHAA: over een Belgisch gebied weten we niets */||!NOTAM.on||NOTAM.st!=='ok'||Date.now()-new Date(NOTAM.opg)>864e5)return null;
+/* #188: een CTR met een NOTAM die geldt of binnen 7 dagen ingaat. De CTR blijft altijd staan (nooit weghalen op basis van vrije tekst); wel erbij wie je roept als de toren niet antwoordt (de eenheid van de RMZ na sluitingstijd, ENR 2.1/2.2). */
+function ntCtr(f){if(!NOTAM.on||NOTAM.st!=='ok'||app.TIMEMODE!=='now')return null;const r=n=>(ntNu(n)?0:3)+(n.q[1]==='A'?0:n.q==='QFALC'?1:2),N=(f.ntN||[]).filter(ntNow).sort((a,b)=>r(a)-r(b)||new Date(a.van)-new Date(b.van));if(!N.length)return null;
+  const n=N[0],nu=ntNu(n),z=AIPINFO[f.ident.replace(/\d+$/,'')+'RMZ'],w=f.opg?'CTR opgeschort: tot 1500 ft klasse G, daarboven C':n.q[1]==='A'?'deze CTR is gewijzigd':n.q==='QFALC'?'veld gesloten':'andere openingstijden';
+  return {nu,t:`NOTAM ${esc(n.nr)} ${ntVal(n)?n.tot==='PERM'?'':'t/m '+ntDag(n.tot):'vanaf '+ntDag(n.van)}: ${w}${N.length>1?` (+${N.length-1})`:''}`.replace(' :',':'),u:nu&&z&&z.freq?` · geen antwoord van de toren? ${z.unit} ${z.freq}`:''};}
+/* #197 (issue 262): een NOTAM kan de hoogte van een gebied tijdelijk wijzigen. Het volume houdt de hoogte uit de AIP (tot nu toe altijd de ruimste, dus de veilige kant); de regel noemt die uit de NOTAM. */
+const ntHg=s=>esc(String(s).replace(/(\d)\s*FT\b/i,'$1 ft'));
+function ntStatus(f){if(f.opg&&f.layer==='RMZ'){/* #188 */const n=(f.ntN||[])[0];return n?{nu:true,t:`NOTAM ${esc(n.nr)} t/m ${ntDag(n.tot)}: CTR opgeschort, hier klasse G`,u:' · of de RMZ geldt staat er niet in: roep voor de zekerheid op'}:null;}if(f.layer==='CTR')return ntCtr(f);if(!/^EH/.test(f.ident)/* onze lijst is FIR EHAA: over een Belgisch gebied weten we niets */||!NOTAM.on||NOTAM.st!=='ok'||Date.now()-new Date(NOTAM.opg)>864e5)return null;
   const N=(NOTAM.by[f.ident]||[]).filter(ntNow).sort((a,b)=>new Date(a.van)-new Date(b.van)),echt=app.TIMEMODE==='now',nu=echt&&N.find(n=>ntVal(n)&&ntSched(n)!==false);
-  if(N.length){const n=nu||N[0];return {nu:!!nu,t:`${nu?`nu actief tot ${n.sched?'uiterlijk ':''}${ntKort(n.tot)}${n.tot==='PERM'?'':' UTC'}, NOTAM ${esc(n.nr)}`:`NOTAM ${esc(n.nr)}: ${n.sched?[...new Set([n.van,n.tot].map(ntDag))].join(' – ')+', niet de hele tijd':`${ntKort(n.van)} – ${ntKort(n.tot)} UTC`}`}${N.length>1?` (+${N.length-1})`:''}`/* kort, anders schuift 'Wat doe je?' onder Verder (testpoort 26 dec); alle tijden staan in die uitleg */};}
+  if(N.length){const n=nu||N[0];return {nu:!!nu,t:`${nu?`nu actief tot ${n.sched?'uiterlijk ':''}${ntKort(n.tot)}${n.tot==='PERM'?'':' UTC'}, NOTAM ${esc(n.nr)}`:`NOTAM ${esc(n.nr)}: ${n.sched?[...new Set([n.van,n.tot].map(ntDag))].join(' – ')+', niet de hele tijd':`${ntKort(n.van)} – ${ntKort(n.tot)} UTC`}`}${/VERTICAL LIMITS CHANGED/i.test(n.e)&&n.lo&&n.hi?`, hoogte dan ${ntHg(n.lo)}–${ntHg(n.hi)}`:''}${N.length>1?` (+${N.length-1})`:''}`/* kort, anders schuift 'Wat doe je?' onder Verder (testpoort 26 dec); alle tijden staan in die uitleg */};}
   if(f.layer==='TRA'||f.layer==='TSA'){if(aupN(f)){if(!AUP.on||aupVal()!=='ok')return null;const P=AUP.by[f.ident];return {nu:false,t:P?`gepland (EAUP) ${[...new Set(P.map(p=>p.wef+'–'+p.til))].join(', ')} UTC`:`niet in het EAUP (${aupHm(AUP.opg)}), check zelf`};}}
   else if(f.layer==='R'&&/[A-Z]/.test(R_AIP[f.ident]||''))return null;/* kan ook via AUP/UUP actief zijn: dan zegt 'geen NOTAM' te weinig */
   if(!ntVers())return null;
-  return {nu:false,t:`geen actieve NOTAM gevonden (${aupHm(NOTAM.opg)}). Check altijd de actuele NOTAMs vóór vertrek`};}
+  return {nu:false,t:`Geen NOTAM gevonden (${aupHm(NOTAM.opg)}). Check zelf vóór vertrek.`/* tekst van Christian, 30 dec */};}
 zetNotam(ntStatus);
 function notamHere(x,n){if(!NOTAM.on)return '';if(NOTAM.st!=='ok')return `<div class="ntnote">${ntStale()}</div>`;
   const dicht=Object.keys(NOTAM.by).flatMap(id=>LAYERS.some(f=>f.ident===id&&f.active===false&&f.rings.some(r=>insideRing([x,n],r)))?NOTAM.by[id].filter(ntNow):[]);/* gebied dat volgens de AIP-tijden nu dicht is, staat niet in de lijst eronder; zijn NOTAMs dus hier */
@@ -125,8 +134,8 @@ function evfrGeo(r){const e=r.easyvfr||{},g=r.geometry;let P=[];const walk=c=>{i
   if(!P.length&&Array.isArray(e.bbox)&&e.bbox.length===4)P=[[e.bbox[0],e.bbox[1]],[e.bbox[2],e.bbox[3]]];if(!P.length&&Array.isArray(e.position))P=[e.position];if(!P.length)return null;
   const lo=P.map(p=>p[0]),la=P.map(p=>p[1]),c=[(Math.min(...la)+Math.max(...la))/2,(Math.min(...lo)+Math.max(...lo))/2],[cx,cn]=proj(c[1],c[0]);
   const rKm=Math.max(.3,...P.map(p=>{const [x,n]=proj(p[0],p[1]);return Math.hypot(x-cx,n-cn);}));return {c,rNM:rKm/1.852};}/* vereenvoudigd: cirkel die het hele gebied omvat (veilige kant) */
-function evfrMap(r){const e=r.easyvfr||{},n=e.notam||{},q=String(n.qCode||'');if(e.kind!=='notam'||!(e.fir==='EHAA'||/^EH/.test(n.nof||''))||q[1]!=='R'&&q[1]!=='W'||(e.topics||[]).includes('trigger'))return null;
-  const g=evfrGeo(r),E=String(n.itemE||'');return {nr:n.number||r._id,q,lo:e.lowerLimitText||'',hi:e.upperLimitText||'',loFt:evfrFt(r.lowerLimit,0),hiFt:evfrFt(r.upperLimit,app.CAP),van:e.validFrom||'',tot:e.permanent||!e.validUntil?'PERM':e.validUntil,
+function evfrMap(r){const e=r.easyvfr||{},n=e.notam||{},q=String(n.qCode||'');if(e.kind!=='notam'||!(e.fir==='EHAA'||/^EH/.test(n.nof||''))||q[1]!=='R'&&q[1]!=='W'&&!ntVeld(q)||(e.topics||[]).includes('trigger'))return null;
+  const g=evfrGeo(r),E=String(n.itemE||'');return {nr:n.number||r._id,q,ad:ntVeld(q)?[].concat(n.locations||[]).map(String).find(l=>/^EH[A-Z]{2}$/.test(l))||'':undefined,lo:e.lowerLimitText||'',hi:e.upperLimitText||'',loFt:evfrFt(r.lowerLimit,0),hiFt:evfrFt(r.upperLimit,app.CAP),van:e.validFrom||'',tot:e.permanent||!e.validUntil?'PERM':e.validUntil,
     sched:n.itemD||'',e:E,c:g&&g.c,rNM:g&&g.rNM,ids:[...new Set(E.match(/\bEH(?:TRA|TSA|R|D|P)\d+[A-Z]?\b/g)||[])],map:(e.links||{}).map||''};}
 async function evfrFetch(retry){if(!EVFR.tok)return;const body={area:{type:'circle',center:{lat:52.25,lon:5.3},radiusNm:100},includeGeometry:true,limit:100},out=[];let meta={};
   for(let k=0;k<15;k++){const r=await fetch(EVFR.api+'/features/query',{method:'POST',credentials:'omit',headers:{'Authorization':'Bearer '+EVFR.tok.at,'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>null);

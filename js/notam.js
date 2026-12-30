@@ -33,3 +33,14 @@ export function ntSched(n,t=Date.now()){let S=String(n.sched||'').replace(/\s+/g
   return bad?null:false;}
 /* #162: een schema van een hele regel of meer vult op een telefoon de halve sonde → eerst 'nu binnen/buiten het schema', de tijden uitklapbaar onder de tekst. Kort schema, of een dat de app niet kan lezen: gewoon voluit. */
 export const ntLang=n=>String(n.sched||'').length>40&&new Date(n.van)<=Date.now()&&ntSched(n)===true;/* alleen inklappen als hij nu geldt: buiten het schema wil je juist zien wanneer hij weer begint */
+/* #188 (issue 242): 'RESTRICTED AREA EHR66 (…) EXCLUDED' noemt een gebied dat er juist níet bij hoort. ntUitz = de gebieden die regel E uitzondert, ervoor (EXCLUDING, EXCEPT, OUTSIDE …) of erachter (… EXCLUDED), ook als rijtje.
+   Bij twijfel liever te veel: een NOTAM zonder gebied tekent de app zelf, dus hij verdwijnt nooit. */
+const ID='EH(?:TRA|TSA|R|D|P)\\d+[A-Z]?\\b(?:\\s*\\([^)]*\\))?',SRT='(?:(?:THE|TEMPORARY|RESTRICTED|RESERVED|SEGREGATED|PROHIBITED|DANGER|AIRSPACES?|AREAS?|FOR|OF|IN|WITHIN)\\s+)*',RIJ=ID+'(?:(?:\\s*[,/&]\\s*|\\s+)(?:AND\\s+|OR\\s+)?'+SRT+ID+')*';
+const UITZ=[RIJ+'\\s*,?\\s*(?:(?:IS|ARE|WILL BE)\\s+)?(?:EXCLUDED|EXCEPTED|EXEMPTED|NOT INCLUDED)\\b','\\b(?:EXCLUDING|EXCLUDES|EXCL\\.?|EXCEPT(?:ING)?|EXCEPTION|OUTSIDE|NOT INCLUDING)\\s+'+SRT+RIJ].map(p=>new RegExp(p,'g'));
+export function ntUitz(e){const S=String(e||'').toUpperCase().replace(/\s+/g,' '),U=new Set();for(const r of UITZ)for(const m of S.match(r)||[])for(const i of m.match(/\bEH(?:TRA|TSA|R|D|P)\d+[A-Z]?\b/g))U.add(i);return U;}
+/* eigen vorm = coördinaten in de tekst. Zo'n NOTAM wordt altijd zelf getekend, ook als hij daarnaast een bekend gebied noemt */
+export const ntVorm=e=>/\b\d{4,6}[NS]\s*\d{5,7}[EW]\b/.test(String(e||''));
+/* #188 (issue 243): NOTAMs die een CTR veranderen: de CTR zelf (QAC*), veld gesloten (QFALC), andere openingstijden (QFAAH). Zelfde keuze als VELD in tools/build_notam_app.py */
+export const ntVeld=q=>/^Q(?:AC(?!TT|XX|CN|CC)..|FALC|FAAH)$/.test(q||'');
+/* de tijden staan in vrije tekst en elk veld schrijft ze anders: niet lezen, maar de CTR als mogelijk actief behandelen zolang de NOTAM geldt */
+export const ntNu=n=>ntVal(n)&&ntSched(n)!==false,ntUur=n=>/(?:AH|CA)$/.test(n.q)&&ntNu(n);

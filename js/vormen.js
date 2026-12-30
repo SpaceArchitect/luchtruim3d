@@ -67,7 +67,7 @@ export const LMK_VORM={
 const RW=[0xc0392b,0xf2f2ee],band=(r0,r1,y0,y1,n,z=6)=>Array.from({length:n},(_,i)=>{const a=i/n,b=(i+1)/n,R=t=>r0+(r1-r0)*t;return lmCyl(R(b),R(a),y0+(y1-y0)*a,y0+(y1-y0)*b,RW[i%2],z);});
 export const OB_VORM={
   schoorsteen:LMK_VORM.C,gebouw:LMK_VORM.H,kerk:LMK_VORM.T,
-  mast:()=>[...band(.0022,.0012,0,1,9),lmCyl(.004,.004,.62,.64,0xe6e9ec),lmCyl(.004,.004,.8,.82,0xe6e9ec),lmBox(.016,.02,.012,0,0,0,0xaab0b6)],
+  mast:()=>[...band(.0075,.0045,0,1,9),lmCyl(.011,.011,.62,.645,0xe6e9ec),lmCyl(.0095,.0095,.8,.825,0xe6e9ec),lmBox(.022,.02,.018,0,0,0,0xaab0b6)],/* #181 (Christian 28 dec, Antenne Venlo): met .0022 was een mast van ver 1 pixel breed, rood en wit liepen dan samen tot een bruine streep */
   toren:()=>[lmCyl(.0045,.0075,0,.6,0xc9c8c2,10),lmCyl(.0125,.0095,.6,.63,0x9aa3ab,12),lmCyl(.0125,.0125,.63,.66,0xe6e9ec,12),lmCyl(.0085,.0085,.66,.7,0x7d8790,12),...band(.0028,.001,.7,1,5)],
   verkeerstoren:()=>[lmCyl(.0045,.006,0,.8,0xe6e9ec,10),lmCyl(.012,.007,.8,.85,0xaab0b6,12),lmCyl(.0125,.012,.85,.91,0x3f5566,12),lmCyl(.009,.0115,.91,.94,0xe6e9ec,12),lmCyl(.0005,.001,.94,1,0xc0392b,5)],
   kraan:()=>{const g=0xe0a91b;return [lmCyl(.0022,.0022,0,.9,g,4),lmBox(.012,.02,.012,0,0,0,0x8f959b),lmBox(.055,.022,.003,.0185,.86,0,g),lmBox(.009,.05,.005,-.012,.82,0,0x6d7a86),lmCyl(.0004,.0022,.88,1,g,4),lmCyl(.0004,.0004,.5,.86,0x3a3f45,4,.034),lmBox(.005,.03,.005,.034,.47,0,0x6d7a86)];},

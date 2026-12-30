@@ -111,7 +111,7 @@ we zo op: **hoe dichter bij de gebruiker, hoe strenger.**
 
 | Moment | Wat |
 |---|---|
-| Tijdens het werk | `e2e.py -k <naam>`: alleen de test die je raakt |
+| Tijdens het werk | draai wat `tools/raakt.py` noemt |
 | Commit op een werkbranch | `--quick` |
 | Publiceren naar `main` | de volledige suite (`e2e.py`, ±40 min), alle 4 schermvormen |
 | Raakt het sensoren of touch (kantelen, gebaren, draaien)? | test met *realistische* ruis (±5° trillende hand), en Christian test op zijn telefoon vóór of direct na live |
