@@ -42,14 +42,11 @@ export const HRS_TXT={ho:'actief wanneer operationeel nodig (HO): check NOTAM',e
 /* AIP ENR 2.2 (AMDT 12-2026): TMZ-ondergrens 1200 ft AMSL op werkdagen 09–17 lokaal (0800–1600 UTC, zomer 0700–1500), anders deze waarde (ft; FL = ×100). Hang/para-uitzonderingen niet (geen toestel in de app). */
 /* ENR 2.1 (AMDT 13-2026): Nieuw Milligen TMA A en C1 'Classified E up to and including FL 095: FRI 1600 (1500) - SUN 2300 (2200), HOL H24' (UTC) = vr 17:00 t/m zo 24:00 lokaal en feestdagen. De grens tussen klasse E en B schuift dan van FL065 naar FL095. */
 export const TMA_WK={EHMCAE:'hi',EHMCAB:'lo',EHMCC1E:'hi',EHMCC1B:'lo'},tmaWk=t=>!!t.hol||t.dow===6||t.dow===0||(t.dow===5&&t.min>=17*60);
-<<<<<<< HEAD
 /* #188 (issue 243): CTR's die een NOTAM opschort, met de hand overgenomen na lezen van de tekst. Geldt alleen zolang precies die NOTAM (nummer én tekst) in de opgehaalde lijst staat en nu geldt; ingetrokken of vervangen = de gewone CTR.
    Z0374/26 (gelezen 30 dec 2026): 'EHEH CTR SUSPENDED, AIRSPACE GND/A015 CLASS G, AIRSPACE A015/A030 CLASS C (EHEH TMA 1)', 1 feb 00:00 – 30 apr 2027 09:00 UTC. Over de RMZ zegt hij niets: die blijft in beeld als 'roep voor de zekerheid op'. */
 export const CTR_OPG={EHEH:{nr:'Z0374/26',tekst:/EHEH CTR SUSPENDED.*GND\/A015 CLASS G.*A015\/A030 CLASS C/s,lo:1500,cls:'C',naam:'EINDHOVEN TMA 1 (CTR opgeschort)',info:{unit:'Eindhoven Arrival (VFR oversteken)',freq:'132.530'}}};
-=======
 /* #176: 'Lower limit for non-motorised hanggliders and paragliders' (AIP ENR 2.2): [ondergrens, alleen op ma-vr 0800-1600 (0700-1500) UTC, niet op HOL]. Buiten die tijd geldt daar de gewone ondergrens van dat moment (TMZ_OFF). */
 export const TMZ_PARA={EHAATMZA:[4500,1],EHAATMZB1:[4500,1],EHAATMZB2:[4500,1],EHAATMZC1:[4500,1],EHAATMZC2:[4500,1],EHAATMZE:[4500,1],EHTMZD1:[2500],EHTMZD2:[2500],EHGGTMZ:[1500],EHAATMZG1:[4500],EHLETMZ3:[1500],EHLETMZ4:[2500],EHLETMZ5:[4500],EHBKTMZ1:[1500],EHRDTMZ:[2500]};
->>>>>>> 7c42490 ([#176] Paraglider en paramotor als toestel, vrij vliegen met eigen TMZ-ondergrens)
 export const TMZ_OFF={EHTMZD1:2500,EHTMZD2:2500,EHAATMZA:5500,EHAATMZB1:5500,EHAATMZB2:5500,EHAATMZC1:6500,EHAATMZC2:5500,EHAATMZE:5500,EHGGTMZ:1500,EHLETMZ3:1500,EHLETMZ4:2500,EHLETMZ5:4500,EHBKTMZ1:1500,EHRDTMZ:2500};
 /* #51 AIP SUP 03/2022 'Time-dependent airspace classification TMAs' (eSUP 03/2022, in force: SUP 38/2026 checklist, 12 NOV 2026).
    BTN 1700-2100 (1600-2000) UTC = 18–22 lokaal: klasse D, contact Lelystad Arrival 134.530. Daarbuiten klasse E, FIS Dutch MIL Info 132.350.

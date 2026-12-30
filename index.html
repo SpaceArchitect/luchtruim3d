@@ -393,7 +393,7 @@
 "app/sterren":"./js/sterren.js?v=56348b3d",
 "app/hemel":"./js/hemel.js?v=e8946d6b",
 "app/tijd":"./js/tijd.js?v=e88c4569",
-"app/aip":"./js/aip.js?v=8b04f6c5",
+"app/aip":"./js/aip.js?v=50d04f77",
 "app/missies":"./js/missies.js?v=a90881bc",
 "app/notam":"./js/notam.js?v=093a1590",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
@@ -538,11 +538,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {LON0,LAT0,KX,KY,FT,proj,BBOX,gx0,gn0,gx1,gn1,decode,area,clipBox,insideRing,segDist,labelPoint,along,plen} from 'app/geo';
 import {DAYS,zetKlok,localTime,perMinuut,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive} from 'app/tijd';
-<<<<<<< HEAD
-import {AIPINFO,HRS_TXT,TMA_WK,tmaWk,TMZ_OFF,CTR_OPG,LE_APP,LE_HRS,LE_MIL,isInfo,MIL_ATC,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
-=======
-import {AIPINFO,HRS_TXT,TMA_WK,tmaWk,TMZ_OFF,TMZ_PARA,LE_APP,LE_HRS,LE_MIL,isInfo,MIL_ATC,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
->>>>>>> 7c42490 ([#176] Paraglider en paramotor als toestel, vrij vliegen met eigen TMZ-ondergrens)
+import {AIPINFO,HRS_TXT,TMA_WK,tmaWk,TMZ_OFF,TMZ_PARA,CTR_OPG,LE_APP,LE_HRS,LE_MIL,isInfo,MIL_ATC,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
 import {MISSIONS} from 'app/missies';
 import {ntSched,ntUur,ntNu} from 'app/notam';
 import {pgEncode,pgDecode,SET_IDS,SET_K} from 'app/voortgangscode';
