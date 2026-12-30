@@ -8,6 +8,7 @@
 - **Kortere meldingen**: geen overbodige 'meer', een aangetikt gebied zegt in twee regels via wie en wanneer
 - **Vaste kleuren**: oranje als een stoplicht, een verboden NOTAM-gebied is rood, het missiedoel magenta
 - **Minder haperingen** tijdens het vliegen (Boyd en Claude)
+- **NOTAM's in hun echte vorm** (Boyd): de drones tussen Klundert en Boxtel zijn een smalle strook in plaats van drie grote cirkels
 - **NOTAM's** elk uur en bij het juiste gebied; CTR Eindhoven opgeschort van 1 februari t/m 30 april
 - **Jouw bugs van 28 dec** en eerst contact maken in de radio
 - Terug naar de vorige versie kan met `release/2026-12-30b`
