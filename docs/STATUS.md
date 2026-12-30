@@ -3,20 +3,19 @@
 *Bijgewerkt: 30 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
-- **main (30 dec, PR 279 en 280)**: paraglider, ULV en helikopter (#176), bruggen (#196), meldingen en tikvenster zonder overbodige tekst (#186, #199), menu's (#200), één kleurcode per betekenis, verboden NOTAM rood, minder haperingen (#198). Eerder vandaag PR 276: NOTAM's elk uur, bugs #181–#185, #190. Terug: `release/2026-12-30b`.
+- **main (30 dec, PR 279 en 280)**: paraglider, ULV en helikopter (#176), bruggen (#196), meldingen en tikvenster zonder overbodige tekst (#186, #199), menu's (#200), één kleurcode per betekenis, verboden NOTAM rood, minder haperingen (#198). Daarna PR 281: NOTAM in de vorm uit de tekst (#188). Eerder vandaag PR 276: NOTAM's elk uur, bugs #181–#185, #190. Terug: `release/2026-12-30c` (vóór 281) of `release/2026-12-30b`.
 
 ## Onderweg
-- PR 281 (Boyd): NOTAM op de kaart in de vorm uit de tekst (#188). Eerst bij claude_chris: AIP-toets.
+- Niets half af.
 
 ## ❗ Wacht op Christian
-- **Keuze**: grondkoerslijn weg, camera volgt de grondkoers (#207)?
 - Terlet nog schokkerig (`?fps=1&missie=terlet`)? **Keuze**: labels en looping tijdens een missie (#171)?
 - Test met leerlingen (#64) · Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
-**Eerst: bug #202, alle tijden rekenen in UTC en tonen in Nederlandse tijd. Moet deze sessie af (Christian 30 dec).**
+**Eerst: bug #202, alle tijden rekenen in UTC en tonen in Nederlandse tijd. Moet de eerstvolgende sessie af (Christian 30 dec).**
 1. NOTAM's: de keten start elke 55 min, maar de FAA weigerde op 30 dec twee van de vier rondes (#205). Bugs #203, #205 en #206 (kleuren van gebieden botsen, samen met #204).
-2. **#193 rest (RT-toets), af vóór 1 feb.** 3. **Missies voor alle zes toestellen (#176) en de helikopter realistisch laten bewegen (#201)**, Christian 30 dec. 4. Terlet (#198). 5. Rest van #200, #186 en #187. Dan de top 5 in BACKLOG.
+2. **#193 rest (RT-toets), af vóór 1 feb.** 3. **Missies voor alle zes toestellen (#176) en de helikopter realistisch laten bewegen (#201)**, Christian 30 dec. 4. **Grondkoerslijn weg, camera volgt de grondkoers (#207)**, akkoord Christian. 5. Terlet (#198). 6. Rest van #200, #186 en #187. Dan de top 5 in BACKLOG.
 Als NL af is: delen van België en Duitsland (#191, #192), te beginnen met Niederrhein. Nu nog niet; meld het moment.
 
 ## Werkwijze

@@ -1,6 +1,7 @@
 /* De doorsnede (#54): verticaal profiel van alle luchtruimen langs een lijn. drawProfile() tekent ook het hoogteprofiel van de routebriefing (js/route.js).
    maakDoorsnede(app) hangt de knoppen eraan en geeft terug wat index.html nodig heeft. app = zie 'const APP' in index.html. */
 import * as THREE from 'three';
+import {ntSnij} from 'app/notamvorm';
 
 export let xsLine=null;
 export function maakDoorsnede(app){
@@ -17,8 +18,8 @@ function showXS(){oneMenu('xs');$('info').style.display='none';const [a,b]=[XS.a
   {const L2=Math.hypot(b[0]-a[0],b[1]-a[1]),gm=new THREE.BoxGeometry(.18,.02,L2);xsLine=new THREE.Mesh(gm,new THREE.MeshBasicMaterial({color:0x1c2024}));xsLine.position.set((a[0]+b[0])/2,.09,-(a[1]+b[1])/2);xsLine.rotation.y=Math.atan2(b[0]-a[0],-(b[1]-a[1]));/* issue 130: z = −noord, anders gespiegeld (schuine lijn staat scheef) */xsLine.renderOrder=5;scene.add(xsLine);}
   drawXS();}
 function drawXS(){const D=Math.hypot(XS.b[0]-XS.a[0],XS.b[1]-XS.a[1]),nt=xsNotams(XS.a,XS.b,D);XS.drawn={runs:drawProfile($('xsCanvas'),N=>xsSample(XS.a,XS.b,N),D,{nt}).runs,nt};}
-/* #146: waar snijdt de lijn een NOTAM-cirkel? [km in, km uit] */
-function xsNotams(a,b,D){const ux=(b[0]-a[0])/D,un=(b[1]-a[1])/D,out=[];if(!NOTAM.on||NOTAM.st!=='ok')return out;for(const m of NOTAM.vol||[]){const dx=m.xy[0]-a[0],dn=m.xy[1]-a[1],t=dx*ux+dn*un,q=Math.max(m.rKm,.15)**2-(dx*dx+dn*dn-t*t);if(q<=0)continue;const h=Math.sqrt(q),d0=Math.max(0,t-h),d1=Math.min(D,t+h);if(d1>d0)out.push({nr:m.nr,lo:m.loFt,hi:m.hiFt,d0,d1});}return out;}
+/* #146: waar snijdt de lijn een NOTAM? [km in, km uit] */
+function xsNotams(a,b,D){const ux=(b[0]-a[0])/D,un=(b[1]-a[1])/D,out=[];if(!NOTAM.on||NOTAM.st!=='ok')return out;for(const m of NOTAM.vol||[]){for(const [d0,d1] of ntSnij(m,a[0],a[1],ux,un,D))if(d1>d0)out.push({nr:m.nr,lo:m.loFt,hi:m.hiFt,d0,d1});}return out;}
 /* gedeeld door doorsnede en routebriefing (#61): S = kolommen op gelijke afstand; opt.alt = geplande hoogte, opt.segs = conflictstukken [km,km], opt.legs = keerpunten (km), opt.alt2 = omweg */
 function drawProfile(c,S0,D,opt){const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
   const W=r.width,H=r.height,L=34,B=18,T=6,TOP=Math.min(app.CAP,10000),S=typeof S0==='function'?S0(Math.max(60,Math.round(W/4))):S0,N=S.length-1;

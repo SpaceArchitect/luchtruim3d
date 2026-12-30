@@ -8,6 +8,7 @@
 - **Kortere meldingen**: geen overbodige 'meer', een aangetikt gebied zegt in twee regels via wie en wanneer
 - **Vaste kleuren**: oranje als een stoplicht, een verboden NOTAM-gebied is rood, het missiedoel magenta
 - **Minder haperingen** tijdens het vliegen (Boyd en Claude)
+- **NOTAM's in hun echte vorm** (Boyd): de drones tussen Klundert en Boxtel zijn een smalle strook in plaats van drie grote cirkels
 - **NOTAM's** elk uur en bij het juiste gebied; CTR Eindhoven opgeschort van 1 februari t/m 30 april
 - **Jouw bugs van 28 dec** en eerst contact maken in de radio
 - Terug naar de vorige versie kan met `release/2026-12-30b`
@@ -18,12 +19,12 @@
 - NOTAM's komen bijna elk uur binnen; soms weigert de FAA een ronde (#205)
 - **RT-toets** (#193): de rest naast de AIP en de syllabus, af vóór 1 feb
 - **Missies voor alle zes toestellen** (#176) en een helikopter die realistisch beweegt (#201)
+- **Zwarte stippellijn weg** (#207): de camera kijkt waar je echt heen gaat; daarna test jij op je telefoon
 
 ## Later, als Nederland af is
 - **Delen van België en Duitsland** (#191, #192): eerst bronnen en regels uitzoeken, dan als eerste Niederrhein. Claude meldt wanneer het zover is
 
 ## Wacht op jou
-- **Zwarte stippellijn weg** (#207): akkoord met de camera die meekijkt waar je heen gaat?
 - **[Terlet](https://luchtruim3d.nl/?fps=1&missie=terlet)**: nog schokkerig? Stuur een schermafbeelding van de cijfers
 - **Test met leerlingen**: papieren kaart naast de app, bij de workshop tijdens het winteronderhoud
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari

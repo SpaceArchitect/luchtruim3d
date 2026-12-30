@@ -5,6 +5,7 @@ import {zetNotam} from 'app/gebied';
 import {FT,proj,insideRing} from 'app/geo';
 import {AIPINFO} from 'app/aip';
 import {ntVerboden,ntVal,ntNow,ntSched,ntLang,ntUitz,ntVorm,ntVeld,ntNu} from 'app/notam';
+import {ntPlaats,ntRand} from 'app/notamvorm';
 import {MEM,AUP_ID,R_AIP} from 'app/regels';
 import {hm} from 'app/tijd';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -55,7 +56,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function notamIngest(d){const by={},L=[],C=LAYERS.filter(f=>f.layer==='CTR'),had=C.some(f=>f.ntN&&f.ntN.length);for(const f of C)f.ntN=[];
   for(const n of d.notams||[]){if(!n||!n.nr)continue;
     if(ntVeld(n.q)){/* #188: hoort bij de CTR van dat veld; geen CTR = niets te melden over het luchtruim */if(/^EH[A-Z]{2}$/.test(n.ad||''))for(const f of C)if(f.ident.replace(/\d+$/,'')===n.ad){f.ntN.push(n);(by[f.ident]=by[f.ident]||[]).push(n);}continue;}
-    const uit=ntUitz(n.e),ids=(n.ids||[]).filter(i=>!uit.has(i)&&LAYERS.some(f=>f.ident===i));n.xy=Array.isArray(n.c)?proj(n.c[1],n.c[0]):null;n.rKm=(+n.rNM||0)*1.852;
+    const uit=ntUitz(n.e),ids=(n.ids||[]).filter(i=>!uit.has(i)&&LAYERS.some(f=>f.ident===i));ntPlaats(n);
     if(ids.length)for(const i of ids)(by[i]=by[i]||[]).push(n);if(!ids.length||ntVorm(n.e))L.push(n);}
   NOTAM.by=by;NOTAM.list=L;NOTAM.opg=d.opgehaald;NOTAM.st=Date.now()-new Date(d.opgehaald)>864e5||isNaN(new Date(d.opgehaald))?'oud':'ok';notamBuild();if(had||C.some(f=>f.ntN.length))app.applyTime();if(typeof aupMark==='function'&&AUP.st==='ok')aupMark();}
 function notamLoad(){if(!NOTAM.on||NOTAM.src==='easyvfr')return;fetch(NOTAM_URL,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(notamIngest).catch(()=>{if(NOTAM.src!=='easyvfr')NOTAM.st='fout';}).then(ntRedraw);}
@@ -64,7 +65,7 @@ function ntRedraw(){const I=$('info');if(app.MODE==='map'&&I.style.display==='bl
 const ntT=iso=>iso==='PERM'?'tot nader order':aupHm(iso);
 
 const ntSchedTxt=n=>{if(!n.sched||!(new Date(n.van)<=Date.now()))return '';const s=ntSched(n);const e=app.TIMEMODE==='now'?'':' (echte tijd, niet de tijd in de app)';return s===true?` · <b>nu binnen het schema</b>${e}`:s===false?` · nu buiten het schema${e} (kan wijzigen: check zelf)`:'';};
-function ntLine(n){return `<b>NOTAM ${esc(n.nr)}</b> ${ntVeld(n.q)?'':`· ${esc(n.lo||'?')}–${esc(n.hi||'?')} `}· geldig ${ntT(n.van)} – ${ntT(n.tot)}${n.sched?(ntLang(n)?'':' · alleen '+esc(n.sched)+' (UTC)')+ntSchedTxt(n):''}: ${n.e.length>160?`<q>${esc(n.e.slice(0,140))}…</q> <details class="ntfull"><summary>hele tekst</summary><q>${esc(n.e)}</q></details>`:`<q>${esc(n.e)}</q>`}${ntLang(n)?` <details class="ntfull nttijd"><summary>alle tijden van het schema (UTC)</summary>alleen ${esc(n.sched)}</details>`:''}`;}/* lange tekst (coördinatenlijsten) ingeklapt: de sonde blijft kort */
+function ntLine(n){return `<b>NOTAM ${esc(n.nr)}</b> ${ntVeld(n.q)?'':`· ${esc(n.lo||'?')}–${esc(n.hi||'?')} `}· geldig ${ntT(n.van)} – ${ntT(n.tot)}${n.sched?(ntLang(n)?'':' · alleen '+esc(n.sched)+' (UTC)')+ntSchedTxt(n):''}: ${n.e.length>160?`<q>${esc(n.e.slice(0,140))}…</q> <details class="ntfull"><summary>hele tekst</summary><q>${esc(n.e)}</q></details>`:`<q>${esc(n.e)}</q>`}${ntLang(n)?` <details class="ntfull nttijd"><summary>alle tijden van het schema (UTC)</summary>alleen ${esc(n.sched)}</details>`:''}${n.twee?' <b>De tekst en de code van deze NOTAM noemen een andere plek; allebei getekend.</b>':''}`;}/* lange tekst (coördinatenlijsten) ingeklapt: de sonde blijft kort */
 function ntSrc(){if(NOTAM.src==='easyvfr'){const a=NOTAM.attr||{};return `<a href="${esc(/^https:\/\//.test(a.url||'')?a.url:'https://notambriefing.com')}" target="_blank" rel="noopener">${esc(a.text||'© EasyVFR · NOTAMbriefing.com')}</a>, voor jou opgehaald ${aupHm(NOTAM.opg)}${NOTAM.scope==='static'?' (Essential: alleen vandaag)':''}. Geen officiële briefing: de pilot in command blijft verantwoordelijk; LVNL/AIP is leidend.`;}
   return `Bron: internationale NOTAM-uitwisseling${NOTAM.opg?', opgehaald '+aupHm(NOTAM.opg):''}. Niet volledig (o.a. obstakels ontbreken): de officiële briefing en LVNL/AIP zijn leidend.`;}
 /* 28 dec (Christian): 'geen NOTAM gevonden' op een lijst van 20 uur oud mag niet. Ouder dan 6 uur: niet meer zeggen dat er niets is; NOTAM's die er wél in staan blijven we tonen */
@@ -91,27 +92,36 @@ function ntStatus(f){if(f.opg&&f.layer==='RMZ'){/* #188 */const n=(f.ntN||[])[0]
 zetNotam(ntStatus);
 function notamHere(x,n){if(!NOTAM.on)return '';if(NOTAM.st!=='ok')return `<div class="ntnote">${ntStale()}</div>`;
   const dicht=Object.keys(NOTAM.by).flatMap(id=>LAYERS.some(f=>f.ident===id&&f.active===false&&f.rings.some(r=>insideRing([x,n],r)))?NOTAM.by[id].filter(ntNow):[]);/* gebied dat volgens de AIP-tijden nu dicht is, staat niet in de lijst eronder; zijn NOTAMs dus hier */
-  const N=[...new Set(dicht)].concat(NOTAM.list.filter(m=>m.xy&&ntNow(m)&&m.rKm<=46&&/* landelijk (Z0037: 140 NM, drones) niet als plek (KENNIS) */Math.hypot(m.xy[0]-x,m.xy[1]-n)<=Math.max(m.rKm,.5)));
+  const N=[...new Set(dicht)].concat(NOTAM.list.filter(m=>m.vorm&&ntNow(m)&&!m.land&&/* landelijk (Z0037: 140 NM, drones) niet als plek (KENNIS) */ntRand(m,x,n)<=Math.max(0,.5-m.rKm)));
   return N.length?`<div class="ntnote" role="note"><span aria-hidden="true">⚠️</span> ${N.length} NOTAM${N.length>1?'s':''} op deze plek:<br>${N.slice(0,4).map(ntLine).join('<br>')}${N.length>4?`<br>+ ${N.length-4} meer`:''}<br><small>${ntSrc()}</small></div>${EVFR.on&&EVFR.sonde&&NOTAM.src!=='easyvfr'?`${EVFR.err?`<p class="note" role="status"><b>${esc(EVFR.err)}</b></p>`:''}<button class="xsbtn evin" data-evfr="login">Inloggen op EasyVFR (optioneel)</button>`:''}`:ntStale()?`<div class="ntnote">${ntStale()}</div>`:'';}/* testpanel 23 dec: buiten het waarschuwingsvak, niet breder dan de andere knoppen, en zeggen dat het niet hoeft */
-/* #46 deel 2: cirkel-NOTAMs die nu gelden als 3D-volume (vermiljoen, Okabe-Ito; tekst 'NOTAM' in de sonde als tweede kanaal). Twee draw calls voor allemaal samen
+/* #46 deel 2: NOTAMs die nu gelden als 3D-volume, sinds #188 in de vorm uit de tekst (js/notamvorm.js) (vermiljoen, Okabe-Ito; tekst 'NOTAM' in de sonde als tweede kanaal). Twee draw calls voor allemaal samen
    (samengevoegde cilinders + randen). Bouwen alleen buiten het vliegen (nooit nieuw GPU-werk tijdens de vlucht): komt de data binnen tijdens het vliegen, dan bij de volgende modewissel.
    Buiten het schema (regel D, ntSched) is het volume gedimd. Landelijk (> 25 NM) niet. */
-const ntVliegt=()=>NOTAM.list.filter(m=>m.xy&&m.rKm>0&&m.rKm<=46&&m.loFt!=null&&m.hiFt!=null&&ntVal(m)),ntSig=()=>ntVliegt().map(m=>m.nr+(ntSched(m)===false?'-':'')).join();/* review 22 dec: een NOTAM die ingaat terwijl de pagina open staat, ontbrak tot de volgende ophaalronde */
+const ntVliegt=()=>NOTAM.list.filter(m=>m.vorm&&!m.land&&m.loFt!=null&&m.hiFt!=null&&ntVal(m)),ntSig=()=>ntVliegt().map(m=>m.nr+(ntSched(m)===false?'-':'')).join();/* review 22 dec: een NOTAM die ingaat terwijl de pagina open staat, ontbrak tot de volgende ophaalronde */
 const ntGroup=new THREE.Group();scene.add(ntGroup);if(NOTAM.on){const row=document.createElement('div');row.className='row';row.innerHTML='<input type="checkbox" id="g_notam" checked><label for="g_notam"><span class="sw" style="background:#ff9800;border-color:#ff9800"></span>NOTAMs</label>';$('toggles').appendChild(row);row.querySelector('input').onchange=e=>{vis.notam=e.target.checked;update();};}
 window.__ntG=ntGroup;window.__NT=NOTAM;const NT_M={cyl:new THREE.MeshBasicMaterial({color:0xff9800,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}),edge:new THREE.LineBasicMaterial({color:0xff9800,transparent:true,opacity:.9}),cylU:new THREE.MeshBasicMaterial({color:0xff9800,transparent:true,opacity:.05,depthWrite:false,side:THREE.DoubleSide}),edgeU:new THREE.LineBasicMaterial({color:0xff9800,transparent:true,opacity:.35}),
   /* verboden en nu van kracht: rood, net als elk ander verboden gebied (Christian 30 dec: 'waarom is de kleur van Volkel veranderd?'; Z0154/26, scherpe munitie, stond als 'let op') */cylR:new THREE.MeshBasicMaterial({color:0xb3261e,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide}),edgeR:new THREE.LineBasicMaterial({color:0xb3261e,transparent:true,opacity:.95})};
-/* 22 dec: hangt de camera zelf in een NOTAM-cilinder, dan kleurde het hele beeld oranje; dan alleen de rand (zoals camInside bij het luchtruim). Per cilinder in de vertex shader: middelpunt en straal */
-for(const m of [NT_M.cyl,NT_M.cylU,NT_M.cylR]){const ob=m.onBeforeCompile;m.onBeforeCompile=(sh,q)=>{ob.call(m,sh,q);sh.vertexShader='attribute vec3 aC;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nif(distance(cameraPosition.xz,aC.xy)<aC.z)gl_Position=vec4(2.0,2.0,2.0,1.0);');};m.customProgramCacheKey=()=>'ntcyl';}
-function notamBuild(){if(app.MODE==='fly'){NOTAM.pend=true;return;}NOTAM.pend=false;for(const o of [...ntGroup.children]){ntGroup.remove(o);o.geometry.dispose();}
-  const now=Date.now(),G2=[[],[],[]],P2=[[],[],[]],N2=[[],[],[]];NOTAM.drawn=[];NOTAM.vol=[];NOTAM.uit=[];NOTAM.sig=ntSig();
-  for(const m of NOTAM.list){if(!m.xy||!(m.rKm>0)||m.rKm>46||m.loFt==null||m.hiFt==null||!ntVal(m,now))continue;
-    const lo=m.loFt*FT,hi=Math.max(lo+.01,Math.min(m.hiFt,app.CAP)*FT),r=Math.max(m.rKm,.15),g=new THREE.CylinderGeometry(r,r,hi-lo,32,1,true);g.translate(m.xy[0],(lo+hi)/2,-m.xy[1]);{const k=g.attributes.position.count,C=new Float32Array(3*k);for(let i=0;i<k;i++)C.set([m.xy[0],-m.xy[1],r],i*3);g.setAttribute('aC',new THREE.BufferAttribute(C,3));}const uit=ntSched(m,now)===false?1:0,ki=uit||(ntVerboden(m)?2:0),P=P2[ki];G2[ki].push(g);N2[ki].push({nt:m,nm:'NOTAM '+m.nr,ident:'NT'+m.nr,x:m.xy[0],n:m.xy[1],r,gft:m.loFt,topA:Math.min(m.hiFt,app.CAP)});/* aantikbaar: 64 driehoeken per cilinder, zie pickHits */if(uit)NOTAM.uit.push(m.nr);/* buiten het schema: gedimd, nooit weg (Christian 8 dec) */
-    for(const y of [lo,hi])for(let i=0;i<32;i++){const a=i/32*2*Math.PI,b=(i+1)/32*2*Math.PI;P.push(m.xy[0]+Math.cos(a)*r,y,-m.xy[1]+Math.sin(a)*r,m.xy[0]+Math.cos(b)*r,y,-m.xy[1]+Math.sin(b)*r);}NOTAM.drawn.push(m.nr);NOTAM.vol.push(m);}
+/* 22 dec: hangt de camera zelf in een NOTAM-cilinder, dan kleurde het hele beeld oranje; dan alleen de rand (zoals camInside bij het luchtruim). Per cilinder in de vertex shader: middelpunt en straal. Een andere vorm heeft een nummer (aC.z negatief); ntBinnen zet in uIn in welke (hooguit vier) de camera hangt */
+const uIn={value:new THREE.Vector4()};let ntHoek=[];
+function ntBinnen(x,n){let k=0;const w=[0,0,0,0];for(const h of ntHoek){if(k>3)break;if(Math.hypot(h.m.xy[0]-x,h.m.xy[1]-n)<=h.m.rKm&&ntRand({vorm:[h.v]},x,n)<=0)w[k++]=h.id;}uIn.value.set(...w);return k;}
+for(const m of [NT_M.cyl,NT_M.cylU,NT_M.cylR]){const ob=m.onBeforeCompile;m.onBeforeCompile=(sh,q)=>{ob.call(m,sh,q);sh.uniforms.uIn=uIn;sh.vertexShader='attribute vec3 aC;uniform vec4 uIn;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nif(aC.z<0.0?any(lessThan(abs(uIn-vec4(aC.z)),vec4(0.5))):distance(cameraPosition.xz,aC.xy)<aC.z)gl_Position=vec4(2.0,2.0,2.0,1.0);');};m.customProgramCacheKey=()=>'ntcyl';}
+function notamBuild(){if(app.MODE==='fly'){NOTAM.pend=true;return;}NOTAM.pend=false;for(const o of [...ntGroup.children]){ntGroup.remove(o);o.geometry.dispose();for(const q of o.userData.nts||[])if(q.geo)q.geo.dispose();}
+  const now=Date.now(),G2=[[],[],[]],P2=[[],[],[]],N2=[[],[],[]];ntHoek=[];NOTAM.drawn=[];NOTAM.vol=[];NOTAM.uit=[];NOTAM.sig=ntSig();
+  for(const m of NOTAM.list){if(!m.vorm||m.land||m.loFt==null||m.hiFt==null||!ntVal(m,now))continue;
+    const lo=m.loFt*FT,hi=Math.max(lo+.01,Math.min(m.hiFt,app.CAP)*FT),uit=ntSched(m,now)===false?1:0,ki=uit||(ntVerboden(m)?2:0),P=P2[ki],[cx,cn]=m.xy,pos=[],aC=[],ix=[],sel=[];
+    for(const v of m.vorm){const om=v.om,k=om.length;let c;if(v.s==='c')c=[v.p[0][0],-v.p[0][1],v.w];else{c=[0,0,-(ntHoek.length+1)];ntHoek.push({id:c[2],v,m});}
+      for(let i=0;i<k;i++){const [ax,an]=om[i],[bx,bn]=om[(i+1)%k],o=pos.length/3;pos.push(ax,lo,-an,bx,lo,-bn,bx,hi,-bn,ax,hi,-an);sel.push(ax-cx,-.5,cn-an,bx-cx,-.5,cn-bn,bx-cx,.5,cn-bn,ax-cx,.5,cn-an);for(let j=0;j<4;j++)aC.push(...c);ix.push(o,o+1,o+2,o,o+2,o+3);
+        P.push(ax,lo,-an,bx,lo,-bn,ax,hi,-an,bx,hi,-bn);}}
+    const g=new THREE.BufferGeometry(),F=(q,k)=>new THREE.Float32BufferAttribute(q,k);g.setAttribute('position',F(pos,3));g.setAttribute('aC',F(aC,3));g.setIndex(ix);G2[ki].push(g);
+    /* aantikbaar: tot = tot welke driehoek van de samengevoegde wanden deze NOTAM loopt (pickHits). geo = zijn eigen vorm om op te lichten (update in index.html); één cirkel gebruikt daar de gewone ring */
+    let geo=null;if(m.vorm.length>1||m.vorm[0].s!=='c'){geo=new THREE.BufferGeometry();geo.setAttribute('position',F(sel,3));geo.setIndex(ix);}
+    N2[ki].push({nt:m,nm:'NOTAM '+m.nr,ident:'NT'+m.nr,x:cx,n:cn,r:Math.max(m.rKm,.15),geo,tot:ix.length/3+(N2[ki].length?N2[ki][N2[ki].length-1].tot:0),gft:m.loFt,topA:Math.min(m.hiFt,app.CAP)});if(uit)NOTAM.uit.push(m.nr);/* buiten het schema: gedimd, nooit weg (Christian 8 dec) */
+    NOTAM.drawn.push(m.nr);NOTAM.vol.push(m);}
   G2.forEach((geos,k)=>{if(!geos.length)return;const c=new THREE.Mesh(mergeGeometries(geos),[NT_M.cyl,NT_M.cylU,NT_M.cylR][k]);c.renderOrder=3;c.userData.nts=N2[k];ntGroup.add(c);for(const g of geos)g.dispose();
     const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(P2[k],3));ntGroup.add(new THREE.LineSegments(e,[NT_M.edge,NT_M.edgeU,NT_M.edgeR][k]));});
   ntGroup.scale.y=app.EXAG;}
-/* #146 (Christian 20 dec): dezelfde cirkels als in 3D (NOTAM.vol: geldt nu, niet landelijk) ook in de kolom 'Boven de sonde' en in de doorsnede. Vermiljoen met arcering + het woord NOTAM. */
-const ntAt=(x,n)=>NOTAM.on&&NOTAM.st==='ok'?(NOTAM.vol||[]).filter(m=>Math.hypot(m.xy[0]-x,m.xy[1]-n)<=Math.max(m.rKm,.15)):[];
+/* #146 (Christian 20 dec): dezelfde vormen als in 3D (NOTAM.vol: geldt nu, niet landelijk) ook in de kolom 'Boven de sonde' en in de doorsnede. Vermiljoen met arcering + het woord NOTAM. */
+const ntAt=(x,n)=>NOTAM.on&&NOTAM.st==='ok'?(NOTAM.vol||[]).filter(m=>ntRand(m,x,n)<=0):[];
 function ntBlock(g,x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalAlpha=.3;g.fillStyle='#ff9800';g.fillRect(x,y,w,h);g.globalAlpha=.8;g.strokeStyle='#ff9800';g.lineWidth=1;for(let k=-h;k<w;k+=6){g.beginPath();g.moveTo(x+k,y+h);g.lineTo(x+k+h,y);g.stroke();}g.restore();g.strokeStyle='#ff9800';g.lineWidth=1.6;g.strokeRect(x,y,w,h);}
 notamLoad();setInterval(()=>{if(NOTAM.on&&!document.hidden)notamLoad();},60*60e3);setInterval(()=>{/* schema's lopen door: opnieuw indelen, alleen in de kaart en alleen als er iets wisselt */if(!NOTAM.on||NOTAM.st!=='ok'||app.MODE==='fly'||document.hidden)return;if(ntSig()!==NOTAM.sig)notamBuild();},5*60e3);
 /* #139 Inloggen met EasyVFR (docs/EASYVFR-API.md; besluit Christian 19 dec: FAA voor iedereen, EasyVFR na eigen login). Alleen met ?easyvfr=1 tot de redirect geregistreerd is.
@@ -159,4 +169,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const g=$('g_notam'),d=document.createElement('p');d.id='ntSrcRow';d.className='note';const lg=document.querySelector('.lagen'),rw=g&&g.closest('.row');if(rw){if(lg)lg.before(rw,d);else rw.after(d);}ntPanel();$('btnPanel').addEventListener('click',()=>setTimeout(ntPanel,0));setInterval(()=>{if(!$('panel').classList.contains('hidden'))ntPanel();},1000);}
 evfrReturn();setInterval(()=>{if(EVFR.tok&&!document.hidden)evfrFetch();},30*60e3);
 
-return {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntBlock,EVFR,evfrLogout};}
+return {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntBlock,EVFR,evfrLogout};}
