@@ -72,13 +72,14 @@ const ntVers=()=>Date.now()-new Date(NOTAM.opg)<6*36e5;
 function ntStale(){return NOTAM.st==='ok'&&ntVers()?'':NOTAM.st==='laden'?'NOTAMs worden opgehaald…':`Geen actuele NOTAMs (${NOTAM.st==='oud'||NOTAM.st==='ok'?'laatst opgehaald '+aupHm(NOTAM.opg):'niet op te halen'}): check zelf de NOTAMs vóór vertrek.`;}
 function notamFor(f){if(!NOTAM.on)return '';if(NOTAM.st!=='ok')return ['TRA','TSA','R','D','P'].includes(f.layer)?' '+ntStale():'';const N=(NOTAM.by[f.ident]||[]).filter(ntNow).sort((a,b)=>a.van<b.van?-1:1);
   return N.length?`<span class="ntm">${N.slice(0,3).map(ntLine).join('<br>')}${N.length>3?`<br>+ ${N.length-3} NOTAM(s) meer`:''}<br><small>${ntSrc()}</small></span>`:'';}
-/* #180: status achter 'Let op' (briefing, sonde, vliegmelding). Volgorde: een NOTAM die geldt of binnen 7 dagen gaat gelden → het EAUP (gebieden die daarin horen) → 'geen NOTAM gevonden'. Onze lijst is niet volledig, dus altijd met ophaaltijd en 'check zelf'. Alleen op echte tijd kan iets 'nu' gelden. */
+/* #180: status achter 'Let op' (briefing, sonde, vliegmelding). Volgorde: een NOTAM die geldt of binnen 7 dagen gaat gelden → het EAUP (gebieden die daarin horen) → 'geen NOTAM bekend'. Onze lijst is niet volledig, dus altijd met ophaaltijd en 'check zelf'. Alleen op echte tijd kan iets 'nu' gelden. */
 const ntDag=iso=>iso==='PERM'?'nader order':aupHm(iso).replace(/ \d\d:\d\d UTC$/,''),ntKort=iso=>iso==='PERM'?'nader order':aupHm(iso).replace(' UTC','');
 /* #188: een CTR met een NOTAM die geldt of binnen 7 dagen ingaat. De CTR blijft altijd staan (nooit weghalen op basis van vrije tekst); wel erbij wie je roept als de toren niet antwoordt (de eenheid van de RMZ na sluitingstijd, ENR 2.1/2.2). */
 function ntCtr(f){if(!NOTAM.on||NOTAM.st!=='ok'||app.TIMEMODE!=='now')return null;const r=n=>(ntNu(n)?0:3)+(n.q[1]==='A'?0:n.q==='QFALC'?1:2),N=(f.ntN||[]).filter(ntNow).sort((a,b)=>r(a)-r(b)||new Date(a.van)-new Date(b.van));if(!N.length)return null;
   const n=N[0],nu=ntNu(n),z=AIPINFO[f.ident.replace(/\d+$/,'')+'RMZ'],w=f.opg?'CTR opgeschort: tot 1500 ft klasse G, daarboven C':n.q[1]==='A'?'deze CTR is gewijzigd':n.q==='QFALC'?'veld gesloten':'andere openingstijden';
   return {nu,t:`NOTAM ${esc(n.nr)} ${ntVal(n)?n.tot==='PERM'?'':'t/m '+ntDag(n.tot):'vanaf '+ntDag(n.van)}: ${w}${N.length>1?` (+${N.length-1})`:''}`.replace(' :',':'),u:nu&&z&&z.freq?` · geen antwoord van de toren? ${z.unit} ${z.freq}`:''};}
 /* #197 (issue 262): een NOTAM kan de hoogte van een gebied tijdelijk wijzigen. Het volume houdt de hoogte uit de AIP (tot nu toe altijd de ruimste, dus de veilige kant); de regel noemt die uit de NOTAM. */
+const ntOpg=()=>{const t=aupHm(NOTAM.opg);return new Date(NOTAM.opg).toISOString().slice(0,10)===new Date().toISOString().slice(0,10)?t.replace(/^\d+ \S+ /,''):t;};/* van vandaag: alleen de tijd */
 const ntHg=s=>esc(String(s).replace(/(\d)\s*FT\b/i,'$1 ft'));
 function ntStatus(f){if(f.opg&&f.layer==='RMZ'){/* #188 */const n=(f.ntN||[])[0];return n?{nu:true,t:`NOTAM ${esc(n.nr)} t/m ${ntDag(n.tot)}: CTR opgeschort, hier klasse G`,u:' · of de RMZ geldt staat er niet in: roep voor de zekerheid op'}:null;}if(f.layer==='CTR')return ntCtr(f);if(!/^EH/.test(f.ident)/* onze lijst is FIR EHAA: over een Belgisch gebied weten we niets */||!NOTAM.on||NOTAM.st!=='ok'||Date.now()-new Date(NOTAM.opg)>864e5)return null;
   const N=(NOTAM.by[f.ident]||[]).filter(ntNow).sort((a,b)=>new Date(a.van)-new Date(b.van)),echt=app.TIMEMODE==='now',nu=echt&&N.find(n=>ntVal(n)&&ntSched(n)!==false);
@@ -86,7 +87,7 @@ function ntStatus(f){if(f.opg&&f.layer==='RMZ'){/* #188 */const n=(f.ntN||[])[0]
   if(f.layer==='TRA'||f.layer==='TSA'){if(aupN(f)){if(!AUP.on||aupVal()!=='ok')return null;const P=AUP.by[f.ident];return {nu:false,t:P?`gepland (EAUP) ${[...new Set(P.map(p=>p.wef+'–'+p.til))].join(', ')} UTC`:`niet in het EAUP (${aupHm(AUP.opg)}), check zelf`};}}
   else if(f.layer==='R'&&/[A-Z]/.test(R_AIP[f.ident]||''))return null;/* kan ook via AUP/UUP actief zijn: dan zegt 'geen NOTAM' te weinig */
   if(!ntVers())return null;
-  return {nu:false,t:`Geen NOTAM gevonden (${aupHm(NOTAM.opg)}). Check zelf vóór vertrek.`/* tekst van Christian, 30 dec */};}
+  return {nu:false,t:`Geen NOTAM bekend (laatst gecheckt ${ntOpg()})`/* tekst van Christian, 30 dec: 'bekend', want onze lijst is niet volledig. 'Controleer altijd de AIP en NOTAMs' staat onder de sonde en in de briefing */};}
 zetNotam(ntStatus);
 function notamHere(x,n){if(!NOTAM.on)return '';if(NOTAM.st!=='ok')return `<div class="ntnote">${ntStale()}</div>`;
   const dicht=Object.keys(NOTAM.by).flatMap(id=>LAYERS.some(f=>f.ident===id&&f.active===false&&f.rings.some(r=>insideRing([x,n],r)))?NOTAM.by[id].filter(ntNow):[]);/* gebied dat volgens de AIP-tijden nu dicht is, staat niet in de lijst eronder; zijn NOTAMs dus hier */
