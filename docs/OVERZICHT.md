@@ -16,7 +16,7 @@
 ## Als eerste aan de beurt
 - **Bug: alle tijden rekenen in UTC**, tonen in Nederlandse tijd (#202)
 - **Bug: kleuren van gebieden lijken te veel op elkaar** (#206): je krijgt eerst plaatjes te zien
-- **Terlet hapert nog** (#198) en het scherm na een mislukte missie wordt opgeruimd (#208)
+- **Terlet hapert nog** (#198) en het scherm na een mislukte missie wordt opgeruimd (#208); de klaring in TRA/TSA-meldingen wordt rechtgezet (#209)
 - NOTAM's komen bijna elk uur binnen; soms weigert de FAA een ronde (#205)
 - **RT-toets** (#193): de rest naast de AIP en de syllabus, af vóór 1 feb
 - **Missies voor alle zes toestellen** (#176) en een helikopter die realistisch beweegt (#201)
@@ -26,6 +26,5 @@
 - **Delen van België en Duitsland** (#191, #192): eerst bronnen en regels uitzoeken, dan als eerste Niederrhein. Claude meldt wanneer het zover is
 
 ## Wacht op jou
-- **[Terlet-meting](https://luchtruim3d.nl/?fps=lab&missie=terlet)** op je A55: ±35 seconden vliegen en een schermafbeelding van de tabel
 - **Test met leerlingen**: papieren kaart naast de app, bij de workshop tijdens het winteronderhoud
 - Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
