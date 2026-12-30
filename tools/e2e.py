@@ -5736,6 +5736,26 @@ async def d_melding_open(a):  # 30 dec (testpoort p7l): met de uitleg open paste
     ok(n >= 10, f'te weinig CTR-meldingen: {n} van {len(ids)}'); ok(not uit, f'melding met uitleg open past niet of ligt over de tekst: {uit[:5]}')
 EXTRA_DET.append(('CTR-melding met uitleg open past (30 dec)', d_melding_open))
 
+CONTRAST = """()=>{const L=c=>{const [r,g,b]=c.slice(0,3).map(x=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b},P=c=>c.match(/[0-9.]+/g).map(Number),bg=e=>{let q=e,a=[];while(q){const c=P(getComputedStyle(q).backgroundColor);if(c.length<4||c[3]>0.05){a.push(c);if(c.length<4||c[3]>.95)break}q=q.parentElement}let r=a.pop()||[255,255,255];while(a.length){const t=a.pop(),k=t[3];r=[0,1,2].map(i=>t[i]*k+r[i]*(1-k))}return r},o=[];
+ for(const R of document.querySelectorAll('#banner,#info,#modal .box,#timePop,header,#loc,#rb,#rbTop,#panel')){if(!R.offsetHeight||getComputedStyle(R).visibility==='hidden')continue;const W=document.createTreeWalker(R,NodeFilter.SHOW_TEXT);while(W.nextNode()){const e=W.currentNode.parentElement,t=W.currentNode.data.trim();if(!t||!e.offsetParent&&getComputedStyle(e).position!=='fixed'||e.closest('button:disabled,.vh,option'))continue;const q=e.getBoundingClientRect();if(q.width<2||q.height<2)continue;let op=1;for(let z=e;z&&z!==document.body;z=z.parentElement)op*=+getComputedStyle(z).opacity;const b=bg(e),c=P(getComputedStyle(e).color),k=(c[3]??1)*op,f=[0,1,2].map(i=>c[i]*k+b[i]*(1-k)),x=L(f),y=L(b),r=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);if(r<4.5)o.push([R.id||R.className,t.slice(0,34),+r.toFixed(2)])}}
+ return [...new Map(o.map(z=>[z[1],z])).values()]}"""
+
+async def d_donker(a):  # 30 dec (Christian: 'heb je ook de donkere modus gecontroleerd?'). Klasse: tekst in de meldingen, de sonde, het startscherm en de balken haalt 4,5:1, in het licht en in het donker; iconen op een knop of kop 3:1. Nieuwe vaste kleuren vallen hier door de mand.
+    async def meet(waar):
+        for nacht in (False, True):
+            await a.ev("(n)=>document.body.classList.toggle('night',n)", nacht); await a.wait(120); r = await a.ev(CONTRAST); ok(not r, f"{waar}, {'donker' if nacht else 'licht'}: {r[:5]}")
+            i = await a.ev("""()=>{const L=c=>{const [r,g,b]=c.slice(0,3).map(x=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b},P=c=>c.match(/[0-9.]+/g).map(Number),o=[];for(const s of document.querySelectorAll('#banner svg.ic,#info svg.ic,#info .ptitle svg')){const q=s.getBoundingClientRect();if(q.width<8)continue;let e=s.parentElement,b=null;while(e){const c=P(getComputedStyle(e).backgroundColor);if(c.length<4||c[3]>.9){b=c;break}e=e.parentElement}if(!b)continue;const x=L(P(getComputedStyle(s).color)),y=L(b),r=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);if(r<3)o.push([(s.parentElement.textContent||'').trim().slice(0,24),+r.toFixed(2)])}return o}""")
+            ok(not i, f"icoon {waar}, {'donker' if nacht else 'licht'}: {i[:4]}")
+    await meet('startscherm'); await a.fly('motor'); await a.frames(2)
+    await a.ev("()=>{const v=window.__vfr;v.GOAL=null;v.MISSION=null;v.TASK='';v.SIM_HOLD=true;v.PAUSED=true;v.NOTAM.st='ok';v.NOTAM.opg=new Date().toISOString();const d=document.createElement('p');d.id='proef';d.textContent='proeftekst';d.style.cssText='color:#8a939c;background:#e3ebf7';document.getElementById('banner').append(d)}")
+    ok(any('proeftekst' in x[1] for x in await a.ev(CONTRAST)), 'de meting ziet slecht contrast niet'); await a.ev("()=>document.getElementById('proef').remove()")
+    for nm, js in (('CTR', "v.gebiedMeld(v.LAYERS.find(f=>f.ident==='EHVK'),'Over 3 km',{knop:true})"), ('P', "v.warnText(v.LAYERS.find(f=>f.ident==='EHP29'),'Over 3 km')"), ('TRA', "v.warnText(v.LAYERS.find(f=>f.ident==='EHTRA81'),'Over 3 km')"), ('terrein', "v.hgWarn(v.HG.find(h=>h.nm==='Nistelrode'))"),
+                   ('NOTAM', "v.ntMeld({nr:'Z0148/26',lo:'GND',hi:'2500FT AMSL',van:'2026-12-29T00:00:00Z',tot:'2027-01-01T02:00:00Z',sched:'MON-FRI 0700-1500',e:'AREA ACTIVATED FOR COUNTER-UAS ACTIVITIES. AREA PROHIBITED.'},'Je bent erin')")):
+        await a.ev("()=>{const v=window.__vfr;v.NOTICE=" + js + ";v.hudTick()}"); await meet('melding ' + nm)
+    await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.86,51.95);v.NOTICE='';v.setMode('map');Object.assign(v.PROBE,{x,n,user:true});v.showProbe();const m=document.querySelector('#info .more');if(m)m.click()}"); await a.wait(300); await meet('sonde'); await a.shot('donker_sonde')
+    await a.ev("()=>document.body.classList.remove('night')")
+EXTRA_DET.append(('contrast licht en donker (30 dec)', d_donker))
+
 async def d_ux_30dec(a):  # UX-ronde 30 dec (4 testers). Klassen: (1) de tip bij 'mislukt' raadt nooit iets aan wat niet kan (eronder bij een gebied vanaf de grond, erboven waar klasse A begint); (2) titel en ✕ van de sonde blijven in beeld als je scrolt; (3) het boekje is leesbaar op een donkere melding (≥ 4,5:1).
     await a.fly('motor'); await a.frames(3)
     r = await a.ev("""async()=>{const v=window.__vfr,o={tip:[],n:0},B=document.getElementById('banner'),fr=()=>new Promise(r=>requestAnimationFrame(r));v.kiesMissie({ac:'motor',id:v.MISSIONS.find(m=>m.ac==='motor').id});v.newTask();await fr();v.SIM_HOLD=true;
