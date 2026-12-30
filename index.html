@@ -265,7 +265,7 @@
   #modal .card .hd{display:flex;align-items:center;gap:10px}#modal .card .hd b{font-size:17px}
   #modal .ico{width:24px;height:24px;flex:none;color:#0072b2}#modal .card.day .ico{color:#5a4500}
   #modal .card small{display:block;color:#4f565e;font-size:13px;padding-left:34px}#modal #flySub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:calc(100% - 34px)}/* telt niet mee voor de breedte van het venster *//* #88: altijd één regel, met en zonder voortgang (WebKit 320 px brak 'Missies, elk met één leerdoel' af → startvenster verschoof, d_mission_list se) */
-  #modal .acrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:4px}
+  #modal .acrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
   #modal .acrow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 0;font-size:12px;border-radius:10px}#modal .acrow span{line-height:1.15;text-align:center}@media (max-width:380px){#modal .acrow{gap:4px}#modal .card.fly{padding-left:8px;padding-right:8px}}@media (min-width:560px) and (min-height:501px){#modal .acrow button{font-size:13.5px}}
   #modal .acico{width:34px;height:17px}
   #modal .more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -274,10 +274,10 @@
   @media (min-width:700px) and (min-height:560px){#modal .box{max-width:480px;width:100%}}
   @media (max-width:380px){#modal .box{padding:16px}#modal .more button{font-size:14px;gap:5px;padding:4px}#modal .more .ico{width:20px;height:20px}}
   /* 24 dec (#88b): op een klein staand scherm viel 'Begin hier' half onder de rand */
-  @media (max-width:380px) and (max-height:600px){#modal .lx{display:none}#modal .pick{gap:7px;margin:8px 0 7px}#modal .card{padding:8px 12px;gap:3px}#modal .card:not(.fly) small{padding-left:0;font-size:12px}#modal .box{padding:12px 16px}#modal h2{margin:0 0 6px}#modal .acrow{margin-top:9px}/* anders ligt Motor over het tikvlak van 0/34 */#modal .acrow button{min-height:48px}}
+  @media (max-width:380px) and (max-height:600px){#modal .lx{display:none}#modal .pick{gap:7px;margin:8px 0 7px}#modal .card{padding:8px 12px;gap:3px}#modal .card:not(.fly) small{padding-left:0;font-size:12px}#modal .box{padding:12px 16px}#modal h2{margin:0 0 6px}#modal .acrow{margin-top:9px}/* anders ligt Motor over het tikvlak van 0/34 */#modal .acrow button{min-height:44px;padding:3px 0}}
   /* liggend (telefoon): drie gelijke kolommen, koppen op één lijn, toestellen onder elkaar */
   @media (orientation:landscape) and (max-height:500px){#modal{padding:8px}#modal .box{max-width:760px;width:100%;padding:12px 16px;max-height:100%;overflow:auto}#modal h2{display:none}
-    #modal .disc{margin:0;padding:5px 10px;font-size:13px}#modal .pick{grid-template-columns:1fr 1.7fr 1fr;gap:8px;margin:8px 0}
+    #modal .disc{margin:0;padding:5px 10px;font-size:13px}#modal:not(.acOnly) .box{max-width:620px!important}#modal .pick{grid-template-columns:1fr 2.1fr 1fr;gap:8px;margin:8px 0}
     #modal .card{justify-content:flex-start;padding:8px 10px;gap:4px}#modal .card .hd{flex-direction:column;gap:2px;text-align:center}#modal .lx{display:none}#modal .card small{margin-top:2px}#modal .ico{width:22px;height:22px}#modal .card .hd b{font-size:15.5px}
     #modal .card small{padding-left:0;text-align:center;font-size:12.5px}#modal .card.fly #flySub{display:none}
     #modal .acrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:0}#modal .acrow button{min-height:52px;gap:3px;font-size:12px}
@@ -390,15 +390,15 @@
 "app/notam":"./js/notam.js?v=94aa9d27",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=28020a63",
-"app/gebied":"./js/gebied.js?v=31afb356",
+"app/gebied":"./js/gebied.js?v=a930a805",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
 "app/iconen":"./js/iconen.js?v=c6947d4a",
-"app/vlucht":"./js/vlucht.js?v=18133d5e",
+"app/vlucht":"./js/vlucht.js?v=e6d1b3cd",
 "app/grondglsl":"./js/grondglsl.js?v=cf09ea2c",
 "app/vormen":"./js/vormen.js?v=76d047cd",
-"app/toestellen":"./js/toestellen.js?v=ebff8b72",
+"app/toestellen":"./js/toestellen.js?v=13512e46",
 "app/relief":"./js/relief.js?v=5b7d3848",
 "app/bos":"./js/bos.js?v=02a7bf88",
 "app/grond":"./js/grond.js?v=7fad17f1",
@@ -411,7 +411,7 @@
 "app/pdf":"./js/pdf.js?v=6c5ca6d2",
 "app/aiplink":"./js/aiplink.js?v=8f855e35",
 "app/doorsnede":"./js/doorsnede.js?v=a34cfe4e",
-"app/route":"./js/route.js?v=da9919e0",
+"app/route":"./js/route.js?v=f18d164b",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
 "app/meldingen":"./js/meldingen.js?v=3120e599",
 "app/sonde":"./js/sonde.js?v=64ee54b1",
@@ -512,7 +512,7 @@
   <div class="pick">
     <button class="card" data-ac="map"><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><b>Kaart</b></span><small>Tik op de grond: wat hangt erboven?</small></button>
     <div class="card fly"><button id="acClose" aria-label="Sluiten">✕</button><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4 11l8-2 8 2M9 20l3-1 3 1"/></svg><b>Vliegen</b></span><small id="flySub">Missies</small>
-      <div class="acrow" role="group" aria-label="Vliegen: kies je toestel"><button data-ac="glider"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg><span>Zweef</span></button><button data-ac="motor"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg><span>Motor</span></button><button data-ac="balloon"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><ellipse cx="20" cy="7.5" rx="6.5" ry="7" fill="currentColor"/><path d="M16 13l2.5 3.5h3L24 13" stroke="currentColor" fill="none"/><rect x="18" y="16.5" width="4" height="3" fill="currentColor"/></svg><span>Ballon</span></button><button data-ac="para"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M5 8Q20 -4 35 8Q20 2 5 8z" fill="currentColor"/><path d="M7 7L19 16M20 4V15M33 7L21 16" stroke="currentColor" fill="none"/><circle cx="20" cy="17" r="2.4" fill="currentColor"/></svg><span>Para&shy;glider</span></button><button data-ac="delta"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 12L20 3L38 12Q29 9 20 10Q11 9 2 12z" fill="currentColor"/><path d="M20 8L14 17H26z" stroke="currentColor" fill="none"/><path d="M15 14H27" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Delta</span></button><button data-ac="heli"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M3 3H37" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 3V7" stroke="currentColor" stroke-width="1.8"/><path d="M12 11Q12 6.5 19 6.5H22L36 9V10.5L25 12.5Q23 15.5 19 15.5H16Q12 15.5 12 11z" fill="currentColor"/><path d="M36 6V13M11 18.5H27M15 15V18.5M22 15V18.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg><span>Heli&shy;kopter</span></button></div></div>
+      <div class="acrow" role="group" aria-label="Vliegen: kies je toestel"><button data-ac="glider"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg><span>Zweef</span></button><button data-ac="motor"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg><span>Motor</span></button><button data-ac="balloon"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><ellipse cx="20" cy="7.5" rx="6.5" ry="7" fill="currentColor"/><path d="M16 13l2.5 3.5h3L24 13" stroke="currentColor" fill="none"/><rect x="18" y="16.5" width="4" height="3" fill="currentColor"/></svg><span>Ballon</span></button><button data-ac="para"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M5 8Q20 -4 35 8Q20 2 5 8z" fill="currentColor"/><path d="M7 7L19 16M20 4V15M33 7L21 16" stroke="currentColor" fill="none"/><circle cx="20" cy="17" r="2.4" fill="currentColor"/></svg><span>Paraglider</span></button><button data-ac="ulv"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M4 6H36" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="10.5" r="4" fill="currentColor"/><path d="M20 13L12 17M20 13L28 17M20 1.5V6" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="12" cy="17.5" r="1.7" fill="currentColor"/><circle cx="28" cy="17.5" r="1.7" fill="currentColor"/></svg><span>ULV</span></button><button data-ac="heli"><svg class="acico" viewBox="0 0 40 20" aria-hidden="true"><path d="M3 3H37" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 3V7" stroke="currentColor" stroke-width="1.8"/><path d="M12 11Q12 6.5 19 6.5H22L36 9V10.5L25 12.5Q23 15.5 19 15.5H16Q12 15.5 12 11z" fill="currentColor"/><path d="M36 6V13M11 18.5H27M15 15V18.5M22 15V18.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg><span>Helikopter</span></button></div></div>
     <button class="card day" data-tile="day"><span class="hd"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Uitdaging<span class="lx"> van vandaag</span></b></span><small id="dayTxt">Voor iedereen dezelfde</small></button>
   </div>
   <div class="more"><button data-tile="tour"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg><span>Rondleiding</span></button><button data-tile="quiz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/></svg><span>Waar ben ik?</span></button></div>
@@ -539,7 +539,7 @@ import {gebiedRijen,VFR_TA,vfrLvl,fmtAlt,kern,rtButton,laagDoe,betekenis,laagNaa
 import {maakGebaren} from 'app/gebaren';
 import {ico,lijn,klik,zetMuis} from 'app/iconen';
 if(!matchMedia('(pointer:coarse)').matches)zetMuis(true);/* #175: op een laptop 'klik', op een telefoon 'tik' */
-import {AC,KIST,SCHERM,zonderMotor,zetKist,TEMPOS,WIND,zetWind,windAt,windKt,grondkoers,stuurStap,neusStap,hoogteStap,plaatsStap,driftStep,BAL_TAU,balLag,balloonStep,keerRuimte} from 'app/vlucht';
+import {AC,KIST,SCHERM,zonderMotor,alleenDag,zetKist,TEMPOS,WIND,zetWind,windAt,windKt,grondkoers,stuurStap,neusStap,hoogteStap,plaatsStap,driftStep,BAL_TAU,balLag,balloonStep,keerRuimte} from 'app/vlucht';
 import {TREE_LOD} from 'app/grondglsl';
 import {mergeStatic,flattenGroup,vcGeo,OB_VORM,LM,LM_EDGE,bridgeGroup,brugSoort,lineDist2} from 'app/vormen';
 import {maakToestellen,maakSombrero} from 'app/toestellen';
@@ -1208,7 +1208,7 @@ let TIMEMODE=(E2E&&(/[?&]t=(wkday|weekend)/.exec(location.search)||[])[1])||'now
 let CUSTOM={dow:6,min:14*60};
 
 /* #49b (5 dec): ballon ook alleen binnen de UDP: nacht-VFR mag alleen voor vliegtuigen, helikopters, luchtschepen en TMG's (AIP ENR 1.2 §1.2, AIRAC 12-2026); afgeleid, vereenvoudigd */
-const udpOnly=()=>ACTYPE==='glider'||ACTYPE==='balloon'||zonderMotor(),UDP_SUB={para:'Paragliden alleen tussen zon op −15 min en zon onder +15 min: nacht-VFR is er niet voor schermen (afgeleid uit AIP ENR 1.2 §1.2, GEN 2.7)',delta:'Deltavliegen alleen tussen zon op −15 min en zon onder +15 min: nacht-VFR is er niet voor deltavliegers (afgeleid uit AIP ENR 1.2 §1.2, GEN 2.7)',glider:'Zweefvliegen alleen tussen zon op −15 min en zon onder +15 min (AIP ENR 1.2, GEN 2.7)',balloon:'Ballonvaren alleen tussen zon op −15 min en zon onder +15 min: nacht-VFR is er niet voor ballonnen (afgeleid uit AIP ENR 1.2 §1.2, GEN 2.7)'};
+const udpOnly=()=>ACTYPE==='glider'||ACTYPE==='balloon'||alleenDag(),UDP_SUB={para:'Paragliden alleen tussen zon op −15 min en zon onder +15 min: nacht-VFR is er niet voor schermen (afgeleid uit AIP ENR 1.2 §1.2, GEN 2.7)',ulv:'ULV-vliegen alleen tussen zon op −15 min en zon onder +15 min (AIP ENR 1.2 §3.1, GEN 2.7)',glider:'Zweefvliegen alleen tussen zon op −15 min en zon onder +15 min (AIP ENR 1.2, GEN 2.7)',balloon:'Ballonvaren alleen tussen zon op −15 min en zon onder +15 min: nacht-VFR is er niet voor ballonnen (afgeleid uit AIP ENR 1.2 §1.2, GEN 2.7)'};
 function appTijd(){if(TIMEMODE==='custom')return {dow:CUSTOM.dow,min:CUSTOM.min,hol:CUSTOM.hol?'feestdag':'',label:DAYS[CUSTOM.dow]+' '+hm(CUSTOM.min)+(CUSTOM.hol?' feestdag':'')};
   if(TIMEMODE==='wkday')return {dow:2,min:10*60,label:'di 10:00'};
   if(TIMEMODE==='weekend')return {dow:6,min:14*60,label:'za 14:00'};
@@ -1258,7 +1258,7 @@ const LMS=OSM.filter(r=>r[0]==='L').map(([t,nm,lo,la])=>{const [x,n]=proj(+lo,+l
 function nearRoad(x,n){let best=null,bd=1e9;for(const r of ROADS)for(let i=1;i<r.pts.length;i++){const d=segDist([x,n],r.pts[i-1],r.pts[i]);if(d<bd){bd=d;best=r.ref;}}return bd<.8?best:null;}
 
 // ---------- toestellen ----------
-const SVG={para:'<svg viewBox="0 0 40 20" width="26" height="13"><path d="M5 8Q20 -4 35 8Q20 2 5 8z" fill="currentColor"/><path d="M7 7L19 16M20 4V15M33 7L21 16" stroke="currentColor" fill="none"/><circle cx="20" cy="17" r="2.4" fill="currentColor"/></svg>',delta:'<svg viewBox="0 0 40 20" width="26" height="13"><path d="M2 12L20 3L38 12Q29 9 20 10Q11 9 2 12z" fill="currentColor"/><path d="M20 8L14 17H26z" stroke="currentColor" fill="none"/><path d="M15 14H27" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',heli:'<svg viewBox="0 0 40 20" width="26" height="13"><path d="M3 3H37" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 3V7" stroke="currentColor" stroke-width="1.8"/><path d="M12 11Q12 6.5 19 6.5H22L36 9V10.5L25 12.5Q23 15.5 19 15.5H16Q12 15.5 12 11z" fill="currentColor"/><path d="M36 6V13M11 18.5H27M15 15V18.5M22 15V18.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>',
+const SVG={para:'<svg viewBox="0 0 40 20" width="26" height="13"><path d="M5 8Q20 -4 35 8Q20 2 5 8z" fill="currentColor"/><path d="M7 7L19 16M20 4V15M33 7L21 16" stroke="currentColor" fill="none"/><circle cx="20" cy="17" r="2.4" fill="currentColor"/></svg>',ulv:'<svg viewBox="0 0 40 20" width="26" height="13"><path d="M4 6H36" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="10.5" r="4" fill="currentColor"/><path d="M20 13L12 17M20 13L28 17M20 1.5V6" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="12" cy="17.5" r="1.7" fill="currentColor"/><circle cx="28" cy="17.5" r="1.7" fill="currentColor"/></svg>',heli:'<svg viewBox="0 0 40 20" width="26" height="13"><path d="M3 3H37" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 3V7" stroke="currentColor" stroke-width="1.8"/><path d="M12 11Q12 6.5 19 6.5H22L36 9V10.5L25 12.5Q23 15.5 19 15.5H16Q12 15.5 12 11z" fill="currentColor"/><path d="M36 6V13M11 18.5H27M15 15V18.5M22 15V18.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>',
   glider:'<svg viewBox="0 0 40 20" width="26" height="13"><path d="M2 9h36v2H2zM18 4h4v13h-4zM14 16h12v2H14z" fill="currentColor"/></svg>',
   motor:'<svg viewBox="0 0 40 20" width="26" height="13"><path d="M5 7h30v2.5H5zM17 3h6v14h-6zM13 15h14v2.5H13zM19 1h2v3h-2z" fill="currentColor"/></svg>',
   balloon:'<svg viewBox="0 0 20 26" width="15" height="20"><ellipse cx="10" cy="9" rx="8" ry="9" fill="currentColor"/><path d="M5 16l3 5h4l3-5" stroke="currentColor" fill="none"/><rect x="7.5" y="21" width="5" height="4" fill="currentColor"/></svg>'};
@@ -1617,14 +1617,14 @@ const {pgImport}=maakVoortgang(APP);
 const {GEN,genPool,lineAreas,genReg,genTrack,genHow,genNear,genIsCall,genIsWind,windIn,genIsGang,genWall,ringD,genMarge,genGang,genMission,genDay,GEN_RUN,GEN_WAIT,genAsync}=maakGenerator(APP);
 const {startGet,startSet,isNieuw,evStap,evPlek,evStart,evTaak,evTick,randomStart}=maakEersteVlucht(APP);
 // ---------- RT-blok: klaring aanvragen (suggestie Dinant, VCZ; Christian: ATC weigert vaak) ----------
-const CALLSIGN='PH-ABC',ACNAME={para:'paraglider',delta:'hang glider',heli:'helicopter',glider:'glider',motor:'Cessna 172',balloon:'balloon'};
+const CALLSIGN='PH-ABC',ACNAME={para:'paraglider',ulv:'microlight',heli:'helicopter',glider:'glider',motor:'Cessna 172',balloon:'balloon'};
 function posEN(x,n){let b=null,bd=1e9;for(const c of [...CITYXY,...TOWNXY]){if(c.nm==='Lommel')continue;const d=Math.hypot(c.x-x,c.n-n);if(d<bd){bd=d;b=c;}}
   if(bd<1.5)return 'overhead '+b.nm;const br=(Math.atan2(x-b.x,n-b.n)*180/Math.PI+360)%360;return Math.max(1,Math.round(bd/1.852))+' NM '+['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(br/45)%8]+' of '+b.nm;}
 // 24 nov (Evoluon-bug): klaring aanvragen moet kunnen zolang je een klaringsgebied nadert of erin zit, niet alleen bij de eerste melding
 /* 11 dec (CI, missie Twente 'dismiss'): na een weggetikte RMZ-melding was er geen oproepknop meer → wel voor een actieve RMZ op de koers, net als klaring */const clrBtn=(f,lbl)=>!RELAX&&f&&(needsClr(f)||rmzLive(f))&&!VFR_BAN(f)&&!cleared(f)&&AIPINFO[f.ident]&&AIPINFO[f.ident].freq?` <button class="nt mini" data-rt="open:${f.ident}" aria-label="${f.layer==='RMZ'?'Oproepen':'Klaring aanvragen'} bij ${unitS(AIPINFO[f.ident].unit)} ${AIPINFO[f.ident].freq}">📻 ${lbl||'Klaring'}</button>`:'';
 
 /* Christian 5 dec ('overprikkeld'): AIP ENR 1.2 §4: zweefvliegtuigen zijn vrijgesteld van de TMZ Schiphol Area → geen melding, tag of squawk voor zweef (sonde en routebriefing noemen de vrijstelling) */
-const TMZ_FREE=f=>!!f&&f.layer==='TMZ'&&f.ident==='EHAMTMZ'&&(ACTYPE==='glider'||!!SCHERM);
+const TMZ_FREE=f=>!!f&&f.layer==='TMZ'&&f.ident==='EHAMTMZ'&&(ACTYPE==='glider'||zonderMotor());
 /* #93 (testpanel 6 dec): de knoppen aan het eind van een melding in één rij die onderaan de (scrollende) banner blijft staan; de tekst scrollt erachter */
 function ntRow(h){let ml='';if(matchMedia('(max-width:380px),(max-height:500px)').matches)h=h.replace(/\s*·\s*<button class="mllink"[^>]*>[^<]*<\/button>/,m=>{ml=m.replace(/^\s*·\s*/,'');return '';});/* smal/liggend: 'overzicht ›' mee in de rij */
   return h.replace(/((?:\s*<button class="nt[^"]*"[^>]*>[^<]*<\/button>)+)\s*$/,(m,b)=>'<span class="ntrow">'+b+(ml?' '+ml:'')+'</span>');}
@@ -1691,7 +1691,7 @@ const startHdg=(st,ac)=>ac==='balloon'?Math.round((windAt(st.alt).from+180)%360)
 /* #176: het scherm geldt alleen tijdens het vliegen (VLIEG_KIST) en in de routeplanner; op de kaart gelden de gewone grenzen */
 var VLIEG_KIST='';function zetScherm(k){if(SCHERM===(k||''))return;zetKist(k);applyTime();}
 /* #176: een scherm vliegt voorlopig vrij rond (missies later). Start vlak bij een veld voor schermvliegen uit ENR 5.5, in vrij luchtruim */
-function schermStart(k){const V=k==='heli'?FIELDS.filter(q=>!q[4]&&!F_MIL.includes(q[0])).map(([,nm,lo,la])=>{const [x,n]=proj(lo,la);return {x,n,nm};}):HG.filter(h=>h.typ==='hg');for(let t=0;t<400&&V.length;t++){const h=V[Math.floor(Math.random()*V.length)],b=Math.random()*2*Math.PI,x=h.x+Math.sin(b)*3.5,n=h.n+Math.cos(b)*3.5;if(misFree(x,n,1000))return {x,n,alt:1000,hdg:Math.round((b*180/Math.PI+360)%360),veld:h.nm};}return {...START,alt:1000};}
+function schermStart(k){const V=k==='heli'?FIELDS.filter(q=>!q[4]&&!F_MIL.includes(q[0])).map(([,nm,lo,la])=>{const [x,n]=proj(lo,la);return {x,n,nm};}):HG.filter(h=>h.typ===(k==='ulv'?'ulm':'hg'));for(let t=0;t<400&&V.length;t++){const h=V[Math.floor(Math.random()*V.length)],b=Math.random()*2*Math.PI,x=h.x+Math.sin(b)*3.5,n=h.n+Math.cos(b)*3.5;if(misFree(x,n,1000))return {x,n,alt:1000,hdg:Math.round((b*180/Math.PI+360)%360),veld:h.nm};}return {...START,alt:1000};}
 function schermTask(st){if(EV)EV=null;MISSION=null;GOAL=null;misTimeOff();zetWind(null);TASK='';return `<b>Vrij vliegen</b>${st.veld?`, vlak bij ${st.veld}`:''}. Kijk wat er boven en om je heen hangt.`;}
 function newTask(){const st=SCHERM?schermStart(SCHERM):randomStart(ACTYPE);if(SCHERM)NOTICE=schermTask(st);if(st.pending){TASK='';GOAL=null;PAUSED=true;NOTICE=GEN_WAIT;hudTick();return;}if(TILT)TILT.hist=[];/* geen koers/hoogte van de vorige opdracht terugzetten */Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:startHdg(st,ACTYPE),bank:0,pitch:0,vs:0,heat:0});ST0=[st.x,st.n];/* #161 */WARNED.clear();FAILS.clear();CLR.clear();REFUSED.clear();REFW.clear();
   TASK=st.task||'';GOAL=st.task?{...LASTGOAL}:null;PAUSED=true;NOTICE=(SCHERM?NOTICE+'<br>':st.task?`🎯 ${st.task}<br>`:'')+'<small>▶ = start</small>';chase(0,true);hudTick();}
@@ -2217,7 +2217,7 @@ Object.defineProperties(window.__vfr,Object.getOwnPropertyDescriptors({lesResult
 if(new URLSearchParams(location.search).get('missie')==='eerste'){const go=()=>{if(GATE&&GATE.on){setTimeout(go,200);return;}CHOICE='ev';document.querySelector('#modal .acrow [data-ac=motor]').click();};setTimeout(go,300);}/* ?missie=eerste: de Eerste vlucht (#88b) */
 /* ?missie=<id>: meteen naar deze missie, ook als hij nog op slot zit (voor een preview of een instructeur) */
 {const m=MISSIONS.find(q=>q.id===new URLSearchParams(location.search).get('missie'));if(m){const go=()=>{if(GATE&&GATE.on){setTimeout(go,200);return;}PLAY_REQ={ac:m.ac,id:m.id};CHOICE='mis';PROBE.user=false;document.querySelector(`#modal .acrow [data-ac=${m.ac}]`).click();};setTimeout(go,300);}}
-Object.defineProperty(window.__vfr,'SCHERM',{get(){return SCHERM}});window.__vfr.failVrij=()=>{FAIL_SHOWN=false;};Object.assign(window.__vfr,{ntMeld,ntKern,LICHT,brugSoort,bridgeGroup,TILE_BR,KIST,TMZ_PARA,TMZ_FREE,AC,OB,startLoop,evTaak,kiesMissie(q){PLAY_REQ=q},obDist,obNear,obAhead,posRT,hgR,rbSuggest,rbLvlOk,openChooser,lagen,laagDoe,freeStop,planNo,CLRF,status,aupMark,rtAdvice,evStart,evPlek,startGet,isNieuw,genIsWind,windIn,grond,turnNeed,sim,windKt,noGo,R_AIP,rNu,rTxt,gndFt,rbFree,short,genIsGang,genGang,genWall,ringD,genMarge,udpNow,genIsCall,atMisTime,misScore,rmzLive,rtPlan,FIELDS,insideRing});/* alleen voor de tests (#41, #42, #161) */
+Object.defineProperty(window.__vfr,'SCHERM',{get(){return SCHERM}});window.__vfr.failVrij=()=>{FAIL_SHOWN=false;};Object.assign(window.__vfr,{ntMeld,ntKern,LICHT,brugSoort,bridgeGroup,TILE_BR,KIST,alleenDag,models,TMZ_PARA,TMZ_FREE,AC,OB,startLoop,evTaak,kiesMissie(q){PLAY_REQ=q},obDist,obNear,obAhead,posRT,hgR,rbSuggest,rbLvlOk,openChooser,lagen,laagDoe,freeStop,planNo,CLRF,status,aupMark,rtAdvice,evStart,evPlek,startGet,isNieuw,genIsWind,windIn,grond,turnNeed,sim,windKt,noGo,R_AIP,rNu,rTxt,gndFt,rbFree,short,genIsGang,genGang,genWall,ringD,genMarge,udpNow,genIsCall,atMisTime,misScore,rmzLive,rtPlan,FIELDS,insideRing});/* alleen voor de tests (#41, #42, #161) */
 Object.defineProperty(window.__vfr,'EV',{get:()=>EV});
 /* #39 (akkoord Christian 26 dec): cookieloze teller. Eén keer per keer openen een telplaatje van GoatCounter, alleen op de echte site. Bewust niet hun script: geen vreemde code, geen verwijzer, geen schermmaat, en een vast pad (een route- of leslink gaat dus nooit mee). 'Niet volgen' of GPC aan = niet tellen. Privacytekst: over.html; vangnet: d_teller */
 if(/^(www\.)?luchtruim3d\.nl$/.test(location.hostname)&&navigator.doNotTrack!=='1'&&!navigator.globalPrivacyControl)setTimeout(()=>{const i=new Image();i.referrerPolicy='no-referrer';i.src='https://luchtruim3d.goatcounter.com/count?p=/&rnd='+Math.random().toString(36).slice(2,8);},3000);

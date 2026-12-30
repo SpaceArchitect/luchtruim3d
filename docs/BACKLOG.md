@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #201**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #202**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -12,7 +12,7 @@
 - **#187** · 2 SP · **Schone code, elke sessie** — nagaan of er dode code is of iets te refactoren valt dat echt iets oplevert (minder dubbel, sneller, makkelijker te testen). Niet refactoren of verwijderen om het verwijderen. Grootte van `index.html` in LOG als er iets verandert. Vangnet: suite groen. (Christian 28 en 30 dec)
 
 ## Top 5 nu
-1. **#193** RT-toets, af vóór 1 feb · 2. **#198** Terlet hapert · 3. **#176** paraglider, delta, helikopter: rest · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
+1. **#193** RT-toets, af vóór 1 feb · 2. **#198** Terlet hapert · 3. **#176** missies voor alle zes, en **#201** helikopter · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -38,7 +38,8 @@
 - **#200** · 3 SP · **UX-rondes 30 dec: rest** — kleinste iPhone: route-uitslag toont geen aantal gevaren en klaringen, 'Vliegen' is alleen een icoon. Liggend: CTR-waarschuwing van de route buiten beeld, uitgeklapte sonde 78% van de hoogte. Knop in de regel vooruit is 26 px en zegt niet 'Vraag klaring'. Sondepin dekt een label af. Vangnet: d_ux_30dec, d_kleur_vast. (UX-rondes 30 dec)
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#174** · 1 SP · **VFR-routes: echte knikken in de lijn** — 48 routes van 9 velden gebouwd; de app tekent tussen meldpunten een rechte lijn, in het echt volg je spoor, weg of kanaal. Eerst kijken of dat voor een leerling uitmaakt. (Christian 26 dec)
-- **#176** · 2 SP · **Paraglider, delta en helikopter: rest** — vrij vliegen en de routeplanner zijn gebouwd, met de TMZ-ondergrens uit ENR 2.2. Open: een eerste missie, stilhangen met de helikopter, bij Motor vermelden dat een ULV niet buiten de UDP mag (ENR 1.2 §3.1a), en de Nederlandse regels buiten de AIP (hoogte, afstand; wetten.overheid.nl is vanuit de cloud niet bereikbaar). Vangnet: d_scherm, d_scherm_route, aip_check. (Christian 26 en 30 dec)
+- **#176** · 6 SP · **Missies voor alle zes toestellen** — paraglider, ULV en helikopter vliegen nu alleen vrij rond. Elk toestel krijgt missies van makkelijk naar moeilijk, met één leerdoel per missie dat bij zijn eigen regel past: paraglider de hogere TMZ-ondergrens (ENR 2.2), ULV vóór het einde van de UDP binnen zijn (ENR 1.2 §3.1a), helikopter de klaring (na #201). Ook oefenvluchten. Vangnet: elke missie uitvliegen (d_missions_flown), d_scherm. (Christian 30 dec)
+- **#201** · 3 SP · **Helikopter beweegt realistisch** — nu vliegt hij als een motorvliegtuig. Geen Hover-knop (Christian). Voorstel: pijlen of kantelen = stick (neus omlaag is versnellen, neus omhoog is afremmen tot stilhangen; stilstaand draai je om je as, in vaart maak je een bocht), en een schuif links voor de hoogte, zoals de collective. Geleidelijk, met wat uitdrijven. Eerst laten zien; telefoontest door Christian vóór live. Vangnet: nog te schrijven. (Christian 30 dec)
 - **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Herkenningspunten reiken er 8 km: Christians oordeel (de looping is goed, 27 dec). Vangnet: d_vlieg_tekst. (spelers 24 dec)
 - **#81** · 1 SP · **Beginbeeld van de kaart is druk** — 2 van 4 spelers noemden het een kluwen of wirwar. Eerst varianten naast elkaar (UX-TESTEN), bv. hoger luchtruim bij de start alleen als omtrek. Vangnet: d_label_budget. (speelronde 26 dec)
 

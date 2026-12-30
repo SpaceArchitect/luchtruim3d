@@ -10,11 +10,12 @@
 - Terug naar de vorige versie kan met `release/2026-12-30`
 
 ## Klaar om te bekijken
-- **Tweede pakket**: nieuwe bruggen, paraglider, delta en helikopter, kortere meldingen, rustiger liggend scherm, nieuw tijdmenu, vaste kleuren (oranje als een stoplicht) en een magenta doel. Gaat live na jouw ja
+- **Tweede pakket**: nieuwe bruggen, paraglider, ULV en helikopter, kortere meldingen, rustiger liggend scherm, nieuw tijdmenu, vaste kleuren (oranje als een stoplicht) en een magenta doel. Gaat live na jouw ja
 
 ## Als eerste aan de beurt
 - Controleren of de NOTAM's echt elk uur binnenkomen
 - **RT-toets** (#193): de rest naast de AIP en de syllabus, af vóór 1 feb
+- **Missies voor alle zes toestellen** (#176) en een helikopter die realistisch beweegt (#201)
 - **Terlet** (#198): nog schokkerig
 
 ## Later, als Nederland af is

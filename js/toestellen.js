@@ -98,12 +98,12 @@ function basket(k,w,h,y,wick,rim,flat){k.add(new THREE.BoxGeometry(w,h,w).transl
   k.add(wing([[-.275,.29,.8,.055,.1],[0,.29,.775,.095,.11],[.275,.29,.8,.055,.1]],PROF.thin),WHITE);
   k.add(blob(-1.255,.115,-.16,.012,.01,.018,6,4),RED).add(blob(1.255,.115,-.16,.012,.01,.018,6,4),GRN);
   return cg25(k.build(),-.27,.2);})());
- models.motor=mk((()=>{/* huidige indeling verfijnd: afgeronde romp (geen kist), ramen en sierlijn in de huid, profielvleugel met ronde tip, wielkappen, 2 bladen in de schijf */
+ const motor=KL=>{/* huidige indeling verfijnd: afgeronde romp (geen kist), ramen en sierlijn in de huid, profielvleugel met ronde tip, wielkappen, 2 bladen in de schijf */
   const k=new Kit(false);
   const S=[[-.405,-.005,.05,.05,.05],[-.37,0,.085,.085,.09],[-.31,.01,.1,.105,.11],[-.2,.02,.104,.115,.115],[-.02,.02,.104,.115,.11],[.12,.03,.085,.09,.08],[.35,.045,.05,.055,.045],[.6,.055,.028,.035,.025],[.74,.06,.006,.012,.006]];
-  k.add(loft(S,16,2.6),byQuad(16,S.length,(i,j)=>{if(i===2&&[0,1,2,13,14,15].includes(j))return GLASS;if(i===3&&[2,3,12,13].includes(j))return GLASS;if(i>=1&&i<=6&&(j===4||j===11))return BLUE;},WHITE));
+  k.add(loft(S,16,2.6),byQuad(16,S.length,(i,j)=>{if(i===2&&[0,1,2,13,14,15].includes(j))return GLASS;if(i===3&&[2,3,12,13].includes(j))return GLASS;if(i>=1&&i<=6&&(j===4||j===11))return KL;},WHITE));
   const st=[[-.85,.15,-.235,.2,.13],[-.8,.15,-.25,.25,.15],[-.6,.15,-.25,.26,.15],[0,.15,-.25,.26,.15],[.6,.15,-.25,.26,.15],[.8,.15,-.25,.25,.15],[.85,.15,-.235,.2,.13]];
-  k.add(wing(st,PROF.smooth),WHITE);
+  k.add(wing(st,PROF.smooth),x=>KL!==BLUE&&Math.abs(x)>.55?KL:WHITE);
   for(const s of [-1,1])k.add(rod([s*.09,-.06,-.1],[s*.5,.14,-.14],.008,5),GREY);
   k.add(fin([[.06,0,.47,.3,.1],[.12,0,.55,.22,.1],[.31,0,.64,.12,.1]],PROF.thin),WHITE);
   k.add(wing([[-.31,.06,.62,.1,.1],[0,.06,.6,.15,.11],[.31,.06,.62,.1,.1]],PROF.thin),WHITE);
@@ -112,24 +112,21 @@ function basket(k,w,h,y,wick,rim,flat){k.add(new THREE.BoxGeometry(w,h,w).transl
   for(const s of [-1,1])k.add(rod([s*.06,-.1,0],[s*.17,-.18,0],.01,5),GREY).add(wheel(s*.17,-.2,0,.04,.03),BLK).add(blob(s*.17,-.195,0,.026,.045,.07,8,5),WHITE);
   for(const s of [-1,1]){const b=new THREE.BoxGeometry(.016,.21,.004);b.translate(0,s*.105,-.41);k.add(b,0x3a3f46);}
   k.add(blob(-.855,.15,-.13,.01,.012,.02,6,4),RED).add(blob(.855,.15,-.13,.01,.012,.02,6,4),GRN);
-  const g=k.build();g.add(propDisc(-.41,.22,24));return cg25(g,-.25,.26);})());
- /* #176: paraglider: 11 banen in een boog, lijnen naar de piloot. Delta: pijlvleugel met kielbuis en stuurbeugel, de piloot ligt */
+  const g=k.build();g.add(propDisc(-.41,.22,24));return cg25(g,-.25,.26);};
+ models.motor=mk(motor(BLUE));models.ulv=mk(motor(0x7ab800));models.ulv.scale.multiplyScalar(.82);/* ULV: zelfde bouw, kleiner en limegroen */
+ /* #176: paraglider: 11 banen in een boog, lijnen naar de piloot. */
  const scherm=()=>{const k=new Kit(false),n=11,R=.62,hoek=1.02,kl=[0x0072b2,0xffffff],st=[];
   for(let i=0;i<=n;i++){const a=(i/n*2-1)*hoek,t=Math.abs(i/n*2-1);st.push([Math.sin(a)*R*1.35,.3+Math.cos(a)*R,-.13+t*t*.07,.27*(1-.45*t*t*t),.13]);}
   k.add(wing(st,PROF.smooth),(x)=>{const t=Math.min(n-1,Math.floor((Math.asin(Math.max(-1,Math.min(1,x/(R*1.35))))/hoek+1)/2*n));return kl[Math.abs(t-5)%2?1:0];});
   for(let i=1;i<n;i+=2)for(const z of[0,.14])k.line([st[i][0],st[i][1]-.01,st[i][2]+z],[Math.sign(st[i][0])*.045,.13,0]);
   k.add(blob(0,.03,0,.05,.085,.06,10,7),0x3b4a5a).add(blob(0,.145,0,.034,.036,.036,10,7),0xffd23f);for(const s of[-1,1])k.add(rod([s*.025,-.03,-.02],[s*.03,-.07,-.13],.016,6),0x3b4a5a).add(rod([s*.045,.08,0],[s*.05,.17,-.02],.01,5),0x3b4a5a);
   return k.build();};
- const delta=()=>{const k=new Kit(false),n=12,B=.86,st=[];for(let i=0;i<=n;i++){const x=(i/n*2-1)*B,q=Math.abs(i/n*2-1);st.push([x,.3+q*.03,-.34+q*.46,.4*(1-q)+.07,.09]);}
-  k.add(wing(st,PROF.smooth),x=>Math.abs(x)<.2?0xffffff:Math.abs(x)<.55?0xd62828:0xffd23f);k.add(rod([0,.28,-.34],[0,.28,.2],.009,6),BLK);
-  for(const s of[-1,1])k.add(rod([0,.28,-.06],[s*.13,.0,-.1],.006,5),BLK);k.add(rod([-.13,0,-.1],[.13,0,-.1],.006,5),BLK);k.line([0,.28,-.02],[0,.09,.02]);
-  k.add(blob(0,.06,.06,.045,.04,.17,10,7),0x3b4a5a).add(blob(0,.075,-.13,.034,.034,.036,10,7),0xffffff);return k.build();};
  /* #176 (Christian 30 dec): helikopter: ronde cabine met ruiten, staartboom, hoofd- en staartrotor, landingssleden */
  const heli=()=>{const k=new Kit(false),S=[[-.4,-.02,.03,.03,.03],[-.36,-.01,.09,.09,.09],[-.26,.01,.135,.14,.13],[-.1,.02,.145,.15,.14],[.06,.03,.125,.13,.12],[.18,.06,.06,.07,.06]];
   k.add(loft(S,16,2.4),byQuad(16,S.length,(i,j)=>i<=2&&![6,7,8,9].includes(j)?GLASS:0xb3261e,0xb3261e)).add(rod([0,.07,.12],[0,.11,.72],.028,8),WHITE).add(fin([[.04,0,.66,.14,.1],[.3,0,.74,.08,.1]],PROF.thin),0xb3261e).add(wing([[-.14,.11,.6,.07,.1],[.14,.11,.6,.07,.1]],PROF.thin),WHITE);
   k.add(rod([0,.14,-.05],[0,.29,-.05],.018,8),GREY);for(const s of[-1,1]){k.add(rod([s*.15,-.2,-.3],[s*.15,-.2,.2],.012,6),GREY);for(const z of[-.18,.08])k.add(rod([s*.08,-.08,z],[s*.15,-.2,z],.009,5),GREY);}
   k.add(rod([-.78,.295,-.12],[.78,.295,.02],.012,5),0x3a3f46).add(rod([.035,.02,.74],[.035,.24,.74],.008,5),0x3a3f46);const g=k.build(),h=propDisc(0,.8,32);h.rotation.x=-Math.PI/2;h.position.set(0,.295,-.05);g.add(h);return g;};
- models.para=mk(scherm());models.delta=mk(delta());models.heli=mk(heli());
+ models.para=mk(scherm());models.heli=mk(heli());
  models.balloon=mk((()=>{/* huidige vorm verfijnd: zelfde silhouet en kleuren, bolle banen tussen de naden, kroonkap, mand met rand, brander met frame */
   const k=new Kit(false),G=12,cols=[0xf76b15,0xffd23f,0xf76b15,0xffffff];
   k.add(envelope(balProf(18),G,3,.035),(x,y,z)=>y>1.38?0xf76b15:cols[gore(x,z,G)%4]);

@@ -5,12 +5,13 @@ export const AC={
   motor:{name:'Motorvliegtuig',kt:100,turn:25,fpm:700},
   balloon:{name:'Ballon',kt:0,turn:0,fpm:500},
 };
-/* #176: SCHERM = paraglider of deltavlieger, allebei zonder motor (Christian 30 dec: geen aparte paramotor, bij zweef maken we dat onderscheid ook niet). Ze vliegen als het zweefvliegtuig; de helikopter als het motorvliegtuig, met dezelfde regels (ENR 1.2 noemt aeroplanes en helicopters samen). Allemaal met eigen snelheden; regels die afwijken vragen zelf naar SCHERM. zetKist zet de getallen in AC,
+/* #176: SCHERM = paraglider, ULV of helikopter: vliegen als het zweef- of motorvliegtuig, met eigen snelheden; regels die afwijken vragen zelf naar SCHERM. zetKist zet de getallen in AC,
    zodat app, planner en waarschuwingen met hetzelfde toestel rekenen. Snelheid en stijgen zijn vereenvoudigd (geen AIP-gegeven). */
-export const KIST={para:{basis:'glider',name:'Paraglider',kt:20,turn:35,fpm:300},delta:{basis:'glider',name:'Deltavlieger',kt:28,turn:35,fpm:300},heli:{basis:'motor',name:'Helikopter',kt:90,turn:35,fpm:800}};
+export const KIST={para:{basis:'glider',name:'Paraglider',kt:20,turn:35,fpm:300},ulv:{basis:'motor',name:'ULV',kt:70,turn:30,fpm:500},heli:{basis:'motor',name:'Helikopter',kt:90,turn:35,fpm:800}};
 const AC0={glider:{...AC.glider},motor:{...AC.motor}};
 export let SCHERM='';
-/* paraglider en delta: vrijgesteld in de TMZ Schiphol Area, hogere TMZ-ondergrens, alleen binnen de UDP; een helikopter niet */
+/* paraglider: vrijgesteld in de TMZ Schiphol Area, hogere TMZ-ondergrens. Alleen binnen de UDP: paraglider en ULV (MLA, ENR 1.2 §3.1a); een helikopter volgt de regels voor motorvliegtuigen */
+export const alleenDag=()=>SCHERM==='ulv'||zonderMotor();
 export const zonderMotor=()=>!!SCHERM&&KIST[SCHERM].basis==='glider';
 export function zetKist(k){SCHERM=KIST[k]?k:'';for(const b of ['glider','motor']){const q=KIST[SCHERM];Object.assign(AC[b],q&&q.basis===b?{name:q.name,kt:q.kt,turn:q.turn,fpm:q.fpm}:AC0[b]);}return SCHERM;}
 export const TEMPOS=[1,2,5,10,20,30,60];
