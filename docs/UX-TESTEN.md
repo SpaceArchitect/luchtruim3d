@@ -9,7 +9,7 @@ We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee kee
 - Eerst een korte **ontwerpnotitie** (in de story of `docs/`): waar past het in de flow, welke schermen raakt het (liefst geen), wat gebeurt er op alle 4 vormen, wat valt weg. Pas dan code.
 - Christian ziet screenshots vóór er een PR is.
 - **Less is more (Christian 7 dec).** Elke ronde telt de knoppen op de geraakte schermen en vraagt: welke kan weg, samen, of achter een bestaand element? Een knop minder is winst, ook als niemand erom vroeg. Een nieuwe knop kost er liefst één elders. Testers krijgen de vraag 'wat kan weg?' altijd mee.
-- Les #88 (6 dec): poort + overzicht + twee varianten + verbouwing van het startscherm in één sessie gestapeld → 'bochten afgesneden'. Geparkeerd en opnieuw.
+- Les #88 (6 dec): stapel geen verbouwingen in één sessie.
 
 - **Sleutelwoorden eerst (Christian 30 dec).** Bij elke AIP-, NOTAM- of AUP-tekst: wat móét de vlieger weten (wat, mag het, wanneer, van wie)? Dat in sleutelwoorden, elk feit één keer. De hele regel staat achter het boekje.
 - **'▾ meer' is de uitzondering (Christian 30 dec).** De meeste meldingen passen zonder, en geen melding neemt meer dan een derde van het scherm. Vangnet: d_meer_nodig.
@@ -45,6 +45,6 @@ We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee kee
 6. Grote verandering: ook een of twee echte mensen.
 
 ## Wat we betaald hebben
-- 6 dec: eerste previews waren 'schots en scheef' (labels liepen over elkaar, kolommen ongelijk) en de eerste mock gebruikte tekens als knoppen → testers en Christian beoordeelden lelijkheid i.p.v. de flow.
+- 6 dec: de eerste previews waren 'schots en scheef' → testers en Christian beoordeelden lelijkheid in plaats van de flow.
 - 6 dec: een nieuwe knop (⌂) maakte de bovenbalk breder dan een telefoon → hele pagina breder dan het scherm. Altijd de bovenbalk meten op elke vorm.
 - Playwright `page.click` haalt op een trage desktop-render de stabiliteitscheck niet: klik op coördinaten (zoals de e2e-helper `hit`).
