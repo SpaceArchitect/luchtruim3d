@@ -1591,14 +1591,14 @@ async def d_corridor(a):  # #80 (idee Gemini via Christian 6 dec): hoogte-uitdag
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,out=[];for(const ac of ['glider','motor'])for(let L=1;L<=7;L++){const m=v.genMission(ac,L);if(L%2&&L>=3)out.push(m?{ac,L,alt:m.alt,goal:m.goal}:{ac,L,miss:1});}return out}/* op volgorde, zoals de app (het vorige niveau bepaalt mee) */""")
     ok(not [x for x in r if x.get('miss')], f'generator gaf geen missie: {[x for x in r if x.get("miss")]}')
-    hi = [x for x in r if not x.get('miss') and x['alt'] == 2000 and ('Hoogte als uitweg' in x['goal'] or x['goal'].startswith(('Onder de ', 'Over de ')))]  # #40: het leerdoel noemt nu het gebied
+    hi = [x for x in r if not x.get('miss') and x['alt'] == 2000 and ('Hoogte als uitweg' in x['goal'] or 'daal op tijd onder ' in x['goal'] or 'klim op tijd boven ' in x['goal'])]  # #40: het leerdoel noemt nu het gebied
     ok(len(hi) >= 3, f'te weinig corridor-uitdagingen op 2000 ft: {r}')
     # #80 deel 2: een deel van de corridor-uitdagingen heeft een doel bewust ónder een laag A/C/D-plafond (1000–1500 ft) met dat leerdoel; ook de dagelijkse uitdaging (elke 3e dag)
-    co = [x for x in r if not x.get('miss') and x['goal'].startswith('Onder de ')]
+    co = [x for x in r if not x.get('miss') and 'daal op tijd onder ' in x['goal']]
     print('CORRIDOR', [(x['ac'], x['L'], x['goal'][:60]) for x in co], flush=True)
     ok(len(co) >= 2, f'te weinig corridor-doelen onder een laag plafond: {[(x["ac"], x["L"], x.get("goal", "")[:40]) for x in r]}')
-    d = await a.ev("()=>{const v=window.__vfr,o=[];for(const s of [20261209,20261210,20261211,20261212])for(const ac of ['glider','motor']){const m=v.genDay(ac,s);o.push(m?m.goal.slice(0,40):null)}return o}")
-    ok(any(g and g.startswith('Onder de ') for g in d), f'dagelijkse uitdaging kiest nooit een corridor: {d}')
+    d = await a.ev("()=>{const v=window.__vfr,o=[];for(const s of [20261209,20261210,20261211,20261212])for(const ac of ['glider','motor']){const m=v.genDay(ac,s);o.push(m?m.goal.slice(0,90):null)}return o}")
+    ok(any(g and 'daal op tijd onder ' in g for g in d), f'dagelijkse uitdaging kiest nooit een corridor: {d}')
 
 async def d_generator_lesson(a):  # #40 (23 dec): het leerdoel van een oefenvlucht was een algemene zin, gekozen op wat er op de réchte lijn ligt ('Om een klaringsgebied heen, of erover/eronder',
     # op niveau 8 vaak alleen 'Lees vooruit'), ook als de route zonder klaring iets anders doet (onderdoor in plaats van eromheen), en bij klasse A 'mag niet zonder klaring' (klaring bestaat daar niet voor VFR).
@@ -1622,8 +1622,8 @@ async def d_generator_lesson(a):  # #40 (23 dec): het leerdoel van een oefenvluc
         if not x.get('found') or x.get('n', 0) < 5: bad.append((x['tag'], 'gebied of route ontbreekt')); continue
         if h != x['calc'] or h not in ('om', 'onder', 'over'): bad.append((x['tag'], f"leerdoel zegt '{h}', de sonde langs de route meet '{x['calc']}'")); continue
         if x['nm'] not in g: bad.append((x['tag'], f"leerdoel noemt {x['nm']} niet: {g}")); continue
-        word = {'om': ('Om ', 'Langs '), 'onder': ('Onder ',), 'over': ('Over ', 'Ruim over ')}[h]
-        if not g.startswith(word): bad.append((x['tag'], f"'{h}' maar het leerdoel begint anders: {g}"))
+        word = {'om': ('Om ', 'Langs '), 'onder': ('daal op tijd onder ',), 'over': ('klim op tijd boven ', 'Ruim over ')}[h]  # 30 dec: korter, zonder 'Onder de … door:'
+        if not any(w in g for w in word) or h == 'om' and not g.startswith(word): bad.append((x['tag'], f"'{h}' maar het leerdoel begint anders: {g}"))
         if 'lo' in x:
             if not x.get('online'): bad.append((x['tag'], f"{x['nm']} ligt niet op de rechte lijn"))
             if h == 'onder' and x['lo'] not in g: bad.append((x['tag'], f"ondergrens {x['lo']} ontbreekt: {g}"))
@@ -7128,7 +7128,7 @@ async def d_landscape_probe(a):  # Christian 21 nov: "kaart horizontaal op mobie
 
 async def d_para_text(a):  # AIP ENR 5.5: elke paradropzone zijn eigen bovengrens en operator (was overal 'FL100 · ENPC')
     await a.hit('#modal [data-ac=glider]'); await a.frames(2)
-    r = await a.ev('()=>{const v=window.__vfr;return v.LAYERS.filter(f=>f.layer==="PJA").map(f=>[f.ident,f.hiTxt,v.warnText(f)])}')
+    r = await a.ev('()=>{const v=window.__vfr;return v.LAYERS.filter(f=>f.layer==="PJA").map(f=>{v.showInfo([f],[],true);return [f.ident,f.hiTxt,v.warnText(f)+" || "+[...document.querySelectorAll("#info .d")].pop().textContent]})}')  # 30 dec: de operator staat in het tikvenster, niet meer in de melding
     ok(r, 'geen paradropzones in de regio')
     for ident, hi, t in r:
         ok(hi in t or hi.replace('FL0', 'FL') in t, f'{ident}: waarschuwing noemt de bovengrens {hi} niet: {t[:120]}')
@@ -7137,7 +7137,7 @@ async def d_para_text(a):  # AIP ENR 5.5: elke paradropzone zijn eigen bovengren
         ok(('ENPC' in t) == (ident in ENPC), f'{ident}: verkeerde operator: {t[:160]}')
         # 6 dec: 'activiteit dagelijks bekendgemaakt' stond niet in de AIP (verzonnen). ENR 5.5 'Time of ACT: UDP' = mogelijk actief tijdens de daglichtperiode (GEN 2.7)
         ok('bekendgemaakt' not in t, f'{ident}: niet-AIP-regel in de tekst: {t[:160]}')
-    ops = {re.sub(r'<[^>]+>', '', t.split('overdag (UDP)' if 'overdag (UDP)' in t else 'Overdag (UDP)')[-1].split('</p>')[0]).strip(' ·') for _, _, t in r}  # 30 dec: sleutelwoorden, operator achteraan
+    ops = {t.split(' || ')[1].split('(UDP)')[-1].strip(' ·') for _, _, t in r}
     ok(len(r) < 2 or len(ops) > 1 or all(i in ENPC for i, _, _ in r), f'alle paradropzones dezelfde operator: {ops}')
 
 async def d_landmarks(a):  # voorstel herkenningspunten 21 nov, akkoord Christian 22 nov: Eindhoven-centrum 7 → 2, Sluis Heumen weg
