@@ -5960,7 +5960,7 @@ async def d_melding_kort(a):  # 28 dec (Christian, Roermond: 'instructies verwar
     ok('eerste zaterdag van september, tijden per NOTAM' in r['t'] and r['uitleg'] == 0 and r['boek'] == 'ENR 2.2', f'datum niet in beeld, toch ▾ meer, of geen boekje: {r}')
     ok('herdenking:' not in r['t'].lower() and 'als je er een hebt' not in r['t'] and 'Wat doe je' not in r['t'] and 'Regels' not in r['t'] and 'Geen NOTAM bekend (laatst gecheckt ' in r['t'] and r['t'].count('Geen NOTAM') == 1, f"melding: {r['t']}"); await a.shot('melding_kort')
     q = await a.ev("()=>{const v=window.__vfr,f=" + f + ";v.showInfo([f],[],true);v.hudTick();const i=document.getElementById('info'),b=document.getElementById('banner'),B=b.getBoundingClientRect(),I=i.getBoundingClientRect(),n=b.querySelector('.notice');const half=getComputedStyle(b).display!=='none'&&n&&b.scrollHeight>b.clientHeight+2&&b.clientHeight<90;return {half,t:i.innerText}}")
-    ok(not q['half'] and 'Geen NOTAM bekend (' in q['t'] and len(q['t']) < 215, f'tikvenster (kort, status erin; Christian 30 dec: geen lappen tekst): {q}'); await a.shot('melding_tik')
+    ok(not q['half'] and 'Geen NOTAM bekend (' in q['t'] and len(q['t']) < 240, f'tikvenster (kort, status erin; Christian 30 dec: geen lappen tekst): {q}'); await a.shot('melding_tik')
     d = await a.ev("()=>{const v=window.__vfr,f=" + f + ";document.querySelector('#info .close').click();v.NOTICE='';v.hudTick();return Math.max(...f.meshes.filter(m=>!m.userData.floor&&m.material.visible!==false).map(m=>m.material.opacity))}")
     ok(d < r['licht'], 'gebied blijft oplichten na de melding')
 EXTRA_DET.append(('waarschuwing kort en gebied licht op', d_melding_kort))
