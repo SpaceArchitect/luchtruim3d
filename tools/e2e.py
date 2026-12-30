@@ -3845,6 +3845,14 @@ async def d_tiles_probe_cold(a):  # 28 nov: sonde in Groningen en meteen vliegen
       for(let i=0;i<300&&!v.TASK;i++)await new Promise(r=>setTimeout(r,100));return {task:v.TASK,notice:v.NOTICE,paused:v.PAUSED}}""")
     ok(r['task'] and '▶ = start' in r['notice'], f'geen opdracht vanaf de sonde in Groningen (koude tegels): {r}')
 
+async def d_css_snel(a):  # 30 dec: één stijlregel ('.notice.gk:has(…)>*') maakte elk beeldje 9 ms trager (7 → 16 ms), ook zonder melding. Alleen d_nl_density viel op, één keer, en dat leek toeval. Klasse: stijlregels met :has() die bij elke wijziging het hele scherm nalopen.
+    await a.fly('motor'); await a.ev("()=>{const v=window.__vfr;v.PAUSED=true;v.SIM_HOLD=true}")
+    r = await a.ev("""async()=>{const M=()=>{const L=document.querySelector('#labels .lbl'),c=document.getElementById('compass'),D=[];for(let i=0;i<60;i++){const t=performance.now();L.style.transform='translate('+i+'px,0)';c.getBoundingClientRect();D.push(performance.now()-t)}return D.sort((x,y)=>x-y)[30]},
+      weg=[];M();const met=M();const loop=o=>{for(let i=o.cssRules.length-1;i>=0;i--){const r=o.cssRules[i];if(r.cssRules&&r.media)loop(r);else if(r.selectorText&&r.selectorText.includes(':has(')){weg.push(r.selectorText);o.deleteRule(i)}}};for(const s of document.styleSheets)loop(s);const zonder=M();
+      return {met:+met.toFixed(2),zonder:+zonder.toFixed(2),n:weg.length,ster:weg.filter(q=>/:has\\([^{]*(>|\\s)\\s*\\*\\s*$/.test(q)&&!/:not\\(:has/.test(q))}}""")
+    ok(r['n'] > 10, f"geen :has-regels gevonden: {r}"); ok(r['met'] - r['zonder'] < 2.5 and not r['ster'], f":has()-regels vertragen elk beeldje: {r['met']} ms met, {r['zonder']} ms zonder; {r['ster'][:3]}")
+EXTRA_DET.append(('stijlregels vertragen het beeld niet', d_css_snel))
+
 async def d_nl_density(a):  # #52 (4 dec): heel NL. Labelbudget, geen overlap en geen haperen ook waar het landelijk het drukst is (tegels geladen)
     js = '''(fly)=>{const v=window.__vfr,W=innerWidth,H=innerHeight,R=[];let ne=0;for(const L of v.labels){if(L.el.style.display!=='block')continue;const r=L.el.getBoundingClientRect();if(r.right<0||r.left>W||r.bottom<0||r.top>H)continue;R.push([r,L.el.textContent.slice(0,24)]);if(!(L.isAir||L.isGoal||L.isPin||L.isProbe))ne+=r.width*r.height;}
       const ov=[];for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const [a,x]=R[i],[b,y]=R[j],w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>4&&h>4)ov.push(x+' / '+y);}
