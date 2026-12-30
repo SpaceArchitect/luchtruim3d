@@ -6006,7 +6006,7 @@ async def d_cam_terug(a):  # #185 (Christian 28 dec: 'zoom veert niet terug, dra
     G = """async([soort,eind])=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),c=document.querySelector('canvas'),x=innerWidth*.4,y=innerHeight*.5,ev=(t,X,Y,id)=>(t==='pointerdown'?c:window).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,isPrimary:id===1,pointerType:'touch',button:0,buttons:1,clientX:X,clientY:Y}));
       const n=soort==='knijp'?2:1;for(let i=1;i<=n;i++)ev('pointerdown',x+(i-1)*60,y,i);
       for(let k=1;k<=12;k++){if(soort==='knijp'){ev('pointermove',x-k*2,y+k,1);ev('pointermove',x+60+k*6,y+k,2);}else ev('pointermove',x+k*(soort==='draai'?7:0),y+k*(soort==='kantel'?6:0),1);await W(30);}/* rond: verder dan een halve slag */if(soort==='rond')for(let k=1;k<=12;k++){ev('pointermove',x+k*58,y,1);await W(30);}
-      await W(250);for(let i=1;i<=n;i++)ev(eind,x,y,i);return (%s)();}""" % M
+      await W(250);/* de camera volgt de vinger gedempt, per beeld: op een trage server (desk 2/5, 30 dec) was hij nog onderweg. Pas loslaten als hij stilstaat */{const Y=()=>{const v=window.__vfr,C=v.dbg.CAM;return [v.dbg.camYaw,C.pitch,C.dist,C.panX,C.panN]},R=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));let a=Y(),stil=0;for(let q=0;q<400&&stil<4;q++){await R();const b=Y();stil=b.every((z,i)=>Math.abs(z-a[i])<.002)?stil+1:0;a=b;}}for(let i=1;i<=n;i++)ev(eind,x,y,i);return (%s)();}""" % M
     for soort, eind in (('draai', 'pointerup'), ('kantel', 'pointerup'), ('knijp', 'pointerup'), ('knijp', 'pointercancel')):
         await terug(f'{soort}/{eind}', await a.ev(G, [soort, eind]))
     # 30 dec (Christian, telefoon): na meer dan een halve slag draaide de camera de lange weg terug. Oorzaak: de hoek telde door voorbij 180 graden. Klasse: hoe ver je ook draait, terug is nooit meer dan een halve slag, en steeds dichterbij
@@ -6488,6 +6488,8 @@ async def d_label_near_air(a):  # 0j (Christian 1 dec, A55): 'ik moet er bovenop
             if(!f.near)return id+' '+b+'°: 3 km buiten de rand niet "dichtbij"';}return ''}""", ident)
         if r: bad.append(r)
     await a.hit('#btnMode'); await a.frames(3); await a.wait(600)
+    # 30 dec (testpoort desk 4/5): op een trage server vloog de camera nog naar de kaart en schoof hij de testopzet weg → wachten tot hij stilstaat
+    await a.ev("()=>new Promise(res=>{const v=window.__vfr;let o=v.camera.position.clone(),stil=0,k=0;const g=()=>{const p=v.camera.position;stil=p.distanceTo(o)<1e-4?stil+1:0;o=p.clone();if(stil>8||++k>900)res();else requestAnimationFrame(g)};requestAnimationFrame(g)})")
     for ident, breed in (('EHEH', 0), ('EHVK', 0), ('EHEH', 1)):
         if breed: await a.pg.add_style_tag(content='.lbl{letter-spacing:.9px}'); await a.ev("()=>{for(const f of window.__vfr.LAYERS)if(f.label)f.label.w=0}")  # 24 dec: WebKit zet de tekst breder; dan paste het CTR-label op 320 px niet naast het kompas
         r = await a.ev("""(id)=>new Promise(res=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===id),L=f.label,p=L.pos3();
