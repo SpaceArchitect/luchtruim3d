@@ -2838,7 +2838,7 @@ async def d_no_tree_runway(a):  # #106 (Christian 8 dec, A55: bomen door het lan
       const rw=v.extraGroups().find(g=>g.children.length&&g.children.every(m=>m.geometry&&m.geometry.type==='BoxGeometry'));if(!rw)return {err:'geen banen'};
       for(const m of rw.children){const L=m.geometry.parameters.depth*.8;
         v.controls.target.set(m.position.x,0,m.position.z);v.forestTick(true);
-        for(const f of [-.5,-.25,0,.25,.5]){V.set(0,0,f*L);m.localToWorld(V);const u=(V.x-v.FU.uFB.value.x)/F.size,w=(-V.z-v.FU.uFB.value.y)/F.size;
+        for(const f of [-.5,-.25,0,.25,.5]){V.set(0,0,f*L);m.localToWorld(V);const fr=q=>q-Math.floor(q),u=fr(V.x/F.size),w=fr(-V.z/F.size);/* de kaart loopt rond (#198): plek p staat op fract(p/maat) */
           R.readRenderTargetPixels(F.rt,Math.floor(u*1024),Math.floor(w*1024),1,1,px);n++;if(Math.max(px[0],px[1],px[2])>=128)bad.push([+V.x.toFixed(2),+(-V.z).toFixed(2),[...px.slice(0,3)]]);}
         for(let i=0;i<64;i++){R.readRenderTargetPixels(F.rt,i*16,512,1,1,px);if(px[0]>=128)wit++;}}
       return {n,bad:bad.slice(0,6),nbad:bad.length,wit,banen:rw.children.length}}""")
@@ -5216,7 +5216,7 @@ async def d_ground_follows(a):  # #124 A1 (keuze A, Christian 19 dec): de geteke
       const bad=L.scene.children.filter(m=>m.renderOrder!==Math.round(m.material.opacity*8)).length;let hz=0,low=0;
       for(const m of L.scene.children){if(Math.round(m.material.opacity*8)!==2)continue;const pos=m.geometry.attributes.position;
         const ix=m.geometry.index;for(let t=0;t*3+2<(ix?ix.count:pos.count)&&hz<80;t++){V.set(0,0,0);for(let q=0;q<3;q++){const j=ix?ix.getX(t*3+q):t*3+q;V.x+=pos.getX(j)/3;V.y+=pos.getY(j)/3;V.z+=pos.getZ(j)/3;}V.applyMatrix4(m.matrixWorld);const x=V.x,n=-V.z,u=(x-b[0])/b[2],w=(n-b[1])/b[2];if(u<.01||u>.99||w<.01||w>.99||Math.hypot(x-P.x,n-P.n)>4)continue;
-          const px=new Uint8Array(4);v.renderer.readRenderTargetPixels(L.rt,Math.floor(u*1024),Math.floor(w*1024),1,1,px);hz++;if(Math.round(px[3]/255*8)<2)low++;}}
+          const px=new Uint8Array(4);const fr=q=>q-Math.floor(q);v.renderer.readRenderTargetPixels(L.rt,Math.floor(fr(x/b[2])*1024),Math.floor(fr(n/b[2])*1024),1,1,px);hz++;if(Math.round(px[3]/255*8)<2)low++;}}
       const cls=new Set(L.scene.children.map(m=>Math.round(m.material.opacity*8)));const h=F.S/2,inFG=D.x>=fg.position.x-h-1e-6&&D.z<=fg.position.x+h+1e-6&&D.y>=-fg.position.z-h-1e-6&&D.w<=-fg.position.z+h+1e-6;
       return {bad,hz,low,cls:[...cls].sort(),rect:D.z>D.x&&D.w>D.y,inFG}}""")
     ok(not m.get('nobox') and m['bad'] == 0 and m['rect'] and m['inFG'], f'bodemmasker/uitsparing klopt niet: {m}')
@@ -5276,7 +5276,7 @@ async def d_glidfields(a):  # #108 (Christian 8 dec: 'Terlet en Malden zien er h
       return {n:Z.length,leeg:Z.filter(z=>!z[3]).map(z=>z[1]),bad}}""")
     ok(r['n'] >= 14 and not r['bad'], f'zweefvelden: {r}'); ok(len(r['leeg']) <= 1, f'zweefvelden zonder banen in de data: {r["leeg"]}')
     m = await a.ev("""async()=>{const v=window.__vfr,[x,n]=v.proj(5.8810,51.7855);v.controls.target.set(x,0,-n);v.camera.position.set(x,4,-n+4);v.controls.update();v.tileTick([x,n]);for(let i=0;i<80;i++){await new Promise(r=>setTimeout(r,250));if(Object.values(v.TILE_ST).every(t=>t.state!=='loading')&&i>8)break;}
-      v.FOREST.dirty=true;v.forestTick();const F=v.FU.uFB.value,px=(X,N)=>{const b=new Uint8Array(4);v.renderer.readRenderTargetPixels(v.FOREST.rt,Math.floor((X-F.x)/F.z*1024),Math.floor((N-F.y)/F.z*1024),1,1,b);return b[0]};
+      v.FOREST.dirty=true;v.forestTick();const F=v.FU.uFB.value,fr=q=>q-Math.floor(q),px=(X,N)=>{const b=new Uint8Array(4);v.renderer.readRenderTargetPixels(v.FOREST.rt,Math.floor(fr(X/F.z)*1024),Math.floor(fr(N/F.z)*1024),1,1,b);return b[0]};
       let bos=0;for(let d=.4;d<1.6;d+=.1)for(let h=0;h<6.28;h+=.4)if(px(x+Math.sin(h)*d,n+Math.cos(h)*d)>128)bos++;return [px(x,n),px(...v.proj(5.8780,51.7868)),bos]}""")
     ok(m[0] < 128 and m[1] < 128, f'bomen op de baan van Malden: {m}'); ok(m[2] > 20, f'geen bos rond Malden (boskaart leeg, test zegt niets): {m}')
 EXTRA_DET.append(('zweefvelden: één look', d_glidfields))
@@ -5301,7 +5301,7 @@ async def d_efteling(a):  # #117 (Christian 9 dec: 'Efteling lijkt niet op de Ef
       return {bad:bad.slice(0,8),n,tri}}""")
     ok(not r['bad'] and r['n'] > 100, f'Efteling: {r}')
     m = await a.ev("""async()=>{const v=window.__vfr,[x,n]=v.proj(5.0481,51.65);v.controls.target.set(x,0,-n);v.camera.position.set(x,2,-n+2);v.controls.update();v.tileTick([x,n]);for(let i=0;i<80;i++){await new Promise(r=>setTimeout(r,250));if(Object.values(v.TILE_ST).every(t=>t.state!=='loading')&&i>8)break;}
-      v.FOREST.dirty=true;v.forestTick();const F=v.FU.uFB.value,px=(a,b)=>{const q=new Uint8Array(4);v.renderer.readRenderTargetPixels(v.FOREST.rt,Math.floor((x+a/1000-F.x)/F.z*1024),Math.floor((n+b/1000-F.y)/F.z*1024),1,1,q);return [q[0],q[2]]};
+      v.FOREST.dirty=true;v.forestTick();const F=v.FU.uFB.value,fr=q=>q-Math.floor(q),px=(a,b)=>{const q=new Uint8Array(4);v.renderer.readRenderTargetPixels(v.FOREST.rt,Math.floor(fr((x+a/1000)/F.z)*1024),Math.floor(fr((n+b/1000)/F.z)*1024),1,1,q);return [q[0],q[2]]};
       let bos=0;for(let i=-900;i<900;i+=60)for(let j=-900;j<900;j+=60)if(px(i,j)[0]>128)bos++;return {kaal:[['meer',-190,-230],['siervijver',330,60],['parkeren',-480,100],['python',350,-300]].map(([k,i,j])=>[k,...px(i,j)]),bos}}""")
     ok(all(q[1] < 128 and q[2] < 128 for q in m['kaal']), f'bomen of huizen op water, asfalt of onder de baan: {m}'); ok(m['bos'] > 100, f'geen bos rond de Efteling (boskaart leeg, test zegt niets): {m}')
     v = await a.ev("""()=>{const v=window.__vfr,o=document.getElementById('optLm'),r=[];for(const on of [false,true]){o.checked=on;o.onchange({target:o});r.push(v.scene.getObjectByName('efteling').visible)}return r}"""); ok(v == [False, True], f'park luistert niet naar Landschap: {v}')
@@ -5315,9 +5315,9 @@ async def d_no_house_water(a):  # Chris 25 dec (PR 218): huizen op de Waal bij N
       for(const [nm,lo,la] of P){const [x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x,4,-n+4);v.controls.update();v.tileTick([x,n]);for(let i=0;i<80;i++){await new Promise(q=>setTimeout(q,250));if(i>2&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break;}
         F.dirty=true;v.forestTick();R.readRenderTargetPixels(F.rt,0,0,1024,1024,M);
         const G=new Set();v.scene.traverse(o=>{if(o.isMesh&&[].concat(o.material).some(m=>m.color&&m.color.getHexString()==='6fa8dc'))G.add(o.geometry)});
-        const zet=F.scene.children.map(m=>[m,m.visible]);for(const [m] of zet)m.visible=G.has(m.geometry);const b=v.FU.uFB.value,c=F.cam;c.left=-F.size/2;c.right=c.top=F.size/2;c.bottom=-F.size/2;c.updateProjectionMatrix();c.position.set(b.x+F.size/2,20,-b.y-F.size/2);c.lookAt(b.x+F.size/2,0,-b.y-F.size/2);c.updateMatrixWorld();
+        const zet=F.scene.children.map(m=>[m,m.visible]);for(const [m] of zet)m.visible=G.has(m.userData.bron);const b=v.FU.uFB.value,c=F.cam;c.left=-F.size/2;c.right=c.top=F.size/2;c.bottom=-F.size/2;c.updateProjectionMatrix();c.position.set(b.x+F.size/2,20,-b.y-F.size/2);c.lookAt(b.x+F.size/2,0,-b.y-F.size/2);c.updateMatrixWorld();
         F.scene.overrideMaterial=wit;const k=R.getClearColor(new T.Color()),al=R.getClearAlpha();R.setRenderTarget(rt);R.setClearColor(0,1);R.render(F.scene,c);R.readRenderTargetPixels(rt,0,0,1024,1024,W);R.setRenderTarget(null);R.setClearColor(k,al);F.scene.overrideMaterial=null;for(const [m,z] of zet)m.visible=z;
-        let water=0,huis=0,op=0,boom=0;for(let i=0;i<M.length;i+=4){const w=W[i]>128,h=M[i+2]>128&&M[i]<128;if(w)water++;if(h)huis++;if(w&&h)op++;if(w&&(M[i]>128||M[i+1]>128))boom++;}const km=q=>+(q*(F.size/1024)**2).toFixed(2);uit.push([nm,km(water),km(huis),km(op),km(boom)]);}
+        let water=0,huis=0,op=0,boom=0;const ox=Math.round(b.x/F.size*1024),oy=Math.round(b.y/F.size*1024),md=q=>((q%1024)+1024)%1024;/* de kaart loopt rond (#198) */for(let j=0;j<M.length;j+=4){const i=4*(md((j/4)%1024+ox)+1024*md(Math.floor(j/4096)+oy)),w=W[j]>128,h=M[i+2]>128&&M[i]<128;if(w)water++;if(h)huis++;if(w&&h)op++;if(w&&(M[i]>128||M[i+1]>128))boom++;}const km=q=>+(q*(F.size/1024)**2).toFixed(2);uit.push([nm,km(water),km(huis),km(op),km(boom)]);}
       rt.dispose();return uit}""", NAT)
     leeg = [q for q in r if q[1] < .5 or q[2] < 1]; fout = [q for q in r if q[3] > .02 or q[4] > .02]
     ok(not leeg, f'geen water of geen huizen in de kaart, test zegt niets: {leeg}')
