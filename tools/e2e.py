@@ -3007,7 +3007,7 @@ async def d_balloon_rmz(a):  # #115 (9 dec): de ballonplanner keurde een plan go
     ok(not r, f'ballonplan door een actieve RMZ: {r}')
 async def d_fps_lab(a):  # #101 (Christian 8 dec: fps-daling sinds het landschap, alleen op de A55 te meten): ?fps=lab meet per onderdeel de frametijd.
     # Klassen: (1) de meting doorloopt alle standen en toont één tabel; (2) toestand lekt: bomen, reliëf en pixelverhouding zijn daarna precies terug;
-    # (3) pauze/melding telt niet mee (dan loopt de klok van de meting niet).
+    # (3) pauze telt niet mee (dan loopt de klok van de meting niet), een melding houdt de meting niet op; (4) #198 (Christian 30 dec: 'de tabel is kwijt'): de tabel blijft staan tot je hem wegtikt, daarna loopt de gewone meter weer.
     base = a.pg.url.split('#')[0].split('?')[0]
     await a.pg.goto(base + '?fps=lab&labs=2')
     for _ in range(160):
@@ -3016,15 +3016,19 @@ async def d_fps_lab(a):  # #101 (Christian 8 dec: fps-daling sinds het landschap
     await a.fly('glider'); await a.frames(3)
     dpr0 = await a.v('v.renderer.getPixelRatio()')
     await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=true}"); await a.frames(20)
-    t0 = await a.ev("()=>document.body.innerText.includes('meetstand #101: 1/4')||document.body.innerText.includes('start een vlucht')")
+    t0 = await a.ev("()=>document.body.innerText.includes('meetstand #101: 1/5')||document.body.innerText.includes('start een vlucht')")
     ok(t0, 'meetstand toont niets of loopt tijdens pauze')
+    await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.frames(10); await a.ev("()=>{const v=window.__vfr;v.NOTICE='melding';v.PAUSED=true}")
     for _ in range(400):
-        await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.frames(10)
+        await a.frames(10)
         if await a.ev("()=>document.body.innerText.includes('meetstand #101 klaar')"): break
     txt = await a.ev("()=>[...document.querySelectorAll('div')].map(d=>d.textContent).find(t=>t.startsWith('meetstand #101 klaar'))||''")
-    ok(txt and all(k in txt for k in ('alles aan:', 'bomen uit:', 'reliëf + bomen uit:', 'alles aan, DPR 1:')), f'meetstand niet klaar of standen ontbreken: {txt[:300]}')
-    st = await a.ev("()=>{const v=window.__vfr;return {f:v.FOREST.on,r:v.RELIEF,dpr:v.renderer.getPixelRatio(),chk:document.getElementById('optRelief').checked}}")
-    ok(st['f'] and st['r'] and st['chk'] and abs(st['dpr'] - dpr0) < 1e-6, f'meetstand laat de app anders achter: {st} (dpr vóór {dpr0})')
+    ok(txt and all(k in txt for k in ('alles aan:', 'bomen buiten beeld ook (oud):', 'bomen uit:', 'reliëf + bomen uit:', 'alles aan, DPR 1:')), f'meetstand niet klaar of standen ontbreken: {txt[:300]}')
+    st = await a.ev("()=>{const v=window.__vfr;return {f:v.FOREST.on,h:v.FOREST.heel,r:v.RELIEF,dpr:v.renderer.getPixelRatio(),chk:document.getElementById('optRelief').checked}}")
+    ok(st['f'] and not st['h'] and st['r'] and st['chk'] and abs(st['dpr'] - dpr0) < 1e-6, f'meetstand laat de app anders achter: {st} (dpr vóór {dpr0})')
+    vind = "()=>{const d=[...document.querySelectorAll('div')].find(d=>/^(meetstand #101 klaar|frame )/.test(d.textContent)&&!d.children.length);if(!d)return null;const r=d.getBoundingClientRect();return [d.textContent.slice(0,20),r.x+r.width/2,r.y+r.height/2,r.x,r.right,innerWidth]}"
+    await a.frames(40); r = await a.ev(vind); ok(r and r[0].startswith('meetstand #101 klaar'), f'tabel blijft niet staan: {r}')
+    await a.pg.mouse.click(r[1], r[2]); await a.frames(40); r = await a.ev(vind); ok(r and r[0].startswith('frame '), f'na wegtikken loopt de gewone meter niet: {r}')
 async def d_trees_around(a):  # #113 (Christian 9 dec, screenshot Deelen: 'ik zie alleen bomen in dit stukje van het beeld'): het bomenveld lag 4,4 km vóór het toestel
     # en bomen groeiden pas vanaf 35% van de straal → onder en naast het toestel klein of weg. Klasse: vliegend staan bomen onder het toestel en tot 2 km opzij
     # op ≥ 90% grootte, en vóór je tot 5 km (zelfde vorm als de shader: 1 − smoothstep(fade, 1, afstand/straal)).
@@ -3057,7 +3061,7 @@ async def d_trees_steady(a):  # #158 (Christian 22 dec, A55: bomen verschijnen e
               if(tot<.93&&d<28)add('gat op '+d.toFixed(1)+' km: '+tot.toFixed(2));
               if(d<7&&f<.98)add('boom kleiner op '+d.toFixed(1)+' km: '+f.toFixed(2));
               const on=f>.5,o=st.get(id);if(!o)st.set(id,{on,n:0});else if(o.on!==on){o.on=on;if(++o.n>1)add('boom wisselt '+o.n+'x');}}}}}
-      const B=(m,c)=>+(m.size/2-c).toFixed(2),mk={F:B(F,5.75+3),X:B(v.FAR3,15.3+v.FAR3.far),H:B(v.FAR4,40.5+v.FAR4.far)};
+      const B=(m,c)=>+(m.size/2-c).toFixed(2),G=m=>m.size/16*1.25/* hooguit driekwart stap naast het midden, plus wat wachten op de beurt */,mk={F:B(F,5.75+G(F)),X:B(v.FAR3,15.3+G(v.FAR3)),H:B(v.FAR4,40.5+G(v.FAR4))};
       return {seen,bad,mk,K:[v.FAR3.K,v.FAR4.K,+(v.FAR3.sp/F.sp).toFixed(3),+(v.FAR4.sp/F.sp).toFixed(3)],rng:v.TREE_LOD.includes('4.9,5.75')&&v.TREE_LOD.includes('12.8,15.3')&&v.TREE_LOD.includes('33.0,40.5'),half:[F.N*F.sp/2,v.FAR3.N*v.FAR3.sp/2,v.FAR4.N*v.FAR4.sp/2]}}""" % JS_TREE_LOD)
     ok(r['seen'] > 5000, f'te weinig bomen in beeld gemeten: {r["seen"]}')
     ok(not r['bad'], f'bomen wisselen zichtbaar: {r["bad"]}')
@@ -5861,20 +5865,42 @@ async def d_notam_vorm(a):  # #188 rest: de vorm uit regel E in plaats van de ci
         ok(('NOTAM boxtel' in r) == wil, f'vliegend {nm}: {r[:160]!r}')
 EXTRA_DET.append(('NOTAM in de vorm uit de tekst (#188)', d_notam_vorm))
 
-async def d_kaart_per_beeld(a):  # #198 (Christian 27 dec, A55: haperingen). Oorzaak: boskaart, bodemmasker en de verre kaart werden in één beeld getekend, met elke geladen tegel erin, ook wat ver buiten de kaart lag: bijna evenveel werk als het hele scherm. De meetstand telde het niet mee.
-    # Klassen: (1) nooit twee kaarten in één beeld, ook niet als er een tegel bij komt; (2) wat buiten de kaart ligt wordt overgeslagen; (3) alle kaarten komen wél aan de beurt en liggen goed; (4) overslaan laat geen bos of bodem weg.
+async def d_kaart_per_beeld(a):  # #198 (Christian 27 dec, A55: haperingen). Oorzaak: boskaart, bodemmasker en de verre kaart werden in één beeld getekend, met elke geladen tegel erin: bijna evenveel werk als het hele scherm. Sinds 30 dec schuift elke kaart in stroken mee.
+    # Klassen: (1) nooit twee kaarten in één beeld; (2) al vliegend is het werk per beeld een strook: hooguit 1/16 van de kaart en een fractie van de driehoeken; (3) alle kaarten liggen goed en komen tot rust; (4) een kaart die in stroken is opgebouwd, is gelijk aan een die in één keer getekend is (op een handvol randpunten na: een andere uitsnede rondt anders af; 400 van de 4 miljoen waarden),
+    # ook na bochten, een sprong en een nieuwe tegel onderweg; (5) een tegel buiten de kaart kost niets, een tegel erin alleen de kolommen die hij raakt.
     await a.fly('motor'); await gate_off(a)
-    r = await a.ev("""async()=>{const v=window.__vfr,gl=v.renderer.getContext(),o={max:0,calls:0,n:0,mid:[]},P=v.PLANE,fr=()=>new Promise(r=>requestAnimationFrame(r));v.SIM_HOLD=true;await fr();let fb=null,K=new Set(),c=0;const bf=gl.bindFramebuffer,D={};
-      gl.bindFramebuffer=function(t,f){fb=f;return bf.call(this,t,f)};for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){D[n]=gl[n];gl[n]=function(...x){if(fb){K.add(fb);c++}return D[n].apply(this,x)}}
-      const stap=()=>{K=new Set();c=0;v.forestTick();if(K.size)o.n++;o.max=Math.max(o.max,K.size);o.calls=Math.max(o.calls,c)};
-      const [x,n]=v.proj(5.85,52.05);P.x=x;P.n=n;v.chase(0,true);for(let i=0;i<8;i++)stap();o.eerst=o.n;for(let i=0;i<60;i++){P.x+=.5;v.chase(0,true);if(i===20)v.FOREST.dirty=true;stap()}for(let i=0;i<8;i++)stap();
-      const F=v.FU.uFB.value,c0=[F.x+F.z/2,F.y+F.z/2],L=v.LMU.uLMB.value;o.mid=[Math.hypot(c0[0]-L.x-L.z/2,c0[1]-L.y-L.z/2),Math.hypot(c0[0]-v.FU.uTC.value.x,c0[1]-v.FU.uTC.value.y),L.z];o.rust=(()=>{const q=o.n;stap();return o.n-q})();
-      /* (4) dezelfde kaart met en zonder overslaan */const px=t=>{const b=new Uint8Array(4*1024*1024);v.renderer.readRenderTargetPixels(t,0,0,1024,1024,b);return b},S=[v.FOREST.scene,v.LCM.scene],zet=k=>S.forEach(s=>s.traverse(m=>{if(m.isMesh)m.frustumCulled=k}));
-      const maak=()=>{v.FOREST.dirty=true;for(let i=0;i<5;i++)v.forestTick();return [px(v.FOREST.rt),px(v.LCM.rt),px(v.FAR3.rt)]},A=maak();zet(false);const B=maak();zet(true);o.anders=A.map((q,i)=>{let k=0;for(let j=0;j<q.length;j++)if(q[j]!==B[i][j])k++;return k});o.vol=A.map(q=>{let k=0;for(let j=0;j<q.length;j+=4)if(q[j]||q[j+1]||q[j+2])k++;return k});
-      gl.bindFramebuffer=bf;for(const n in D)gl[n]=D[n];v.SIM_HOLD=false;return o}""")
-    ok(r['max'] == 1, f"meer dan één kaart in één beeld: {r}"); ok(r['n'] >= 14 and r['rust'] == 0, f"kaarten komen niet aan de beurt, of blijven bezig: {r}"); ok(r['calls'] < 120, f"kaart tekent te veel (tegels ver buiten de kaart?): {r}")
-    ok(r['mid'][0] < 3.2 and r['mid'][1] <= 3.1 and r['mid'][2] == 18, f'kaarten liggen niet goed: {r}'); ok(r['anders'] == [0, 0, 0] and min(r['vol']) > 5000, f'overslaan laat iets weg: {r}')
-EXTRA_DET.append(('bos- en bodemkaart: hooguit één per beeld (#198)', d_kaart_per_beeld))
+    r = await a.ev("""async()=>{const v=window.__vfr,gl=v.renderer.getContext(),o={max:0,tri:0,px:0,n:0},P=v.PLANE,KN=[['bos',v.FOREST],['bodem',v.LCM],['ver',v.FAR3],['horizon',v.FAR4]],fr=()=>new Promise(r=>requestAnimationFrame(r));v.SIM_HOLD=true;await fr();
+      for(let i=0;i<300&&Object.values(v.TILE_ST).some(t=>t.state==='loading');i++)await new Promise(r=>setTimeout(r,100));
+      const oR=v.renderer.render;let K=new Set(),tri=0,px=0;v.renderer.render=function(s,c){const rt=v.renderer.getRenderTarget(),q=oR.call(this,s,c);if(rt){K.add(rt);tri+=v.renderer.info.render.triangles;px+=rt.viewport.z*rt.viewport.w}return q};
+      const stap=()=>{K=new Set();tri=px=0;v.forestTick();if(K.size)o.n++;o.max=Math.max(o.max,K.size);return [tri,px]},rust=()=>{let i=0;for(;i<200;i++){if(!stap()[1])break}return i};
+      const px4=t=>{const b=new Uint8Array(4*1024*1024);v.renderer.readRenderTargetPixels(t,0,0,1024,1024,b);return b},foto=()=>KN.map(([,F])=>px4(F.rt)),anders=(A,B)=>A.map((q,i)=>{let k=0;for(let j=0;j<q.length;j++)if(q[j]!==B[i][j])k++;return k});
+      const [x,n]=v.proj(5.85,52.05);P.x=x;P.n=n;P.hdg=70;v.chase(0,true);v.FOREST.dirty=true;for(let i=0;i<4;i++)stap();rust();
+      v.FOREST.dirty=true;o.vol=KN.map(()=>stap()[0]);/* zoveel kost elke kaart in één keer */rust();
+      /* vliegen op x30 met bochten; halverwege een tegel erbij */let h=70;const vlieg=N=>{for(let i=0;i<N;i++){h+=i%40<20?3:-4;P.hdg=h;P.x+=.12*Math.sin(h*Math.PI/180);P.n+=.12*Math.cos(h*Math.PI/180);v.chase(0,true);const [t,p]=stap();o.tri=Math.max(o.tri,t);o.px=Math.max(o.px,p)}};
+      vlieg(160);o.rust=rust();const m=x=>x.F.c,C=v.FU.uTC.value;o.mid=KN.map(([,F])=>+(Math.max(Math.abs(F.c.x-C.x),Math.abs(F.c.y-C.y))/(F.size/16)).toFixed(2));
+      const T=v.THREE,vlak=(dx,dn,w)=>{const g=new T.PlaneGeometry(w,w).toNonIndexed();g.rotateX(-Math.PI/2);const q=new T.Mesh(g,v.TM.forest);q.position.set(P.x+dx,0,-P.n-dn);v.maskAdd(q,true)};
+      vlak(300,0,5);o.buiten=rust();const A0=px4(v.FOREST.rt);vlak(1,1,2);let e=0;for(;e<200;e++){const [t,p]=stap();if(!p)break;o.px=Math.max(o.px,p)}o.binnen=e;o.erbij=anders([A0],[px4(v.FOREST.rt)])[0];
+      vlieg(60);rust();P.x+=40;v.chase(0,true);rust();vlieg(30);rust();
+      const A=foto();v.FOREST.dirty=true;for(let i=0;i<4;i++)stap();o.stil=rust();const B=foto();/* 'dirty' legt de kaart opnieuw midden: vergelijk alleen als hij op dezelfde plek ligt */o.anders=anders(A,B);o.gevuld=A.map(q=>{let k=0;for(let j=0;j<q.length;j+=4)if(q[j]||q[j+1]||q[j+2])k++;return k});
+      v.renderer.render=oR;v.SIM_HOLD=false;return o}""")
+    ok(r['max'] == 1, f"meer dan één kaart in één beeld: {r}"); ok(r['rust'] < 20 and r['stil'] == 0, f"kaarten komen niet tot rust: {r}")
+    ok(r['px'] <= 1024 * 64, f"al vliegend meer dan een strook in één beeld: {r}"); ok(r['tri'] < max(r['vol']) / 2, f"een strook tekent bijna alles (vakken buiten de strook niet overgeslagen?): {r}")
+    ok(max(r['mid']) <= .8, f"kaart ligt niet om het bomenveld (in stappen): {r}"); ok(r['buiten'] == 0, f"tegel ver weg laat de kaart opnieuw tekenen: {r}"); ok(1 <= r['binnen'] <= 16 and r['erbij'] > 1000, f"nieuwe tegel komt niet (zuinig) op de kaart: {r}")
+    ok(max(r['anders']) <= 400 and min(r['gevuld']) > 5000, f"kaart in stroken wijkt af van een kaart in één keer: {r}")
+EXTRA_DET.append(('bos- en bodemkaart: hooguit één strook per beeld (#198)', d_kaart_per_beeld))
+
+async def d_bomen_in_beeld(a):  # #198 (Christian 30 dec: 'komt het door de bomen?'): alle vier de bomenlagen gingen altijd helemaal door de GPU (42% van alle driehoeken), staand ruim vier vijfde daarvan buiten beeld.
+    # Klassen: (1) wat overgeslagen wordt, stond echt niet in beeld: hetzelfde beeld met en zonder overslaan, op de pixel, in alle standen (koers, hoogte, dichtbij, rondkijken, kaart, heuvels, bolling); (2) het scheelt echt; (3) het opwarmen tekent wel alles.
+    await a.fly('motor'); await gate_off(a)
+    r = await a.ev("""async()=>{const v=window.__vfr,P=v.PLANE,R=v.renderer,gl=R.getContext(),bad=[],T=['treesN','trees','treesX','treesH'].map(k=>v.scene.getObjectByName(k)),som=()=>T.reduce((s,m)=>s+(m.visible?m.geometry.instanceCount*m.geometry.attributes.position.count/3:0),0);v.SIM_HOLD=true;v.PAUSED=true;await new Promise(r=>requestAnimationFrame(r));
+      const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,beeld=heel=>{v.FOREST.heel=heel;R.render(v.scene,v.camera);const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return [b,som()]};let vol=0,zuinig=0,n=0,max=0;
+      for(const [lo,la,alt,hdg,yaw,pit,dist] of [[5.95,52.06,1800,20,0,0,1],[5.95,52.06,600,200,0,0,1],[5.8,52.1,5500,110,2.5,0,1],[5.93,50.8,1500,300,0,0,1],[5.93,50.8,2500,45,-1.5,.5,.4],[5.6,52.2,3000,250,0,-.4,3],[4.9,51.6,1200,0,3.1,0,1]]){
+        Object.assign(P,{alt,hdg,bank:0,pitch:0});[P.x,P.n]=v.proj(lo,la);v.CAM_ZET(yaw,pit,dist);v.tileTick();for(let i=0;i<300&&Object.values(v.TILE_ST).some(t=>t.state==='loading');i++)await new Promise(r=>setTimeout(r,50));
+        v.chase(0,true);v.fgTick();for(let i=0;i<70;i++)v.forestTick();const [A,a1]=beeld(false),[B,b1]=beeld(true);let k=0;for(let i=0;i<A.length;i++)if(A[i]!==B[i])k++;if(k)bad.push([lo,la,alt,hdg,k]);vol+=b1;zuinig+=a1;max=Math.max(max,a1/b1);n++}
+      v.FOREST.heel=false;v.CAM_ZET(0,0,1);v.setMode('map');const c=v.proj(5.9,52.05);for(const [dx,h,dz] of [[0,6,8],[3,2.5,-6],[-9,14,2]]){v.controls.target.set(c[0],0,-c[1]);v.camera.position.set(c[0]+dx,h,-c[1]+dz);v.camera.lookAt(v.controls.target);v.camera.updateMatrixWorld();v.CV[0]=0;for(let i=0;i<70;i++)v.forestTick();v.fgTick();const [A]=beeld(false),[B]=beeld(true);let k=0;for(let i=0;i<A.length;i++)if(A[i]!==B[i])k++;if(k)bad.push(['kaart',dx,h,k]);n++}
+      v.FOREST.heel=false;v.forestTick(true);R.render(v.scene,v.camera);const op=T.every(m=>m.geometry.instanceCount===m.geometry.userData.blok[0]**2);v.SIM_HOLD=false;return {bad,deel:+(zuinig/vol).toFixed(2),max:+max.toFixed(2),n,op}}""")
+    ok(not r['bad'], f"bomen verdwijnen uit beeld door het overslaan (plek, aantal afwijkende waarden): {r}"); ok(r['deel'] < .5, f"te weinig bomen overgeslagen: {r}"); ok(r['op'], f"opwarmen onder het laadscherm tekent niet alle bomen: {r}")
+EXTRA_DET.append(('bomen buiten beeld kosten niets, en geen boom verdwijnt (#198)', d_bomen_in_beeld))
 
 async def d_opmaak_zuinig(a):  # #198 (Christian 27 dec, A55: pieken van 53 tot 100 ms, hooguit 28 ms eigen rekenwerk). Oorzaak: body:has(#info[style*="block"]): elk label dat verschoof (style) liet de browser de hele pagina opnieuw doorrekenen (2.474 elementen, zes keer per seconde). d_smooth_flight zag het niet: daar telt de mediaan mee, en die was zelf traag.
     # Klassen: (1) geen enkele regel hangt :has() aan body of html; (2) tijdens het vliegen rekent geen beeld meer dan een kwart van de pagina door; (3) het infovak werkt nog: open = klasse op body, dicht = weg.
