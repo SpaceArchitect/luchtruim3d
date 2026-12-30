@@ -5796,8 +5796,19 @@ async def d_notam_ctr(a):  # #188 (issue 242 en 243, letterlijke NOTAM-teksten).
     ok('Z0379/26' in m and toe in m, f'melding tijdens het vliegen mist de NOTAM: {m[:300]}')
     r = await op('2027-01-12T19:00', 'custom'); ok(not r['VK']['rij'] and not r['VK']['actief'], f"gekozen tijd: NOTAM van vandaag telt mee: {r['VK']}")
     r = await op('2027-01-15T19:00'); ok(not r['VK']['actief'] and r['VK']['mil'], f"NOTAM voorbij, CTR blijft buiten de tijden staan: {r['VK']}")
-    r = await op('2027-02-02T12:00')  # Eindhoven opgeschort
-    ok(r['EH']['actief'] and 'cl Klaring nodig' == r['EH']['klaring'] and 'NOTAM Z0374/26 t/m 30 apr: deze CTR is gewijzigd' in r['EH']['rij'] and 'EHEH CTR SUSPENDED' in r['EH']['sonde'], f"Eindhoven opgeschort: {r['EH']}")
+    r = await op('2027-02-02T12:00')  # Eindhoven opgeschort: met de hand overgenomen (CTR_OPG), alleen zolang deze NOTAM met deze tekst er staat
+    EH = """()=>{const v=window.__vfr,f=v.LAYERS.find(q=>q.ident==='EHEH'),[x,n]=v.proj(5.3745,51.4501),o={};for(const h of [1000,2000,4000]){const A=v.applies(v.featsAt(x,n),h),g=v.governing(A)||null;o[h]={g:g&&g.ident,cls:g&&g.cls,rij:v.laagDoe({g,o:A.filter(q=>q!==g)},'motor').map(q=>q[1]+' '+q[2]+q[3]).join(' | ')}}return {o,naam:f.name,lo:f.lo,kl:f.color}}"""
+    e = await a.ev(EH)
+    ok(e['lo'] == 1500 and e['o']['2000']['cls'] == 'C' and 'nodig' in e['o']['2000']['rij'] and 'Eindhoven Arrival 132.530' in e['o']['2000']['rij'] and 'CTR opgeschort: tot 1500 ft klasse G, daarboven C' in e['o']['2000']['rij'], f'Eindhoven opgeschort, 2000 ft: {e}')
+    ok(e['o']['1000']['g'] != 'EHEH' and 'niet nodig, wel eerst oproepen · Dutch MIL Info 132.350' in e['o']['1000']['rij'] and 'of de RMZ geldt staat er niet in: roep voor de zekerheid op' in e['o']['1000']['rij'], f'Eindhoven opgeschort, 1000 ft: {e}')
+    ok(r['EH']['actief'] and 'EHEH CTR SUSPENDED' in r['EH']['sonde'], f"tekst van de NOTAM weg: {r['EH']}")
+    for wat, iso, mod, weg in (('gekozen tijd', '2027-02-02T12:00', 'custom', None), ('NOTAM ingetrokken', '2027-02-02T12:05', 'now', 'Z0374/26'), ('andere tekst', '2027-02-02T12:10', 'now', 'tekst'), ('voorbij', '2027-05-03T12:00', 'now', None)):
+        N0 = [dict(n) for n in N]
+        if weg == 'tekst': N[:] = [dict(n, e='EHEH CTR HR CHANGED.') if n['nr'] == 'Z0374/26' else n for n in N0]
+        elif weg: N[:] = [n for n in N0 if n['nr'] != weg]
+        await op('2027-02-02T12:00'); await op(iso, mod); N[:] = N0; e = await a.ev(EH)
+        ok(e['lo'] == 0 and e['o']['1000']['g'] == 'EHEH' and e['o']['1000']['cls'] == 'D' and 'opgeschort' not in e['naam'] and 'zekerheid' not in json.dumps(e), f'{wat}: de gewone CTR staat er niet meer: {e}')
+    r = await op('2027-02-02T12:00')
     ok(not re.search(r'(?i)inactief|niet actief|\bvrij\b', json.dumps(r)), 'verboden woord')
 EXTRA_DET.append(('NOTAM bij het goede gebied en bij de CTR (#188)', d_notam_ctr))
 

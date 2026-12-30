@@ -391,12 +391,12 @@
 "app/sterren":"./js/sterren.js?v=56348b3d",
 "app/hemel":"./js/hemel.js?v=e8946d6b",
 "app/tijd":"./js/tijd.js?v=9aee5662",
-"app/aip":"./js/aip.js?v=099a23eb",
+"app/aip":"./js/aip.js?v=03ded52c",
 "app/missies":"./js/missies.js?v=a90881bc",
 "app/notam":"./js/notam.js?v=093a1590",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=57af2a9b",
-"app/gebied":"./js/gebied.js?v=7bdf8ecb",
+"app/gebied":"./js/gebied.js?v=356f616b",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
@@ -419,7 +419,7 @@
 "app/doorsnede":"./js/doorsnede.js?v=a7e3ba6c",
 "app/route":"./js/route.js?v=952c97e2",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
-"app/meldingen":"./js/meldingen.js?v=8bc1d403",
+"app/meldingen":"./js/meldingen.js?v=beaa0283",
 "app/sonde":"./js/sonde.js?v=eaeb3cd9",
 "app/planner":"./js/planner.js?v=6a7e62cc",
 "app/opdracht":"./js/opdracht.js?v=833a534d",
@@ -536,7 +536,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {LON0,LAT0,KX,KY,FT,proj,BBOX,gx0,gn0,gx1,gn1,decode,area,clipBox,insideRing,segDist,labelPoint,along,plen} from 'app/geo';
 import {DAYS,zetKlok,localTime,perMinuut,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive} from 'app/tijd';
-import {AIPINFO,HRS_TXT,TMA_WK,tmaWk,TMZ_OFF,LE_APP,LE_HRS,LE_MIL,isInfo,MIL_ATC,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
+import {AIPINFO,HRS_TXT,TMA_WK,tmaWk,TMZ_OFF,CTR_OPG,LE_APP,LE_HRS,LE_MIL,isInfo,MIL_ATC,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
 import {MISSIONS} from 'app/missies';
 import {ntSched,ntUur,ntNu} from 'app/notam';
 import {pgEncode,pgDecode,SET_IDS,SET_K} from 'app/voortgangscode';
@@ -1230,10 +1230,13 @@ function applyTime(){const t=localTime();const wk=t.dow>=1&&t.dow<=5&&!t.hol;
   const ehOpen=t.min>=7*60, milOpen=wk&&t.min>=8*60&&t.min<16*60+45, tmzLow=wk&&t.min>=9*60&&t.min<17*60;
   const act={eh:ehOpen,ehoff:!ehOpen,mil:milOpen,miloff:!milOpen};
   let changed=false;
+  for(const id in CTR_OPG){/* #188: opgeschorte CTR, vóór de rest: de RMZ hangt ervan af */const f=LAYERS.find(g=>g.ident===id);if(!f)continue;const o=CTR_OPG[id],inf=AIPINFO[id],R=LAYERS.find(g=>g.ident===id+'RMZ'),op=TIMEMODE==='now'&&(f.ntN||[]).some(n=>n.nr===o.nr&&o.tekst.test(n.e)&&ntNu(n)),g=f.gewoon||(f.gewoon={lo:f.lo,loTxt:f.loTxt,cls:f.cls,name:f.name,unit:inf.unit,freq:inf.freq});
+    if(!!f.opg!==op){f.opg=op;Object.assign(f,op?{lo:o.lo,loTxt:o.lo+' ft',cls:o.cls,name:o.naam}:{lo:g.lo,loTxt:g.loTxt,cls:g.cls,name:g.name});Object.assign(inf,op?o.info:{unit:g.unit,freq:g.freq});f.color=colorOf(f);if(R){R.opg=op;R.ntN=op?f.ntN:null;}changed=true;}}
   for(const f of LAYERS){const inf=AIPINFO[f.ident];let a=true;if(inf&&act[inf.hrs]!==undefined&&(f.layer==='CTR'||f.layer==='RMZ'))a=act[inf.hrs];else if(f.layer==='CTR'||f.layer==='RMZ'||f.layer==='ATZ'){const h=hrsActive(inf,t);if(h!==undefined)a=h;}
     if(!a&&f.ntN&&TIMEMODE==='now'&&f.ntN.some(ntUur))a=true;/* #188: NOTAM met andere openingstijden: de CTR kan nu open zijn, dus klaring vragen (veilige kant) */
     if(f.ident==='EHAATMZG1')a=tmzLow;/* ENR 2.2: TMZ G1 alleen ma–vr 0800–1600 UTC (zomer 0700–1500), niet op HOL */
     /* 23 dec: een R-gebied verdween buiten zijn vaste tijden uit de sonde, de planner en de meldingen, alsof het vrij was. ENR 5.1: 'Activated by NOTAM outside defined period' → het blijft staan; de tekst zegt wat er geldt (rNu). */
+    if(f.opg&&f.layer==='RMZ')a=true;
     if(f.active!==a){f.active=a;changed=true;}
     if(f.layer==='CTR'){const rz=LAYERS.find(g=>g.ident===f.ident+'RMZ')||LAYERS.find(g=>g.layer==='RMZ'&&g.ident===f.ident.replace(/\d+$/,'')+'RMZ'),ri=rz&&AIPINFO[rz.ident],v=a===false&&ri&&act[ri.hrs]!==false&&hrsActive(ri,t)!==false?ri:null;f.rmzHi=rz&&rz.hiTxt;if((f.viaRmz||null)!==v){f.viaRmz=v;changed=true;}}// S1 (Christian, AIP ENR 2.1/2.2): CTR dicht = RMZ actief → blijft zichtbaar, eerst Dutch MIL Info
     if(SUP0322[f.ident]){const c=sup0322Cls(f.ident,t);if(f.cls!==c){f.cls=c;f.color=colorOf(f);f.hatch=['P','R','D'].includes(f.layer)||c==='A';changed=true;}
