@@ -4,12 +4,12 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #199**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #201**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
-- **#186** · 2 SP · **Schone UI, elke sessie** — één scherm kiezen (staand én liggend), tellen wat er staat, en minstens één ding weghalen of samenvoegen: dubbele informatie, uitleg over knoppen, regels die niets van de vlieger vragen. Vóór/na in het eindbericht. Eerst: liggend vliegen, ook in de relaxmodus. De labels zijn 30 dec aangepakt; open: onze eigen knoppen en balken nemen daar veel van het beeld. (Christian 28 en 30 dec)
-- **#187** · 2 SP · **Schone code, elke sessie** — één stuk refactoren of dode code weg; ook na #54. Grootte van `index.html` in LOG. Vangnet: suite groen. (Christian 28 dec)
+- **#186** · 2 SP · **Schone UI, elke sessie** — één scherm kiezen (staand én liggend) en nagaan of er iets overbodig is: dubbele informatie, uitleg over knoppen, regels die niets van de vlieger vragen. Alleen weghalen wat echt overbodig is; niets gevonden is ook een goede uitkomst. Vóór/na in het eindbericht. Laatst: liggend, 30 dec. Volgende: de stuurknoppen liggend, en de relaxmodus. (Christian 28 en 30 dec)
+- **#187** · 2 SP · **Schone code, elke sessie** — nagaan of er dode code is of iets te refactoren valt dat echt iets oplevert (minder dubbel, sneller, makkelijker te testen). Niet refactoren of verwijderen om het verwijderen. Grootte van `index.html` in LOG als er iets verandert. Vangnet: suite groen. (Christian 28 en 30 dec)
 
 ## Top 5 nu
 1. **#193** RT-toets, af vóór 1 feb · 2. **#198** Terlet hapert · 3. **#176** paramotor, paraglider, delta · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
@@ -21,7 +21,7 @@
 
 ## P1 — nu
 - **#54** · 6 SP · **Refactor: ES-modules, rest** — `index.html` (670 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Klaar: rekenwerk, regels, vliegsimulatie, kaartbediening en de hele weergave. *Claim: claude_boyd.* Open: ui (stap 8). Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
-- **#193** · 3 SP · **RT-blokken: volledige toets, rest; af vóór 1 feb** — voorwaarde voor delen met de RT-groep. Klaar: eenheden, frequenties en tijden naast ENR 2.1/2.2, en eerst contact maken. Open: elke zin (oproep, klaring, teruglezen) naast de RT-syllabus; die staat in het claude.ai-project, dus alleen in een sessie die daarbij kan. Bij twijfel wint de AIP. Aanpak: `docs/RT-157.md`. Vangnet: d_rt_contact, d_rt_advice, d_rt_info, d_rmz_call. (Christian 29 dec)
+- **#193** · 2 SP · **RT-blokken: volledige toets, rest; af vóór 1 feb** — klaar: eenheden, tijden, contact, oversteken en het bericht aan Dutch MIL Info. Open: QNH in klaring en teruglezen, de volgorde bij aankomst (positie, hoogte, vliegregels, ATIS, landen), 'WILCO' en melden bij binnenkomst en verlaten; elke zin naast de RT-syllabus (claude.ai-project). Bij twijfel wint de AIP. Aanpak: `docs/RT-157.md`. Vangnet: d_rt_contact, d_rt_cross. (Christian 29 en 30 dec)
 ### Bugs
 - **#188** · 1 SP · **NOTAM's over een CTR: rest** — CTR Eindhoven gaat van 1 feb t/m 30 apr vanzelf om, zolang Z0374/26 in de lijst staat. Open: begin februari nakijken; vorm uit de tekst in plaats van de cirkel (Z0154/26), NOTAM's voor een TMA en QS-codes. Vangnet: d_notam_ctr. (projectenhub 28 dec, issue 243)
 - **#198** · 2 SP · **Terlet hapert na ▶ op de A55** — ×30, versie 101: pieken van 53 tot 100 ms in de eerste 1,7 s; gewone frames 18 tot 25 ms; hooguit 28 ms is eigen rekenwerk. Vermoeden: tekenen of browser. Eerst meten wat er in die frames voor het eerst getekend wordt. Vangnet: d_start_smooth, d_no_new_gpu. (Christian 27 dec, issue 240)
@@ -35,9 +35,10 @@
 
 ## P2 — daarna
 ### Epic — UI: less is more
+- **#200** · 3 SP · **UX-rondes 30 dec: rest** — kleinste iPhone: route-uitslag toont geen aantal gevaren en klaringen, 'Vliegen' is alleen een icoon. Liggend: CTR-waarschuwing van de route buiten beeld, uitgeklapte sonde 78% van de hoogte. Knop in de regel vooruit is 26 px en zegt niet 'Vraag klaring'. Sondepin dekt een label af. Vangnet: d_ux_30dec, d_kleur_vast. (UX-rondes 30 dec)
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#174** · 1 SP · **VFR-routes: echte knikken in de lijn** — 48 routes van 9 velden gebouwd; de app tekent tussen meldpunten een rechte lijn, in het echt volg je spoor, weg of kanaal. Eerst kijken of dat voor een leerling uitmaakt. (Christian 26 dec)
-- **#176** · 6 SP · **Paramotor, paraglider en deltavlieger als toestel** — eigen snelheid, daalsnelheid en regels: vrijstelling TMZ (ENR 1.2 §4), alleen binnen de UDP, hoogtes en verboden gebieden. Eerst de AIP en de Nederlandse regels per soort (gemotoriseerd of niet) uitzoeken, dan bouwen; missies later. Toestelkeuze blijft in één rij op een telefoon. Vangnet: per regel een test zoals d_tmz_glider_free. (Christian 26 dec)
+- **#176** · 3 SP · **Paraglider en paramotor: rest** — vrij vliegen is gebouwd (eigen snelheid, TMZ-ondergrens uit ENR 2.2, vrijstelling TMZ Schiphol Area, UDP). Ook in de routeplanner. Open: deltavlieger, een eerste missie, en de Nederlandse regels buiten de AIP (hoogte, afstand; wetten.overheid.nl is vanuit de cloud niet bereikbaar). Vangnet: d_scherm, d_scherm_route, aip_check. (Christian 26 dec)
 - **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Herkenningspunten reiken er 8 km: Christians oordeel (de looping is goed, 27 dec). Vangnet: d_vlieg_tekst. (spelers 24 dec)
 - **#81** · 1 SP · **Beginbeeld van de kaart is druk** — 2 van 4 spelers noemden het een kluwen of wirwar. Eerst varianten naast elkaar (UX-TESTEN), bv. hoger luchtruim bij de start alleen als omtrek. Vangnet: d_label_budget. (speelronde 26 dec)
 
@@ -49,7 +50,7 @@
 - **#91** · 3 SP · **PR-strategie en concepten (outreach)** — concepten klaar voor zijn akkoord; overleg zo 13 dec (`docs/PR-STRATEGIE.md`). Niets gaat weg zonder zijn ja. (issue 43)
 
 ## P3 — koers en groter werk
-- **#196** · 4 SP · **Mooiere bruggen, heel NL** — Christian vindt de bruggen lelijk, niet alleen die over de Waal. Eerst een paar brugsoorten naast elkaar laten zien (boog, tui, vakwerk, ligger), op ware maat en in één stijl, met herkenbare zoals Waalbrug, Van Brienenoord en Erasmusbrug. Daarna per type uitrollen, licht genoeg voor de A55. Vangnet: d_bridges, d_bridge_size, d_no_new_gpu. (Christian 30 dec)
+- **#196** · 1 SP · **Mooiere bruggen: oordeel** — zeven soorten met eigen lengte en kleur zijn gebouwd (boog, tui, vakwerk, ligger, hef, steen, pijler). Open: Christians blik, daarna live en de A55 nameten. Vangnet: d_brug_soorten, d_bridge_size, d_no_new_gpu. (Christian 30 dec)
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
 - **#19** · 2 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, hoge randen buiten het raster. Vangnet: d_relief, d_ground_ref.
 - **#68** · 1 SP · **Bron standaard-kruishoogte 2000 ft** — verifiëren (zweefvliegopleiding.nl via pc, KNVvL/AOPA-lesstof); bij afwijking alleen CRUISE aanpassen. (Christian 5 dec)

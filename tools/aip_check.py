@@ -86,6 +86,23 @@ for i in sorted(a for a in air if re.match(r'EHT(RA|SA)', a)):
     nt += 1
     if ('AUP' in m.group(2)) != bool(aup.search(i)): bad += 1; print(f'AFWIJKING   {i:9} AIP: Activated by {m.group(2)}')
 if nt < 30: bad += 1; print(f'AFWIJKING   ENR 5.2: maar {nt} TRA/TSA gelezen (opmaak veranderd?)')
+# #199: wie geeft toestemming in een TRA of TSA (ENR 5.2, 'unless permission from ...')
+wie, cur = {}, None
+for q in re.finditer(r"\b(EHT(?:RA|SA)\d+[A-Z]*)\b|unless permission from (?:the )?(.*?)\.", re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', rd('EH-ENR_5.2-en-GB.html'))))):
+    if q.group(1): cur = q.group(1)
+    elif cur and cur not in wie: wie[cur] = {'MILATCC Schiphol': '', 'military ATS provider': 'militaire verkeersleiding', 'MILATCC Schiphol or Gilze-Rijen TWR': 'MILATCC Schiphol of Gilze-Rijen Tower'}.get(q.group(2), '? ' + q.group(2))
+app_wie = dict(re.findall(r"(EH[A-Z0-9]+):'([^']+)'", re.search(r'TRA_WIE=\{(.*?)\}', src).group(1)))
+for i in sorted(set(wie) | set(app_wie)):
+    if i in air and wie.get(i, '') != app_wie.get(i, ''): bad += 1; print(f'AFWIJKING   {i:9} toestemming: AIP {wie.get(i)}, app {app_wie.get(i)}')
+print(len(wie), "TRA's en TSA's getoetst op wie toestemming geeft")
+# #176: eigen ondergrens van de TMZ's voor schermen zonder motor: getal en 'alleen op werkdagen' per TMZ, en geen TMZ gemist
+para = {}
+for bk, w, wk in [(q.group(1), q.group(2), q.group(3)) for q in re.finditer(r"\((EH[A-Z]*TMZ[A-Z0-9]*)\)(?:(?!\(EH[A-Z]*(?:TMZ|ATZ)).)*?Lower limit for non-motorised hanggliders and paragliders(?: for EHAATMZD1 and EHAATMZD2 is)? (FL 045|\d+ FT)([^.]*MON-FRI)?", txt)]:
+    for q in {'EHAATMZD': ['EHTMZD1', 'EHTMZD2'], 'EHBKTMZ': ['EHBKTMZ1']}.get(bk, [bk]): para[q] = (4500 if w == 'FL 045' else int(w[:-3]), bool(wk))
+app_para = {q[0]: (int(q[1]), bool(q[2])) for q in re.findall(r"(EH[A-Z0-9]+):\[(\d+)(,1)?\]", re.search(r'TMZ_PARA=\{(.*?)\}', src).group(1))}
+for i in sorted(set(para) | set(app_para)):
+    if para.get(i) != app_para.get(i): bad += 1; print(f'AFWIJKING   {i:9} ondergrens schermen: AIP {para.get(i)}, app {app_para.get(i)}')
+print(len(para), 'TMZ-ondergrenzen voor schermen getoetst')
 from build_vrp import verschil  # 24 dec: VFR-meldpunten van alle velden (AD 2)
 vn, vw, vt = verschil()
 if vn or vw or vt < 40: bad += 1; print(f'AFWIJKING   VFR-meldpunten: {vt} in de AIP, nieuw of gewijzigd {vn}, vervallen {vw}')
