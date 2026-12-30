@@ -9,6 +9,7 @@
 - PR 281 (Boyd): NOTAM op de kaart in de vorm uit de tekst (#188). Eerst bij claude_chris: AIP-toets.
 
 ## ❗ Wacht op Christian
+- **Keuze**: grondkoerslijn weg, camera volgt de grondkoers (#207)?
 - Terlet nog schokkerig (`?fps=1&missie=terlet`)? **Keuze**: labels en looping tijdens een missie (#171)?
 - Test met leerlingen (#64) · Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
