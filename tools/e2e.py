@@ -693,7 +693,7 @@ async def d_balk_naam(a):  # 29 dec (Boyd, bij PR 260; keuze Christian): boven A
             if(!N.width||N.right>B.right+1||N.bottom>B.bottom+1)fout.push('naam niet voluit '+w);
             if(/ALS ACTIEF/.test(h.textContent)&&!/ALS ACTIEF VERBODEN/.test(h.innerText))fout.push('verbod weg '+w);
             for(const e of h.children){const q=e.getBoundingClientRect();if(q.width&&q.right>B.right+1)fout.push('label afgekapt '+w);}
-            if(B.height>66)fout.push('meer dan twee regels '+Math.round(B.height)+' '+w);if(B.height>34)twee++;}
+            if(B.height>66)fout.push('meer dan twee regels '+Math.round(B.height)+' '+w);if(B.height>34&&!/squawk/.test(h.textContent)/* 30 dec: squawk en uitluisteren in een TMZ zijn verplicht en mogen een tweede regel kosten */)twee++;}
           v.SIM_HOLD=false;return {n,twee,ctr,k:fout.length,fout:fout.slice(0,6)}}""", a.form in ('p7', 'se'))
     ok(r['n'] > 150 and r['ctr'] > 5, f'te weinig plekken gemeten: {r}'); ok(not r['k'], f"{r['k']} fout van {r['n']}: {r['fout']}")
     if a.form in ('p7', 'se'): ok(0 < r['twee'] < r['n'] * .35, f'tweede regel hoort de uitzondering te zijn: {r}')
@@ -5697,7 +5697,7 @@ async def d_tmz_balk(a):  # 30 dec (Christian: 'bij de Schiphol-TMZ mis ik uitlu
     for w, groot in ((None, False), (360, False), (320, True)) if a.form in ('p7', 'se') else ((None, False),):
         if w: await a.pg.set_viewport_size({'width': w, 'height': 740})
         await a.ev("g=>document.body.classList.toggle('big',g)", groot)
-        for id_, need in (('EHAMTMZ', ('squawk 7020', 'uitluisterplicht', '124.300')), ('EHTMZD1', ('squawk 7000',))):
+        for id_, need in (('EHAMTMZ', ('squawk 7020', 'uitluister', '124.300')), ('EHTMZD1', ('squawk 7000',))):
             t = await a.ev("""async id=>{const v=window.__vfr,f=v.LAYERS.find(q=>q.ident===id),P=v.PLANE;v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;v.TASK='';v.PAUSED=true;let ok=null;for(let k=0;k<4000&&!ok;k++){const b=f.bb||[f.lp[0]-30,f.lp[1]-30,f.lp[0]+30,f.lp[1]+30],x=b[0]+Math.random()*(b[2]-b[0]),n=b[1]+Math.random()*(b[3]-b[1]),alt=Math.min(f.hi-100,Math.max(f.lo+150,900)),I=v.applies(v.featsAt(x,n),alt).filter(q=>q.layer!=='LFA');if(I.includes(f)&&!v.needsClr(v.governing(I))&&!I.some(q=>['P','R','RMZ'].includes(q.layer)))ok=[x,n,alt];}
               if(!ok)return 'geen plek';Object.assign(P,{x:ok[0],n:ok[1],alt:ok[2],hdg:0});for(const q of v.LAYERS)v.WARNED.add(q.ident);v.NOTICE='';v.hudTick();for(let i=0;i<4;i++){v.NOTICE='';await new Promise(q=>requestAnimationFrame(q));}
               const h=document.querySelector('#banner .head'),W=innerWidth;if(!h||!h.offsetHeight)return 'alleen de waarschuwing';const uit=[...h.children].some(e=>e.offsetWidth&&e.getBoundingClientRect().right>W);v.SIM_HOLD=false;return (uit?'BUITEN BEELD ':'')+h.innerText.replace(/\\s+/g,' ')}""", id_)
