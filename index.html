@@ -403,7 +403,7 @@
 "app/iconen":"./js/iconen.js?v=c6947d4a",
 "app/vlucht":"./js/vlucht.js?v=983f018e",
 "app/grondglsl":"./js/grondglsl.js?v=cf09ea2c",
-"app/vormen":"./js/vormen.js?v=34478290",
+"app/vormen":"./js/vormen.js?v=f01193af",
 "app/toestellen":"./js/toestellen.js?v=37b4bc49",
 "app/relief":"./js/relief.js?v=5b7d3848",
 "app/bos":"./js/bos.js?v=02a7bf88",
@@ -547,7 +547,7 @@ import {ico,lijn,klik,zetMuis} from 'app/iconen';
 if(!matchMedia('(pointer:coarse)').matches)zetMuis(true);/* #175: op een laptop 'klik', op een telefoon 'tik' */
 import {AC,TEMPOS,WIND,zetWind,windAt,windKt,grondkoers,stuurStap,neusStap,hoogteStap,plaatsStap,driftStep,BAL_TAU,balLag,balloonStep,keerRuimte} from 'app/vlucht';
 import {TREE_LOD} from 'app/grondglsl';
-import {mergeStatic,flattenGroup,vcGeo,OB_VORM,LM,LM_EDGE,bridgeGroup,lineDist2} from 'app/vormen';
+import {mergeStatic,flattenGroup,vcGeo,OB_VORM,LM,LM_EDGE,bridgeGroup,brugSoort,lineDist2} from 'app/vormen';
 import {maakToestellen,maakSombrero} from 'app/toestellen';
 import {CV,zetBolling,TERR,laadRelief,LMU,TU,terrM0,TERR_MATS,terr} from 'app/relief';
 import {FOREST,LCM,FU,FAR3,FAR4,terrTree,maakBos} from 'app/bos';
@@ -2208,7 +2208,7 @@ Object.defineProperties(window.__vfr,Object.getOwnPropertyDescriptors({lesResult
 if(new URLSearchParams(location.search).get('missie')==='eerste'){const go=()=>{if(GATE&&GATE.on){setTimeout(go,200);return;}CHOICE='ev';document.querySelector('#modal .acrow [data-ac=motor]').click();};setTimeout(go,300);}/* ?missie=eerste: de Eerste vlucht (#88b) */
 /* ?missie=<id>: meteen naar deze missie, ook als hij nog op slot zit (voor een preview of een instructeur) */
 {const m=MISSIONS.find(q=>q.id===new URLSearchParams(location.search).get('missie'));if(m){const go=()=>{if(GATE&&GATE.on){setTimeout(go,200);return;}PLAY_REQ={ac:m.ac,id:m.id};CHOICE='mis';PROBE.user=false;document.querySelector(`#modal .acrow [data-ac=${m.ac}]`).click();};setTimeout(go,300);}}
-Object.assign(window.__vfr,{LICHT,OB,startLoop,evTaak,kiesMissie(q){PLAY_REQ=q},obDist,obNear,obAhead,posRT,hgR,rbSuggest,rbLvlOk,openChooser,lagen,laagDoe,freeStop,planNo,CLRF,status,aupMark,rtAdvice,evStart,evPlek,startGet,isNieuw,genIsWind,windIn,grond,turnNeed,sim,windKt,noGo,R_AIP,rNu,rTxt,gndFt,rbFree,short,genIsGang,genGang,genWall,ringD,genMarge,udpNow,genIsCall,atMisTime,misScore,rmzLive,rtPlan,FIELDS,insideRing});/* alleen voor de tests (#41, #42, #161) */
+Object.assign(window.__vfr,{LICHT,brugSoort,bridgeGroup,TILE_BR,OB,startLoop,evTaak,kiesMissie(q){PLAY_REQ=q},obDist,obNear,obAhead,posRT,hgR,rbSuggest,rbLvlOk,openChooser,lagen,laagDoe,freeStop,planNo,CLRF,status,aupMark,rtAdvice,evStart,evPlek,startGet,isNieuw,genIsWind,windIn,grond,turnNeed,sim,windKt,noGo,R_AIP,rNu,rTxt,gndFt,rbFree,short,genIsGang,genGang,genWall,ringD,genMarge,udpNow,genIsCall,atMisTime,misScore,rmzLive,rtPlan,FIELDS,insideRing});/* alleen voor de tests (#41, #42, #161) */
 Object.defineProperty(window.__vfr,'EV',{get:()=>EV});
 /* #39 (akkoord Christian 26 dec): cookieloze teller. Eén keer per keer openen een telplaatje van GoatCounter, alleen op de echte site. Bewust niet hun script: geen vreemde code, geen verwijzer, geen schermmaat, en een vast pad (een route- of leslink gaat dus nooit mee). 'Niet volgen' of GPC aan = niet tellen. Privacytekst: over.html; vangnet: d_teller */
 if(/^(www\.)?luchtruim3d\.nl$/.test(location.hostname)&&navigator.doNotTrack!=='1'&&!navigator.globalPrivacyControl)setTimeout(()=>{const i=new Image();i.referrerPolicy='no-referrer';i.src='https://luchtruim3d.goatcounter.com/count?p=/&rnd='+Math.random().toString(36).slice(2,8);},3000);
