@@ -5846,7 +5846,8 @@ async def d_notam_vorm(a):  # #188 rest: de vorm uit regel E in plaats van de ci
     ok(set(r['vol']) == set(T) and r['hoek'] > 500 and not r['fout'], f"beeld: {r['vol']} {r['hoek']} {r['fout'][:5]}")
     ok(all(all(x) for x in r['in'].values()), f"in de NOTAM, maar niet overal gezegd [rekenen, kolom, sonde]: {r['in']}"); ok(not any(any(x) for x in r['uit'].values()), f"buiten de vorm (wel in de oude cirkel) toch gemeld: {r['uit']}")
     ok(len(r['xs']) == 1 and .7 < r['xs'][0] < 1.1 and r['xs2'] == 0, f"doorsnede dwars door de strook (0,74 km breed): {r['xs']}, ernaast: {r['xs2']}")
-    # (5) + (6): tik op de wand van de veelhoek, daarna de camera erin
+    # (5) + (6): tik op de wand van de veelhoek, daarna de camera erin. Eerst twee beelden: pas dan heeft three.js de hoogteschaal van de net gebouwde wanden (testpoort 30 dec, p7: tik kwam vóór het eerste beeld)
+    await a.frames(2)
     r = await a.ev("""()=>{const v=window.__vfr,o={},V=v.THREE_V3,m=v.NOTAM.list.find(q=>q.nr==='nlr'),EX=v.ntGroup.scale.y,H=1200*.0003048*EX;
       for(const nr of ['nlr','boxtel','volkel','drie']){const q=v.NOTAM.list.find(k=>k.nr===nr),s=q.vorm[0].om,a=s[0],b=s[1],mx=(a[0]+b[0])/2,mn=(a[1]+b[1])/2;let dx=b[1]-a[1],dn=a[0]-b[0];const l=Math.hypot(dx,dn);dx/=l;dn/=l;if(v.ntRand(q,mx+dx*.05,mn+dn*.05)<0){dx=-dx;dn=-dn}v.ray.ray.origin.set(mx+dx*2,H,-(mn+dn*2));v.ray.ray.direction.set(-dx,0,dn);v.ray.near=0;v.ray.far=Infinity;const h=v.pickHits().map(h=>h.object.userData.h).find(h=>h&&h.nt);o[nr]=h&&h.nt.nr;o[nr+'_geo']=!!(h&&h.geo)}
       return o}""")
