@@ -84,7 +84,7 @@ function ntStatus(f){if(f.layer==='CTR')return ntCtr(f);if(!/^EH/.test(f.ident)/
   if(f.layer==='TRA'||f.layer==='TSA'){if(aupN(f)){if(!AUP.on||aupVal()!=='ok')return null;const P=AUP.by[f.ident];return {nu:false,t:P?`gepland (EAUP) ${[...new Set(P.map(p=>p.wef+'–'+p.til))].join(', ')} UTC`:`niet in het EAUP (${aupHm(AUP.opg)}), check zelf`};}}
   else if(f.layer==='R'&&/[A-Z]/.test(R_AIP[f.ident]||''))return null;/* kan ook via AUP/UUP actief zijn: dan zegt 'geen NOTAM' te weinig */
   if(!ntVers())return null;
-  return {nu:false,t:`geen NOTAM gevonden (${aupHm(NOTAM.opg)}), check zelf vóór vertrek`/* 30 dec (Christian): het woord NOTAM stond vier keer in één kaartje */};}
+  return {nu:false,t:`Geen NOTAM gevonden (${aupHm(NOTAM.opg)}). Check zelf vóór vertrek.`/* tekst van Christian, 30 dec */};}
 zetNotam(ntStatus);
 function notamHere(x,n){if(!NOTAM.on)return '';if(NOTAM.st!=='ok')return `<div class="ntnote">${ntStale()}</div>`;
   const dicht=Object.keys(NOTAM.by).flatMap(id=>LAYERS.some(f=>f.ident===id&&f.active===false&&f.rings.some(r=>insideRing([x,n],r)))?NOTAM.by[id].filter(ntNow):[]);/* gebied dat volgens de AIP-tijden nu dicht is, staat niet in de lijst eronder; zijn NOTAMs dus hier */
