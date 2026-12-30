@@ -8,7 +8,7 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
-- **#186** · 2 SP · **Schone UI, elke sessie** — één scherm kiezen (staand én liggend), tellen wat er staat, en minstens één ding weghalen of samenvoegen: dubbele informatie, uitleg over knoppen, regels die niets van de vlieger vragen. Vóór/na in het eindbericht. Eerst: liggend vliegen (labels zijn 30 dec aangepakt; open: onze eigen knoppen en balken nemen daar bijna de helft in), ook in de relaxmodus: een speler vond het lelijk, 'te veel informatie'; luchtruim uit was 'een goed begin'. (Christian 28 dec)
+- **#186** · 2 SP · **Schone UI, elke sessie** — één scherm kiezen (staand én liggend), tellen wat er staat, en minstens één ding weghalen of samenvoegen: dubbele informatie, uitleg over knoppen, regels die niets van de vlieger vragen. Vóór/na in het eindbericht. Eerst: liggend vliegen, ook in de relaxmodus. De labels zijn 30 dec aangepakt; open: onze eigen knoppen en balken nemen daar veel van het beeld. (Christian 28 en 30 dec)
 - **#187** · 2 SP · **Schone code, elke sessie** — één stuk refactoren of dode code weg; ook na #54. Grootte van `index.html` in LOG. Vangnet: suite groen. (Christian 28 dec)
 
 ## Top 5 nu
