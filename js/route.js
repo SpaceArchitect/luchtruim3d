@@ -6,6 +6,7 @@ import {VFR_TA,betekenis,laagNaam,rij,blok,HGT,hgPag,inLier,lierTop} from 'app/g
 import {LON0,LAT0,KX,KY,FT,proj,insideRing} from 'app/geo';
 import {ico,klik} from 'app/iconen';
 import {ntNow} from 'app/notam';
+import {ntRand} from 'app/notamvorm';
 import {pdfVan} from 'app/pdf';
 import {contains,MEM,isMil,viaNotam,typeKey,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu} from 'app/regels';
 import {localTime,udpNow} from 'app/tijd';
@@ -63,14 +64,14 @@ function rbAnalyze(P,alt,ac,alts=null){rbHoogten(P,alt,alts,ac);const items=new 
 /* #144 (Christian 19 dec): VFR vliegt niet in een rechte lijn. Luchtruim dat je op deze hoogte net níet raakt: binnen 1 km naast de lijn, of binnen 500 ft boven/onder je.
    Zelfde regels als de route zelf (applies/governing/needsClr), gemeten op een punt net over de grens. Eén regel per gebied: het dichtstbijzijnde punt. De marges zijn onze keuze (leerhulp), geen AIP-regel. */
 const RB_NEAR={km:1,ft:500};
-/* #46 (22 dec): NOTAMs in de routebriefing. Cirkels binnen 1 km van de lijn (elke hoogte: de vlieger beslist zelf) en NOTAMs die een gebied noemen waar de route onder, door of boven gaat;
+/* #46 (22 dec): NOTAMs in de routebriefing. NOTAMs met een eigen plek binnen 1 km van de lijn (elke hoogte: de vlieger beslist zelf) en NOTAMs die een gebied noemen waar de route onder, door of boven gaat;
    geldig nu of binnen 7 dagen (ntNow, zelfde regel als de sonde). Volgorde = langs de route. st ≠ ok → null: dan zegt de briefing dat hij niets weet. */
 /* gebied van een NOTAM (regel E noemt het): op of binnen 1 km van de lijn, ook als het volgens de vaste AIP-tijden nu dicht is; juist dan zegt de NOTAM dat het open gaat (review 22 dec) */
 function ringDist(x,n,R){let b=1e9;for(const r of R){if(insideRing([x,n],r))return 0;for(let i=0,j=r.length-1;i<r.length;j=i++){const [ax,an]=r[j],dx=r[i][0]-ax,dn=r[i][1]-an,l=dx*dx+dn*dn||1e-9,t=Math.max(0,Math.min(1,((x-ax)*dx+(n-an)*dn)/l));b=Math.min(b,Math.hypot(ax+dx*t-x,an+dn*t-n));}}return b;}
 function rbNotams(){if(!NOTAM.on||NOTAM.st!=='ok'||!RB.P)return null;const P=RB.P,out=new Map(),hit=(m,alt)=>m.loFt==null||m.hiFt==null||(alt>=m.loFt-500&&alt<=m.hiFt+500),add=(m,d,a)=>{const o=out.get(m.nr);if(!o)out.set(m.nr,{m,d0:d,d1:d,hit:hit(m,a)});else{o.hit=o.hit||hit(m,a);o.d0=Math.min(o.d0,d);o.d1=Math.max(o.d1,d);}};
-  const C=NOTAM.list.filter(m=>m.xy&&ntNow(m)&&m.rKm<=46);for(const p of P)for(const m of C)if(Math.hypot(m.xy[0]-p.x,m.xy[1]-p.n)<=Math.max(m.rKm,.15)+1)add(m,p.d,p.alt??RB.alt);
+  const C=NOTAM.list.filter(m=>m.vorm&&ntNow(m)&&!m.land);for(const p of P)for(const m of C)if(ntRand(m,p.x,p.n)<=1)add(m,p.d,p.alt??RB.alt);
   for(const id in NOTAM.by){const N=NOTAM.by[id].filter(ntNow);if(!N.length)continue;for(const f of LAYERS)if(f.ident===id)for(const p of P)if(f.rings.some(r=>p.x>r.bb[0]-1&&p.x<r.bb[2]+1&&p.n>r.bb[1]-1&&p.n<r.bb[3]+1)&&ringDist(p.x,p.n,f.rings)<=1)for(const m of N)add(m,p.d,p.alt??RB.alt);}
-  const L=[...out.values()].sort((a,b)=>a.d0-b.d0);for(const m of NOTAM.list)if(m.rKm>46&&ntNow(m))L.push({m,d0:0,d1:P.D,hit:P.some(p=>hit(m,p.alt??RB.alt)),land:true});/* landelijk: achteraan, apart benoemd */return L;}
+  const L=[...out.values()].sort((a,b)=>a.d0-b.d0);for(const m of NOTAM.list)if(m.land&&ntNow(m))L.push({m,d0:0,d1:P.D,hit:P.some(p=>hit(m,p.alt??RB.alt)),land:true});/* landelijk: achteraan, apart benoemd */return L;}
 const rbNtTxt=()=>{const N=rbNotams();return N?`${N.length||'geen'} NOTAM${N.length===1?'':'s'} langs je route${N.length?` (${N.filter(x=>x.hit).length} rond jouw hoogte)`:''} · opgehaald ${aupHm(NOTAM.opg)}`:'NOTAMs niet beschikbaar';};
 function rbNear(P,items){const has=new Set(items.map(i=>i.key)),fr=id=>(AIPINFO[id]||{}).freq,used=f=>items.some(i=>i.kind==='clr'&&i.f&&fr(i.f.ident)&&fr(i.f.ident)===fr(f.ident)&&nextTo(f,i.f)),/* 22 dec: alleen een klaring op de route dekt het gebied ernaast; klasse E of RMZ op dezelfde frequentie niet */out=new Map(),M=RB_NEAR.km;
   const hit=(f,at)=>at.includes(f)?planNo(f)||f.layer==='D'?'gevaar':f===governing(at)&&needsClr(f)?'clr':'':'';
