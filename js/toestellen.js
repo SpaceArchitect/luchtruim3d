@@ -113,6 +113,15 @@ function basket(k,w,h,y,wick,rim,flat){k.add(new THREE.BoxGeometry(w,h,w).transl
   for(const s of [-1,1]){const b=new THREE.BoxGeometry(.016,.21,.004);b.translate(0,s*.105,-.41);k.add(b,0x3a3f46);}
   k.add(blob(-.855,.15,-.13,.01,.012,.02,6,4),RED).add(blob(.855,.15,-.13,.01,.012,.02,6,4),GRN);
   const g=k.build();g.add(propDisc(-.41,.22,24));return cg25(g,-.25,.26);})());
+ /* #176: scherm van 11 banen in een boog, lijnen naar de piloot; de paramotor heeft een kooi met propeller op de rug */
+ const scherm=(motor)=>{const k=new Kit(false),n=11,R=.62,hoek=1.02,kl=motor?[0xe69f00,0xffffff]:[0x0072b2,0xffffff],st=[];
+  for(let i=0;i<=n;i++){const a=(i/n*2-1)*hoek,t=Math.abs(i/n*2-1);st.push([Math.sin(a)*R*1.35,.3+Math.cos(a)*R,-.13+t*t*.07,.27*(1-.45*t*t*t),.13]);}
+  k.add(wing(st,PROF.smooth),(x)=>{const t=Math.min(n-1,Math.floor((Math.asin(Math.max(-1,Math.min(1,x/(R*1.35))))/hoek+1)/2*n));return kl[Math.abs(t-5)%2?1:0];});
+  for(let i=1;i<n;i+=2)for(const z of[0,.14])k.line([st[i][0],st[i][1]-.01,st[i][2]+z],[Math.sign(st[i][0])*.045,.13,0]);
+  k.add(blob(0,.03,0,.05,.085,.06,10,7),0x3b4a5a).add(blob(0,.145,0,.034,.036,.036,10,7),motor?RED:0xffd23f);for(const s of[-1,1])k.add(rod([s*.025,-.03,-.02],[s*.03,-.07,-.13],.016,6),0x3b4a5a).add(rod([s*.045,.08,0],[s*.05,.17,-.02],.01,5),0x3b4a5a);
+  if(motor){const r=new THREE.TorusGeometry(.14,.008,6,24);r.translate(0,.04,.09);k.add(r,GREY);for(const q of[0,1,2]){const w=q*Math.PI/3;k.add(rod([Math.cos(w)*.14,.04+Math.sin(w)*.14,.085],[-Math.cos(w)*.14,.04-Math.sin(w)*.14,.085],.004,4),GREY);}k.add(blob(0,.04,.075,.045,.05,.03,8,6),BLK);}
+  const g=k.build();if(motor){const p=propDisc(.1,.125,20);p.position.y+=.04;g.add(p);}return g;};
+ models.para=mk(scherm(false));models.pmot=mk(scherm(true));
  models.balloon=mk((()=>{/* huidige vorm verfijnd: zelfde silhouet en kleuren, bolle banen tussen de naden, kroonkap, mand met rand, brander met frame */
   const k=new Kit(false),G=12,cols=[0xf76b15,0xffd23f,0xf76b15,0xffffff];
   k.add(envelope(balProf(18),G,3,.035),(x,y,z)=>y>1.38?0xf76b15:cols[gore(x,z,G)%4]);

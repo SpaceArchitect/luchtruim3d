@@ -5748,6 +5748,32 @@ async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekd
     await a.shot('airac_oud')
 EXTRA_DET.append(('andere dag, andere hoogte, verlopen AIRAC (#197)', d_andere_datum))
 
+async def d_scherm(a):  # #176. Klassen: (1) paraglider en paramotor vliegen met eigen snelheid, en daarna is het zweef- of motorvliegtuig weer gewoon zichzelf (geen lek naar missies);
+    # (2) de TMZ begint voor een scherm zonder motor hoger (ENR 2.2), niet voor een paramotor, en niet op de kaart; (3) TMZ Schiphol Area: allebei vrijgesteld (ENR 1.2); (4) vrij vliegen: geen missie, ook niet na 'nieuwe opdracht' of via Eerste vlucht; (5) vijf toestellen leesbaar en ≥ 24 px op elke vorm.
+    r = await a.ev("""()=>{const o=[...document.querySelectorAll('#modal .acrow button')].map(b=>{const r=b.getBoundingClientRect(),q=b.querySelector('span').getBoundingClientRect(),R=document.createRange();R.selectNodeContents(b.querySelector('span'));const t=R.getBoundingClientRect();return [b.dataset.ac,Math.round(r.width),Math.round(r.height),t.left>=r.left-.5&&t.right<=r.right+.5&&t.bottom<=r.bottom]});const x=document.querySelector('#modal .box');return {o,rol:x.scrollHeight-x.clientHeight}}""")
+    ok([x[0] for x in r['o']] == ['glider', 'motor', 'balloon', 'para', 'pmot'] and all(x[1] >= 30 and x[2] >= 44 and x[3] for x in r['o']) and r['rol'] <= 1, f'toestelkeuze: {r}')
+    LO = """(id)=>{const f=window.__vfr.LAYERS.find(f=>f.ident===id);return [f.lo,f.loTxt]}"""
+    async def tmz(t): return await a.ev("""(t)=>{const v=window.__vfr;v.TIMEMODE=t;v.applyTime();const o={};for(const k in v.TMZ_PARA){const f=v.LAYERS.find(f=>f.ident===k);o[k]=f?f.lo:null}return o}""", t)
+    basis = {t: await tmz(t) for t in ('wkday', 'weekend')}
+    await a.ev("()=>{window.__vfr.TIMEMODE='wkday';window.__vfr.applyTime()}")
+    kt = {}
+    for ac, bas, naam in (('para', 'glider', 'paraglider'), ('pmot', 'motor', 'paramotor')):
+        await a.ev("(ac)=>{const v=window.__vfr;v.openChooser('ev');document.querySelector('#modal .acrow [data-ac='+ac+']').click()}", ac)
+        await a.pg.wait_for_function("(b)=>{const v=window.__vfr;return v.MODE==='fly'&&v.SCHERM===b&&!(v.GATE&&v.GATE.on)}", arg=ac, timeout=60000)
+        s = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHAMTMZ');v.startLoop();return {ac:v.ACTYPE,kt:v.AC[v.ACTYPE].kt,mis:v.MISSION&&v.MISSION.id,goal:!!v.GOAL,ev:!!v.EV,n:v.NOTICE,vrij:v.TMZ_FREE(f),tr:v.laagDoe({g:null,o:[f]},v.ACTYPE).find(q=>q[1]==='Transponder').join(' '),lus:!!v.LOOP}}""")
+        ok(s['ac'] == bas and s['kt'] < 30 and not s['mis'] and not s['goal'] and not s['ev'] and 'Vrij vliegen' in s['n'] and s['vrij'] and naam in s['tr'] and 'niet verplicht' in s['tr'] and not s['lus'], f'{ac}: {s}')
+        kt[ac] = {t: await tmz(t) for t in ('wkday', 'weekend')}
+        await a.ev("()=>{window.__vfr.TIMEMODE='wkday';window.__vfr.applyTime()}"); await a.shot('scherm_' + ac)
+    P = await a.ev('()=>window.__vfr.TMZ_PARA')
+    ok(kt['pmot'] == basis, f"paramotor heeft een motor, dus de gewone ondergrens: {[(k, kt['pmot']['wkday'][k], basis['wkday'][k]) for k in P if kt['pmot']['wkday'][k] != basis['wkday'][k]]}")
+    fout = [(t, k, kt['para'][t][k], basis[t][k]) for t in basis for k, q in P.items() if kt['para'][t][k] != (max(basis[t][k], q[0]) if t == 'wkday' or len(q) == 1 else basis[t][k])]
+    ok(not fout and kt['para']['wkday']['EHAATMZB1'] == 4500 and kt['para']['wkday']['EHTMZD1'] == 2500 and basis['wkday']['EHTMZD1'] == 1200, f'ondergrens paraglider: {fout}')
+    await a.ev("()=>window.__vfr.setMode('fly','para')"); await a.frames(2); ok((await a.ev(LO, 'EHTMZD1'))[0] == 2500, 'para vliegt niet met zijn eigen TMZ')
+    await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(2); ok(await tmz('wkday') == basis['wkday'], 'op de kaart gelden de gewone ondergrenzen')
+    await a.fly('glider'); z = await a.ev("()=>{const v=window.__vfr;return [v.SCHERM,v.AC.glider.kt,v.AC.motor.kt,v.AC.glider.name]}")
+    ok(z == ['', 55, 100, 'Zweefvliegtuig'] and await tmz('wkday') == basis['wkday'], f'na een scherm is zweef niet meer zweef: {z}')
+EXTRA_DET.append(('paraglider en paramotor (#176)', d_scherm))
+
 async def d_brug_soorten(a):  # #196 (Christian 30 dec: bruggen 'poeplelijk'): elke brug was dezelfde zwarte plank van 700 m, ook over een kanaal van 100 m. Klassen: (1) bekende bruggen hebben hun eigen soort; (2) geen brug is veel langer dan zijn water;
     # (3) kleur en schaduw blijven over na het samenvoegen per tegel (anders weer een egale plank); (4) licht genoeg: hooguit 2 tekenopdrachten en 2500 driehoeken per brug.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
