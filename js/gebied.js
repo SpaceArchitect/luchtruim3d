@@ -53,14 +53,14 @@ export const unitS=u=>{const m=u.match(/(Tower|Arrival|Approach|Ground|Radio|MIL
 // Backlog 15 nov: 'schermvlieg-, lier-, ULV-terreinen: nee'. Bron: data/lvnl (tools/fetch_lvnl.py). Kabelhoogte staat niet in de data.
 // Terreinen uit AIP ENR 5.5 (tools/build_enr55.py → blok #enr55): scherm/delta (lier), zweefvliegen (lierstart), modelvliegen, ULV.
 // Christian 21 nov: hoogte tonen als cilinder (GND–bovengrens, ware straal). Gevaren gaan voor.
-export const HGT={hg:{c:0x7a3ea8,icon:'🪁',lbl:'Lier',what:'Lierterrein',txt:'scherm- en deltavliegers met lierkabels, tot ±1 NM rond het terrein'},
-  gld:{c:0x009e73,icon:'🪢',lbl:'Lierstart',what:'Zweefvliegveld',txt:'lierstarts: staalkabel (tot ±1 NM rond het veld) en zweefvliegtuigen'},
+export const HGT={hg:{c:0x7a3ea8,icon:'🪁',lbl:'Lier',what:'Lierterrein',kort:'lierkabels, scherm- en deltavliegers',txt:'scherm- en deltavliegers met lierkabels, tot ±1 NM rond het terrein'},
+  gld:{c:0x009e73,icon:'🪢',lbl:'Lierstart',what:'Zweefvliegveld',kort:'lierkabel en zweefvliegtuigen',txt:'lierstarts: staalkabel (tot ±1 NM rond het veld) en zweefvliegtuigen'},
   uas:{c:0xd55e00,icon:'🛩',lbl:'Modelvliegen',what:'Modelvliegterrein',txt:'modelvliegtuigen en drones'},
-  ulm:{c:0xe69f00,icon:'🛺',lbl:'ULV',what:'ULV-terrein',txt:'ultralichte vliegtuigen starten en landen'},
-  gas:{c:0x7a5c2e,icon:'💨',lbl:'Gas afblazen',what:'Gasstation',txt:'als er gas wordt afgeblazen: plots zware turbulentie en een haperende motor; zelden, maar niet te voorspellen'}};/* 25 dec: ENR 5.3 §1.1 'severe turbulence and engine power fluctuations', 'Avoid flying in and in close vicinity' */
+  ulm:{c:0xe69f00,icon:'🛺',lbl:'ULV',what:'ULV-terrein',kort:'ultralichte vliegtuigen',txt:'ultralichte vliegtuigen starten en landen'},
+  gas:{c:0x7a5c2e,icon:'💨',lbl:'Gas afblazen',what:'Gasstation',kort:'gas afblazen: plots zware turbulentie',txt:'als er gas wordt afgeblazen: plots zware turbulentie en een haperende motor; zelden, maar niet te voorspellen'}};/* 25 dec: ENR 5.3 §1.1 'severe turbulence and engine power fluctuations', 'Avoid flying in and in close vicinity' */
 export const hgPag=h=>h.typ==='gas'?'ENR 5.3':'ENR 5.5',hgWanneer=h=>h.typ==='gas'?'kan altijd, dag en nacht':'mogelijk actief tijdens de UDP (daglichtperiode)';
 const lier=h=>h.typ==='hg'||h.typ==='gld';
 /* raakt een lierkabel je op deze hoogte (ft AMSL)? Rood = in het gebied zelf (Christian 26 dec); tot 500 ft erboven = let op. topA = bovengrens uit de AIP + maaiveld. Zonder hoogte (sonde): ja */
 export const inLier=(h,alt=0)=>lier(h)&&!(alt>h.topA),lierTop=h=>Math.ceil(h.topA/50)*50;/* lierkabels = niet doorheen (rood); de rest = let op (oranje) */
-export const terreinBlok=(h,pre='',alt=0)=>blok('#'+HGT[h.typ].c.toString(16).padStart(6,'0'),pre,`grond – ${h.top} ft ${h.ref}`,`${HGT[h.typ].what} ${h.nm}`,rij([inLier(h,alt)?'no':'op','Let op',HGT[h.typ].txt,(h.nowinch?' (geen lierstarts)':'')+(lier(h)&&!inLier(h,alt)?` · tot ${lierTop(h)} ft AMSL, je zit erboven`:'')])+(h.com?rij(['cl','Radio',h.com,' · uitluisteren']):'')+h.shared.map(g=>rij([inLier(g,alt)?'no':'op','Ook hier',`${HGT[g.typ].what} ${g.nm}`,` · ${HGT[g.typ].txt}, tot ${g.top} ft ${g.ref}`])).join(''));
+export const terreinBlok=(h,pre='',alt=0)=>blok('#'+HGT[h.typ].c.toString(16).padStart(6,'0'),pre,`grond – ${h.top} ft ${h.ref}`,`${HGT[h.typ].what} ${h.nm}`,rij([inLier(h,alt)?'no':'op','Let op',HGT[h.typ].kort||HGT[h.typ].txt,(h.nowinch?' (geen lierstarts)':'')+(lier(h)&&!inLier(h,alt)?` · tot ${lierTop(h)} ft AMSL, je zit erboven`:'')])+(h.com?rij(['cl','Radio',h.com,' · uitluisteren']):'')+h.shared.map(g=>rij([inLier(g,alt)?'no':'op','Ook hier',`${HGT[g.typ].what} ${g.nm}`,` · tot ${g.top} ft ${g.ref}`])).join(''));
 export const obBlok=(o,pre,extra='')=>blok('#a3271c',pre,`top ${o.top} ft (AMSL)`,o.nm,rij(['op','Let op','hoog obstakel',extra]));
