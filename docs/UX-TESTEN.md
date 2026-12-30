@@ -11,6 +11,9 @@ We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee kee
 - **Less is more (Christian 7 dec).** Elke ronde telt de knoppen op de geraakte schermen en vraagt: welke kan weg, samen, of achter een bestaand element? Een knop minder is winst, ook als niemand erom vroeg. Een nieuwe knop kost er liefst één elders. Testers krijgen de vraag 'wat kan weg?' altijd mee.
 - Les #88 (6 dec): poort + overzicht + twee varianten + verbouwing van het startscherm in één sessie gestapeld → 'bochten afgesneden'. Geparkeerd en opnieuw.
 
+- **Sleutelwoorden eerst (Christian 30 dec).** Bij elke AIP-, NOTAM- of AUP-tekst: wat móét de vlieger weten (wat, mag het, wanneer, van wie)? Dat in sleutelwoorden, elk feit één keer. De hele regel staat achter het boekje.
+- **'▾ meer' is de uitzondering (Christian 30 dec).** De meeste meldingen passen zonder, en geen melding neemt meer dan een derde van het scherm. Vangnet: d_meer_nodig.
+
 ## Volgorde (niet overslaan)
 1. **KISS eerst.** Per knop/vinkje: moet dit er zijn? Wat zelden gebruikt wordt, gaat weg of achter één 'Meer'. Geen dubbele wegen naar hetzelfde (bv. Rondleiding op start én in ⚙ → één plek).
 2. **Varianten bouwen** (2–3), echt in de app (tijdelijk achter een URL-parameter, bv. `?menu=kort`), niet als ruwe mock met tekens als ☐/▭▭●. Een mock mag alleen voor een allereerste richting, en moet dan net zo netjes zijn.
