@@ -5761,6 +5761,29 @@ async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekd
     await a.shot('airac_oud')
 EXTRA_DET.append(('andere dag, andere hoogte, verlopen AIRAC (#197)', d_andere_datum))
 
+async def d_scherm_route(a):  # #176, routeplanner. Klassen: (1) een scherm plant met zijn eigen snelheid en TMZ-ondergrens; (2) die grenzen lekken niet: ander toestel of planner dicht = de gewone; (3) buiten de UDP mag geen van beide; (4) TMZ zonder transponder = wegblijven, TMZ Schiphol Area = vrijgesteld;
+    # (5) 'Vorige route', een deellink en het onthouden toestel kennen het scherm; (6) wie vliegt, houdt zijn eigen toestel.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    Z = """async(k)=>{const v=window.__vfr,s=document.getElementById('rbAc');s.value=k;s.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,150));const f=v.LAYERS.find(f=>f.ident==='EHTMZD1'),t=v.RB.res.items.filter(i=>i.kind==='tmz').map(i=>[i.f.ident,i.txt]);return {ac:v.RB.ac,s:v.SCHERM,lo:f.lo,tmz:t,sel:document.getElementById('rbAc').value,html:v.rbBriefingHtml().replace(/<[^>]+>/g,' '),mk:v.RB.mk===v.RB.mks[k]}}"""
+    OP = """(P)=>{const v=window.__vfr;v.TIMEMODE='wkday';v.applyTime();v.RB.alt=1500;v.RB.alts=null;v.RB.ac='motor';v.RB.pts=P.map(q=>v.proj(...q));v.rbShow()}"""
+    await a.ev(OP, [[4.776, 51.572], [5.36, 51.75]]); q = {k: await a.ev(Z, k) for k in ('motor', 'para', 'pmot', 'glider')}
+    ids = {k: [t[0] for t in x['tmz']] for k, x in q.items()}
+    ok(q['motor']['lo'] == 1200 and 'EHTMZD1' in ids['motor'] and q['glider']['lo'] == 1200, f"motor of zweef: {ids} {q['motor']['lo']} {q['glider']['lo']}")
+    ok(q['para']['lo'] == 2500 and 'EHTMZD1' not in ids['para'] and q['para']['ac'] == 'glider' and q['para']['sel'] == 'para' and q['para']['mk'] and '· paraglider ·' in q['para']['html'], f"para: {ids['para']} {q['para']['lo']} {q['para']['sel']} {q['para']['mk']}")
+    d = [t[1] for t in q['pmot']['tmz'] if t[0] == 'EHTMZD1']
+    ok(q['pmot']['lo'] == 1200 and d and 'geen transponder? Dan eromheen of eronder' in d[0] and '· paramotor ·' in q['pmot']['html'], f'paramotor: {d}')
+    mn = {k: int(re.search(r'±(\d+) min', x['html'])[1]) for k, x in q.items()}
+    ok(mn['para'] > 2.2 * mn['glider'] and mn['pmot'] > 3 * mn['motor'], f'vliegtijd: {mn}')
+    await a.ev(Z, 'para'); r = await a.ev("""async()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHTMZD1'),o={};v.rbClose();o.dicht=[v.SCHERM,f.lo];document.getElementById('btnRoute').click();await new Promise(r=>setTimeout(r,100));document.getElementById('rbLast').click();await new Promise(r=>setTimeout(r,200));o.vorige=[v.SCHERM,f.lo,document.getElementById('rbAc').value];
+      v.CUSTOM={dow:2,min:1380,hol:false};v.TIMEMODE='custom';v.applyTime();v.rbShow();for(const k of ['para','pmot','motor']){const s=document.getElementById('rbAc');s.value=k;s.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,100));o['nacht_'+k]=[v.rbVerdict().t,v.rbVerdict().nx||'']}
+      v.TIMEMODE='wkday';v.applyTime();{const s=document.getElementById('rbAc');s.value='para';s.dispatchEvent(new Event('change',{bubbles:true}))}const u=v.rbParse(new URL(v.rbLinkUrl()).search);o.url=u&&u.ac;return o}""")
+    ok(r['dicht'] == ['', 1200] and r['vorige'] == ['para', 2500, 'para'] and r['url'] == 'para', f'planner dicht en weer open: {r}')
+    ok(all('daglicht' in r['nacht_' + k][0] and naam in r['nacht_' + k][1] and 'niet VFR' in r['nacht_' + k][1] for k, naam in (('para', 'paraglider'), ('pmot', 'paramotor'))) and 'vliegplan' in r['nacht_motor'][1], f'buiten de UDP: {r}')
+    await a.ev(OP, [[4.55, 52.12], [4.75, 52.1]]); s = await a.ev(Z, 'pmot'); t = [x[1] for x in s['tmz'] if x[0] == 'EHAMTMZ']; ok(not t or 'paramotors zijn vrijgesteld' in t[0], f'TMZ Schiphol Area: {t}')
+    await a.ev("()=>window.__vfr.setMode('fly','pmot')"); await a.frames(3); w = await a.ev("()=>{const v=window.__vfr;const o=[v.SCHERM,v.AC.motor.kt];v.setMode('map');o.push(v.SCHERM);v.setMode('fly');o.push(v.SCHERM,v.AC.motor.kt);return o}")
+    ok(w == ['pmot', 25, '', 'pmot', 25], f'toestel na kaart en terug: {w}'); await a.shot('scherm_route')
+EXTRA_DET.append(('routeplanner met een scherm (#176)', d_scherm_route))
+
 async def d_liggend_smal(a):  # #186 (Christian 28 en 30 dec: liggend te druk). Klassen: (1) de statusbalk is niet breder dan zijn tekst; (2) UTC staat op een telefoon in het tijdmenu, niet in de knop, en klopt;
     # (3) '▾ meer' in de ingeklapte sonde staat naast de tekst, ligt er niet overheen en blijft 44 px hoog.
     await a.hit('#modal [data-ac=map]'); await a.frames(3); mob = a.form != 'desk'

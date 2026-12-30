@@ -37,7 +37,7 @@
 ### Epic — UI: less is more
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#174** · 1 SP · **VFR-routes: echte knikken in de lijn** — 48 routes van 9 velden gebouwd; de app tekent tussen meldpunten een rechte lijn, in het echt volg je spoor, weg of kanaal. Eerst kijken of dat voor een leerling uitmaakt. (Christian 26 dec)
-- **#176** · 3 SP · **Paraglider en paramotor: rest** — vrij vliegen is gebouwd (eigen snelheid, TMZ-ondergrens uit ENR 2.2, vrijstelling TMZ Schiphol Area, UDP). Open: deltavlieger, toestel in de routeplanner, een eerste missie, en de Nederlandse regels buiten de AIP (hoogte, afstand; wetten.overheid.nl is vanuit de cloud niet bereikbaar). Vangnet: d_scherm, aip_check. (Christian 26 dec)
+- **#176** · 3 SP · **Paraglider en paramotor: rest** — vrij vliegen is gebouwd (eigen snelheid, TMZ-ondergrens uit ENR 2.2, vrijstelling TMZ Schiphol Area, UDP). Ook in de routeplanner. Open: deltavlieger, een eerste missie, en de Nederlandse regels buiten de AIP (hoogte, afstand; wetten.overheid.nl is vanuit de cloud niet bereikbaar). Vangnet: d_scherm, d_scherm_route, aip_check. (Christian 26 dec)
 - **#171** · 1 SP · **Rust en tekst tijdens het vliegen: rest** — open: modelvliegkokers dichtbij soms zonder naam. Herkenningspunten reiken er 8 km: Christians oordeel (de looping is goed, 27 dec). Vangnet: d_vlieg_tekst. (spelers 24 dec)
 - **#81** · 1 SP · **Beginbeeld van de kaart is druk** — 2 van 4 spelers noemden het een kluwen of wirwar. Eerst varianten naast elkaar (UX-TESTEN), bv. hoger luchtruim bij de start alleen als omtrek. Vangnet: d_label_budget. (speelronde 26 dec)
 
