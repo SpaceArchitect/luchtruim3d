@@ -14,8 +14,9 @@
 - Test met leerlingen (#64) · Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
+**Eerst: bug #202, alle tijden rekenen in UTC en tonen in Nederlandse tijd. Moet deze sessie af (Christian 30 dec).**
 1. Controleer of de NOTAM's echt elk uur binnenkomen: `git log origin/data/nms` (#189).
-2. **#193 rest (RT-toets), af vóór 1 feb.** Daarna #202 (rekenen in UTC, besluit Christian). 3. **Missies voor alle zes toestellen (#176) en de helikopter realistisch laten bewegen (#201)**, Christian 30 dec. 4. Terlet (#198). 5. Rest van #200, #186 en #187. Dan de top 5 in BACKLOG.
+2. **#193 rest (RT-toets), af vóór 1 feb.** 3. **Missies voor alle zes toestellen (#176) en de helikopter realistisch laten bewegen (#201)**, Christian 30 dec. 4. Terlet (#198). 5. Rest van #200, #186 en #187. Dan de top 5 in BACKLOG.
 Als NL af is: delen van België en Duitsland (#191, #192), te beginnen met Niederrhein. Nu nog niet; meld het moment.
 
 ## Werkwijze

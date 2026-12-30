@@ -9,24 +9,24 @@ export const VFR_TA=3500;
 export function vfrLvl(alt,hdg){if(alt<=VFR_TA+100)return '';const b=hdg%360<180?5500:4500,f=x=>String(x/100).padStart(3,'0');if(alt<b-150)return 'FL'+f(b);
   const lo=b+Math.floor((alt-b)/2000)*2000;return alt-lo<=150||lo+2000-alt<=150?'':'FL'+f(lo)+'/'+f(lo+2000);}
 export const fmtAlt=a=>{a=Math.floor(a/50)*50;return a>VFR_TA?'FL'+String(Math.floor(a/100)).padStart(3,'0')+' ('+a+' ft)':a+' ft';};
-/* ENR 5.2 'Prohibited when activated, unless permission from …': overal MILATCC Schiphol, behalve hier (getoetst door tools/aip_check.py) */
-export const TRA_WIE={EHTRA10A:'militaire verkeersleiding',EHTRA12:'militaire verkeersleiding',EHTRA12A:'militaire verkeersleiding',EHTRA15A:'militaire verkeersleiding',EHTRA58:'MILATCC Schiphol of Gilze-Rijen Tower'};
+/* ENR 5.2 'Prohibited when activated, unless permission from …': overal MILATCC Schiphol, op de radio 'Dutch MIL Info' 132.350 (Christian 30 dec: die naam staat ook in de rest van de app), behalve hier (getoetst door tools/aip_check.py) */
+export const TRA_WIE={EHTRA10A:'militaire verkeersleiding',EHTRA12:'militaire verkeersleiding',EHTRA12A:'militaire verkeersleiding',EHTRA15A:'militaire verkeersleiding',EHTRA58:'Dutch MIL Info of Gilze-Rijen Tower'};
 /* #199 (Christian 30 dec: 'hoe kan ik de belangrijkste punten uit de AIP in sleutelwoorden weergeven?'): de kern per gebied voor een melding tijdens het vliegen: wat, wanneer, van wie. Geen zinnen; de hele regel staat achter het boekje en in de sonde (rTxt).
    Bronnen: P en R = ENR 5.1, TRA/TSA = ENR 5.2, PJA = ENR 5.5, herdenkingen = ENR 2.2, drones Zwolle = SUP 28/2026. */
 export function kern(f,erboven){const r=R_AIP[f.ident],mil=/[A-Z]/.test(r||''),i=AIPINFO[f.ident]||{},op=/Operator: ([^,.(]+)[,.(]/.exec(i.warn||'');
   if(f.layer==='P')return 'eromheen'+(erboven(f)?', of ruim boven '+f.hiTxt:'');
-  if(f.layer==='R'){if(r==='s')return rNu(f.ident)?'drones · <b>nu actief</b> tot 500 ft AGL':'drones tot 500 ft AGL · ma–do';if(r==='h')return '<b>altijd verboden</b> (H24)';const n=rNu(f.ident);return n?`toestemming: ${mil?'militaire verkeersleiding':'MILATCC Schiphol'}`:n===false?`buiten vaste tijden · kan via ${mil?'AUP/UUP of ':''}NOTAM`:'actief via NOTAM';}
+  if(f.layer==='R'){if(r==='s')return rNu(f.ident)?'drones · <b>nu actief</b> tot 500 ft AGL':'drones tot 500 ft AGL · ma–do';if(r==='h')return '<b>altijd verboden</b> (H24)';const n=rNu(f.ident);return n?`toestemming: ${mil?'militaire verkeersleiding':'Dutch MIL Info 132.350'}`:n===false?`buiten vaste tijden · kan via ${mil?'AUP/UUP of ':''}NOTAM`:'actief via NOTAM';}
   if(f.layer==='PJA')return `overdag (UDP)${/daarbuiten via NOTAM/.test(i.warn||'')?' en via NOTAM':''}${op&&!/^zie /.test(op[1])?' · '+op[1].trim():''}`;
   if(f.layer==='UAS')return 'drones tot 600 ft · actief via NOTAM';
   if(MEM[f.ident])return 'herdenking · '+MEM[f.ident];
-  if(f.layer==='TRA'||f.layer==='TSA')return `toestemming: ${TRA_WIE[f.ident]||'MILATCC Schiphol'}`;
+  if(f.layer==='TRA'||f.layer==='TSA')return `toestemming: ${TRA_WIE[f.ident]||'Dutch MIL Info 132.350'}`;
   return f.layer;}
 /* tikvenster (Christian 30 dec, EHR63 Riel: 'redelijk nutteloos knopje meer; de voorwaarde is de NOTAM'): één regel met wanneer het actief is en van wie je toestemming krijgt, in plaats van 'zie AIP' achter ▾ meer. null = geen eigen regel (CTR, TMA, TRA: daar blijft de uitleg) */
 export function tikRegel(f){const c=R_AIP[f.ident],k=(c||'').toLowerCase();if(f.layer==='P'||k==='h')return 'altijd (H24)';if(k==='s')return R_WHEN.s+' · drones tot 500 ft AGL';if(f.layer==='UAS')return 'per NOTAM · drones tot 600 ft';if(f.layer==='PJA')return kern(f,()=>false);
   if(!c)return null;const per=c===k?'per NOTAM':'per AUP/UUP of NOTAM';return R_WHEN[k]?`${R_WHEN[k].replace('binnen de daglichtperiode (UDP)','in de UDP').replace(' en vr',', vr')}, anders ${per}`:per;}
 /* van wie, in plaats van twee keer 'toestemming' (Christian 30 dec) */
-const tikWie=f=>{const c=R_AIP[f.ident];return c===c.toLowerCase()?'MILATCC Schiphol':'de militaire verkeersleiding';};
-export const tikRij=(f,q)=>R_AIP[f.ident]?[q[0],q[1],q[2].replace('nu alleen met militaire toestemming','nu alleen via '+tikWie(f)).replace('militaire toestemming als actief','als actief via '+tikWie(f)),q[3]]:q;
+const tikWie=f=>{const c=R_AIP[f.ident];return c?c===c.toLowerCase()?'Dutch MIL Info 132.350':'de militaire verkeersleiding':(TRA_WIE[f.ident]||'Dutch MIL Info 132.350').replace(/^militaire/,'de militaire');};
+export const tikRij=(f,q)=>R_AIP[f.ident]||!MEM[f.ident]&&['TRA','TSA'].includes(f.layer)?[q[0],q[1],q[2].replace('nu alleen met militaire toestemming','nu alleen via '+tikWie(f)).replace('militaire toestemming als actief','als actief via '+tikWie(f)),q[3]]:q;
 export function rtButton(f){if(VFR_BAN(f))return '';return ` <button class="nt" data-rt="open:${f.ident}">📻 ${f.layer==='RMZ'?'Oproepen':'Klaring aanvragen'}</button>`;}
 export const laagKl=l=>l.g?l.g.color:l.o[0]?l.o[0].color:'#c9d8b0';
 export function lagenVan(col,top,ac=null){const cut=[...new Set([0,top,...col.flatMap(f=>[effLo(f,col)??f.lo,f.lo,f.hi===9501?9500:f.hi]).filter(a=>a>0&&a<top)])].sort((a,b)=>a-b),L=[];
@@ -53,7 +53,7 @@ export function laagDoe(l,ac=null){const o=l.o,g=l.g,has=k=>o.find(f=>f.layer===
 export function betekenis(g,o,ac,heb=false){const D=laagDoe({g:g||null,o},ac),k=D.find(q=>q[1]==='Klaring')[0],b=k==='cl'&&heb?'ok':k;return b==='ok'&&D.some(q=>q[1]==='Let op'&&!/zweefvliegers|klimmend|^NOTAM/.test(q[2])/* NOTAM bij de CTR (#188): met een klaring van de toren is dat geregeld */)?'op':b;}
 /* #167 (Christian 24 dec: 'dezelfde soort informatie in één stijl'): kop en regels van één gebied; de sonde, de melding tijdens het vliegen en de briefingstop gebruiken alle drie deze functies, dus dezelfde naam, volgorde, kleur en tekst */
 export const laagNaam=f=>CTRL.includes(f.layer)?`Klasse ${f.cls} · ${tc(f.name).replace(/\b([a-z])$/,m=>m.toUpperCase())}`:tc(f.name)+(MEM[f.ident]?' (herdenking)':'');
-export const rij=([c,k,t,u])=>`<span class="d ${/^aan, als/.test(t)?'':c/* geen betekenis, dus zwart: groen is 'vrij' */}" data-k="${k}"><span class="k">${k}</span><span><b>${t}</b>${u||''}</span></span>`,laagRijen=(l,ac)=>laagDoe(l,ac).map(rij).join('');
+export const rij=([c,k,t,u])=>`<span class="d ${c}${/^aan, als/.test(t)?' nt':''/* geen betekenis, dus zwart: groen is 'vrij' */}" data-k="${k}"><span class="k">${k}</span><span><b>${t}</b>${u||''}</span></span>`,laagRijen=(l,ac)=>laagDoe(l,ac).map(rij).join('');
 export const blok=(kleur,pre,hoogte,naam,rijen)=>`<div class="lgn een"><div class="lg" style="border-left-color:${kleur}"><span class="h">${pre?`<span class="km">${pre}</span>${hoogte?' · ':''}`:''}${hoogte}</span><span class="w">${naam}</span>${rijen}</div></div>`;
 /* anders = eigen regel voor Klaring (bv. 'geweigerd') */
 export function gebiedRijen(f,F,ac){if(!F.includes(f))F=[...F,f];const g=CTRL.includes(f.layer)?f:governing(F)||null;return laagDoe({g,o:F.filter(q=>q===f||['P','RMZ','TMZ'].includes(q.layer))},ac).map(q=>[q[0],q[1],q[2].replace(tc(f.name)+': ','').replace(/^(herdenking|TRA\w+|TSA\w+): /,''),q[3]]);}/* alleen dit gebied en wat Klaring of Transponder bepaalt; andere gebieden krijgen hun eigen melding of stop */

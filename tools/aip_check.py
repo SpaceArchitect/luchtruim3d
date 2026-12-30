@@ -90,7 +90,7 @@ if nt < 30: bad += 1; print(f'AFWIJKING   ENR 5.2: maar {nt} TRA/TSA gelezen (op
 wie, cur = {}, None
 for q in re.finditer(r"\b(EHT(?:RA|SA)\d+[A-Z]*)\b|unless permission from (?:the )?(.*?)\.", re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', rd('EH-ENR_5.2-en-GB.html'))))):
     if q.group(1): cur = q.group(1)
-    elif cur and cur not in wie: wie[cur] = {'MILATCC Schiphol': '', 'military ATS provider': 'militaire verkeersleiding', 'MILATCC Schiphol or Gilze-Rijen TWR': 'MILATCC Schiphol of Gilze-Rijen Tower'}.get(q.group(2), '? ' + q.group(2))
+    elif cur and cur not in wie: wie[cur] = {'MILATCC Schiphol': '', 'military ATS provider': 'militaire verkeersleiding', 'MILATCC Schiphol or Gilze-Rijen TWR': 'Dutch MIL Info of Gilze-Rijen Tower'}.get(q.group(2), '? ' + q.group(2))
 app_wie = dict(re.findall(r"(EH[A-Z0-9]+):'([^']+)'", re.search(r'TRA_WIE=\{(.*?)\}', src).group(1)))
 for i in sorted(set(wie) | set(app_wie)):
     if i in air and wie.get(i, '') != app_wie.get(i, ''): bad += 1; print(f'AFWIJKING   {i:9} toestemming: AIP {wie.get(i)}, app {app_wie.get(i)}')

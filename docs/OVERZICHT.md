@@ -13,6 +13,7 @@
 - **Tweede pakket**: nieuwe bruggen, paraglider, ULV en helikopter, kortere meldingen, rustiger liggend scherm, nieuw tijdmenu, vaste kleuren (oranje als een stoplicht) en een magenta doel. Gaat live na jouw ja
 
 ## Als eerste aan de beurt
+- **Bug: alle tijden rekenen in UTC**, tonen in Nederlandse tijd (#202)
 - Controleren of de NOTAM's echt elk uur binnenkomen
 - **RT-toets** (#193): de rest naast de AIP en de syllabus, af vóór 1 feb
 - **Missies voor alle zes toestellen** (#176) en een helikopter die realistisch beweegt (#201)
