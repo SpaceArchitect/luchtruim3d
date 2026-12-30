@@ -17,7 +17,7 @@
 - **Bug: alle tijden rekenen in UTC**, tonen in Nederlandse tijd (#202)
 - **Bug: kleuren van gebieden lijken te veel op elkaar** (#206): je krijgt eerst plaatjes te zien
 - **Terlet hapert nog** (#198) en het scherm na een mislukte missie wordt opgeruimd (#208); de klaring in TRA/TSA-meldingen wordt rechtgezet (#209)
-- **Jouw bugs van 30 dec**: de AIP-link van CTR Eindhoven landt op de verkeerde alinea (#211) en je vlucht is weg na terugkeren uit een ander tabblad (#212)
+- **Jouw bugs van 30 dec**: AIP-links die op de verkeerde plek landen, alle links zijn nagelopen (#211), en je vlucht is weg na terugkeren uit een ander tabblad (#212)
 - NOTAM's komen bijna elk uur binnen; soms weigert de FAA een ronde (#205)
 - **RT-toets** (#193): de rest naast de AIP en de syllabus, af vóór 1 feb
 - **Missies voor alle zes toestellen** (#176) en een helikopter die realistisch beweegt (#201)
