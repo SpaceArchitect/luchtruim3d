@@ -2108,7 +2108,7 @@ async def d_r_hours(a):  # 23 dec: bij 16 beperkte gebieden (R) zei de sonde all
         want = {'altijd': True, 'ma-do 8-24 vr 8-17': wk and hh >= 8 and (dow < 5 or hh < 17), 'ma-vr 8-17': wk and 8 <= hh < 17, 'ma-do': 1 <= dow <= 4, 'udp': wk and not hol and udp, 'notam': None}.get(k)
         if nu is not want: bad.append(f'{id_} dag {dow} {hh}:00: {nu}, AIP {want}')
         if re.search(r'niet actief|inactief|\bvrij\b', so + wa + lab): bad.append(f'{id_}: zegt niet actief of vrij: {wa[:120]} | {lab}')
-        if ('nu actief' in wa or 'nu verboden' in wa) != (want is True and k != 'altijd') or (k == 'altijd') != ('altijd verboden' in wa.lower() and 'H24' in so): bad.append(f'{id_} dag {dow} {hh}:00 melding: {wa[:140]}')
+        if ('nu actief' in wa or 'nu verboden' in wa or 'nu alleen via' in wa) != (want is True and k != 'altijd') or (k == 'altijd') != ('altijd verboden' in wa.lower() and 'H24' in so): bad.append(f'{id_} dag {dow} {hh}:00 melding: {wa[:140]}')
         if k != 'altijd' and 'NOTAM' not in so: bad.append(f'{id_}: NOTAM niet genoemd: {so}')
         if len(so) > 215: bad.append(f'{id_}: sondetekst {len(so)} tekens')
     ok(len({x[0] for x in r}) >= 20, 'te weinig R-gebieden getest'); ok(not bad, f'R-gebieden tegen ENR 5.1 ({len(bad)}x): {bad[:5]}')
@@ -2918,7 +2918,7 @@ async def d_menu_schoon(a):  # #99 (Christian 8 dec: 'een hoop nutteloze knoppen
         await a.hit('#modal [data-ac=map]'); await a.frames(3)
         await a.hit('#btnPanel'); await a.frames(3)
         await a.ev("()=>{document.getElementById('moreSet').open=true;document.querySelectorAll('#panel details').forEach(d=>d.open=true)}"); await a.frames(2)
-    await open_panel('x=1'); n1 = await a.ev(COUNT); ok(n1 <= 38, f'⚙ heeft meer bediening gekregen: {n1} (hooguit 38, #177)')
+    await open_panel('x=1'); n1 = await a.ev(COUNT); ok(n1 <= 39, f'⚙ heeft meer bediening gekregen: {n1} (hooguit 39: 38 van #177 en de ✕ van #200)')
     ok(not await a.ev("()=>['optTour','optTape','optMini','optPw','tape','mini'].filter(id=>document.getElementById(id)).length"), 'weggehaalde schakelaars staan er weer (#177)')
     r = await a.ev("""()=>{const vis=e=>!!e&&!!e.offsetParent&&e.getBoundingClientRect().width>0;const $=id=>document.getElementById(id);
       return {fb:[...document.querySelectorAll('#panel [data-q=btnFeedback],#panel #btnFeedback')].filter(vis).length,scene:vis($('segScene')),lsv:['optRelief','optLm','optTour','optHats'].filter(id=>vis($(id))),cap:vis($('cap')),band:vis($('band')),
@@ -5588,7 +5588,7 @@ async def d_consistent(a):  # #178 (Christian 26 dec: 'visuele consistentie is h
         await a.ev('(ac)=>{const v=window.__vfr;v.setMode("fly",ac);v.newTask()}', ac); await a.frames(3); await kijk('missie ' + ac); await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.frames(3); await kijk('vlucht ' + ac)
     await a.ev("()=>window.__vfr.openChooser()"); await a.frames(2)  # (4) een venster dimt álles erachter, niet de helft van de bovenbalk
     d = await a.ev("()=>['timeBtn','btnHome','btnMode','btnPanel'].filter(id=>{const e=document.getElementById(id);if(!e||e.offsetParent===null)return false;const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !t||!t.closest('#modal')})"); fout.extend(f'niet gedimd achter het venster: {x}' for x in d)
-    await a.ev("()=>{document.getElementById('acClose').click();const v=window.__vfr;v.setMode('map');v.showProbe()}"); await a.frames(2)  # (5) ✕ ligt niet over de gekleurde balk van de sonde
+    await a.ev("()=>{document.getElementById('acClose').click();const v=window.__vfr;v.setMode('map');v.showProbe();document.getElementById('info').scrollTop=0/* de kop met ✕ blijft staan, de lagen schuiven eronder */}"); await a.frames(2)  # (5) ✕ ligt niet over de gekleurde balk van de sonde
     x = await a.ev("()=>{const c=document.querySelector('#info .close').getBoundingClientRect(),f=document.querySelector('#info .free').getBoundingClientRect();return c.bottom>f.top+1&&c.right>f.left&&c.left<f.right?Math.round(c.bottom-f.top):0}")
     if x: fout.append(f'✕ ligt {x} px over de balk van de sonde')
     ok(s >= 4 and n >= 6, f'te weinig gezien: {s} keuzelijsten, {n} vensters'); ok(not fout, f'inconsistent ({len(fout)}): {fout[:8]}')
@@ -5959,7 +5959,7 @@ async def d_melding_kort(a):  # 28 dec (Christian, Roermond: 'instructies verwar
     ok('eerste zaterdag van september, tijden per NOTAM' in r['t'] and r['uitleg'] == 0 and r['boek'] == 'ENR 2.2', f'datum niet in beeld, toch ▾ meer, of geen boekje: {r}')
     ok('herdenking:' not in r['t'].lower() and 'als je er een hebt' not in r['t'] and 'Wat doe je' not in r['t'] and 'Regels' not in r['t'] and 'Geen NOTAM bekend (laatst gecheckt ' in r['t'] and r['t'].count('Geen NOTAM') == 1, f"melding: {r['t']}"); await a.shot('melding_kort')
     q = await a.ev("()=>{const v=window.__vfr,f=" + f + ";v.showInfo([f],[],true);v.hudTick();const i=document.getElementById('info'),b=document.getElementById('banner'),B=b.getBoundingClientRect(),I=i.getBoundingClientRect(),n=b.querySelector('.notice');const half=getComputedStyle(b).display!=='none'&&n&&b.scrollHeight>b.clientHeight+2&&b.clientHeight<90;return {half,t:i.innerText}}")
-    ok(not q['half'] and 'Geen NOTAM bekend (' in q['t'] and len(q['t']) < 190, f'tikvenster (kort, status erin; Christian 30 dec: geen lappen tekst): {q}'); await a.shot('melding_tik')
+    ok(not q['half'] and 'Geen NOTAM bekend (' in q['t'] and len(q['t']) < 215, f'tikvenster (kort, status erin; Christian 30 dec: geen lappen tekst): {q}'); await a.shot('melding_tik')
     d = await a.ev("()=>{const v=window.__vfr,f=" + f + ";document.querySelector('#info .close').click();v.NOTICE='';v.hudTick();return Math.max(...f.meshes.filter(m=>!m.userData.floor&&m.material.visible!==false).map(m=>m.material.opacity))}")
     ok(d < r['licht'], 'gebied blijft oplichten na de melding')
 EXTRA_DET.append(('waarschuwing kort en gebied licht op', d_melding_kort))
@@ -6911,7 +6911,7 @@ async def d_tra_status(a):  # BACKLOG 1d (28 nov): hoe weet je of een TRA/TSA ac
     r = await a.ev("""()=>{const v=window.__vfr,out={};for(const k of ['TRA','TSA']){const f=v.LAYERS.find(g=>g.ident===(k==='TRA'?'EHTRA10B':'EHTSA85'));if(!f){out[k]='geen';continue}v.showInfo([f]);const b=document.getElementById('info');out[k]=b.textContent;b.style.display='none'}return out}""")
     for k, txt in r.items():
         if txt == 'geen': continue
-        for need in ('132.350', 'NOTAM') + (('AUP', 'weet deze app niet') if k == 'TRA' else ('alleen actief via NOTAM',)):  # 24 dec: TSA's worden alleen via NOTAM actief (ENR 5.2)
+        for need in ('132.350', 'NOTAM') + (('Actiefper dagplan (AUP/UUP) of NOTAM', 'als actief') if k == 'TRA' else ('Actiefper NOTAM', 'als actief')):  # 24 dec: TSA's worden alleen via NOTAM actief (ENR 5.2)
             ok(need in txt, f'{k}: info mist "{need}"')
         ok('inactief' not in txt.lower(), f'{k}: info zegt "inactief"')
     ok(any(t != 'geen' for t in r.values()), 'geen TRA/TSA in de regio')

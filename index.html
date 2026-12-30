@@ -391,7 +391,7 @@
 "app/notam":"./js/notam.js?v=59832776",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=dab3487a",
-"app/gebied":"./js/gebied.js?v=4437c59c",
+"app/gebied":"./js/gebied.js?v=380bbf74",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
@@ -1271,7 +1271,7 @@ const SEEN=new Map(),WARNED=new Set(),REFUSED=new Set(),REFW=new Set(),WARN_LAYE
 /* 'ruim erboven' alleen als dat voor VFR ook echt kan: boven Den Haag (EHP26) begint op 1500 ft klasse A (losse review 24 dec) */
 function bovenVrij(f){if(f.hi>3500)return false;const pts=[f.lp,...f.rings.flatMap(R=>R.filter((_,i)=>i%Math.max(1,Math.floor(R.length/8))===0))];return pts.every(([x,n])=>[200,700].every(d=>{const F=applies(featsAt(x,n),f.hi+d),g=governing(F);return !VFR_BAN(g)&&!needsClr(g)&&!F.some(q=>['P','R'].includes(q.layer));}));}
 
-function warnText(f,pre='Vlak voor je',o={}){const au=aupShort(f),mf=meldFeit(f);if(mf){const h=gebiedMeld(f,pre,{...o,geen:true});if(h.includes(mf[0]))return h.replace(mf[0],mf[1]);}return gebiedMeld(f,pre,{...o,uitleg:kern(f,bovenVrij).replace(/^(<b>)?[a-z]/,c=>c.toUpperCase().replace('<B>','<b>'))+(au&&!ntStatus(f)?' · '+au:'')/* staat de status al in 'Let op', dan niet nog eens */});}
+function warnText(f,pre='Vlak voor je',o={}){const au=aupShort(f),mf=meldFeit(f);if(mf){const h=gebiedMeld(f,pre,{...o,geen:true});if(h.includes(mf[0]))return h.replace(mf[0],mf[1]).replace(f.layer==='R'?/<span class="d no" data-k="Let op"><span class="k">Let op<\/span><span><b>nu verboden<\/b><\/span><\/span>/:/$^/,'')/* 'nu alleen via …' zegt het al */;}return gebiedMeld(f,pre,{...o,uitleg:kern(f,bovenVrij).replace(/^(<b>)?[a-z]/,c=>c.toUpperCase().replace('<B>','<b>'))+(au&&!ntStatus(f)?' · '+au:'')/* staat de status al in 'Let op', dan niet nog eens */});}
 /* #62 (Christian 4 dec, liggend): de relaxmelding bleef staan zolang relax aan was, over labels en horizon → ±4 s tonen, dan wegfaden (minder beweging: direct weg) */
 let RELAX_T=0;function relaxChipShow(on){const c=$('relaxChip');clearTimeout(RELAX_T);c.classList.remove('fade');c.style.display=on?'block':'none';
   /* 5 dec: de 4 s tellen pas als het laadscherm dicht is (anders was de melding op een trage telefoon al weg vóór je hem zag) */
