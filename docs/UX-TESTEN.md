@@ -4,7 +4,7 @@ Geldt voor elke wijziging die de gebruiker ziet: startscherm, menu's, knoppen, m
 Doel: Christian ziet alleen **presentabele** opties en een gefundeerde keuze, nooit iets dat schots en scheef staat.
 
 ## De UI staat (Christian 6 dec)
-We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee keer nadenken vóór je iets aanpast.
+Bij **elke** wijziging die de gebruiker ziet: eerst twee keer nadenken.
 - Iets nieuws past zich aan de bestaande schermen aan, niet andersom. Bestaande schermen (startscherm, bovenbalk, sonde, HUD) verbouw je niet om een nieuwe functie passend te krijgen; dat is een eigen story met een eigen UX-ronde.
 - Eerst een korte **ontwerpnotitie** (in de story of `docs/`): waar past het in de flow, welke schermen raakt het (liefst geen), wat gebeurt er op alle 4 vormen, wat valt weg. Pas dan code.
 - Christian ziet screenshots vóór er een PR is.
@@ -46,5 +46,4 @@ We hebben nu een hele UI. Bij **elke** wijziging die de gebruiker ziet: twee kee
 
 ## Wat we betaald hebben
 - 6 dec: de eerste previews waren 'schots en scheef' → testers en Christian beoordeelden lelijkheid in plaats van de flow.
-- 6 dec: een nieuwe knop (⌂) maakte de bovenbalk breder dan een telefoon → hele pagina breder dan het scherm. Altijd de bovenbalk meten op elke vorm.
-- Playwright `page.click` haalt op een trage desktop-render de stabiliteitscheck niet: klik op coördinaten (zoals de e2e-helper `hit`).
+- 6 dec: een nieuwe knop (⌂) maakte de bovenbalk breder dan een telefoon. Altijd de bovenbalk meten op elke vorm.

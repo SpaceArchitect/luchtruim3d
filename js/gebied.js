@@ -9,6 +9,8 @@ export const VFR_TA=3500;
 export function vfrLvl(alt,hdg){if(alt<=VFR_TA+100)return '';const b=hdg%360<180?5500:4500,f=x=>String(x/100).padStart(3,'0');if(alt<b-150)return 'FL'+f(b);
   const lo=b+Math.floor((alt-b)/2000)*2000;return alt-lo<=150||lo+2000-alt<=150?'':'FL'+f(lo)+'/'+f(lo+2000);}
 export const fmtAlt=a=>{a=Math.floor(a/50)*50;return a>VFR_TA?'FL'+String(Math.floor(a/100)).padStart(3,'0')+' ('+a+' ft)':a+' ft';};
+/* ENR 5.2 'Prohibited when activated, unless permission from …': overal MILATCC Schiphol, behalve hier (getoetst door tools/aip_check.py) */
+export const TRA_WIE={EHTRA10A:'militaire verkeersleiding',EHTRA12:'militaire verkeersleiding',EHTRA12A:'militaire verkeersleiding',EHTRA15A:'militaire verkeersleiding',EHTRA58:'MILATCC Schiphol of Gilze-Rijen Tower'};
 /* #199 (Christian 30 dec: 'hoe kan ik de belangrijkste punten uit de AIP in sleutelwoorden weergeven?'): de kern per gebied voor een melding tijdens het vliegen: wat, wanneer, van wie. Geen zinnen; de hele regel staat achter het boekje en in de sonde (rTxt).
    Bronnen: P en R = ENR 5.1, TRA/TSA = ENR 5.2, PJA = ENR 5.5, herdenkingen = ENR 2.2, drones Zwolle = SUP 28/2026. */
 export function kern(f,erboven){const r=R_AIP[f.ident],mil=/[A-Z]/.test(r||''),i=AIPINFO[f.ident]||{},op=/Operator: ([^,.(]+)[,.(]/.exec(i.warn||'');
@@ -17,7 +19,7 @@ export function kern(f,erboven){const r=R_AIP[f.ident],mil=/[A-Z]/.test(r||''),i
   if(f.layer==='PJA')return `overdag (UDP)${/daarbuiten via NOTAM/.test(i.warn||'')?' en via NOTAM':''}${op&&!/^zie /.test(op[1])?' · '+op[1].trim():''}`;
   if(f.layer==='UAS')return 'drones tot 600 ft · actief via NOTAM';
   if(MEM[f.ident])return 'herdenking · '+MEM[f.ident];
-  if(f.layer==='TRA'||f.layer==='TSA')return `${isMil(f)?'militair':'drones'} · actief via ${isMil(f)&&!viaNotam(f)?'AUP/UUP of ':''}NOTAM`;
+  if(f.layer==='TRA'||f.layer==='TSA')return `toestemming: ${TRA_WIE[f.ident]||'MILATCC Schiphol'}`;
   return f.layer;}
 export function rtButton(f){if(VFR_BAN(f))return '';return ` <button class="nt" data-rt="open:${f.ident}">📻 ${f.layer==='RMZ'?'Oproepen':'Klaring aanvragen'}</button>`;}
 export const laagKl=l=>l.g?l.g.color:l.o[0]?l.o[0].color:'#c9d8b0';
@@ -33,7 +35,7 @@ export function laagDoe(l,ac=null){const o=l.o,g=l.g,has=k=>o.find(f=>f.layer===
   if(has('P')||M.some(f=>R_AIP[f.ident]==='h'))R.push(['no','Klaring','verboden gebied','']);else if(g&&g.cls==='A')R.push(['no','Klaring','VFR mag hier niet','']);else if(nu)R.push(['no','Klaring',nooit?'nu verboden':'nu alleen met militaire toestemming',needsClr(g)?` · én klaring${fr(g).replace(' · ',' van ')}`:rzt]);else if(needsClr(g))R.push(['cl','Klaring','nodig',fr(g)]);else if(M.length)R.push(nooit?['no','Klaring','verboden als het actief is',rzt]:['op','Klaring','militaire toestemming als actief'/* 26 dec: één regel, anders past 'Wat doe je?' bij bredere letters niet in de briefingkaart; van wie staat in de uitleg */,rzt]);else if(rz)R.push(['cl','Klaring','niet nodig, wel eerst oproepen',fr(rz)]);else if(zee)R.push(['cl','Klaring','niet nodig, wel radio en vliegplan',' · Amsterdam Information, frequentie per sector (ENR 2.2)']);/* 24 dec (2 instructeurs): 'niet nodig' stond naast 'verboden als het actief is'. ENR 5.1/5.2: 'Prohibited when activated, unless permission' */else R.push(['ok','Klaring','niet nodig','']);
   /* ENR 2.2 (TMZ), AD 2 EHEH 2.22 (CTR Eindhoven) = verplicht; ENR 1.6 §2.1: heb je er een, dan staat hij altijd aan, ook waar hij niet verplicht is */
   /* AD 2 EHAM 2.22 §4.2.1: 'VFR flights without a mode S transponder will not be admitted to the Schiphol CTR' */const zv=tz&&tz.ident==='EHAMTMZ',cx=g&&(g.ident==='EHEH'||g.ident==='EHAM');
-  R.push(zv&&(ac==='glider'||(ac&&SCHERM))&&!cx?['ok','Transponder',`niet verplicht voor ${SCHERM==='para'?'een paraglider':SCHERM?'een paramotor':'zweef'}, wel aan als je er een hebt`,'']:tz&&SCHERM&&ac&&!cx?['cl','Transponder',`verplicht, zonder transponder blijf je hier uit`,'']:tz||cx?['cl','Transponder','verplicht',zv?` · 7020, uitluisterplicht 124.300${ac?'':' (zweef vrijgesteld)'}`:'']:['ok','Transponder','aan, als je er een hebt','']);
+  R.push(zv&&(ac==='glider'||(ac&&SCHERM))&&!cx?['ok','Transponder',`niet verplicht voor ${SCHERM==='para'?'een paraglider':SCHERM?'een paramotor':'zweef'}, wel aan als je er een hebt`,'']:tz&&SCHERM&&ac&&!cx?['cl','Transponder',`verplicht, zonder transponder blijf je hier uit`,'']:tz||cx?['cl','Transponder','verplicht',zv?` · 7020, uitluisterplicht 124.300${ac?'':' (zweef, scherm en paramotor vrijgesteld)'}`:'']:['ok','Transponder','aan, als je er een hebt','']);
   /* staat 'verboden als het actief is' al bij Klaring, dan hier alleen de status */const kort=R.some(q=>/^militaire toestemming|^nu alleen met|^verboden als/.test(q[2])),st=(f,nm)=>{const z=NTS(f);return z?`${nm}: ${kort||z.nu?'':'verboden als het actief is, '}${z.t}`:`${nm}: ${kort?'':'verboden als het actief is, '}check de actuele NOTAMs vóór vertrek`;},stk=f=>(NTS(f)||{}).nu?'no':'op';
   if(nz)R.push(['op','Let op',nz.t,nz.u]);/* #188 */
   for(const f of o)if(f.layer==='R'||f.layer==='D')let_(R_AIP[f.ident]==='h'||rNu(f.ident)?'no':stk(f)/* rood = nu verboden; oranje = als het actief is (26 dec) */,R_AIP[f.ident]==='h'||rNu(f.ident)?`${tc(f.name)}: ${R_AIP[f.ident]==='h'?'altijd verboden':'nu verboden'}`:st(f,tc(f.name)));

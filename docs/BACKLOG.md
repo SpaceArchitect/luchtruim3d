@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #200**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #201**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -35,6 +35,7 @@
 
 ## P2 — daarna
 ### Epic — UI: less is more
+- **#200** · 2 SP · **UX-ronde 30 dec: rest** — tijdmenu en Weergave: groter dan een derde van het scherm, geen titel of ✕; radio-oproep noemt vliegvelden ('to Hilversum') terwijl de missie naar Ravenstein gaat (bij #193 toetsen); een scherm heeft geen PH-roepletters; de regel vooruit zegt bij een TRA niet of je erin mag; afgekapte plaatsnaam in de hoogtechip. Vangnet: d_ux_30dec. (UX-ronde 30 dec)
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#174** · 1 SP · **VFR-routes: echte knikken in de lijn** — 48 routes van 9 velden gebouwd; de app tekent tussen meldpunten een rechte lijn, in het echt volg je spoor, weg of kanaal. Eerst kijken of dat voor een leerling uitmaakt. (Christian 26 dec)
 - **#176** · 3 SP · **Paraglider en paramotor: rest** — vrij vliegen is gebouwd (eigen snelheid, TMZ-ondergrens uit ENR 2.2, vrijstelling TMZ Schiphol Area, UDP). Ook in de routeplanner. Open: deltavlieger, een eerste missie, en de Nederlandse regels buiten de AIP (hoogte, afstand; wetten.overheid.nl is vanuit de cloud niet bereikbaar). Vangnet: d_scherm, d_scherm_route, aip_check. (Christian 26 dec)

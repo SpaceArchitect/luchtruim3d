@@ -1434,7 +1434,7 @@ async def d_start_next(a):  # Christian 25 nov: ▶ Start na geslaagd/mislukt = 
             await a.ev(reach.replace('v.FAILS.clear();', 'v.FAILS.clear();v.FAILS.set("X","verboden gebied X");') if fail else reach); await a.frames(2)
             if await a.v('v.GOAL') and ('Keerpunt' in await a.v('v.NOTICE') or '↻ Opnieuw' in await a.v('v.NOTICE')): await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false}')
         n = await a.v('v.NOTICE'); ok(('mislukt' if fail else 'geslaagd') in n, f'geen einde-melding: {n[:80]}')
-        ok('Volgende: ' in n or 'volgende opdracht' in n or '▶ = opnieuw' in n, f'einde-melding zegt niet wat ▶ doet: {n[:120]}')
+        ok('Volgende: ' in n or 'volgende opdracht' in n or '▶ = opnieuw' in n or '↻ Opnieuw' in n, f'einde-melding zegt niet wat ▶ doet: {n[:120]}')
         await a.ev('()=>localStorage.setItem("l3d_missies",JSON.stringify(window.__vfr.MISSIONS.filter(x=>x.ac==="glider"&&x.id!=="vught").map(x=>x.id)))')
         await a.hit('#btnPause'); await a.frames(2)
         m = (await a.v('v.MISSION||{}')).get('id')
@@ -2848,7 +2848,7 @@ async def d_no_tree_runway(a):  # #106 (Christian 8 dec, A55: bomen door het lan
     ok(not r.get('err') and r['n'] >= 20, f'te weinig banen gevonden: {r}')
     ok(r['wit'] > 0, f'boskaart leeg rond de velden (test meet niets): {r}')
     ok(not r['nbad'], f'bomen/struiken/daken op een landingsbaan ({r["nbad"]} van {r["n"]} punten): {r["bad"]}')
-CONTRAST_JS = r"""()=>{const lum=c=>{const m=c.match(/[\d.]+/g).map(Number);const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};
+CONTRAST_JS = r"""()=>{const lum=c=>{const m=c.match(/[0-9.]+/g).map(Number);const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};
  const bgOf=e=>{for(let x=e;x;x=x.parentElement){const b=getComputedStyle(x).backgroundColor,m=b.match(/[\d.]+/g);if(m&&(m[3]===undefined||+m[3]>0.85))return b;}return 'rgb(255,255,255)'};const out=[];
  for(const e of document.querySelectorAll('body *')){if(!e.offsetParent||e.closest('canvas,.lbl'))continue;const t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join('');if(!t)continue;
   const cs=getComputedStyle(e);if(+cs.opacity<0.5)continue;const l1=lum(cs.color),l2=lum(bgOf(e)),r=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05),fs=parseFloat(cs.fontSize),large=fs>=24||(+cs.fontWeight>=700&&fs>=18.66);
@@ -4627,7 +4627,7 @@ async def d_aup_status(a):  # #13 (go Christian 9 dec, vanaf 23 dec): EAUP/EUUP-
     w = await a.ev("(ids)=>{const v=window.__vfr;return ids.slice(0,3).map(id=>v.warnText(v.LAYERS.find(g=>g.ident===id)))}", ids)
     ok(re.search(r'gepland (\(EAUP\) )?08:00–16:00', w[0]), f'melding vliegend (gepland): {w[0][-200:]}')
     ok(re.search(r'gepland (\(EAUP\) )?13:30–23:00', w[1]), f'melding vliegend (Z-buffer): {w[1][-200:]}')
-    ok(re.search(r'geldt een NOTAM|nu actief tot .*NOTAM', w[2]), f'melding vliegend (NOTAM): {w[2][-200:]}')
+    ok(re.search(r'geldt een NOTAM|nu actief tot .*NOTAM|NOTAM Z0999/26', w[2]), f'melding vliegend (NOTAM): {w[2][-200:]}')
     # (10) 22 dec: het plan loopt tot 06:00 UTC, de Action haalt pas rond 13:00 UTC het volgende op. Verlopen, nog niet begonnen of zonder geldigheid = 'ga uit van actief', ook als het net is opgehaald
     vers = nu.isoformat().replace('+00:00', 'Z'); zonder = plan(vers)
     for k in ('aup/a.json', 'aup/b.json'): zonder[k].pop('geldigTot')
@@ -5736,11 +5736,21 @@ async def d_melding_open(a):  # 30 dec (testpoort p7l): met de uitleg open paste
     ok(n >= 10, f'te weinig CTR-meldingen: {n} van {len(ids)}'); ok(not uit, f'melding met uitleg open past niet of ligt over de tekst: {uit[:5]}')
 EXTRA_DET.append(('CTR-melding met uitleg open past (30 dec)', d_melding_open))
 
+async def d_ux_30dec(a):  # UX-ronde 30 dec (4 testers). Klassen: (1) de tip bij 'mislukt' raadt nooit iets aan wat niet kan (eronder bij een gebied vanaf de grond, erboven waar klasse A begint); (2) titel en ✕ van de sonde blijven in beeld als je scrolt; (3) het boekje is leesbaar op een donkere melding (≥ 4,5:1).
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""async()=>{const v=window.__vfr,o={tip:[],n:0},B=document.getElementById('banner'),fr=()=>new Promise(r=>requestAnimationFrame(r));v.kiesMissie({ac:'motor',id:v.MISSIONS.find(m=>m.ac==='motor').id});v.newTask();await fr();v.SIM_HOLD=true;
+      for(const f of v.LAYERS.filter(f=>/^EH/.test(f.ident)&&['P','R','CTR','TMA'].includes(f.layer)&&f.lo<9000)){if(!v.MISSION||!v.GOAL)break;v.FAILS.clear();v.FAILS.set(f.ident,'proef '+f.ident);v.failVrij();v.PAUSED=false;v.NOTICE='';v.hudTick();const t=v.NOTICE;if(!/Missie mislukt/.test(t))continue;o.n++;if(f.lo===0&&/eronder/.test(t))o.tip.push(f.ident+': eronder, maar begint op de grond');if(f.lo>0&&!/eronder/.test(t))o.tip.push(f.ident+': eronder ontbreekt');if(/▶ = opnieuw/.test(t))o.tip.push('dubbele uitleg van de knop');}
+      const a=B.querySelector('a.nta');if(a){const L=c=>{const [r,g,b]=c.match(/[0-9.]+/g).map(Number).map(x=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b},c=getComputedStyle(a),x=L(c.color),y=L(c.backgroundColor);o.con=(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}v.FAILS.clear();v.NOTICE='';v.SIM_HOLD=false;return o}""")
+    ok(r['n'] > 20 and not r['tip'], f"tip bij mislukt ({r['n']}): {r['tip'][:5]}"); ok(r.get('con', 0) >= 4.5, f"boekje op een donkere melding: contrast {r.get('con')}")
+    s = await a.ev("""async()=>{const v=window.__vfr,I=document.getElementById('info'),[x,n]=v.proj(5.86,51.95);v.setMode('map');Object.assign(v.PROBE,{x,n,user:true});v.showProbe();const m=I.querySelector('.more');if(m)m.click();I.scrollTop=1e5;await new Promise(r=>setTimeout(r,150));const k=I.getBoundingClientRect(),zien=e=>{const q=e.getBoundingClientRect(),h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return q.height>5&&q.top>=k.top-14&&q.bottom<=k.bottom&&!!h&&(e.contains(h)||h.contains(e))};return {rol:I.scrollTop,x:zien(I.querySelector('.close')),t:zien(I.querySelector('.ptitle'))}}""")
+    ok(s['x'] and s['t'] and (a.form == 'desk' or s['rol'] > 20), f'titel of ✕ uit beeld na scrollen: {s}')
+EXTRA_DET.append(('UX-ronde 30 dec: tip klopt, ✕ blijft, boekje leesbaar', d_ux_30dec))
+
 async def d_meer_nodig(a):  # #186 (Christian 30 dec: 'de meer-knop is alleen nodig als het echt nodig is; de rest laat je weg, of je laat het passen op één regel'). Klassen: (1) '▾ meer' terwijl de uitleg op één regel past; (2) uitleg die niet past toch open; (3) uitleg herhaalt wat in de rij erboven staat; (4) uitleg weg zonder dat hij ergens anders staat.
     await a.fly('motor'); await a.frames(3)
     r = await a.ev("""()=>{const v=window.__vfr,B=document.getElementById('banner'),o={n:0,meer:0,direct:0,uit:[],groot:[0,'']};v.GOAL=null;v.MISSION=null;v.TASK='';v.SIM_HOLD=true;v.PAUSED=true;v.TIMEMODE='wkday';v.applyTime();const q=e=>e.getBoundingClientRect();
       for(const [nm,t] of [...v.LAYERS.map(f=>[f.ident,v.warnText(f,'Over 3 km')]),...v.HG.map(h=>[h.nm,v.hgWarn(h)])]){v.NOTICE='';v.hudTick();v.NOTICE=t;v.hudTick();{const g=q(B),a=g.width*g.height/innerWidth/innerHeight;if(a>o.groot[0])o.groot=[+a.toFixed(3),nm]}for(const d of B.querySelectorAll('details.mr')){o.n++;const p=d.querySelector('p'),V=d.parentElement,a=V.querySelector('a.nta');if(!p){o.uit.push(nm+': lege uitleg');continue}
-        if(d.classList.contains('weg')){if(!B.querySelector('.ntrow [data-rt]')&&!/als actief|altijd verboden/.test(B.querySelector('.lgn').textContent))o.uit.push(nm+': uitleg weg, en hij staat nergens anders');continue}
+        if(d.classList.contains('weg')){if(!B.querySelector('.ntrow [data-rt]')&&!/als het actief is|altijd verboden/.test(B.querySelector('.lgn').textContent))o.uit.push(nm+': uitleg weg, en hij staat nergens anders');continue}
         if(d.classList.contains('direct')){o.direct++;if(q(p).height>24||q(p).right>q(B).right||(a&&q(a).right>q(B).right+1))o.uit.push(nm+': past niet: '+p.textContent.slice(0,50));const b=p.querySelector('b'),R=B.querySelector('.lgn').textContent.toLowerCase();if(b&&p.firstChild===b&&/verboden/.test(b.textContent)&&R.includes(b.textContent.toLowerCase()))o.uit.push(nm+': dubbel: '+b.textContent)}
         else{o.meer++;if(d.open)o.uit.push(nm+': staat al open');d.open=true;const w=document.createRange();w.selectNodeContents(p);const br=[...w.getClientRects()],t=p.textContent.length;d.open=false;if(d.querySelectorAll('p').length===1&&!p.querySelector('br')&&!d.querySelector('.kl')){const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:'+getComputedStyle(p).font;m.textContent=p.textContent;document.body.append(m);const nodig=m.offsetWidth+(a?q(a).width+14:0);m.remove();if(nodig<V.clientWidth-30&&V.clientWidth>0&&!/^verboden|^nu/i.test(p.textContent))o.uit.push(nm+': meer-knop niet nodig ('+Math.round(nodig)+' van '+V.clientWidth+'): '+p.textContent.slice(0,40))}}}}
       return o}""")
@@ -7043,7 +7053,7 @@ async def d_para_text(a):  # AIP ENR 5.5: elke paradropzone zijn eigen bovengren
         ok(('ENPC' in t) == (ident in ENPC), f'{ident}: verkeerde operator: {t[:160]}')
         # 6 dec: 'activiteit dagelijks bekendgemaakt' stond niet in de AIP (verzonnen). ENR 5.5 'Time of ACT: UDP' = mogelijk actief tijdens de daglichtperiode (GEN 2.7)
         ok('bekendgemaakt' not in t, f'{ident}: niet-AIP-regel in de tekst: {t[:160]}')
-    ops = {t.split('Operator:')[-1].split(',')[0].strip() for _, _, t in r if 'Operator:' in t}
+    ops = {re.sub(r'<[^>]+>', '', t.split('overdag (UDP)' if 'overdag (UDP)' in t else 'Overdag (UDP)')[-1].split('</p>')[0]).strip(' ·') for _, _, t in r}  # 30 dec: sleutelwoorden, operator achteraan
     ok(len(r) < 2 or len(ops) > 1 or all(i in ENPC for i, _, _ in r), f'alle paradropzones dezelfde operator: {ops}')
 
 async def d_landmarks(a):  # voorstel herkenningspunten 21 nov, akkoord Christian 22 nov: Eindhoven-centrum 7 → 2, Sluis Heumen weg
