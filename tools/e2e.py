@@ -5723,6 +5723,19 @@ async def d_melding_net(a):  # 30 dec (Christian, Malden: 'dit ziet er lelijk ui
     ok(r['n'] >= 30, f"te weinig meldingen: {r['n']}"); ok(not r['uit'], f"melding rommelig ({len(r['uit'])}x): {r['uit'][:6]}")
 EXTRA_DET.append(('elke melding netjes: niets over elkaar, bron één keer', d_melding_net))
 
+async def d_melding_open(a):  # 30 dec (testpoort p7l): met de uitleg open paste een CTR-melding liggend 7 px niet, de knop Klaring viel eraf. Klasse: bij elke Nederlandse CTR, uitleg open en met de bredere letters van GitHub, past alles en ligt het boekje niet over de tekst.
+    await a.fly('motor'); await a.ev("(px)=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#banner *{letter-spacing:'+px+'}'}))", '0' if os.environ.get('CI') else '.35px')
+    ids = await a.ev("()=>{const v=window.__vfr;v.GOAL=null;v.MISSION=null;v.TASK='';v.TIMEMODE='wkday';v.applyTime();return v.LAYERS.filter(f=>f.layer==='CTR'&&/^EH/.test(f.ident)&&f.active!==false).map(f=>f.ident)}"); uit = []; n = 0
+    for i in ids:
+        r = await a.ev("""async(id)=>{const v=window.__vfr,B=document.getElementById('banner'),fr=()=>new Promise(r=>requestAnimationFrame(r)),f=v.LAYERS.find(g=>g.ident===id),[x,n]=f.lp;for(let k=0;k<8;k++){const h=k*45,q=h*Math.PI/180;let d=30;while(d>1&&!v.featsAt(x-Math.sin(q)*d,n-Math.cos(q)*d).includes(f))d-=.5;d+=2.5;v.WARNED.clear();for(const g of v.LAYERS)if(g!==f)v.WARNED.add(g.ident);for(const g of v.HG)v.WARNED.add('HG'+g.ident);for(const g of v.OB)v.WARNED.add('OB'+g.id);
+            Object.assign(v.PLANE,{x:x-Math.sin(q)*d,n:n-Math.cos(q)*d,alt:1000,hdg:h,bank:0,pitch:0});v.NOTICE='';v.PAUSED=false;for(let i=0;i<14&&!v.NOTICE;i++)await fr();v.PAUSED=true;if(!v.NOTICE)continue;v.hudTick();const D=B.querySelector('.notice details');if(!D)continue;D.open=true;await fr();const t=B.querySelector('.rtadv');if(!t)continue;
+            const A=[...B.querySelectorAll('a.nta')].map(e=>e.getBoundingClientRect()),R=document.createRange();let raak=0;const W=document.createTreeWalker(B,NodeFilter.SHOW_TEXT);while(W.nextNode()){if(W.currentNode.parentElement.closest('a.nta')||!W.currentNode.data.trim())continue;R.selectNodeContents(W.currentNode);for(const c of R.getClientRects())for(const b of A)if(c.right>b.left+1&&c.left<b.right-1&&c.bottom>b.top+2&&c.top<b.bottom-2)raak++}
+            return {over:B.scrollHeight-B.clientHeight,onder:Math.round(B.getBoundingClientRect().bottom),h:innerHeight,raak}}return null}""", i)
+        if r: n += 1
+        if r and (r['over'] > 1 or r['onder'] > r['h'] or r['raak']): uit.append((i, r))
+    ok(n >= 10, f'te weinig CTR-meldingen: {n} van {len(ids)}'); ok(not uit, f'melding met uitleg open past niet of ligt over de tekst: {uit[:5]}')
+EXTRA_DET.append(('CTR-melding met uitleg open past (30 dec)', d_melding_open))
+
 async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekdag aan de andere kant van de klokwissel rekent met de tijd en de UDP van die dag, niet van vandaag; (2) een NOTAM die de hoogte wijzigt, noemt die hoogte in de korte regel;
     # (3) data ouder dan de lopende AIRAC: dat staat in de voetregel, bij het punt en in de routeplanner. Op de laatste geldige dag nog niet. (4) Een gewone dag geeft geen verschil.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
@@ -5869,10 +5882,12 @@ EXTRA_DET.append(('obstakels: model en hoogte in plaats van streep (#179)', d_wi
 async def d_cam_terug(a):  # #185 (Christian 28 dec: 'zoom veert niet terug, draaien wel'). Klassen: (1) een as van de camera die niet terugkomt: draaien, kantelen, zoomen, schuiven (knijpen doet er twee);
     # (2) een bediening die geen rust kent: slepen, knijpen, wiel, afgebroken gebaar (pointercancel); dan veert hij meteen terug, onder je vingers vandaan.
     K = "()=>{const v=window.__vfr,C=v.dbg.CAM;return {yaw:v.dbg.camYaw,pitch:C.pitch,dist:C.dist-1,panX:C.panX,panN:C.panN}}"
+    # 30 dec (testpoort p7 5/5): meten ín de pagina, meteen na het gebaar. Met een los verzoek per meting was de camera op de trage testserver al terug voordat hij gemeten werd
+    M = '()=>{const K=%s,t=performance.now(),k0=K();return new Promise(r=>setTimeout(()=>r([k0,K(),performance.now()-t]),700))}' % K
     uit = lambda k: max(abs(x) for x in k.values())
-    async def terug(nm):
-        k0 = await a.ev(K); await a.wait(700); k1 = await a.ev(K)
-        ok(uit(k0) > .08, f'{nm}: gebaar deed niets: {k0}'); ok(uit(k1) > .6 * uit(k0), f'{nm}: veert direct terug: {k0} -> {k1}')
+    async def terug(nm, m=None):
+        k0, k1, ms = m or await a.ev(M)
+        ok(uit(k0) > .08, f'{nm}: gebaar deed niets: {k0}'); ok(ms > 1200 or uit(k1) > .6 * uit(k0), f'{nm}: veert direct terug: {k0} -> {k1} na {ms:.0f} ms')
         for _ in range(60):
             await a.wait(250); k = await a.ev(K)
             if uit(k) < .03: return
@@ -5881,13 +5896,13 @@ async def d_cam_terug(a):  # #185 (Christian 28 dec: 'zoom veert niet terug, dra
     G = """async([soort,eind])=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),c=document.querySelector('canvas'),x=innerWidth*.4,y=innerHeight*.5,ev=(t,X,Y,id)=>(t==='pointerdown'?c:window).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,isPrimary:id===1,pointerType:'touch',button:0,buttons:1,clientX:X,clientY:Y}));
       const n=soort==='knijp'?2:1;for(let i=1;i<=n;i++)ev('pointerdown',x+(i-1)*60,y,i);
       for(let k=1;k<=12;k++){if(soort==='knijp'){ev('pointermove',x-k*2,y+k,1);ev('pointermove',x+60+k*6,y+k,2);}else ev('pointermove',x+k*(soort==='draai'?7:0),y+k*(soort==='kantel'?6:0),1);await W(30);}/* rond: verder dan een halve slag */if(soort==='rond')for(let k=1;k<=12;k++){ev('pointermove',x+k*58,y,1);await W(30);}
-      await W(250);for(let i=1;i<=n;i++)ev(eind,x,y,i);}"""
+      await W(250);for(let i=1;i<=n;i++)ev(eind,x,y,i);return (%s)();}""" % M
     for soort, eind in (('draai', 'pointerup'), ('kantel', 'pointerup'), ('knijp', 'pointerup'), ('knijp', 'pointercancel')):
-        await a.ev(G, [soort, eind]); await terug(f'{soort}/{eind}')
+        await terug(f'{soort}/{eind}', await a.ev(G, [soort, eind]))
     # 30 dec (Christian, telefoon): na meer dan een halve slag draaide de camera de lange weg terug. Oorzaak: de hoek telde door voorbij 180 graden. Klasse: hoe ver je ook draait, terug is nooit meer dan een halve slag, en steeds dichterbij
-    await a.ev(G, ['rond', 'pointerup']); y0 = (await a.ev(K))['yaw']; ok(abs(y0) > 3.4, f'rond: geen halve slag gedraaid ({y0:.2f} rad)')
+    y0 = (await a.ev(G, ['rond', 'pointerup']))[0]['yaw']; ok(abs(y0) > 3.4, f'rond: geen halve slag gedraaid ({y0:.2f} rad)')
     pad = []
-    for _ in range(70):
+    for _ in range(300):  # 30 dec: op de trage runner (desk 5/5) was de camera na 10 s nog onderweg, de goede kant op
         await a.wait(150); pad.append((await a.ev(K))['yaw'])
         if abs(pad[-1]) < .03: break
     na = [y for y in pad if abs(y - y0) > .02]
