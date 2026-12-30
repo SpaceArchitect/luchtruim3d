@@ -8,8 +8,8 @@
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
-- **#186** · 2 SP · **Schone UI, elke sessie** — één scherm kiezen (staand én liggend), tellen wat er staat, en minstens één ding weghalen of samenvoegen: dubbele informatie, uitleg over knoppen, regels die niets van de vlieger vragen. Vóór/na in het eindbericht. Eerst: liggend vliegen, ook in de relaxmodus. Laatst: liggend, 30 dec (labels, statusbalk, tijdknop, ingeklapte sonde). Volgende: de stuurknoppen liggend, en de relaxmodus. (Christian 28 en 30 dec)
-- **#187** · 2 SP · **Schone code, elke sessie** — één stuk refactoren of dode code weg; ook na #54. Grootte van `index.html` in LOG. Vangnet: suite groen. (Christian 28 dec)
+- **#186** · 2 SP · **Schone UI, elke sessie** — één scherm kiezen (staand én liggend) en nagaan of er iets overbodig is: dubbele informatie, uitleg over knoppen, regels die niets van de vlieger vragen. Alleen weghalen wat echt overbodig is; niets gevonden is ook een goede uitkomst. Vóór/na in het eindbericht. Laatst: liggend, 30 dec. Volgende: de stuurknoppen liggend, en de relaxmodus. (Christian 28 en 30 dec)
+- **#187** · 2 SP · **Schone code, elke sessie** — nagaan of er dode code is of iets te refactoren valt dat echt iets oplevert (minder dubbel, sneller, makkelijker te testen). Niet refactoren of verwijderen om het verwijderen. Grootte van `index.html` in LOG als er iets verandert. Vangnet: suite groen. (Christian 28 en 30 dec)
 
 ## Top 5 nu
 1. **#193** RT-toets, af vóór 1 feb · 2. **#198** Terlet hapert · 3. **#176** paramotor, paraglider, delta · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
