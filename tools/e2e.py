@@ -5315,7 +5315,7 @@ async def d_no_house_water(a):  # Chris 25 dec (PR 218): huizen op de Waal bij N
       for(const [nm,lo,la] of P){const [x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x,4,-n+4);v.controls.update();v.tileTick([x,n]);for(let i=0;i<80;i++){await new Promise(q=>setTimeout(q,250));if(i>2&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break;}
         F.dirty=true;v.forestTick();R.readRenderTargetPixels(F.rt,0,0,1024,1024,M);
         const G=new Set();v.scene.traverse(o=>{if(o.isMesh&&[].concat(o.material).some(m=>m.color&&m.color.getHexString()==='6fa8dc'))G.add(o.geometry)});
-        const zet=F.scene.children.map(m=>[m,m.visible]);for(const [m] of zet)m.visible=G.has(m.userData.bron);const b=v.FU.uFB.value,c=F.cam;c.left=-F.size/2;c.right=c.top=F.size/2;c.bottom=-F.size/2;c.updateProjectionMatrix();c.position.set(b.x+F.size/2,20,-b.y-F.size/2);c.lookAt(b.x+F.size/2,0,-b.y-F.size/2);c.updateMatrixWorld();
+        const zet=F.scene.children.map(m=>[m,m.visible]);for(const [m] of zet)m.visible=G.has(m.geometry);const b=v.FU.uFB.value,c=F.cam;c.left=-F.size/2;c.right=c.top=F.size/2;c.bottom=-F.size/2;c.updateProjectionMatrix();c.position.set(b.x+F.size/2,20,-b.y-F.size/2);c.lookAt(b.x+F.size/2,0,-b.y-F.size/2);c.updateMatrixWorld();
         F.scene.overrideMaterial=wit;const k=R.getClearColor(new T.Color()),al=R.getClearAlpha();R.setRenderTarget(rt);R.setClearColor(0,1);R.render(F.scene,c);R.readRenderTargetPixels(rt,0,0,1024,1024,W);R.setRenderTarget(null);R.setClearColor(k,al);F.scene.overrideMaterial=null;for(const [m,z] of zet)m.visible=z;
         let water=0,huis=0,op=0,boom=0;const ox=Math.round(b.x/F.size*1024),oy=Math.round(b.y/F.size*1024),md=q=>((q%1024)+1024)%1024;/* de kaart loopt rond (#198) */for(let j=0;j<M.length;j+=4){const i=4*(md((j/4)%1024+ox)+1024*md(Math.floor(j/4096)+oy)),w=W[j]>128,h=M[i+2]>128&&M[i]<128;if(w)water++;if(h)huis++;if(w&&h)op++;if(w&&(M[i]>128||M[i+1]>128))boom++;}const km=q=>+(q*(F.size/1024)**2).toFixed(2);uit.push([nm,km(water),km(huis),km(op),km(boom)]);}
       rt.dispose();return uit}""", NAT)
@@ -5867,7 +5867,7 @@ EXTRA_DET.append(('NOTAM in de vorm uit de tekst (#188)', d_notam_vorm))
 
 async def d_kaart_per_beeld(a):  # #198 (Christian 27 dec, A55: haperingen). Oorzaak: boskaart, bodemmasker en de verre kaart werden in één beeld getekend, met elke geladen tegel erin: bijna evenveel werk als het hele scherm. Sinds 30 dec schuift elke kaart in stroken mee.
     # Klassen: (1) nooit twee kaarten in één beeld; (2) al vliegend is het werk per beeld een strook: hooguit 1/16 van de kaart en een fractie van de driehoeken; (3) alle kaarten liggen goed en komen tot rust; (4) een kaart die in stroken is opgebouwd, is gelijk aan een die in één keer getekend is (op een handvol randpunten na: een andere uitsnede rondt anders af; 400 van de 4 miljoen waarden),
-    # ook na bochten, een sprong en een nieuwe tegel onderweg; (5) een tegel buiten de kaart kost niets, een tegel erin alleen de kolommen die hij raakt.
+    # ook na bochten, een sprong en een nieuwe tegel onderweg; (5) een tegel buiten de kaart kost niets, een tegel erin alleen de kolommen die hij raakt; (6) vakken delen de geometrie van hun vlak (30 dec, d_route_briefing op se: een eigen geometrie per vak werd pas bij de eerste strook aangemaakt, midden in de vlucht).
     await a.fly('motor'); await gate_off(a)
     r = await a.ev("""async()=>{const v=window.__vfr,gl=v.renderer.getContext(),o={max:0,tri:0,px:0,n:0},P=v.PLANE,KN=[['bos',v.FOREST],['bodem',v.LCM],['ver',v.FAR3],['horizon',v.FAR4]],fr=()=>new Promise(r=>requestAnimationFrame(r));v.SIM_HOLD=true;await fr();
       for(let i=0;i<300&&Object.values(v.TILE_ST).some(t=>t.state==='loading');i++)await new Promise(r=>setTimeout(r,100));
@@ -5882,7 +5882,9 @@ async def d_kaart_per_beeld(a):  # #198 (Christian 27 dec, A55: haperingen). Oor
       vlak(300,0,5);o.buiten=rust();const A0=px4(v.FOREST.rt);vlak(1,1,2);let e=0;for(;e<200;e++){const [t,p]=stap();if(!p)break;o.px=Math.max(o.px,p)}o.binnen=e;o.erbij=anders([A0],[px4(v.FOREST.rt)])[0];
       vlieg(60);rust();P.x+=40;v.chase(0,true);rust();vlieg(30);rust();
       const A=foto();v.FOREST.dirty=true;for(let i=0;i<4;i++)stap();o.stil=rust();const B=foto();/* 'dirty' legt de kaart opnieuw midden: vergelijk alleen als hij op dezelfde plek ligt */o.anders=anders(A,B);o.gevuld=A.map(q=>{let k=0;for(let j=0;j<q.length;j+=4)if(q[j]||q[j+1]||q[j+2])k++;return k});
+      o.eigen=[v.FOREST.scene,v.LCM.scene].map(s=>s.children.filter(m=>m.geometry.drawRange.count!==Infinity).length);o.vakken=v.FOREST.scene.children.filter(m=>m.boundingSphere).length;
       v.renderer.render=oR;v.SIM_HOLD=false;return o}""")
+    ok(max(r['eigen']) == 0 and r['vakken'] > 10, f"een vak heeft een eigen geometrie (of zet zijn tekenbereik niet terug): nieuw GPU-object tijdens het vliegen: {r}")
     ok(r['max'] == 1, f"meer dan één kaart in één beeld: {r}"); ok(r['rust'] < 20 and r['stil'] == 0, f"kaarten komen niet tot rust: {r}")
     ok(r['px'] <= 1024 * 64, f"al vliegend meer dan een strook in één beeld: {r}"); ok(r['tri'] < max(r['vol']) / 2, f"een strook tekent bijna alles (vakken buiten de strook niet overgeslagen?): {r}")
     ok(max(r['mid']) <= .8, f"kaart ligt niet om het bomenveld (in stappen): {r}"); ok(r['buiten'] == 0, f"tegel ver weg laat de kaart opnieuw tekenen: {r}"); ok(1 <= r['binnen'] <= 16 and r['erbij'] > 1000, f"nieuwe tegel komt niet (zuinig) op de kaart: {r}")

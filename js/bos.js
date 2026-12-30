@@ -23,10 +23,11 @@ export function lcmAdd(o){if(!o.isMesh||!o.geometry||LCM.seen.has(o))return;cons
 /* boskaart in een eigen mini-scène: per bos-/heide-/watervlak een tweede Mesh met dezelfde geometrie (geen nieuwe buffer), wit = bos, zwart (erna) = uitgummen.
    Zo loopt een boskaart alleen deze vlakken langs, niet de hele scène (8 dec: d_missions_flown werd te traag op hoog tempo) */
 export function maskAdd(o,forest){lcmAdd(o);if(!o.geometry||FOREST.seen.has(o))return;FOREST.seen.add(o);o.updateWorldMatrix(true,false);const hz=!forest&&[].concat(o.material).some(x=>x.userData.lc===2),ub=!forest&&[].concat(o.material).some(x=>x.userData.lc===5);/* #20: heide = groen kanaal (struikjes), bebouwing = blauw (daken) */zetIn(FOREST.scene,o,forest?FOREST.white:hz?FOREST.heath:ub?FOREST.urb:FOREST.black,forest?0:hz?2:ub?3:[].concat(o.material).some(x=>x.userData.noTree===2)?4:1);}
-/* #198: één vlak in een kaartscène, in vakken (perVak) die three.js overslaat als ze buiten het getekende stuk liggen. De vakken delen de GPU-buffer van het vlak zelf. NIEUW = waar er iets bij kwam: alleen daar gaat de kaart opnieuw */
+/* #198: één vlak in een kaartscène, in vakken (perVak) die three.js overslaat als ze buiten het getekende stuk liggen. De vakken delen de geometrie van het vlak zelf (elk zet even zijn eigen tekenbereik): een eigen geometrie per vak gaf pas bij de eerste strook een nieuw GPU-object, dus tijdens het vliegen (d_route_briefing). NIEUW = waar er iets bij kwam: alleen daar gaat de kaart opnieuw */
 export const NIEUW=[];
-function zetIn(sc,o,mat,order){const g=perVak(o.geometry),box=new THREE.Box3();for(const v of g.userData.vak||[null]){let q=g;if(v){q=new THREE.BufferGeometry();q.setAttribute('position',g.attributes.position);q.setDrawRange(v[0],v[1]);q.boundingBox=v[2].clone();q.boundingSphere=v[2].getBoundingSphere(new THREE.Sphere());}
-    const m=new THREE.Mesh(q,mat);m.userData.bron=g;m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorld.copy(o.matrixWorld);m.renderOrder=order;sc.add(m);}
+function zetIn(sc,o,mat,order){const g=perVak(o.geometry),box=new THREE.Box3();for(const v of g.userData.vak||[null]){
+    const m=new THREE.Mesh(g,mat);if(v){m.boundingSphere=v[2].getBoundingSphere(new THREE.Sphere());m.onBeforeRender=()=>g.setDrawRange(v[0],v[1]);m.onAfterRender=()=>g.setDrawRange(0,Infinity);}
+    m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorld.copy(o.matrixWorld);m.renderOrder=order;sc.add(m);}
   if(!g.boundingBox)g.computeBoundingBox();box.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(!box.isEmpty())NIEUW.push([sc,box.min.x,-box.max.z,box.max.x,-box.min.z]);}
 export const FU={uTC:{value:new THREE.Vector2()},uTN:{value:FOREST.N},uTSp:{value:FOREST.sp},uTSc:{value:new THREE.Vector2(.045,.09)},uFM:{value:FOREST.rt.texture},uFB:{value:new THREE.Vector3(0,0,FOREST.size)},uTL:{value:new THREE.Vector4(0,0,7.4,10.2)}};
 
