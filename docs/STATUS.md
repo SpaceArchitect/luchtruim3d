@@ -6,10 +6,10 @@
 - **main (30 dec, PR 276)**: NOTAM's elk uur en bij het juiste gebied (#188, #189), CTR Eindhoven opgeschort 1 feb t/m 30 apr volgens NOTAM, vier bugs van 28 dec (#181–#185), relaxmodus (#190), eerst contact in de RT (#193 deel 1), rustiger labels (#194, #195), hoogte/AIRAC/andere dag (#197). Terug: `release/2026-12-30`.
 
 ## Onderweg
-- **Tweede pakket** (PR naar develop, branch `claude/nifty-hopper-pkp4l1`): bruggen (#196), paraglider en paramotor (#176), kortere meldingen en rustiger liggend (#186, #199), tijdmenu en Weergave (#200), één kleurcode per betekenis, magenta doel. Live na een groene testpoort én Christians ja.
+- **Tweede pakket** (PR naar develop, branch `claude/nifty-hopper-pkp4l1`): bruggen (#196), paraglider, delta en helikopter (#176), kortere meldingen en rustiger liggend (#186, #199), tijdmenu en Weergave (#200), één kleurcode per betekenis, magenta doel. Live na een groene testpoort én Christians ja.
 
 ## ❗ Wacht op Christian
-- **Tweede pakket bekijken** via de previewlink in de PR: vooral de bruggen en de paraglider/paramotor.
+- **Tweede pakket bekijken** via de previewlink in de PR: vooral de bruggen en de paraglider, delta en helikopter.
 - Terlet nog schokkerig (`?fps=1&missie=terlet`)? **Keuze**: labels en looping tijdens een missie (#171)?
 - Test met leerlingen (#64) · Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
