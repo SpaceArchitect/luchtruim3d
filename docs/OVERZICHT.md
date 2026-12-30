@@ -10,7 +10,7 @@
 - Terug naar de vorige versie kan met `release/2026-12-30`
 
 ## Klaar om te bekijken
-- **Tweede pakket**: nieuwe bruggen, paraglider en paramotor, kortere meldingen, rustiger liggend scherm, nieuw tijdmenu. Gaat live na jouw ja
+- **Tweede pakket**: nieuwe bruggen, paraglider en paramotor, kortere meldingen, rustiger liggend scherm, nieuw tijdmenu, vaste kleuren (oranje als een stoplicht) en een magenta doel. Gaat live na jouw ja
 
 ## Als eerste aan de beurt
 - Controleren of de NOTAM's echt elk uur binnenkomen
