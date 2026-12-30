@@ -5703,6 +5703,13 @@ async def d_tik_regel(a):  # Christian 30 dec, EHR63 Riel: 'redelijk nutteloos k
     ok('ma–do 08:00–24:00, vr 08:00–17:00, anders per NOTAM' in r['riel'] and 'nu alleen via Dutch MIL Info 132.350' in r['riel'] and 'toestemming' not in r['riel'], f"Riel: {r['riel']}"); await a.frames(2)
     h = await a.ev("()=>{const b=document.getElementById('info'),r=b.getBoundingClientRect();return [r.height,b.scrollHeight-b.clientHeight]}"); ok(h[0] >= (100 if a.form == 'p7l' else 135) and (a.form == 'p7l' or h[1] <= 62), f'tikvenster te laag om te lezen: {h}')  # liggend is het venster nog laag (#200)
     await a.shot('tik_riel')
+async def d_freq_heel(a):  # galerij 30 dec: 'Tower 136.0…' in de statusbalk, op de computer én liggend, terwijl er ruimte genoeg was. Klasse: een frequentie wordt nooit afgekapt; past hij niet, dan valt hij heel weg.
+    await a.fly('motor')
+    r = await a.ev("""()=>{const v=window.__vfr,B=document.getElementById('banner'),o=[];let n=0;v.PAUSED=true;v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;v.TASK='';for(const f of v.LAYERS){if(f.layer!=='CTR'||!v.inNL(...f.lp))continue;Object.assign(v.PLANE,{x:f.lp[0],n:f.lp[1],alt:1000,hdg:0});for(const q of v.LAYERS)v.WARNED.add(q.ident);v.NOTICE='';v.hudTick();v.NOTICE='';v.hudTick();n++;const w=document.createTreeWalker(B,4);
+      for(let q;q=w.nextNode();){const m=/1\\d\\d\\.\\d{3}/.exec(q.data);if(!m)continue;const R=document.createRange();R.setStart(q,m.index);R.setEnd(q,m.index+7);const c=R.getBoundingClientRect();for(let e=q.parentElement;e&&e!==document.body;e=e.parentElement){const z=e.getBoundingClientRect(),s=getComputedStyle(e);if(c.width&&s.overflowX!=='visible'&&c.right>z.right+1){o.push(f.ident+' '+m[0]);break}}}}return [n,[...new Set(o)]]}""")
+    ok(r[0] >= 8 and not r[1], f'frequentie afgekapt in de statusbalk: {r}')
+EXTRA_DET.append(('statusbalk: frequentie nooit afgekapt', d_freq_heel))
+
 EXTRA_DET.append(('gebied aantikken: wanneer actief en van wie toestemming', d_tik_regel))
 
 async def d_tmz_balk(a):  # 30 dec (Christian: 'bij de Schiphol-TMZ mis ik uitluisterplicht'). Klasse: wat in een TMZ verplicht is (squawk, en in TMZ Schiphol Area uitluisteren met frequentie, ENR 1.2 §4.2) staat altijd in beeld, ook op de smalste telefoon en met grote letters.

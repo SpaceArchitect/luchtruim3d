@@ -46,6 +46,7 @@ async def vorm(p, naam, url, uit):
             await pg.wait_for_timeout(120)
         try: await pg.wait_for_function("()=>!(__vfr.GATE&&__vfr.GATE.on)", timeout=30000)
         except Exception: fout.append(f'{nm}: laadscherm blijft staan')
+        await pg.evaluate("()=>{if(__vfr.keyCardClose)__vfr.keyCardClose()}")  # sneltoetskaart op de computer: lag over elke foto
         await pg.wait_for_timeout(500); pad = os.path.join(uit, f'{naam}-{len(beelden):02d}.png'); await pg.screenshot(path=pad); beelden.append((nm, pad))
     await b.close(); from PIL import Image, ImageDraw
     ims = [Image.open(q) for _, q in beelden]; w, h = ims[0].size; k = 6 if h > w else 3; per = k * (2 if h > w else 3)
