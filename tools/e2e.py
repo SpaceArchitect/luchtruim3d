@@ -5867,11 +5867,11 @@ EXTRA_DET.append(('NOTAM in de vorm uit de tekst (#188)', d_notam_vorm))
 
 async def d_kaart_per_beeld(a):  # #198 (Christian 27 dec, A55: haperingen). Oorzaak: boskaart, bodemmasker en de verre kaart werden in één beeld getekend, met elke geladen tegel erin: bijna evenveel werk als het hele scherm. Sinds 30 dec schuift elke kaart in stroken mee.
     # Klassen: (1) nooit twee kaarten in één beeld; (2) al vliegend is het werk per beeld een strook: hooguit 1/16 van de kaart en een fractie van de driehoeken; (3) alle kaarten liggen goed en komen tot rust; (4) een kaart die in stroken is opgebouwd, is gelijk aan een die in één keer getekend is (op een handvol randpunten na: een andere uitsnede rondt anders af; 400 van de 4 miljoen waarden),
-    # ook na bochten, een sprong en een nieuwe tegel onderweg; (5) een tegel buiten de kaart kost niets, een tegel erin alleen de kolommen die hij raakt; (6) vakken delen de geometrie van hun vlak (30 dec, d_route_briefing op se: een eigen geometrie per vak werd pas bij de eerste strook aangemaakt, midden in de vlucht).
+    # ook na bochten, een sprong en een nieuwe tegel onderweg; (5) een tegel buiten de kaart kost niets, een tegel erin alleen de kolommen die hij raakt; (6) vakken delen de geometrie van hun vlak (30 dec, d_route_briefing op se: een eigen geometrie per vak werd pas bij de eerste strook aangemaakt, midden in de vlucht); (7) een vlak dat na het laadscherm binnenkomt, kost later geen nieuw GPU-object (30 dec, d_no_new_gpu rood op se).
     await a.fly('motor'); await gate_off(a)
     r = await a.ev("""async()=>{const v=window.__vfr,gl=v.renderer.getContext(),o={max:0,tri:0,px:0,n:0},P=v.PLANE,KN=[['bos',v.FOREST],['bodem',v.LCM],['ver',v.FAR3],['horizon',v.FAR4]],fr=()=>new Promise(r=>requestAnimationFrame(r));v.SIM_HOLD=true;await fr();
       for(let i=0;i<300&&Object.values(v.TILE_ST).some(t=>t.state==='loading');i++)await new Promise(r=>setTimeout(r,100));
-      const oR=v.renderer.render;let K=new Set(),tri=0,px=0;v.renderer.render=function(s,c){const rt=v.renderer.getRenderTarget(),q=oR.call(this,s,c);if(rt){K.add(rt);tri+=v.renderer.info.render.triangles;px+=rt.viewport.z*rt.viewport.w}return q};
+      const oR=v.renderer.render;let K=new Set(),tri=0,px=0;v.renderer.render=function(s,c){const rt=v.renderer.getRenderTarget(),q=oR.call(this,s,c);if(rt&&rt.width>1/* 1×1 = nieuw vlak opwarmen, geen kaart */){K.add(rt);tri+=v.renderer.info.render.triangles;px+=rt.viewport.z*rt.viewport.w}return q};
       const stap=()=>{K=new Set();tri=px=0;v.forestTick();if(K.size)o.n++;o.max=Math.max(o.max,K.size);return [tri,px]},rust=()=>{let i=0;for(;i<200;i++){if(!stap()[1])break}return i};
       const px4=t=>{const b=new Uint8Array(4*1024*1024);v.renderer.readRenderTargetPixels(t,0,0,1024,1024,b);return b},foto=()=>KN.map(([,F])=>px4(F.rt)),anders=(A,B)=>A.map((q,i)=>{let k=0;for(let j=0;j<q.length;j++)if(q[j]!==B[i][j])k++;return k});
       const [x,n]=v.proj(5.85,52.05);P.x=x;P.n=n;P.hdg=70;v.chase(0,true);v.FOREST.dirty=true;for(let i=0;i<4;i++)stap();rust();
@@ -5880,11 +5880,14 @@ async def d_kaart_per_beeld(a):  # #198 (Christian 27 dec, A55: haperingen). Oor
       vlieg(160);o.rust=rust();const m=x=>x.F.c,C=v.FU.uTC.value;o.mid=KN.map(([,F])=>+(Math.max(Math.abs(F.c.x-C.x),Math.abs(F.c.y-C.y))/(F.size/16)).toFixed(2));
       const T=v.THREE,vlak=(dx,dn,w)=>{const g=new T.PlaneGeometry(w,w).toNonIndexed();g.rotateX(-Math.PI/2);const q=new T.Mesh(g,v.TM.forest);q.position.set(P.x+dx,0,-P.n-dn);v.maskAdd(q,true)};
       vlak(300,0,5);o.buiten=rust();const A0=px4(v.FOREST.rt);vlak(1,1,2);let e=0;for(;e<200;e++){const [t,p]=stap();if(!p)break;o.px=Math.max(o.px,p)}o.binnen=e;o.erbij=anders([A0],[px4(v.FOREST.rt)])[0];
+      /* (7) een vlak dat na het laadscherm binnenkomt, krijgt zijn GPU-object meteen; een strook die er later overheen gaat, maakt niets nieuws */
+      vlak(14,0,3);stap();{const f=gl.createVertexArray;let k=0;gl.createVertexArray=function(){k++;return f.call(this)};rust();P.x+=8;v.chase(0,true);rust();gl.createVertexArray=f;o.laat=k;}
       vlieg(60);rust();P.x+=40;v.chase(0,true);rust();vlieg(30);rust();
       const A=foto();v.FOREST.dirty=true;for(let i=0;i<4;i++)stap();o.stil=rust();const B=foto();/* 'dirty' legt de kaart opnieuw midden: vergelijk alleen als hij op dezelfde plek ligt */o.anders=anders(A,B);o.gevuld=A.map(q=>{let k=0;for(let j=0;j<q.length;j+=4)if(q[j]||q[j+1]||q[j+2])k++;return k});
       o.eigen=[v.FOREST.scene,v.LCM.scene].map(s=>s.children.filter(m=>m.geometry.drawRange.count!==Infinity).length);o.vakken=v.FOREST.scene.children.filter(m=>m.boundingSphere).length;
       v.renderer.render=oR;v.SIM_HOLD=false;return o}""")
     ok(max(r['eigen']) == 0 and r['vakken'] > 10, f"een vak heeft een eigen geometrie (of zet zijn tekenbereik niet terug): nieuw GPU-object tijdens het vliegen: {r}")
+    ok(r['laat'] == 0, f"een strook over een vlak dat later binnenkwam maakt nieuwe GPU-objecten: {r}")
     ok(r['max'] == 1, f"meer dan één kaart in één beeld: {r}"); ok(r['rust'] < 20 and r['stil'] == 0, f"kaarten komen niet tot rust: {r}")
     ok(r['px'] <= 1024 * 64, f"al vliegend meer dan een strook in één beeld: {r}"); ok(r['tri'] < max(r['vol']) / 2, f"een strook tekent bijna alles (vakken buiten de strook niet overgeslagen?): {r}")
     ok(max(r['mid']) <= .8, f"kaart ligt niet om het bomenveld (in stappen): {r}"); ok(r['buiten'] == 0, f"tegel ver weg laat de kaart opnieuw tekenen: {r}"); ok(1 <= r['binnen'] <= 16 and r['erbij'] > 1000, f"nieuwe tegel komt niet (zuinig) op de kaart: {r}")

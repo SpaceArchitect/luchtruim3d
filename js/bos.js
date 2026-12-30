@@ -18,7 +18,7 @@ FOREST.cam.up.set(0,0,-1);FOREST.scene=new THREE.Scene();FOREST.scene.matrixWorl
 export const LCM={c:new THREE.Vector2(1e9,1e9),rt:new THREE.WebGLRenderTarget(1024,1024,{depthBuffer:false,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter})/* nearest: lineair mengt klasse en kleur met leeg → donkere randen */,scene:new THREE.Scene(),seen:new WeakSet(),mats:{},box:null};LMU.uLMT.value=LCM.rt.texture;LCM.scene.matrixWorldAutoUpdate=false;LCM.size=FOREST.size;
 export const lcmClass=o=>{for(const m of [].concat(o.material||[]))if(m&&m.userData){const k=m.userData.lcm||([1,2,3,5].includes(m.userData.lc)&&m.depthWrite===false?m.userData.lc:0);if(k)return [k,m];}return [0,null];};
 export function lcmAdd(o){if(!o.isMesh||!o.geometry||LCM.seen.has(o))return;const [k,src]=lcmClass(o);if(!k)return;LCM.seen.add(o);o.updateWorldMatrix(true,false);
-  const key=k+':'+src.color.getHexString(),mat=LCM.mats[key]||(LCM.mats[key]=new THREE.MeshBasicMaterial({color:src.color,transparent:true,opacity:k/8,blending:THREE.NoBlending,fog:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));
+  const key=k+':'+src.color.getHexString(),mat=LCM.mats[key]||(LCM.mats[key]=new THREE.MeshBasicMaterial({color:src.color,transparent:true,opacity:k/8,blending:THREE.NoBlending,forceSinglePass:true/* anders tekent three.js elk vlak twee keer (achter- en voorkant) */,fog:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));
   zetIn(LCM.scene,o,mat,k);/* volgorde = klasse (bos < heide < zand < bebouwing < water, zoals in de scène); o.renderOrder is bij maskAdd nog niet gezet */}
 /* boskaart in een eigen mini-scène: per bos-/heide-/watervlak een tweede Mesh met dezelfde geometrie (geen nieuwe buffer), wit = bos, zwart (erna) = uitgummen.
    Zo loopt een boskaart alleen deze vlakken langs, niet de hele scène (8 dec: d_missions_flown werd te traag op hoog tempo) */
@@ -28,7 +28,7 @@ export const NIEUW=[];
 function zetIn(sc,o,mat,order){const g=perVak(o.geometry),box=new THREE.Box3();for(const v of g.userData.vak||[null]){
     const m=new THREE.Mesh(g,mat);if(v){m.boundingSphere=v[2].getBoundingSphere(new THREE.Sphere());m.onBeforeRender=()=>g.setDrawRange(v[0],v[1]);m.onAfterRender=()=>g.setDrawRange(0,Infinity);}
     m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorld.copy(o.matrixWorld);m.renderOrder=order;sc.add(m);}
-  if(!g.boundingBox)g.computeBoundingBox();box.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(!box.isEmpty())NIEUW.push([sc,box.min.x,-box.max.z,box.max.x,-box.min.z]);}
+  if(!g.boundingBox)g.computeBoundingBox();box.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(!box.isEmpty())NIEUW.push([sc,box.min.x,-box.max.z,box.max.x,-box.min.z,g,mat]);}
 export const FU={uTC:{value:new THREE.Vector2()},uTN:{value:FOREST.N},uTSp:{value:FOREST.sp},uTSc:{value:new THREE.Vector2(.045,.09)},uFM:{value:FOREST.rt.texture},uFB:{value:new THREE.Vector3(0,0,FOREST.size)},uTL:{value:new THREE.Vector4(0,0,7.4,10.2)}};
 
 export const TREE_NEAR=48,treeGeo=treeCells(treeSets([[...coneT(5,.5,0,1,1,0,.1)],tubeT(5,.3,.52,.08,.55,1,.5).concat(coneT(5,.52,.55,1,1,0,.5)),tubeT(4,.62,.62,0,.5,0,0,.5).concat(coneT(4,.68,.5,1,1,.5))]),FOREST.N,9);
@@ -80,6 +80,9 @@ function schuif(F,c,alles){const s=F.size/ST,ti=c[0]/s-ST/2,tj=c[1]/s-ST/2,di=ti
   if(F.oud){for(let k=0;k<ST;k++){const i=F.i+k,b=1<<md(i,ST);if(F.oud&b){F.oud&=~b;vak(F,i,F.j,1,ST);return true;}}}return false;}
 /* er kwam een vlak bij: alleen de kolommen die het raakt */
 function nieuw(F){const s=F.size/ST;for(const [sc,x0,n0,x1,n1] of NIEUW){if(sc!==(F===LCM?LCM.scene:FOREST.scene)||n1<F.j*s||n0>(F.j+ST)*s)continue;for(let k=0;k<ST;k++)if(x1>=(F.i+k)*s&&x0<=(F.i+k+1)*s)F.oud|=1<<md(F.i+k,ST);}}
+/* elk nieuw vlak meteen één keer met één driehoek tekenen (doel van 1×1): dan bestaat zijn GPU-object (VAO) al en maakt een latere strook tijdens het vliegen niets nieuws, ook niet voor een tegel die na het opwarmen binnenkwam (d_no_new_gpu) */
+const WRT=new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),WSC=new THREE.Scene();
+function warm(){for(const [,,,,,g,mat] of NIEUW){const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.onBeforeRender=()=>g.setDrawRange(0,3);m.onAfterRender=()=>g.setDrawRange(0,Infinity);WSC.add(m);}const rt0=renderer.getRenderTarget();renderer.setRenderTarget(WRT);renderer.render(WSC,FOREST.cam);renderer.setRenderTarget(rt0);WSC.clear();}
 const RIJ=[FOREST,LCM,FAR3,FAR4];for(const F of RIJ){F.i=F.j=1e9;F.oud=0;F.vol=true;}
 /* #198 bomen buiten beeld overslaan: elke laag ligt in blokken; per beeld (vlak vóór het tekenen, dus met de camera van dat beeld) komen alleen de blokken in uBl die in beeld liggen én waar de laag iets tekent (zie TREE_LOD).
    Was: alle vier de lagen altijd helemaal, 42% van alle driehoeken, waarvan staand ruim vier vijfde buiten beeld. Vangnet: d_bomen_in_beeld (zelfde beeld, op de pixel). */
@@ -97,10 +100,8 @@ function tick(force){const PLANE=toestel();if(!TERR){trees.visible=treesN.visibl
   const near=fly||camera.position.distanceTo(controls.target)<22;trees.visible=treesN.visible=treesX.visible=FOREST.on&&relief()&&near;treesH.visible=trees.visible&&fly;if(!trees.visible&&!force)return;
   FU.uTC.value.set(c[0],c[1]);{const l=fly&&Math.hypot(PLANE.x-camera.position.x,PLANE.n+camera.position.z)<=25;if(l)FU.uTL.value.set(camera.position.x,-camera.position.z,7.4,10.2);else FU.uTL.value.set(c[0],c[1],3.8,5.7);}FU.uTSc.value.set(.045,.015*schaal());
   if(FOREST.dirty){FOREST.dirty=false;for(const F of RIJ)F.vol=true;}
-  /* onder het laadscherm (force) eerst één keer alles wat geladen is tekenen (±400 km): dan bestaan de GPU-objecten (VAO) van elke bos-/heidetegel al en
-     maakt een latere strook tijdens het vliegen niets nieuws (d_no_new_gpu); daarna meteen alle kaarten voor deze plek */
   FOREST.alles=!!force/* het opwarmen (warmGPU) tekent alle bomen */;
-  if(force){scene.traverse(o=>{if(o.isMesh)lcmAdd(o);});/* #124 A2: ook vlakken die niet via terrTree/maskAdd kwamen (regio) in het bodemmasker; eenmalig onder het laadscherm */for(const F of [FOREST,LCM]){const z=F.size;F.size=800;stuk(F,Math.round(c[0]/50/16)*16,Math.round(c[1]/50/16)*16,ST,ST);F.size=z;}}
-  if(NIEUW.length){for(const F of RIJ)nieuw(F);NIEUW.length=0;}
+  if(force){scene.traverse(o=>{if(o.isMesh)lcmAdd(o);});/* #124 A2: ook vlakken die niet via terrTree/maskAdd kwamen (regio) in het bodemmasker; eenmalig onder het laadscherm */}
+  if(NIEUW.length){for(const F of RIJ)nieuw(F);warm();NIEUW.length=0;}
   if(force)for(const F of RIJ)schuif(F,c,true);else for(const F of RIJ)if((F!==FAR4||fly)&&schuif(F,c))break;}
 return {trees,treesN,treesX,treesH,tick};}
