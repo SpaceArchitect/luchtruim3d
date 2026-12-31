@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {zetNotam} from 'app/gebied';
 import {FT,proj,insideRing} from 'app/geo';
 import {AIPINFO} from 'app/aip';
-import {ntVerboden,ntVal,ntNow,ntSched,ntLang,ntUitz,ntVorm,ntVeld,ntNu} from 'app/notam';
+import {ntKleur,ntVerboden,ntVal,ntNow,ntSched,ntLang,ntUitz,ntVorm,ntVeld,ntNu} from 'app/notam';
 import {ntPlaats,ntRand} from 'app/notamvorm';
 import {MEM,AUP_ID,R_AIP} from 'app/regels';
 import {hm} from 'app/tijd';
@@ -115,14 +115,14 @@ function notamBuild(){if(app.MODE==='fly'){NOTAM.pend=true;return;}NOTAM.pend=fa
     const g=new THREE.BufferGeometry(),F=(q,k)=>new THREE.Float32BufferAttribute(q,k);g.setAttribute('position',F(pos,3));g.setAttribute('aC',F(aC,3));g.setIndex(ix);G2[ki].push(g);
     /* aantikbaar: tot = tot welke driehoek van de samengevoegde wanden deze NOTAM loopt (pickHits). geo = zijn eigen vorm om op te lichten (update in index.html); één cirkel gebruikt daar de gewone ring */
     let geo=null;if(m.vorm.length>1||m.vorm[0].s!=='c'){geo=new THREE.BufferGeometry();geo.setAttribute('position',F(sel,3));geo.setIndex(ix);}
-    N2[ki].push({nt:m,nm:'NOTAM '+m.nr,ident:'NT'+m.nr,x:cx,n:cn,r:Math.max(m.rKm,.15),geo,tot:ix.length/3+(N2[ki].length?N2[ki][N2[ki].length-1].tot:0),gft:m.loFt,topA:Math.min(m.hiFt,app.CAP)});if(uit)NOTAM.uit.push(m.nr);/* buiten het schema: gedimd, nooit weg (Christian 8 dec) */
+    N2[ki].push({nt:m,c:ki===2?0xb3261e:0xff9800,nm:'NOTAM '+m.nr,ident:'NT'+m.nr,x:cx,n:cn,r:Math.max(m.rKm,.15),geo,tot:ix.length/3+(N2[ki].length?N2[ki][N2[ki].length-1].tot:0),gft:m.loFt,topA:Math.min(m.hiFt,app.CAP)});if(uit)NOTAM.uit.push(m.nr);/* buiten het schema: gedimd, nooit weg (Christian 8 dec) */
     NOTAM.drawn.push(m.nr);NOTAM.vol.push(m);}
   G2.forEach((geos,k)=>{if(!geos.length)return;const c=new THREE.Mesh(mergeGeometries(geos),[NT_M.cyl,NT_M.cylU,NT_M.cylR][k]);c.renderOrder=3;c.userData.nts=N2[k];ntGroup.add(c);for(const g of geos)g.dispose();
     const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(P2[k],3));ntGroup.add(new THREE.LineSegments(e,[NT_M.edge,NT_M.edgeU,NT_M.edgeR][k]));});
   ntGroup.scale.y=app.EXAG;}
 /* #146 (Christian 20 dec): dezelfde vormen als in 3D (NOTAM.vol: geldt nu, niet landelijk) ook in de kolom 'Boven de sonde' en in de doorsnede. Vermiljoen met arcering + het woord NOTAM. */
 const ntAt=(x,n)=>NOTAM.on&&NOTAM.st==='ok'?(NOTAM.vol||[]).filter(m=>ntRand(m,x,n)<=0):[];
-function ntBlock(g,x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalAlpha=.3;g.fillStyle='#ff9800';g.fillRect(x,y,w,h);g.globalAlpha=.8;g.strokeStyle='#ff9800';g.lineWidth=1;for(let k=-h;k<w;k+=6){g.beginPath();g.moveTo(x+k,y+h);g.lineTo(x+k+h,y);g.stroke();}g.restore();g.strokeStyle='#ff9800';g.lineWidth=1.6;g.strokeRect(x,y,w,h);}
+function ntBlock(g,x,y,w,h,m){const c=m?ntKleur(m):'#ff9800';g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalAlpha=.3;g.fillStyle=c;g.fillRect(x,y,w,h);g.globalAlpha=.8;g.strokeStyle=c;g.lineWidth=1;for(let k=-h;k<w;k+=6){g.beginPath();g.moveTo(x+k,y+h);g.lineTo(x+k+h,y);g.stroke();}g.restore();g.strokeStyle=c;g.lineWidth=1.6;g.strokeRect(x,y,w,h);}
 notamLoad();setInterval(()=>{if(NOTAM.on&&!document.hidden)notamLoad();},60*60e3);setInterval(()=>{/* schema's lopen door: opnieuw indelen, alleen in de kaart en alleen als er iets wisselt */if(!NOTAM.on||NOTAM.st!=='ok'||app.MODE==='fly'||document.hidden)return;if(ntSig()!==NOTAM.sig)notamBuild();},5*60e3);
 /* #139 Inloggen met EasyVFR (docs/EASYVFR-API.md; besluit Christian 19 dec: FAA voor iedereen, EasyVFR na eigen login). Alleen met ?easyvfr=1 tot de redirect geregistreerd is.
    Public client + PKCE. Privacy (CLAUDE.md): de gebruiker kiest zelf; wachtwoord alleen bij EasyVFR; access- en refresh-token alleen in het geheugen (EVFR.tok), nooit in storage.

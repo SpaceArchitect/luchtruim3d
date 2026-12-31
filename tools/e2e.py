@@ -6088,6 +6088,10 @@ async def d_notam_rood(a):  # Christian 30 dec: 'hoezo is de kleur van Volkel in
     r = await a.ev("""()=>{const v=window.__vfr,z=v.NOTAM,d=36e5,n=Date.now(),I=t=>new Date(t).toISOString(),M=(nr,e,van,tot)=>({nr,q:'QRTLP',lo:'GND',hi:'2500FT AMSL',loFt:0,hiFt:2500,van:I(van),tot:I(tot),sched:'',e,c:[51.65,5.7],rNM:2,ids:[]});
       z.on=true;z.st='ok';z.opg=I(n);z.list=[M('Z1/26',"TEMPORARY RESTRICTED AREA ACTIVATED WITH LIVE AMMUNITION. AREA PROHIBITED.",n-d,n+99*d),M('Z2/26','PARACHUTE JUMPING WILL TAKE PLACE.',n-d,n+99*d),M('Z3/26','AREA PROHIBITED.',n+48*d,n+99*d)];z.list.forEach(v.ntPlaats);v.notamBuild();
       const o={};window.__ntG.children.filter(c=>c.isMesh).forEach(c=>c.userData.nts.forEach(q=>o[q.nt.nr]=c.material.color.getHexString()));return o}""")
+    # 31 dec: 'rood gebied, maar zodra ik erop klik is hij ineens oranje': volume, oplichten na een tik, kaartje, melding tijdens het vliegen en arcering in de doorsnede hebben dezelfde kleur
+    k = await a.ev("""()=>{const v=window.__vfr,o={};for(const c of window.__ntG.children)for(const q of c.userData.nts||[]){v.selHg=q;v.update();const S=new Set(),g={save(){},restore(){},beginPath(){},rect(){},clip(){},moveTo(){},lineTo(){},stroke(){},fillRect(){},strokeRect(){},set fillStyle(x){S.add(x)},set strokeStyle(x){S.add(x)}};v.ntBlock(g,0,0,20,20,q.nt);
+      o[q.nt.nr]=['#'+c.material.color.getHexString(),'#'+v.HGSEL.material.color.getHexString(),(/border-left-color:(#[0-9a-f]+)/.exec(v.hgItem(q))||[])[1],(/#(?:b3261e|ff9800)/.exec(v.ntMeld(q.nt,''))||[])[0],...S];}v.selHg=null;v.update();return o}""")
+    ok(len(k) >= 2 and all(len(set(q)) == 1 for q in k.values()), f'NOTAM wisselt van kleur: {k}')
     ok(r.get('Z1/26') == 'b3261e' and r.get('Z2/26') == 'ff9800' and r.get('Z3/26') != 'b3261e', f'kleur van NOTAM-gebieden: {r}')
 EXTRA_DET.append(('NOTAM: verboden en nu van kracht is rood', d_notam_rood))
 
@@ -6126,6 +6130,22 @@ async def d_melding_licht(a):  # 30 dec (Christian: 'als ik Volkel benader, lich
           v.SIM_HOLD=false;return {n,uit,na,hg,nt}}""")
     ok(r['n'] > 150, f"te weinig gebieden: {r['n']}"); ok(not r['uit'], f"licht niet op bij zijn melding ({len(r['uit'])}x): {r['uit'][:12]}"); ok(not r['na'], f"blijft oplichten: {r['na'][:8]}"); ok(not r['hg'], f"terrein licht niet op: {r['hg']}"); ok('Z9/26' in r['nt']['t'] and r['nt']['licht'], f"NOTAM-cirkel licht niet op: {r['nt']}")
 EXTRA_DET.append(('elke melding laat haar gebied oplichten', d_melding_licht))
+
+async def d_melding_in_beeld(a):  # Christian 31 dec: 'waarschuwing voor lierterrein Wijchen, maar ik zie Wijchen niet in beeld oplichten', 'TMZ boven me, maar ik zie de TMZ ook niet'. d_melding_licht keek alleen of het materiaal oplichtte, niet of je de plek ziet.
+    # Klassen: (1) een terrein naast, schuin achter of achter je staat bij zijn melding in beeld; (2) bij 'Boven je vanaf' kijkt de camera van onder tegen de ondergrens; na ▶ staat de camera weer achter je. (3) zelf rondkijken gaat voor.
+    await a.fly('motor')
+    r = await a.ev("""async()=>{const v=window.__vfr,P=v.PLANE,C=v.dbg.CAM,uit=[],W=ms=>new Promise(q=>setTimeout(q,ms));v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;const K=v.KIJK,D=Math.PI/180;
+      const klaar=()=>{v.CAM_ZET(K.y,K.p,1);v.chase(0,true);v.camera.updateMatrixWorld();v.hudTick();v.camera.updateMatrixWorld();};
+      const h=v.HG.find(q=>q.ident==='EHAAGLD072');if(!h)return {uit:['Wijchen ontbreekt']};
+      for(const rel of [0,45,90,135,180,-45,-90,-135]){v.PAUSED=true;v.NOTICE='';v.hudTick();Object.assign(P,{x:h.x-2.2*Math.sin(rel*D),n:h.n-2.2*Math.cos(rel*D),alt:700,hdg:0});v.NOTICE=v.hgWarn(h);v.hudTick();klaar();
+        const p=v.HGSEL.position.clone();p.y*=v.EXAG;p.project(v.camera);if(!(v.HGSEL.visible&&p.z<1&&Math.abs(p.x)<.95&&Math.abs(p.y)<.9))uit.push('Wijchen op '+rel+': '+[p.x,p.y,p.z].map(q=>q.toFixed(2)));}
+      let n=0;for(const id of ['EHAMTMZ','EHAATMZC1','EHBKTMZ1','EHEH1']){const f=v.LAYERS.find(q=>q.ident===id);if(!f){uit.push(id+' ontbreekt');continue;}v.PAUSED=true;v.NOTICE='';Object.assign(P,{x:f.lp[0],n:f.lp[1],alt:f.lo-150,hdg:0});v.hudTick();if(!v.featsAt(P.x,P.n).includes(f)){uit.push(id+' plek');continue;}n++;
+        v.NOTICE=v.gebiedMeld(f,'Boven je');v.hudTick();klaar();const pl=v.PLAF;if(!(v.camera.position.y<pl.position.y&&pl.visible&&pl.geometry.drawRange.count>40&&!f.camInside))uit.push(id+' camera '+v.camera.position.y.toFixed(2)+' ondergrens '+pl.position.y.toFixed(2)+' raster '+pl.visible);}
+      /* slepen gaat voor, en na de melding terug achter het toestel */v.NOTICE='';v.hudTick();if(K.y||K.p||v.PLAF.visible)uit.push('blijft kijken na de melding');
+      Object.assign(P,{x:h.x-2.2,n:h.n,alt:700,hdg:0});v.NOTICE=v.hgWarn(h);v.hudTick();klaar();const y=v.dbg.camYaw;v.NOTICE='';v.hudTick();for(let i=0;i<100&&Math.abs(v.dbg.camYaw)>.05;i++)await W(100);if(!(Math.abs(y)>.8&&Math.abs(v.dbg.camYaw)<=.05))uit.push('veert niet terug: '+y+' > '+v.dbg.camYaw);
+      v.SIM_HOLD=false;return {uit,n}}""")
+    ok(not r['uit'] and r['n'] == 4, f"plek van de melding niet in beeld: {r}")
+EXTRA_DET.append(('de plek van een melding is in beeld', d_melding_in_beeld))
 
 async def d_melding_kort(a):  # 28 dec (Christian, Roermond: 'instructies verwarrend', 'te veel informatie', 'TSA was bijna onzichtbaar'). Klassen: (1) het gebied van de waarschuwing licht op zolang de melding er staat, daarna niet meer;
     # (2) geen regel die niets van je vraagt, geen dubbel woord uit de kop; (3) het tikvenster en een halve melding staan niet samen; (4) de status staat ook in het tikvenster.
