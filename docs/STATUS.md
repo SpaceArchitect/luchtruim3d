@@ -6,7 +6,7 @@
 - **main (30 dec, PR 279 en 280)**: paraglider, ULV en helikopter (#176), bruggen (#196), meldingen en tikvenster zonder overbodige tekst (#186, #199), menu's (#200), één kleurcode per betekenis, verboden NOTAM rood, minder haperingen (#198). Daarna PR 281: NOTAM in de vorm uit de tekst (#188). Eerder vandaag PR 276: NOTAM's elk uur, bugs #181–#185, #190. Terug: `release/2026-12-30c` (vóór 281) of `release/2026-12-30b`.
 
 ## Onderweg
-- Niets half af.
+- **develop, nog niet live**: missies voor paraglider en ULV (#176, PR 309) en minder haperingen (#198, PR 308).
 
 ## ❗ Wacht op Christian
 - **Keuze**: labels en looping tijdens een missie (#171)?
