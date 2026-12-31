@@ -73,7 +73,7 @@ function qzShow(){const q=QZ.qs[QZ.i];QZ.answered=false;setRelax(true);$('relaxC
   tweenCam(p1.add(sh),P.clone().add(sh),1200);}
 function qzAnswer(k){if(!QZ||QZ.answered)return;const q=QZ.qs[QZ.i],pick=q.opts[k],good=pick===q.good;QZ.answered=true;if(good)QZ.score++;if(QZ.les){QZ.les.res.push(good);(QZ.les.pick=QZ.les.pick||[]).push(pick);app.lesTop();}
   for(const b of $('quizOpts').querySelectorAll('.qopt')){const o=q.opts[+b.dataset.k];b.disabled=true;if(o===q.good)b.classList.add('good');else if(o===pick)b.classList.add('bad');}
-  setRelax(QZ.relax0);if(!QZ.relax0)$('relaxChip').style.display='none';const col=featsAt(q.x,q.n).filter(f=>f.layer!=='LFA'),fl=freeLine(col,q.x,q.n);
+  setRelax(QZ.relax0);if(!QZ.relax0)$('relaxChip').style.display='none';const col=featsAt(q.x,q.n).filter(f=>f.layer!=='LFA'),fl=freeLine(col,q.x,q.n,[]);
   $('quizWhy').innerHTML=`${good?'<b class="qverdict">✓ Goed.</b>':'<b class="qverdict">✗ Niet goed:</b> het is <b>'+q.good+'</b>.'} <span class="free ${fl.cls}">Sonde ${q.place}: ${fl.txt}</span><small>Vereenvoudigd; de AIP is leidend.</small>`;
   $('quizNext').hidden=false;$('quizNext').textContent=QZ.i===QZ.qs.length-1?'Uitslag ▶':'Volgende ▶';
   {const w=$('quizWhy').querySelector('.free').getBoundingClientRect(),n=$('quizNext').getBoundingClientRect(),over=w.bottom-n.top;if(over>0&&w.right>n.left)$('quiz').scrollTop+=over+2;}/* 25 dec: bij een lange vraag schoof de plakkende knop over de uitleg */}
