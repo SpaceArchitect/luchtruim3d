@@ -12,7 +12,7 @@
 - **#187** · 2 SP · **Schone code, elke sessie** — nagaan of er dode code is of iets te refactoren valt dat echt iets oplevert (minder dubbel, sneller, makkelijker te testen). Niet refactoren of verwijderen om het verwijderen. Grootte van `index.html` in LOG als er iets verandert. Vangnet: suite groen. (Christian 28 en 30 dec)
 
 ## Top 5 nu
-0. **#202** UTC-bug, eerst · 1. **#193** RT-toets, af vóór 1 feb · 2. **#198** Terlet hapert nog · 3. **#176** missies voor alle zes, en **#201** helikopter · 4. **#54** refactor: ui (Boyd) · 5. **#64** test met leerlingen (workshop winteronderhoud)
+0. **#202** UTC-bug, eerst · 1. **#215** offline, live vóór 5 jan · 2. **#198** Terlet hapert nog · 3. **#176** missies voor alle zes, en **#201** helikopter · 4. **#193** RT-toets, af vóór 1 feb · 5. **#54** refactor: ui (Boyd)
 
 ## P0 — gaat altijd voor
 - **#1** · 3 SP · **AIRAC-wissel (terugkerend, nooit schrappen)** — elke 28 dagen (do). Eerstvolgende **21 jan 2027** (AMDT 01-2027), daarna 18 feb, 18 mrt 2027. Eerst checken of data/eaip en data/lvnl ververst zijn; vooraf: Action data-eaip met edition=next → data/eaip-next (18 dec). Data wisselt om 00:00 UTC: start dan zelf data-lvnl en data-eaip. Wijzigingen: `tools/aip_changes.py`. Stappen: CLAUDE.md (Testen), plus footer en `README.md`. (Christian 25 nov)
@@ -20,6 +20,7 @@
 - **#3** · — · **Kapotte data-actie of live-bug** — altijd eerst. (CLAUDE.md)
 
 ## P1 — nu
+- **#215** · 3 SP · **Offline te gebruiken** — service worker, geen store-app. Online altijd nieuwste versie; offline met AIRAC-datum, 'geen NOTAM's' en waarschuwing als hij verlopen is. Na #202, live vóór 5 jan. Vangnet: offline laden, verlopen AIRAC. (Christian 31 dec)
 - **#54** · 6 SP · **Refactor: ES-modules, rest** — `index.html` (670 kB) opsplitsen in `js/`-modules, native `type="module"`, geen bundler. Klaar: rekenwerk, regels, vliegsimulatie, kaartbediening en de hele weergave. *Claim: claude_boyd.* Open: ui (stap 8). Vangnet: suite groen per stap. (Christian 24 dec: naar P1)
 - **#193** · 2 SP · **RT-blokken: volledige toets, rest; af vóór 1 feb** — klaar: eenheden, tijden, contact, oversteken en het bericht aan Dutch MIL Info. Open: QNH in klaring en teruglezen, de volgorde bij aankomst (positie, hoogte, vliegregels, ATIS, landen), 'WILCO' en melden bij binnenkomst en verlaten; elke zin naast de RT-syllabus (claude.ai-project). Bij twijfel wint de AIP. Aanpak: `docs/RT-157.md`. Vangnet: d_rt_contact, d_rt_cross. (Christian 29 en 30 dec)
 ### Bugs
@@ -64,7 +65,6 @@
 - **#91** · 3 SP · **PR-strategie en concepten (outreach)** — concepten klaar voor zijn akkoord; overleg zo 13 dec (`docs/PR-STRATEGIE.md`). Niets gaat weg zonder zijn ja. (issue 43)
 
 ## P3 — koers en groter werk
-- **#215** · 3 SP · **Offline te gebruiken** — service worker, geen store-app. Online altijd nieuwste versie; offline met AIRAC-datum, 'geen NOTAM's' en waarschuwing als hij verlopen is. Na #202 en #193. Vangnet: offline laden, verlopen AIRAC. (Christian 31 dec)
 - **#196** · 1 SP · **Mooiere bruggen: oordeel** — zeven soorten met eigen lengte en kleur zijn gebouwd (boog, tui, vakwerk, ligger, hef, steen, pijler). Open: Christians blik, daarna live en de A55 nameten. Vangnet: d_brug_soorten, d_bridge_size, d_no_new_gpu. (Christian 30 dec)
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
 - **#19** · 2 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, hoge randen buiten het raster. Vangnet: d_relief, d_ground_ref.
