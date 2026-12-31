@@ -12,6 +12,11 @@ const AC0={glider:{...AC.glider},motor:{...AC.motor}};
 export let SCHERM='';
 /* paraglider: vrijgesteld in de TMZ Schiphol Area, hogere TMZ-ondergrens. Alleen binnen de UDP: paraglider en ULV (MLA, ENR 1.2 §3.1a); een helikopter volgt de regels voor motorvliegtuigen */
 export const alleenDag=()=>SCHERM==='ulv'||zonderMotor();
+/* het toestel waarvan de regels gelden (zweef of motor), en de vliegcijfers van het toestel zelf, los van waar je nu mee vliegt */
+export const basis=ac=>KIST[ac]?KIST[ac].basis:ac;
+export const cijfers=ac=>KIST[ac]||AC0[ac]||AC[ac];
+/* een paraglider heeft in dit model geen transponder: een TMZ is dan dicht, behalve die van Schiphol Area (vrijgesteld, ENR 1.2 §4.2). De hogere ondergrens (ENR 2.2) zit al in f.lo. */
+export const geenXpdr=f=>f.layer==='TMZ'&&f.ident!=='EHAMTMZ'&&zonderMotor();
 export const zonderMotor=()=>!!SCHERM&&KIST[SCHERM].basis==='glider';
 export function zetKist(k){SCHERM=KIST[k]?k:'';for(const b of ['glider','motor']){const q=KIST[SCHERM];Object.assign(AC[b],q&&q.basis===b?{name:q.name,kt:q.kt,turn:q.turn,fpm:q.fpm}:AC0[b]);}return SCHERM;}
 export const TEMPOS=[1,2,5,10,20,30,60];
@@ -45,4 +50,4 @@ export function balloonStep(x,n,a,B,t,ds){const secs=ds/(Math.max(1,windAt(a).kt
 /* 0f (Raquel 28 nov, 'vught' ×60: start 4 km vóór EHP29, omkeren onmogelijk → direct mislukt). Draaien gaat in échte tijd, vooruit ×tempo: de afstand die je nodig hebt om zelf om te keren
    (6 s reactie + 2,5 × draaicirkelstraal, zelfde formule als de waarschuwing) groeit met het tempo. Hoogste tempo waarbij dat nog past vóór het eerste gebied op de koers. */
 /* #176: altijd met het zweef- of motorvliegtuig zelf: missies worden daarvoor gemaakt, ook als je intussen met een scherm vliegt */
-export function keerRuimte(ti,ac,alt){const wd=windKt(ac,alt)*1.852/3600*TEMPOS[ti]*13/* #44: tijdens reactie en bocht (±13 s) duwt de wind je verder */,spd=(ac==='balloon'?windAt(alt).kt:(AC0[ac]||AC[ac]).kt)*1.852/3600*TEMPOS[ti],TR=(AC0[ac]||AC[ac]).turn?spd/((AC0[ac]||AC[ac]).turn*Math.PI/180):0;return spd*6+2.5*TR+wd;}
+export function keerRuimte(ti,ac,alt){const wd=windKt(ac,alt)*1.852/3600*TEMPOS[ti]*13/* #44: tijdens reactie en bocht (±13 s) duwt de wind je verder */,spd=(ac==='balloon'?windAt(alt).kt:cijfers(ac).kt)*1.852/3600*TEMPOS[ti],TR=cijfers(ac).turn?spd/(cijfers(ac).turn*Math.PI/180):0;return spd*6+2.5*TR+wd;}
