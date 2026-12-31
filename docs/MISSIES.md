@@ -63,6 +63,22 @@ Score = keerpunten + meldingen + 1,5 × klaring nodig + 1 × hoogtewissel nodig 
 - `d_generator_lesson`: per toestel niveau 1–8 en vier dagen: het leerdoel noemt een gebied op de rechte lijn, de manier (om/onder/over) klopt met een eigen sonde langs de route, de grens komt uit de data.
 - `d_generator`: niveau 1–8 per toestel bestaat en loopt op; niveau 1, 4 en 8 echt uitgevlogen zonder klaring.
 
+## Klopt de les? (#216, nagerekend 31 dec)
+Alle vaste missies (develop, AMDT 13-2026) nagerekend: ligt het lesgebied op de lijn of in de drift, op de starthoogte, en is het actief op de missietijd?
+- `uwitten`, `udonker` (ULV, nog niet live): EHR65 geldt ma–vr 08–17 uur (ENR 5.1). Bij vertrek vlak vóór het einde van de UDP is hij alleen rond de kortste dagen actief (`uwitten` wel op 10 nov en 1 jan, niet op 1 nov en 15 jan). Oplossing: andere tijd, of een gebied dat H24 dicht is.
+- `assen` (zweef): de rechte lijn snijdt EHR65 maar 0,15–0,2 km; 250 m opzij en je bent erlangs. Start verleggen.
+- `boost` (ballon): wie op 800 ft blijft, komt 0,5 km langs het doel en dat telt (grens 1,5 km). Hoogtes combineren hoeft dus niet. Start of wind aanpassen.
+- `lichtstad`, `peel`: CTR Eindhoven is van 1 feb t/m 30 apr 2027 opgeschort (Z0374/26). De missies vliegen op een gewone AIP-dag, dus de les werkt, maar in het echt geldt hij dan niet. Overweeg één regel in de briefing.
+- Geen bezwaar: `bwaal` (nietsdoen haalt het doel, maar de les is herkenningspunten).
+- Niet nagerekend: de missies uit de generator.
+
+## Sterren als een missie wijzigt (#217, voorstel 31 dec)
+Nu: sterren hangen aan het id, de beste score blijft altijd staan. Wijzigt de missie, dan houdt de speler zijn sterren, ook als de les anders is.
+1. Behaalde sterren pakken we nooit af.
+2. Zelfde les (tekst, start of tijd bijgesteld): zelfde id, sterren blijven.
+3. Andere les of ander lesgebied: nieuw id. De missie staat er als nieuw, zonder sterren; de oude verdwijnt uit de lijst.
+4. Nog niet live: vrij aanpassen, niemand heeft er sterren voor.
+
 ## Open
 - Thermiek/zweven staat op "niet doen"; de zweefkist stijgt nu arcade-achtig (W). Grote klimmen (1000 → 3500 ft) bij Volkel/Gilze zijn voor een zweefvlieger onrealistisch → bij de volgende ronde de planner voor zweef max. ±1000 ft laten stijgen.
 - TRA/TSA rekent de planner als altijd actief (geen AUP-bron); zodra Eurocontrol AUP/UUP binnenkomt, het echte schema gebruiken.
