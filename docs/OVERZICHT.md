@@ -1,6 +1,6 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 30 dec 2026.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 31 dec 2026.*
 
 ## Live sinds 30 dec
 - **Drie nieuwe toestellen**: paraglider, ULV en helikopter (vliegen nog vrij rond, zonder missies)
@@ -15,6 +15,7 @@
 
 ## Als eerste aan de beurt
 - **Bug: alle tijden rekenen in UTC**, tonen in Nederlandse tijd (#202)
+- **Offline te gebruiken** (#215): zonder internet openen, behalve de live NOTAM's; liefst live vóór 5 jan. Je krijgt bericht of het gelukt is
 - **Bug: kleuren van gebieden lijken te veel op elkaar** (#206): je krijgt eerst plaatjes te zien
 - **Terlet hapert nog** (#198) en het scherm na een mislukte missie wordt opgeruimd (#208); de klaring in TRA/TSA-meldingen wordt rechtgezet (#209)
 - **Jouw bugs van 30 dec**: AIP-links die op de verkeerde plek landen, alle links zijn nagelopen (#211), je vlucht is weg na terugkeren uit een ander tabblad (#212), en codes als EHTRA14 staan niet in hoofdletters (#213)

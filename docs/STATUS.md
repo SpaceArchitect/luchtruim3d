@@ -1,6 +1,6 @@
 # Status — lees dit eerst
 
-*Bijgewerkt: 30 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
+*Bijgewerkt: 31 dec 2026. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
 ## Live
 - **main (30 dec, PR 279 en 280)**: paraglider, ULV en helikopter (#176), bruggen (#196), meldingen en tikvenster zonder overbodige tekst (#186, #199), menu's (#200), één kleurcode per betekenis, verboden NOTAM rood, minder haperingen (#198). Daarna PR 281: NOTAM in de vorm uit de tekst (#188). Eerder vandaag PR 276: NOTAM's elk uur, bugs #181–#185, #190. Terug: `release/2026-12-30c` (vóór 281) of `release/2026-12-30b`.
@@ -14,6 +14,7 @@
 
 ## Eerstvolgende stappen
 **Eerst: bug #202, alle tijden rekenen in UTC en tonen in Nederlandse tijd. Moet de eerstvolgende sessie af (Christian 30 dec).**
+**Direct daarna, dezelfde sessie (1 jan), vóór de andere bugs: #215 offline te gebruiken.** Liefst live vóór 5 jan (Christian 31 dec), maar alleen met een groene suite. Alle kaarttegels mee bewaren, ook die nog niet bekeken zijn. Meld of het gelukt is.
 1. NOTAM's: de keten start elke 55 min, maar de FAA weigerde op 30 dec twee van de vier rondes (#205). Bugs #198 (Terlet hapert nog), #208 (mislukt-scherm), #209 (klaring bij TRA/TSA), #203, #205 en #206 (kleuren van gebieden botsen, samen met #204).
 2. **#193 rest (RT-toets), af vóór 1 feb.** 3. **Missies voor alle zes toestellen (#176) en de helikopter realistisch laten bewegen (#201)**, Christian 30 dec. 4. **Grondkoerslijn weg, camera volgt de grondkoers (#207)**, akkoord Christian. 5. Rest van #200, #186 en #187. Dan de top 5 in BACKLOG.
 Als NL af is: delen van België en Duitsland (#191, #192), te beginnen met Niederrhein. Nu nog niet; meld het moment.
