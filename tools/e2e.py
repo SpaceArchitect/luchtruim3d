@@ -4951,7 +4951,7 @@ async def d_tap_small(a):  # 22 dec (Christian, A55: 'klikken op de NOTAM was on
     async def h(rt): await rt.fulfill(status=200, content_type='application/json', body=_j.dumps(d))
     await a.pg.route('**/data/nms/**', h); await a.pg.goto(a.pg.url.split('#')[0]); await a.wait(2500); await a.fly('glider'); await gate_off(a)
     ok(await a.ev('()=>window.__vfr.NOTAM.vol.length') == 3, 'NOTAM-volumes niet gebouwd')
-    await a.ev('()=>{window.__vfr.scene.visible=false}'); n, bad = 0, []
+    await a.ev('()=>{const v=window.__vfr;v.GOAL=null;v.MISSION=null;v.misTimeOff();v.update();v.scene.visible=false}'); n, bad = 0, []  # vrij vliegen: tijdens een missie (dinsdag 10:00) staan de NOTAMs van vandaag er niet (#203)
     for lo, la, alt, hdg in ((5.25, 51.60, 1850, 145), (5.30, 51.56, 1200, 160), (5.33, 51.53, 2500, 165)):
         await a.ev("""async([lo,la,alt,hdg])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);Object.assign(v.PLANE,{x,n,alt,hdg,bank:0,pitch:0});for(const g of v.LAYERS)v.WARNED.add(g.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);for(const m of v.NOTAM.list)v.WARNED.add('NT'+m.nr);v.NOTICE='';v.PAUSED=true;v.hudTick();v.chase(0,true)}""", [lo, la, alt, hdg])
         await a.frames(6)
@@ -7250,7 +7250,7 @@ async def d_ctr_covers_rmz(a):  # Christian 21 nov: "missie mislukt, RMZ Deelen 
     ok('Oproepen' not in t and 'OPROEPEN' not in t, f'banner vraagt nog om oproepen: {t[:100]!r}')
     await a.ev('()=>{const v=window.__vfr;v.CLR.clear();v.hudTick()}')
     f = await a.ev('()=>[...window.__vfr.FAILS.keys()]')
-    ok('EHDLRMZ' in f, f'zonder klaring of oproep hoort RMZ Deelen een fout te zijn: {f}')
+    ok('EHDL' in f and 'EHDLRMZ' not in f, f'zonder klaring gaat de fout over CTR Deelen, niet over de RMZ eroverheen (#208): {f}')
 
 async def d_tilt_notice_bend(a):  # Christian 25 nov: melding midden in een bocht → ▶ → kantelen opnieuw geijkt, bocht niet voort te zetten.
     # Regel (Christian): ijken alleen bij de start en na draaien staand↔liggend; nooit door een melding, resize of pauze. Realistische ruis ±5°.

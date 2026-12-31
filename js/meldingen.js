@@ -123,7 +123,7 @@ function notamBuild(){if(app.MODE==='fly'){NOTAM.pend=true;return;}NOTAM.pend=fa
 /* #146 (Christian 20 dec): dezelfde vormen als in 3D (NOTAM.vol: geldt nu, niet landelijk) ook in de kolom 'Boven de sonde' en in de doorsnede. Vermiljoen met arcering + het woord NOTAM. */
 const ntAt=(x,n)=>NOTAM.on&&NOTAM.st==='ok'?(NOTAM.vol||[]).filter(m=>ntRand(m,x,n)<=0):[];
 /* #203, #210: één waarheid voor 'welke NOTAM geldt hier nu': kop van de sonde, balk tijdens het vliegen, routelijn, vrije hoogtes en omweg. Tijdens een missie leeg: die loopt op dinsdag 10:00, daar horen de NOTAMs van vandaag niet bij. Hoogte vereenvoudigd: AGL ≈ AMSL */
-const ntHier=(x,n)=>app.MIS_T0||!NOTAM.on||NOTAM.st!=='ok'?[]:(NOTAM.vol||[]).filter(m=>Math.hypot(m.xy[0]-x,m.xy[1]-n)<=m.rKm+.01&&ntRand(m,x,n)<=0&&ntNu(m)),ntOp=(L,alt,rood=false)=>L.filter(m=>alt>=m.loFt&&alt<m.hiFt&&(!rood||ntVerboden(m)));
+const ntHier=(x,n)=>app.MIS_T0||!NOTAM.on||NOTAM.st!=='ok'?[]:(NOTAM.vol||[]).filter(m=>Math.hypot(m.xy[0]-x,m.xy[1]-n)<=m.rKm+.01&&ntRand(m,x,n)<=0&&ntNu(m)),ntOp=(L,alt,rood=false)=>(L||[]).filter(m=>alt>=m.loFt&&alt<m.hiFt&&(!rood||ntVerboden(m)));
 /* 'NOTAM Z0224/26: drones, grond – 400 ft AGL' */
 const ntLim=s=>/^(?:GND|SFC)$/i.test(String(s||'').trim())?'grond':ntHg(s||'?'),ntKop=m=>{const w=ntKern(m).wat;return `NOTAM ${esc(m.nr)}${w?': '+w:''}, ${ntLim(m.lo)} – ${ntLim(m.hi)}`;};
 function ntBlock(g,x,y,w,h,m){const c=m?ntKleur(m):'#ff9800';g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalAlpha=.3;g.fillStyle=c;g.fillRect(x,y,w,h);g.globalAlpha=.8;g.strokeStyle=c;g.lineWidth=1;for(let k=-h;k<w;k+=6){g.beginPath();g.moveTo(x+k,y+h);g.lineTo(x+k+h,y);g.stroke();}g.restore();g.strokeStyle=c;g.lineWidth=1.6;g.strokeRect(x,y,w,h);}
