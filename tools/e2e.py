@@ -3906,6 +3906,20 @@ async def d_landcover(a):  # #20 (5 dec, landschap): bos en zand als gedempte vl
     lum = lambda h: sum(c * w for c, w in zip(((h >> 16) & 255, (h >> 8) & 255, h & 255), (.2126, .7152, .0722))) / 255
     ok(abs(lum(0xa9c295) - lum(0xc9d8b0)) < .15, 'bos te contrastrijk t.o.v. de grond (luchtruim moet winnen)')
 
+async def d_kavels(a):  # #107/#100 (31 dec): grasland was één egaal vlak. Klassen: (1) van dichtbij zie je kavels, ook na een wijziging in de shader of in het bodemmasker; (2) verder weg wordt het rustiger (geen geflikker van lijntjes);
+    # (3) gedempt: gemiddeld hooguit een tint donkerder dan het egale groen (186), zodat de kleuren van het luchtruim winnen. Alleen de grond in beeld, recht van boven boven de Beemster.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""async()=>{const v=window.__vfr,R=v.renderer,gl=R.getContext(),[x,n]=v.proj(4.88,52.55);v.SIM_HOLD=true;const _=0;
+const go=async(h)=>{v.controls.target.set(x,0,-n);v.camera.position.set(x,h,-n+.01);v.controls.update();v.tileTick([x,n]);for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,150));if(i>3&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break}
+ const zet=[];v.scene.traverse(o=>{if((o.isMesh||o.isLine)&&o.visible&&!(o.material&&[].concat(o.material).some(m=>m.userData&&(m.userData.lc||m.userData.terr)))){zet.push(o);o.visible=false}});
+ const N=256,rt=new v.THREE.WebGLRenderTarget(N,N),b=new Uint8Array(4*N*N),a0=v.camera.aspect;v.camera.aspect=1;v.camera.updateProjectionMatrix();R.setRenderTarget(rt);R.render(v.scene,v.camera);R.readRenderTargetPixels(rt,0,0,N,N,b);R.setRenderTarget(null);v.camera.aspect=a0;v.camera.updateProjectionMatrix();for(const o of zet)o.visible=true;
+ let L=[],g=0;for(let i=0;i<b.length;i+=4){if(b[i+1]>=b[i+2]+8&&b[i+1]>110){L.push(.2126*b[i]+.7152*b[i+1]+.0722*b[i+2])}}const m=L.reduce((a,b)=>a+b,0)/L.length,s=Math.sqrt(L.reduce((a,b)=>a+(b-m)**2,0)/L.length);return {h,deel:+(L.length/N/N).toFixed(2),gem:+m.toFixed(1),spreiding:+s.toFixed(1)}};
+const u=[await go(4),await go(14)];v.SIM_HOLD=false;return u}""")
+    ok(all(q['deel'] > .7 for q in r), f'te weinig grasland in beeld, test zegt niets: {r}')
+    ok(8 < r[0]['spreiding'] < 26, f'kavels van dichtbij niet te zien of te bont: {r}'); ok(r[1]['spreiding'] < r[0]['spreiding'], f'verder weg wordt het niet rustiger: {r}')
+    ok(all(155 < q['gem'] < 195 for q in r), f'grasland te donker of te licht: {r}')
+EXTRA_DET.append(('kavels in het grasland (#107)', d_kavels))
+
 async def d_tiles_landmarks(a):  # #16 (Christian 26 nov): herkenningspunten heel NL uit de tegels: bruggen over grote rivieren, knooppunten, hoge bouwwerken.
     # Klasse: (1) bekende bruggen buiten de regio staan er (Van Brienenoord, Erasmus, Moerdijk); (2) nooit een brug waar de snelweg door een tunnel gaat;
     # (3) elk tegel-herkenningspunt heeft een label en telt mee in de locatieregel; (4) brugmodellen per tegel samengevoegd (weinig draw calls).
