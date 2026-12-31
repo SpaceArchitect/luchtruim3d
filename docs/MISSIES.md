@@ -50,7 +50,15 @@ Score = keerpunten + meldingen + 1,5 × klaring nodig + 1 × hoogtewissel nodig 
 - Vaste missies `zijvught` (motor) en `zijolde` (zweef) met vaste startplek (`start`) en wind; niveau 10, 16, 22 … uit de generator (`genWind`), missietijd di 10:00.
 - `WIND` geldt voor zweef en motor alleen als de missie wind heeft. `grond()` geeft grondkoers en grondsnelheid; `windIn` rekent na dat je zonder opsturen het gebied in drijft.
 
+## Paraglider en ULV (#176)
+- `ac:'para'` en `ac:'ulv'`; zes vaste missies elk, daarna oefenvluchten uit dezelfde generator (kortere poten en hooguit twee keerpunten voor de paraglider). De helikopter wacht op #201.
+- Rekenen met de regels van het toestel zelf gaat via `metKist(ac, fn)`: snelheid, TMZ-ondergrens (ENR 2.2) en vrijstelling TMZ Schiphol Area (ENR 1.2). `basis(ac)` = zweef of motor.
+- Aanname: een paraglider heeft geen transponder. Een TMZ boven zijn eigen ondergrens is dan verboden (`geenXpdr`), ook voor de planner.
+- ULV-missies met `udp: N` hebben een klok: vertrek N minuten vóór het einde van de daglichtperiode van die dag (GEN 2.7), en de tijd loopt mee met de vliegtijd (`misKlok`). Te laat = mislukt (ENR 1.2 §3.1a). Ze hebben een vaste startplek, zodat N past bij de afstand.
+- Gemeten (di 10:00, route zonder klaring): alle twaalf 5 van de 5 sterren.
+
 ## Tests
+- `d_scherm_missies`: klokmissies haalbaar bij elk einde van de UDP tussen 16:15 en 22:15, klok, TMZ per toestel, lijst. `d_scherm_oefen`: niveau 1–6 bestaat, 1 en 4 uitgevlogen.
 - `d_missions_flown`: alle 18 vaste missies uitgevlogen via de knoppen (zweef/motor: zonder klaring, eerst geweigerd, melding weggetikt; ballon: hoogteplan).
 - `d_generator_lesson`: per toestel niveau 1–8 en vier dagen: het leerdoel noemt een gebied op de rechte lijn, de manier (om/onder/over) klopt met een eigen sonde langs de route, de grens komt uit de data.
 - `d_generator`: niveau 1–8 per toestel bestaat en loopt op; niveau 1, 4 en 8 echt uitgevlogen zonder klaring.

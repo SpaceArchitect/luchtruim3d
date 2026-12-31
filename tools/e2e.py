@@ -3381,10 +3381,10 @@ async def _missions(a):  # Christian 21 nov: interessantere missies; elk rond ee
     # elke missie doorspelen: naar elk keerpunt teleporteren, zonder overtredingen → geslaagd met les + ster
     for m in ms:
         if m['ac'] == 'balloon': continue
-        await a.ev('(id)=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(v.MISSIONS.filter(x=>x.ac===v.ACTYPE&&x.id!==id).map(x=>x.id)))}', m['id'])
+        await a.ev('(id)=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(v.MISSIONS.filter(x=>x.ac===v.TOESTEL&&x.id!==id).map(x=>x.id)))}', m['id'])
         if (await a.v('v.ACTYPE')) != m['ac']:
             await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', m['ac']); await a.frames(2)
-            await a.ev('(id)=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(v.MISSIONS.filter(x=>x.ac===v.ACTYPE&&x.id!==id).map(x=>x.id)))}', m['id'])
+            await a.ev('(id)=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(v.MISSIONS.filter(x=>x.ac===v.TOESTEL&&x.id!==id).map(x=>x.id)))}', m['id'])
         await a.ev('()=>window.__vfr.newTask()'); await a.frames(2)
         ok((await a.v('v.MISSION||{}')).get('id') == m['id'], f'missie {m["id"]} niet gekozen')
         for i in range(m['legs']):
@@ -3480,15 +3480,16 @@ FLY_STEP = '''(noClr)=>{const v=window.__vfr;
     const B=window.__bp;if(!B.pl)return {n:'GEEN HOOGTEPLAN',p:false,fails:['geen hoogteplan'],alt:v.PLANE.alt};
     if(!v.PAUSED){const [a1,a2,fr]=B.pl,lowT=window.__lowtown&&!window.__lowdone&&v.nearBuilt(v.PLANE.x,v.PLANE.n)&&v.PLANE.alt>50;if(lowT&&v.PLANE.alt<950)window.__lowdone=true;const t=lowT?900:B.s<B.d*fr?a1:a2;/* #49a: zelfde traagheidsmodel als de app en de planner; #31: lowtown = boven de stad onder 1000 ft zakken */[v.PLANE.x,v.PLANE.n,v.PLANE.alt]=v.balloonStep(v.PLANE.x,v.PLANE.n,v.PLANE.alt,v.PLANE,t,.2);B.s+=.2;window.__alts.add(t);}
     v.hudTick();window.__last=[v.PLANE.x,v.PLANE.n,v.PLANE.alt];return {n:v.NOTICE||'',p:v.PAUSED,open:null,fails:[...v.FAILS.values()],alt:v.PLANE.alt};}
-  const gk=g.name+g.li;if(window.__wpk!==gk){window.__wpk=gk;const from=[v.PLANE.x,v.PLANE.n],to=[g.x,g.n],o={ac:v.ACTYPE};
+  const gk=g.name+g.li;if(window.__wpk!==gk){window.__wpk=gk;const from=[v.PLANE.x,v.PLANE.n],to=[g.x,g.n],o={ac:v.TOESTEL};
     const M=v.MISSION,land=M&&M.land&&g.li===M.legs.length-1?M.land:0;/* landdoel: een route die te hoog boven het veld eindigt is geen oplossing */
     let r=noClr?v.planRoute(from,to,v.PLANE.alt,{...o,noClr:true}):null;if(r&&land&&r[r.length-1].alt>land)r=null;window.__needClr=window.__needClr||(noClr&&!r);if(!r)r=v.planRoute(from,to,v.PLANE.alt,o);if(window.__straight)r=null;/* #31: vlieger die gewoon de rechte lijn neemt */
     if(r&&window.__detour&&g.li===0){const p0=r[0],k=Math.ceil(window.__detour/1.2),hd=(v.PLANE.hdg+90)*Math.PI/180,q={x:p0.x+Math.sin(hd)*.6,n:p0.n+Math.cos(hd)*.6,alt:p0.alt};const al=r.alts;r=[p0,...Array.from({length:k},()=>[q,{...p0}]).flat(),...r.slice(1)];r.alts=al;window.__detour=0;}/* #31: heen en weer bij de start = omweg */
     window.__wp=r?r.slice(1).map(p=>({...p,alt:p.alt+(window.__altoff||0)})):[{x:g.x,n:g.n,alt:v.PLANE.alt}];/* #31 __altoff: vlieger die x ft hoger vliegt dan de planner (te dicht onder een grens) */window.__alts=new Set([...(window.__alts||[]),...(r?r.alts:[])]);}
   {const M=v.MISSION;if(M&&M.land&&g.li===M.legs.length-1&&v.PLANE.alt>M.land&&Math.hypot(g.x-v.PLANE.x,g.n-v.PLANE.n)<1.4)window.__wp=[{x:v.PLANE.x,n:v.PLANE.n,alt:M.land-500}];}/* boven het veld te hoog: cirkelend dalen */
-  const wp=window.__wp;while(wp.length>1&&Math.hypot(wp[0].x-v.PLANE.x,wp[0].n-v.PLANE.n)<.12&&Math.abs(wp[0].alt-v.PLANE.alt)<1)wp.shift();const t=wp[0]||{x:g.x,n:g.n,alt:v.PLANE.alt};
+  const wp=window.__wp,p0=[v.PLANE.x,v.PLANE.n,v.PLANE.alt],K=v.AC[v.ACTYPE];while(wp.length>1&&Math.hypot(wp[0].x-v.PLANE.x,wp[0].n-v.PLANE.n)<.12&&Math.abs(wp[0].alt-v.PLANE.alt)<1)wp.shift();const t=wp[0]||{x:g.x,n:g.n,alt:v.PLANE.alt};
   if(!v.PAUSED){if(Math.abs(t.alt-v.PLANE.alt)>=1&&Math.hypot(t.x-v.PLANE.x,t.n-v.PLANE.n)<.12){v.PLANE.alt+=Math.sign(t.alt-v.PLANE.alt)*Math.min(50,Math.abs(t.alt-v.PLANE.alt));}// cirkelend stijgen/dalen
-    else{const d=Math.hypot(t.x-v.PLANE.x,t.n-v.PLANE.n)||1e-9,s=Math.min(.1,d);v.PLANE.hdg=(Math.atan2(t.x-v.PLANE.x,t.n-v.PLANE.n)*180/Math.PI+360)%360;v.PLANE.x+=(t.x-v.PLANE.x)/d*s;v.PLANE.n+=(t.n-v.PLANE.n)/d*s;}}
+    else{const d=Math.hypot(t.x-v.PLANE.x,t.n-v.PLANE.n)||1e-9,s=Math.min(.1,d);v.PLANE.hdg=(Math.atan2(t.x-v.PLANE.x,t.n-v.PLANE.n)*180/Math.PI+360)%360;v.PLANE.x+=(t.x-v.PLANE.x)/d*s;v.PLANE.n+=(t.n-v.PLANE.n)/d*s;}
+    v.misKlok(Math.hypot(v.PLANE.x-p0[0],v.PLANE.n-p0[1])/(K.kt*1.852/3600)+Math.abs(v.PLANE.alt-p0[2])/(K.fpm/60));}/* #176: de klok van een ULV-missie loopt mee met de vliegtijd */
   v.hudTick();window.__last=[v.PLANE.x,v.PLANE.n,v.PLANE.alt];const b=document.getElementById("banner"),o=b.querySelector("[data-rt^=open]");
   return {n:v.NOTICE||'',p:v.PAUSED,open:o&&o.dataset.rt,fails:[...v.FAILS.values()],alt:v.PLANE.alt}};
   /* #69: de app-simulatie staat stil (SIM_HOLD), dus meerdere stapjes per aanroep; stoppen zodra er iets te doen is (einde, pauze, knop, overtreding, nieuwe melding) */
@@ -3507,7 +3508,7 @@ async def fly_mission(a, mid, mode, stats=None, **kw):  # #69: de app-simulatie 
 
 async def _fly_mission(a, mid, mode, stats=None, done=None, rtwrong=0, altoff=0, lowtown=False, detour=0):  # één missie écht uitvliegen met de 3D-routeplanner, alleen knoppen die de app laat zien
     # mode 'around': route zónder klaring (omvliegen/stijgen/dalen) waar die bestaat; 'refuse'/'dismiss': met klaring, eerst geweigerd / eerste melding weggetikt
-    await a.ev('([id,done])=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(done||v.MISSIONS.filter(x=>x.ac===v.ACTYPE&&x.id!==id).map(x=>x.id)));v.newTask();window.__wpk=null;window.__last=null;window.__needClr=false;window.__alts=null;window.__altoff=0;window.__lowtown=false;window.__lowdone=false;window.__straight=false;window.__detour=0}', [mid, done])
+    await a.ev('([id,done])=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(done||v.MISSIONS.filter(x=>x.ac===v.TOESTEL&&x.id!==id).map(x=>x.id)));v.newTask();window.__wpk=null;window.__last=null;window.__needClr=false;window.__alts=null;window.__altoff=0;window.__lowtown=false;window.__lowdone=false;window.__straight=false;window.__detour=0}', [mid, done])
     await a.ev('([o,l,d])=>{window.__altoff=o;window.__lowtown=l;window.__detour=d}', [altoff, lowtown, detour])
     await a.frames(2)
     ok((await a.v('v.MISSION||{}')).get('id') == mid, f'{mid}: missie niet gekozen')
@@ -3552,7 +3553,7 @@ async def d_missions_flown(a, acs=('motor',), part=None):  # part=(i,n): elke n-
     await a.hit('#modal [data-ac=motor]'); await a.frames(3)
     flown, stars, why = [], {}, {}
     for ac in acs:
-        if (await a.v('v.ACTYPE')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
+        if (await a.v('v.TOESTEL')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
         mids = await a.ev('(ac)=>window.__vfr.MISSIONS.filter(m=>m.ac===ac).map(m=>m.id)', ac)
         for mid in (mids[part[0]::part[1]] if part else mids):
             best = 0
@@ -3580,10 +3581,14 @@ async def d_missions_flown_motor2(a): await d_missions_flown(a, ('motor',), (1, 
 async def d_missions_flown_motor3(a): await d_missions_flown(a, ('motor',), (2, 3))  # 24 dec: een windmissie erbij, twee delen kwamen lokaal tegen de 360 s aan
 async def d_missions_flown_glider(a): await d_missions_flown(a, ('glider',))
 async def d_missions_flown_balloon(a): await d_missions_flown(a, ('balloon',))
+async def d_missions_flown_para(a): await d_missions_flown(a, ('para',))
+async def d_missions_flown_ulv(a): await d_missions_flown(a, ('ulv',))
 EXTRA_DET.append(('missies echt uitvliegen (motor, deel 2)', d_missions_flown_motor2))
 EXTRA_DET.append(('missies echt uitvliegen (motor, deel 3)', d_missions_flown_motor3))
 EXTRA_DET.append(('missies echt uitvliegen (zweef)', d_missions_flown_glider))
 EXTRA_DET.append(('missies echt uitvliegen (ballon)', d_missions_flown_balloon))
+EXTRA_DET.append(('missies echt uitvliegen (paraglider, #176)', d_missions_flown_para))
+EXTRA_DET.append(('missies echt uitvliegen (ULV, #176)', d_missions_flown_ulv))
 
 async def d_labels_steady(a):  # Christian 24 nov: label Deelen CTR knippert in kaartmodus (mobiel). Klasse: geen enkel label mag
     # aan/uit springen terwijl de camera stilstaat. Langzaam uitzoomen (zoals knijpen) en na elke stap stilhouden.
@@ -3739,7 +3744,7 @@ async def d_generator_wind(a):  # #44: wind voor zweef en motor in de zijwindmis
     r = await a.ev("""async()=>{const v=window.__vfr,P=v.PLANE,bad=[],o=[];let n=0;v.SIM_HOLD=true;const D=Math.PI/180;
       for(const ac of ['motor','glider']){v.setMode('fly',ac);const kt=ac==='motor'?100:55;for(const [h,f,k] of [[0,270,20],[90,90,15],[200,310,25],[355,5,10]]){v.WIND={f0:f,f1:f,k0:k,k1:k};const g=v.grond(h,kt,1000),x=Math.sin(h*D)*kt-Math.sin(f*D)*k,y=Math.cos(h*D)*kt-Math.cos(f*D)*k,t=(Math.atan2(x,y)/D+360)%360;if(Math.abs(((g.trk-t+540)%360)-180)>.01||Math.abs(g.gs-Math.hypot(x,y))>.01)bad.push('vectorsom '+[ac,h,f,k])}
         v.WIND=null;const g=v.grond(123,kt,1000);if(Math.abs(g.trk-123)>.01||Math.abs(g.gs-kt)>.01)bad.push('windstil klopt niet');}
-      const L=v.MPT(),fix=v.MISSIONS.filter(m=>m.start),gen=[];for(const ac of ['motor','glider'])for(const lv of [10,16,22,28]){const m=await new Promise(q=>v.genAsync(ac,lv,q));if(!m||!m.wind)bad.push(ac+lv+' geen windmissie');else gen.push(m);}
+      const L=v.MPT(),fix=v.MISSIONS.filter(m=>m.start&&m.wind)/* de ULV-klokmissies (#176) hebben ook een vaste start */,gen=[];for(const ac of ['motor','glider'])for(const lv of [10,16,22,28]){const m=await new Promise(q=>v.genAsync(ac,lv,q));if(!m||!m.wind)bad.push(ac+lv+' geen windmissie');else gen.push(m);}
       const vlieg=(m,st,corr)=>{/* echte sim, 0,1 s stappen op ×10; corr = opsturen, anders neus op de rechte lijn */const g=L[m.legs[0]],f=v.LAYERS.find(q=>q.ident===(m.zijwind?m.zijwind.id:m.teach[0]));v.setMode('fly',m.ac);v.setTempo(3);v.WIND=m.wind;Object.assign(P,{x:st.x,n:st.n,alt:st.alt,hdg:st.hdg,bank:0,pitch:0});for(const k in v.keys)v.keys[k]=false;let er=false,mn=1e9;
         for(let i=0;i<4000;i++){if(corr){const w=Math.atan2(g[0]-P.x,g[1]-P.n)/D;let b=0,be=1e9;for(let c=-40;c<=40;c++){const q=Math.abs(((v.grond((w+c+360)%360,m.ac==='motor'?100:55,P.alt).trk-w+540)%360)-180);if(q<be){be=q;b=c;}}P.hdg=(w+b+360)%360;}
           v.sim(.1);const d=Math.hypot(g[0]-P.x,g[1]-P.n);mn=Math.min(mn,d);if(f.lo<=P.alt&&f.hi>P.alt&&f.rings.some(R=>v.insideRing([P.x,P.n],R)))er=true;if(d<1.2||d>mn+4)break;}return {er,mn};};
@@ -5982,7 +5987,7 @@ async def d_liggend_smal(a):  # #186 (Christian 28 en 30 dec: liggend te druk). 
 EXTRA_DET.append(('liggend minder balken (#186)', d_liggend_smal))
 
 async def d_scherm(a):  # #176. Klassen: (1) paraglider, ULV en helikopter vliegen met eigen snelheid, en daarna is het zweef- of motorvliegtuig weer gewoon zichzelf (geen lek naar missies);
-    # (2) de TMZ begint voor een paraglider hoger (ENR 2.2: non-motorised hanggliders and paragliders), en niet op de kaart; (3) TMZ Schiphol Area: paraglider vrijgesteld, ULV en helikopter niet (ENR 1.2); (4) vrij vliegen: geen missie, ook niet na 'nieuwe opdracht' of via Eerste vlucht; (5) zes toestellen leesbaar en ≥ 24 px op elke vorm.
+    # (2) de TMZ begint voor een paraglider hoger (ENR 2.2: non-motorised hanggliders and paragliders), en niet op de kaart; (3) TMZ Schiphol Area: paraglider vrijgesteld, ULV en helikopter niet (ENR 1.2); (4) paraglider en ULV krijgen hun eigen missies (ook via Eerste vlucht), de helikopter vliegt vrij tot #201; (5) zes toestellen leesbaar en ≥ 24 px op elke vorm.
     r = await a.ev("""()=>{const o=[...document.querySelectorAll('#modal .acrow button')].map(b=>{const r=b.getBoundingClientRect(),q=b.querySelector('span').getBoundingClientRect(),R=document.createRange();R.selectNodeContents(b.querySelector('span'));const t=R.getBoundingClientRect();return [b.dataset.ac,Math.round(r.width),Math.round(r.height),t.left>=r.left-.5&&t.right<=r.right+.5&&t.bottom<=r.bottom]});const x=document.querySelector('#modal .box');return {o,rol:x.scrollHeight-x.clientHeight}}""")
     ok([x[0] for x in r['o']] == ['glider', 'motor', 'balloon', 'para', 'ulv', 'heli'] and all(x[1] >= 30 and x[2] >= 44 and x[3] for x in r['o']) and r['rol'] <= 1, f'toestelkeuze: {r}')
     # Christian 30 dec ('lelijk'): op het beginscherm stond de zesde alleen op een tweede rij. Klasse: elke rij toestellen is even vol, op het beginscherm en in Vliegen, en elke naam past op één regel
@@ -5998,7 +6003,7 @@ async def d_scherm(a):  # #176. Klassen: (1) paraglider, ULV en helikopter vlieg
         await a.ev("(ac)=>{const v=window.__vfr;v.openChooser('ev');document.querySelector('#modal .acrow [data-ac='+ac+']').click()}", ac)
         await a.pg.wait_for_function("(b)=>{const v=window.__vfr;return v.MODE==='fly'&&v.SCHERM===b&&!(v.GATE&&v.GATE.on)}", arg=ac, timeout=60000)
         s = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHAMTMZ');v.startLoop();return {ac:v.ACTYPE,kt:v.AC[v.ACTYPE].kt,mis:v.MISSION&&v.MISSION.id,goal:!!v.GOAL,ev:!!v.EV,n:v.NOTICE,vrij:v.TMZ_FREE(f),tr:v.laagDoe({g:null,o:[f]},v.ACTYPE).find(q=>q[1]==='Transponder').join(' '),lus:!!v.LOOP}}""")
-        ok(s['ac'] == bas and s['kt'] < 30 and not s['mis'] and not s['goal'] and not s['ev'] and 'Vrij vliegen' in s['n'] and s['vrij'] and naam in s['tr'] and 'niet verplicht' in s['tr'] and not s['lus'], f'{ac}: {s}')
+        ok(s['ac'] == bas and s['kt'] < 30 and s['mis'] == 'pvught' and s['goal'] and not s['ev'] and 'Verboden, ook voor jou' in s['n'] and s['vrij'] and naam in s['tr'] and 'niet verplicht' in s['tr'] and not s['lus'], f'{ac}: {s}')
         kt[ac] = {t: await tmz(t) for t in ('wkday', 'weekend')}
         d = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHTMZD1'),[x,n]=v.proj(5.35,52.05);v.TIMEMODE='wkday';v.applyTime();v.keyCardClose();v.keyCard();const k=document.getElementById('keycard').textContent;v.keyCardClose();return {rij:v.laagDoe({g:null,o:[f]},v.ACTYPE).find(q=>q[1]==='Transponder').join(' '),k}}""")
         ok('zonder transponder blijf je hier uit' in d['rij'] and 'looping' not in d['k'] and 'neus' not in d['k'], f'{ac}, uitleg van een ander toestel: {d}')  # testers 30 dec
@@ -6008,6 +6013,9 @@ async def d_scherm(a):  # #176. Klassen: (1) paraglider, ULV en helikopter vlieg
     for ac, kts, dag in (('heli', 90, False), ('ulv', 70, True)):
         await a.ev("(k)=>window.__vfr.setMode('fly',k)", ac); await a.frames(3); u = await a.ev("()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHAMTMZ');return [v.SCHERM,v.ACTYPE,v.AC.motor.kt,!!v.TMZ_FREE(f),!!v.models[v.SCHERM].visible,v.alleenDag()]}")
         ok(u == [ac, 'motor', kts, False, True, dag] and await tmz('wkday') == basis['wkday'], f'{ac}: {u}'); await a.shot('scherm_' + ac)
+    await a.ev("()=>{const v=window.__vfr;v.openChooser('mis');document.querySelector('#modal .acrow [data-ac=heli]').click()}")
+    await a.pg.wait_for_function("()=>{const v=window.__vfr;return v.MODE==='fly'&&v.SCHERM==='heli'&&!(v.GATE&&v.GATE.on)}", timeout=60000); h = await a.ev("()=>{const v=window.__vfr;return [!!v.MISSION,!!v.GOAL,v.NOTICE]}")
+    ok(not h[0] and not h[1] and 'Vrij vliegen' in h[2], f'helikopter: {h}')
     fout = [(t, k, kt['para'][t][k], basis[t][k]) for t in basis for k, q in P.items() if kt['para'][t][k] != (max(basis[t][k], q[0]) if t == 'wkday' or len(q) == 1 else basis[t][k])]
     ok(not fout and kt['para']['wkday']['EHAATMZB1'] == 4500 and kt['para']['wkday']['EHTMZD1'] == 2500 and basis['wkday']['EHTMZD1'] == 1200, f'ondergrens paraglider: {fout}')
     await a.ev("()=>window.__vfr.setMode('fly','para')"); await a.frames(2); ok((await a.ev(LO, 'EHTMZD1'))[0] == 2500, 'para vliegt niet met zijn eigen TMZ')
@@ -6015,6 +6023,36 @@ async def d_scherm(a):  # #176. Klassen: (1) paraglider, ULV en helikopter vlieg
     await a.fly('glider'); z = await a.ev("()=>{const v=window.__vfr;return [v.SCHERM,v.AC.glider.kt,v.AC.motor.kt,v.AC.glider.name]}")
     ok(z == ['', 55, 100, 'Zweefvliegtuig'] and await tmz('wkday') == basis['wkday'], f'na een scherm is zweef niet meer zweef: {z}')
 EXTRA_DET.append(('paraglider, ULV en helikopter (#176)', d_scherm))
+
+async def d_scherm_missies(a):  # #176 missies voor paraglider en ULV. Klassen: (1) een ULV-missie met klok is op elk einde van de daglichtperiode haalbaar (winter 17:00, zomer 22:15; dan zijn militaire CTR's dicht en RMZ's open) en er is genoeg tijd;
+    # (2) de klok loopt mee met de vliegtijd, ook na een uitstapje naar de kaart, en te laat = mislukt met de reden; daarna je eigen tijd terug; (3) paraglider in een TMZ boven zijn ondergrens = overtreding, een ULV, een zweefvliegtuig en Schiphol Area niet; (4) 'Mijn missies' toont vijf reeksen.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""()=>{const v=window.__vfr,uit=[],L=v.MPT(),eind=v.udpNow({dow:2,min:600,hol:false}).to;let n=0;for(const m of v.MISSIONS.filter(m=>m.udp)){const u0=m.udp;
+      for(let t=975;t<=1335;t+=30){m.udp=eind-t;v.MIS_ST.delete(m.id);v.MIS_OK.delete(m.id);const st=v.misStart(m);n++;if(!st||!v.misVerify(m,st)){uit.push(m.id+' niet haalbaar bij vertrek om '+t);continue}
+        if(t===975){let km=0,p=[st.x,st.n];for(const g of m.legs){km+=Math.hypot(L[g][0]-p[0],L[g][1]-p[1]);p=L[g]}const min=km*1.35/(v.KIST[m.ac].kt*1.852)*60;if(min>u0-.5)uit.push(m.id+': '+min.toFixed(1)+' min nodig, '+u0+' min tijd');if(min<u0*.4)uit.push(m.id+': de klok doet er niet toe')}}
+      m.udp=u0;v.MIS_ST.delete(m.id);v.MIS_OK.delete(m.id);}return {n,uit,scherm:v.SCHERM}}""")
+    ok(r['n'] >= 36 and not r['uit'] and r['scherm'] == '', f'missies met klok: {r}')
+    await a.ev("()=>{const v=window.__vfr;v.TIMEMODE='custom';v.CUSTOM={dow:4,min:700,hol:false};v.applyTime();localStorage.setItem('l3d_missies','[]');v.kiesMissie({ac:'ulv',id:'uwitten'});v.openChooser('mis');document.querySelector('#modal .acrow [data-ac=ulv]').click()}")
+    await a.pg.wait_for_function("()=>{const v=window.__vfr;return v.MODE==='fly'&&v.MISSION&&!(v.GATE&&v.GATE.on)}", timeout=60000)
+    k = await a.ev("""()=>{const v=window.__vfr,o={id:v.MISSION.id,n0:v.udpNog(),brief:/min daglicht/.test(v.NOTICE)};v.SIM_HOLD=true;v.PAUSED=false;v.NOTICE='';v.misKlok(185);v.hudTick();o.n1=v.udpNog();o.balk=document.getElementById('banner').textContent;o.klok=v.CUSTOM.min;
+      v.setMode('map');o.kaart=[v.CUSTOM.dow,v.CUSTOM.min];v.setMode('fly');o.n2=v.udpNog();v.PAUSED=false;v.NOTICE='';v.misKlok(60*11);v.hudTick();o.n3=v.udpNog();o.mis=v.NOTICE;v.setMode('map');o.eind=[v.CUSTOM.dow,v.CUSTOM.min];v.SIM_HOLD=false;return o}""")
+    ok(k['id'] == 'uwitten' and k['n0'] == 14 and k['brief'] and k['n1'] == 11 and '11 min' in k['balk'] and k['n2'] == 11 and k['n3'] <= 0 and 'daglichtperiode' in k['mis'] and 'mislukt' in k['mis'] and k['kaart'] == k['eind'] == [4, 700], f'klok: {k}')
+    t = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHRDTMZ'),s=v.LAYERS.find(f=>f.ident==='EHAMTMZ'),o={};v.TIMEMODE='wkday';v.applyTime();for(const k of ['para','ulv','glider','motor'])o[k]=v.metKist(k,()=>[v.noGo(f),v.noGo(s),v.planNo(f)]);o.txt=v.metKist('para',()=>v.noGoTxt(f));
+      v.mlOpen();const T=[...document.querySelectorAll('#mlDlg [data-mlac]')];for(const b of T)b.style.fontSize='16.5px';/* 14% groter: een ander lettertype op een ander toestel mag niet afgekapt worden (31 dec, alleen rood in de testpoort) */o.tabs=T.map(b=>{const R=document.createRange();R.selectNodeContents(b);const q=R.getBoundingClientRect(),r=b.getBoundingClientRect();return [b.dataset.mlac,q.left>=r.left&&q.right<=r.right&&r.height>=40]});for(const b of T)b.style.fontSize='';T.find(b=>b.dataset.mlac==='para').click();o.rij=document.querySelectorAll('#mlRows [data-mid]').length;return o}""")
+    await a.frames(2); await a.shot('scherm_missies')
+    ok(t['para'] == [True, False, True] and all(t[q] == [False, False, False] for q in ('ulv', 'glider', 'motor')) and 'zonder transponder' in t['txt'], f'TMZ per toestel: {t}')
+    ok([q[0] for q in t['tabs']] == ['glider', 'motor', 'balloon', 'para', 'ulv'] and all(q[1] for q in t['tabs']) and t['rij'] == 6, f'Mijn missies: {t}')
+EXTRA_DET.append(('missies paraglider en ULV: klok, TMZ, lijst (#176)', d_scherm_missies))
+
+async def d_scherm_oefen(a):  # #176: ook na de vaste reeks blijft er iets te vliegen, met de regels van het eigen toestel. Klassen: generator geeft niets, duurt te lang (elk rekenstapje bouwde de volumes opnieuw), loopt vast of stuurt een paraglider een TMZ in.
+    await a.hit('#modal [data-ac=motor]'); await a.frames(3)
+    for ac in ('para', 'ulv'):
+        await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
+        g = await a.ev('(ac)=>[1,2,3,4,5,6].map(L=>{const m=window.__vfr.genMission(ac,L);return m&&[m.id,m.legs.length]})', ac); ok(all(g), f'{ac}: niet elk niveau een oefenvlucht: {g}')
+        fixed = await a.ev('(ac)=>window.__vfr.misSeries(ac).map(m=>m.id)', ac)
+        for L in (1, 4):
+            st = {}; await fly_mission(a, f'gen-{ac}-{L}', 'around', st, done=fixed + [f'gen-{ac}-{k}' for k in range(1, L)]); ok(not st.get('opens'), f'gen-{ac}-{L}: had klaring nodig: {st}')
+EXTRA_DET.append(('oefenvluchten paraglider en ULV (#176)', d_scherm_oefen))
 
 async def d_brug_soorten(a):  # #196 (Christian 30 dec: bruggen 'poeplelijk'): elke brug was dezelfde zwarte plank van 700 m, ook over een kanaal van 100 m. Klassen: (1) bekende bruggen hebben hun eigen soort; (2) geen brug is veel langer dan zijn water;
     # (3) kleur en schaduw blijven over na het samenvoegen per tegel (anders weer een egale plank); (4) licht genoeg: hooguit 2 tekenopdrachten en 2500 driehoeken per brug.
@@ -6615,10 +6653,10 @@ async def _tempo_start(a, acs, part):  # 18 dec: zweef standaard deel 1 van 2 (d
     await a.hit('#modal [data-ac=motor]'); await a.frames(3)
     bad, n = [], 0
     for ac in acs:  # 4 dec: per toestel een eigen test (alle drie samen ±330 s, testpoort-grens 360 s)
-        if (await a.v('v.ACTYPE')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
+        if (await a.v('v.TOESTEL')) != ac: await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
         mids = await a.ev('(ac)=>window.__vfr.MISSIONS.filter(m=>m.ac===ac).map(m=>m.id)', ac)
         for mid in (mids[part[0]::part[1]] if part else mids):
-            await a.ev('(id)=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(v.MISSIONS.filter(x=>x.ac===v.ACTYPE&&x.id!==id).map(x=>x.id)));v.setTempo(v.TEMPOS.indexOf(v.ACTYPE==="balloon"?30:10));v.newTask()}', mid)
+            await a.ev('(id)=>{const v=window.__vfr;localStorage.setItem("l3d_missies",JSON.stringify(v.MISSIONS.filter(x=>x.ac===v.TOESTEL&&x.id!==id).map(x=>x.id)));v.setTempo(v.TEMPOS.indexOf(v.ACTYPE==="balloon"?30:10));v.newTask()}', mid)
             await a.frames(2)
             r = await a.ev('()=>{const v=window.__vfr,P=v.PLANE,h=v.scanAhead(P.hdg*Math.PI/180,30);return {id:(v.MISSION||{}).id,ti:v.TEMPOS?null:null,t:+document.getElementById("tChip").textContent.replace(/[^0-9]/g,""),need:v.turnNeed(+document.getElementById("tempo").value),d:h&&h.d,f:h&&h.f.ident}}')
             if r['id'] != mid: continue
