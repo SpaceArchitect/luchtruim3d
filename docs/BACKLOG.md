@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #216**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #218**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -50,7 +50,9 @@
 - **#200** · 3 SP · **UX-rondes 30 dec: rest** — kleinste iPhone: route-uitslag toont geen aantal gevaren en klaringen, 'Vliegen' is alleen een icoon. Liggend: CTR-waarschuwing van de route buiten beeld, uitgeklapte sonde 78% van de hoogte. Tikvenster tijdens het vliegen is liggend juist te laag (108 px). Knop in de regel vooruit is 26 px en zegt niet 'Vraag klaring'. Sondepin dekt een label af. Vangnet: d_ux_30dec, d_kleur_vast. (UX-rondes 30 dec)
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#174** · 1 SP · **VFR-routes: echte knikken in de lijn** — 48 routes van 9 velden gebouwd; de app tekent tussen meldpunten een rechte lijn, in het echt volg je spoor, weg of kanaal. Eerst kijken of dat voor een leerling uitmaakt. (Christian 26 dec)
-- **#176** · 3 SP · **Missies: rest** — paraglider en ULV klaar (develop, PR 309). Open: helikopter (klaring, na #201). En `uwitten`/`udonker`: EHR65 geldt ma–vr tot 17:00, dus bij schemer mag je er meestal door (tenzij NOTAM) en klopt de omweg-les niet; kies een gebied dat H24 dicht is. Vangnet: elke missie uitvliegen, lesgebied actief op de missietijd. (Christian 30 dec)
+- **#176** · 3 SP · **Missies: rest** — paraglider en ULV klaar (PR 309). Open: helikopter (na #201). Vóór live: `uwitten` en `udonker` op een andere tijd of plek (#216). (Christian 31 dec)
+- **#216** · 2 SP · **Klopt de les van elke missie?** — ook `assen` en `boost`; lijst: `docs/MISSIES.md`. Vangnet: per missie, hele jaar: lesgebied actief, nietsdoen haalt het doel niet. (Christian 31 dec)
+- **#217** · 1 SP · **Sterren als een missie wijzigt** — nooit afpakken; voorstel: `docs/MISSIES.md`. Vangnet: oude opslag en code met vervallen id. (Christian 31 dec)
 - **#201** · 3 SP · **Helikopter beweegt realistisch** — nu vliegt hij als een motorvliegtuig. Geen Hover-knop (Christian). Voorstel: pijlen of kantelen = stick (neus omlaag is versnellen, neus omhoog is afremmen tot stilhangen; stilstaand draai je om je as, in vaart maak je een bocht), en een schuif links voor de hoogte, zoals de collective. Geleidelijk, met wat uitdrijven. Eerst laten zien; telefoontest door Christian vóór live. Vangnet: nog te schrijven. (Christian 30 dec)
 - **#207** · 3 SP · **Zwarte grondkoerslijn weg, camera kijkt waar je heen gaat** — akkoord Christian. `chase()` en kompas volgen `grond().trk`. Kompas met de Garmin-symbolen: ruitje vast in het midden = grondkoers, driehoek = neus en schuift bij wind opzij; zwart, magenta is het doel. Les 'opsturen': kies een punt op de horizon, word je weggezet? Stuur op. Ook alle teksten met 'stippellijn'. Telefoontest vóór live. Vangnet: d_drift_stijl, d_ballon_koers, d_generator_wind. (Christian 30 dec)
 - **#204** · 4 SP · **Kleuren: wanden en tekst** — wanden: nu verboden = rood (P altijd, R zolang actief), geen arcering maar effen doorschijnend, dikkere rand en een woord erbij. Tekst: 'let op' is nu bruin (#5a4500, oranje op wit is onleesbaar); zwarte tekst met een gekleurd blokje of vlak, in alle vier de betekenissen en op elk scherm. Samen met #206, eerst plaatjes, ook kleurenblind. Vangnet: d_kleur_vast uitbreiden. (Christian 30 dec)
@@ -61,7 +63,7 @@
 ### Overig
 - **#64** · 1 SP · **Mijlpaal: delen met de RT-groep** — Claude geeft een seintje als de app klaar is: eerste indruk op de telefoon goed, testpoort groen, feedbackweg (#36), disclaimer. Hele club: na heel NL en de rondleiding (#23); informatieavond feb/mrt. (Christian 3 dec) Test met 3–5 leerlingen (papieren kaart vs. app): bij de workshop tijdens het winteronderhoud (Christian 26 dec).
 - **#36** · 6 SP · **Feedbackkanaal route A** — Worker → GitHub-issues, e-mail privé, "Vlieg je zelf?", + stappenplan Cloudflare/token voor Christian. (OPDRACHT-23nov §I)
-- **#60** · 0,5 SP · **Oude branches opruimen** — akkoord Christian 26 dec. De Action branches-archief bewaart elke branch als tag `archief/…` en verwijdert hem dan; grens op 19 dec gezet. Draait droog op develop en echt op main. Open: lijst na de droge run nakijken.
+- **#60** · 0,5 SP · **Oude branches opruimen** — akkoord Christian 26 dec. De Action branches-archief tagt en verwijdert. Open: lijst na de droge run nakijken.
 - **#91** · 3 SP · **PR-strategie en concepten (outreach)** — concepten klaar voor zijn akkoord; overleg zo 13 dec (`docs/PR-STRATEGIE.md`). Niets gaat weg zonder zijn ja. (issue 43)
 
 ## P3 — koers en groter werk
