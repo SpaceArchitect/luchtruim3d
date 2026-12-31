@@ -15,6 +15,8 @@ float terrShade(vec2 xz){if(uTK<=0.0)return 1.0;vec2 uv=terrUV(xz);if(uv.x<=0.0|
 /* #110 (Christian 8 dec: 'heide moet op heide lijken'): bruine heide met paarse plekken, gele graspollen en zandige paadjes; hier en daar berken en jeneverbessen (treeMk). De varianten bloei/bruin
    zijn 22 dec vervallen (Christian zag geen verschil). */
 export const HEIDE_GLSL=`float n=lcN(p*9.0),m=lcN(p*55.0),g=lcN(p*1.7+2.6)*0.7+lcN(p*6.0)*0.3;c=mix(vec3(0.3,0.215,0.155),vec3(0.4,0.235,0.38),smoothstep(0.36,0.6,g));c=mix(c,vec3(0.58,0.5,0.27),smoothstep(0.56,0.82,n)*0.7*mix(0.5,1.0,near));float pd=abs(lcN(p*3.1+vec2(lcN(p*7.0)*0.25))-0.5);c=mix(c,vec3(0.72,0.62,0.44),(1.0-smoothstep(0.006,0.02,pd))*0.6*near);c*=mix(1.0,0.82+0.34*m,near*fine);`;
+/* ?grond=kaal = het landschap zonder kavels en straten (#107), om op je eigen telefoon te vergelijken en te meten (?fps=lab) */
+const KAAL=typeof location!=='undefined'&&/[?&]grond=kaal\b/.test(location.search);
 export const LCGLSL=`float lcH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float lcN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(lcH(i),lcH(i+vec2(1.0,0.0)),f.x),mix(lcH(i+vec2(0.0,1.0)),lcH(i+1.0),f.x),f.y);}
 vec3 lcDetail(vec3 c,vec2 xz,float d){float near=1.0-smoothstep(4.0,22.0,d),fine=1.0-smoothstep(1.5,7.0,d);vec2 p=vec2(xz.x,-xz.y);
@@ -32,9 +34,22 @@ vec3 lcDetail(vec3 c,vec2 xz,float d){float near=1.0-smoothstep(4.0,22.0,d),fine
   vec4 tx=texture(uTH,terrUV(xz));float du=smoothstep(0.35,0.8,tx.g),sb=smoothstep(0.35,0.8,tx.b)*(1.0-du);
   if(du>0.0){float hb=lcN(p*14.0),gr=lcN(p*48.0);vec3 dc=mix(vec3(0.84,0.82,0.62),vec3(0.66,0.72,0.5),smoothstep(0.35,0.75,gr*0.6+hb*0.4));dc*=mix(1.0,0.86+0.24*hb,near);c=mix(c,dc,du);}
   c=mix(c,vec3(0.95,0.9,0.76),sb);if(du+sb>0.6)return c;
-  /* Christian 8 dec: geen lappendeken van gelijke vierkantjes; grasland één kleur (percelen uit OSM: later, BACKLOG) */
+${KAAL?'':`  /* #107: verkaveling. Christian 8 dec wilde geen lappendeken van gelijke vierkantjes, daarom: blokken van ±1,5 km met een kromme rand, elk met een eigen richting, daarin lange smalle kavels van wisselende breedte
+     en lengte, tinten dicht bij elkaar, hier en daar een akker en een sloot ertussen. Verzonnen indeling (geen percelen uit een kaart), alleen rekenwerk per pixel: geen textuur, geen driehoeken. */
+  {float v=1.0-smoothstep(9.0,42.0,d);if(v>0.0){vec2 w=p+vec2(lcN(p*0.8),lcN(p*0.8+31.7))*0.9,b=w*0.55;b.x+=0.5*step(1.0,mod(floor(b.y),2.0));vec2 id=floor(b),f=fract(b);float h=lcH(id+3.7),an=(h-0.5)*2.4+0.35;
+    vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*p;float br=mix(0.085,0.24,lcH(id+9.1)),k=q.x/br+0.12*sin(q.x*9.0+h*6.0),i=floor(k),ln=mix(0.35,1.1,lcH(id+vec2(i,1.3))),m=q.y/ln+lcH(vec2(i,h*7.0)),j=floor(m);
+    float t=lcH(vec2(i+id.x*7.0,j+id.y*13.0)+0.5),ak=step(0.74-0.3*lcN(p*0.12),lcH(vec2(t*91.0,h*17.0)));
+    vec3 gras=mix(vec3(0.80,0.88,0.72),vec3(0.98,1.0,0.90),t),akker=t<0.45?vec3(1.02,0.95,0.78):t<0.75?vec3(0.87,0.80,0.70):vec3(0.96,1.0,0.66);vec3 g=mix(gras,akker,ak);
+    g*=mix(1.0,0.94+0.12*lcN(vec2(q.x*60.0,q.y*5.0)),near*fine);
+    float px=d*0.0016+0.0015,e=min(min(fract(k),1.0-fract(k))*br,min(fract(m),1.0-fract(m))*ln),r=min(min(f.x,1.0-f.x),min(f.y,1.0-f.y))*1.6;
+    g*=1.0-0.30*(1.0-smoothstep(0.0,px+0.004,e))*min(1.0,0.006/px+0.15);g*=1.0-0.22*(1.0-smoothstep(0.004,px+0.012,r))*min(1.0,0.012/px+0.2);
+    c*=mix(vec3(0.91,0.94,0.83),g,v);}else c*=vec3(0.91,0.94,0.83);}`}
 #elif LC==5
-  vec2 id=floor(p*28.0);c*=mix(1.0,0.9+0.16*lcH(id),near*fine);
+${KAAL?'  vec2 id=floor(p*28.0);c*=mix(1.0,0.9+0.16*lcH(id),near*fine);':`  /* #107: straten met rijen daken en tuinen ertussen; elke wijk een eigen richting en dakkleur. Verzonnen indeling, alleen rekenwerk per pixel. Verder weg de kleur van het geheel. */
+  c*=vec3(0.97,0.94,0.92);float v=1.0-smoothstep(4.0,14.0,d);if(v>0.0){vec2 w=p+vec2(lcN(p*1.9),lcN(p*1.9+17.3))*0.35,id=floor(w*1.7);float h=lcH(id+2.9),an=h*3.1;vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*p;
+    float b=q.x/0.062,i=floor(b),f=abs(fract(b)-0.5)*2.0,y=q.y/mix(0.07,0.16,lcH(vec2(i,h*9.0)))+lcH(vec2(i,4.7)),j=floor(y),t=lcH(vec2(i*1.7+h,j)),e=d*0.012;
+    float dak=smoothstep(0.30-e,0.36+e,f)*(1.0-smoothstep(0.62-e,0.68+e,f))*smoothstep(0.04,0.09+e,fract(y))*step(0.12,t);vec3 g=mix(vec3(0.72,0.78,0.60),vec3(0.84,0.83,0.83),smoothstep(0.70,0.80,f));
+    g=mix(g,h<0.55?mix(vec3(0.68,0.44,0.36),vec3(0.80,0.56,0.46),t):mix(vec3(0.50,0.50,0.54),vec3(0.66,0.64,0.65),t),dak);c=mix(c,g,v*0.85);}`}
 #endif
   return c;}`;
 /* #158 (Christian 22 dec, A55: bomen verschijnen en verdwijnen). Oorzaak: de lagen (dichtbij, ver, horizon) stonden op eigen plekken en wisselden op afstand van een punt bij het toestel, dus ook vlak voor de camera.

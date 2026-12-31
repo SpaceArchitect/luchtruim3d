@@ -3906,6 +3906,20 @@ async def d_landcover(a):  # #20 (5 dec, landschap): bos en zand als gedempte vl
     lum = lambda h: sum(c * w for c, w in zip(((h >> 16) & 255, (h >> 8) & 255, h & 255), (.2126, .7152, .0722))) / 255
     ok(abs(lum(0xa9c295) - lum(0xc9d8b0)) < .15, 'bos te contrastrijk t.o.v. de grond (luchtruim moet winnen)')
 
+async def d_kavels(a):  # #107/#100 (31 dec): grasland was één egaal vlak. Klassen: (1) van dichtbij zie je kavels, ook na een wijziging in de shader of in het bodemmasker; (2) verder weg wordt het rustiger (geen geflikker van lijntjes);
+    # (3) gedempt: gemiddeld hooguit een tint donkerder dan het egale groen (186), zodat de kleuren van het luchtruim winnen. Alleen de grond in beeld, recht van boven boven de Beemster.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""async()=>{const v=window.__vfr,R=v.renderer,gl=R.getContext(),[x,n]=v.proj(4.88,52.55);v.SIM_HOLD=true;const _=0;
+const go=async(h)=>{v.controls.target.set(x,0,-n);v.camera.position.set(x,h,-n+.01);v.controls.update();v.tileTick([x,n]);for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,150));if(i>3&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break}
+ const zet=[];v.scene.traverse(o=>{if((o.isMesh||o.isLine)&&o.visible&&!(o.material&&[].concat(o.material).some(m=>m.userData&&(m.userData.lc||m.userData.terr)))){zet.push(o);o.visible=false}});
+ const N=256,rt=new v.THREE.WebGLRenderTarget(N,N),b=new Uint8Array(4*N*N),a0=v.camera.aspect;v.camera.aspect=1;v.camera.updateProjectionMatrix();R.setRenderTarget(rt);R.render(v.scene,v.camera);R.readRenderTargetPixels(rt,0,0,N,N,b);R.setRenderTarget(null);v.camera.aspect=a0;v.camera.updateProjectionMatrix();for(const o of zet)o.visible=true;
+ let L=[],g=0;for(let i=0;i<b.length;i+=4){if(b[i+1]>=b[i+2]+8&&b[i+1]>110){L.push(.2126*b[i]+.7152*b[i+1]+.0722*b[i+2])}}const m=L.reduce((a,b)=>a+b,0)/L.length,s=Math.sqrt(L.reduce((a,b)=>a+(b-m)**2,0)/L.length);return {h,deel:+(L.length/N/N).toFixed(2),gem:+m.toFixed(1),spreiding:+s.toFixed(1)}};
+const u=[await go(4),await go(14)];v.SIM_HOLD=false;return u}""")
+    ok(all(q['deel'] > .7 for q in r), f'te weinig grasland in beeld, test zegt niets: {r}')
+    ok(8 < r[0]['spreiding'] < 26, f'kavels van dichtbij niet te zien of te bont: {r}'); ok(r[1]['spreiding'] < r[0]['spreiding'], f'verder weg wordt het niet rustiger: {r}')
+    ok(all(155 < q['gem'] < 195 for q in r), f'grasland te donker of te licht: {r}')
+EXTRA_DET.append(('kavels in het grasland (#107)', d_kavels))
+
 async def d_tiles_landmarks(a):  # #16 (Christian 26 nov): herkenningspunten heel NL uit de tegels: bruggen over grote rivieren, knooppunten, hoge bouwwerken.
     # Klasse: (1) bekende bruggen buiten de regio staan er (Van Brienenoord, Erasmus, Moerdijk); (2) nooit een brug waar de snelweg door een tunnel gaat;
     # (3) elk tegel-herkenningspunt heeft een label en telt mee in de locatieregel; (4) brugmodellen per tegel samengevoegd (weinig draw calls).
@@ -6031,12 +6045,14 @@ async def d_scherm_missies(a):  # #176 missies voor paraglider en ULV. Klassen: 
       for(let t=975;t<=1335;t+=30){m.udp=eind-t;v.MIS_ST.delete(m.id);v.MIS_OK.delete(m.id);const st=v.misStart(m);n++;if(!st||!v.misVerify(m,st)){uit.push(m.id+' niet haalbaar bij vertrek om '+t);continue}
         if(t===975){let km=0,p=[st.x,st.n];for(const g of m.legs){km+=Math.hypot(L[g][0]-p[0],L[g][1]-p[1]);p=L[g]}const min=km*1.35/(v.KIST[m.ac].kt*1.852)*60;if(min>u0-.5)uit.push(m.id+': '+min.toFixed(1)+' min nodig, '+u0+' min tijd');if(min<u0*.4)uit.push(m.id+': de klok doet er niet toe')}}
       m.udp=u0;v.MIS_ST.delete(m.id);v.MIS_OK.delete(m.id);}return {n,uit,scherm:v.SCHERM}}""")
+    d = await a.ev("()=>{const v=window.__vfr,uit=[],eind=v.udpNow({dow:2,min:600,hol:false}).to;let n=0;for(const m of v.MISSIONS.filter(m=>m.udp))for(const id of m.teach||[])for(const e of [975,1125,eind,1335])for(const q of [m.udp,1]){n++;v.TIMEMODE='custom';v.CUSTOM={dow:2,min:e-q,hol:false};if(!v.noGo(v.LAYERS.find(f=>f.ident===id)))uit.push(m.id+': '+id+' is open om '+(e-q))}v.TIMEMODE='wkday';v.applyTime();return {n,uit}}")
+    ok(d['n'] >= 16 and not d['uit'], f"lesgebied niet actief op de tijd van de klokmissie (AIP-toets 31 dec: EHR65 geldt maar tot 17:00): {d}")
     ok(r['n'] >= 36 and not r['uit'] and r['scherm'] == '', f'missies met klok: {r}')
-    await a.ev("()=>{const v=window.__vfr;v.TIMEMODE='custom';v.CUSTOM={dow:4,min:700,hol:false};v.applyTime();localStorage.setItem('l3d_missies','[]');v.kiesMissie({ac:'ulv',id:'uwitten'});v.openChooser('mis');document.querySelector('#modal .acrow [data-ac=ulv]').click()}")
+    await a.ev("()=>{const v=window.__vfr;v.TIMEMODE='custom';v.CUSTOM={dow:4,min:700,hol:false};v.applyTime();localStorage.setItem('l3d_missies','[]');v.kiesMissie({ac:'ulv',id:'uolde'});v.openChooser('mis');document.querySelector('#modal .acrow [data-ac=ulv]').click()}")
     await a.pg.wait_for_function("()=>{const v=window.__vfr;return v.MODE==='fly'&&v.MISSION&&!(v.GATE&&v.GATE.on)}", timeout=60000)
     k = await a.ev("""()=>{const v=window.__vfr,o={id:v.MISSION.id,n0:v.udpNog(),brief:/min daglicht/.test(v.NOTICE)};v.SIM_HOLD=true;v.PAUSED=false;v.NOTICE='';v.misKlok(185);v.hudTick();o.n1=v.udpNog();o.balk=document.getElementById('banner').textContent;o.klok=v.CUSTOM.min;
-      v.setMode('map');o.kaart=[v.CUSTOM.dow,v.CUSTOM.min];v.setMode('fly');o.n2=v.udpNog();v.PAUSED=false;v.NOTICE='';v.misKlok(60*11);v.hudTick();o.n3=v.udpNog();o.mis=v.NOTICE;v.setMode('map');o.eind=[v.CUSTOM.dow,v.CUSTOM.min];v.SIM_HOLD=false;return o}""")
-    ok(k['id'] == 'uwitten' and k['n0'] == 14 and k['brief'] and k['n1'] == 11 and '11 min' in k['balk'] and k['n2'] == 11 and k['n3'] <= 0 and 'daglichtperiode' in k['mis'] and 'mislukt' in k['mis'] and k['kaart'] == k['eind'] == [4, 700], f'klok: {k}')
+      v.setMode('map');o.kaart=[v.CUSTOM.dow,v.CUSTOM.min];v.setMode('fly');o.n2=v.udpNog();v.PAUSED=false;v.NOTICE='';v.misKlok(60*13);v.hudTick();o.n3=v.udpNog();o.mis=v.NOTICE;v.setMode('map');o.eind=[v.CUSTOM.dow,v.CUSTOM.min];v.SIM_HOLD=false;return o}""")
+    ok(k['id'] == 'uolde' and k['n0'] == 16 and k['brief'] and k['n1'] == 13 and '13 min' in k['balk'] and k['n2'] == 13 and k['n3'] <= 0 and 'daglichtperiode' in k['mis'] and 'mislukt' in k['mis'] and k['kaart'] == k['eind'] == [4, 700], f'klok: {k}')
     t = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHRDTMZ'),s=v.LAYERS.find(f=>f.ident==='EHAMTMZ'),o={};v.TIMEMODE='wkday';v.applyTime();for(const k of ['para','ulv','glider','motor'])o[k]=v.metKist(k,()=>[v.noGo(f),v.noGo(s),v.planNo(f)]);o.txt=v.metKist('para',()=>v.noGoTxt(f));
       v.mlOpen();const T=[...document.querySelectorAll('#mlDlg [data-mlac]')];for(const b of T)b.style.fontSize='16.5px';/* 14% groter: een ander lettertype op een ander toestel mag niet afgekapt worden (31 dec, alleen rood in de testpoort) */o.tabs=T.map(b=>{const R=document.createRange();R.selectNodeContents(b);const q=R.getBoundingClientRect(),r=b.getBoundingClientRect();return [b.dataset.mlac,q.left>=r.left&&q.right<=r.right&&r.height>=40]});for(const b of T)b.style.fontSize='';T.find(b=>b.dataset.mlac==='para').click();o.rij=document.querySelectorAll('#mlRows [data-mid]').length;return o}""")
     await a.frames(2); await a.shot('scherm_missies')
