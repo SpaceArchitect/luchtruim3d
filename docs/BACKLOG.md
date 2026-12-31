@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #215**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #216**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -64,6 +64,7 @@
 - **#91** · 3 SP · **PR-strategie en concepten (outreach)** — concepten klaar voor zijn akkoord; overleg zo 13 dec (`docs/PR-STRATEGIE.md`). Niets gaat weg zonder zijn ja. (issue 43)
 
 ## P3 — koers en groter werk
+- **#215** · 3 SP · **Offline te gebruiken** — service worker, geen store-app. Online altijd nieuwste versie; offline met AIRAC-datum, 'geen NOTAM's' en waarschuwing als hij verlopen is. Na #202 en #193. Vangnet: offline laden, verlopen AIRAC. (Christian 31 dec)
 - **#196** · 1 SP · **Mooiere bruggen: oordeel** — zeven soorten met eigen lengte en kleur zijn gebouwd (boog, tui, vakwerk, ligger, hef, steen, pijler). Open: Christians blik, daarna live en de A55 nameten. Vangnet: d_brug_soorten, d_bridge_size, d_no_new_gpu. (Christian 30 dec)
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
 - **#19** · 2 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, hoge randen buiten het raster. Vangnet: d_relief, d_ground_ref.
@@ -87,7 +88,6 @@
 - EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
 
 ## Ideeën (niet gepland, geen SP)
-- Transition level uit het actuele weer (was #47): spike 25 dec zegt niet bouwen. De AIP geeft geen tabel QNH → TL, alleen dat de TL ≥ 4000 ft ligt; ATC geeft hem. Voor VFR telt het kruisniveau per koers, en dat zit erin.
 - Nachtvliegen / zonsop- en ondergang simuleren (Maxwell 17 dec): eerst AIP-regels VFR bij nacht (NVFR, ENR 1.2) en UDP; alleen als het leerdoel duidelijk is.
 - Hapering na draaien (A55 ±219 ms): alleen als het stoort.
 - Hoog contrast in de 3D-scène · IFR-naderingsgebieden · legenda/afkortingen.
