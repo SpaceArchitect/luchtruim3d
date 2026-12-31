@@ -12,7 +12,14 @@ export const treeSets=(sets)=>{/* sets = 3 × [ [driehoek(3×[x,y,z]), deel(0 st
       for(let v=0;v<3;v++){P.set(t[v],i*9+v*3);const N=soft?b.set(t[v][0],t[v][1]-soft,t[v][2]).normalize():a;SH[(i*3+v)*3+k]=.62+.5*Math.max(0,N.dot(VL))+(part&&k<2?.12*(t[v][1]-.5):0);PT[(i*3+v)*3+k]=part;}});
     g.setAttribute(['position','pB','pC'][k],new THREE.BufferAttribute(P,3));});
   g.setAttribute('sh',new THREE.BufferAttribute(SH,3));g.setAttribute('pt',new THREE.BufferAttribute(PT,3));return g;};
-export const treeCells=(g,N)=>{g.instanceCount=N*N;const c=new Float32Array(2*N*N);for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++){c[k++]=i;c[k++]=j;}g.setAttribute('aCell',new THREE.InstancedBufferAttribute(c,2));return g;};
+/* #198: het raster van N×N bomen ligt in blokken van B×B: instantie = (volgnummer van het blok, plek in het blok). Welk blok dat is, staat in uBl (js/bos.js), dus blokken buiten beeld kosten niets */
+export const treeCells=(g,N,B)=>{const M=N/B;g.userData.blok=[N,B,M];g.instanceCount=N*N;const c=new Float32Array(2*N*N);for(let b=0,k=0;b<M*M;b++)for(let i=0;i<B*B;i++){c[k++]=b;c[k++]=i;}g.setAttribute('aCell',new THREE.InstancedBufferAttribute(c,2));return g;};
+/* #198: driehoeken van een groot vlak per vak bij elkaar zetten (raster over het vlak, vakken van ±17 km), zodat de boskaart alleen de vakken in de buurt hoeft te tekenen. Zelfde plaatje: één kleur per vlak. userData.vak = [begin, aantal, omtrek] per vak */
+export function perVak(g){const p=g.attributes.position,a=p.array,T=p.count/3;if(g.userData.vak||g.index||g.attributes.color||T<800)return g;for(const k of ['uv','normal'])g.deleteAttribute(k)/* egale kleur: niet nodig, scheelt meer dan de helft van het geheugen */;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let i=0;i<a.length;i+=3){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);z0=Math.min(z0,a[i+2]);z1=Math.max(z1,a[i+2]);}
+  const D=Math.max(2,Math.min(16,Math.round(Math.max(x1-x0,z1-z0)/17)));const q=(v,o,w)=>Math.min(D-1,Math.floor((v-o)/(w||1)*D)),K=new Uint8Array(T),n=new Uint32Array(D*D+1);for(let t=0;t<T;t++){const i=t*9,k=q((a[i]+a[i+3]+a[i+6])/3,x0,x1-x0)+D*q((a[i+2]+a[i+5]+a[i+8])/3,z0,z1-z0);K[t]=k;n[k+1]++;}
+  for(let k=0;k<D*D;k++)n[k+1]+=n[k];const at=n.slice(),out=new Float32Array(a.length),box=[...Array(D*D)].map(()=>new THREE.Box3());const V=new THREE.Vector3();
+  for(let t=0;t<T;t++){const k=K[t];out.set(a.subarray(t*9,t*9+9),at[k]++*9);for(let v=0;v<9;v+=3)box[k].expandByPoint(V.set(a[t*9+v],a[t*9+v+1],a[t*9+v+2]));}
+  g.setAttribute('position',new THREE.BufferAttribute(out,3));g.userData.vak=box.map((b,k)=>[n[k]*3,(n[k+1]-n[k])*3,b]).filter(v=>v[1]);return g;}
 export const ringP=(n,r,y,o=0)=>[...Array(n)].map((_,i)=>[Math.cos((i+o)/n*2*Math.PI)*r,y,-Math.sin((i+o)/n*2*Math.PI)*r]);
 export const coneT=(n,r,y0,y1,part,o=0,soft)=>{const R=ringP(n,r,y0,o);return R.map((p,i)=>[[p,R[(i+1)%n],[0,y1,0]],part,soft]);};
 export const tubeT=(n,r0,r1,y0,y1,part,soft,o=0)=>{const A=ringP(n,r0,y0,o),B=ringP(n,r1,y1,o),T=[];for(let i=0;i<n;i++){const k=(i+1)%n;T.push([[A[i],A[k],B[k]],part,soft],[[A[i],B[k],B[i]],part,soft]);}return T;};

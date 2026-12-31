@@ -399,11 +399,11 @@
 "app/iconen":"./js/iconen.js?v=c6947d4a",
 "app/vlucht":"./js/vlucht.js?v=e6d1b3cd",
 "app/grondglsl":"./js/grondglsl.js?v=cf09ea2c",
-"app/vormen":"./js/vormen.js?v=76d047cd",
+"app/vormen":"./js/vormen.js?v=32f4e995",
 "app/toestellen":"./js/toestellen.js?v=13512e46",
-"app/relief":"./js/relief.js?v=5b7d3848",
-"app/bos":"./js/bos.js?v=60f08f62",
-"app/grond":"./js/grond.js?v=7fad17f1",
+"app/relief":"./js/relief.js?v=42ea0b0f",
+"app/bos":"./js/bos.js?v=aeb6db19",
+"app/grond":"./js/grond.js?v=ed840890",
 "app/stroom":"./js/stroom.js?v=46b0fa85",
 "app/herkenning":"./js/herkenning.js?v=b84a30b1",
 "app/tegels":"./js/tegels.js?v=b00dfa55",
@@ -547,7 +547,7 @@ import {TREE_LOD} from 'app/grondglsl';
 import {mergeStatic,flattenGroup,vcGeo,OB_VORM,LM,LM_EDGE,bridgeGroup,brugSoort,lineDist2} from 'app/vormen';
 import {maakToestellen,maakSombrero} from 'app/toestellen';
 import {CV,zetBolling,TERR,laadRelief,LMU,TU,terrM0,TERR_MATS,terr} from 'app/relief';
-import {FOREST,LCM,FU,FAR3,FAR4,terrTree,maakBos} from 'app/bos';
+import {FOREST,LCM,FU,FAR3,FAR4,maskAdd,terrTree,maakBos} from 'app/bos';
 import {maakGrond} from 'app/grond';
 import {maakHemel,moment} from 'app/hemel';
 import {maakStroom} from 'app/stroom';
@@ -2171,18 +2171,18 @@ function fpsTick(now,raw){if(!FPS)return;FPS.glp=fpsGl();if(document.hidden||FPS
   if(FPS.t0&&since<10000){FPS.top.push([Math.round(raw),Math.round(since),(NOTICE?'melding ':'')+(TILT&&TILT.pend?'ijken ':'')+(GEN_RUN.size?'generator':''),(FPS.seg||[]).join('/'),Math.round(FPS.hnd||0),FPS.glp||'']);FPS.hnd=0;FPS.top.sort((a,b)=>b[0]-a[0]);FPS.top.length=Math.min(3,FPS.top.length);}
   FPS.n=(FPS.n||0)+1;if(FPS.n%10===0)FPS.d.textContent=`frame ${Math.round(raw)} ms`+(FPS.top||[]).map((t,i)=>`\nna ▶ #${i+1}: ${t[0]} ms @ ${t[1]} ms ${t[2]}\n   js ${t[3]} (sim/render/labels/hud) · knop ${t[4]}`+(t[5]?`\n   ${t[5]}`:'')).join('')+(GATE&&GATE.offAt&&FPS.t0&&GATE.offAt>FPS.t0?`\nlaadscherm weg @ ${Math.round(GATE.offAt-FPS.t0)} ms na ▶`:'')+`\nversie ${FPS_VER}`;}
 /* #101 (Christian 8 dec: 'kleine fps-daling sinds het landschap', alleen op de A55 te meten): ?fps=lab meet tijdens het vliegen per onderdeel de frametijd.
-   Vier standen na elkaar (elk LAB_S s, de eerste 1,5 s telt niet: omschakelen), daarna alles terug zoals het was en één tabel om te screenshotten.
+   Vijf standen na elkaar (elk LAB_S s, de eerste 1,5 s telt niet: omschakelen), daarna alles terug zoals het was en één tabel om te screenshotten.
    Telt alleen frames waarin echt gevlogen wordt (niet gepauzeerd, geen melding, tab zichtbaar). Verandert niets aan de app zonder ?fps=lab. */
 const LAB=/[?&]fps=lab/.test(location.search)?{i:-1,t:0,n:0,res:[],s:+((location.search.match(/[?&]labs=(\d+)/)||[])[1]||8)*1000,
-  st:[['alles aan',()=>{}],['bomen uit',()=>{FOREST.on=false;}],['reliëf + bomen uit',()=>{RELIEF=false;terrSet();}],['alles aan, DPR 1',()=>renderer.setPixelRatio(1)]]}:null;
-function labReset(){FOREST.on=true;RELIEF=!!$('optRelief').checked;terrSet();renderer.setPixelRatio(LAB.dpr);}
-function labTick(raw){const L=LAB;if(L.i>=L.st.length)return false;const fly=MODE==='fly'&&!PAUSED&&!NOTICE;if(!fly){FPS.d.textContent=L.i<0?'meetstand #101: start een vlucht (▶)\nversie '+FPS_VER:FPS.d.textContent;return true;}
+  st:[['alles aan',()=>{}],['bomen buiten beeld ook (oud)',()=>{FOREST.heel=true;}],['bomen uit',()=>{FOREST.on=false;}],['reliëf + bomen uit',()=>{RELIEF=false;terrSet();}],['alles aan, DPR 1',()=>renderer.setPixelRatio(1)]]}:null;
+function labReset(){FOREST.on=true;FOREST.heel=false;RELIEF=!!$('optRelief').checked;terrSet();renderer.setPixelRatio(LAB.dpr);}
+function labTick(raw){const L=LAB;if(L.i>=L.st.length)return !L.dicht;/* #198: de tabel blijft staan tot je hem wegtikt; de gewone meter schreef er meteen overheen */if(L.i>=0&&MODE==='fly'&&PAUSED&&NOTICE&&!RT){PAUSED=false;NOTICE='';}/* tijdens de meting houden meldingen je niet op; zelf pauzeren kan wel */const fly=MODE==='fly'&&!PAUSED&&!NOTICE;if(!fly){FPS.d.textContent=L.i<0?'meetstand #101: start een vlucht (▶)\nversie '+FPS_VER:FPS.d.textContent;return true;}
   if(L.i<0||L.t>=L.s){if(L.i>=0){const f=L.f.sort((a,b)=>a-b),q=k=>f[Math.min(f.length-1,Math.floor(f.length*k))]||0;L.res.push([L.st[L.i][0],q(.5),q(.95),Math.round(100*f.filter(x=>x>20).length/Math.max(1,f.length)),Math.round(L.calls/Math.max(1,f.length))]);labReset();}
-    if(L.i<0)L.dpr=renderer.getPixelRatio();L.i++;L.t=0;L.f=[];L.calls=0;if(L.i<L.st.length)L.st[L.i][1]();else{FPS.d.textContent='meetstand #101 klaar (screenshot graag):\n'+L.res.map(r=>`${r[0]}: mediaan ${Math.round(r[1])} ms · p95 ${Math.round(r[2])} ms · >20 ms ${r[3]}% · ${r[4]} calls`).join('\n')+'\n'+navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/,'$1').slice(0,60)+'\nversie '+FPS_VER;return true;}}
+    if(L.i<0)L.dpr=renderer.getPixelRatio();L.i++;L.t=0;L.f=[];L.calls=0;if(L.i<L.st.length)L.st[L.i][1]();else{FPS.d.style.pointerEvents='auto';FPS.d.addEventListener('click',()=>{L.dicht=true;FPS.d.style.pointerEvents='none';},{once:true});FPS.d.textContent='meetstand #101 klaar (screenshot graag, tik hier om te sluiten):\n'+L.res.map(r=>`${r[0]}: mediaan ${Math.round(r[1])} ms · p95 ${Math.round(r[2])} ms · >20 ms ${r[3]}% · ${r[4]} calls`).join('\n')+'\n'+navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/,'$1').slice(0,60)+'\nversie '+FPS_VER;return true;}}
   L.t+=Math.min(raw,100);if(L.t>1500){L.f.push(raw);L.calls+=renderer.info.render.calls;}
   if(++L.n%10===0)FPS.d.textContent=`meetstand #101: ${L.i+1}/${L.st.length} ${L.st[L.i][0]} · ${Math.ceil((L.s-L.t)/1000)} s\nframe ${Math.round(raw)} ms\nversie ${FPS_VER}`;return true;}
 /* 28 nov: JS-tijd per frame (sim/render/labels/hud, van het vorige frame) en de duur van de ▶-handler naast de frame-gap: grote gap + kleine JS = GPU/pipeline-stall; grote render-JS = shader-link; grote knop = synchrone missieberekening */
-const FPS_VER='meetstand-198';
+const FPS_VER='meetstand-198b';
 /* 1 dec (BACKLOG 0h stap 1): wat ging er in een traag frame naar de GPU? WebGL-aanroepen tellen (alleen met ?fps=1): shader compileren/linken, buffers, texturen, en het aantal draw calls */
 if(FPS){try{const gl=renderer.getContext(),C=FPS.gl={};for(const [n,k] of [['compileShader','sh'],['linkProgram','prog'],['createBuffer','buf'],['bufferData','bd'],['bufferSubData','bsd'],['createTexture','tex'],['texImage2D','up'],['texSubImage2D','up'],/* #198: alles wat dit beeld getekend is, ook de kaarten buiten het scherm; 'calls' telt alleen de laatste tekenronde */['drawElements','dr'],['drawArrays','dr'],['drawElementsInstanced','dr'],['drawArraysInstanced','dr']]){const f=gl[n];if(!f)continue;gl[n]=function(...x){C[k]=(C[k]||0)+1;if(n==='bufferData'&&x[1]&&x[1].byteLength)C.kB=(C.kB||0)+x[1].byteLength/1024;return f.apply(this,x)}}}catch(_){}}
 function fpsGl(){const C=FPS.gl;if(!C)return '';const t=Object.entries(C).filter(([k,v])=>v).map(([k,v])=>`${k}+${Math.round(v)}`).join(' ');for(const k in C)C[k]=0;return (t?'gl '+t+' · ':'')+'calls '+renderer.info.render.calls;}
@@ -2222,6 +2222,7 @@ if(new URLSearchParams(location.search).get('missie')==='eerste'){const go=()=>{
 /* ?missie=<id>: meteen naar deze missie, ook als hij nog op slot zit (voor een preview of een instructeur) */
 {const m=MISSIONS.find(q=>q.id===new URLSearchParams(location.search).get('missie'));if(m){const go=()=>{if(GATE&&GATE.on){setTimeout(go,200);return;}PLAY_REQ={ac:m.ac,id:m.id};CHOICE='mis';PROBE.user=false;document.querySelector(`#modal .acrow [data-ac=${m.ac}]`).click();};setTimeout(go,300);}}
 Object.defineProperty(window.__vfr,'SCHERM',{get(){return SCHERM}});window.__vfr.failVrij=()=>{FAIL_SHOWN=false;};Object.assign(window.__vfr,{ntMeld,ntKern,LICHT,brugSoort,bridgeGroup,TILE_BR,KIST,alleenDag,models,TMZ_PARA,TMZ_FREE,AC,OB,startLoop,evTaak,kiesMissie(q){PLAY_REQ=q},obDist,obNear,obAhead,posRT,hgR,rbSuggest,rbLvlOk,openChooser,lagen,laagDoe,freeStop,planNo,CLRF,status,aupMark,rtAdvice,evStart,evPlek,startGet,isNieuw,genIsWind,windIn,grond,turnNeed,sim,windKt,noGo,R_AIP,rNu,rTxt,gndFt,rbFree,short,genIsGang,genGang,genWall,ringD,genMarge,udpNow,genIsCall,atMisTime,misScore,rmzLive,rtPlan,FIELDS,insideRing});/* alleen voor de tests (#41, #42, #161) */
+Object.assign(window.__vfr,{TM,maskAdd,CAM_ZET(y,p,d){camYaw=CT.yaw=y;CAM.pitch=CT.pitch=p;CAM.dist=CT.dist=d;}});/* alleen voor de tests (#198) */
 Object.defineProperty(window.__vfr,'EV',{get:()=>EV});
 /* #39 (akkoord Christian 26 dec): cookieloze teller. Eén keer per keer openen een telplaatje van GoatCounter, alleen op de echte site. Bewust niet hun script: geen vreemde code, geen verwijzer, geen schermmaat, en een vast pad (een route- of leslink gaat dus nooit mee). 'Niet volgen' of GPC aan = niet tellen. Privacytekst: over.html; vangnet: d_teller */
 if(/^(www\.)?luchtruim3d\.nl$/.test(location.hostname)&&navigator.doNotTrack!=='1'&&!navigator.globalPrivacyControl)setTimeout(()=>{const i=new Image();i.referrerPolicy='no-referrer';i.src='https://luchtruim3d.goatcounter.com/count?p=/&rnd='+Math.random().toString(36).slice(2,8);},3000);
