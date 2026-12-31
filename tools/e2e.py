@@ -3016,14 +3016,14 @@ async def d_fps_lab(a):  # #101 (Christian 8 dec: fps-daling sinds het landschap
     await a.fly('glider'); await a.frames(3)
     dpr0 = await a.v('v.renderer.getPixelRatio()')
     await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=true}"); await a.frames(20)
-    t0 = await a.ev("()=>document.body.innerText.includes('meetstand #101: 1/5')||document.body.innerText.includes('start een vlucht')")
+    t0 = await a.ev("()=>document.body.innerText.includes('meetstand #101: 1/6')||document.body.innerText.includes('start een vlucht')")
     ok(t0, 'meetstand toont niets of loopt tijdens pauze')
     await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false}"); await a.frames(10); await a.ev("()=>{const v=window.__vfr;v.NOTICE='melding';v.PAUSED=true}")
     for _ in range(400):
         await a.frames(10)
         if await a.ev("()=>document.body.innerText.includes('meetstand #101 klaar')"): break
     txt = await a.ev("()=>[...document.querySelectorAll('div')].map(d=>d.textContent).find(t=>t.startsWith('meetstand #101 klaar'))||''")
-    ok(txt and all(k in txt for k in ('alles aan:', 'bomen buiten beeld ook (oud):', 'bomen uit:', 'reliëf + bomen uit:', 'alles aan, DPR 1:')), f'meetstand niet klaar of standen ontbreken: {txt[:300]}')
+    ok(txt and all(k in txt for k in ('alles aan:', 'bomen buiten beeld ook (oud):', 'bomen uit:', 'reliëf + bomen uit:', 'alles aan, DPR 1,4:', 'alles aan, DPR 1:')), f'meetstand niet klaar of standen ontbreken: {txt[:300]}')
     st = await a.ev("()=>{const v=window.__vfr;return {f:v.FOREST.on,h:v.FOREST.heel,r:v.RELIEF,dpr:v.renderer.getPixelRatio(),chk:document.getElementById('optRelief').checked}}")
     ok(st['f'] and not st['h'] and st['r'] and st['chk'] and abs(st['dpr'] - dpr0) < 1e-6, f'meetstand laat de app anders achter: {st} (dpr vóór {dpr0})')
     vind = "()=>{const d=[...document.querySelectorAll('div')].find(d=>/^(meetstand #101 klaar|frame )/.test(d.textContent)&&!d.children.length);if(!d)return null;const r=d.getBoundingClientRect();return [d.textContent.slice(0,20),r.x+r.width/2,r.y+r.height/2,r.x,r.right,innerWidth]}"
@@ -6130,6 +6130,19 @@ async def d_melding_licht(a):  # 30 dec (Christian: 'als ik Volkel benader, lich
           v.SIM_HOLD=false;return {n,uit,na,hg,nt}}""")
     ok(r['n'] > 150, f"te weinig gebieden: {r['n']}"); ok(not r['uit'], f"licht niet op bij zijn melding ({len(r['uit'])}x): {r['uit'][:12]}"); ok(not r['na'], f"blijft oplichten: {r['na'][:8]}"); ok(not r['hg'], f"terrein licht niet op: {r['hg']}"); ok('Z9/26' in r['nt']['t'] and r['nt']['licht'], f"NOTAM-cirkel licht niet op: {r['nt']}")
 EXTRA_DET.append(('elke melding laat haar gebied oplichten', d_melding_licht))
+
+async def d_scherpte(a):  # #198 (Christian 31 dec, A55): 22-25% van de beelden te laat op scherpte 2, 0% op scherpte 1. Headless zie je geen haperende GPU, dus de regelaar krijgt nagebootste telefoons: beeldtijd = functie van de scherpte.
+    # Klassen: (1) een telefoon als de A55 vloeit binnen 10 s en blijft daar; (2) snel toestel, korte hik, pauze en laden: nooit minder scherp; (3) traag door iets anders: terug naar scherp, ook na een bezoek; (4) de volgende keer meteen goed, na een week opnieuw; (5) hij zit echt aan de renderer vast.
+    r = await a.ev("""()=>{const v=window.__vfr,M=v.maakScherpte,o={};let nu=1e12,opslag=null;const maak=(max=2)=>{const g=[];const s=M({max,zet:q=>g.push(q),lees:()=>opslag,schrijf:t=>opslag=t,nu:()=>nu});s.g=g;s.q=()=>g.length?g[g.length-1]:max;return s;};
+      /* deel(q) = welk deel van de beelden 33 ms duurt; geeft terug na hoeveel ms de laatste wissel kwam */const vlieg=(s,sec,deel)=>{let t=0,w=0,k=0,c=s.g.length;while(t<sec*1e3){k+=deel(s.q());const lang=k>=1;if(lang)k-=1;const raw=lang?33:16.7;t+=raw;s.tik(raw,true);if(s.g.length!==c){c=s.g.length;w=t;}}return w;};
+      const a55=q=>q>=1.9?.25:q>=1.6?.16:q>=1.3?.05:0;let s=maak();o.tijd=vlieg(s,60,a55);o.a55=s.q();s=maak();o.weer=s.q();o.weerN=vlieg(s,60,a55);for(let i=0;i<200;i++)s.tik(33,true);vlieg(s,20,q=>q<=1?.3:.3);o.nooitTerug=s.q()<=1.4;
+      nu+=8*864e5;o.week=maak().q();opslag=null;s=maak();vlieg(s,60,()=>.01);for(let i=0;i<10;i++)s.tik(60,true);vlieg(s,10,()=>.01);o.snel=s.q();for(let i=0;i<400;i++)s.tik(90,false);for(let i=0;i<15;i++)s.tik(90,true);vlieg(s,10,()=>0);o.pauze=s.q();
+      s=maak();vlieg(s,60,()=>1);o.cpu=s.q();s=maak();vlieg(s,20,()=>1);o.cpuWeer=s.q();opslag=null;s=maak(1);vlieg(s,20,()=>1);o.dpr1=s.q();opslag='kapot|x';o.kapot=maak().q();
+      const R=v.renderer,p=R.getPixelRatio(),i=v.SCHERP.i,w=v.SCHERP.uit;if(v.SCHERP.T.length>1){v.SCHERP.uit=false;v.SCHERP.wacht=0;for(let k=0;k<90;k++)v.SCHERP.tik(40,true);o.echt=R.getPixelRatio();o.trap=v.SCHERP.T[v.SCHERP.i];}R.setPixelRatio(p);v.SCHERP.i=i;v.SCHERP.uit=w;try{localStorage.removeItem('l3d_scherp')}catch(_){}return o}""")
+    ok(1 <= r['a55'] <= 1.45 and r['tijd'] <= 10000, f'een telefoon als de A55 blijft haperen: {r}'); ok(r['weer'] == r['a55'] and r['weerN'] == 0 and r['nooitTerug'], f'volgende vlucht begint niet meteen goed: {r}')
+    ok(r['week'] == 2 and r['snel'] == 2 and r['pauze'] == 2 and r['kapot'] == 2 and r['dpr1'] == 1, f'onnodig minder scherp: {r}'); ok(r['cpu'] == 2 and r['cpuWeer'] == 2, f'minder scherp hielp niet, maar hij blijft zo: {r}')
+    ok('echt' not in r or r['echt'] == r['trap'], f'regelaar zit niet aan de renderer vast: {r}')
+EXTRA_DET.append(('scherpte past zich aan een trage telefoon aan', d_scherpte))
 
 async def d_melding_in_beeld(a):  # Christian 31 dec: 'waarschuwing voor lierterrein Wijchen, maar ik zie Wijchen niet in beeld oplichten', 'TMZ boven me, maar ik zie de TMZ ook niet'. d_melding_licht keek alleen of het materiaal oplichtte, niet of je de plek ziet.
     # Klassen: (1) een terrein naast, schuin achter of achter je staat bij zijn melding in beeld; (2) bij 'Boven je vanaf' kijkt de camera van onder tegen de ondergrens; na ▶ staat de camera weer achter je. (3) zelf rondkijken gaat voor.
