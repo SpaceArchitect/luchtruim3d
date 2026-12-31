@@ -19,7 +19,7 @@ function showXS(){oneMenu('xs');$('info').style.display='none';const [a,b]=[XS.a
   drawXS();}
 function drawXS(){const D=Math.hypot(XS.b[0]-XS.a[0],XS.b[1]-XS.a[1]),nt=xsNotams(XS.a,XS.b,D);XS.drawn={runs:drawProfile($('xsCanvas'),N=>xsSample(XS.a,XS.b,N),D,{nt}).runs,nt};}
 /* #146: waar snijdt de lijn een NOTAM? [km in, km uit] */
-function xsNotams(a,b,D){const ux=(b[0]-a[0])/D,un=(b[1]-a[1])/D,out=[];if(!NOTAM.on||NOTAM.st!=='ok')return out;for(const m of NOTAM.vol||[]){for(const [d0,d1] of ntSnij(m,a[0],a[1],ux,un,D))if(d1>d0)out.push({nr:m.nr,lo:m.loFt,hi:m.hiFt,d0,d1});}return out;}
+function xsNotams(a,b,D){const ux=(b[0]-a[0])/D,un=(b[1]-a[1])/D,out=[];if(!NOTAM.on||NOTAM.st!=='ok')return out;for(const m of NOTAM.vol||[]){for(const [d0,d1] of ntSnij(m,a[0],a[1],ux,un,D))if(d1>d0)out.push({m,nr:m.nr,lo:m.loFt,hi:m.hiFt,d0,d1});}return out;}
 /* gedeeld door doorsnede en routebriefing (#61): S = kolommen op gelijke afstand; opt.alt = geplande hoogte, opt.segs = conflictstukken [km,km], opt.legs = keerpunten (km), opt.alt2 = omweg */
 function drawProfile(c,S0,D,opt){const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
   const W=r.width,H=r.height,L=34,B=18,T=6,TOP=Math.min(app.CAP,10000),S=typeof S0==='function'?S0(Math.max(60,Math.round(W/4))):S0,N=S.length-1;
@@ -32,7 +32,7 @@ function drawProfile(c,S0,D,opt){const r=c.getBoundingClientRect(),dpr=devicePix
   for(const f of order){g.fillStyle=f.color;g.strokeStyle=f.color;for(const [i0,i1] of runs.get(f)){const x0=X(i0),x1=X(i1),y0=Y(Math.min(f.hi,TOP)),y1=Y(f.lo);g.globalAlpha=f.cls==='E'?.18:.32;g.fillRect(x0,y0,Math.max(2,x1-x0),y1-y0);g.globalAlpha=.9;g.lineWidth=1.5;g.strokeRect(x0,y0,Math.max(2,x1-x0),y1-y0);
     if(['P','R'].includes(f.layer)){g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.globalAlpha=.5;for(let k=-H;k<W;k+=8){g.beginPath();g.moveTo(x0+k,y1);g.lineTo(x0+k+(y1-y0),y0);g.stroke();}g.restore();}
     if(x1-x0>46)labels.push({f,x:(x0+x1)/2,y:(y0+y1)/2,w:x1-x0,h:y1-y0});}}
-  g.globalAlpha=1;const ntL=[];for(const m of opt.nt||[]){if(m.lo>=TOP)continue;const x0=L+(W-L-4)*m.d0/D,x1=L+(W-L-4)*m.d1/D,y1=Y(m.lo),y0=Math.min(Y(Math.min(m.hi,TOP)),y1-6);ntBlock(g,x0,y0,Math.max(3,x1-x0),y1-y0);ntL.push([(x0+x1)/2,y0,y1,'NOTAM '+m.nr,x1-x0]);}
+  g.globalAlpha=1;const ntL=[];for(const m of opt.nt||[]){if(m.lo>=TOP)continue;const x0=L+(W-L-4)*m.d0/D,x1=L+(W-L-4)*m.d1/D,y1=Y(m.lo),y0=Math.min(Y(Math.min(m.hi,TOP)),y1-6);ntBlock(g,x0,y0,Math.max(3,x1-x0),y1-y0,m.m);ntL.push([(x0+x1)/2,y0,y1,'NOTAM '+m.nr,x1-x0]);}
   g.globalAlpha=1;g.fillStyle='#1c2024';g.font='11px system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
   for(const ft of [500,1000,1500,2000,3000,4500,6500,9500].filter(v=>v<=TOP)){g.fillText(ft>=6000?'FL'+String(ft/100).padStart(3,'0'):ft+'',L-4,Y(ft));g.globalAlpha=.25;g.fillRect(L,Y(ft),W-L-4,1);g.globalAlpha=1;}
   g.fillText('GND',L-4,Y(0)-6);g.textAlign='center';g.textBaseline='top';for(let k=0;k<=D;k+=D>40?10:D>15?5:2)g.fillText(k+' km',X(N*k/D),H-B+3);

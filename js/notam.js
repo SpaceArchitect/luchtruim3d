@@ -46,6 +46,8 @@ export const ntVeld=q=>/^Q(?:AC(?!TT|XX|CN|CC)..|FALC|FAAH)$/.test(q||'');
 /* de tekst zegt zelf dat je er niet in mag, bv. 'AREA PROHIBITED' (Z0154/26 Volkel) */
 export const ntVerboden=n=>/^Q?R/.test(n.q||'')&&/\bPROHIBITED\b/.test(n.e||'');
 export const ntNu=n=>ntVal(n)&&ntSched(n)!==false,ntUur=n=>/(?:AH|CA)$/.test(n.q)&&ntNu(n);
+/* Christian 31 dec: 'rood gebied, maar zodra ik erop klik is hij ineens oranje'. Eén kleur per NOTAM voor volume, oplichten, melding, sonde en doorsnede: verboden en nu van kracht = rood, anders oranje */
+export const ntKleur=n=>ntVerboden(n)&&ntNu(n)?'#b3261e':'#ff9800';
 /* #199 (Christian 30 dec: 'hoe geef ik de belangrijkste punten in sleutelwoorden weer?'): de kern van een NOTAM, uit de Engelse tekst zelf: wat, wat moet je, en voor wie. De hele tekst staat in de sonde.
    Zinnen over uitzonderingen (EXEMPTED, EXCLUDED …) tellen niet mee. Herkent de app niets, dan is wat = '' en blijft de tekst zelf staan. De Q-code is hier geen houvast: lasershows staan onder QWO, vuurwerk onder QWZ. */
 const WAT=[[/COUNTER-?UAS/,'drone-afweer'],[/LIVE AMMUNITION|FIRING|GUNNERY/,'schieten'],[/LASER ?SHOW|LASER/,'lasershow'],[/LIGHT ?SHOW|SEARCHLIGHT/,'lichtshow'],[/FIREWORKS?/,'vuurwerk'],[/DRONE ?SHOW/,'droneshow'],[/\b(?:UAS|UAV|RPAS|DRONES?|UNMANNED)\b/,'drones'],[/PARACHUT|\bPJE\b|PARADROP/,'parachutisten'],[/MODEL ?(?:FLYING|ACFT|AIRCRAFT)/,'modelvliegtuigen'],[/BALLOON/,'ballonnen'],[/AEROBATIC/,'kunstvlucht'],[/AIR ?(?:DISPLAY|SHOW)/,'vliegshow'],[/GLIDER/,'zweefvliegtuigen'],[/CRANE/,'kraan'],[/\bEXER(?:CISES?)?\b/,'oefening'],[/CEREMONY/,'ceremonie']];
