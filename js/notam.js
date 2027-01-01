@@ -42,6 +42,14 @@ export function ntUitz(e){const S=String(e||'').toUpperCase().replace(/\s+/g,' '
 export const ntVorm=e=>/\b\d{4,6}[NS]\s*\d{5,7}[EW]\b/.test(String(e||''));
 /* #188 (issue 243): NOTAMs die een CTR veranderen: de CTR zelf (QAC*), veld gesloten (QFALC), andere openingstijden (QFAAH). Zelfde keuze als VELD in tools/build_notam_app.py */
 export const ntVeld=q=>/^Q(?:AC(?!TT|XX|CN|CC)..|FALC|FAAH)$/.test(q||'');
+/* #188: NOTAMs over een TMA: de TMA zelf (QAT*), verkeersleiding (QSC*) of vluchtinformatie (QSE*). Zelfde keuze als DIENST in tools/build_notam_app.py.
+   ntTma(tekst, naam): noemt de tekst deze TMA? 'ALL NIEUW MILLIGEN TMA' = elke sector; 'MAASTRICHT TMA1' of 'LELYSTAD TMA 1 AND 2' = alleen die nummers. ntWeg = wat er ontbreekt, in de woorden van de app. */
+export const ntDienst=q=>/^Q(?:AT|SC|SE)(?!TT|XX|CN|CC)..$/.test(q||'');
+export function ntTma(e,naam){const S=String(e||'').toUpperCase().replace(/\s+/g,' '),m=/^(.+?) TMA\b\s*(\d+)?/.exec(String(naam).toUpperCase());if(!m)return false;
+  return [...S.matchAll(new RegExp('\\b'+m[1].replace(/[^A-Z0-9 ]/g,'.')+' TMA\\s*(\\d+(?:\\s*(?:,|/|&|AND)\\s*\\d+\\b)*)?','g'))].some(q=>!q[1]||!!m[2]&&q[1].match(/\d+/g).includes(m[2]));}
+/* 'MAASTRICHT TMA1 OUTSIDE OPR HR OF …': geldt alleen als het veld dicht is */
+export const ntBuiten=(e,naam)=>{const m=/^(.+?) TMA\b\s*(\d+)?/.exec(String(naam).toUpperCase());return !!m&&new RegExp('\\b'+m[1].replace(/[^A-Z0-9 ]/g,'.')+' TMA\\s*'+(m[2]?'(?:'+m[2]+')?':'')+'(?: AND BELOW)? OUTSIDE OPR').test(String(e||'').toUpperCase().replace(/\s+/g,' '));};
+export const ntWeg=e=>/\bNO (?:ATC|AIR TRAFFIC CONTROL)\b/.test(e||'')?'verkeersleiding':/\bNO (?:FIS|FLIGHT INFORMATION)\b/.test(e||'')?'vluchtinformatie':'';
 /* de tijden staan in vrije tekst en elk veld schrijft ze anders: niet lezen, maar de CTR als mogelijk actief behandelen zolang de NOTAM geldt */
 /* de tekst zegt zelf dat je er niet in mag, bv. 'AREA PROHIBITED' (Z0154/26 Volkel) */
 export const ntVerboden=n=>/^Q?R/.test(n.q||'')&&/\bPROHIBITED\b/.test(n.e||'');

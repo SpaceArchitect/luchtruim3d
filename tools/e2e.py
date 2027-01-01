@@ -6308,6 +6308,36 @@ async def d_muis(a):  # #143 (feedback 17 dec): sturen met de muis, proef achter
     await a.ev("()=>{const v=window.__vfr;v.PAUSED=true;v.NOTICE='⚠ proef'}"); await m.move(W / 2 - 220, H / 2 + 40, steps=3); await a.wait(300); ok(await a.ev('()=>window.__vfr.PAUSED'), 'melding verdwijnt door alleen de muis te bewegen')
 EXTRA_DET.append(('sturen met de muis, proef (#143)', d_muis))
 
+
+async def d_notam_tma(a):  # #188: Z0107/26 en Z0108/26 (letterlijk) zeggen dat er 's nachts geen verkeersleiding of vluchtinformatie is; het filter gooide ze weg. Klassen: (1) filter: TMA-dienst wel, OAT/IFR en TMA's zonder naam niet;
+    # (2) 'ALL x TMA' = elke sector, met een nummer alleen die; (3) alleen nu, op echte tijd: melding bij Let op; overdag niets; (4) nooit als plek getekend; (5) hele tekst bij het gebied, 's nachts.
+    import datetime as _dt, importlib.util as _iu
+    sp = _iu.spec_from_file_location('bna', os.path.join(ROOT, 'tools', 'build_notam_app.py')); bna = _iu.module_from_spec(sp); sp.loader.exec_module(bna)
+    def R(nr, q, text, sched='DAILY 2300-0530', tr='IV'): return {'properties': {'coreNOTAMData': {'notam': {'number': nr, 'selectionCode': q, 'type': 'N', 'affectedFir': 'EHAA', 'icaoLocation': 'EHAA', 'effectiveStart': '2026-11-30T23:00:00.000Z', 'effectiveEnd': '2027-02-26T05:30:00.000Z', 'text': text, 'traffic': tr, 'minimumFl': '000', 'maximumFl': '999', 'coordinates': '5255N00454E', 'radius': '140', 'schedule': sched}}}}
+    z7 = 'DUE TO LACK OF PERSONNEL NO ATC WILL BE PROVIDED BY MILATCC\r\nSCHIPHOL BELOW FL095 FROM 2300 TO 0530 UNLESS PPR OBTAINED BEFORE\r\n1600 VIA DUTCH MIL SUPERVISOR PHONE +31(0)88 747 5700. THE FOLLOWING\r\nAREAS ARE AFFECTED: ALL NIEUW MILLIGEN TMA, CTA NORTH, EELDE TMA,\r\nMAASTRICHT TMA1 OUTSIDE OPR HR OF MAASTRICHT AACHEN AIRPORT, ALL\r\nEINDHOVEN TMA, LELYSTAD TMA 1 AND 2.'
+    z8 = 'DUE TO LACK OF PERSONNEL NO FIS AND ALRS SERVICE WILL BE PROVIDED\r\nBELOW FL095 FROM 2300 TO 0530 IN THE FOLLOWING AREAS:\r\nALL NIEUW MILLIGEN TMA AND BELOW, EELDE TMA AND BELOW OUTSIDE OPR HR\r\nOF GRONINGEN AIRPORT EELDE.'
+    oat = 'DUE TO LACK OF PERSONNEL NO OAT ATS WILL BE PROVIDED IN EHAA FIR BY DUTCHMIL BTN GND AND FL245 UNLESS PPR IS OBTAINED.'
+    N = bna.build({'pages': [{'data': {'geojson': [R('Z0107/26', 'QSCLC', z7), R('Z0108/26', 'QSCLC', z8), R('Z0318/26', 'QSCLT', oat, ''), R('T1/26', 'QSCLC', z7, tr='I'), R('T2/26', 'QATTT', z7), R('T3/26', 'QSPLT', z7)]}}]}, '2026-12-01T00:00:00Z')
+    ok({n['nr'] for n in N} == {'Z0107/26', 'Z0108/26'} and all(n['c'] is None for n in N), f"build_notam_app: {[n['nr'] for n in N]}")
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    async def op(iso, mode='now'):
+        await a.pg.clock.set_fixed_time(_dt.datetime.fromisoformat(iso + ':00+00:00')); await a.pg.unroute('**/data/nms/**')
+        async def h(rt): await rt.fulfill(status=200, content_type='application/json', body=json.dumps({'opgehaald': iso + ':00Z', 'notams': N}))
+        await a.pg.route('**/data/nms/**', h)
+        return await a.ev("""async([iso,mode])=>{const v=window.__vfr;v.TIMEMODE=mode;if(mode!=='now')v.CUSTOM={dow:2,min:mode==='nacht'?60:720,hol:false};if(mode!=='now')v.TIMEMODE='custom';v.applyTime();v.NOTAM.opg=null;v.notamLoad();for(let i=0;i<100&&v.NOTAM.opg!==iso+':00Z';i++)await new Promise(r=>setTimeout(r,50));
+          const o={};for(const f of v.LAYERS)if(f.layer==='TMA'&&/^EH/.test(f.ident)){const s=v.notamFor(f).replace(/<[^>]+>/g,'');o[f.ident]={nm:f.name,lo:f.lo,cls:f.cls,nr:(v.NOTAM.by[f.ident]||[]).map(n=>n.nr),op:v.laagDoe({g:f,o:[]},'motor').filter(q=>q[1]==='Let op').map(q=>q[2]+q[3]).join(' | '),sonde:/Z0107/.test(s)&&/PPR OBTAINED/.test(s)}}
+          return {o,getekend:[...v.NOTAM.drawn||[]]}}""", [iso, mode])
+    r = await op('2027-01-05T01:00'); o = r['o']; bad = []
+    for i, t in o.items():
+        raak = t['lo'] < 9500 and bool(re.match(r'(NIEUW MILLIGEN|EELDE|EINDHOVEN) TMA|MAASTRICHT TMA 1\b|LELYSTAD TMA [12]\b', t['nm']))
+        if raak != ('Z0107/26' in t['nr']) or raak and t['cls'] != 'A' and ('Z0107/26' not in t['op'] or 'geen verkeersleiding tot 05:30 UTC' not in t['op'] or not t['sonde']) or not raak and 'Z010' in t['op']: bad.append((i, t))
+        if raak and t['cls'] in 'BCD' and 'PPR' not in t['op'] or t['cls'] == 'E' and 'PPR' in t['op']: bad.append((i, 'PPR', t))
+        if t['nm'].startswith('MAASTRICHT TMA 1') and 'buiten de openingstijden' not in t['op']: bad.append((i, 'uren', t))
+    ok(sum('Z0107/26' in t['nr'] for t in o.values()) > 8 and not bad, f'{len(bad)} TMA\'s kloppen niet: {bad[:3]}'); ok(not r['getekend'], f"als plek getekend: {r['getekend']}")
+    d = (await op('2027-01-05T12:00'))['o']; ok(not any('Z010' in t['op'] or t['sonde'] for t in d.values()), 'overdag staat de nachtmelding in beeld')
+    c = (await op('2027-01-05T12:00', 'nacht'))['o']; ok(not any('Z010' in t['op'] for t in c.values()) and any(t['sonde'] for t in c.values()), 'gekozen tijd in de nacht: geen "nu", wel de tekst bij het gebied')
+EXTRA_DET.append(("NOTAM: 's nachts geen verkeersleiding in de TMA (#188)", d_notam_tma))
+
 async def d_windpark_molens(a):  # #179 (Christian 26 dec, foto Nijmegen: 'bruine lijnen zonder label'; 'als het een windpark is, waarom zie ik geen windmolens?'; 'geen bruine lijnen meer, ieder obstakel een mooie visual met een hoogte erbij').
     # Klassen: (1) punt uit ENR 5.4 zonder model, of nog als streep; (2) model niet op de AIP-hoogte; (3) obstakel zonder label met hoogte, of label weg met de zweefvelden uit; (4) hetzelfde bouwwerk ook nog uit OSM; (5) weg bij Landschap Rustig.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
