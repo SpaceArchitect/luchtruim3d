@@ -40,7 +40,7 @@ export function terr(mat,shade=true,lcSet){if(lcSet&&mat)mat.userData.lc=lcSet;i
   /* landbedekking (bos, heide, zand, water, wegen) schrijft geen diepte en heeft weinig hoekpunten: tussen twee hoekpunten zou de heuvel erdoorheen steken.
      Ze worden direct na de grond getekend (renderOrder < 0), dus zonder dieptetest liggen ze altijd óp het reliëf; alles daarna (toestel, luchtruim) toetst nog wel. */
   if(mat.depthWrite===false&&!mat.transparent&&(mat.userData.lc||mat.userData.noTree))mat.depthTest=false;/* alleen landbedekking; veldiconen e.d. houden hun dieptetest (Christian 8 dec: Malden-cirkel lag over het zweefvliegtuig) */
-  const lcm=mat.userData.lcm||([1,2,3,5].includes(mat.userData.lc)&&mat.depthWrite===false?mat.userData.lc:0);/* #124 A2: vlak dat in het bodemmasker staat */
+  const lcm=mat.userData.lcm||([1,2,3,5,7].includes(mat.userData.lc)&&mat.depthWrite===false?mat.userData.lc:0);/* #124 A2: vlak dat in het bodemmasker staat */
   mat.onBeforeCompile=s=>{Object.assign(s.uniforms,TU);if(lcm&&shade)Object.assign(s.uniforms,LMU);
     s.vertexShader=TGLSL+'\nvarying vec2 vTW;\n'+s.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=vec4(transformed,1.0);
 #ifdef USE_INSTANCING

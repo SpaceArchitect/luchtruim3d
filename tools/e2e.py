@@ -6933,6 +6933,20 @@ async def d_strand(a):  # #107 (1 jan): bij Zandvoort liep het weiland door tot 
     mis = {n: v for n, v in r.items() if any(b + g < .6 for b, g in v) or v[0][0] < .35}; ok(not mis, f'geen strand aan de waterlijn (strand, duin op 20 en 80 m van het water): {mis}')
 EXTRA_DET.append(('strand ligt aan de waterlijn (#107)', d_strand))
 
+async def d_kassen(a):  # #107 (1 jan): kassen uit OpenStreetMap, hét herkenningspunt van het Westland, Bleiswijk en Venlo. Klassen: (1) een kas verschuift of verdwijnt bij nieuwe data; (2) het bodemmasker van dichtbij en het losse vlak van ver weg verschillen (gat of sprong);
+    # (3) bomen of huizen op het glas; (4) 's nachts geen licht; (5) te veel tekenwerk: één vlak voor heel NL.
+    await a.fly('motor')
+    r = await a.ev("""async()=>{const v=window.__vfr,G=await import('app/geo'),T=await import('app/tegels'),K=v.scene.getObjectByName('kassen'),uit={n:0,tri:K.geometry.index.count/3,meshes:0};v.scene.traverse(o=>{if(o.name==='kassen')uit.meshes++});
+      const P=(await (await fetch('data/kassen.txt')).text()).split('\\n').filter(l=>l&&l[0]!=='#').map(l=>G.decode(l).map(p=>G.proj(...p)));uit.n=P.length;const opp=p=>Math.abs(p.reduce((s,q,i)=>{const w=p[(i+1)%p.length];return s+q[0]*w[1]-w[0]*q[1]},0)/2),bij=(lo,la,R)=>{const [x,n]=G.proj(lo,la);return P.filter(p=>Math.hypot(p[0][0]-x,p[0][1]-n)<R)};
+      uit.streek=[['Westland',4.22,51.99],['Bleiswijk',4.53,52.01],['Venlo',6.1,51.4]].map(([nm,lo,la])=>[nm,+bij(lo,la,7).reduce((s,p)=>s+opp(p),0).toFixed(1)]);uit.hoek=[[[0,0],[4,0],[4,1],[0,1]],[[0,0],[0,4],[1,4],[1,0]],[[0,0],[3,3],[2,4],[-1,1]]].map(T.kasHoek);
+      const g=bij(4.22,51.99,5).sort((p,q)=>opp(q)-opp(p))[0],c=G.labelPoint?G.labelPoint(g):null,m=c&&G.insideRing(c,g)?c:[(g[0][0]+g[1][0]+g[2][0])/3,(g[0][1]+g[1][1]+g[2][1])/3];uit.erin=G.insideRing(m,g);
+      v.SIM_HOLD=true;v.PAUSED=true;v.GOAL=null;Object.assign(v.PLANE,{x:m[0],n:m[1]-2,alt:1500,hdg:0,bank:0,pitch:0});v.chase(0,true);for(let i=0;i<40;i++){v.forestTick();v.fgTick();await new Promise(q=>requestAnimationFrame(q))}
+      const lees=F=>{const b=new Uint8Array(4),f=q=>((q%1)+1)%1;v.renderer.readRenderTargetPixels(F.rt,Math.floor(f(m[0]/F.size)*1024),Math.floor(f(m[1]/F.size)*1024),1,1,b);return [...b]};uit.bodem=Math.round(lees(v.LCM)[3]/255*8);uit.bos=lees(v.FOREST).slice(0,3);
+      uit.licht=[];v.scene.traverse(o=>{if(o.name==='stadslicht'&&o.geometry===K.geometry)uit.licht.push(o.material.customProgramCacheKey())});return uit}""")
+    ok(r['n'] > 900 and r['meshes'] == 1 and r['tri'] < 20000, f'kassen: {r}'); ok(all(o > 4 for _, o in r['streek']), f"te weinig glas (km2): {r['streek']}"); ok(r['hoek'] == [0, 4, 2], f"dakrichting: {r['hoek']}")
+    ok(r['erin'] and r['bodem'] == 7, f"kas niet in het bodemmasker: {r['bodem']}"); ok(max(r['bos']) == 0, f"bomen of huizen op de kas: {r['bos']}"); ok(r['licht'] == ['stadslichtk'], f"geen groeilicht: {r['licht']}")
+EXTRA_DET.append(('kassen op hun plek (#107)', d_kassen))
+
 async def d_feedback_form(a):  # #36 (route A): formulier in de app en de ontvanger. Klassen: (1) e-mail, telefoon of IP komt in het openbare issue; (2) tekst van een bezoeker breekt uit het codeblok (@-melding, link, opdracht); (3) robots en te veel meldingen; (4) je tekst is weg na een fout of een misklik; (5) sneltoetsen of doorvliegen achter het formulier; (6) zonder adres van de ontvanger verandert er iets aan de app.
     p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:160]))
     try:

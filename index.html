@@ -384,7 +384,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/three.module.min.js","three/addons/":"./vendor/three-0.160.0/addons/",
 "app/geo":"./js/geo.js?v=96b6bdf3",
 "app/sterren":"./js/sterren.js?v=56348b3d",
-"app/hemel":"./js/hemel.js?v=05aa08a9","app/scherpte":"./js/scherpte.js?v=a212161d",
+"app/hemel":"./js/hemel.js?v=3d3641f9","app/scherpte":"./js/scherpte.js?v=a212161d",
 "app/tijd":"./js/tijd.js?v=e88c4569",
 "app/aip":"./js/aip.js?v=ad926895",
 "app/missies":"./js/missies.js?v=93172e86",
@@ -398,15 +398,15 @@
 "app/zoek":"./js/zoek.js?v=6c924a4b",
 "app/iconen":"./js/iconen.js?v=c6947d4a",
 "app/vlucht":"./js/vlucht.js?v=886a943b",
-"app/grondglsl":"./js/grondglsl.js?v=8f0a6a68",
+"app/grondglsl":"./js/grondglsl.js?v=faf36ca3",
 "app/vormen":"./js/vormen.js?v=03059b9e",
 "app/toestellen":"./js/toestellen.js?v=13512e46",
-"app/relief":"./js/relief.js?v=42ea0b0f",
-"app/bos":"./js/bos.js?v=aeb6db19",
-"app/grond":"./js/grond.js?v=bac5ad53",
+"app/relief":"./js/relief.js?v=c90992a1",
+"app/bos":"./js/bos.js?v=9a0f3027",
+"app/grond":"./js/grond.js?v=ca241f6d",
 "app/stroom":"./js/stroom.js?v=46b0fa85",
 "app/herkenning":"./js/herkenning.js?v=b84a30b1",
-"app/tegels":"./js/tegels.js?v=b00dfa55",
+"app/tegels":"./js/tegels.js?v=2aa07e65",
 "app/rondleiding":"./js/rondleiding.js?v=6cab4670",
 "app/quiz":"./js/quiz.js?v=02e0542c",
 "app/feedback":"./js/feedback.js?v=907ea750",
@@ -525,7 +525,7 @@
 
 <script type="module">
 /* #17 (4 dec): datablokken staan in data/*.txt i.p.v. ingebakken in index.html (kleinere diffs, minder merge-conflicten). Eén keer laden vóór de rest; no-cache = altijd de versie die bij deze index.html hoort (ETag, goedkoop). */
-const DATA_IDS=["enr55", "aiptxt", "airspace", "borders", "osm", "nl", "rwdata", "pwdata", "areadata", "plaatsen", "zee",'zweef','efteling','obstakels','wijzigingen','vfrroutes'];
+const DATA_IDS=["enr55", "aiptxt", "airspace", "borders", "osm", "nl", "rwdata", "pwdata", "areadata", "plaatsen", "zee",'zweef','efteling','obstakels','wijzigingen','vfrroutes','kassen'];
 const WAS_HIER=(()=>{try{return Object.keys(localStorage).some(k=>/^(l3d|vfr3d)_/.test(k))}catch(_){return false}})();/* #24: hier al eens geweest? Vastleggen vóór de app zelf iets opslaat */
 const DATA=Object.fromEntries(await Promise.all(DATA_IDS.map(async k=>{const r=await fetch('data/'+k+'.txt',{cache:'no-cache'});if(!r.ok)throw new Error('data/'+k+'.txt: '+r.status);return [k,await r.text()];})).catch(e=>{const t=document.getElementById('loadTxt');if(t)t.textContent='Kaartgegevens niet geladen. Controleer je verbinding en herlaad de pagina.';throw e;}));
 import * as THREE from 'three';
@@ -554,7 +554,7 @@ import {maakHemel,moment} from 'app/hemel';
 import {maakScherpte} from 'app/scherpte';
 import {maakStroom} from 'app/stroom';
 import {maakHerkenning} from 'app/herkenning';
-import {REGION,TILES,tileDist,tegelMaterialen,maakZee,maakTegels} from 'app/tegels';
+import {REGION,TILES,tileDist,tegelMaterialen,maakZee,maakKassen,maakTegels} from 'app/tegels';
 import {TI_,maakRondleiding} from 'app/rondleiding';
 import {QZ,maakQuiz} from 'app/quiz';
 import {LSM,maakLes} from 'app/leslink';
@@ -1103,6 +1103,7 @@ scene.add(treesN,treesX,treesH,trees);
 /* #74 (Christian 5 dec: 'ik mis de Noordzee en Waddenzee'): zee als water, één mesh onder het binnenwater (data/zee.txt; NL-kust uit OSM sinds #173, verder Natural Earth 10m; tools/build_sea_osm.py) */
 const seaGroup=new THREE.Group();scene.add(seaGroup);
 {const m=maakZee(DATA.zee||'',TM.lake,BOL);if(m)seaGroup.add(m);}
+{const m=maakKassen(DATA.kassen,TM.kas);if(m)areaGroup.add(m);}/* #107 */
 
 const {LMK,add:lmkAdd,tick:lmkTick}=maakHerkenning({camera,controls,toestel:()=>PLANE,vliegt:()=>MODE==='fly',schaal:()=>EXAG,aan:()=>LM_ON,bol:BOL,eigen:()=>lmGroup.children.filter(g=>!g.userData.bridge).map(g=>[g.position.x,-g.position.z]),dubbel:(x,n)=>obOp(x,n),vindbaar:p=>LMS.push(p)});
 scene.add(LMK.grp);
@@ -2230,7 +2231,7 @@ function warmAll(done){terrAll();hemelStad();try{forestTick(true);}catch(e){cons
 /* 1 dec (0h stap 3): ook na elke 'Missie klaarzetten' (nieuwe doel-, route- en waarschuwingsobjecten), onder het laadscherm */
 sombAttach();
 /* dag en nacht op de klok van de app (js/hemel.js). In de testsuite staat de zon vast op een zomermiddag, anders hangt een pixeltest van het uur af; d_hemel_* zetten hem los. */
-var HEMEL=maakHemel({scene,renderer,grond:TERR&&fineGround,rustig:()=>REDUCED||GATE.on})/* var: een tegel kan eerder klaar zijn dan deze regel */;function hemelStad(){HEMEL.stad(scene,m=>m.userData.lc===5);}window.__hemel=HEMEL;/* voor de tests */if(E2E)HEMEL.S.vast=Date.UTC(2026,5,21,12);
+var HEMEL=maakHemel({scene,renderer,grond:TERR&&fineGround,rustig:()=>REDUCED||GATE.on})/* var: een tegel kan eerder klaar zijn dan deze regel */;function hemelStad(){HEMEL.stad(scene,m=>m.userData.lc===5);HEMEL.stad(scene,m=>m.userData.lc===7,true);}window.__hemel=HEMEL;/* voor de tests */if(E2E)HEMEL.S.vast=Date.UTC(2026,5,21,12);
 function hemelTick(dt){HEMEL.tick(dt,moment(localTime().min,utcOffsetMin()),!LM_ON||HC/* Landschap op Rustig, of hoog contrast: altijd daglicht. Geen eigen knop (#177: hooguit 38) */);AB.u.abN.value=HEMEL.dim.visible?Math.min(1,(1-HEMEL.S.dim[1])/.6):0;const d=!!HEMEL.S.nacht&&HEMEL.dim.visible;if(d!==HEMEL.S.cls){HEMEL.S.cls=d;document.body.classList.toggle('avond',d);}}
 /* Laadscherm-poort: weg na 4 vloeiende frames (≤ max(70 ms, 1,6× het snelste frame), zodat het ook op trage apparaten en headless werkt), minstens GATE.min ms, uiterlijk 8 s. */
 var GATE={on:true,ok:0,t0:performance.now(),min:0,best:1e9,work:true};warmAll(()=>{GATE.work=false;GATE.ok=0;});
