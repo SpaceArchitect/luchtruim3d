@@ -1,11 +1,11 @@
 /* De planner (#54): bestaat er een route zonder klaring en zonder verboden gebied? Voor de ballon: een hoogteplan met de wind.
    maakPlanner(app) geeft planRoute, planBlocked, balloonPlan en balloonSim terug. app = zie 'const APP' in index.html. */
 import {gx0,gn0,gx1,gn1} from 'app/geo';
-import {governing,needsClr,applies,rmzLive} from 'app/regels';
+import {contains,governing,needsClr,applies,rmzLive} from 'app/regels';
 import {driftStep,balloonStep,basis,geenXpdr} from 'app/vlucht';
 
 export function maakPlanner(app){
-const {LAND_KM,lowTown,featsAt,inNL,obDist}=app;
+const {LAND_KM,lowTown,featsAt,kolom,inNL,obDist}=app;
 // ---------- PLANNER ----------
 function driftHits(x,n,a,D,id){for(let s2=0;s2<D;s2+=.2){[x,n]=driftStep(x,n,a,.2);if(featsAt(x,n).some(f=>f.ident===id&&f.lo<=a&&f.hi>a))return true;}return false;}
 /* hoe dicht kom je bij g als je D km op één hoogte blijft drijven? */
@@ -18,7 +18,7 @@ function balloonPlan(x0,n0,g,d,a0=1000){// bestaat er een hoogteplan (eerst a1, 
 
 function balloonSim(x0,n0,g,d,a0,a1,a2,fr,cb){let x=x0,n=n0,a=a0;const D=d*1.4,B={vs:0,heat:0};
   for(let s2=0;s2<D;s2+=.2){const t=s2<d*fr?a1:a2;[x,n,a]=balloonStep(x,n,a,B,t,.2);if(cb)cb(x,n,a);const near=Math.hypot(g[0]-x,g[1]-n)<LAND_KM;if(!cb&&lowTown(x,n,a,g))return false;/* 0c: SERA.5005(f)(1) — niet onder 1000 ft boven bebouwing (cb = alleen naspelen) */
-    const col=featsAt(x,n);if([a-199,a,a+199].some(b=>/* #148: zelfde marge als de 5e ster (200 ft) */col.some(f=>f.lo<=b&&f.hi>b&&f.layer!=='LFA'&&(planNo(f)||needsClr(f)||(f.layer==='RMZ'&&rmzLive(f))))))return false;/* #115: de app eist in een actieve RMZ een oproep; de ballonplanner rekent er nu ook mee (bteuge dreef de RMZ Teuge in) *//* #49a: ook de laatste stap bij het doel toetsen (boost eindigde in CTR Gilze-Rijen; misVerify ving het, de planner niet) */
+    const col=kolom(x,n);if([a-199,a,a+199].some(b=>/* #148: zelfde marge als de 5e ster (200 ft) */col.some(f=>contains(f,b,col.g)&&f.layer!=='LFA'&&(planNo(f)||needsClr(f)||(f.layer==='RMZ'&&rmzLive(f))))))return false;/* #115: de app eist in een actieve RMZ een oproep; de ballonplanner rekent er nu ook mee (bteuge dreef de RMZ Teuge in) *//* #49a: ook de laatste stap bij het doel toetsen (boost eindigde in CTR Gilze-Rijen; misVerify ving het, de planner niet) */
     if(near)return true;}
   return false;}
 // ---------- routeplanner (3D): bestaat er een route? Basis voor 'elke missie 100% haalbaar' en de missiegenerator ----------
@@ -29,7 +29,7 @@ const PLAN_ALTS=ac=>basis(ac)==='motor'?[500,1000,1500,2000,2500,3000,3500,4500]
 /* ATZ Budel hoort er ook bij: alleen voor verkeer van en naar Budel (ENR 2.2); tot 24 dec viel die onder Kleine-Brogel CTR */const planNo=f=>PLAN_BAD.includes(f.layer)||/^EHBDATZ/.test(f.ident)||geenXpdr(f);
 const PLAN_BAD=['P','R','UAS','PJA','TRA','TSA'];
 function planBlocked(x,n,alt,noClr,m,goal){for(const [dx,dn] of [[0,0],[m,0],[-m,0],[0,m],[0,-m]]){const px=x+dx,pn=n+dn;
-  if(px<gx0+1||px>gx1-1||pn<gn0+1||pn>gn1-1||!inNL(px,pn))return true;const col=featsAt(px,pn);
+  if(px<gx0+1||px>gx1-1||pn<gn0+1||pn>gn1-1||!inNL(px,pn))return true;const col=kolom(px,pn);
   for(const a of [alt-199,alt,alt+199]){const fs=applies(col,a);if(fs.some(f=>planNo(f)||f.cls==='A'))return true;if(noClr&&(needsClr(governing(fs))||(noClr!=='rmz'&&fs.some(rmzLive))))return true;}/* #15 Twente (11 dec): 'zonder klaring' = ook zonder oproep; de app rekent een actieve RMZ zonder oproep als mislukt (zelfde regel als de ballon, #115) */// ±200 ft marge (#148: zelfde als de 5e ster; was 150): niet op de grens vliegen
   if(app.HG.some(h=>Math.hypot(h.x-px,h.n-pn)<Math.max(h.r+.4,app.hgR(h))&&alt<=h.topA+(app.hgR(h)>h.r+.4&&Math.hypot(h.x-px,h.n-pn)>h.r+.4?200:700)/* tot 1 NM rond een lierveld kan de kabel hangen: tot de bovengrens + 200 ft */&&!(goal&&Math.hypot(h.x-goal[0],h.n-goal[1])<1.5)))return true;if(app.OB.some(o=>o.top+200>alt&&obDist(o,px,pn)<app.OB_KM+.1))return true;/* #166 */}return false;}// terrein bij het doel telt niet: daar wil je juist heen
 function planRoute(from,to,alt0,opt={}){const S=.4,A=PLAN_ALTS(opt.ac||app.ACTYPE),K=A.length,pad=opt.pad||10,GL_CAP=basis(opt.ac||app.ACTYPE)==='glider'&&!opt.thermal;/* BACKLOG P2 (25 nov): zweefkist zonder thermiek hooguit ±1000 ft boven de starthoogte (was 1000 → 3500 ft over Volkel). Na de wijziging: mission_report --fly, vaste zweefmissies moeten haalbaar blijven */

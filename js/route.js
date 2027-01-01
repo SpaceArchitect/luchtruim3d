@@ -14,7 +14,7 @@ import {leesRoutes,kiesRoutes,eerder,voegIn} from 'app/vfrroute';
 import {AC,KIST,SCHERM,zonderMotor,alleenDag} from 'app/vlucht';
 
 export function maakRoute(app){
-const {DATA,LAYERS,TYPE_TXT,renderer,scene,camera,controls,vis,FIELDS,update,$,oneMenu,VRP,TILE_ST,tileTick,nearBuilt,gndFt,featsAt,inNL,PROBE,models,tweenCam,REDUCED,planNo,planRoute,setMode,aupHm,NOTAM,ntEsc,ntT,ntSrc,ntStale,notamFor,gebied,whereText,dpUnit,nextTo,short,AIRAC,aipRef,drawProfile,obNear,hgNear,gatePrep}=app;
+const {DATA,LAYERS,TYPE_TXT,renderer,scene,camera,controls,vis,FIELDS,update,$,oneMenu,VRP,TILE_ST,tileTick,nearBuilt,gndFt,kolom,inNL,PROBE,models,tweenCam,REDUCED,planNo,planRoute,setMode,aupHm,NOTAM,ntEsc,ntT,ntSrc,ntStale,notamFor,gebied,whereText,dpUnit,nextTo,short,AIRAC,aipRef,drawProfile,obNear,hgNear,gatePrep}=app;
 // ---------- routebriefing (#61, Boyd 4 dec): route aantikken → doorsnede, conflicten, voorstel, camerarit, deellink ----------
 /* Eén waarheid: elke uitspraak komt uit dezelfde functies als de sonde (featsAt/applies/governing/needsClr/rtAdvice/radioLine/AIPINFO)
    en de planner (PLAN_BAD, planRoute). Niets nieuws over het luchtruim; wel een eigen squawk-regel voor de TMZ Schiphol Area (ENR 1.2, zie CLAUDE.md). */
@@ -32,7 +32,7 @@ function rbSquawk(f,ac){if(f.ident==='EHAMTMZ')return ac==='glider'||zonderMotor
 function rbPath(pts,step=.25){const L=[];let D=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(l);D+=l;}
   const N=Math.max(2,Math.ceil(D/step)),out=[];let leg=0,acc=0;
   for(let k=0;k<=N;k++){const d=D*k/N;while(leg<L.length-1&&d>acc+L[leg])acc+=L[leg++];const t=L[leg]?Math.min(1,(d-acc)/L[leg]):0,a=pts[leg],b=pts[leg+1];
-    const x=a[0]+(b[0]-a[0])*t,n=a[1]+(b[1]-a[1])*t;out.push({x,n,d,leg,col:featsAt(x,n).filter(f=>f.layer!=='LFA'),nl:inNL(x,n),nt:app.ntHier(x,n)});}
+    const x=a[0]+(b[0]-a[0])*t,n=a[1]+(b[1]-a[1])*t;out.push({x,n,d,leg,col:kolom(x,n,true),nl:inNL(x,n),nt:app.ntHier(x,n)});}
   out.D=D;out.legD=L;return out;}
 /* #169 (26 dec): een route kan onderweg van hoogte wisselen (de omweg zonder klaring doet dat vaak). Elk monster krijgt zijn eigen hoogte, ook tijdens het klimmen of dalen: vanaf het knikpunt, met de stijgsnelheid en kruissnelheid van het toestel.
    Analyse, kleuren, profiel, NOTAMs en meevliegen lezen allemaal s.alt, dus er is geen tweede waarheid. */
@@ -84,7 +84,7 @@ function rbNear(P,items){const has=new Set(items.map(i=>i.key)),fr=id=>(AIPINFO[
   for(const f of C)for(const r of f.rings){if(r.bb[0]>c+M||r.bb[2]<a-M||r.bb[1]>d+M||r.bb[3]<b-M)continue;
     for(let i=0;i<P.length;i++){const s=P[i];if(!s.nl||!contains(f,s.alt)||s.x<r.bb[0]-M||s.x>r.bb[2]+M||s.n<r.bb[1]-M||s.n>r.bb[3]+M)continue;let bd=M,qx=0,qn=0;
       for(let k=0,j=r.length-1;k<r.length;j=k++){const p=r[j],q=r[k],ex=q[0]-p[0],en=q[1]-p[1],t=Math.max(0,Math.min(1,((s.x-p[0])*ex+(s.n-p[1])*en)/(ex*ex+en*en||1))),x=p[0]+ex*t,n=p[1]+en*t,l=Math.hypot(x-s.x,n-s.n);if(l<bd){bd=l;qx=x;qn=n;}}
-      if(bd>=M||insideRing([s.x,s.n],r))continue;const u=bd||1,k=hit(f,applies(featsAt(qx+(qx-s.x)/u*.03,qn+(qn-s.n)/u*.03),s.alt));if(!k||(k==='clr'&&needsClr(governing(s.at))))continue;
+      if(bd>=M||insideRing([s.x,s.n],r))continue;const u=bd||1,k=hit(f,applies(kolom(qx+(qx-s.x)/u*.03,qn+(qn-s.n)/u*.03),s.alt));if(!k||(k==='clr'&&needsClr(governing(s.at))))continue;
       const A=P[Math.max(0,i-1)],B=P[Math.min(P.length-1,i+1)],cr=(B.x-A.x)*(qn-s.n)-(B.n-A.n)*(qx-s.x);put(f,k,s,{q:bd/M,m:bd*1000,side:cr>0?'links':'rechts'});}}
   for(const s of P){if(!s.nl||needsClr(governing(s.at)))continue;for(const f of s.col){if(has.has(f.ident)||!C.includes(f)||s.at.includes(f))continue;const lo=effLo(f,s.col);if(lo===null)continue;
       const up=lo-s.alt,dn=s.alt-f.hi,g=up>0?up:dn>=0?dn:1e9;if(g>RB_NEAR.ft)continue;const k=hit(f,applies(s.col,up>0?lo+1:f.hi-1));if(k)put(f,k,s,{q:g/RB_NEAR.ft,m:g,side:up>0?'boven':'onder',lim:up>0?lo:f.hi});}}

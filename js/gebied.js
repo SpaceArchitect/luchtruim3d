@@ -1,7 +1,7 @@
 /* Eén beeldtaal voor een gebied (#167, #54): kop, rijen, lagen en de melding met 'Wat doe je?'. Geeft HTML-tekst terug; wat van de app afhangt (plek, hoogte, toestel, AIP-link) komt binnen als argument. Sonde, melding en briefing gebruiken dezelfde functies. */
 import {AIPINFO,isInfo} from 'app/aip';
 import {SCHERM,zonderMotor} from 'app/vlucht';
-import {MEM,isMil,viaNotam,R_WHEN,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu,VFR_BAN,rmzLive} from 'app/regels';
+import {MEM,loOp,hiOp,isMil,viaNotam,R_WHEN,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu,VFR_BAN,rmzLive} from 'app/regels';
 
 /* #47 (5 dec, AIP ENR 1.7 §1.1/§3.2/§3.4, AIRAC 12-2026): transitiehoogte VFR = 3500 ft in de hele Amsterdam FIR (IFR 3000 ft; was hier 3000). Boven 3500 ft kruist VFR op een FL bij de magnetische koers:
    000–179° FL055, 075, 095 …; 180–359° FL045, 065, 085 … (FL035 ligt onder de TL, die ≥ 4000 ft is). Vereenvoudigd: ware koers (variatie ±2°) en hoogte = FL (QNH 1013). */
@@ -38,7 +38,7 @@ export function tikRijen(f,ac){const A=gebiedRijen(f,[f],ac),heeftK=A.some(x=>x[
 export function meldFeit(f){if(f.layer==='R'&&rNu(f.ident)&&(R_AIP[f.ident]||'h')!=='h'&&R_AIP[f.ident]!=='s')return ['nu alleen met militaire toestemming','nu alleen via '+tikWie(f)];if(f.layer==='PJA')return ['parachutisten, mogelijk actief','parachutisten, '+(/daarbuiten via NOTAM/.test((AIPINFO[f.ident]||{}).warn||'')?'overdag en per NOTAM':'overdag (UDP)')];if(MEM[f.ident])return ['verboden als het actief is','verboden '+memRij(f)];return null;}
 export function rtButton(f){if(VFR_BAN(f))return '';return ` <button class="nt" data-rt="open:${f.ident}">📻 ${f.layer==='RMZ'?'Oproepen':'Klaring aanvragen'}</button>`;}
 export const laagKl=l=>l.g?l.g.color:l.o[0]?l.o[0].color:'#c9d8b0';
-export function lagenVan(col,top,ac=null){const cut=[...new Set([0,top,...col.flatMap(f=>[effLo(f,col)??f.lo,f.lo,f.hi===9501?9500:f.hi]).filter(a=>a>0&&a<top)])].sort((a,b)=>a-b),L=[];
+export function lagenVan(col,top,ac=null){const cut=[...new Set([0,top,...col.flatMap(f=>[effLo(f,col)??f.lo,loOp(f,col.g),f.hi===9501?9500:hiOp(f,col.g)]).filter(a=>a>0&&a<top)])].sort((a,b)=>a-b),L=[];
   for(let i=0;i+1<cut.length;i++){const a=cut[i],b=cut[i+1],F=applies(col,(a+b)/2),g=governing(F)||null,o=F.filter(f=>!CTRL.includes(f.layer)),l={g,o},key=(g?tc(g.name)+g.cls:'')+laagDoe(l,ac).join();
     if(L.length&&L[L.length-1].key===key){const q=L[L.length-1];q.b=b;for(const f of F)if(!q.all.includes(f))q.all.push(f);}else L.push({a,b,g,o,key,all:F});}
   return L.reverse();}

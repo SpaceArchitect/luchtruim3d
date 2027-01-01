@@ -27,8 +27,21 @@ export const TU={uTH:{value:null},uTB:{value:new THREE.Vector4(gx0,gn0,gx1,gn1)}
 /* hoogte van het echte maaiveld (m), ook als het reliëf in ⚙ uit staat: voor AGL-grenzen uit de AIP (#19) */
 export function terrM0(x,n){if(!TERR)return 0;const u=(x-gx0)/(gx1-gx0),v=1-(n-gn0)/(gn1-gn0);if(u<=0||u>=1||v<=0||v>=1)return 0;
   const fx=u*TERR.W-.5,fy=v*TERR.H-.5,i=Math.max(0,Math.min(TERR.W-2,Math.floor(fx))),j=Math.max(0,Math.min(TERR.H-2,Math.floor(fy))),a=fx-i,b=fy-j,H=TERR.h,W=TERR.W;
-  const e=Math.min(1,Math.min(u,1-u,v,1-v)*40);/* rand van het raster zacht naar 0 (geen klif) */
+  const e=Math.min(1,Math.min(u,1-u,v,1-v)*60);/* rand van het raster zacht naar 0 (geen klif). Zelfde getal als terrE in grondglsl.js. 60 = heel Nederland heeft de echte hoogte; bij 40 zakte Zuid-Limburg mee (Vaalserberg 737 in plaats van 977 ft, #19) */
   return ((H[j*W+i]*(1-a)+H[j*W+i+1]*a)*(1-b)+(H[(j+1)*W+i]*(1-a)+H[(j+1)*W+i+1]*a)*b)*TERR.step*e;}
+
+/* #19: een hoogte in ft AGL telt vanaf de grond. Snijdt lijnstukken (w = 2) of driehoeken (w = 3) door op een vast raster (vlakken 1 km, lijnen 500 m), zodat een grens in ft AGL het maaiveld kan volgen. Het raster ligt voor iedereen
+   hetzelfde, dus buren delen dezelfde punten (geen kieren). Waar de grond onder 10 m blijft (lijnen: 3 m), verandert er niets. mee(y) = gaat een punt op die hoogte met de grond mee? Zo niet, dan blijft de vorm heel. K = getallen per hoekpunt: x, y, −noord, de rest wordt meegerekend. */
+export function volgGrond(A,K,w,mee){const VG=w===2?.5:1,uit=[],mix=(p,q,t)=>p.map((v,j)=>v+(q[j]-v)*t);
+  const snij=(P,ax)=>{/* één vorm langs alle rasterlijnen van as ax; P blijft bol */let lo=1e9,hi=-1e9;for(const p of P){lo=Math.min(lo,p[ax]);hi=Math.max(hi,p[ax]);}const out=[];let rest=P;
+    for(let k=Math.floor(lo/VG+1e-6)+1;k*VG<hi-1e-6;k++){const c=k*VG,L=[],R=[],n=rest.length;if(w===2){const [p,q]=rest,m=mix(p,q,(c-p[ax])/(q[ax]-p[ax]));if(p[ax]<q[ax]){out.push([p,m]);rest=[m,q];}else{out.push([m,q]);rest=[p,m];}continue;}
+      for(let i=0;i<n;i++){const p=rest[i],q=rest[(i+1)%n],a=p[ax]<=c,b=q[ax]<=c;(a?L:R).push(p);if(a!==b){const m=mix(p,q,(c-p[ax])/(q[ax]-p[ax]));L.push(m);R.push(m);}}
+      if(L.length>2)out.push(L);rest=R;if(R.length<3)break;}
+    if(rest.length>=w)out.push(rest);return out;};
+  for(let i=0;i<A.length;i+=K*w){const T=[];for(let j=0;j<w;j++)T.push(Array.from(A.subarray(i+j*K,i+j*K+K)));const X=T.map(p=>p[0]),N=T.map(p=>-p[2]);
+    const D=!T.some(p=>mee(p[1]))||terrMax(Math.min(...X),Math.min(...N),Math.max(...X),Math.max(...N))<(w===2?3:10)?[T]:snij(T,0).flatMap(P=>snij(P,2));
+    for(const P of D)for(let j=w-1;j<P.length;j++)for(const p of w===2?P:[P[0],P[j-1],P[j]])for(const v of p)uit.push(v);}
+  return new Float32Array(uit);}
 
 /* hoogste punt (m) in een rechthoek, naar boven afgerond, uit een grof raster (vakken van 16×16 punten); voor het overslaan van bomen buiten beeld (#198) */
 let GROF=null;

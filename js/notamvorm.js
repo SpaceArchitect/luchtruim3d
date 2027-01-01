@@ -2,6 +2,7 @@
    Drie vormen: cirkel(s) om een punt, veelhoek(en), strook aan weerszijden van een lijn. Alles moet kloppen, tot de laatste coördinaat; bij elke twijfel null = de cirkel uit de Q-regel, zoals altijd.
    Uitzonderingen in de tekst ('SCHIPHOL TMA1 EXCLUDED') knippen we nooit uit: het gebied is dan te groot getekend, nooit te klein. */
 import {proj,insideRing,segDist} from 'app/geo';
+import {terrM0} from 'app/relief';
 
 const CO=/\b(\d{4}(?:\d\d(?:\.\d+)?)?)\s*N\s*(\d{5}(?:\d\d(?:\.\d+)?)?)\s*E(?![A-Z])/g,MAAT='(\\d+(?:[.,]\\d+)?)\\s?(KM|NM|M)\\b';
 const gr=(s,k)=>{const g=+s.slice(0,k),m=+s.slice(k,k+2),q=+(s.slice(k+2)||0);return m<60&&q<60?g+m/60+q/3600:NaN;};
@@ -56,4 +57,8 @@ export function ntPlaats(n){const q=Array.isArray(n.c)?proj(n.c[1],n.c[0]):null,
   if(L){/* de Q-regel is afgerond op hele minuten en hele NM: 2 NM speling */if(q&&qr>0&&qr<=46&&n.vorm.some(v=>v.p.some(c=>Math.hypot(c[0]-q[0],c[1]-q[1])>qr+3.7))){n.twee=true;n.vorm.push({s:'c',p:[q],w:Math.max(qr,MIN)});}
     if(n.vorm.length===1&&n.vorm[0].s==='c'){n.xy=n.vorm[0].p[0];n.rKm=L[0].w;}
     else{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const v of n.vorm)for(const [x,y] of v.p){a=Math.min(a,x-v.w);b=Math.min(b,y-v.w);c=Math.max(c,x+v.w);d=Math.max(d,y+v.w);}n.xy=[(a+c)/2,(b+d)/2];n.rKm=Math.max(...n.vorm.flatMap(v=>v.p.map(p=>Math.hypot(p[0]-n.xy[0],p[1]-n.xy[1])+v.w)));}}
-  for(const v of n.vorm||[])v.om=omtrek(v);return n;}
+  for(const v of n.vorm||[])v.om=omtrek(v);if(!n.land)opGrond(n);return n;}
+/* #19: 'GND – 400FT AGL' telt vanaf de grond. Bij Vaals ligt die op 660 ft, dus daar zat de NOTAM onder het landschap en kwam er geen melding. Aan de veilige kant: bovengrens vanaf het hoogste maaiveld in het gebied, ondergrens vanaf het laagste. Zonder 'AGL' in de tekst verandert er niets. */
+function opGrond(n){const A=s=>/AGL/i.test(s||''),l=A(n.lo)&&n.loFt>0,h=A(n.hi)&&n.hiFt!=null;if(!n.vorm||!l&&!h)return;
+  const P=[];for(const v of n.vorm){P.push(...v.om,...v.p);const X=v.om.map(p=>p[0]),Y=v.om.map(p=>p[1]),x0=Math.min(...X),y0=Math.min(...Y),dx=(Math.max(...X)-x0)/8,dy=(Math.max(...Y)-y0)/8;for(let i=1;i<8;i++)for(let j=1;j<8;j++){const p=[x0+i*dx,y0+j*dy];if(insideRing(p,v.om))P.push(p);}}
+  const H=P.map(p=>terrM0(...p)*3.281);n.vrijFt=n.vrijFt||[n.loFt,n.hiFt];/* de waarden uit de NOTAM zelf: ntPlaats kan vaker langskomen */if(l)n.loFt=n.vrijFt[0]+Math.round(Math.min(...H));if(h)n.hiFt=n.vrijFt[1]+Math.round(Math.max(...H));}

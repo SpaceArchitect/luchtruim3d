@@ -10,7 +10,7 @@ import {DAYS,localTime,hm} from 'app/tijd';
 export let LSM=null;
 let LM_MEM=null;
 export function maakLes(app){
-const {E2E,scene,camera,controls,plaatsBij,$,oneMenu,featsAt,inNL,applyTime,tweenCam,setMode,qzAsk,qzShow,qzStop}=app;
+const {E2E,scene,camera,controls,plaatsBij,$,oneMenu,kolom,inNL,applyTime,tweenCam,setMode,qzAsk,qzShow,qzStop}=app;
 // ---------- LES-LINK (Boyd 8 dec; ontwerp en testplan: docs/ONTWERP-les-link.md) ----------
 // Een instructeur deelt een link met 1–8 stops (plek, hoogte, soort vraag) rond zijn eigen veld; de leerling loopt ze af in de quizkaart.
 // ?les=lon,lat,hoogte_ft,soort;…  soort: w = welk luchtruim, k = klaring nodig, p = hoe hoog zonder klaring, r = wat regelen · &tijd=<dag 0–6>-<uumm>[h] · &naam=<titel>
@@ -26,7 +26,7 @@ function lesParse(s){const u=new URLSearchParams(s),r=u.get('les');if(r===null)r
 function lesPlace(x,n){const {c:b,d}=plaatsBij(x,n);return b?(d>2?'bij ':'')+b.nm:'deze plek';}
 function lesMake(L){let s=2166136261;for(let i=0;i<L.raw.length;i++)s=Math.imul(s^L.raw.charCodeAt(i),16777619)>>>0;/* zelfde link = zelfde volgorde van de antwoorden, voor elke leerling */
   const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;},shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-  return L.stops.map(p=>{const col=featsAt(p.x,p.n).filter(f=>f.layer!=='LFA'),q=qzAsk(p.kind,p.x,p.n,col,p.alt,shuf,false)||qzAsk('klaring',p.x,p.n,col,p.alt,shuf,false);/* soort hier niet te stellen (bv. te weinig afleiders) → 'klaring nodig?' kan altijd */
+  return L.stops.map(p=>{const col=kolom(p.x,p.n,true),q=qzAsk(p.kind,p.x,p.n,col,p.alt,shuf,false)||qzAsk('klaring',p.x,p.n,col,p.alt,shuf,false);/* soort hier niet te stellen (bv. te weinig afleiders) → 'klaring nodig?' kan altijd */
     return {...q,x:p.x,n:p.n,alt:q.kind==='plafond'?0:p.alt,place:lesPlace(p.x,p.n)};});}
 function lesStart(L=LES_Q){if(!L)return;if(QZ)qzStop();if(app.MODE!=='map')setMode('map');oneMenu('quiz');$('panel').classList.add('hidden');$('info').style.display='none';
   const time0={m:app.TIMEMODE,c:app.CUSTOM};if(L.time&&L.stops.length){app.CUSTOM={...L.time};app.TIMEMODE='custom';applyTime();}
@@ -107,7 +107,7 @@ function lm3D(clear){for(const m of LSM.objs){scene.remove(m);m.geometry.dispose
 const LSM_V=new THREE.Vector3();
 function lmPins(){const c=$('lesPins');if(!LSM||!c)return;LSM.stops.forEach((s,i)=>{const e=c.children[i];if(!e)return;LSM_V.set(s.x,s.top,-s.n).project(camera);e.style.display=LSM_V.z<1&&Math.abs(LSM_V.x)<1&&LSM_V.y>-1&&(1-LSM_V.y)/2*innerHeight>72?'':'none';/* niet over de bovenbalk */e.style.transform=`translate(${((LSM_V.x+1)/2*innerWidth).toFixed(1)}px,${((1-LSM_V.y)/2*innerHeight).toFixed(1)}px) translate(-50%,-50%)`;});}
 function lmLoop(){if(!LSM)return;lmPins();requestAnimationFrame(lmLoop);}
-function lmPreview(s){const col=featsAt(s.x,s.n).filter(f=>f.layer!=='LFA'),id=a=>a,kind=LES_K[s.k],q=qzAsk(kind,s.x,s.n,col,s.alt,id,false),q2=q||qzAsk('klaring',s.x,s.n,col,s.alt,id,false);return {q:q2,fallback:!q};}
+function lmPreview(s){const col=kolom(s.x,s.n,true),id=a=>a,kind=LES_K[s.k],q=qzAsk(kind,s.x,s.n,col,s.alt,id,false),q2=q||qzAsk('klaring',s.x,s.n,col,s.alt,id,false);return {q:q2,fallback:!q};}
 function lmRender(){const e=lmEl(),n=LSM.stops.length,s=LSM.stops[LSM.sel],t=localTime(),tl=t.label.replace(/^nu:\s*/,'');lmSave();lm3D();const mine=n?[]:lmAll();
   const chips=n?`<div class="lmchips" role="group" aria-label="Plekken in deze les">${LSM.stops.map((p,i)=>`<button class="lmchip" data-i="${i}" aria-pressed="${i===LSM.sel}" aria-label="Plek ${i+1}: ${lesPlace(p.x,p.n)}">${i+1}</button>`).join('')}</div>${n<LES_MAX?'<span class="lmadd">+ tik op de kaart</span>':''}`:`<span>${mine.length?'Mijn lessen':'Les maken'}</span>`;
   let h=`<div class="qtop">${LSM.share?'<span>Les delen</span><button id="lmList" class="xsbtn sec">Mijn lessen</button>':chips+'<button id="lmClose" class="xsbtn sec">Sluiten</button>'}</div>`;

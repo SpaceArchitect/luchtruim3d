@@ -2,7 +2,7 @@
 
 export const TGLSL=`uniform sampler2D uTH;uniform vec4 uTB;uniform float uTS;uniform float uTK;uniform vec2 uTI;
 vec2 terrUV(vec2 xz){return vec2((xz.x-uTB.x)/(uTB.z-uTB.x),1.0-((-xz.y)-uTB.y)/(uTB.w-uTB.y));}
-float terrE(vec2 uv){return clamp(min(min(uv.x,1.0-uv.x),min(uv.y,1.0-uv.y))*40.0,0.0,1.0);}
+float terrE(vec2 uv){return clamp(min(min(uv.x,1.0-uv.x),min(uv.y,1.0-uv.y))*60.0,0.0,1.0);}
 float terrH(vec2 xz){if(uTS<=0.0)return 0.0;vec2 uv=terrUV(xz);if(uv.x<=0.0||uv.x>=1.0||uv.y<=0.0||uv.y>=1.0)return 0.0;return texture(uTH,uv).r*255.0*uTS*terrE(uv);}
 float terrShade(vec2 xz){if(uTK<=0.0)return 1.0;vec2 uv=terrUV(xz);if(uv.x<=0.0||uv.x>=1.0||uv.y<=0.0||uv.y>=1.0)return 1.0;
   float l=texture(uTH,uv-vec2(uTI.x,0.0)).r,r=texture(uTH,uv+vec2(uTI.x,0.0)).r,s=texture(uTH,uv+vec2(0.0,uTI.y)).r,nn=texture(uTH,uv-vec2(0.0,uTI.y)).r;

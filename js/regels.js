@@ -2,7 +2,9 @@
 import {localTime,udpNow,hm,weekTxt} from 'app/tijd';
 import {EXCL,AIPINFO,TMZ_OFF,isInfo,MIL_ATC,milNight,inTijd,AIP_TIJD} from 'app/aip';
 
-export const contains=(f,alt)=>alt>=f.lo&&alt<f.hi;
+/* #19: staat een grens in ft AGL in de AIP (loAgl, hiAgl), dan telt hij vanaf de grond: ft AMSL = AIP-waarde + maaiveld. g = maaiveld ter plaatse in ft; kolom() zet het als .g op de lijst */
+export const loOp=(f,g=0)=>f.loAgl?f.lo+g:f.lo,hiOp=(f,g=0)=>f.hiAgl?f.hi+g:f.hi;
+export const contains=(f,alt,g=0)=>alt>=loOp(f,g)&&alt<hiOp(f,g);
 /* 24 dec: soorten die in de data één laag delen, maar volgens de AIP iets anders zijn */
 /* 24 dec: 'Memorial TSA' (AIP ENR 2.2 §7): herdenkingen, geen militaire oefeningen. De app noemde ze militair en zei bij een leeg EAUP 'lijkt vrij'; ze staan daar niet in. Datum en tijd staan er letterlijk zoals in de AIP (#202: tussen haakjes = UTC in de zomer); MEM is de Nederlandse tekst. */
 export const MEM_UTC={EHTSA16A:'04 MAY - (1655-1930)',EHTSA16B:'04 MAY - (1758-1804)',EHTSA17:'04 MAY - (1200-1300)',EHTSA18:'04 MAY - (1730-1830)',EHTSA19:'04 MAY - (1710-1840)',EHTSA20:'15 AUG - (1700-2100)',EHTSA21:'04 MAY - (1700-1900)',EHTSA22:'04 OCT - (1600-1700)'};
@@ -19,9 +21,9 @@ export function governing(list){const c=list.filter(f=>CTRL.includes(f.layer)&&f
 export const needsClr=f=>f&&['A','B','C','D'].includes(f.cls);
 /* ENR 5.5: Malden Area bestaat alleen 'FRI 1600 (1500)-MON 0800 (0700), HOL H24' = vr 17:00 t/m ma 09:00 lokaal; doordeweeks geldt TMZ D daar dus gewoon (tot 24 dec: altijd uitgezonderd) */
 export const maldenOn=t=>inTijd('malden',t),exOn=g=>g.ident!=='EHAAGLD087'||maldenOn(localTime());
-export const excludedBy=(f,list,alt)=>(EXCL[f.ident]||[]).map(id=>list.find(g=>g.ident===id&&contains(g,alt)&&exOn(g))).find(Boolean);
-export const applies=(list,alt)=>list.filter(f=>contains(f,alt)&&!excludedBy(f,list,alt));
-export function effLo(f,col){let lo=f.lo;for(let k=0;k<4;k++){const ex=(EXCL[f.ident]||[]).map(id=>col.find(g=>g.ident===id&&contains(g,lo)&&exOn(g))).find(Boolean);if(!ex)break;lo=ex.hi;}return lo<f.hi?lo:null;}
+export const excludedBy=(f,list,alt)=>(EXCL[f.ident]||[]).map(id=>list.find(g=>g.ident===id&&contains(g,alt,list.g)&&exOn(g))).find(Boolean);
+export const applies=(list,alt)=>list.filter(f=>contains(f,alt,list.g)&&!excludedBy(f,list,alt));
+export function effLo(f,col){let lo=loOp(f,col.g);for(let k=0;k<4;k++){const ex=(EXCL[f.ident]||[]).map(id=>col.find(g=>g.ident===id&&contains(g,lo,col.g)&&exOn(g))).find(Boolean);if(!ex)break;lo=hiOp(ex,col.g);}return lo<hiOp(f,col.g)?lo:null;}
 /* RT per blok (BACKLOG P3, 28 nov): wat je op de radio en met de transponder doet. CTR = klaring, RMZ = tweewegcontact zonder klaring,
    TMZ = transponder (SERA.6005); eenheden/frequenties uit AIPINFO (eAIP); EHEH: CTR = eerst Tower, TMA oversteken = Arrival (AD 2.17/2.18, geverifieerd 28 nov). Vereenvoudigd. */
 /* AD 2.22: 'All VFR flights within the … CTR shall submit a flight plan' */

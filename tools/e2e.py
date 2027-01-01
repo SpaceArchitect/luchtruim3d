@@ -7455,6 +7455,31 @@ async def d_ground_ref(a):  # #19: 1000 ft boven bebouwing (SERA.5005(f)) telde 
     ok(1300 <= q[0] <= 2000 and q[1] == 1000, f'routebriefing: laagste hoogte Zuid-Limburg {q[0]} ft, Eindhoven {q[1]} ft (verwacht 1000)')
 EXTRA_DET.append(('hoogte boven de grond, niet boven zeeniveau (#19)', d_ground_ref))
 
+async def d_agl_grond(a):  # #19 (1 jan): hoogtes in ft AGL telden als AMSL. Klassen: (1) het maaiveld zelf klopt tot de grens (de rand van het raster drukte Zuid-Limburg omlaag); (2) grens in ft AGL = AIP-waarde + maaiveld,
+    # in melding, sonde en beeld; (3) NOTAM 'GND – 400FT AGL' in de heuvels geeft een melding; (4) laagland, AMSL-grenzen en de AIP-tekst blijven precies gelijk; (5) de voetlijn van een gebied vanaf de grond ligt op het landschap.
+    if a.form not in ('desk', 'p7'): return
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    r = await a.ev("""()=>{const v=window.__vfr,bad=[],M=(x,n)=>v.terrM(x,n)*3.281,FT=.0003048;
+      const vb=M(...v.proj(6.0209,50.7547));if(vb<900)bad.push('Vaalserberg '+Math.round(vb)+' ft');
+      const T=v.LAYERS.find(f=>f.ident==='EHTLGLD003');let p=null,g=0;const R=T.rings[0],X=R.map(q=>q[0]),N=R.map(q=>q[1]);for(let x=Math.min(...X);x<Math.max(...X);x+=.3)for(let n=Math.min(...N);n<Math.max(...N);n+=.3)if(v.insideRing([x,n],R)&&M(x,n)>g){g=M(x,n);p=[x,n];}
+      const in_=h=>v.applies((v.kolom||v.featsAt)(...p),h).includes(T);if(g<250||in_(925+g-30)||!in_(925+g+30)||!in_(2950)||in_(3050))bad.push('Terlet 2: '+[g,in_(925+g-30),in_(925+g+30),in_(2950),in_(3050)]);
+      /* beeld: bovenkant van wat in ft AGL staat, ook midden in een driehoek en op de randen */let n=0;for(const f of v.LAYERS){if(f.hidden)continue;const lo=f.loAgl,hi=f.hiAgl;if(!lo&&!hi)continue;for(const m of f.meshes){const A=m.geometry.attributes.position.array;
+        for(let i=0;i<A.length;i+=9){let x=0,y=0,z=0;for(let j=0;j<3;j++){x+=A[i+3*j]/3;y+=A[i+3*j+1]/3;z+=A[i+3*j+2]/3;}const q=[y/FT],gr=M(x,-z),H=[A[i+1],A[i+4],A[i+7]].map((w,j)=>w/FT-M(A[i+3*j],-A[i+3*j+2])),d=Math.max(...H)-Math.min(...H);if(d>1)continue;/* wand */
+          const h=q[0]-gr,doel=[lo?f.lo:-1e9,hi?f.hi:-1e9],raak=Math.min(...doel.map(k=>Math.abs(H[0]-k)));if(raak>3)continue;n++;if(Math.min(...doel.map(k=>Math.abs(h-k)))>60/* vlakken van 1 km */)bad.push(f.ident+' beeld: '+Math.round(h)+' ft boven de grond');}}}
+      /* voetlijn van CTR Maastricht: nergens onder het landschap */let vl=0;for(const id of ['EHBK1','EHBK3','EHTSA23']){const f=v.LAYERS.find(q=>q.ident===id);for(const e of f.edges){const A=e.geometry.attributes.position.array;for(let i=0;i<A.length;i+=6){if(Math.max(A[i+1],A[i+4])/FT>1200)continue;vl++;const x=(A[i]+A[i+3])/2,z=(A[i+2]+A[i+5])/2,y=(A[i+1]+A[i+4])/2;if(y/FT<M(x,-z)-20)bad.push(id+' voetlijn '+Math.round(y/FT-M(x,-z))+' ft onder de grond');}}}
+      const plat=v.LAYERS.filter(f=>!f.loAgl&&!f.hiAgl).some(f=>v.applies(Object.assign([f],{g:900}),f.lo)[0]!==f||v.applies(Object.assign([f],{g:900}),f.hi).length);
+      return {bad:bad.slice(0,8),aantal:bad.length,n,vl,plat,txt:T.loTxt,g:Math.round(g)}}""")
+    ok(not r['bad'] and r['n'] > 200 and r['vl'] > 20, f"hoogte boven de grond klopt niet: {r}"); ok(not r['plat'] and r['txt'] == '925 ft AGL', f'AMSL-grens of AIP-tekst veranderd: {r}')
+    nt = await a.ev("""()=>{const v=window.__vfr,z=u=>new Date(Date.now()+u*36e5).toISOString(),N=(nr,c,hi,hiFt)=>({nr,q:'QWULW',c,rNM:.6,e:'UAS TEST',ids:[],lo:'GND',hi,loFt:0,hiFt,van:z(-1),tot:z(9),sched:''}),V=[50.7685,6.0],F=[52.5,5.5];
+      v.NOTAM.on=true;v.notamIngest({opgehaald:z(0),notams:[N('A1/27',V,'400FT AGL',400),N('A2/27',F,'400FT AGL',400),N('A3/27',V,'1500FT AMSL',1500)]});v.notamBuild();
+      const m=k=>v.NOTAM.list.find(q=>q.nr===k),[x,n]=v.proj(V[1],V[0]),g=v.terrM(x,n)*3.281,W=(h)=>v.ntOp(v.ntHier(x,n),h).map(q=>q.nr).includes('A1/27');return {g:Math.round(g),hi:['A1/27','A2/27','A3/27'].map(k=>m(k).hiFt),op:W(g+300),boven:W(3000),t:m('A1/27').hi,vol:v.NOTAM.vol.length}}""")
+    ok(nt['g'] > 350 and nt['op'] and not nt['boven'] and nt['hi'][0] >= 400 + nt['g'] and nt['hi'][1] <= 430 and nt['hi'][2] == 1500 and nt['t'] == '400FT AGL', f'NOTAM in ft AGL telt niet vanaf de grond: {nt}')
+    u = await a.ev("""()=>{const v=window.__vfr,c=document.getElementById('optRelief'),y=()=>Math.max(...v.LAYERS.find(q=>q.ident==='EHBK1').edges.flatMap(e=>{const A=e.geometry.attributes.position.array,o=[];for(let i=1;i<A.length;i+=3)if(A[i]/.0003048<1200)o.push(A[i]/.0003048);return o})),zet=b=>{c.checked=b;c.dispatchEvent(new Event('change'));return Math.round(y())};return [zet(false),zet(true)]}""")
+    ok(u[0] == 0 and u[1] > 200, f'voetlijn volgt ⚙ 3D-landschap niet: {u}')
+    s = await a.ev("""()=>{const v=window.__vfr,T=v.LAYERS.find(f=>f.ident==='EHTLGLD003'),[x,n]=T.lp;Object.assign(v.PROBE,{x,n,user:true});v.showProbe();const t=document.getElementById('info').textContent,i=t.indexOf('Hier ligt de grond');return i<0?'':t.slice(i,i+120)}""")
+    ok('op je hoogtemeter' in s, f'sonde legt ft AGL niet uit: {s!r}')
+EXTRA_DET.append(('ft AGL telt vanaf de grond: volume, melding, sonde en NOTAM (#19)', d_agl_grond))
+
 GL_COUNT = """()=>{const v=window.__vfr,gl=v.renderer.getContext();if(gl.__w5)return;gl.__w5=1;const C=window.__G5={on:false,n:{},F:[],D:[]};
   for(const n of ['compileShader','linkProgram','createTexture','texImage2D','texStorage2D','createBuffer','bufferData']){const f=gl[n];if(!f)continue;gl[n]=function(...x){if(C.on)C.n[n]=(C.n[n]||0)+1;return f.apply(this,x)}}
   const ra=window.requestAnimationFrame;let last=0;const tick=t=>{if(C.on){if(last)C.F.push(Math.round(t-last));C.D.push(v.renderer.info.render.calls)}last=t;ra(tick)};ra(tick);}"""
