@@ -54,10 +54,10 @@ ${KAAL?'':`  /* #107: verkaveling. Christian 8 dec wilde geen lappendeken van ge
     g=mix(g,kv.rgb,kv.a);c*=mix(vec3(0.91,0.94,0.83),g,v);}else c*=vec3(0.91,0.94,0.83);}`}
 #elif LC==5
 ${KAAL?'  vec2 id=floor(p*28.0);c*=mix(1.0,0.9+0.16*lcH(id),near*fine);':`  /* #107: bebouwing. De straten zijn echt (OpenStreetMap, js/straten.js); tuinen, daken en tinten ertussen zijn rekenwerk per pixel. Verder weg, of waar het blad er nog niet is, alleen de kleur van het geheel. */
-  c*=vec3(0.97,0.965,0.91);c*=mix(1.0,0.93+0.14*lcN(p*9.0),1.0-smoothstep(6.0,20.0,d));vec2 s=straat(p);float v=s.y*(1.0-smoothstep(3.0,9.0,d));if(v>0.0){float m=(1.0-s.x)*40.0,e=1.5+d*1.6,t=lcH(floor(p*vec2(62.0,71.0))),n=lcN(p*30.0);
+  c*=vec3(0.97,0.965,0.91);c*=mix(1.0,0.93+0.14*lcN(p*9.0),1.0-smoothstep(6.0,20.0,d));vec2 s=straat(p);float v=s.y*(1.0-smoothstep(8.0,18.0,d));if(v>0.0){float m=(1.0-s.x)*40.0,e=1.5+d*0.9,t=lcH(floor(p*vec2(62.0,71.0))),n=lcN(p*30.0);
     vec3 g=mix(vec3(0.60,0.67,0.50),vec3(0.72,0.73,0.61),n);/* tuinen en plantsoen */
-    vec3 dk=wijk(p)<0.55?mix(vec3(0.62,0.42,0.35),vec3(0.76,0.55,0.46),t):mix(vec3(0.49,0.49,0.52),vec3(0.64,0.62,0.63),t);g=mix(g,dk,smoothstep(8.0-e,10.0+e,m)*(1.0-smoothstep(24.0-e,27.0+e,m))*mix(0.35,0.9,step(0.3,t)));
-    g=mix(g,vec3(0.86,0.85,0.84),(1.0-smoothstep(4.5,5.5+e,m))*min(1.0,6.0/(4.0+e)));c=mix(c,g,v*0.9);}`}
+    vec3 dk=wijk(p)<0.55?mix(vec3(0.62,0.42,0.35),vec3(0.76,0.55,0.46),t):mix(vec3(0.49,0.49,0.52),vec3(0.64,0.62,0.63),t);g=mix(g,dk,smoothstep(8.0-e,10.0+e,m)*(1.0-smoothstep(24.0-e,27.0+e,m))*mix(mix(0.35,0.9,step(0.3,t)),0.72,smoothstep(1.5,6.0,d)));
+    g=mix(g,vec3(0.86,0.85,0.84),(1.0-smoothstep(4.5,5.5+e,m))*min(1.0,8.0/(5.0+e)));c=mix(c,g,v*0.9);}`}
 #elif LC==7
   /* #107: kassen. De vlakken zijn echt (OpenStreetMap, data/kassen.txt) en de richting van het dak ook (langste gevel, in stappen van 22,5 graden in de roodwaarde); glasnokken, paden en tinten zijn rekenwerk per pixel. */
   float an=(floor(c.r*8.0)+0.5)*0.3927,kt=c.g;vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*p;vec2 v=vec2(q.x/0.19,q.y/0.096),i=floor(v),f=fract(v);float t=lcH(i+1.7),e=d*0.0016;
