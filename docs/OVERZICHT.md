@@ -3,7 +3,7 @@
 *Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 1 jan 2027.*
 
 ## Wacht op jou: één korte test, dan kan het live
-**Test op je A55** (2 minuten): [open deze versie](https://raw.githack.com/SpaceArchitect/luchtruim3d/2ee9ede4e5640a760c54cdaf2ba8047d5bd33848/index.html?sw=1)
+**Test op je A55** (2 minuten): [open deze versie](https://raw.githack.com/SpaceArchitect/luchtruim3d/604995c046e24dec85ebaf5de8cd87a619e755c0/index.html?sw=1)
 1. Vlieg met kantelen, ga even naar een andere app en kom terug. Goed: 'Je vlucht staat op pauze', en na ▶ kantel je gewoon verder.
 2. Herlaad de pagina. Goed: weer op pauze, en kantelen staat nog aan, zonder pijlknoppen.
 3. Zet vliegtuigstand aan en herlaad. Goed: op het startscherm en op de kaart staat oranje dat de NOTAM's ontbreken.
