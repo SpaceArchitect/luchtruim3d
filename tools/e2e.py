@@ -2064,8 +2064,10 @@ async def d_data_files(a):  # #17 (4 dec): datablokken uit data/*.txt, niet meer
     ok(len(r['keys']) >= 8 and not r['empty'], f'datablokken ontbreken of zijn leeg: {r}')
     ok(r['inline'] == 0, f'nog {r["inline"]} ingebakken datablok(ken) in index.html')
     ok(r['layers'] > 100 and r['hg'] > 50, f'luchtruim/ENR 5.5 niet uit de data opgebouwd: {r}')
-    tot = os.path.getsize(os.path.join(ROOT, 'index.html')) + sum(os.path.getsize(os.path.join(ROOT, 'data', k + '.txt')) for k in r['keys']) + sum(e.stat().st_size for e in os.scandir(os.path.join(ROOT, 'js')))
-    ok(tot < 2_000_000, f'index.html + js + datablokken {tot/1e6:.2f} MB (eis < 2 MB)')
+    # 1 jan (Christian: ja): de grens geldt voor wat er over de lijn gaat tot de app er is. Dus ingepakt zoals GitHub Pages het stuurt, en mét three.js en het reliëf (die telden eerst niet mee). Kaarttegels laden bij en tellen niet mee
+    import gzip; L = ['index.html', 'data/relief.png', 'vendor/three-0.160.0/three.module.min.js', 'vendor/three-0.160.0/addons/controls/OrbitControls.js', 'vendor/three-0.160.0/addons/utils/BufferGeometryUtils.js'] + [f'data/{k}.txt' for k in r['keys']] + ['js/' + e.name for e in os.scandir(os.path.join(ROOT, 'js'))]
+    lijn = {p: len(b if p.endswith('.png') else gzip.compress(b, 6)) for p in L for b in [open(os.path.join(ROOT, *p.split('/')), 'rb').read()]}; tot = sum(lijn.values())
+    ok(tot < 2_000_000, f'starten kost {tot/1e6:.2f} MB over de lijn (eis ≤ 2 MB); grootste: {sorted(lijn.items(), key=lambda q: -q[1])[:4]}')
 
 async def d_lelystad_hours(a):  # 21 dec (AMDT 13-2026): Lelystad APP alleen nog ma–vr 9–17 lokaal, niet op HOL; daarbuiten Dutch MIL 128.355. Klassen: verkeerde frequentie na de AIRAC-wissel
     # (te vroeg of te laat omgeschakeld), Tower mee veranderd (die blijft 0600-2100), verboden/klaringgebied 'dicht' verklaard (TMA blijft altijd actief)
@@ -6217,7 +6219,7 @@ async def d_opmaak_zuinig(a):  # #198 (Christian 27 dec, A55: pieken van 53 tot 
 EXTRA_DET.append(('opmaak: nooit de hele pagina opnieuw tijdens het vliegen (#198)', d_opmaak_zuinig))
 
 async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekdag aan de andere kant van de klokwissel rekent met de tijd en de UDP van die dag, niet van vandaag; (2) een NOTAM die de hoogte wijzigt, noemt die hoogte in de korte regel;
-    # (3) data ouder dan de lopende AIRAC: dat staat in de voetregel, bij het punt en in de routeplanner. Op de laatste geldige dag nog niet. (4) Een gewone dag geeft geen verschil.
+    # (3) data ouder dan de lopende AIRAC: dat staat op het startscherm, op de kaart, bij het punt en in de routeplanner (1 jan: niet meer in de voetregel, die is alleen voor de disclaimer, Christian). Op de laatste geldige dag nog niet. (4) Een gewone dag geeft geen verschil.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
     async def op(iso, dow):
         await a.pg.clock.set_fixed_time(iso)
@@ -6236,8 +6238,9 @@ async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekd
     for dt, oud in ((-3600e3, False), (3600e3, True)):
         await a.pg.clock.set_fixed_time((eind + dt) / 1000); await a.pg.goto(app); await a.pg.wait_for_function('()=>!!window.__vfr', timeout=60000)
         r = await a.ev("""async()=>{const v=window.__vfr;document.querySelector('#modal [data-ac=map]').click();v.RB.ac='motor';v.RB.alt=1500;v.RB.alts=null;v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow();await new Promise(r=>setTimeout(r,300));const f=document.getElementById('foot'),k=f.getBoundingClientRect(),B=[...f.querySelectorAll('b')].map(e=>e.getBoundingClientRect());
-          return {voet:f.textContent,past:B.every(b=>b.left>=-.5&&b.right<=innerWidth+.5&&b.bottom<=k.bottom+1&&b.top>=k.top-1),rb:document.getElementById('rbValid').textContent}}""")
-        ok(('data verlopen op' in r['voet']) == oud and ('verlopen' in r['rb']) == oud and r['past'] and 'Alleen voor educatie' in r['voet'], f'AIRAC {"voorbij" if oud else "nog geldig"}: {r}')
+          const L=document.getElementById('offLbl'),S=document.getElementById('offStart'),q=L.getBoundingClientRect();
+          return {voet:f.textContent,lbl:L.hidden?'':L.textContent,start:S.hidden?'':S.textContent,past:B.every(b=>b.left>=-.5&&b.right<=innerWidth+.5&&b.bottom<=k.bottom+1&&b.top>=k.top-1)&&q.right<=innerWidth,rb:document.getElementById('rbValid').textContent}}""")
+        ok(('verlopen op' in r['lbl']) == oud and ('verlopen op' in r['start']) == oud and ('verlopen' in r['rb']) == oud and r['past'] and 'Alleen voor educatie' in r['voet'] and 'leidend' in r['voet'], f'AIRAC {"voorbij" if oud else "nog geldig"}: {r}')
     await a.shot('airac_oud')
 EXTRA_DET.append(('andere dag, andere hoogte, verlopen AIRAC (#197)', d_andere_datum))
 async def d_tijden_utc(a):  # #202 (Christian 30 dec: 'reken in UTC, toon in Nederlandse tijd'). Klassen: (1) elk vast schema klopt op de minuut in winter, zomer en rond de klokwissel, tegen een eigen berekening in UTC;
@@ -6296,9 +6299,12 @@ async def d_offline(a):  # #215 (Christian 31 dec: offline te gebruiken, 'alle k
     # (3) de voetregel zegt offline, AIRAC en geen NOTAM's, en een verlopen AIRAC; (4) een halve of mislukte kopie telt nooit mee; (5) nooit een oud luchtruim bij een nieuwe pagina; (6) valt het net onderweg weg en komt het terug, dan klopt de voetregel; (7) de gewone test- en previewpagina krijgt geen worker.
     if a.form == 'se': return  # WebKit zonder iOS: de worker zelf is daar niet betrouwbaar te testen; op een iPhone met de hand
     await a.hit('#modal [data-ac=map]'); ok(not await a.ev("async()=>!!(navigator.serviceWorker&&(await navigator.serviceWorker.getRegistrations()).length)"), 'worker ook zonder ?sw=1')
+    await a.ctx.route('**://raw.githubusercontent.com/**', lambda q: q.abort())  # zonder internet ook geen echte NOTAMs
     N = NetServer(); pg = a.pg; U = N.url + 'index.html?e2e&t=wkday&sw=1'; KLAAR_JS = '()=>!!window.__vfr&&!!window.__vfr.OFFLINE'
     async def open_(u=U): await pg.goto(u); await pg.wait_for_function(KLAAR_JS, timeout=60000)
-    voet = lambda: a.ev("()=>{const f=document.getElementById('foot');return {t:f.textContent,past:[...f.querySelectorAll('b')].every(b=>{const r=b.getBoundingClientRect();return r.left>=-.5&&r.right<=innerWidth+.5}),kopie:document.documentElement.dataset.kopie||''}}")
+    voet = lambda: a.ev("""()=>{const f=document.getElementById('foot'),L=document.getElementById('offLbl'),S=document.getElementById('offStart');for(const e of [f,L,S])e.style.letterSpacing='.35px';/* zo breed als de letters in de testpoort en op een iPhone */const z=e=>e.getBoundingClientRect(),vis=e=>!e.hidden&&z(e).height>0,q=vis(S)?z(S):z(L);
+      const bedekt=vis(L)?[...document.querySelectorAll('#btnHome,#btnMode,#btnRoute,#btnPanel,#timeBtn,#info,#north')].filter(e=>{const a=z(e),b=z(L);return a.height>0&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom}).map(e=>e.id):[];
+      return {voet:f.textContent,t:vis(S)?S.textContent:vis(L)?L.textContent:'',lbl:vis(L),start:vis(S),past:q.left>=-.5&&q.right<=innerWidth+.5,bedekt,kopie:document.documentElement.dataset.kopie||''}}""")
     bewaar = lambda: a.ev('()=>window.__vfr.OFFLINE.zet(0)'); namen = lambda: a.ev('()=>caches.keys()')
     async def dicht(u):  # de worker uit, zodat hij net als op een telefoon opnieuw moet starten
         N.aan = False; await open_(u)
@@ -6309,20 +6315,23 @@ async def d_offline(a):  # #215 (Christian 31 dec: offline te gebruiken, 'alle k
         ok(not mis, f'niet in de kopie: {mis}')
         # (2) en (3): net weg
         a.errs.clear(); await dicht(U); v = await voet(); van = await a.ev('()=>window.__vfr.AIRAC.fromS')
-        ok(v['kopie'] and "Offline, geen NOTAM's" in v['t'] and f'AIRAC {van}' in v['t'] and v['past'] and 'Alleen voor educatie' in v['t'], f'voetregel offline: {v}'); await a.shot('offline')
+        ok(v['kopie'] and v['start'] and "actuele NOTAM's ontbreken" in v['t'] and f'AIRAC {van}' in v['t'] and v['past'] and 'leidend' in v['voet'] and 'Offline' not in v['voet'], f'startscherm offline: {v}'); await a.shot('offline')
         await a.hit('#modal [data-ac=map]'); r = await a.ev("async()=>{const v=window.__vfr,T=v.TILES.map(t=>t.id),uit=[];for(const id of T){const r=await fetch('data/osm-nl/'+id+'.json').catch(()=>null);if(!r||!r.ok)uit.push(id);}return {lagen:v.LAYERS.length,relief:!!v.TERR,uit,T}}")
         zijn = {os.path.basename(q)[:-5] for q in glob.glob(os.path.join(ROOT, 'data', 'osm-nl', 'nl-??.json'))}
         ok(r['lagen'] == lagen and r['relief'] and not zijn & set(r['uit']) and zijn <= set(r['T']), f'offline ontbreekt iets: {r}, met internet {lagen} lagen')
         a.errs[:] = [x for x in a.errs if 'ERR_' not in x and 'Failed to load' not in x]  # zonder net hoort elk mislukt verzoek in de console
         await pg.clock.set_fixed_time((await a.ev('()=>window.__vfr.AIRAC.eind') + 36e5) / 1000); await open_(); v = await voet(); ok('Offline' in v['t'] and 'verlopen op' in v['t'] and v['past'], f'verlopen en offline: {v}'); await a.shot('offline_verlopen')
+        # (6) net terug zonder herladen; eerst de kaart: label en sonde, zonder iets te bedekken
+        await a.hit('#modal [data-ac=map]'); await a.frames(3); v = await voet(); ok(v['lbl'] and 'Offline' in v['t'] and v['past'] and not v['bedekt'], f'kaart offline: {v}')
+        await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.9,52.3);Object.assign(v.PROBE,{x,n,name:'proef',user:true});v.showProbe()}"); await a.frames(2); so = await a.pg.inner_text('#info'); ok("NOTAM's ontbreken" in so and '✓ Vrij' not in so, f'sonde offline: {so[:200]}'); await a.shot('offline_kaart')
         await pg.clock.set_fixed_time(datetime.datetime.now(datetime.timezone.utc))
-        # (6) net terug zonder herladen
-        N.aan = True; await a.ev("()=>dispatchEvent(new Event('online'))"); await pg.wait_for_function("()=>!/Offline/.test(document.getElementById('foot').textContent)", timeout=8000)
+        N.aan = True; await a.ev("()=>dispatchEvent(new Event('online'))"); await pg.wait_for_function("()=>!/Offline/.test(document.getElementById('offLbl').textContent)", timeout=8000)
         # (1) en (5): een nieuwe versie online; de kopie is nog de oude
         html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read(); N.extra = {'index.html': html.replace('<title>', '<title>NIEUW ')}
         await open_(); ok((await pg.title()).startswith('NIEUW') and not (await voet())['kopie'], 'met internet toch de oude kopie')
         N.stuk = {'data/airspace.txt'}; ok(await a.ev("async()=>{const r=await fetch('data/airspace.txt').catch(()=>null);return !r||!r.ok}"), 'oud luchtruim uit de kopie bij een nieuwe pagina'); N.stuk = set()
         N.aan = False; ok(await a.ev("async()=>(await fetch('data/osm-nl/nl-02.json')).ok"), 'net weg onderweg: tegel niet uit de kopie'); await a.ev("()=>dispatchEvent(new Event('offline'))"); v = await voet(); ok('Offline' in v['t'], f'net weg onderweg: {v}')
+        await a.ev("()=>{dispatchEvent(new Event('online'));const v=window.__vfr;v.NOTAM.on=true;v.NOTAM.st='ok';v.NOTAM.opg=new Date().toISOString();v.OFFLINE.voet()}"); v = await voet(); ok(not v['t'], f'NOTAMs zijn er nog, toch de melding dat ze ontbreken: {v}')
         N.aan = True; await open_(); r = await bewaar(); ok(r == 'bewaard' and len(await namen()) == 1, f'nieuwe versie bewaren: {r} {await namen()}'); await dicht(U); ok((await pg.title()).startswith('NIEUW'), 'kopie niet ververst')
         # uitschakelen en storing bij de site (503)
         N.aan = True; N.stuk = {'index.html'}; N.extra = {}; await open_(); ok((await voet())['kopie'], 'storing (503) bij de site: geen kopie'); N.stuk = set()
@@ -8485,6 +8494,24 @@ async def d_vlucht_terug(a):  # #212 (Christian 30 dec: AIP-link geopend, na 1 m
         ok(math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > .005, f'{wat}: vliegt niet verder na de startknop: {p0} {p1}')
     await a.no_errs('vlucht terug')
 EXTRA_DET.append(('vlucht terug na herladen: elk toestel', d_vlucht_terug))
+
+async def d_even_weg(a):  # Christian 1 jan (A55): terug uit een andere app vloog hij meteen door, en na herladen was kantelen uit. Klassen: (1) weg en terug zonder herladen = pauze, met uitleg, en de knop vliegt verder; (2) een open melding blijft staan; (3) relax pauzeert ook, zonder melding;
+    # (4) na herladen stuurt kantelen meteen, zonder eerst te tikken, en scheef vasthouden is geen bocht; (5) wie kantelen uitzette, houdt knoppen
+    weg = "(h)=>{Object.defineProperty(document,'hidden',{get:()=>h,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}"
+    await a.ev("()=>sessionStorage.setItem('vt_houd','1')"); await a.fly('glider'); await a.ev("()=>{const v=window.__vfr;if(v.PAUSED||v.NOTICE){v.NOTICE='';v.PAUSED=false}v.hudTick()}"); await a.frames(2)
+    ok(not await a.v('v.PAUSED'), 'opzet: vliegt niet'); await a.ev(weg, True); await a.ev(weg, False); await a.frames(3); p0 = await a.v('[v.PLANE.x,v.PLANE.n]'); await a.wait(700); await a.frames(3)
+    ok(await a.v('v.PAUSED') and await a.v('[v.PLANE.x,v.PLANE.n]') == p0 and 'op pauze' in await a.pg.inner_text('#banner'), 'terug uit een andere app: vliegt door of zegt niets'); await a.shot('even_weg')
+    await a.hit('#btnPause'); ok(not await a.v('v.PAUSED'), 'startknop vliegt niet verder'); await a.ev("()=>{const v=window.__vfr;v.PAUSED=true;v.NOTICE='<b>Eigen melding</b>';v.hudTick()}"); await a.ev(weg, True); await a.ev(weg, False); ok(await a.v('v.NOTICE') == '<b>Eigen melding</b>', 'open melding overschreven')
+    await a.ev("()=>{const v=window.__vfr;v.setRelax(true);v.PAUSED=false;v.NOTICE=''}"); await a.ev(weg, True); ok(await a.v('v.PAUSED') and not await a.v('v.NOTICE'), 'relax: geen pauze, of een onzichtbare melding'); await a.ev(weg, False); await a.ev("()=>{const v=window.__vfr;v.setRelax(false);v.PAUSED=true}")
+    if a.form not in ('p7', 'p7l'): return  # kantelen: alleen op een aanraakscherm; WebKit (se) vraagt eerst toestemming
+    # de sensor loopt op een echte telefoon door, ook tijdens het laden: een trillende hand (±5°), iets scheef
+    await a.ctx.add_init_script("(()=>{let i=0;setInterval(()=>{i++;window.dispatchEvent(Object.assign(new Event('deviceorientation'),{alpha:0,beta:48+5*Math.sin(i*1.7),gamma:%d+5*Math.sin(i*2.3)}))},60)})()" % (6 if a.form == 'p7' else 0))
+    for uit in (False, True):
+        await a.ev("u=>localStorage.setItem('vfr3d_tilt',u?'0':'1')", uit); await vt_herlaad(a); await a.wait(400)
+        t = await a.ev("()=>({aan:document.getElementById('optTilt').checked,modus:document.body.classList.contains('tiltmode')})"); ok(t == {'aan': not uit, 'modus': not uit}, f'kantelen na herladen, {"uitgezet" if uit else "aan"}, zonder tik: {t}')
+        if not uit: await a.shot('terug_kantelen')
+    await a.no_errs('even weg')
+EXTRA_DET.append(('even weg: pauze en kantelen terug', d_even_weg))
 
 async def d_vlucht_terug_rand(a):  # #212: randgevallen. Radio halverwege, kaart, startscherm, kapotte of oude stand, weg tijdens het terugzetten, adres met ?missie=
     await a.ev("()=>sessionStorage.setItem('vt_houd','1')"); await a.fly('motor'); await a.hit('#btnPause'); await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.NOTICE='';v.PAUSED=true;v.rtClick('open:EHEH');v.hudTick()}"); await a.frames(2)

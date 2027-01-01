@@ -33,7 +33,7 @@ function freeStop(col){for(let a=0;a<app.CAP;a+=50){const at=applies(col,a);cons
 /* 24 dec: hier is geen klaring voor nodig, maar 'vrij' is het ook niet. ATZ Budel: 'only for flights to and from Budel AD and circuit flights' (ENR 2.2); D-gebieden: 'Prohibited when activated' (ENR 5.1) */
 const nietVrij=f=>/^EHBDATZ/.test(f.ident)||(f.layer==='D'&&!!R_AIP[f.ident]);
 /* #210 (Christian 30 dec, Klundert: groen 'Vrij tot FL055' terwijl NOTAM Z0224/26 gold): een NOTAM die nu geldt staat vooraan in de kop, met hoogte, en dan is hij niet groen. Verboden (ntVerboden) telt als grens, net als een P-gebied. De quiz geeft [] mee: die gaat over het luchtruim uit de AIP. */
-function freeLine(col,x,n,NT=app.ntHier(x,n)){
+function freeLine(col,x,n,NT0){const quiz=!!NT0,NT=NT0||app.ntHier(x,n);
   if(!inNL(x,n))return {cls:'warn',txt:'Buiten Nederland: de luchtruimdata in dit prototype is hier onvolledig. Geen uitspraak mogelijk.'};
   let stop=freeStop(col);const zw=NT.filter(ntVerboden).sort((a,b)=>a.loFt-b.loFt)[0];if(zw&&zw.loFt<(stop?stop.a:app.CAP)||zw&&zw.loFt<=0)stop={a:Math.max(0,zw.loFt),nt:zw};
   const cond=[];const firstAt=l=>{const f=col.filter(f=>f.layer===l&&effLo(f,col)!==null&&effLo(f,col)<(stop?stop.a:app.CAP)).sort((p,q)=>effLo(p,col)-effLo(q,col))[0];return f?{...f,loTxt:effLo(f,col)<=0?'de grond':fmtAlt(effLo(f,col))}:null;};
@@ -44,12 +44,14 @@ function freeLine(col,x,n,NT=app.ntHier(x,n)){
   {const lim=stop?stop.a:app.CAP,b=col.find(f=>/^EHBDATZ/.test(f.ident)&&f.lo<lim);if(b)cond.push(`ATZ Budel tot ${b.hiTxt}: alleen van en naar Budel`);
    for(const d of col.filter(f=>f.layer==='D'&&R_AIP[f.ident]&&f.lo<lim))cond.push(`${d.loTxt}–${d.hiTxt}: gevaarlijk gebied ${d.name}, verboden als het actief is (check NOTAM)`);}
   const bij=NT.filter(m=>m!==(stop&&stop.nt)&&m.loFt<(stop&&stop.a>0?stop.a:app.CAP)).sort((a,b)=>a.loFt-b.loFt);cond.unshift(...bij.map(m=>'⚠ '+app.ntKop(m)));
+  /* #215 (panel 1 jan, alle vier: '✓ Vrij tot 3500 ft' zonder NOTAMs is het echte risico): ontbreken de NOTAMs, of zijn ze oud, dan geen ✓ en geen groen. Een missie vliegt op een vaste dag, de quiz gaat over de AIP: daar niet */
+  const leeg=!quiz&&!app.MIS_T0&&(app.NOTAM.on?['fout','oud'].includes(app.NOTAM.st):app.ntMist());if(leeg)cond.unshift("⚠ NOTAM's ontbreken");
   let txt,cls;
   if(stop&&stop.a===0&&stop.nt){txt=`<b>Verboden vanaf de grond</b> — ${app.ntKop(stop.nt)}.`;cls='bad';}
   else if(stop&&stop.a===0&&stop.r){const nu=rNu(stop.r.ident);txt=`<b>Beperkt gebied vanaf de grond</b> — ${stop.r.name}: ${R_AIP[stop.r.ident]==='h'?'altijd verboden':nu?'nu verboden':'verboden als het actief is'}, tot ${stop.r.hiTxt}.`;cls=nu?'bad':'warn';}
   else if(stop&&stop.a===0){txt=`<b>Klaring nodig vanaf de grond</b> — ${stop.why}.`;cls=stop.why.startsWith('verboden')?'bad':'clr';if(stop.why.startsWith('verboden'))txt=`<b>Verboden vanaf de grond</b> — ${stop.why}.`;}
-  else if(stop){if(stop.nt)cond.unshift('⛔ '+app.ntKop(stop.nt)+', verboden');txt=`${bij.length||stop&&stop.nt?'':'✓ '}Vrij tot <b>${fmtAlt(stop.a)}</b>`;cls=cond.length?'warn':'ok';}
-  else{txt=`${bij.length||stop&&stop.nt?'':'✓ '}Vrij tot ≥ <b>${fmtAlt(app.CAP)}</b>`;cls=cond.length?'warn':'ok';}
+  else if(stop){if(stop.nt)cond.unshift('⛔ '+app.ntKop(stop.nt)+', verboden');txt=`${bij.length||leeg||stop&&stop.nt?'':'✓ '}Vrij tot <b>${fmtAlt(stop.a)}</b>`;cls=cond.length?'warn':'ok';}
+  else{txt=`${bij.length||leeg||stop&&stop.nt?'':'✓ '}Vrij tot ≥ <b>${fmtAlt(app.CAP)}</b>`;cls=cond.length?'warn':'ok';}
   if(cond.length)txt+=' · '+cond.join(' · ');
   return {cls,txt};
 }

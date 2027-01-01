@@ -31,7 +31,7 @@ function zet(o){const mis=misUit(o.mis),dag=o.dag&&{m:misUit(o.dag.m),n:o.dag.n}
   const T=o.tijd,klok=(m,c)=>{app.TIMEMODE=m;app.CUSTOM=c;};PROBE.user=false;if(!!o.relax!==app.RELAX)setRelax(!!o.relax);setMode('fly',o.ac);
   app.MIS_T=T.t;app.MIS_T0=T.t0;app.klokStand(T.k);klok(T.m,T.c);zetWind(o.wind||null);applyTime();
   Object.assign(PLANE,o.plane);setTempo(o.ti);app.MISSION=mis;app.LAST_DAY=dag||null;app.MNEAR=near||null;V.RT=rt||null;for(const k in V.sets)giet(V.sets[k],o.c[k]);for(const k in V.waarden)if(k in o.w)V.waarden[k]=o.w[k];for(const f of LAYERS)if(o.toon.includes(f.ident))f.forceShow=true;
-  if(!app.PAUSED){app.PAUSED=true;app.NOTICE='⏸ <b>Je vlucht staat op pauze</b><br>De pagina is opnieuw geladen. Alles staat zoals je het achterliet.<br><small>▶ = verder</small>';}
+  if(!app.PAUSED){app.PAUSED=true;app.NOTICE='⏸ <b>Je vlucht staat op pauze</b><br>De pagina is opnieuw geladen. Alles staat zoals je het achterliet.'+(!mis&&app.ntMist()?"<br>⚠ <b>Offline: actuele NOTAM's ontbreken.</b>":'')+'<br><small>▶ = verder</small>';}
   if(o.mode!=='fly'){setMode('map');if(!T.t0)klok(T.m,T.c);applyTime();Object.assign(PROBE,o.probe);showProbe();return;}
   if(o.wacht){newTask();return;}/* je ging weg terwijl de missie nog gemaakt werd */
   chase(0,true);hudTick();}

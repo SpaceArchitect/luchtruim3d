@@ -8,11 +8,11 @@
 ## Onderweg
 - **develop, nog niet live**: missies voor paraglider en ULV (#176), minder haperingen (#198), vlucht bewaard na een ander tabblad (#212), en PR 321 met de bugs van 30 en 31 dec.
 - **PR 332** (claude_chris): #202 tijden in UTC en #215 offline. Testpoort groen? Dan mergen naar develop.
-- **claude_boyd**: 325, 326 (AIP-toets gedaan) en 328 wachten op de testpoort. 327, 329, 330 en 331 zijn concept.
+- **claude_boyd**: **325 wacht op onze AIP-toets** (zeven punten plus helikoptermissies; vooral `data/enr55.txt`, laatste kolom). 326 is getoetst. 327 t/m 331, 333 en 334: zijn werk.
 
 ## ❗ Wacht op Christian
-- **Telefoontest van develop, vóór live** (#212 en #215): stappen in OVERZICHT. #215 had hij graag live vóór 5 jan.
-- Keuzes uit 325, 327, 329 en 330: links in OVERZICHT. En: mag de grens van 2 MB weg?
+- **Korte telefoontest van PR 332, vóór live**: pauze en kantelen (stappen in OVERZICHT). Offline keurde hij 1 jan goed op de A55. #215 graag live vóór 5 jan.
+- Niet méér vragen: hij kan het niet bijbenen (1 jan). Hooguit één bericht per dag, drie vragen (issue 26). Percelen: ja, heel Nederland.
 - Test met leerlingen (#64) · Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
