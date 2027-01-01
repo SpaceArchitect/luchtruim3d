@@ -2,7 +2,7 @@
    maakRoute(app) hangt de knoppen eraan, opent een route uit de link en geeft terug wat index.html nodig heeft. app = zie 'const APP' in index.html. */
 import * as THREE from 'three';
 import {AIPINFO} from 'app/aip';
-import {VFR_TA,betekenis,laagDoe,laagNaam,rij,blok,HGT,hgPag,inLier,lierTop} from 'app/gebied';
+import {tikWie,VFR_TA,betekenis,laagDoe,laagNaam,rij,blok,HGT,hgPag,inLier,lierTop} from 'app/gebied';
 import {LON0,LAT0,KX,KY,FT,proj,insideRing} from 'app/geo';
 import {ico,klik} from 'app/iconen';
 import {ntNow,ntKleur,ntVerboden,ntKern} from 'app/notam';
@@ -151,9 +151,9 @@ function gAction(it){if(it.kind==='near'){const e=it.near,w=it.f.cls==='A'?'Geen
   if((it.kind==='clr'||it.kind==='call')&&i&&i.freq)return `${i.unit.replace(/\s*\(.*\)/,'')} <span class="fq">${i.freq}</span>`;
   if(it.kind==='clr'||it.kind==='call')return 'Frequentie: zie de AIP';
   if(it.kind==='tmz')return rbSquawk(f,RB.ac).replace(/ \(AIP.*\)$/,'').replace(/^squawk/,'Squawk');
-  if(rDicht(f)&&!MEM[f.ident])return ['h','s'].includes(R_AIP[f.ident])?'Verboden: plan een route eromheen of erboven':`Nu verboden zonder toestemming van ${/^[A-Z]|^$/.test(R_AIP[f.ident]||'')?'de militaire verkeersleiding':'Dutch MIL Info 132.350'}: plan een route eromheen of erboven`;
+  if(rDicht(f)&&!MEM[f.ident])return ['h','s'].includes(R_AIP[f.ident])?'Verboden: plan een route eromheen of erboven':`Nu verboden zonder toestemming van ${tikWie(f)}: plan een route eromheen of erboven`;
   if(c.o===0)return 'Plan een route eromheen';
-  if(c.o===1)return it.key.startsWith('NT')?'Geldt nu: lees de tekst en kijk goed uit':it.key.startsWith('OB')?'Blijf er ruim boven of eromheen':it.key.startsWith('HG')?'Blijf er hoog genoeg boven':f.layer==='PJA'?'Overdag mogelijk actief, ook zonder NOTAM: vlieg eromheen of bel de operator':MEM[f.ident]?'Tijdens de herdenking verboden (ENR 2.2). Check NOTAM':f.layer==='R'&&rNu(f.ident)===false?'Nu buiten de vaste tijden; via NOTAM kan het toch actief zijn':f.layer==='D'&&['EHD69','EHD69A','EHD70'].includes(f.ident)?'Gevaarlijk gebied: check NOTAM, zie AIP ENR 5.1':/^EHBDATZ/.test(f.ident)?'Plan een route eromheen of erboven':R_AIP[f.ident]==='s'?'Ma–do verboden. Check NOTAM':f.ident==='EHTSA67'||viaNotam(f)||(R_AIP[f.ident]&&!/[A-Z]/.test(R_AIP[f.ident]))?'Actief? Verboden zonder toestemming van de militaire verkeersleiding. Check NOTAM':'Actief? Verboden zonder toestemming van de militaire verkeersleiding. Check AUP/NOTAM';/* ENR 5.1/5.2: 'Prohibited when activated, unless permission from MILATCC/military ATS provider'; EHD69/69A/70 hebben die zin niet (AIP-toets claude_chris 6 dec) */
+  if(c.o===1)return it.key.startsWith('NT')?'Geldt nu: lees de tekst en kijk goed uit':it.key.startsWith('OB')?'Blijf er ruim boven of eromheen':it.key.startsWith('HG')?'Blijf er hoog genoeg boven':f.layer==='PJA'?'Overdag mogelijk actief, ook zonder NOTAM: vlieg eromheen of bel de operator':MEM[f.ident]?'Tijdens de herdenking verboden (ENR 2.2). Check NOTAM':f.layer==='R'&&rNu(f.ident)===false?'Nu buiten de vaste tijden; via NOTAM kan het toch actief zijn':f.layer==='D'&&['EHD69','EHD69A','EHD70'].includes(f.ident)?'Gevaarlijk gebied: check NOTAM, zie AIP ENR 5.1':/^EHBDATZ/.test(f.ident)?'Plan een route eromheen of erboven':R_AIP[f.ident]==='s'?'Ma–do verboden. Check NOTAM':f.ident==='EHTSA67'||viaNotam(f)||(R_AIP[f.ident]&&!/[A-Z]/.test(R_AIP[f.ident]))?`Actief? Verboden zonder toestemming van ${tikWie(f)}. Check NOTAM`:`Actief? Verboden zonder toestemming van ${tikWie(f)}. Check AUP/NOTAM`;/* ENR 5.1/5.2: 'Prohibited when activated, unless permission from MILATCC/military ATS provider'; EHD69/69A/70 hebben die zin niet (AIP-toets claude_chris 6 dec) */
   return '';}
 const gName=it=>{const f=it.f||{};return f.ident&&f.layer!=='OB'?short(f):(f.name||it.what);};
 const gRef=it=>{const f=it.f||{};return it.key.startsWith('NT')?null:it.key.startsWith('HG')?aipRef(it.key.slice(2),'GLD'):aipRef(f.ident,f.layer);};
