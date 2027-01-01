@@ -5817,6 +5817,24 @@ async def d_water_lucht(a):  # #107 (proef ?land=lucht): water en snelwegen zoal
     finally: await p.close()
 EXTRA_DET.append(('water zoals uit de lucht (#107, proef)', d_water_lucht))
 
+async def d_wolken(a):  # #107 (proef ?wolken=1): stapelwolkjes in de lucht. Klassen: (1) shader compileert niet; (2) je ziet ze niet, of de lucht wordt dicht wit; (3) ze komen vóór luchtruim of landschap te staan (dan verstoppen ze waar het om gaat); (4) ze kosten tekenwerk of geheugen extra; (5) zonder schakelaar verandert er iets.
+    beeld = []; fout = []
+    for q in ('', '&wolken=1'):
+        p = await a.ctx.new_page(); p.on('pageerror', lambda e: fout.append(str(e)[:160])); p.on('console', lambda m: fout.append(m.text[:160]) if m.type == 'error' and 'hader' in m.text else None)
+        try:
+            await p.goto(a.pg.url.split('#')[0] + q); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000)
+            beeld.append(await p.evaluate("""async()=>{const v=window.__vfr,R=v.renderer,gl=R.getContext();v.setMode('fly','motor');v.GOAL=null;v.MISSION=null;v.SIM_HOLD=true;v.PAUSED=true;const [x,n]=v.proj(5.3,51.85);Object.assign(v.PLANE,{x,n,alt:2500,hdg:250,bank:0,pitch:0});v.chase(0,true);
+              const L=v.scene.getObjectByName('lucht'),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,lees=()=>{const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b;};
+              await new Promise(r=>setTimeout(r,1500));const weg=[];v.scene.traverse(o=>{if(o!==v.scene&&o!==L&&(o.isMesh||o.isLine||o.isPoints||o.isSprite)&&o.visible){o.visible=false;weg.push(o)}});v.chase(0,true);R.render(v.scene,v.camera);const b=lees(),calls=R.info.render.calls;let wit=0,t=0,som=0;
+              for(let y=Math.floor(H*.75);y<H;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4;t++;som+=b[i+2];if(Math.min(b[i],b[i+1],b[i+2])>205)wit++;}for(const o of weg)o.visible=true;
+              return {wit:wit/t,calls,src:/wolk\(/.test(L.material.fragmentShader),blok:L.material.depthWrite,ls:L.material.depthFunc===v.THREE.LessEqualDepth,vol:/gl_Position=vec4\(position\.xy,1\.0,1\.0\)/.test(L.material.vertexShader)}}"""))
+        finally: await p.close()
+    u, w = beeld
+    ok(not fout, f'fout of shader compileert niet: {fout[:2]}'); ok(not u['src'] and u['wit'] < .02, f'zonder schakelaar toch wolken: {u}')
+    ok(w['src'] and .03 < w['wit'] < .6, f'geen stapelwolkjes of een dichte lucht: {w["wit"]:.2f} van de lucht is wit'); ok(w['calls'] == u['calls'], f'wolken kosten extra tekenopdrachten: {u["calls"]} naar {w["calls"]}')
+    ok(not w['blok'] and w['ls'] and w['vol'], 'de lucht met wolken staat niet meer helemaal achteraan')
+EXTRA_DET.append(('wolken staan achter het luchtruim (#107, proef)', d_wolken))
+
 async def d_twee_regels(a):  # #214 (Christian 30 dec: 'deze manier van weergeven neemt extra ruimte in beslag'): geen kolom met kopjes. Klasse: elk Nederlands gebied, in de melding én het tikvenster: hooguit twee regels feiten, geen kopjes, geen 'vrij' of 'inactief', en wat onzeker is zegt wie het weet. Proef achter ?meld=kort; valt de keuze, dan haalt deze test de schakelaar weg.
     p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:120]))
     try:
