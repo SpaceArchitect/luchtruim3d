@@ -75,7 +75,7 @@ function envelope(prof,G,S,bulge){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.userData.pair=true;return g;}
 const gore=(x,z,G)=>{let a=Math.atan2(x,z);if(a<0)a+=Math.PI*2;return Math.floor(a/(Math.PI*2/G))%G;};
 
-const WHITE=0xf4f5f2,GLASS=0x2a3a4a,RED=0xe5484d,GRN=0x30a46c,BLK=0x1c2024,GREY=0xc4c9cf,BLUE=0x0072b2,VERM=0xd55e00;
+const WHITE=0xf4f5f2,GLASS=0x2a3a4a,RED=0xe5484d,GRN=0x30a46c,BLK=0x1c2024,GREY=0xc4c9cf,BLUE=0x0072b2;
 
 function balProf(rows,mouth=.09,eq=.62,R=.45,y0=.42,H=1){const p=[];for(let i=0;i<=rows;i++){const t=i/rows;
   const r=t<eq?mouth+(R-mouth)*Math.sin(t/eq*Math.PI/2):R*Math.sqrt(Math.max(0,1-Math.pow((t-eq)/(1-eq),2)));p.push([Math.max(r,.002),y0+t*H]);}return p;}
