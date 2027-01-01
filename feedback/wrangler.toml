@@ -1,0 +1,19 @@
+# Instellingen van de ontvanger (#36). Stappen: docs/FEEDBACK.md. Het token staat hier nooit in: dat is een geheim in Cloudflare.
+name = "luchtruim3d-feedback"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+REPO = "SpaceArchitect/luchtruim3d"
+
+[[kv_namespaces]]
+binding = "POST"
+# geen id: Cloudflare maakt de opslag bij de eerste keer zelf aan
+
+[[ratelimits]]
+name = "LIMIET"
+namespace_id = "3601"
+simple = { limit = 5, period = 60 } # ruim: op mobiel internet delen mensen een adres
+
+[triggers]
+crons = ["20 3 * * *"]

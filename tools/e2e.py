@@ -32,7 +32,7 @@ def serve():
                 self.send_response(204); self.end_headers(); return
             super().do_GET()
     if os.path.isdir(os.path.join(ROOT, 'easyvfr')): os.symlink(os.path.join(ROOT, 'easyvfr'), os.path.join(d, 'easyvfr'))  # #139: callbackpagina
-    for f in ('icons', 'manifest.webmanifest', 'js', 'over.html', 'robots.txt', 'sitemap.xml'):  # #37: app-icoon; #54: modules
+    for f in ('icons', 'feedback', 'manifest.webmanifest', 'js', 'over.html', 'robots.txt', 'sitemap.xml'):  # #37: app-icoon; #54: modules
         if os.path.exists(os.path.join(ROOT, f)): os.symlink(os.path.join(ROOT, f), os.path.join(d, f))
     if os.path.isdir(VENDOR):  # #57: three.js uit vendor/ (de CDN-vervanging hierboven doet dan niets meer)
         try: os.symlink(VENDOR, os.path.join(d, 'vendor'))
@@ -6872,6 +6872,60 @@ async def d_feedback(a):  # #64 (Christian 3 dec, mijlpaal RT-groep): feedbackwe
         ok(exp in body, f'sonde: link zegt niet wat de sonde zegt ({exp[:60]})')
         ok('5.390' in body and '51.450' in body, 'sonde: coördinaten ontbreken')
     await a.shot('feedback_sonde')
+
+async def d_feedback_form(a):  # #36 (route A): formulier in de app en de ontvanger. Klassen: (1) e-mail, telefoon of IP komt in het openbare issue; (2) tekst van een bezoeker breekt uit het codeblok (@-melding, link, opdracht); (3) robots en te veel meldingen; (4) je tekst is weg na een fout of een misklik; (5) sneltoetsen of doorvliegen achter het formulier; (6) zonder adres van de ontvanger verandert er iets aan de app.
+    p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:160]))
+    try:
+        ok(not await a.ev('()=>window.__fb.AAN||!!document.querySelector(".fbvraag")'), 'formulier staat aan zonder adres en zonder proef')
+        await p.goto(a.pg.url.split('#')[0] + '&feedback=1'); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000)
+        r = await p.evaluate("""async()=>{const W=await import(location.origin+'/feedback/worker.js'),w=W.default,uit={},mk=()=>{const kv=new Map();return {GITHUB_TOKEN:'geheim',REPO:'x/y',kv,POST:{get:async k=>kv.get(k)??null,put:async(k,v,o)=>{kv.set(k,v);kv['ttl '+k]=o.expirationTtl},delete:async k=>kv.delete(k),list:async()=>({keys:[...kv.keys()].filter(k=>k.startsWith('mail:')).map(name=>({name})),list_complete:true})}}},
+            req=(b,h={},method='POST')=>{h={Origin:'https://luchtruim3d.nl','CF-Connecting-IP':'203.0.113.9',...h};return {method,headers:{get:k=>h[k]??null},arrayBuffer:async()=>new TextEncoder().encode(typeof b==='string'?b:JSON.stringify(b)).buffer}},
+            m=(o={})=>({v:1,soort:'plek',tekst:'De grens klopt niet',ctx:['Data: AIRAC'],open:5000,...o}),echt=window.fetch;let calls=[],status=201,staat='closed';window.fetch=async(u,i={})=>{calls.push({u:String(u),i});return i.method==='POST'?new Response(JSON.stringify({number:42}),{status}):new Response(JSON.stringify({state:staat}),{status:200})};
+          try{const env=mk(),doe=async(b,h,e=env,me)=>{calls=[];const a=await w.fetch(req(b,h,me),e);return {s:a.status,j:a.status===204?{}:await a.json().catch(()=>({})),c:calls.length,b:calls[0]&&calls[0].i.body?JSON.parse(calls[0].i.body):null,co:a.headers.get('Access-Control-Allow-Origin')}};
+            const gif='```\\n````\\n@christian <img src=x> [x](http://e.vil) mail me@voorbeeld.nl of 06-12345678 of +31 6 1234 5678 \\u202Eom';uit.gif=await doe(m({tekst:gif,mail:'piloot@voorbeeld.nl',vlieger:'zweef',kop:'EHP29 @iemand `x`',ctx:['Sonde: ```@b']}));uit.kv=[...env.kv.entries()];uit.ttl=env.kv['ttl mail:42'];
+            await w.scheduled({},env);uit.na=[...env.kv.keys()];const e2=mk();e2.kv.set('mail:7','a@b.nl');staat='open';await w.scheduled({},e2);uit.open=[...e2.kv.keys()];
+            uit.herkomst=await doe(m(),{Origin:'https://kwaad.nl'});uit.pre=(await w.fetch(req('',{},'OPTIONS'),env)).status;uit.pot=await doe(m({website:'x'}));uit.snel=await doe(m({open:300}));uit.leeg=await doe(m({tekst:' '}));uit.duim=await doe(m({soort:'missie',tekst:'',duim:'slecht'}));uit.mailfout=await doe(m({mail:'geen mail'}));uit.groot=await doe('x'.repeat(9000));uit.stuk=await doe('{');uit.proto=await doe(m({soort:'constructor'}));
+            uit.limiet=await doe(m(),{},{...mk(),LIMIET:{limit:async()=>({success:false})}});const vol=mk();vol.kv.set('dag:'+new Date().toISOString().slice(0,10),'60');uit.dag=await doe(m(),{},vol);status=401;uit.gh=await doe(m());}finally{window.fetch=echt}return uit}""")
+        b = r['gif']['b']; t = b['body']; hele = json.dumps(b)
+        ok(r['gif']['s'] == 200 and r['gif']['j']['nr'] == 42, f'melding niet aangekomen: {r["gif"]["j"]}')
+        for w in ('piloot@voorbeeld.nl', 'me@voorbeeld.nl', '12345678', '1234 5678', '203.0.113.9', 'geheim', '\u202e'): ok(w not in hele, f'"{w}" staat in het openbare issue')
+        ok('@' not in b['title'] and '`' not in b['title'], f'titel niet schoon: {b["title"]}')
+        hek = None  # lees het issue zoals GitHub: wat van de bezoeker komt moet binnen een blok staan
+        for lijn in t.split('\n'):
+            k = re.match(r'^(`{3,})(\w*)$', lijn)
+            if hek is None:
+                if k: hek = len(k[1]); continue
+                ok('@' not in lijn and '<' not in lijn and 'http' not in lijn, f'bezoekerstekst buiten het codeblok: {lijn[:80]}')
+            elif k and not k[2] and len(k[1]) >= hek: hek = None
+        ok(hek is None, 'codeblok niet gesloten'); ok(b['labels'] == ['feedback', 'vlieger'], f'labels: {b["labels"]}')
+        ok(['mail:42', 'piloot@voorbeeld.nl'] in r['kv'] and r['ttl'] == 90 * 86400, f'adres niet apart bewaard of niet 90 dagen: {r["kv"]} {r["ttl"]}')
+        ok('mail:42' not in r['na'] and r['open'] == ['mail:7'], f'adres blijft na sluiten, of verdwijnt te vroeg: {r["na"]} {r["open"]}')
+        for k, s, c in (('herkomst', 403, 0), ('pot', 200, 0), ('snel', 200, 0), ('leeg', 400, 0), ('duim', 200, 1), ('mailfout', 400, 0), ('groot', 413, 0), ('stuk', 400, 0), ('proto', 400, 0), ('limiet', 429, 0), ('dag', 429, 0), ('gh', 502, 1)):
+            ok(r[k]['s'] == s and r[k]['c'] == c, f'{k}: status {r[k]["s"]} (moet {s}), {r[k]["c"]}x naar GitHub (moet {c})')
+        ok(r['herkomst']['co'] is None and r['pre'] == 204, 'herkomst niet afgeschermd')
+        # het formulier: fout → tekst blijft, daarna gelukt
+        gestuurd = []; lukt = [False]
+        async def ontvang(route):
+            gestuurd.append(route.request.post_data_json); await route.fulfill(status=200 if lukt[0] else 502, content_type='application/json', body=json.dumps({'ok': True, 'nr': 42} if lukt[0] else {'fout': 'doorsturen lukt nu niet'}))
+        await p.route('**/feedback-proef', ontvang)
+        await p.evaluate("()=>{const v=window.__vfr;document.querySelector('#modal [data-ac=map]').click();const [x,n]=v.proj(5.39,51.45);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await p.wait_for_timeout(1200)
+        await p.evaluate("()=>document.querySelector('#info a.fb').click()"); ok(await p.is_visible('#fbTekst'), 'formulier opent niet vanaf de sonde')
+        ok(len(p.context.pages) <= 2, 'opent toch GitHub'); d = await p.evaluate("()=>{const b=document.querySelector('#fbDlg .box').getBoundingClientRect(),k=[...document.querySelectorAll('#fbDlg button,#fbDlg select,#fbDlg input[type=email]')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().height);const s=document.getElementById('fbStuur').getBoundingClientRect();return {knop:s.bottom<=b.bottom+1,l:b.left,r:b.right,b:b.bottom,w:innerWidth,h:innerHeight,k:Math.min(...k),foc:document.activeElement.id}}")
+        ok(d['knop'] and d['l'] >= 0 and d['r'] <= d['w'] and d['b'] <= d['h'] and d['k'] >= 43.5 and d['foc'] == 'fbTekst', f'formulier past niet, knop te klein of focus verkeerd: {d}')
+        await p.click('#fbStuur'); ok(not gestuurd and await p.inner_text('#fbFout'), 'lege melding wordt verstuurd')
+        await p.fill('#fbTekst', 'De grens van Eindhoven klopt niet'); await p.select_option('#fbVl', 'zweef'); await p.keyboard.press('Escape'); ok(not await p.is_visible('#fbDlg'), 'Esc sluit het formulier niet')
+        await p.evaluate("()=>document.querySelector('#info a.fb').click()"); ok(await p.input_value('#fbTekst') == 'De grens van Eindhoven klopt niet' and await p.input_value('#fbVl') == 'zweef', 'tekst of antwoord weg na sluiten')
+        await p.click('#fbStuur'); await p.wait_for_selector('#fbGh', timeout=8000); ok(await p.input_value('#fbTekst') == 'De grens van Eindhoven klopt niet' and 'De%20grens%20van%20Eindhoven' in await p.get_attribute('#fbGh', 'href'), 'na een fout is de tekst weg of mist de weg via GitHub')
+        lukt[0] = True; await p.click('#fbStuur'); await p.wait_for_selector('#fbKlaar', timeout=8000); ok('42' in await p.inner_text('#fbNa'), 'geen bevestiging met nummer')
+        g = gestuurd[-1]; ok(g['soort'] == 'plek' and g['vlieger'] == 'zweef' and any('5.390' in x or '51.450' in x for x in g['ctx']), f'context mist: {g}'); ok('l3d_' not in json.dumps(g) and 'Mozilla' not in json.dumps(g), 'browsergegevens in de melding'); await p.click('#fbKlaar')
+        # na een missie: één keer per bezoek, op pauze, en typen stuurt het toestel niet
+        v = await p.evaluate("""async()=>{const v=window.__vfr,F=window.__fb;v.setMode('fly','motor');for(let i=0;i<300&&(v.GATE.on||!/Vlieg naar/.test(v.NOTICE));i++)await new Promise(r=>setTimeout(r,100));v.MISSION=v.MISSIONS.find(m=>m.ac==='motor');v.PAUSED=true;v.NOTICE='✅ <b>Missie geslaagd!</b> Doel bereikt';v.hudTick();v.hudTick();const een=document.querySelectorAll('#banner .fbvraag').length,rij=new Set([...document.querySelectorAll('#banner .fbvraag button')].map(b=>Math.round(b.getBoundingClientRect().top))).size;document.querySelector('#banner [data-fbduim=slecht]').click();const o={een,rij,open:F.F.open,duim:F.F.duim,druk:document.querySelector('[data-duim=slecht]').getAttribute('aria-pressed')};return o}""")
+        ok(v == {'een': 1, 'rij': 1, 'open': True, 'duim': 'slecht', 'druk': 'true'}, f'vraag na de missie: {v}')
+        await p.fill('#fbTekst', ''); await p.keyboard.type('was w'); w = await p.evaluate("()=>({t:document.getElementById('fbTekst').value,k:Object.entries(window.__vfr.keys||{}).filter(x=>x[1]).map(x=>x[0]),p:window.__vfr.PAUSED})"); ok(w == {'t': 'was w', 'k': [], 'p': True}, f'typen stuurt het toestel of start de vlucht: {w}')
+        await p.keyboard.press('Escape'); ok(await p.evaluate("()=>{const v=window.__vfr;v.NOTICE='❌ <b>Missie mislukt</b> bij X';v.hudTick();return !document.querySelector('.fbvraag')}"), 'tweede keer gevraagd in hetzelfde bezoek')
+        ok(not fouten, f'fout in de pagina: {fouten[:2]}')
+    finally: await p.close()
+EXTRA_DET.append(('feedbackformulier en ontvanger (#36)', d_feedback_form))
 
 async def d_tempo_start(a, acs=('glider',), part=(0, 2)):
     async with a.ongetekend(): await _tempo_start(a, acs, part)

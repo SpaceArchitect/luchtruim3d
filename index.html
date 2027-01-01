@@ -409,14 +409,15 @@
 "app/tegels":"./js/tegels.js?v=b00dfa55",
 "app/rondleiding":"./js/rondleiding.js?v=6cab4670",
 "app/quiz":"./js/quiz.js?v=688d9318",
-"app/leslink":"./js/leslink.js?v=25be11f5",
+"app/feedback":"./js/feedback.js?v=907ea750",
+ "app/leslink":"./js/leslink.js?v=25be11f5",
 "app/pdf":"./js/pdf.js?v=6c5ca6d2",
 "app/aiplink":"./js/aiplink.js?v=8f855e35",
 "app/doorsnede":"./js/doorsnede.js?v=ec10e48f",
 "app/route":"./js/route.js?v=9b16139d",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
 "app/meldingen":"./js/meldingen.js?v=acd13fec",
-"app/sonde":"./js/sonde.js?v=eed6b8d4",
+"app/sonde":"./js/sonde.js?v=80f37c71",
 "app/planner":"./js/planner.js?v=96244237",
 "app/opdracht":"./js/opdracht.js?v=19de7625",
 "app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=566358a5",
@@ -557,6 +558,7 @@ import {REGION,TILES,tileDist,tegelMaterialen,maakZee,maakTegels} from 'app/tege
 import {TI_,maakRondleiding} from 'app/rondleiding';
 import {QZ,maakQuiz} from 'app/quiz';
 import {LSM,maakLes} from 'app/leslink';
+import {maakFeedback} from 'app/feedback';
 import {maakAipLink} from 'app/aiplink';
 import {xsLine,maakDoorsnede} from 'app/doorsnede';
 import {maakRoute} from 'app/route';
@@ -1881,7 +1883,8 @@ function setSave(){if(SET_BUSY)return;try{localStorage.setItem(SET_K,JSON.string
 {let o=null;try{o=JSON.parse(localStorage.getItem(SET_K)||'null');}catch(_){}if(o&&typeof o==='object')setApply(o);for(const i of SET_IDS)if($(i))$(i).addEventListener('change',setSave);}
 
 const {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntHier,ntOp,ntKop,ntLim,ntBlock,EVFR,evfrLogout}=maakMeldingen(APP);
-const {probeAt,freeStop,nietVrij,freeLine,fbUrl,sqkOf,sondeOne,sondeKort,lagen,gebied,gebiedMeld,showProbe}=maakSonde(APP);
+const {probeAt,freeStop,nietVrij,freeLine,fbUrl,fbCtx,sqkOf,sondeOne,sondeKort,lagen,gebied,gebiedMeld,showProbe}=maakSonde(APP);
+const FB=maakFeedback(APP,{fbUrl,fbCtx});window.__fb=FB;
 // ---------- HUD ----------
 const DIRS=['N','NO','O','ZO','Z','ZW','W','NW'];
 function whereText(x,n){let best=null,bd=1e9;for(const c of [...CITYXY,...TOWNXY]){if(c.nm==='Lommel')continue;const d=Math.hypot(c.x-x,c.n-n);if(d<bd){bd=d;best=c;}}
@@ -2043,7 +2046,7 @@ function hudTick(){if(MISSION&&MODE==='fly'){const p=[PLANE.x,PLANE.n];if(MLAST&
     if(ACTYPE!=='balloon'){DRIFT_HIT=false;if(WIND&&!onGround()){st.sub.unshift('Zwarte stippellijn = waar je echt heen gaat');}}/* #44 */
     document.body.classList.toggle('inmis',!!(MISSION||EV)&&!!GOAL||!!EV);const b=$('banner');b.className='banner '+st.cls+(BANNER_OPEN?' open':'')+(ahead?' hasAhead':'');
     /* #89 (issue 45): een nieuwe melding sluit elk open menu; melding wint (body.menuopen verbergt de banner). Alleen bij de overgang geen → wel melding: daarna mag je ⚙ weer openen. */if(NOTICE!==NOTICE_PREV)NT_T=performance.now();if(NOTICE&&!NOTICE_PREV){for(const id of ['panel','a11y','timePop'])$(id).classList.add('hidden');document.body.classList.remove('menuopen');}NOTICE_PREV=NOTICE;MELD_F=(/data-f="(\w+)"/.exec(NOTICE)||[])[1]||'';{const k=(/data-h="([^"]+)"/.exec(NOTICE)||[])[1]||'';if(k!==MELD_K){MELD_K=k;MELD_H=k?k.split(' ').map(meldPlek).filter(Boolean):[];}}/* 30 dec: elk terrein, obstakel en elke NOTAM-cirkel uit de melding licht op */
-    if(NOTICE){b.className='banner noticeonly'+(NOTICE.startsWith(GK)?' k-'+gkKl(NOTICE):'');const rz=!RELAX&&!/data-rt=|Missie (?:mislukt|geslaagd)/.test(NOTICE)/* #208: na afloop valt er niets meer op te roepen */&&INSIDE.find(f=>rmzLive(f)&&!rmzOk(f,INSIDE));/* 22 nov: een melding mag de RMZ-oproepknop niet verdringen */b.__html=`<div class="notice${NOTICE.startsWith(GK)?' gk':''}">${ntRow(kbText(NOTICE))}${rz?(NOTICE.startsWith(GK)?'':'<br>')+rtButton(rz):''}</div>`;}else b.__html=(TASK?`<div class="task${EV?' ev':''}"><span class="tn">🎯 ${TASK.replace(/(<span class="mbrief">)?<br>.*$/,'').replace(/<\/?b>/g,'').replace(/\s*\(\d+ km\)/,'')}</span>${GOAL&&GOAL.d!=null?`<span class="gd"> · ${GOAL.arrow||''} nog ${GOAL.d<10?GOAL.d.toFixed(1).replace('.',','):Math.round(GOAL.d)} km${udpNog()!==null?` · 🕙 ${Math.max(0,udpNog())} min<span class="vh"> daglicht</span>`:''}</span>`:''}${FAILS.size?' · ❌<span class="vh">mislukt</span>':''}</div>`:'')+`<div class="head">${st.tags.join(' ')} <span class="hn">${st.head.replace(/ \([A-G]\)$/,'<span class="hk">$&</span>')}</span>${st.radio?`<span class="hr"><span class="sep"> · </span><b>${st.radio.replace(/^(?!squawk)(\S+) (.+) (?=\d{3}\.\d+$)/,'$1 <span class="hu">$2 </span>').replace(/ · 📻 uitluisterplicht (.+)$/,'</b></span><span class="hr"><span class="sep"> · </span><b>📻 uitluister<span class="pl">plicht</span><span class="pk">en</span> $1')/* twee losse stukken: op een smal scherm staat uitluisteren op de tweede regel */}</b></span>`:''}</div>`+
+    if(NOTICE){b.className='banner noticeonly'+(NOTICE.startsWith(GK)?' k-'+gkKl(NOTICE):'');const rz=!RELAX&&!/data-rt=|Missie (?:mislukt|geslaagd)/.test(NOTICE)/* #208: na afloop valt er niets meer op te roepen */&&INSIDE.find(f=>rmzLive(f)&&!rmzOk(f,INSIDE));/* 22 nov: een melding mag de RMZ-oproepknop niet verdringen */b.__html=`<div class="notice${NOTICE.startsWith(GK)?' gk':''}">${ntRow(kbText(NOTICE))}${rz?(NOTICE.startsWith(GK)?'':'<br>')+rtButton(rz):''}${FB.vraag(NOTICE)}</div>`;}else b.__html=(TASK?`<div class="task${EV?' ev':''}"><span class="tn">🎯 ${TASK.replace(/(<span class="mbrief">)?<br>.*$/,'').replace(/<\/?b>/g,'').replace(/\s*\(\d+ km\)/,'')}</span>${GOAL&&GOAL.d!=null?`<span class="gd"> · ${GOAL.arrow||''} nog ${GOAL.d<10?GOAL.d.toFixed(1).replace('.',','):Math.round(GOAL.d)} km${udpNog()!==null?` · 🕙 ${Math.max(0,udpNog())} min<span class="vh"> daglicht</span>`:''}</span>`:''}${FAILS.size?' · ❌<span class="vh">mislukt</span>':''}</div>`:'')+`<div class="head">${st.tags.join(' ')} <span class="hn">${st.head.replace(/ \([A-G]\)$/,'<span class="hk">$&</span>')}</span>${st.radio?`<span class="hr"><span class="sep"> · </span><b>${st.radio.replace(/^(?!squawk)(\S+) (.+) (?=\d{3}\.\d+$)/,'$1 <span class="hu">$2 </span>').replace(/ · 📻 uitluisterplicht (.+)$/,'</b></span><span class="hr"><span class="sep"> · </span><b>📻 uitluister<span class="pl">plicht</span><span class="pk">en</span> $1')/* twee losse stukken: op een smal scherm staat uitluisteren op de tweede regel */}</b></span>`:''}</div>`+
      (ahead?`<div class="ahead k-${aheadKl(ahead)}">⚠ ${ahead.drift?`Drift naar <b>${short(ahead.f)}</b> (${ahead.d.toFixed(1).replace('.',',')} km) · andere hoogte?`:`${ahead.d.toFixed(1).replace('.',',')} km: <b>${short(ahead.f)}</b>${clrBtn(ahead.f)?clrBtn(ahead.f,AIPINFO[ahead.f.ident].freq)/* frequentie in de knop: past op één regel (iPhone SE) */:ahead.clr&&AIPINFO[ahead.f.ident]?` · ${unitS(AIPINFO[ahead.f.ident].unit)} ${AIPINFO[ahead.f.ident].freq}`:''}`}</div>`:'')+
      
      (AT_EDGE?'<div class="ahead">Rand van het kaartgebied: draai om.</div>':'');
