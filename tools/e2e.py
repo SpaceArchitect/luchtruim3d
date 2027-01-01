@@ -5795,6 +5795,13 @@ async def d_speld_vrij(a):  # 1 jan (nakijken #186): in het beginbeeld lag de �
     ok(len(uit) <= 1, f'▼ ligt op een naam ({len(uit)} van 5 plekken): {uit}')
 EXTRA_DET.append(('de sonde bedekt geen naam', d_speld_vrij))
 
+async def d_sonde_taal(a):  # 1 jan: boven de Vliehors stond 'én klaring van aanvragen via Dutch MIL Info', verder 'Zweefvliegveld Texel/Texel' en 'verboden als het actief is, Geen NOTAM bekend'. Oorzaak: teksten worden uit stukken geplakt en niemand las ze samen. Klasse: elke laag boven elke 12 km van Nederland, op drie tijden, zonder kromme overgang.
+    r = await a.ev("""async()=>{const v=window.__vfr,G=await import('app/gebied'),o={},R=[[/ van aanvragen/,'van aanvragen'],[/, Geen /,'hoofdletter na komma'],[/undefined|null|NaN/,'leeg'],[/(^|[^.])\\.\\.(?!\\.)|,,| ,|· ·|·\\s*$/,'leestekens'],[/\\b([a-zà-ÿ]{3,}) \\1\\b/,'dubbel woord']];let n=0;
+      for(const t of ['wkday','weekend','now']){v.TIMEMODE=t;v.applyTime();for(let x=-130;x<=140;x+=12)for(let y=-160;y<=170;y+=12){if(!v.inNL(x,y))continue;for(const l of G.lagenVan(v.featsAt(x,y),9500)){n++;for(const q of G.laagDoe(l)){const s=(q[2]+(q[3]||'')).replace(/<[^>]+>/g,'');for(const [k,w] of R)if(k.test(s))o[w+': '+s]=1;}}}}
+      return {n,o:Object.keys(o).slice(0,8),hg:v.HG.filter(h=>/^(.+)\\/\\1$/.test(h.nm)).map(h=>h.nm)}}""")
+    ok(r['n'] > 300, f'te weinig lagen bekeken: {r["n"]}'); ok(not r['o'], f'kromme tekst: {r["o"]}'); ok(not r['hg'], f'dubbele veldnaam: {r["hg"]}')
+EXTRA_DET.append(('teksten van de sonde lopen', d_sonde_taal))
+
 async def d_diepte_lin(a):  # #198 (c): proef ?diepte=lin, zonder logaritmische diepte (die laat de telefoon verborgen pixels toch uitrekenen). Klasse: iets verdwijnt achter de grond of knippert omdat de diepte te grof is. Zelfde uitzicht, laag en hoog, en hooguit 0,5% van de pixels anders.
     import base64
     async def beelden(q):
