@@ -50,6 +50,12 @@ ${KAAL?'  vec2 id=floor(p*28.0);c*=mix(1.0,0.9+0.16*lcH(id),near*fine);':`  /* #
     float b=q.x/0.062,i=floor(b),f=abs(fract(b)-0.5)*2.0,y=q.y/mix(0.07,0.16,lcH(vec2(i,h*9.0)))+lcH(vec2(i,4.7)),j=floor(y),t=lcH(vec2(i*1.7+h,j)),e=d*0.012;
     float dak=smoothstep(0.30-e,0.36+e,f)*(1.0-smoothstep(0.62-e,0.68+e,f))*smoothstep(0.04,0.09+e,fract(y))*step(0.12,t);vec3 g=mix(vec3(0.72,0.78,0.60),vec3(0.84,0.83,0.83),smoothstep(0.70,0.80,f));
     g=mix(g,h<0.55?mix(vec3(0.68,0.44,0.36),vec3(0.80,0.56,0.46),t):mix(vec3(0.50,0.50,0.54),vec3(0.66,0.64,0.65),t),dak);c=mix(c,g,v*0.85);}`}
+#elif LC==7
+  /* #107: kassen. De vlakken zijn echt (OpenStreetMap, data/kassen.txt) en de richting van het dak ook (langste gevel, in stappen van 22,5 graden in de roodwaarde); glasnokken, paden en tinten zijn rekenwerk per pixel. */
+  float an=(floor(c.r*8.0)+0.5)*0.3927,kt=c.g;vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*p;vec2 v=vec2(q.x/0.19,q.y/0.096),i=floor(v),f=fract(v);float t=lcH(i+1.7),e=d*0.0016;
+  c=mix(vec3(0.50,0.60,0.63),vec3(0.80,0.87,0.89),kt*0.7+t*0.3);c=mix(c,vec3(0.40,0.52,0.38),step(0.88,lcH(i+8.3))*0.45);/* hier en daar zie je het gewas erdoor */
+  float pad=min(min(f.x,1.0-f.x)*0.19,min(f.y,1.0-f.y)*0.096);c*=1.0-0.34*(1.0-smoothstep(0.002,0.005+e,pad))*min(1.0,0.006/(e+0.002));
+  float nok=1.0-smoothstep(0.0016,0.0055,e);if(nok>0.0){float n=fract(q.y/0.012);c*=mix(1.0,mix(0.86,1.14,step(0.5,n))*(1.0-0.25*(1.0-smoothstep(0.0,0.12,min(n,1.0-n)))),nok);}
 #endif
   return c;}`;
 /* #158 (Christian 22 dec, A55: bomen verschijnen en verdwijnen). Oorzaak: de lagen (dichtbij, ver, horizon) stonden op eigen plekken en wisselden op afstand van een punt bij het toestel, dus ook vlak voor de camera.
