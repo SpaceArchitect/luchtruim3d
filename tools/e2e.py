@@ -6071,6 +6071,22 @@ async def d_laag_groter(a):  # 1 jan (gebruiker, via Chris: 'objecten zijn wat k
         ok(r['pomp'] < .03, f'{kist}: de maat springt of pompt: {r}'); print('    laag groter', kist, {k: (round(q['d'], 2) if isinstance(q, dict) else round(q, 4)) for k, q in r.items()})
 EXTRA_DET.append(('laag bij de grond zijn huizen en bomen groter naast het toestel (Chris 1 jan)', d_laag_groter))
 
+async def d_heli_start(a):  # 1 jan (Christian, telefoontest): (1) de helikoptermissie begon met een drift naar links. Oorzaak: bij de start kreeg alleen de neus de echte koers, de vliegrichting (trk) niet; (2) 'TMZ boven je' bij neus omhoog zonder te stijgen.
+    # Oorzaak: de vooruitblik omhoog en omlaag keek naar de pijltoetsen; bij de helikopter zijn dat de stick. Klassen: elke plek waar een vlucht begint (missies, vrij, opnieuw, eerste vlucht), zonder invoer recht vooruit; neus op en neer is nooit stijgen, de hendel wel, en bij de motor de pijl ook.
+    await a.hit('#modal [data-ac=heli]'); await a.pg.wait_for_function("()=>window.__vfr.MODE==='fly'&&!/wordt gemaakt/.test(window.__vfr.NOTICE)", timeout=90000); await a.settle(); await a.frames(3)
+    r = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,uit=[],W0=v.WIND;let n=0;v.setTempo(0);
+      const kijk=nm=>{n++;v.WIND=null;v.GOAL=null;v.TASK='';v.NOTICE='';const x=P.x,y=P.n,h=P.hdg*Math.PI/180;for(let i=0;i<150;i++){v.PAUSED=false;v.sim(1/30);v.NOTICE=''}const dx=P.x-x,dn=P.n-y,zij=Math.abs(dx*Math.cos(h)-dn*Math.sin(h))*1000,voor=(dx*Math.sin(h)+dn*Math.cos(h))*1000;if(zij>20||voor<50)uit.push([nm,Math.round(zij),Math.round(voor)])};
+      for(const m of v.MISSIONS.filter(m=>m.ac==='heli'))for(const k of [0,1]){P.trk=(P.trk+137)%360;localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(x=>x.ac==='heli'&&x.id!==m.id).map(x=>x.id)));v.newTask();if(!v.MISSION||v.MISSION.id!==m.id)uit.push(m.id+' niet gekozen');kijk(m.id+k)}localStorage.removeItem('l3d_missies');
+      v.setRelax(true);for(let i=0;i<4;i++){P.trk=(P.trk+97)%360;v.newTask();kijk('vrij'+i)}v.setRelax(false);v.WIND=W0;return {n,uit}}""")
+    ok(r['n'] >= 10 and not r['uit'], f"helikopter schuift bij de start opzij [naam, m opzij, m vooruit]: {r}")
+    r = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,[x,n]=v.proj(5.62,52.02),o={};v.SIM_HOLD=true;v.setRelax(false);v.GOAL=null;v.TASK='';v.WIND=null;
+      for(const [nm,stick,coll] of [['neus op',-1,0],['neus neer',1,0],['stijgen',0,.9],['dalen',0,-.9]]){const alt=nm==='dalen'?1400:1100;v.WARNED.clear();v.SEEN&&v.SEEN.clear();Object.assign(P,{x,n,alt,hdg:90,trk:90,vs:0,u:60,coll,bank:0,pitch:0});v.NOTICE='';const S=new Set();
+        for(let i=0;i<(coll?240:900);i++){v.keys.tu=stick<0;v.keys.td=stick>0;v.TAX.p=-stick;v.PAUSED=false;v.sim(1/30);P.x=x;P.n=n;v.hudTick();for(const t of [v.V_HINT,v.NOTICE])for(const q of String(t||'').match(/(Boven|Onder) je/g)||[])S.add(q);v.NOTICE=''}
+        v.keys.tu=v.keys.td=false;v.TAX.p=0;P.coll=0;o[nm]=[[...S],Math.round(P.alt-alt)]}v.SIM_HOLD=false;return o}""")
+    ok(not r['neus op'][0] and not r['neus neer'][0], f'neus op of neer telt als stijgen of dalen: {r}')
+    ok('Boven je' in r['stijgen'][0] and r['stijgen'][1] > 50, f'hendel omhoog onder een TMZ: geen melding: {r}'); print('    helikopter', r)
+EXTRA_DET.append(('helikopter: recht weg bij de start, en neus op is niet stijgen (Chris 1 jan)', d_heli_start))
+
 async def d_bomen_in_beeld(a):  # #198 (Christian 30 dec: 'komt het door de bomen?'): alle vier de bomenlagen gingen altijd helemaal door de GPU (42% van alle driehoeken), staand ruim vier vijfde daarvan buiten beeld.
     # Klassen: (1) wat overgeslagen wordt, stond echt niet in beeld: hetzelfde beeld met en zonder overslaan, op de pixel, in alle standen (koers, hoogte, dichtbij, rondkijken, kaart, heuvels, bolling); (2) het scheelt echt; (3) het opwarmen tekent wel alles.
     await a.fly('motor'); await gate_off(a)
@@ -7284,10 +7300,10 @@ async def d_ac_models(a):  # #28 (Christian 5 dec: variant A voor zweef, motor e
             if(o.isMesh){mesh++;tri+=(g.index?g.index.count:P.count)/3;if(g.attributes.color){vc++;const C=g.attributes.color.array;
               for(let i=0;i<C.length;i+=3){const R=C[i],G=C[i+1],B=C[i+2];if(R>.2&&B<.03*R&&G>.12*R&&G<.6*R)acc++;/* lineaire kleuren: dagglo-oranje (B≈0), niet het rode navigatielicht (B≈G) */}}}});
           const H=m.getObjectByName('sombrero'),hv=H&&H.visible;if(H)H.visible=false;m.visible=true;r.render(v.scene,v.camera);const c1=r.info.render.calls;m.visible=false;r.render(v.scene,v.camera);const c0=r.info.render.calls;m.visible=true;if(H)H.visible=hv;
-          m.updateMatrixWorld(true);const q=m.quaternion.clone(),p=m.position.clone();m.quaternion.identity();m.position.set(0,0,0);m.updateMatrixWorld(true);
+          m.updateMatrixWorld(true);const q=m.quaternion.clone(),p=m.position.clone();const sc=m.scale.x;m.scale.setScalar(1);/* modeleenheden: laag bij de grond staat het toestel kleiner (d_laag_groter) */m.quaternion.identity();m.position.set(0,0,0);m.updateMatrixWorld(true);
           const b=new T.Box3();m.traverse(o=>{if(o.isMesh&&o.name!=='sombrero'){o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
           let z0=1e9,z1=-1e9;const V=new T.Vector3();m.traverse(o=>{if(!o.isMesh||o.name==='sombrero')return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){V.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);const ax=Math.abs(V.x);if(ax>=.4&&ax<=.65){z0=Math.min(z0,V.z);z1=Math.max(z1,V.z);}}});
-          m.quaternion.copy(q);m.position.copy(p);m.updateMatrixWorld(true);
+          m.scale.setScalar(sc);m.quaternion.copy(q);m.position.copy(p);m.updateMatrixWorld(true);
           return {tri:Math.round(tri),nan,vc,mesh,acc,dc:c1-c0,w:b.max.x-b.min.x,cg:z1>z0?+((0-z0)/(z1-z0)).toFixed(2):null}}""")
         lo, hi = SIZE[ac]
         if r['nan']: bad.append(f"{ac}: {r['nan']} NaN-coördinaten")
@@ -8060,9 +8076,10 @@ EXTRA_DET.append(('UX-rest 30 dec: route-uitslag, tikvenster, klaringsknop, sond
 
 async def d_heli(a):  # #201 (Christian 30 dec: 'beweegt realistisch', geen Hover-knop). Klassen: (1) stick = snelheid, geleidelijk, los = houdt vaart, terug = tot precies stilhangen; (2) stilhangend draaien om de as, in vaart een bocht die eerst doorschuift;
     # (3) hendel = hoogte, blijft staan, midden houdt hoogte vast, loopt uit; (4) grond: pijl tilt hem niet op, hendel wel, landen zet alles stil; (5) kantelen en toetsen doen hetzelfde als de knoppen; (6) hendel niet over andere knoppen en groot genoeg; (7) andere toestellen merken er niets van.
-    # (8) tot Christians akkoord alleen met ?heli=stick; zonder vliegt hij als voorheen
-    await a.hit('#modal [data-ac=heli]'); await a.pg.wait_for_function("()=>window.__vfr.MODE==='fly'&&!/wordt gemaakt/.test(window.__vfr.NOTICE)", timeout=90000); await a.settle(); await a.frames(3); ok(not await a.visible('#coll'), 'hendel ook zonder ?heli=stick')
-    u = a.pg.url.split('#')[0]; await a.pg.goto(u + ('&' if '?' in u else '?') + 'heli=stick'); await a.wait(1800); await a.frames(3)
+    # (8) standaard sinds Christians akkoord (1 jan: 'acceptabel'); met ?heli=knoppen vliegt hij als voorheen
+    u = a.pg.url.split('#')[0]; await a.pg.goto(u + ('&' if '?' in u else '?') + 'heli=knoppen'); await a.wait(1800); await a.frames(3)
+    await a.hit('#modal [data-ac=heli]'); await a.pg.wait_for_function("()=>window.__vfr.MODE==='fly'&&!/wordt gemaakt/.test(window.__vfr.NOTICE)", timeout=90000); await a.settle(); await a.frames(3); ok(not await a.visible('#coll'), 'hendel ook met ?heli=knoppen')
+    await a.pg.goto(u); await a.wait(1800); await a.frames(3)
     await a.hit('#modal [data-ac=heli]'); await a.pg.wait_for_function("()=>window.__vfr.MODE==='fly'&&!/wordt gemaakt/.test(window.__vfr.NOTICE)", timeout=90000); await a.settle(); await a.frames(3)
     await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.NOTICE='';v.PAUSED=false;v.RELAX||v.setRelax(true);v.setTempo(0)}")
     VL = """([toets,sec,nul])=>{const v=window.__vfr,P=v.PLANE;if(nul)Object.assign(P,nul);for(const k in v.keys)v.keys[k]=false;for(const t of toets)v.keys[t]=true;const r=[];for(let i=0;i<sec*30;i++){v.sim(1/30);if(i%15===14)r.push([P.u,P.hdg,P.trk,P.alt,P.x,P.n,P.bank,P.pitch])}for(const t of toets)v.keys[t]=false;return r}"""
