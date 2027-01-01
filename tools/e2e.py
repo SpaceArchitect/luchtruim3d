@@ -5966,6 +5966,42 @@ async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekd
         ok(('data verlopen op' in r['voet']) == oud and ('verlopen' in r['rb']) == oud and r['past'] and 'Alleen voor educatie' in r['voet'], f'AIRAC {"voorbij" if oud else "nog geldig"}: {r}')
     await a.shot('airac_oud')
 EXTRA_DET.append(('andere dag, andere hoogte, verlopen AIRAC (#197)', d_andere_datum))
+async def d_tijden_utc(a):  # #202 (Christian 30 dec: 'reken in UTC, toon in Nederlandse tijd'). Klassen: (1) elk vast schema klopt op de minuut in winter, zomer en rond de klokwissel, tegen een eigen berekening in UTC;
+    # (2) geven winter en zomer straks een andere Nederlandse tijd, dan rekent de app per seizoen; (3) de tekst toont Nederlandse tijd; (4) er sluipt geen vaste Nederlandse tijd terug in de code; (5) een onleesbare tijd is een fout, nooit stil 'niet actief'.
+    if a.form != 'desk': return
+    from datetime import datetime, timedelta, timezone; from zoneinfo import ZoneInfo
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); NL = ZoneInfo('Europe/Amsterdam'); M = lambda d, h: d * 1440 + h // 100 * 60 + h % 100
+    dag = lambda d1, d2, x, y: [(M(d, x), M(d, y)) for d in range(d1, d2 + 1)]
+    # met de hand uit de AIP: weekminuten in UTC in de winter; in de zomer alles een uur eerder
+    W = {'eh': dag(0, 6, 600, 2300), 'mil': dag(0, 4, 700, 1545), 'bk': dag(0, 6, 500, 2300), 'nacht': [(M(d, 2200), M(d + 1, 530)) for d in range(7)], 'tmz': dag(0, 4, 800, 1600), 'wkE': [(M(4, 1600), M(6, 2300))], 'malden': [(M(4, 1600), M(7, 800))],
+         'supD': dag(0, 6, 1700, 2100), 'supE': [(M(4, 1600), M(6, 2300))], 'm': dag(0, 3, 700, 2300) + dag(4, 4, 700, 1600), 'w': dag(0, 4, 700, 1600), 's': [(M(6, 2300), M(10, 2300))]}
+    def aan(k, u):
+        m = u.weekday() * 1440 + u.hour * 60 + u.minute + int(u.astimezone(NL).utcoffset().total_seconds() // 60) - 60
+        return any(x <= q < y for x, y in W[k] for q in (m, m + 10080, m - 10080))
+    T = set()
+    Wi, Zo = (530, 600, 700, 800, 1545, 1600, 1700, 2100, 2200, 2300), (430, 500, 600, 700, 1445, 1500, 1600, 2000, 2100, 2200)  # de grenzen uit de AIP, winter en zomer; telkens de minuut ervoor en erop
+    for ma, dagen, uren in ((datetime(2027, 1, 11), (0, 4, 6), Wi), (datetime(2026, 7, 6), (0, 4, 6), Zo), (datetime(2028, 3, 24), (0,), Wi), (datetime(2028, 3, 26), (0, 1), Zo), (datetime(2026, 10, 23), (0,), Zo), (datetime(2026, 10, 25), (0, 1), Wi)):  # ook de klokwissels van 26 mrt 2028 (in 2027 valt die met Pasen samen: HOL) en 25 okt 2026
+        for d in dagen:
+            for h in uren:
+                for e in (-1, 0): T.add((ma + timedelta(days=d, hours=h // 100, minutes=h % 100 + e)).replace(tzinfo=timezone.utc))
+    fout = []
+    for u in sorted(T):
+        await a.pg.clock.set_fixed_time(u)
+        r = await a.ev("""()=>{const v=window.__vfr;v.TIMEMODE='now';const t=v.localTime(),o={};for(const k in v.AIP_TIJD)o[k]=v.inTijd(k,t);o._m=v.rNu('EHR4',t);o._w=v.rNu('EHR65',t);o._s=v.rNu('EHSUP28',t);o._wkE=v.tmaWk(t);o._nacht=v.milNight(t);o._klas=v.sup0322Cls('EHMCEDU',t);return o}""")
+        for k in W:
+            if r.get(k) != aan(k, u): fout.append(f'{u:%a %d %b %H:%M} UTC {k}: app {r.get(k)}, AIP {aan(k, u)}')
+        for k in ('m', 'w', 's', 'wkE', 'nacht'):
+            if r['_' + k] != aan(k, u): fout.append(f'{u:%a %d %b %H:%M} UTC _{k}: app {r["_" + k]}')
+        if r['_klas'] != ('D' if aan('supD', u) or not aan('supE', u) else 'E'): fout.append(f'{u:%a %d %b %H:%M} UTC klasse {r["_klas"]}')
+    ok(set(r) - {x for x in r if x[0] == '_'} == set(W), f'schema zonder toets: {set(r) ^ set(W)}'); ok(not fout, f'vaste tijden ({len(fout)}x fout): {fout[:6]}')
+    for iso, lo in (('2027-01-12T07:59:00Z', 1500), ('2027-01-12T08:00:00Z', 1200), ('2026-07-07T07:00:00Z', 1200), ('2026-07-07T15:00:00Z', 1500)):  # en de app gebruikt ze ook echt
+        await a.pg.clock.set_fixed_time(iso); q = await a.ev("()=>{const v=window.__vfr;v.TIMEMODE='now';v.applyTime();return v.LAYERS.find(f=>f.ident==='EHGGTMZ').lo}"); ok(q == lo, f'TMZ Eelde om {iso}: {q} ft, AIP {lo}')
+    await a.pg.clock.set_fixed_time('2027-05-05T10:00:00Z'); r = await a.ev("()=>{const v=window.__vfr,t=v.localTime();return [t.hol,v.inTijd('tmz',t),v.inTijd('mil',t),v.inTijd('wkE',t),v.inTijd('malden',t),v.inTijd('m',t)]}"); ok(r[0] and r[1:] == [False, False, True, True, True], f'Bevrijdingsdag (woensdag, HOL): {r}')
+    r = await a.ev("""()=>{const v=window.__vfr,g='MON-FRI 0800-1600 (MON-FRI 0600-1800)',q=[60,120].map(z=>v.weekTxt(g,z));let e='';try{v.weekIn('MON TILL FRI 0800-1600',{dow:2,min:600});}catch(x){e=x.message;}return {q,m:v.weekTxt(v.AIP_TIJD.m),e,mem:v.warnText(v.LAYERS.find(f=>f.ident==='EHTSA16A'))}}""")
+    ok(r['q'] == ['ma–vr 09:00–17:00', 'ma–vr 08:00–20:00'], f'zomer en winter verschillend: {r["q"]}'); ok(r['m'] == 'ma–do 08:00–24:00 en vr 08:00–17:00', f'Nederlandse tekst: {r["m"]}'); ok('niet te lezen' in r['e'], 'onleesbare tijd gaf geen fout'); ok('4 mei van 18:55 tot 21:30' in r['mem'], f'herdenking: {r["mem"][:200]}')
+    vast = [f'{n}: {m}' for n in ('js/aip.js', 'js/regels.js', 'js/gebied.js', 'js/sonde.js', 'index.html') for m in re.findall(r'\bt\.min ?[<>]=? ?\d[\d*+]*', open(os.path.join(ROOT, n), encoding='utf-8').read())]
+    ok(not vast, f'vaste Nederlandse tijd in de code; zet hem in UTC in AIP_TIJD: {vast[:5]}')
+EXTRA_DET.append(('vaste tijden rekenen in UTC (#202)', d_tijden_utc))
 
 async def d_scherm_route(a):  # #176, routeplanner. Klassen: (1) een scherm plant met zijn eigen snelheid en TMZ-ondergrens; (2) die grenzen lekken niet: ander toestel of planner dicht = de gewone; (3) buiten de UDP mag geen van beide; (4) TMZ zonder transponder = wegblijven, TMZ Schiphol Area = vrijgesteld;
     # (5) 'Vorige route', een deellink en het onthouden toestel kennen het scherm; (6) wie vliegt, houdt zijn eigen toestel.

@@ -43,3 +43,16 @@ export function hrsSched(txt,off=utcOffsetMin()){const zo=off>=120,ck=(zo?'z':'w
 export function hrsActive(inf,t){if(!inf||!inf.hrsTxt||!/^AIP:/.test(inf.hrsTxt))return undefined;const sc=hrsSched(inf.hrsTxt,utcOffsetMin(t));if(!sc)return undefined;
   const wk=t.dow>=1&&t.dow<=5&&!t.hol;if(!(wk?sc.wk:t.dow===6?t.hol?[...sc.sa,...sc.su]/* za én feestdag: de AIP zegt niet welke voorgaat → allebei */:sc.sa:sc.su).some(([a,b])=>t.min>=a&&t.min<b))return false;
   const u=/\b(during|outside) UDP\b/.exec(inf.hrsTxt);return !u||udpNow(t).inUdp===(u[1]==='during');}
+/* #202 (Christian 30 dec: 'reken in UTC, toon in Nederlandse tijd'): weekschema's zoals ze in de AIP staan, dus in UTC met de zomertijden tussen haakjes: 'MON-THU 0700-2300 (MON-THU 0600-2200); FRI 0700-1600 (FRI 0600-1500)',
+   'FRI 1600 (1500) - SUN 2300 (2200), HOL H24', '2200-0530 (2100-0430)', 'MON-FRI 0800-1600 (MON-FRI 0700-1500), EXC HOL'. Uitkomst: stukken in minuten vanaf maandag 00:00 Nederlandse tijd. Onleesbaar = fout, nooit stil 'niet actief'. */
+const WD=['MON','TUE','WED','THU','FRI','SAT','SUN'],WEEK=10080,um=s=>+s.slice(0,2)*60+ +s.slice(2),totM=s=>um(s)+(/59$/.test(s)?1:0)/* '2359' en '2259' zijn de laatste minuut */,WS_CACHE=new Map();
+export function weekSched(txt,off=utcOffsetMin()){const zo=off>=120,ck=off+txt;if(WS_CACHE.has(ck))return WS_CACHE.get(ck);const iv=[],dl=[];
+  for(const c of txt.replace(/,?\s*(?:EXC HOL|excluding HOL|(?:and )?HOL H24)/g,'').split(';').map(x=>x.trim())){
+    let m=/^([A-Z]{3}) (\d{4})(?: \((\d{4})\))? ?- ?([A-Z]{3}) (\d{4})(?: \((\d{4})\))?$/.exec(c);
+    if(m){const a=WD.indexOf(m[1])*1440+um(zo&&m[3]||m[2])+off;let b=WD.indexOf(m[4])*1440+totM(zo&&m[6]||m[5])+off;if(b<=a)b+=WEEK;iv.push([a,b]);continue;}
+    m=/^(?:([A-Z]{3})(?:-([A-Z]{3}))? )?(\d{4})-(\d{4})(?: \((?:[A-Z]{3}(?:-[A-Z]{3})? )?(\d{4})-(\d{4})\))?$/.exec(c);if(!m)throw Error('AIP-tijd niet te lezen: '+c);
+    const d1=m[1]?WD.indexOf(m[1]):0,d2=m[1]?WD.indexOf(m[2]||m[1]):6,a=um(zo&&m[5]||m[3])+off;let b=totM(zo&&m[6]||m[4])+off;if(b<=a)b+=1440;dl.push([d1,d2,a,b]);for(let d=d1;d<=d2;d++)iv.push([d*1440+a,d*1440+b]);}
+  const r={iv,dl,ex:/EXC HOL|excluding HOL/.test(txt),hol:/HOL H24/.test(txt)};WS_CACHE.set(ck,r);return r;}
+export function weekIn(txt,t=localTime()){const s=weekSched(txt,utcOffsetMin(t)),m=((t.dow??1)+6)%7*1440+t.min;if(t.hol&&(s.ex||s.hol))return s.hol;return s.iv.some(([a,b])=>m>=a&&m<b||m+WEEK>=a&&m+WEEK<b||m-WEEK>=a&&m-WEEK<b);}
+/* 'ma–do 08:00–24:00 en vr 08:00–17:00' */
+export const weekTxt=(txt,off)=>weekSched(txt,off).dl.map(([a,b,x,y])=>`${a===0&&b===6?'':DAYS[(a+1)%7]+(a===b?'':'–'+DAYS[(b+1)%7])+' '}${hm(x)}–${y===1440?'24:00':hm(y)}`).join(' en ');

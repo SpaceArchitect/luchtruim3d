@@ -1,5 +1,13 @@
 /* AIP-gegevens per luchtruim (#54): uitzonderingen, eenheid en frequentie, tijdafhankelijke klassen en grenzen. De AIP van LVNL is leidend; tools/aip_check.py toetst dit bestand bij elke AIRAC. */
-import {hrsActive} from 'app/tijd';
+import {hrsActive,weekIn} from 'app/tijd';
+
+/* #202 (Christian 30 dec): vaste tijden letterlijk zoals in de AIP: UTC, zomertijd tussen haakjes. Alleen hier; de rest van de app vraagt inTijd(sleutel,t). tools/aip_check.py zoekt elke regel terug in de eAIP.
+   eh = Eindhoven CTR/TMA (ENR 2.1) · mil = Volkel en Gilze-Rijen (ENR 2.1) · bk = Maastricht TMA (ENR 2.1) · nacht = Dutch MIL alleen op verzoek (ENR 2.1) · tmz = lage ondergrens van de TMZ's en TMZ G1 (ENR 2.2) ·
+   wkE = Nieuw Milligen TMA A en C1 klasse E t/m FL095 (ENR 2.1) · malden = ENR 5.5 · supD en supE = SUP 03/2022 · m, w en s = R- en D-gebieden (ENR 5.1, SUP 28/2026) */
+export const AIP_TIJD={eh:'0600-2300 (0500-2200)',mil:'MON-FRI 0700-1545 (MON-FRI 0600-1445), excluding HOL',bk:'0500-2300 (0400-2200)',nacht:'2200-0530 (2100-0430)',tmz:'MON-FRI 0800-1600 (MON-FRI 0700-1500), EXC HOL',
+  wkE:'FRI 1600 (1500) - SUN 2300 (2200), HOL H24',malden:'FRI 1600 (1500)-MON 0800 (0700), HOL H24',supD:'1700-2100 (1600-2000)',supE:'FRI 1600 (1500) - SUN 2300 (2200), HOL H24',
+  m:'MON-THU 0700-2300 (MON-THU 0600-2200); FRI 0700-1600 (FRI 0600-1500)',w:'MON-FRI 0700-1600 (MON-FRI 0600-1500)',s:'SUN 2300 (2200) - THU 2259 (2159)'};
+export const inTijd=(k,t)=>weekIn(AIP_TIJD[k],t);
 
 // Uitzonderingen: waar het tweede luchtruim ligt, geldt het eerste niet.
 export const EXCL={/* 25 dec: ENR 2.1 sluit bij TMA D ook CTA East 1 en Schiphol TMA 3–5 uit, bij TMA B Schiphol 3–5 en Lelystad 3–5; boven FL095 won TMA D (klasse B) van CTA East 1 (klasse A) */EHMCD1B:['EHEH1','EHEH2','EHEH3','EHEH4','EHAMS2','EHAME1','EHAM3','EHAM4','EHAM5'],EHMCD1E:['EHEH1','EHEH2','EHEH3','EHEH4','EHAMS2','EHAME1','EHAM3','EHAM4','EHAM5'],EHMCBE:['EHAM3','EHAM4','EHAM5','EHLE3','EHLE4','EHLE5'],EHMCBD:['EHAM3','EHAM4','EHAM5','EHLE3','EHLE4','EHLE5'],
@@ -39,7 +47,7 @@ AIPINFO.EHMCC2DU={...AIPINFO.EHMCC2D};
 AIPINFO.EHMCEDU={...AIPINFO.EHMCED};/* #51: bovenste deel FL065–FL095 (SUP 03/2022) */
 /* AIP ENR 2.2 (AMDT 12-2026): TMZ-ondergrens 1200 ft AMSL op werkdagen 09–17 lokaal (0800–1600 UTC, zomer 0700–1500), anders deze waarde (ft; FL = ×100). Hang/para-uitzonderingen niet (geen toestel in de app). */
 /* ENR 2.1 (AMDT 13-2026): Nieuw Milligen TMA A en C1 'Classified E up to and including FL 095: FRI 1600 (1500) - SUN 2300 (2200), HOL H24' (UTC) = vr 17:00 t/m zo 24:00 lokaal en feestdagen. De grens tussen klasse E en B schuift dan van FL065 naar FL095. */
-export const TMA_WK={EHMCAE:'hi',EHMCAB:'lo',EHMCC1E:'hi',EHMCC1B:'lo'},tmaWk=t=>!!t.hol||t.dow===6||t.dow===0||(t.dow===5&&t.min>=17*60);
+export const TMA_WK={EHMCAE:'hi',EHMCAB:'lo',EHMCC1E:'hi',EHMCC1B:'lo'},tmaWk=t=>inTijd('wkE',t);
 /* #188 (issue 243): CTR's die een NOTAM opschort, met de hand overgenomen na lezen van de tekst. Geldt alleen zolang precies die NOTAM (nummer én tekst) in de opgehaalde lijst staat en nu geldt; ingetrokken of vervangen = de gewone CTR.
    Z0374/26 (gelezen 30 dec 2026): 'EHEH CTR SUSPENDED, AIRSPACE GND/A015 CLASS G, AIRSPACE A015/A030 CLASS C (EHEH TMA 1)', 1 feb 00:00 – 30 apr 2027 09:00 UTC. Over de RMZ zegt hij niets: die blijft in beeld als 'roep voor de zekerheid op'. */
 export const CTR_OPG={EHEH:{nr:'Z0374/26',tekst:/EHEH CTR SUSPENDED.*GND\/A015 CLASS G.*A015\/A030 CLASS C/s,lo:1500,cls:'C',naam:'EINDHOVEN TMA 1 (CTR opgeschort)',info:{unit:'Eindhoven Arrival (VFR oversteken)',freq:'132.530'}}};
@@ -57,14 +65,13 @@ export const LE_APP=['EHLE1T','EHLE2T','EHLE3','EHLE4','EHLE5'],LE_HRS='AIP: MON
 export const isInfo=u=>/\bInfo(rmation)?$/.test((u||'').replace(/\s*\(.*$/,'')),MIL_ATC='militaire verkeersleiding (Dutch MIL Info)',MIL_INFO={unit:'Dutch MIL Info',freq:'132.350'};
 /* TMA buiten de openingstijd van de naderingsverkeersleiding: de eenheid die ENR 2.1 dan voor VFR noemt (lokale tijd). Eindhoven: 132.350 'VFR traffic outside OPR HR Eindhoven APP'. Maastricht: Dutch MIL op 123.980.
    Eelde APP dicht → Eelde Tower, die ook dicht → Dutch MIL. Rotterdam APP dicht → Rotterdam Tower (H24). */
-export const TMA_SHUT={...Object.fromEntries(['EHEH1','EHEH2','EHEH3','EHEH4'].map(k=>[k,t=>t.min<7*60?MIL_INFO:null])),...Object.fromEntries(['EHBK11','EHBK12','EHBK13'].map(k=>[k,t=>t.min<6*60?{unit:'Dutch MIL',freq:'123.980'}:null])),
+export const TMA_SHUT={...Object.fromEntries(['EHEH1','EHEH2','EHEH3','EHEH4'].map(k=>[k,t=>inTijd('eh',t)?null:MIL_INFO])),...Object.fromEntries(['EHBK11','EHBK12','EHBK13'].map(k=>[k,t=>inTijd('bk',t)?null:{unit:'Dutch MIL',freq:'123.980'}])),
   EHGGT:(t,i)=>hrsActive(i,t)!==false?null:hrsActive(AIPINFO.EHGG,t)!==false?{unit:'Eelde Tower',freq:'118.705'}:{unit:'Dutch MIL',freq:'128.355'},...Object.fromEntries(['EHRD1','EHRD2','EHRD3'].map(k=>[k,(t,i)=>hrsActive(i,t)!==false?null:{unit:'Rotterdam Tower',freq:'118.205'}]))};
 /* ENR 2.1: Dutch MIL BTN 2200-0530 (2100-0430) UTC = 23:00–06:30 lokaal 'ATC service only AVBL on request. Contact Dutch MIL Info for ATC request (10 MIN PN)' */
-export const milNight=t=>t.min>=23*60||t.min<6*60+30;
+export const milNight=t=>inTijd('nacht',t);
 export const TMA_OPEN=Object.fromEntries(Object.keys(TMA_SHUT).filter(k=>AIPINFO[k]).map(k=>[k,{unit:AIPINFO[k].unit,freq:AIPINFO[k].freq}]));
 export const leOpen=t=>hrsActive({hrsTxt:LE_HRS},t)!==false;
 export const SUP0322_D={unit:'Lelystad Arrival',freq:'134.530'},SUP0322_E={unit:'Dutch MIL Info',freq:'132.350'};
 export const SUP0322={EHLE3:{d:SUP0322_D,e:SUP0322_E},EHLE4:{d:SUP0322_D,e:SUP0322_E},EHLE5:{d:SUP0322_D,e:SUP0322_E},EHMCBD:{d:SUP0322_D,e:SUP0322_E},
   EHMCC2D:{d:SUP0322_D,e:SUP0322_E},EHMCED:{d:SUP0322_D,e:SUP0322_E},EHMCC2DU:{d:SUP0322_D,e:SUP0322_E,up:true},EHMCEDU:{d:SUP0322_D,e:SUP0322_E,up:true}};
-export function sup0322Cls(id,t){const eve=t.min>=18*60&&t.min<22*60;if(eve)return 'D';if(!SUP0322[id].up)return 'E';
-  const wkend=t.hol||(t.dow===5&&t.min>=17*60)||t.dow===6||t.dow===0;return wkend?'E':'D';}
+export function sup0322Cls(id,t){if(inTijd('supD',t))return 'D';return !SUP0322[id].up||inTijd('supE',t)?'E':'D';}
