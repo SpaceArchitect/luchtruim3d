@@ -7,7 +7,7 @@ Alle bediening gaat via echte klikken/tikken (Playwright mouse/touchscreen/keybo
 nooit element.click(). Alleen de opzet van een scenario (positie, doel) gebeurt via window.__vfr.
 """
 import contextlib
-import asyncio, json, time, math, os, random, re, shutil, sys, tempfile, threading, http.server, functools, argparse
+import asyncio, datetime, glob, json, time, math, os, random, re, shutil, sys, tempfile, threading, http.server, functools, argparse
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -32,7 +32,7 @@ def serve():
                 self.send_response(204); self.end_headers(); return
             super().do_GET()
     if os.path.isdir(os.path.join(ROOT, 'easyvfr')): os.symlink(os.path.join(ROOT, 'easyvfr'), os.path.join(d, 'easyvfr'))  # #139: callbackpagina
-    for f in ('icons', 'manifest.webmanifest', 'js', 'over.html', 'robots.txt', 'sitemap.xml'):  # #37: app-icoon; #54: modules
+    for f in ('icons', 'manifest.webmanifest', 'js', 'over.html', 'robots.txt', 'sitemap.xml', 'sw.js'):  # #37: app-icoon; #54: modules
         if os.path.exists(os.path.join(ROOT, f)): os.symlink(os.path.join(ROOT, f), os.path.join(d, f))
     if os.path.isdir(VENDOR):  # #57: three.js uit vendor/ (de CDN-vervanging hierboven doet dan niets meer)
         try: os.symlink(VENDOR, os.path.join(d, 'vendor'))
@@ -6002,6 +6002,60 @@ async def d_tijden_utc(a):  # #202 (Christian 30 dec: 'reken in UTC, toon in Ned
     vast = [f'{n}: {m}' for n in ('js/aip.js', 'js/regels.js', 'js/gebied.js', 'js/sonde.js', 'index.html') for m in re.findall(r'\bt\.min ?[<>]=? ?\d[\d*+]*', open(os.path.join(ROOT, n), encoding='utf-8').read())]
     ok(not vast, f'vaste Nederlandse tijd in de code; zet hem in UTC in AIP_TIJD: {vast[:5]}')
 EXTRA_DET.append(('vaste tijden rekenen in UTC (#202)', d_tijden_utc))
+class NetServer:  # #215: een eigen server die echt uit kan en die een nieuwe versie kan uitrollen; context.set_offline raakt de service worker niet op elke browser
+    def __init__(s):
+        s.aan, s.extra, s.stuk, s.log, s.traag = True, {}, set(), [], 0
+        class H(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def do_GET(self):
+                pad = self.path.split('?')[0].lstrip('/') or 'index.html'; s.log.append(self.path)
+                if not s.aan: self.close_connection = True; self.connection.close(); return
+                if s.traag: time.sleep(s.traag)
+                if pad in s.stuk: self.send_error(503); return
+                if pad in s.extra:
+                    b = s.extra[pad].encode(); self.send_response(200); self.send_header('Content-Type', 'text/html' if pad.endswith('html') else 'text/plain'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
+                try: super().do_GET()
+                except (BrokenPipeError, ConnectionResetError): pass
+        s.srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); s.srv.handle_error = lambda *a: None
+        threading.Thread(target=s.srv.serve_forever, daemon=True).start(); s.url = f'http://127.0.0.1:{s.srv.server_address[1]}/'
+async def d_offline(a):  # #215 (Christian 31 dec: offline te gebruiken, 'alle kaarttegels mee bewaren, ook die nog niet bekeken zijn'). Klassen: (1) met internet altijd de nieuwste versie, ook als er een kopie is; (2) zonder internet start alles, ook tegels die je nooit zag;
+    # (3) de voetregel zegt offline, AIRAC en geen NOTAM's, en een verlopen AIRAC; (4) een halve of mislukte kopie telt nooit mee; (5) nooit een oud luchtruim bij een nieuwe pagina; (6) valt het net onderweg weg en komt het terug, dan klopt de voetregel; (7) de gewone test- en previewpagina krijgt geen worker.
+    if a.form == 'se': return  # WebKit zonder iOS: de worker zelf is daar niet betrouwbaar te testen; op een iPhone met de hand
+    await a.hit('#modal [data-ac=map]'); ok(not await a.ev("async()=>!!(navigator.serviceWorker&&(await navigator.serviceWorker.getRegistrations()).length)"), 'worker ook zonder ?sw=1')
+    N = NetServer(); pg = a.pg; U = N.url + 'index.html?e2e&t=wkday&sw=1'; KLAAR_JS = '()=>!!window.__vfr&&!!window.__vfr.OFFLINE'
+    async def open_(u=U): await pg.goto(u); await pg.wait_for_function(KLAAR_JS, timeout=60000)
+    voet = lambda: a.ev("()=>{const f=document.getElementById('foot');return {t:f.textContent,past:[...f.querySelectorAll('b')].every(b=>{const r=b.getBoundingClientRect();return r.left>=-.5&&r.right<=innerWidth+.5}),kopie:document.documentElement.dataset.kopie||''}}")
+    bewaar = lambda: a.ev('()=>window.__vfr.OFFLINE.zet(0)'); namen = lambda: a.ev('()=>caches.keys()')
+    async def dicht(u):  # de worker uit, zodat hij net als op een telefoon opnieuw moet starten
+        N.aan = False; await open_(u)
+    try:
+        await open_(); lagen = await a.ev('()=>window.__vfr.LAYERS.length'); N.stuk = {'data/osm-nl/nl-33.json'}; r = await bewaar(); ok('fout' in r and not await namen(), f'mislukte kopie blijft staan: {r} {await namen()}'); N.stuk = set()
+        r = await bewaar(); ok(r == 'bewaard', f'bewaren: {r}'); n = len(N.log); r = await bewaar(); ok(r == 'zelfde' and len(N.log) - n <= 2, f'tweede keer haalt weer alles op: {r}, {len(N.log) - n} verzoeken')
+        mis = await a.ev("async L=>{const c=await caches.open((await caches.keys())[0]),H=(await c.keys()).map(r=>new URL(r.url).pathname.slice(1));return L.filter(x=>!H.includes(x))}", ['index.html', 'over.html'] + [os.path.relpath(q, ROOT).replace(os.sep, '/') for p in ('data/*.txt', 'data/relief.png', 'data/osm-nl/*.json', 'js/*.js') for q in glob.glob(os.path.join(ROOT, *p.split('/'))) if not q.endswith(('.meta.json', 'MISSING.json'))])  # die twee zijn alleen voor de tools
+        ok(not mis, f'niet in de kopie: {mis}')
+        # (2) en (3): net weg
+        a.errs.clear(); await dicht(U); v = await voet(); van = await a.ev('()=>window.__vfr.AIRAC.fromS')
+        ok(v['kopie'] and "Offline, geen NOTAM's" in v['t'] and f'AIRAC {van}' in v['t'] and v['past'] and 'Alleen voor educatie' in v['t'], f'voetregel offline: {v}'); await a.shot('offline')
+        await a.hit('#modal [data-ac=map]'); r = await a.ev("async()=>{const v=window.__vfr,T=v.TILES.map(t=>t.id),uit=[];for(const id of T){const r=await fetch('data/osm-nl/'+id+'.json').catch(()=>null);if(!r||!r.ok)uit.push(id);}return {lagen:v.LAYERS.length,relief:!!v.TERR,uit,T}}")
+        zijn = {os.path.basename(q)[:-5] for q in glob.glob(os.path.join(ROOT, 'data', 'osm-nl', 'nl-??.json'))}
+        ok(r['lagen'] == lagen and r['relief'] and not zijn & set(r['uit']) and zijn <= set(r['T']), f'offline ontbreekt iets: {r}, met internet {lagen} lagen')
+        a.errs[:] = [x for x in a.errs if 'ERR_' not in x and 'Failed to load' not in x]  # zonder net hoort elk mislukt verzoek in de console
+        await pg.clock.set_fixed_time((await a.ev('()=>window.__vfr.AIRAC.eind') + 36e5) / 1000); await open_(); v = await voet(); ok('Offline' in v['t'] and 'verlopen op' in v['t'] and v['past'], f'verlopen en offline: {v}'); await a.shot('offline_verlopen')
+        await pg.clock.set_fixed_time(datetime.datetime.now(datetime.timezone.utc))
+        # (6) net terug zonder herladen
+        N.aan = True; await a.ev("()=>dispatchEvent(new Event('online'))"); await pg.wait_for_function("()=>!/Offline/.test(document.getElementById('foot').textContent)", timeout=8000)
+        # (1) en (5): een nieuwe versie online; de kopie is nog de oude
+        html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read(); N.extra = {'index.html': html.replace('<title>', '<title>NIEUW ')}
+        await open_(); ok((await pg.title()).startswith('NIEUW') and not (await voet())['kopie'], 'met internet toch de oude kopie')
+        N.stuk = {'data/airspace.txt'}; ok(await a.ev("async()=>{const r=await fetch('data/airspace.txt').catch(()=>null);return !r||!r.ok}"), 'oud luchtruim uit de kopie bij een nieuwe pagina'); N.stuk = set()
+        N.aan = False; ok(await a.ev("async()=>(await fetch('data/osm-nl/nl-02.json')).ok"), 'net weg onderweg: tegel niet uit de kopie'); await a.ev("()=>dispatchEvent(new Event('offline'))"); v = await voet(); ok('Offline' in v['t'], f'net weg onderweg: {v}')
+        N.aan = True; await open_(); r = await bewaar(); ok(r == 'bewaard' and len(await namen()) == 1, f'nieuwe versie bewaren: {r} {await namen()}'); await dicht(U); ok((await pg.title()).startswith('NIEUW'), 'kopie niet ververst')
+        # uitschakelen en storing bij de site (503)
+        N.aan = True; N.stuk = {'index.html'}; N.extra = {}; await open_(); ok((await voet())['kopie'], 'storing (503) bij de site: geen kopie'); N.stuk = set()
+        await open_(U.replace('sw=1', 'sw=0')); await pg.wait_for_function("async()=>!(await caches.keys()).length&&!(await navigator.serviceWorker.getRegistrations()).length", timeout=8000)
+        a.errs[:] = [x for x in a.errs if 'ERR_' not in x and 'Failed to load' not in x]
+    finally: N.aan = True; N.srv.shutdown()
+EXTRA_DET.append(('offline te gebruiken (#215)', d_offline))
 
 async def d_scherm_route(a):  # #176, routeplanner. Klassen: (1) een scherm plant met zijn eigen snelheid en TMZ-ondergrens; (2) die grenzen lekken niet: ander toestel of planner dicht = de gewone; (3) buiten de UDP mag geen van beide; (4) TMZ zonder transponder = wegblijven, TMZ Schiphol Area = vrijgesteld;
     # (5) 'Vorige route', een deellink en het onthouden toestel kennen het scherm; (6) wie vliegt, houdt zijn eigen toestel.

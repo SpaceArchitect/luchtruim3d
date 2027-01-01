@@ -59,7 +59,7 @@ function notamIngest(d){const by={},L=[],C=LAYERS.filter(f=>f.layer==='CTR'),had
     const uit=ntUitz(n.e),ids=(n.ids||[]).filter(i=>!uit.has(i)&&LAYERS.some(f=>f.ident===i));ntPlaats(n);
     if(ids.length)for(const i of ids)(by[i]=by[i]||[]).push(n);if(!ids.length||ntVorm(n.e))L.push(n);}
   NOTAM.by=by;NOTAM.list=L;NOTAM.opg=d.opgehaald;NOTAM.st=Date.now()-new Date(d.opgehaald)>864e5||isNaN(new Date(d.opgehaald))?'oud':'ok';notamBuild();if(had||C.some(f=>f.ntN.length))app.applyTime();if(typeof aupMark==='function'&&AUP.st==='ok')aupMark();}
-function notamLoad(){if(!NOTAM.on||NOTAM.src==='easyvfr')return;fetch(NOTAM_URL,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(notamIngest).catch(()=>{if(NOTAM.src!=='easyvfr')NOTAM.st='fout';}).then(ntRedraw);}
+function notamLoad(){if(!NOTAM.on||NOTAM.src==='easyvfr')return;fetch(NOTAM_URL,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(notamIngest).catch(()=>{if(NOTAM.src!=='easyvfr'&&!(NOTAM.st==='ok'&&Date.now()-new Date(NOTAM.opg)<864e5))NOTAM.st='fout';/* #215: valt het net onderweg weg, dan blijven de NOTAMs staan die er al waren, met hun ophaaltijd (ntStale zegt na 6 uur dat ze oud zijn) */}).then(ntRedraw);}
 /* 22 dec: een sonde die al open stond bleef 'NOTAMs worden opgehaald…' zeggen */
 function ntRedraw(){const I=$('info');if(app.MODE==='map'&&I.style.display==='block'&&(I.querySelector('.ntnote,.ntm')||I.textContent.includes('worden opgehaald')))app.showProbe();}/* alleen een sonde die nog open staat: anders sloot dit de rondleiding of quiz die er intussen overheen kwam (22 dec, d_notam_late) */
 const ntT=iso=>iso==='PERM'?'tot nader order':aupHm(iso);
