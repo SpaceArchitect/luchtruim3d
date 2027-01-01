@@ -23,10 +23,10 @@ float lcN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(lc
 float wijk(vec2 p){vec2 w=p+vec2(lcN(p*1.9),lcN(p*1.9+17.3))*0.35;return lcH(floor(w*1.7)+2.9);}
 uniform sampler2D uST;uniform vec4 uSA;uniform vec3 uSC;uniform vec2 uSP;uniform float uSF[9];
 /* #107: echte straten (js/straten.js): x = 1 midden op straat, 0 = 40 m of verder; y = hoeveel we hier weten (0 = blad niet geladen of te ver weg) */
-vec2 straat(vec2 p){if(uSC.z<=0.0)return vec2(0.0);vec2 k=p*uSA.xz+uSA.yw,m=k-uSC.xy;ivec2 b=ivec2(mod(floor(k),3.0));return vec2(texture(uST,k/3.0).r,step(0.0,min(min(m.x,3.0-m.x),min(m.y,3.0-m.y)))*uSF[b.y*3+b.x]*(1.0-smoothstep(0.65,1.0,length(k-uSP))));}
+vec2 straat(vec2 p){if(uSC.z<=0.0)return vec2(0.0);vec2 k=p*uSA.xz+uSA.yw,m=k-uSC.xy;float r=length(k-uSP);if(r>=1.0)return vec2(0.0);ivec2 b=ivec2(mod(floor(k),3.0));return vec2(texture(uST,k/3.0).r,step(0.0,min(min(m.x,3.0-m.x),min(m.y,3.0-m.y)))*uSF[b.y*3+b.x]*(1.0-smoothstep(0.65,1.0,r)));}
 uniform sampler2D uKT;uniform vec4 uKA;uniform vec3 uKC;uniform vec2 uKP;uniform float uKF[9];
 /* #100: echte percelen (js/percelen.js): rgb = tint (0,5 = gelijk), a = hoeveel perceel hier bekend is. Ze lopen naar de rand van de negen bladen toe over in de berekende kavels en een nieuw blad komt in een seconde op, dus je ziet nergens een blad verschijnen (Christian 1 jan) */
-vec4 perceel(vec2 p){if(uKC.z<=0.0)return vec4(0.0);vec2 k=p*uKA.xz+uKA.yw,m=k-uKC.xy;vec4 t=texture(uKT,k/3.0);float in3=step(0.0,min(min(m.x,3.0-m.x),min(m.y,3.0-m.y)));ivec2 b=ivec2(mod(floor(k),3.0));return vec4(t.rgb/max(t.a,0.01)*2.0,t.a*in3*uKF[b.y*3+b.x]*(1.0-smoothstep(0.65,1.0,length(k-uKP))));}
+vec4 perceel(vec2 p){if(uKC.z<=0.0)return vec4(0.0);vec2 k=p*uKA.xz+uKA.yw,m=k-uKC.xy;float r=length(k-uKP);if(r>=1.0)return vec4(0.0);/* buiten de negen bladen niets opzoeken: dat scheelt rekentijd */vec4 t=texture(uKT,k/3.0);float in3=step(0.0,min(min(m.x,3.0-m.x),min(m.y,3.0-m.y)));ivec2 b=ivec2(mod(floor(k),3.0));return vec4(t.rgb/max(t.a,0.01)*2.0,t.a*in3*uKF[b.y*3+b.x]*(1.0-smoothstep(0.65,1.0,r)));}
 vec3 lcDetail(vec3 c,vec2 xz,float d){float near=1.0-smoothstep(4.0,22.0,d),fine=1.0-smoothstep(1.5,7.0,d);vec2 p=vec2(xz.x,-xz.y);
 #if LC==1
   float n=lcN(p*22.0)*0.55+lcN(p*65.0)*0.45*fine+0.45*(1.0-fine);c*=vec3(0.74,0.8,0.74);c*=mix(1.0,mix(0.72,1.1,n),near);
@@ -54,7 +54,7 @@ ${KAAL?'':`  /* #107: verkaveling. Christian 8 dec wilde geen lappendeken van ge
     g=mix(g,kv.rgb,kv.a);c*=mix(vec3(0.91,0.94,0.83),g,v);}else c*=vec3(0.91,0.94,0.83);}`}
 #elif LC==5
 ${KAAL?'  vec2 id=floor(p*28.0);c*=mix(1.0,0.9+0.16*lcH(id),near*fine);':`  /* #107: bebouwing. De straten zijn echt (OpenStreetMap, js/straten.js); tuinen, daken en tinten ertussen zijn rekenwerk per pixel. Verder weg, of waar het blad er nog niet is, alleen de kleur van het geheel. */
-  c*=vec3(0.97,0.965,0.91);c*=mix(1.0,0.93+0.14*lcN(p*9.0),1.0-smoothstep(6.0,20.0,d));vec2 s=straat(p);float v=s.y*(1.0-smoothstep(8.0,18.0,d));if(v>0.0){float m=(1.0-s.x)*40.0,e=1.5+d*0.9,t=lcH(floor(p*vec2(62.0,71.0))),n=lcN(p*30.0);
+  c*=vec3(0.97,0.965,0.91);c*=mix(1.0,0.93+0.14*lcN(p*9.0),1.0-smoothstep(6.0,20.0,d));float v=1.0-smoothstep(8.0,18.0,d);vec2 s=v>0.0?straat(p):vec2(0.0);v*=s.y;if(v>0.0){float m=(1.0-s.x)*40.0,e=1.5+d*0.9,t=lcH(floor(p*vec2(62.0,71.0))),n=lcN(p*30.0);
     vec3 g=mix(vec3(0.60,0.67,0.50),vec3(0.72,0.73,0.61),n);/* tuinen en plantsoen */
     vec3 dk=wijk(p)<0.55?mix(vec3(0.62,0.42,0.35),vec3(0.76,0.55,0.46),t):mix(vec3(0.49,0.49,0.52),vec3(0.64,0.62,0.63),t);g=mix(g,dk,smoothstep(8.0-e,10.0+e,m)*(1.0-smoothstep(24.0-e,27.0+e,m))*mix(mix(0.35,0.9,step(0.3,t)),0.72,smoothstep(1.5,6.0,d)));
     g=mix(g,vec3(0.86,0.85,0.84),(1.0-smoothstep(4.5,5.5+e,m))*min(1.0,8.0/(5.0+e)));c=mix(c,g,v*0.9);}`}

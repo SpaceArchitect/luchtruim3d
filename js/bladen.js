@@ -9,7 +9,7 @@ import {proj} from 'app/geo';
 export function maakBladen({renderer,plek,aan,basis,ext,maat,format=THREE.RGBAFormat,U,pak,toon}){
  const P=maat.px,K=maat.deel||1,PC={rt:new THREE.WebGLRenderTarget(P*3,P*3,{format,depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping}),slot:Array(9).fill(''),wacht:new Map(),rij:[],ij:null,geladen:0,bytes:0},
   [x0,n0]=proj(0,0),[x1,n1]=proj(1,1),sx=(x1-x0)*maat.dx,sn=(n1-n0)*maat.dy,md=i=>((i%3)+3)%3,KL=new THREE.Color(),vast=new Map();
- PC.rt.texture.anisotropy=2;U.A.value.set(1/sx,-x0/sx,1/sn,-n0/sn);
+ U.A.value.set(1/sx,-x0/sx,1/sn,-n0/sn);
  function teken(i,j,inh){const rt=PC.rt,oud=renderer.getRenderTarget(),a=renderer.getClearAlpha();renderer.getClearColor(KL);
   rt.viewport.set(md(i)*P,md(j)*P,P,P);rt.scissor.copy(rt.viewport);rt.scissorTest=true;const ac=renderer.autoClear;renderer.autoClear=false;renderer.setRenderTarget(rt);renderer.setClearColor(0,0);toon(inh);renderer.setRenderTarget(oud);renderer.autoClear=ac;renderer.setClearColor(KL,a);
   const s=md(j)*3+md(i);PC.slot[s]=i+'_'+j;U.F.value[s]=0;}
