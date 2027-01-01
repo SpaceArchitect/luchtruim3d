@@ -5820,23 +5820,27 @@ async def d_water_lucht(a):  # #107 (proef ?land=lucht): water en snelwegen zoal
     finally: await p.close()
 EXTRA_DET.append(('water zoals uit de lucht (#107, proef)', d_water_lucht))
 
-async def d_wolken(a):  # #107 (proef ?wolken=1): stapelwolkjes in de lucht. Klassen: (1) shader compileert niet; (2) je ziet ze niet, of de lucht wordt dicht wit; (3) ze komen vóór luchtruim of landschap te staan (dan verstoppen ze waar het om gaat); (4) ze kosten tekenwerk of geheugen extra; (5) zonder schakelaar verandert er iets.
+async def d_wolken(a):  # #107 (Christian 1 jan: 'leuk', en graag stapelwolken, maar niet in de weg van missies): hoge bewolking en stapelwolken. Klassen: (1) shader compileert niet; (2) je ziet ze niet, of de lucht wordt dicht wit; (3) ze komen vóór luchtruim of landschap te staan (dan verstoppen ze waar het om gaat); (4) ze kosten meer dan één tekenopdracht; (5) ?wolken=uit laat ze staan; (6) een stapelwolk staat vlak bij je toestel, alsof je ervoor moet uitwijken; (7) op de kaart dekken ze het land af.
     beeld = []; fout = []
-    for q in ('', '&wolken=1'):
+    for q in ('&wolken=uit', ''):
         p = await a.ctx.new_page(); p.on('pageerror', lambda e: fout.append(str(e)[:160])); p.on('console', lambda m: fout.append(m.text[:160]) if m.type == 'error' and 'hader' in m.text else None)
         try:
             await p.goto(a.pg.url.split('#')[0] + q); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000)
             beeld.append(await p.evaluate("""async()=>{const v=window.__vfr,R=v.renderer,gl=R.getContext();v.setMode('fly','motor');v.GOAL=null;v.MISSION=null;v.SIM_HOLD=true;v.PAUSED=true;const [x,n]=v.proj(5.3,51.85);Object.assign(v.PLANE,{x,n,alt:2500,hdg:250,bank:0,pitch:0});v.chase(0,true);
-              const L=v.scene.getObjectByName('lucht'),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,lees=()=>{const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b;};
-              await new Promise(r=>setTimeout(r,1500));const weg=[];v.scene.traverse(o=>{if(o!==v.scene&&o!==L&&(o.isMesh||o.isLine||o.isPoints||o.isSprite)&&o.visible){o.visible=false;weg.push(o)}});v.chase(0,true);R.render(v.scene,v.camera);const b=lees(),calls=R.info.render.calls;let wit=0,t=0,som=0;
+              const L=v.scene.getObjectByName('lucht'),T=v.scene.getObjectByName('stapelwolken'),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,lees=()=>{const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b;};
+              await new Promise(r=>setTimeout(r,1500));const weg=[];v.scene.traverse(o=>{if(o!==v.scene&&o!==L&&o!==T&&(o.isMesh||o.isLine||o.isPoints||o.isSprite)&&o.visible){o.visible=false;weg.push(o)}});v.chase(0,true);R.render(v.scene,v.camera);const b=lees(),calls=R.info.render.calls;let wit=0,t=0,som=0;
               for(let y=Math.floor(H*.75);y<H;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4;t++;som+=b[i+2];if(Math.min(b[i],b[i+1],b[i+2])>205)wit++;}for(const o of weg)o.visible=true;
-              return {wit:wit/t,calls,src:/wolk\(/.test(L.material.fragmentShader),blok:L.material.depthWrite,ls:L.material.depthFunc===v.THREE.LessEqualDepth,vol:/gl_Position=vec4\(position\.xy,1\.0,1\.0\)/.test(L.material.vertexShader)}}"""))
+              const S=T?T.material:null;let dicht=0,ver=0;if(T){const tel=()=>{const P=new Uint8Array(W*H*4);R.render(v.scene,v.camera);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,P);return P},teken=(bron)=>{S.fragmentShader=bron;S.needsUpdate=true;T.visible=true;const p=tel();T.visible=false;const q=tel();let n=0;for(let i=0;i<p.length;i+=16)if(Math.abs(p[i]-q[i])+Math.abs(p[i+1]-q[i+1])+Math.abs(p[i+2]-q[i+2])>12)n++;return n},F=S.fragmentShader;const weg2=weg.filter(o=>o.visible);for(const o of weg2)o.visible=false;ver=teken(F);dicht=teken(F.replace('if(m<0.004)discard;','if(m<0.004||vS.z>10.0)discard;'));S.fragmentShader=F;S.needsUpdate=true;T.visible=true;for(const o of weg2)o.visible=true;}
+              v.setMode('map');for(let i=0;i<3;i++)await new Promise(r=>requestAnimationFrame(r));const cv=S?S.uniforms.uCv.value[0]:0;
+              return {ver,dicht,cv,diep:S?/gl_Position\.z=gl_Position\.w/.test(S.vertexShader)&&!S.depthWrite:null,order:T?T.renderOrder:null,wit:wit/t,calls,src:/wolk\(/.test(L.material.fragmentShader),blok:L.material.depthWrite,ls:L.material.depthFunc===v.THREE.LessEqualDepth,vol:/gl_Position=vec4\(position\.xy,1\.0,1\.0\)/.test(L.material.vertexShader)}}"""))
         finally: await p.close()
     u, w = beeld
-    ok(not fout, f'fout of shader compileert niet: {fout[:2]}'); ok(not u['src'] and u['wit'] < .02, f'zonder schakelaar toch wolken: {u}')
-    ok(w['src'] and .03 < w['wit'] < .6, f'geen stapelwolkjes of een dichte lucht: {w["wit"]:.2f} van de lucht is wit'); ok(w['calls'] == u['calls'], f'wolken kosten extra tekenopdrachten: {u["calls"]} naar {w["calls"]}')
+    ok(not fout, f'fout of shader compileert niet: {fout[:2]}'); ok(not u['src'] and u['wit'] < .02, f'?wolken=uit laat wolken staan: {u}')
+    ok(w['src'] and .03 < w['wit'] < .6, f'geen stapelwolkjes of een dichte lucht: {w["wit"]:.2f} van de lucht is wit'); ok(w['calls'] <= u['calls'] + 1, f'wolken kosten meer dan één tekenopdracht: {u["calls"]} naar {w["calls"]}')
     ok(not w['blok'] and w['ls'] and w['vol'], 'de lucht met wolken staat niet meer helemaal achteraan')
-EXTRA_DET.append(('wolken staan achter het luchtruim (#107, proef)', d_wolken))
+    ok(u['ver'] == 0 and u['order'] is None and w['ver'] > 200, f'stapelwolken niet te zien of niet uit te zetten: {u["ver"]} / {w["ver"]}'); ok(w['dicht'] == 0, f'een stapelwolk binnen 10 km van het toestel: {w["dicht"]} beeldpunten')
+    ok(w['diep'], 'stapelwolken staan niet helemaal achteraan'); ok(w['cv'] == 0, 'op de kaart zijn de stapelwolken niet uit')
+EXTRA_DET.append(('wolken staan achter het luchtruim en nooit dichtbij (#107)', d_wolken))
 
 async def d_twee_regels(a):  # #214 (Christian 30 dec: 'deze manier van weergeven neemt extra ruimte in beslag'): geen kolom met kopjes. Klasse: elk Nederlands gebied, in de melding én het tikvenster: hooguit twee regels feiten, geen kopjes, geen 'vrij' of 'inactief', en wat onzeker is zegt wie het weet. Proef achter ?meld=kort; valt de keuze, dan haalt deze test de schakelaar weg.
     p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:120]))

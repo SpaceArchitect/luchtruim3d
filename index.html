@@ -386,7 +386,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/three.module.min.js","three/addons/":"./vendor/three-0.160.0/addons/",
 "app/geo":"./js/geo.js?v=96b6bdf3",
 "app/sterren":"./js/sterren.js?v=56348b3d",
-"app/hemel":"./js/hemel.js?v=f0f2feb1","app/scherpte":"./js/scherpte.js?v=a212161d",
+"app/hemel":"./js/hemel.js?v=66098ae9","app/scherpte":"./js/scherpte.js?v=a212161d",
 "app/tijd":"./js/tijd.js?v=e88c4569",
 "app/aip":"./js/aip.js?v=ad926895",
 "app/missies":"./js/missies.js?v=93172e86",
@@ -2237,7 +2237,7 @@ function warmAll(done){terrAll();hemelStad();try{forestTick(true);}catch(e){cons
 sombAttach();
 /* dag en nacht op de klok van de app (js/hemel.js). In de testsuite staat de zon vast op een zomermiddag, anders hangt een pixeltest van het uur af; d_hemel_* zetten hem los. */
 var HEMEL=maakHemel({scene,renderer,grond:TERR&&fineGround,rustig:()=>REDUCED||GATE.on})/* var: een tegel kan eerder klaar zijn dan deze regel */;function hemelStad(){HEMEL.stad(scene,m=>m.userData.lc===5);}window.__hemel=HEMEL;/* voor de tests */if(E2E)HEMEL.S.vast=Date.UTC(2026,5,21,12);
-function hemelTick(dt){HEMEL.tick(dt,moment(localTime().min,utcOffsetMin()),!LM_ON||HC/* Landschap op Rustig, of hoog contrast: altijd daglicht. Geen eigen knop (#177: hooguit 38) */);AB.u.abN.value=HEMEL.dim.visible?Math.min(1,(1-HEMEL.S.dim[1])/.6):0;const d=!!HEMEL.S.nacht&&HEMEL.dim.visible;if(d!==HEMEL.S.cls){HEMEL.S.cls=d;document.body.classList.toggle('avond',d);}}
+function hemelTick(dt){HEMEL.tick(dt,moment(localTime().min,utcOffsetMin()),!LM_ON||HC/* Landschap op Rustig, of hoog contrast: altijd daglicht. Geen eigen knop (#177: hooguit 38) */,EXAG);AB.u.abN.value=HEMEL.dim.visible?Math.min(1,(1-HEMEL.S.dim[1])/.6):0;const d=!!HEMEL.S.nacht&&HEMEL.dim.visible;if(d!==HEMEL.S.cls){HEMEL.S.cls=d;document.body.classList.toggle('avond',d);}}
 /* Laadscherm-poort: weg na 4 vloeiende frames (≤ max(70 ms, 1,6× het snelste frame), zodat het ook op trage apparaten en headless werkt), minstens GATE.min ms, uiterlijk 8 s. */
 var GATE={on:true,ok:0,t0:performance.now(),min:0,best:1e9,work:true};warmAll(()=>{GATE.work=false;GATE.ok=0;});
 /* 28 nov (Christian): één laadscherm per nieuwe missie; daarna nooit haperen (30 fps = harde eis). Zwaar werk (missie maken, startpunt, eerste vliegbeeld) gebeurt hieronder. */
