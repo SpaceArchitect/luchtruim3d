@@ -1,11 +1,13 @@
-/* #215 (Christian 31 dec): zonder internet verder. sw.js bewaart een kopie van de hele site (pagina, modules, luchtruim en alle kaarttegels, ±3 MB); dit deel zet hem klaar en zegt in de voetregel eerlijk wat je ziet:
-   offline, van welke AIRAC, en dat er geen NOTAMs zijn. Live gegevens komen nooit uit de kopie. maakOffline(app) geeft {voet, offline} terug. */
+/* #215 (Christian 31 dec): zonder internet verder. sw.js bewaart een kopie van de hele site (pagina, modules, luchtruim en alle kaarttegels, ±3 MB); dit deel zet hem klaar en zegt eerlijk wat je ziet:
+   offline, van welke AIRAC, en dat de NOTAMs ontbreken. Live gegevens komen nooit uit de kopie. maakOffline(app) geeft {voet, offline} terug. */
 export function maakOffline(app){
 const {AIRAC,NOTAM,laadLive}=app,KOPIE=document.documentElement.dataset.kopie||'';let NET=!KOPIE&&navigator.onLine!==false;
-/* de voetregel is altijd in beeld, in elke modus. #197: na 28 dagen geldt een nieuwe AIRAC; is onze data dan nog de oude, dan staat dat er ook */
-let WAS='';function voet(){const e=document.getElementById('ftAip');if(!e)return;document.getElementById('foot').classList.toggle('off',!NET);const nt=NOTAM.on&&NOTAM.st==='ok'?'':", geen NOTAM's";
-  const h=!NET?`<b>Offline${nt}</b> · ${AIRAC.oud?`<b>verlopen op ${AIRAC.toS}</b>`:`AIRAC ${AIRAC.fromS}`}`:AIRAC.oud?`<b>data verlopen op ${AIRAC.toS}</b><span class="fs">, check de AIP</span>`:'';
-  if(h!==WAS){if(!voet.van)voet.van=e.innerHTML;e.innerHTML=h||voet.van;WAS=h;}}
+/* Christian 1 jan: 'de onderste regel leest toch niemand', die is alleen voor de disclaimer. Panel van vier: (1) volle zin op het startscherm, (2) klein label op de kaart, (3) in de sonde, ook ingeklapt (js/sonde.js: nooit '✓ Vrij' zonder NOTAMs), (4) in de pauzemelding bij vrij vliegen.
+   Niets zweeft over knoppen, geen kruisje: het gaat pas weg als de NOTAMs er echt zijn. Niet 'geen NOTAMs', want dat leest als 'er zijn er geen'. #197: een verlopen AIRAC staat op dezelfde plekken, ook met internet */
+const mist=()=>!NET&&!(NOTAM.on&&NOTAM.st==='ok');
+let WAS=null;function voet(){const a=mist(),b=AIRAC.oud,k=a+'|'+b;if(k===WAS)return;WAS=k;const S=document.getElementById('offStart'),L=document.getElementById('offLbl');S.hidden=L.hidden=!a&&!b;
+  S.innerHTML=(a?"<b>Offline: actuele NOTAM's ontbreken.</b> ":'')+(b?`<b>Luchtruim verlopen op ${AIRAC.toS}:</b> check de AIP.`:`Luchtruim volgens AIRAC ${AIRAC.from}.`);
+  L.innerHTML=[a&&"⚠ Offline · NOTAM's ontbreken",b&&`⚠ Luchtruim verlopen op ${AIRAC.toS}`].filter(Boolean).join('<br>');}
 /* navigator.onLine zegt alleen dat er een netwerk is, niet of het werkt: vraag de site zelf ('net' gaat langs de kopie heen) */
 async function peil(){if(NET&&navigator.onLine!==false)return;let ok=false;try{ok=(await fetch('manifest.webmanifest?net='+Date.now(),{cache:'no-store'})).ok;}catch(_){}
   if(ok&&!NET){NET=true;voet();laadLive();}}
@@ -19,4 +21,4 @@ async function zet(wacht=15000){if(!('serviceWorker' in navigator))return 'kan n
   return new Promise(z=>{const c=new MessageChannel();c.port1.onmessage=e=>z(e.data);r.active.postMessage({doe:'bewaar',lijst:lijst(),kaart:app.kaart},[c.port2]);});}
 if(mag)zet().then(a=>{zet.uit=a;},x=>{zet.uit='fout: '+x.message;});
 else if(q==='0'&&'serviceWorker' in navigator){const t=new URL('./',document.baseURI).href;navigator.serviceWorker.getRegistrations().then(R=>R.forEach(r=>r.scope===t&&r.unregister()));if(window.caches)caches.keys().then(K=>K.forEach(k=>k.startsWith('l3d-')&&caches.delete(k)));}
-return {voet,zet,lijst,offline:()=>!NET};}
+return {voet,zet,lijst,mist};}
