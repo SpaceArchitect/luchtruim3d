@@ -2467,19 +2467,22 @@ async def d_maps_gebaren(a):  # #168 (Christian 24 dec: 'controls voor de camera
     await a.wait(400); await a.pg.touchscreen.tap(cx, cy); await a.wait(700); await a.frames(3); ok(await a.ev(son), 'één tik opent de sonde niet meer')
 EXTRA_DET.append(('kaart: gebaren zoals Google Maps (#168)', d_maps_gebaren))
 
-async def d_drift_stijl(a):  # Christian 24 dec: ballon had een dunne stippellijn in de lucht, het vliegtuig een oranje strook op de grond. Klasse: 'hier ga je echt heen' ziet er bij elk toestel hetzelfde uit
-    # (zelfde object, op de grond, langs de echte grondkoers, streepjes op het scherm overal ongeveer even breed), ook zonder wind (Christian 26 dec: 'visuele consistentie'); dan wijst hij recht vooruit.
-    J = """()=>{const v=window.__vfr,o=v.scene.getObjectByName('driftLine');let n=0;v.scene.traverse(q=>{if(q.name==='driftLine')n++});if(!o.visible)return {vis:false,n};v.chase(0,true);v.camera.updateMatrixWorld();o.updateMatrixWorld(true);const p=o.geometry.attributes.position,c=o.geometry.drawRange.count,
-      P=i=>new v.THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld),B=(i)=>{const a=P(i).project(v.camera),b=P(i+1).project(v.camera);return Math.abs(a.x-b.x)*innerWidth/2},A=P(0),Z=P(c-4),trk=v.ACTYPE==='balloon'?v.windAt(v.PLANE.alt).from+180:v.grond().trk;
-      return {vis:true,n,y:o.position.y,d:Math.abs(((Math.atan2(Z.x-A.x,-(Z.z-A.z))*180/Math.PI-trk+900)%360)-180),w:[B(0),B(c-6)],col:o.material.color.getHex(),k:c/6}}"""
+async def d_drift_stijl(a):  # #207 (Christian 30 dec: de zwarte stippellijn is lelijk en breekt de immersie; akkoord: het beeld kijkt waar je heen gaat). Vervangt de grondlijn van 24 en 26 dec. Klasse: beeld, kompas en doelpijl wijzen bij elk toestel,
+    # met en zonder wind, langs de echte grondkoers; het toestel zelf wijst waar de neus heen wijst; geen lijn op de grond en geen woord erover; draaien en knijpen tellen vanaf diezelfde koers.
+    J = """()=>{const v=window.__vfr,P=v.PLANE,c=v.camera.position,d=(p,q)=>((p-q+900)%360)-180,trk=v.ACTYPE==='balloon'?v.windAt(P.alt).from+180:v.grond().trk,K=CanvasRenderingContext2D.prototype,f0=K.moveTo,M=[],el=document.getElementById('compass');v.chase(0,true);
+      K.moveTo=function(x,y){if(this.canvas===el)M.push([x,y]);return f0.call(this,x,y)};try{v.drawCompass()}finally{K.moveTo=f0}const W=el.clientWidth||el.getBoundingClientRect().width,px=W/120,[ruit,neus]=M.slice(-2);
+      return {lijn:!!v.scene.getObjectByName('driftLine'),beeld:d(Math.atan2(P.x-c.x,P.n+c.z)*180/Math.PI,trk),opstuur:d(trk,P.hdg),model:d(-v.models[v.VLIEG_KIST||v.ACTYPE].rotation.y*180/Math.PI,P.hdg),ruit:ruit[0]-W/2,neus:(neus[0]+6-W/2)/px,tekst:document.body.innerText.includes('stippellijn')}}"""
     for ac in ('motor', 'glider', 'balloon'):
         await a.fly(ac)
         for wind in (1, 0):
-            await a.ev("([ac,w])=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;v.WIND=w?{f0:290,f1:290,k0:24,k1:24}:null;for(const f of v.LAYERS)v.WARNED.add(f.ident);const [x,n]=v.proj(5.1322,51.5952);Object.assign(v.PLANE,{x,n,alt:1000,hdg:ac==='balloon'?(v.windAt(1000).from+180)%360:100,bank:0});v.NOTICE='';v.PAUSED=true}", [ac, wind]); await a.frames(3); r = await a.ev(J)
-            ok(r['vis'] and r['n'] == 1 and r['y'] < .2 and r['d'] < 1 and r['col'] == 0x1c2024 and r['k'] >= 3, f'{ac}: {r}'); ok(.55 < r['w'][1] / r['w'][0] < 1.8, f"{ac}: streepjes niet even breed op het scherm: {r['w']}")
-            z = await a.ev("()=>({d:window.__vfr.scene.getObjectByName('drop').visible})"); ok(not z['d'] and max(r['w']) < 4.5, f"{ac}: geen loodlijn tijdens het vliegen en een fijne grondlijn (Christian 26 dec: 'lelijk'): loodlijn {z['d']}, breedte {r['w']} px")
-    await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(3); z = await a.ev("()=>{const s=window.__vfr.scene;return [s.getObjectByName('drop').visible,s.getObjectByName('driftLine').visible]}"); ok(z == [True, False], f'op de kaart: wel een loodlijn onder het toestel, geen grondlijn: {z}')
-EXTRA_DET.append(('grondkoers: zelfde lijn voor elk toestel', d_drift_stijl))
+            await a.ev("([ac,w])=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;v.WIND=w?{f0:290,f1:290,k0:24,k1:24}:null;for(const f of v.LAYERS)v.WARNED.add(f.ident);const [x,n]=v.proj(5.1322,51.5952);Object.assign(v.PLANE,{x,n,alt:1000,hdg:ac==='balloon'?(v.windAt(1000).from+180)%360:20,bank:0});v.NOTICE='';v.PAUSED=true}", [ac, wind]); await a.frames(3); r = await a.ev(J)
+            ok(not r['lijn'] and not r['tekst'], f'{ac}: de stippellijn of de uitleg erover is terug: {r}'); ok(abs(r['beeld']) < 2 and abs(r['model']) < 2, f'{ac} wind {wind}: beeld of toestel wijst verkeerd: {r}')
+            ok((abs(r['opstuur']) > 10) == (wind == 1 and ac != 'balloon'), f'{ac}: meting ongeldig: {r}'); ok(abs(r['ruit']) < .6 and abs(r['neus'] + r['opstuur']) < 1, f'{ac} wind {wind}: kompas klopt niet: {r}')
+    # opstijgen of andere wind: geen sprong in het beeld, maar wel binnen ±2 s goed
+    await a.fly('motor'); q = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,hk=()=>{const t=new v.THREE.Vector3();v.camera.getWorldDirection(t);return Math.atan2(t.x,-t.z)*180/Math.PI},d=(p,q)=>Math.abs(((p-q+900)%360)-180);v.SIM_HOLD=true;v.PAUSED=true;v.NOTICE='';v.WIND=null;P.alt=1000;P.hdg=20;v.chase(0,true);let a=hk(),mx=0;v.WIND={f0:290,f1:290,k0:24,k1:24};for(let i=0;i<75;i++){v.chase(1/30);const b=hk();mx=Math.max(mx,d(a,b));a=b}const r={mx,eind:d(a,v.grond().trk)};v.WIND=null;v.chase(0,true);v.SIM_HOLD=false;return r}""")
+    ok(q['mx'] < 3 and q['eind'] < 2, f'beeld springt of blijft achter als de wind verandert: {q}')
+    await a.ev("()=>window.__vfr.setMode('map')"); await a.frames(3); z = await a.ev("()=>{const s=window.__vfr.scene;return s.getObjectByName('drop').visible}"); ok(z, 'op de kaart hoort een loodlijn onder het toestel')
+EXTRA_DET.append(('beeld en kompas kijken waar je heen gaat (#207)', d_drift_stijl))
 
 async def d_label_rand(a):  # #81 (testpanel 6 dec): labels half buiten beeld ('HENEN/GREBBEBERG grond – FL055'). Klasse: elk label staat helemaal in beeld of is er niet, op elke vorm, in kaart en vlucht, ook tijdens draaien.
     J = "()=>{const o=[];let n=0;for(const e of document.querySelectorAll('#labels .lbl')){if(getComputedStyle(e).display==='none'||e.classList.contains('tick'))continue;n++;const r=e.getBoundingClientRect();const k=document.getElementById('north'),q=k&&getComputedStyle(k).display!=='none'&&k.getBoundingClientRect();if(q&&!e.classList.contains('pin')&&r.left<q.right-1&&r.right>q.left+1&&r.top<q.bottom-1&&r.bottom>q.top+1)o.push('onder het kompas: '+e.textContent.slice(0,30));if(r.left<-.5||r.right>innerWidth+.5)o.push(e.textContent.slice(0,30)+' '+Math.round(r.left)+'..'+Math.round(r.right));}return [n,o]}"
@@ -3738,7 +3741,7 @@ async def d_generator_gang(a):  # #41: vanaf niveau 9 is elke 6e oefenvlucht (zw
 EXTRA_DET.append(('smalle gang in de generator (#41)', d_generator_gang))
 
 async def d_generator_wind(a):  # #44: wind voor zweef en motor in de zijwindmissies. Klassen: (1) grondkoers en grondsnelheid kloppen met een eigen vectorsom; (2) neus op de rechte lijn = het gebied in, opsturen = veilig en op het doel (gevlogen met
-    # de echte sim); (3) de waarschuwing kijkt langs de grondkoers; (4) na de waarschuwing kun je nog omkeren, ook met de wind mee; (5) zonder windmissie en voor de ballon verandert niets; (6) oranje lijn en windtekst in beeld;
+    # de echte sim); (3) de waarschuwing kijkt langs de grondkoers; (4) na de waarschuwing kun je nog omkeren, ook met de wind mee; (5) zonder windmissie en voor de ballon verandert niets; (6) beeld langs de grondkoers en windtekst in beeld;
     # (7) met de planner-route 5/5; (8) klok en wind van de gebruiker terug.
     await a.hit('#modal [data-ac=motor]'); await a.frames(2)
     r = await a.ev("""async()=>{const v=window.__vfr,P=v.PLANE,bad=[],o=[];let n=0;v.SIM_HOLD=true;const D=Math.PI/180;
@@ -3761,8 +3764,8 @@ async def d_generator_wind(a):  # #44: wind voor zweef en motor in de zijwindmis
         st = {}; await a.ev('()=>window.__vfr.RTOUT.clear()'); await fly_mission(a, mid, 'around', st)
         ok(st.get('stars') == 5 and not st.get('needclr'), f'{mid} met de planner-route: {st}')
     await a.ev("()=>{const v=window.__vfr;localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(m=>m.id!=='zijolde').map(m=>m.id)));v.newTask()}"); await a.frames(3)
-    u = await a.ev("()=>{const v=window.__vfr;return {m:v.MISSION&&v.MISSION.id,loc:document.getElementById('loc').textContent,w:!!v.WIND,lijn:(o=>{if(!o||!o.visible)return null;const g=v.grond(),p=new v.THREE.Vector3(0,0,-1).applyMatrix4((o.updateMatrixWorld(true),o.matrixWorld));return Math.abs(((Math.atan2(p.x-v.PLANE.x,-p.z-v.PLANE.n)*180/Math.PI-g.trk+540)%360)-180)<.5&&o.position.y<.2})(v.scene.getObjectByName('driftLine'))}}")
-    ok(u['m'] == 'zijolde' and u['w'] and '14 kt' in u['loc'] and u['lijn'], f'wind niet in beeld: {u}')
+    u = await a.ev("()=>{const v=window.__vfr;return {m:v.MISSION&&v.MISSION.id,loc:document.getElementById('loc').textContent,w:!!v.WIND,beeld:(()=>{const c=v.camera.position,g=v.grond();return Math.abs(((Math.atan2(v.PLANE.x-c.x,v.PLANE.n+c.z)*180/Math.PI-g.trk+900)%360)-180)<2})()}}")
+    ok(u['m'] == 'zijolde' and u['w'] and '14 kt' in u['loc'] and u['beeld'], f'wind niet in beeld: {u}')
     await a.ev("()=>{const v=window.__vfr;v.setMode('map')}"); await a.frames(2); await a.ev("()=>{const v=window.__vfr;v.setMode('fly','motor');localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(m=>m.id!=='tmam').map(m=>m.id)));v.newTask()}"); await a.frames(2)
     ok(await a.v('v.WIND') is None and ' kt' not in await a.ev("()=>document.getElementById('loc').textContent") and await a.ev("()=>{const v=window.__vfr,g=v.grond();return Math.abs(((g.trk-v.PLANE.hdg+540)%360)-180)<.1}"), 'wind blijft hangen na een windmissie')
 EXTRA_DET.append(('zijwind voor zweef en motor (#44)', d_generator_wind))
@@ -5561,8 +5564,8 @@ EXTRA_DET.append(('vliegbalk: zelfde kleur, zelfde betekenis', d_kleur_vlucht))
 
 async def d_ballon_koers(a):  # Christian 26 dec: in een plaatje stond de grondkoers van de ballon 90 graden naar rechts (het plaatje had de koers met de hand gezet). Klasse: een ballon vaart waar de wind heen gaat, dus lijn en beeld wijzen vooruit, bij de start en als de wind met de hoogte draait.
     await a.fly('balloon')
-    D = "()=>{const v=window.__vfr,o=v.scene.getObjectByName('driftLine'),t=v.windAt(v.PLANE.alt).from+180,c=v.camera.position,d=(p,q)=>Math.abs(((p-q+900)%360)-180);return [d(v.PLANE.hdg,t),d(Math.atan2(v.PLANE.x-c.x,v.PLANE.n+c.z)*180/Math.PI,t),o.visible]}"
-    r = await a.ev(D); ok(r[2] and r[0] < 2 and r[1] < 3, f'start: neus/camera wijkt af van de drift: {r}')
+    D = "()=>{const v=window.__vfr,t=v.windAt(v.PLANE.alt).from+180,c=v.camera.position,d=(p,q)=>Math.abs(((p-q+900)%360)-180);return [d(v.PLANE.hdg,t),d(Math.atan2(v.PLANE.x-c.x,v.PLANE.n+c.z)*180/Math.PI,t)]}"
+    r = await a.ev(D); ok(r[0] < 2 and r[1] < 3, f'start: neus/camera wijkt af van de drift: {r}')
     await a.ev("()=>{const v=window.__vfr;v.misTimeOff();v.GOAL=null;for(const f of v.LAYERS)v.WARNED.add(f.ident);v.WIND={f0:240,f1:330,k0:10,k1:20};v.PLANE.hdg=(v.windAt(v.PLANE.alt).from+180)%360;v.NOTICE='';v.chase(0,true);v.PAUSED=false}")  # camera meteen goed: de test verzet de wind, niet de speler (testpoort p7l: 21 graden in de eerste meting)
     m = 0; h0 = await a.ev("()=>window.__vfr.PLANE.alt")
     await a.pg.keyboard.down('ArrowUp')
@@ -5576,7 +5579,7 @@ EXTRA_DET.append(('ballon: beeld en grondkoers wijzen dezelfde kant op', d_ballo
 async def d_startrichting(a, acs=('motor', 'glider')):  # Christian 26 dec: 'beginnen alle vaste missies in de juiste richting?' Klasse: motor en zweef starten met de neus naar het eerste doel, een ballon met de wind mee (de grondlijn wijst dan recht vooruit); de camera kijkt dezelfde kant op.
     await a.hit('#modal [data-ac=motor]'); await a.frames(3)
     r = await a.ev("""(acs)=>{const v=window.__vfr,o={n:0,fout:[]},d=(p,q)=>Math.abs(((p-q+900)%360)-180);for(const ac of acs){if(v.ACTYPE!==ac)v.setMode('fly',ac);for(const m of v.MISSIONS.filter(x=>x.ac===ac)){localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(x=>x.ac===ac&&x.id!==m.id).map(x=>x.id)));v.newTask();
-      const P=v.PLANE,g=v.GOAL,c=v.camera.position;if(!v.MISSION||v.MISSION.id!==m.id||!g){o.fout.push(m.id+': niet gestart');continue;}o.n++;const doel=Math.atan2(g.x-P.x,g.n-P.n)*180/Math.PI,w=v.windAt(P.alt).from+180,moet=ac==='balloon'?w:doel,a1=d(P.hdg,moet),a2=d(Math.atan2(P.x-c.x,P.n+c.z)*180/Math.PI,moet);
+      const P=v.PLANE,g=v.GOAL,c=v.camera.position;if(!v.MISSION||v.MISSION.id!==m.id||!g){o.fout.push(m.id+': niet gestart');continue;}o.n++;const doel=Math.atan2(g.x-P.x,g.n-P.n)*180/Math.PI,w=v.windAt(P.alt).from+180,moet=ac==='balloon'?w:doel,a1=d(P.hdg,moet),a2=d(Math.atan2(P.x-c.x,P.n+c.z)*180/Math.PI,ac==='balloon'?w:v.grond().trk/* #207: bij zijwind kijkt het beeld waar je heen drijft */);
       if(a1>2||a2>3)o.fout.push(m.id+': neus '+Math.round(a1)+', beeld '+Math.round(a2)+' graden ernaast');if(ac==='balloon'&&d(w,doel)>45)o.fout.push(m.id+': de wind waait '+Math.round(d(w,doel))+' graden van het doel af');}}localStorage.removeItem('l3d_missies');return o}""", list(acs))
     ok(r['n'] >= (6 if acs == ('balloon',) else 24) and not r['fout'], f"startrichting ({r['n']} missies): {r['fout'][:6]}")
 async def d_startrichting_ballon(a): await d_startrichting(a, ('balloon',))
