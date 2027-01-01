@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {zetNotam} from 'app/gebied';
 import {FT,proj,insideRing} from 'app/geo';
 import {AIPINFO,milNight} from 'app/aip';
-import {ntKleur,ntVerboden,ntVal,ntNow,ntSched,ntLang,ntUitz,ntVorm,ntVeld,ntDienst,ntTma,ntBuiten,ntWeg,ntNu} from 'app/notam';
+import {ntKleur,ntVerboden,ntVal,ntNow,ntSched,ntLang,ntUitz,ntVorm,ntVeld,ntNu,ntKern,ntDienst,ntTma,ntBuiten,ntWeg} from 'app/notam';
 import {ntPlaats,ntRand,ntOb,ntObst} from 'app/notamvorm';
 import {MEM,AUP_ID,R_AIP,needsClr} from 'app/regels';
 import {hm,localTime} from 'app/tijd';
@@ -127,6 +127,10 @@ function notamBuild(){if(app.MODE==='fly'){NOTAM.pend=true;return;}NOTAM.pend=fa
   ntGroup.scale.y=app.EXAG;}
 /* #146 (Christian 20 dec): dezelfde vormen als in 3D (NOTAM.vol: geldt nu, niet landelijk) ook in de kolom 'Boven de sonde' en in de doorsnede. Vermiljoen met arcering + het woord NOTAM. */
 const ntAt=(x,n)=>NOTAM.on&&NOTAM.st==='ok'?(NOTAM.vol||[]).filter(m=>ntRand(m,x,n)<=0):[];
+/* #203, #210: één waarheid voor 'welke NOTAM geldt hier nu': kop van de sonde, balk tijdens het vliegen, routelijn, vrije hoogtes en omweg. Tijdens een missie leeg: die loopt op dinsdag 10:00, daar horen de NOTAMs van vandaag niet bij. Hoogte vereenvoudigd: AGL ≈ AMSL */
+const ntHier=(x,n)=>app.MIS_T0||!NOTAM.on||NOTAM.st!=='ok'?[]:(NOTAM.vol||[]).filter(m=>Math.hypot(m.xy[0]-x,m.xy[1]-n)<=m.rKm+.01&&ntRand(m,x,n)<=0&&ntNu(m)),ntOp=(L,alt,rood=false)=>(L||[]).filter(m=>alt>=m.loFt&&alt<m.hiFt&&(!rood||ntVerboden(m)));
+/* 'NOTAM Z0224/26: drones, grond – 400 ft AGL' */
+const ntLim=s=>/^(?:GND|SFC)$/i.test(String(s||'').trim())?'grond':ntHg(s||'?'),ntKop=m=>{const w=ntKern(m).wat;return `NOTAM ${esc(m.nr)}${w?': '+w:''}, ${ntLim(m.lo)} – ${ntLim(m.hi)}`;};
 function ntBlock(g,x,y,w,h,m){const c=m?ntKleur(m):'#ff9800';g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalAlpha=.3;g.fillStyle=c;g.fillRect(x,y,w,h);g.globalAlpha=.8;g.strokeStyle=c;g.lineWidth=1;for(let k=-h;k<w;k+=6){g.beginPath();g.moveTo(x+k,y+h);g.lineTo(x+k+h,y);g.stroke();}g.restore();g.strokeStyle=c;g.lineWidth=1.6;g.strokeRect(x,y,w,h);}
 notamLoad();setInterval(()=>{if(NOTAM.on&&!document.hidden)notamLoad();},60*60e3);setInterval(()=>{/* schema's lopen door: opnieuw indelen, alleen in de kaart en alleen als er iets wisselt */if(!NOTAM.on||NOTAM.st!=='ok'||app.MODE==='fly'||document.hidden)return;if(ntSig()!==NOTAM.sig)notamBuild();},5*60e3);
 /* #139 Inloggen met EasyVFR (docs/EASYVFR-API.md; besluit Christian 19 dec: FAA voor iedereen, EasyVFR na eigen login). Alleen met ?easyvfr=1 tot de redirect geregistreerd is.
@@ -174,4 +178,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const g=$('g_notam'),d=document.createElement('p');d.id='ntSrcRow';d.className='note';const lg=document.querySelector('.lagen'),rw=g&&g.closest('.row');if(rw){if(lg)lg.before(rw,d);else rw.after(d);}ntPanel();$('btnPanel').addEventListener('click',()=>setTimeout(ntPanel,0));setInterval(()=>{if(!$('panel').classList.contains('hidden'))ntPanel();},1000);}
 evfrReturn();setInterval(()=>{if(EVFR.tok&&!document.hidden)evfrFetch();},30*60e3);
 
-return {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,notamIngest,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntBlock,EVFR,evfrLogout};}
+return {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntHier,ntOp,ntKop,ntLim,ntBlock,EVFR,evfrLogout,notamIngest};}

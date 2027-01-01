@@ -52,7 +52,7 @@ export const ntBuiten=(e,naam)=>{const m=/^(.+?) TMA\b\s*(\d+)?/.exec(String(naa
 export const ntWeg=e=>/\bNO (?:ATC|AIR TRAFFIC CONTROL)\b/.test(e||'')?'verkeersleiding':/\bNO (?:FIS|FLIGHT INFORMATION)\b/.test(e||'')?'vluchtinformatie':'';
 /* de tijden staan in vrije tekst en elk veld schrijft ze anders: niet lezen, maar de CTR als mogelijk actief behandelen zolang de NOTAM geldt */
 /* de tekst zegt zelf dat je er niet in mag, bv. 'AREA PROHIBITED' (Z0154/26 Volkel) */
-export const ntVerboden=n=>/^Q?R/.test(n.q||'')&&/\bPROHIBITED\b/.test(n.e||'');
+export const ntVerboden=n=>/^Q?R/.test(n.q||'')&&/\bPROHIBITED\b/.test(n.e||'')&&!ntKern(n).wie;/* #203: 'PROHIBITED FOR ALL RPAS' is een verbod voor drones, niet voor jou: dan oranje */
 export const ntNu=n=>ntVal(n)&&ntSched(n)!==false,ntUur=n=>/(?:AH|CA)$/.test(n.q)&&ntNu(n);
 /* Christian 31 dec: 'rood gebied, maar zodra ik erop klik is hij ineens oranje'. Eén kleur per NOTAM voor volume, oplichten, melding, sonde en doorsnede: verboden en nu van kracht = rood, anders oranje */
 export const ntKleur=n=>ntVerboden(n)&&ntNu(n)?'#b3261e':'#ff9800';

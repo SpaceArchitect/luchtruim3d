@@ -31,6 +31,8 @@ if(TERR){const m=region.material,ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(
 if(TERR)for(const g of [region,fineGround]){const m=g.material,ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);sh.vertexShader=sh.vertexShader.replace('#include <logdepthbuf_vertex>',`#include <logdepthbuf_vertex>
 #if defined(USE_LOGDEPTHBUF)&&defined(USE_LOGDEPTHBUF_EXT)
 vFragDepth=1.0+gl_Position.w*(1.0+0.1/max(cameraPosition.y-tw4.y,0.1));
+#else
+gl_Position.z=-projectionMatrix[2][2]*gl_Position.w+projectionMatrix[3][2]/(1.0+0.1/max(cameraPosition.y-tw4.y,0.1));
 #endif`);};m.needsUpdate=true;}
 function tick(){if(!TERR)return;const PLANE=toestel();const on=relief()&&!!TU.uTS.value;fineGround.visible=on;if(!on){FG.u.value.z=-1;LMU.uLMD.value.set(0,0,-1,-1);return;}
   const c=vliegt()?[PLANE.x,PLANE.n]:[controls.target.x,-controls.target.z],k=FG.cell*8;/* per 1 km verspringen: ruim binnen de rand */

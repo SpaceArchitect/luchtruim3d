@@ -5,7 +5,7 @@
    en houdt het luchtruim zijn eigen kleur: kleur = betekenis, ook 's nachts. Overdag staan dimvlak, sterren en stadslichten uit en kosten ze niets. */
 import * as THREE from 'three';
 import {STERREN} from 'app/sterren';
-import {CV,terr} from 'app/relief';
+import {CV,terr,LMU} from 'app/relief';
 
 const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R);
 /* zelfde plek als de UDP in GEN 2.7, zodat de zon in beeld ondergaat op de tijd die het tijdmenu noemt */
@@ -44,7 +44,7 @@ const VOL='void main(){gl_Position=vec4(position.xy,1.0,1.0);}';
 const vlak=()=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
 const NEVEL=[230,237,244];/* = scene.fog overdag */
 
-export function maakHemel({scene,renderer,rustig}){
+export function maakHemel({scene,renderer,rustig,grond}){
   const V=()=>({value:new THREE.Vector3()}),U={uCv:{value:CV},uTop:V(),uMid:V(),uHor:V(),uGk:V(),uGl:{value:0},uZon:V(),uMaan:V(),uMs:{value:0}};
   const S={aan:true,ms:NaN,st:null,l:null,vast:null,nacht:false};
   const erin=(o,order,nm)=>{o.frustumCulled=false;o.renderOrder=order;o.name=nm;o.raycast=()=>{};scene.add(o);return o;};
@@ -83,20 +83,24 @@ void main(){vec3 d=uH*position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix
     vertexShader:VOL,fragmentShader:'uniform vec3 uDim;void main(){gl_FragColor=vec4(uDim,1.0);}'})),50,'dimvlak');
   const FD=scene.fog.color.clone(),FN=FD.clone();dim.onAfterRender=()=>{scene.fog.color.copy(FN);};
   /* stadslichten: op de bebouwde kom, per 30 m een lampje; verder weg een egale gloed (geen geflikker van losse puntjes). Bleek geel en niet oranje: oranje betekent 'let op' */
-  const LU={uStad:{value:0},uVer:{value:new THREE.Vector2(160,340)}},lamp=terr(new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,depthWrite:false,fog:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}),false),ob=lamp.onBeforeCompile;
-  lamp.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,LU);if(!/varying vec2 vTW;/.test(sh.vertexShader))sh.vertexShader='varying vec2 vTW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvTW=(modelMatrix*vec4(transformed,1.0)).xz;');
+  /* #220 (Christian 31 dec, Beuningen op 450 ft: huizen zweven): de stadsvorm volgt het reliëf alleen op zijn eigen hoekpunten en lag dus meters naast de grond. Dichtbij, waar huizen staan, hangen de lichten
+     daarom aan het fijne grondraster zelf (grond), op de bebouwing uit het bodemmasker; de stadsvorm doet alleen de rest. Dezelfde verdeling als overdag (uLMD). */
+  const LU={uStad:{value:0},uVer:{value:new THREE.Vector2(160,340)}},maakLamp=dicht=>{const lamp=terr(new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,depthWrite:false,fog:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}),false),ob=lamp.onBeforeCompile;
+  lamp.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,LU,LMU);if(!/varying vec2 vTW;/.test(sh.vertexShader))sh.vertexShader='varying vec2 vTW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvTW=(modelMatrix*vec4(transformed,1.0)).xz;');
     /* 4% dichter bij de camera: de stadsvorm heeft weinig hoekpunten, anders steekt een heuvel erdoorheen; een toestel ervoor blijft ervoor */
-    sh.vertexShader=sh.vertexShader.replace('#include <logdepthbuf_vertex>','#include <logdepthbuf_vertex>\n#if defined(USE_LOGDEPTHBUF)&&defined(USE_LOGDEPTHBUF_EXT)\nvFragDepth=1.0+gl_Position.w*0.96;\n#endif');
-    sh.fragmentShader=`varying vec2 vTW;uniform float uStad;uniform vec2 uVer;
+    if(!dicht)sh.vertexShader=sh.vertexShader.replace('#include <logdepthbuf_vertex>','#include <logdepthbuf_vertex>\n#if defined(USE_LOGDEPTHBUF)&&defined(USE_LOGDEPTHBUF_EXT)\nvFragDepth=1.0+gl_Position.w*0.96;\n#else\ngl_Position.z=-projectionMatrix[2][2]*gl_Position.w+projectionMatrix[3][2]/0.96;\n#endif');
+    sh.fragmentShader=`varying vec2 vTW;uniform float uStad;uniform vec2 uVer;uniform vec4 uLMD;uniform vec3 uLMB;uniform sampler2D uLMT;
 float lpH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec3 lpLaag(vec2 p,float s,float vol,float r0){vec2 q=p*s,i=floor(q),f=fract(q)-0.5;float w=max(fwidth(q.x),fwidth(q.y)),h=lpH(i),k=lpH(i+17.0);vec2 o=(vec2(lpH(i+3.1),lpH(i+9.7))-0.5)*0.5;
   float r=max(r0,w*0.55),st=step(1.0-vol,h)*(1.0-smoothstep(r*0.35,r,length(f-o)))*mix(0.55,1.0,k),uit=smoothstep(0.35,0.8,w);vec3 kl=mix(vec3(1.0,0.8,0.55),vec3(1.0,0.95,0.84),step(0.6,k));return mix(kl*st,vec3(1.0,0.86,0.66)*vol*0.3,uit);}
-`+sh.fragmentShader.replace('#include <opaque_fragment>','float lpD=1.0/gl_FragCoord.w;float lpK=uStad*(1.0-smoothstep(uVer.x*0.6,uVer.y,lpD));outgoingLight=(lpLaag(vTW,30.0,0.42,0.17)*1.1+lpLaag(vTW+3.7,7.0,0.4,0.08)*0.8+vec3(0.115,0.1,0.08))*lpK;\n#include <opaque_fragment>\ngl_FragColor.a=0.6*lpK;/* het koele nachtblauw van de grond wijkt voor warm licht; optellen gaf grijs */').replace('#include <colorspace_fragment>','');};
-  lamp.customProgramCacheKey=()=>'stadslicht';
+`+sh.fragmentShader.replace('void main() {','void main() {\nvec2 lpP=vec2(vTW.x,-vTW.y);bool lpB=lpP.x>uLMD.x&&lpP.x<uLMD.z&&lpP.y>uLMD.y&&lpP.y<uLMD.w;\n'+(dicht?'if(!lpB||int(texture(uLMT,fract(lpP/uLMB.z)).a*8.0+0.5)!=5)discard;':'if(lpB)discard;')).replace('#include <opaque_fragment>','float lpD=1.0/gl_FragCoord.w;float lpK=uStad*(1.0-smoothstep(uVer.x*0.6,uVer.y,lpD));outgoingLight=(lpLaag(vTW,30.0,0.42,0.17)*1.1+lpLaag(vTW+3.7,7.0,0.4,0.08)*0.8+vec3(0.115,0.1,0.08))*lpK;\n#include <opaque_fragment>\ngl_FragColor.a=0.6*lpK;/* het koele nachtblauw van de grond wijkt voor warm licht; optellen gaf grijs */').replace('#include <colorspace_fragment>','');};
+  lamp.customProgramCacheKey=()=>'stadslicht'+(dicht?'d':'');lamp.userData.dicht=dicht;return lamp;},lamp=maakLamp(false);
   const steden=[];
+  const hang=(m,ouder)=>{m.renderOrder=51;m.name='stadslicht';m.raycast=()=>{};m.visible=S.nacht;ouder.add(m);steden.push(m);};
+  if(grond){const m=new THREE.Mesh(grond.geometry,maakLamp(true));m.frustumCulled=false;hang(m,grond);}
   /* geeft elke stadsvorm in een groep zijn lichten (zelfde vorm, geen extra geheugen) */
   function stad(groep,is){const L=[];groep.traverse(o=>{if(o.isMesh&&!o.userData.lamp&&is(o.material)){o.userData.lamp=true;L.push(o);}});
-    for(const o of L){const m=new THREE.Mesh(o.geometry,lamp);m.renderOrder=51;m.name='stadslicht';m.raycast=()=>{};m.visible=S.nacht;m.position.copy(o.position);m.rotation.copy(o.rotation);m.frustumCulled=o.frustumCulled;o.parent.add(m);steden.push(m);}}
+    for(const o of L){const m=new THREE.Mesh(o.geometry,lamp);m.position.copy(o.position);m.rotation.copy(o.rotation);m.frustumCulled=o.frustumCulled;hang(m,o.parent);}}
   function zet(ms){S.ms=ms;const s=S.st=stand(ms),l=S.l=licht(s.zon.h),c=(u,v)=>u.value.set(v[0]/255,v[1]/255,v[2]/255);
     /* een hoge, volle maan geeft wat licht op het land */
     const mh=s.maan.h>0&&s.zon.h<0?s.maan.deel**2*Math.min(1,s.maan.h/25)*Math.min(1,-s.zon.h/12):0,D=l.dim.map((x,i)=>Math.min(1,x+[.06,.07,.08][i]*mh));S.dim=D;S.nacht=l.stad>0;
