@@ -21,12 +21,12 @@
   ATS-eenheid = Eindhoven Tower 131.005 → **de CTR in = eerst Tower**; Eindhoven Arrival 132.530 alleen voor 'VFR traffic crossing Eindhoven TMA';
   Tower: 'Outside OPR HR contact Dutch MIL Info 132.350'. ENR 2.2: RMZ Eindhoven en RMZ De Peel GND–3000 ft AMSL, 2300–0600 UTC (zomer 2200–0500),
   Dutch MIL Info 132.350 → buiten de openingstijden is de CTR niet actief en geldt de RMZ.
-- **Nog te verifiëren (uit BACKLOG 9 dec):** Malden: model- en zweefvliegen nooit tegelijk · Nistelrode: zweef + lier, gelijktijdigheid onbekend · ballon boven bebouwing: SERA.5005(f), NL-uitwerking na te gaan.
+- **Nagekeken 1 jan (ENR 5.5, 1.2):** Malden, Nistelrode: AIP sluit tegelijk vliegen niet uit, dus reken op beide · ballon: geen uitzondering op 1000 ft boven bebouwing · 22 terreinen wijken af van UDP.
 - **eAIP lezen:** vervallen tekst staat nog in de HTML (`deletedAIRAC`) → altijd `clean()` uit `tools/aip_changes.py` (script = lijst wijzigingen).
 - **Alleen in ENR 2.1, niet in het Geoportaal:** AWY L179, Liège TMA 1/2, Brussels CTA East 4A → `EAIP_EXTRA`.
 - **Tegenstrijdig in de AIP (vanaf AMDT 13-2026, 24 dec):** Lelystad APP sluit 1600 UTC, SUP 03/2022 noemt hem nog voor 1700-2100. App volgt ENR 2.1 (Dutch MIL 128.355). Navragen bij LVNL.
 - **BE/DE-bronnen en regels (#191):** `docs/KENNIS-BE-DE.md`.
-- **Nog te verifiëren:** SUP 01/2025 Vlissingen (558 ft): looptijd voorbij, nog in checklist.
+- **Nog te verifiëren:** SUP 01/2025 Vlissingen (558 ft): t/m nov 2025, checklist zegt 'Consult NOTAM'.
 
 **Licenties:** LVNL Geoportaal CC BY 4.0 · OSM ODbL ("© OpenStreetMap-bijdragers") · three.js MIT · Natural Earth publiek domein · Copernicus DEM GLO-30 (vrij met bronvermelding © DLR/Airbus, COPERNICUS EU/ESA; reliëf, 2 dec).
 
