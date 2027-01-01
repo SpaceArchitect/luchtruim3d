@@ -6134,7 +6134,7 @@ EXTRA_DET.append(('elke melding laat haar gebied oplichten', d_melding_licht))
 NACHT_PX = """const v=window.__vfr,H=window.__hemel,R=v.renderer,g=R.getContext(),P=v.PLANE,wacht=ms=>new Promise(q=>setTimeout(q,ms));v.SIM_HOLD=true;v.MISSION=null;v.GOAL=null;v.PAUSED=true;R.setPixelRatio(1);
       const W=()=>g.drawingBufferWidth,Q=()=>g.drawingBufferHeight,zon=u=>{const ms=Date.UTC(2026,11,31,u);H.S.vast=ms;H.tick(0,ms,false)},ga=async(lo,la,alt,hdg)=>{const [x,n]=v.proj(lo,la);for(let i=0;i<60;i++){Object.assign(P,{x,n,alt,hdg,bank:0,pitch:0});v.chase(0,true);await wacht(60)}for(let i=0;i<4;i++)await new Promise(q=>requestAnimationFrame(q));Object.assign(P,{x,n,alt,hdg,bank:0,pitch:0});v.chase(0,true);},
       beeld=()=>{R.render(v.scene,v.camera);const b=new Uint8Array(W()*Q()*4);g.readPixels(0,0,W(),Q(),g.RGBA,g.UNSIGNED_BYTE,b);return b},L=(b,i)=>.2126*b[i]+.7152*b[i+1]+.0722*b[i+2];"""
-async def d_nacht_huizen(a):  # #220 (Christian 31 dec, Beuningen op 450 ft, 's nachts: 'huizen zweven weer'). Oorzaak: de stadslichten (28 dec) waren een eigen vlak dat het reliëf alleen op de hoekpunten van de stadsrand volgde;
+async def d_nacht_huizen(a):  # #220 (Christian 31 dec: 's nachts bij Beuningen op 450 ft zweven de huizen weer). Oorzaak: de stadslichten (28 dec) waren een eigen vlak dat het reliëf alleen op de hoekpunten van de stadsrand volgde;
     # het lag meters naast de grond en schoof over de huizen heen. d_trees_on_ground kent alleen bomen, overdag. Klasse: wat op de grond staat, zie je 's nachts op dezelfde plek en even heel als overdag,
     # en elk vlak dat dichtbij licht geeft volgt precies de getekende grond.
     await a.fly('motor')
@@ -6147,7 +6147,7 @@ async def d_nacht_huizen(a):  # #220 (Christian 31 dec, Beuningen op 450 ft, 's 
         ok(r['weg'] < .02, f"{nm}: {r['weg']*100:.0f}% van de bomen en huizen verdwijnt 's nachts onder de stadslichten: {r}"); ok(r['fijn'] == 1, f'{nm}: lichten hangen niet aan de getekende grond: {r}')
 EXTRA_DET.append(("huizen staan ook 's nachts op de grond (#220)", d_nacht_huizen))
 
-async def d_nacht_landschap(a):  # #196 (Christian 30 dec: 'bruggen worden lelijk in het donker', kabels bleven daglichtwit). Oorzaak: doorschijnend materiaal wordt na het dimvlak getekend, dus de nacht dimt het niet.
+async def d_nacht_landschap(a):  # #196 (Christian 31 dec: bruggen lelijk in het donker; de kabels bleven daglichtwit). Oorzaak: doorschijnend materiaal wordt na het dimvlak getekend, dus de nacht dimt het niet.
     # Klasse: niets van het landschap is 's nachts zo licht als overdag. Gemeten in beeld (bruggen van Nijmegen, Rotterdam, Zaltbommel) en voor elk materiaal dat op het reliëf ligt.
     await a.fly('motor'); uit = []
     for nm, lo, la, alt, hdg in (('Waalbrug', 5.853, 51.842, 350, 20), ('Erasmusbrug', 4.487, 51.898, 500, 0), ('Zaltbommel', 5.262, 51.80, 400, 10)):
@@ -6160,7 +6160,7 @@ async def d_nacht_landschap(a):  # #196 (Christian 30 dec: 'bruggen worden lelij
     ok(not uit, f"landschap 's nachts zo licht als overdag: {uit}")
 EXTRA_DET.append(("landschap 's nachts nergens daglichtwit (#196)", d_nacht_landschap))
 
-async def d_obstakel_kleur(a):  # #219 (Christian 31 dec, Windpark Nijmegen: rand oranje, blokje en cilinder rood, 'welke is het?'). Oorzaak: obstakels kregen op vijf plekken hun eigen, losse kleur; alleen de rand volgde de betekenis.
+async def d_obstakel_kleur(a):  # #219 (Christian 31 dec, Windpark Nijmegen: rand oranje, blokje en cilinder rood). Oorzaak: obstakels kregen op vijf plekken hun eigen, losse kleur; alleen de rand volgde de betekenis.
     # Klasse: rand, blokje en volume van een obstakel hebben overal dezelfde betekenis, in de melding, de sonde en de routebriefing; en dat is oranje, 'let op'.
     await a.fly('motor')
     r = await a.ev("""()=>{const v=window.__vfr,B=document.getElementById('banner'),uit=[],P=v.PLANE,OR='rgb(255, 152, 0)',hx=e=>getComputedStyle(e);v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;let n=0;v.misTimeOff();
@@ -6173,7 +6173,13 @@ async def d_obstakel_kleur(a):  # #219 (Christian 31 dec, Windpark Nijmegen: ran
     ok(r['n'] >= 3, f'te weinig obstakels: {r}'); ok(not r['uit'], f"obstakel niet overal oranje: {r['uit']}")
 EXTRA_DET.append(('obstakel overal dezelfde kleur (#219)', d_obstakel_kleur))
 
-async def d_link_per_veld(a):  # #218 (Christian 30 én 31 dec, Malden: 'onder Zweefvliegveld hoort zijn eigen link, onder Modelvliegterrein de zijne'). Hersteld op 30 dec, anderhalf uur later weggehaald door #199 ('zelfde pagina = één boekje').
+async def d_keuzes(a):  # #221 (Christian 31 dec: opgeloste bugs komen terug). Oorzaak: een latere ronde paste de test aan het nieuwe gedrag aan, zonder te zien dat die test een keuze van Christian was. Klasse: een test bij een keuze verandert of verdwijnt ongemerkt.
+    import keuzes, copy
+    f = keuzes.fouten(); ok(not f, f'keuze van Christian: {f}'); D, src = keuzes.lees(), keuzes.bron(); ok(len(D['keuzes']) >= 30, 'keuzes verdwenen')
+    t = D['keuzes'][0]['tests'][0]; ok(any(t in x and 'veranderd' in x for x in keuzes.fouten(D, {**src, t: src[t] + ' '+'#'})), 'een veranderde test valt niet op'); E = copy.deepcopy(D); E['keuzes'][0]['tests'] = ['d_bestaat_niet']; ok(keuzes.fouten(E, src), 'een verdwenen test valt niet op')
+EXTRA_DET.append(('keuzes van Christian bewaakt (#221)', d_keuzes))
+
+async def d_link_per_veld(a):  # #218 (Christian 30 én 31 dec, Malden: onder Zweefvliegveld zijn eigen link, onder Modelvliegterrein de zijne). Hersteld op 30 dec, anderhalf uur later weggehaald door #199 ('zelfde pagina = één boekje').
     # De oude test keurde twee knoppen met dezelfde tekst juist af. Klasse: elk veld in een melding of sonde heeft onder zijn eigen naam zijn eigen link naar zijn eigen rij in de AIP.
     await a.fly('glider')
     r = await a.ev("""()=>{const v=window.__vfr,uit=[];let n=0;const D=document.createElement('div');
