@@ -5808,6 +5808,23 @@ async def d_kniebord_dubbel(a):  # 1 jan: Hilversum-Zeeland gaf 'Squawk 7000 Squ
     ok(not [1 for K in r for i, x in enumerate(K) for j, y in enumerate(K) if i != j and y.startswith(x)], f'dubbele regel op het kniebord: {r}')
 EXTRA_DET.append(('kniebord zegt niets dubbel', d_kniebord_dubbel))
 
+async def d_oordeel_verboden(a):  # 1 jan: Teuge-Lelystad-Texel gaat dwars door Oldebroek (EHR3, H24 verboden), maar het oordeel was blauw 'Klaring nodig' en eronder stond 'kijk of EHR3 actief is'. Oorzaak: elk R-gebied telde als 'misschien actief'. Klasse: kruist de route iets waar je niet in mag, dan is het oordeel rood.
+    r = await a.ev("""()=>{const v=window.__vfr,o=[],P=[[[6.046,52.244],[5.1,52.9],[4.83,53.11]]];
+      for(const f of v.LAYERS.filter(f=>f.layer==='P'||f.ident==='EHR3')){const b=f.rings[0].bb,c=[(b[0]+b[2])/2,(b[1]+b[3])/2];P.push([[c[0]-25,c[1]],[c[0]+25,c[1]],'km'])}
+      for(const p of P){v.rbClose();v.RB.ac='motor';v.RB.alt=1400;v.RB.pts=p[2]==='km'?p.slice(0,2):p.map(q=>v.proj(...q));v.rbShow();const I=v.RB.res.items,d=document.createElement('div');d.innerHTML=v.rbBriefingHtml();const K=[...d.querySelectorAll('p')].find(e=>/Kijk vóór vertrek/.test(e.textContent));
+        o.push({dicht:I.filter(i=>i.key==='EHR3'||i.f&&i.f.layer==='P').map(i=>i.key),rood:I.filter(i=>v.gCat(i).o===0).map(i=>i.key),oordeel:[...d.querySelectorAll('h2')].find(e=>e.textContent==='Oordeel').nextElementSibling.textContent,kijk:K?K.textContent:'',kaart:document.getElementById('rb').textContent.slice(0,120)})}
+      v.rbClose();return o}""")
+    ok('EHR3' in r[0]['dicht'], f'testroute raakt Oldebroek niet meer: {r[0]}')
+    for x in r:
+        ok(not x['dicht'] or ('erboden' in x['oordeel'] and set(x['dicht']) <= set(x['rood']) and 'EHR3,' not in x['kijk'] + ','), f'oordeel zwijgt over verboden gebied: {x}')
+EXTRA_DET.append(('oordeel noemt een verboden gebied', d_oordeel_verboden))
+
+async def d_plek_heel_nl(a):  # 1 jan: in de briefing heette Texel '68 km N van Wormer' en Teuge '4 km W van Twello'. Oorzaak: de plaatsnaam kwam uit de tegels die toevallig geladen waren. Klasse: overal in Nederland staat meteen een plaats in de buurt, ook waar je nog niet geweest bent.
+    r = await a.ev("""()=>{const v=window.__vfr,o=[];for(const p of v.NL_PLACES.filter((p,i)=>p.k!=='v'&&i%7===0))o.push([v.whereText(p.x+3,p.n),p.nm]);return {o,tx:v.whereText(...v.proj(4.83,53.11)),te:v.whereText(...v.proj(6.046,52.244)),ma:v.whereText(...v.proj(5.69,50.85))}}""")
+    ver = [q for q in r['o'] if re.match(r'(\d+)', q[0]) and int(re.match(r'(\d+)', q[0])[1]) > 3]
+    ok('Den Burg' in r['tx'] and 'Teuge' in r['te'] and r['ma'] == 'boven Maastricht', f"plaatsen: {r['tx']} | {r['te']} | {r['ma']}"); ok(len(r['o']) > 100 and not ver, f"{len(ver)} van {len(r['o'])} plekken noemen een verre plaats: {ver[:6]}")
+EXTRA_DET.append(('plaatsnaam in de buurt, heel Nederland', d_plek_heel_nl))
+
 async def d_diepte_lin(a):  # #198 (c): proef ?diepte=lin, zonder logaritmische diepte (die laat de telefoon verborgen pixels toch uitrekenen). Klasse: iets verdwijnt achter de grond of knippert omdat de diepte te grof is. Zelfde uitzicht, laag en hoog, en hooguit 0,5% van de pixels anders.
     import base64
     async def beelden(q):
