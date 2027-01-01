@@ -2338,7 +2338,7 @@ async def d_obstakels(a):  # #166: hoge obstakels (ENR 5.4). Klassen: (1) meldin
     for ac, alt, want in (('motor', 1000, True), ('motor', 1800, False), ('balloon', 1000, True)):
         await a.fly(ac); await a.ev('()=>{const v=window.__vfr;v.misTimeOff();v.WIND=null}')
         q = await a.ev("""([alt])=>new Promise(res=>{const v=window.__vfr,T=v.OB.find(q=>q.id==='100'),b=v.ACTYPE==='balloon',h=b?(v.windAt(alt).from+180)%360:0,R=h*Math.PI/180;v.PAUSED=true;Object.assign(v.PLANE,{x:T.x-Math.sin(R)*2.4,n:T.n-Math.cos(R)*2.4,alt,hdg:b?(h+90)%360:h,bank:0,pitch:0,vs:0,heat:0});
-          v.WARNED.clear();for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.WARNED.add('BUILT');v.GOAL=null;v.NOTICE='';v.PAUSED=false;let k=0;const f=()=>{/* afstand, geen beelden: 24 dec haalde de trage ballon op een snelle WebKit-runner in 40 beelden de meldgrens niet */const D=Math.hypot(v.PLANE.x-T.x,v.PLANE.n-T.n);if(v.PAUSED||D<1.6||++k>1500)res([v.PAUSED,(v.NOTICE||'').replace(/<[^>]+>/g,''),Math.hypot(v.PLANE.x-T.x,v.PLANE.n-T.n)]);else requestAnimationFrame(f)};requestAnimationFrame(f)})""", [alt])
+          v.WARNED.clear();for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.WARNED.add('BUILT');v.GOAL=null;v.MELDING='';v.PAUSED=false;let k=0;const f=()=>{/* afstand, geen beelden: 24 dec haalde de trage ballon op een snelle WebKit-runner in 40 beelden de meldgrens niet */const D=Math.hypot(v.PLANE.x-T.x,v.PLANE.n-T.n);if(v.MELDING||D<1.6||++k>1500)res([!!v.MELDING,(v.MELDING||'').replace(/<[^>]+>/g,''),Math.hypot(v.PLANE.x-T.x,v.PLANE.n-T.n)]);else requestAnimationFrame(f)};requestAnimationFrame(f)})""", [alt])
         got = bool(q[0]) and 'Gerbrandytoren' in q[1]; ok(got == want, f'{ac} op {alt} ft: melding {got}, verwacht {want}: {q}')
         if want: ok(q[2] > .6 and '1234 ft' in q[1], f'{ac}: te laat of zonder top: {q}')
 EXTRA_DET.append(('hoge obstakels uit ENR 5.4 (#166)', d_obstakels))
@@ -4544,19 +4544,19 @@ async def d_review_24dec(a):  # losse review PR 213: vijf klassen die groene tes
         # (2) TMZ boven je: hint altijd, en na een halve minuut lager vliegen opnieuw een melding
         await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null}")
         t = await a.ev("""()=>{const v=window.__vfr,[x,n]=v.proj(5.31,51.6),P=v.PLANE,Z=()=>{for(const q of v.LAYERS)if(q.layer!=='TMZ')v.WARNED.add(q.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const o of v.OB)v.WARNED.add('OB'+o.id)};v.setTempo(0);v.GOAL=null;
-          const klim=()=>{let z='',h='';v.keys.arrowup=true;for(let i=0;i<600&&P.alt<1400&&!z;i++){Z();v.sim(.1);Object.assign(P,{x,n});v.hudTick();h=h||v.V_HINT;if(/TMZ/.test(v.NOTICE))z=Math.round(P.alt);else{v.NOTICE='';v.PAUSED=false}}v.keys.arrowup=false;v.NOTICE='';v.PAUSED=false;return {z,h}};
-          Object.assign(P,{x,n,alt:900,hdg:0,bank:0,pitch:0});v.WARNED.clear();v.NOTICE='';v.PAUSED=false;const a1=klim();P.alt=750;for(let i=0;i<600;i++){Z();v.sim(.1);Object.assign(P,{x,n,alt:750});v.hudTick();v.NOTICE='';v.PAUSED=false}const a2=klim();
+          const klim=()=>{let z='',h='';v.keys.arrowup=true;for(let i=0;i<600&&P.alt<1400&&!z;i++){Z();v.sim(.1);Object.assign(P,{x,n});v.hudTick();h=h||v.V_HINT;if(/TMZ/.test(v.MELDING))z=Math.round(P.alt);else{v.MELDING='';v.PAUSED=false}}v.keys.arrowup=false;v.MELDING='';v.PAUSED=false;return {z,h}};
+          Object.assign(P,{x,n,alt:900,hdg:0,bank:0,pitch:0});v.WARNED.clear();v.MELDING='';v.PAUSED=false;const a1=klim();P.alt=750;for(let i=0;i<600;i++){Z();v.sim(.1);Object.assign(P,{x,n,alt:750});v.hudTick();v.MELDING='';v.PAUSED=false}const a2=klim();
           Object.assign(P,{alt:1050});v.WARNED.add('x');for(const q of v.LAYERS)v.WARNED.add(q.ident);v.keys.arrowup=true;v.sim(.1);v.hudTick();const h=v.V_HINT;v.keys.arrowup=false;return {a1,a2,h}}""")
         ok(t['a1']['z'] and t['a2']['z'] and t['a2']['z'] < 1200, f'(2) tweede keer een TMZ in klimmen zonder waarschuwing: {t}'); ok('TMZ' in (t['h'] or ''), f'(2) geen hint na een weggetikte melding: {t}')
         # (4) gebied na het doel: alleen stil als je koers het doel echt raakt; (5) looping onder een TMA
-        t = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,[x,n]=v.proj(5.393,51.5075);Object.assign(P,{x,n,alt:1200,hdg:0});for(const q of v.LAYERS)v.WARNED.add(q.ident);v.CLR.clear();v.NOTICE='';v.PAUSED=false;v.hudTick();v.NOTICE='';v.PAUSED=false;const boven=v.applies(v.featsAt(x,n),1600).some(q=>v.needsClr(q));v.startLoop();const r={boven,t:v.NOTICE.slice(0,80),loop:!!v.dbg.LOOP};v.NOTICE='';v.PAUSED=false;v.SIM_HOLD=false;return r}""")
+        t = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,[x,n]=v.proj(5.393,51.5075);Object.assign(P,{x,n,alt:1200,hdg:0});for(const q of v.LAYERS)v.WARNED.add(q.ident);v.CLR.clear();v.MELDING='';v.PAUSED=false;v.hudTick();v.MELDING='';v.PAUSED=false;const boven=v.applies(v.featsAt(x,n),1600).some(q=>v.needsClr(q));v.startLoop();const r={boven,t:v.MELDING.slice(0,80),loop:!!v.dbg.LOOP};v.MELDING='';v.PAUSED=false;v.SIM_HOLD=false;return r}""")
         ok(not t['boven'] or ('looping' in t['t'] and not t['loop']), f'(5) looping schiet een klaringsgebied in: {t}')
     if a.form == 'desk':  # (3) toetsen die geen stuur zijn, en een open menu, nemen een waarschuwing niet weg
-        zet = "()=>{const v=window.__vfr,f=v.LAYERS.find(q=>q.ident==='EHP29');for(const q in v.keys)v.keys[q]=false;v.NOTICE=v.gebiedMeld(f,'Over 2 km');v.PAUSED=true;v.hudTick()}"
-        await a.ev(zet); await a.wait(1000); await a.pg.keyboard.press('Control+a'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), '(3) Ctrl+A neemt de waarschuwing weg')
+        zet = "()=>{const v=window.__vfr,f=v.LAYERS.find(q=>q.ident==='EHP29');for(const q in v.keys)v.keys[q]=false;v.MELDING=v.gebiedMeld(f,'Over 2 km');v.PAUSED=true;v.hudTick()}"
+        await a.ev(zet); await a.wait(1000); await a.pg.keyboard.press('Control+a'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.MELDING'), '(3) Ctrl+A neemt de waarschuwing weg')
         await a.ev("()=>document.querySelector('#banner details').classList.remove('weg','direct')")  # 30 dec: '▾ meer' staat er bijna nooit meer; de toetsregel geldt nog wel
-        await a.pg.focus('#banner details summary'); await a.pg.keyboard.press('ArrowDown'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), '(3) pijl in de uitleg neemt de waarschuwing weg')
-        await a.ev("()=>document.activeElement.blur()"); await a.hit('#btnPanel'); await a.pg.keyboard.press('ArrowLeft'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.NOTICE'), '(3) sturen achter een open menu neemt de waarschuwing weg')
+        await a.pg.focus('#banner details summary'); await a.pg.keyboard.press('ArrowDown'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.MELDING'), '(3) pijl in de uitleg neemt de waarschuwing weg')
+        await a.ev("()=>document.activeElement.blur()"); await a.hit('#btnPanel'); await a.pg.keyboard.press('ArrowLeft'); await a.frames(2); ok(await a.v('v.PAUSED&&!!v.MELDING'), '(3) sturen achter een open menu neemt de waarschuwing weg')
 EXTRA_DET.append(('punten uit de losse review (24 dec)', d_review_24dec))
 
 async def d_relax_nooit_pauze(a):  # #190 (Christian 28 dec, een speler): de relaxmodus stopte steeds na een looping. Oorzaak: setRelax verbergt de melding, maar startLoop en loopStep zetten nog PAUSED.
@@ -4588,9 +4588,9 @@ async def d_melding_leestijd(a):  # UX-ronde 24 dec (A1, A3, B1): na elke '▶ v
     async with a.ongetekend():
         for ronde in range(2):
             await a.ev("()=>{window.__vfr.keys['arrowup']=true}"); t1 = time.time() + 40
-            while time.time() < t1 and not await a.v('v.PAUSED&&!!v.NOTICE') and await a.v('v.PLANE.alt') < 1250: await a.frames(2)
+            while time.time() < t1 and not await a.v('v.PAUSED&&!!v.MELDING') and await a.v('v.PLANE.alt') < 1250: await a.frames(2)
             await a.ev("()=>{window.__vfr.keys['arrowup']=false}")
-            n, h = await a.v('v.NOTICE') or '', await a.v('v.PLANE.alt')
+            n, h = await a.v('v.MELDING') or '', await a.v('v.PLANE.alt')
             if ronde: ok('TMZ' not in n, f'zelfde TMZ-melding opnieuw op {h:.0f} ft, na 5 s lezen: {n[:140]}'); break
             ok('TMZ' in n and h < 1200, f'geen TMZ-melding vóór 1200 ft ({h:.0f} ft): {n[:140]}')
             await a.wait(5000); await a.hit('#btnPause'); await a.wait(1200)  # leest, tikt ▶, en pakt daarna pas weer de knop
@@ -4843,11 +4843,11 @@ async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klass
     for alt, want in ((3000, False), (300, True)):
         xy = await a.ev("()=>window.__vfr.proj(5.85,51.83-0.045)")
         await a.ev('()=>window.__vfr.misTimeOff()')  # niet in een vaste missie (die speelt op di 10:00, zie 10)
-        await a.place(xy[0], xy[1], alt, 0, paused=True); await a.ev("()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.NOTICE='';v.PAUSED=false}")  # Malden ligt binnen 1 NM (lierkabel, 24 dec): die melding komt anders eerst
-        q = await a.ev('''()=>new Promise(r=>{const v=window.__vfr;let k=0;const f=()=>{if(v.PAUSED||++k>240)r([v.PAUSED,(v.NOTICE||'').replace(/<[^>]+>/g,'')]);else requestAnimationFrame(f)};requestAnimationFrame(f)})''')
+        await a.place(xy[0], xy[1], alt, 0, paused=True); await a.ev("()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.MELDING='';v.PAUSED=false}")  # Malden ligt binnen 1 NM (lierkabel, 24 dec): die melding komt anders eerst
+        q = await a.ev('''()=>new Promise(r=>{const v=window.__vfr;let k=0;const f=()=>{if(v.MELDING||++k>240)r([!!v.MELDING,(v.MELDING||'').replace(/<[^>]+>/g,'')]);else requestAnimationFrame(f)};requestAnimationFrame(f)})''')
         got = q[0] and 'Z0902/26' in q[1]
         ok(got == want, f'vliegend op {alt} ft: melding NOTAM {got}, verwacht {want}: {q[1][:120]}')
-        await a.ev("()=>{const v=window.__vfr;v.PAUSED=true;v.NOTICE=''}")
+        await a.ev("()=>{const v=window.__vfr;v.PAUSED=true;v.MELDING=''}")
     for t in (r['vol'], r['here']): ok('FAA' not in t and 'inactief' not in t.lower(), f'verboden woord: {t[:160]}')
     for d, st in ((doc(iso(_dt.timedelta(hours=-30))), 'oud'), (None, 'fout')):
         r = await open_with(d)
@@ -4875,8 +4875,8 @@ async def d_notam_layer(a):  # #46 deel 1 (go 16 dec): NOTAMs in de sonde. Klass
     ok(q == [False, True, False, True], f'NOTAM-volumes bij Verberg/Alles/CTR-TMA/Alles: {q}')
     # (10) vaste missie (di 10:00) recht op de cirkel af: geen melding van vandaag
     await a.ev('()=>{window.__vfr.PROBE.user=false}'); await a.fly('glider'); ok(await a.v('!!v.MIS_T0'), 'vaste missie draait niet op de missietijd: test zegt niets')
-    xy = await a.ev("()=>window.__vfr.proj(5.85,51.83-0.045)"); await a.place(xy[0], xy[1], 300, 0, paused=True); await a.ev("()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.NOTICE='';v.PAUSED=false}")
-    await a.frames(60); n = await a.v('v.NOTICE') or ''
+    xy = await a.ev("()=>window.__vfr.proj(5.85,51.83-0.045)"); await a.place(xy[0], xy[1], 300, 0, paused=True); await a.ev("()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.MELDING='';v.PAUSED=false}")
+    await a.frames(60); n = await a.v('v.MELDING') or ''
     ok('NOTAM' not in n, f'NOTAM van vandaag in een missie op dinsdag 10:00: {n[:100]}')
 
 async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inloggen met EasyVFR'. Hele keten met nagebootste EasyVFR-servers, alleen via de knoppen:
@@ -4917,11 +4917,11 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     # #160 (Christian 23 dec: ja): alleen bij een NOTAM op de plek, één knop, ≥ 44 px, en hij hoort bij de sonde (geen tweede in de lijst eronder)
     pr = await a.ev("()=>{const v=window.__vfr,N=v.NOTAM,o=[N.st,N.list,N.by,N.src],[x,n]=v.proj(5.85,51.83);N.st='ok';N.src='';N.by={};N.list=[{nr:'Z1/26',c:[51.83,5.85],rNM:.5,lo:'GND',hi:'400FT',loFt:0,hiFt:400,van:'2026-01-01T00:00:00Z',tot:'PERM',e:'TEST',ids:[]}].map(v.ntPlaats);const k=()=>(v.notamHere(x,n).match(/data-evfr=.login/g)||[]).length,r=[k()];N.src='easyvfr';r.push(k());N.src='';const on=v.EVFR.on;v.EVFR.on=false;r.push(k());v.EVFR.on=on;N.list=[];r.push(k());[N.st,N.list,N.by,N.src]=o;return r}")
     ok(pr == [1, 0, 0, 0], f'inlogknop in de sonde (met NOTAM, al ingelogd, inloggen uit, zonder NOTAM): {pr}')
-    await a.hit('#btnPanel'); await a.frames(3); t = await a.ev("()=>document.getElementById('ntSrcRow').innerText"); ok('Inloggen op EasyVFR (optioneel)' in t and not any(q in t for q in ('bewaren niets', 'wat nu geldt', 'Heb je')), f'geen (korte) inlogregel onder NOTAMs in ⚙: {t}')
+    await a.hit('#btnPanel'); await a.frames(3); t = await a.ev("()=>document.getElementById('ntSrcRow').innerText"); t += await a.ev("()=>{const k=document.getElementById('ntIn');return k.hidden?'':k.innerText}"); ok('EasyVFR inloggen' in t and not any(q in t for q in ('bewaren niets', 'wat nu geldt', 'Heb je')), f'geen (korte) inlogregel onder NOTAMs in ⚙: {t}')
     if not await a.ev('()=>!!(window.crypto&&crypto.subtle)'):  # WebKit op http://127.0.0.1 (CI): geen crypto.subtle; echte gebruikers zitten op https
         print('    [d_easyvfr] geen crypto.subtle in deze testomgeving (http): inlogketen overgeslagen'); return
-    kn = await a.ev("()=>{const q=document.querySelector('#ntSrcRow [data-evfr=login]').getBoundingClientRect(),p=document.getElementById('panel').getBoundingClientRect();return [q.height,q.bottom,Math.min(p.bottom,innerHeight)]}"); ok(kn[0] >= 43.5 and kn[1] <= kn[2], f'#224: inlogknop te klein of pas zichtbaar na scrollen: {kn}')
-    await a.hit('[data-evfr=login]')
+    kn = await a.ev("()=>{const q=document.querySelector('#ntIn[data-evfr=login]').getBoundingClientRect(),p=document.getElementById('panel').getBoundingClientRect();return [q.height,q.bottom,Math.min(p.bottom,innerHeight)]}"); ok(kn[0] >= 43.5 and kn[1] <= kn[2], f'#224: inlogknop te klein of pas zichtbaar na scrollen: {kn}')
+    await a.hit('#ntIn[data-evfr=login]')
     await a.pg.wait_for_function("()=>window.__vfr&&window.__vfr.NOTAM.src==='easyvfr'&&window.__vfr.NOTAM.st==='ok'", timeout=20000)
     try: await a.pg.wait_for_function("()=>{const m=document.getElementById('modal');return window.__vfr.MODE==='map'&&(!m||getComputedStyle(m).display==='none')&&!document.body.classList.contains('welcome')}", timeout=20000)  # 19 dec: geen vaste 1,5 s (CI desk: laadscherm duurt langer)
     except Exception: pass
@@ -4944,15 +4944,17 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     ok(not await a.ev("()=>!!document.querySelector('#info .ntnote q i')"), 'HTML uit itemE als opmaak getoond')
     ok(await a.ev("()=>window.__vfr.NOTAM.drawn.includes('Z0999/26')"), 'EasyVFR-NOTAM niet als 3D-volume')
     # #225 (Christian 1 jan: gratis EasyVFR = hooguit 2 landen): een account zonder Nederland verving onze lijst door niets. Klasse: wat EasyVFR ook geeft (wel, niets, een fout), onze NOTAMs blijven staan, nooit dubbel, en de bron en tijd kloppen.
-    ok('EIGEN LIJST' in t and 'ONZE OUDE VERSIE' not in t and t.count('Z0999/26') == 1 and 'internationale NOTAM-uitwisseling' in t, f'eigen lijst vult niet aan, of een NOTAM staat er dubbel: {t[:400]}')
+    hier = "()=>{const v=window.__vfr;return v.notamHere(...v.proj(5.85,51.83)).replace(/<[^>]+>/g,' ')}"; t = await a.ev(hier)
+    ok('EIGEN LIJST' in t and 'ONZE OUDE VERSIE' not in t and t.count('Z0999/26') == 1 and 'internationale NOTAM-uitwisseling' in t, f'eigen lijst vult niet aan, of een NOTAM staat er dubbel: {t[:700]!r}')
     for geval in ('leeg', 'stuk'):
-        seen[geval] = 1; await a.ev("()=>window.__vfr.EVFR.haal()"); u = await a.ev(probe); seen.pop(geval)
+        seen[geval] = 1; await a.ev("()=>window.__vfr.EVFR.haal()"); u = await a.ev(hier); seen.pop(geval); a.errs[:] = [e for e in a.errs if 'Failed to load' not in e]
         ok('EIGEN LIJST' in u and 'internationale NOTAM-uitwisseling' in u, f'EasyVFR {geval}: onze NOTAMs weg: {u[:300]}')
         await a.ev("()=>window.__vfr.EVFR.paneel()"); u = await a.ev("()=>document.getElementById('ntSrcRow').innerText"); ok(('geen NOTAMs voor Nederland' in u if geval == 'leeg' else 'niet op te halen' in u) and 'eigen lijst' in u, f'EasyVFR {geval}: ⚙ zegt niet waar de NOTAMs vandaan komen: {u}')
-    seen['leeg'] = seen['geen'] = 1; u = await a.ev("async()=>{const v=window.__vfr;v.EVFR.zonder();await v.EVFR.haal();const f=v.LAYERS.find(f=>f.ident==='EHTRA83');return [v.NOTAM.st,(v.ntStatus(f)||{}).t||'']}"); ok(u[0] != 'ok' and 'Geen NOTAM bekend' not in u[1], f"lege lijst en geen eigen lijst: de app zegt 'geen NOTAM bekend': {u}")
-    seen.pop('leeg'); seen.pop('geen'); await a.ev("()=>window.__vfr.EVFR.haal()")
+    seen['leeg'] = seen['geen'] = 1; u = await a.ev("async()=>{const v=window.__vfr;v.EVFR.zonder();await v.EVFR.haal();const f=v.LAYERS.find(f=>f.ident==='EHTRA83');return [v.NOTAM.st,(v.ntStatus(f)||{}).t||'']}"); a.errs[:] = [e for e in a.errs if 'Failed to load' not in e]  # de gesimuleerde storingen
+    ok(u[0] != 'ok' and 'Geen NOTAM bekend' not in u[1], f"lege lijst en geen eigen lijst: de app zegt 'geen NOTAM bekend': {u}")
+    seen.pop('leeg'); seen.pop('geen'); await a.ev("()=>window.__vfr.EVFR.haal()"); await a.wait(300); a.errs[:] = [e for e in a.errs if 'Failed to load' not in e]
     await a.hit('#btnPanel'); await a.frames(3); ok('jouw EasyVFR-account' in await a.ev("()=>document.getElementById('ntSrcRow').innerText"), '⚙ zegt niet dat de NOTAMs uit het eigen account komen')
-    await a.hit('[data-evfr=logout]'); await a.frames(3)
+    await a.hit('#ntIn[data-evfr=logout]'); await a.frames(3)
     ok(any(f[0] == 'revoke' and f[2].get('token') == 'RT-geheim-1' for f in seen.get('form', [])) and await a.ev("()=>!window.__vfr.EVFR.tok&&window.__vfr.NOTAM.src!=='easyvfr'"), 'uitloggen: geen revoke of token nog in het geheugen')
     # verkeerde state (bv. een oude of vervalste terugkeer): geen tokenverzoek
     n0 = len(seen.get('form', []))
@@ -6110,7 +6112,7 @@ async def d_notam_obstakel(a):  # #46/#105: NOTAM's over obstakels (QOB) bleven 
     ok('NOTAM rtm' in r['op'] and 'NOTAM rtm' not in r['q'], f"sonde: {r['op'][:200]} / {r['q'][:200]}")
     await a.fly('motor'); await gate_off(a)
     for alt, wil in ((800, True), (1300, False)):
-        t = await a.ev("""(alt)=>{const v=window.__vfr,P=v.PLANE,[x,n]=v.proj(4.375,51.9008);v.SIM_HOLD=true;v.TIMEMODE='now';v.applyTime();v.GOAL=null;v.MISSION=null;v.misTimeOff();v.NOTAM.vT=0;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);for(const q of v.NOTAM.list)v.WARNED.delete('NT'+q.nr);Object.assign(P,{x,n:n-1.2,alt,hdg:0});v.NOTICE='';v.PAUSED=false;v.hudTick();v.hudTick();return v.NOTICE}""", alt)
+        t = await a.ev("""(alt)=>{const v=window.__vfr,P=v.PLANE,[x,n]=v.proj(4.375,51.9008);v.SIM_HOLD=true;v.TIMEMODE='now';v.applyTime();v.GOAL=null;v.MISSION=null;v.misTimeOff();v.NOTAM.vT=0;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);for(const q of v.NOTAM.list)v.WARNED.delete('NT'+q.nr);Object.assign(P,{x,n:n-1.2,alt,hdg:0});v.MELDING='';v.PAUSED=false;v.hudTick();v.hudTick();return v.MELDING}""", alt)
         ok(('NOTAM rtm' in t and 'Kraan' in t and '712 ft' in t) == wil, f'vliegend op {alt} ft: {t[:300]!r}')
 EXTRA_DET.append(("NOTAM's over hoge kranen en windparken (#46)", d_notam_obstakel))
 
@@ -6522,11 +6524,11 @@ async def d_melding_licht(a):  # 30 dec (Christian: 'als ik Volkel benader, lich
     await a.fly('motor')
     async with a.ongetekend():
         r = await a.ev("""()=>{const v=window.__vfr,P=v.PLANE,uit=[],na=[];let n=0;v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;v.PAUSED=true;const o=f=>f.group.outline?(v.LICHT.visible&&v.LICHT.userData.f===f&&v.LICHT.children.length?.4:0):Math.max(0,...f.meshes.filter(m=>!m.userData.floor&&m.visible).map(m=>m.material.opacity));
-          for(const f of v.LAYERS){if(!f.meshes.length||['LFA'].includes(f.layer)||f.hidden)continue;n++;Object.assign(P,{x:f.lp[0]-Math.min(50,6+Math.sqrt(f.size||1)),n:f.lp[1],alt:1500,hdg:90});v.NOTICE='';v.hudTick();const voor=o(f);v.NOTICE=v.gebiedMeld(f,'Over 2 km');v.PAUSED=true;v.hudTick();if(f.camInside)continue;const nu=o(f);if(!(nu>=.35))uit.push(f.ident+' '+f.layer+' '+(f.cls||'')+' '+voor.toFixed(2)+'>'+nu.toFixed(2));v.NOTICE='';v.hudTick();if(o(f)>=nu)na.push(f.ident+' '+f.layer+' '+voor.toFixed(2)+'>'+nu.toFixed(2)+'>'+o(f).toFixed(2)+(f.forceShow?' geforceerd':'')+(f.camInside?' cam':''));}
+          for(const f of v.LAYERS){if(!f.meshes.length||['LFA'].includes(f.layer)||f.hidden)continue;n++;Object.assign(P,{x:f.lp[0]-Math.min(50,6+Math.sqrt(f.size||1)),n:f.lp[1],alt:1500,hdg:90});v.MELDING='';v.hudTick();const voor=o(f);v.MELDING=v.gebiedMeld(f,'Over 2 km');v.PAUSED=true;v.hudTick();if(f.camInside)continue;const nu=o(f);if(!(nu>=.35))uit.push(f.ident+' '+f.layer+' '+(f.cls||'')+' '+voor.toFixed(2)+'>'+nu.toFixed(2));v.MELDING='';v.hudTick();if(o(f)>=nu)na.push(f.ident+' '+f.layer+' '+voor.toFixed(2)+'>'+nu.toFixed(2)+'>'+o(f).toFixed(2)+(f.forceShow?' geforceerd':'')+(f.camInside?' cam':''));}
           /* alles wat in de melding staat: het terrein zelf en elk terrein dat er 'ook' ligt (Malden: zweefveld + modelvliegterrein), en obstakels */const hg=[],aan=()=>v.HGSEL.parent.children.filter(m=>m.visible).map(m=>[m.position.x,-m.position.z]),licht=(q,L)=>L.some(p=>Math.abs(p[0]-q.x)<.01&&Math.abs(p[1]-q.n)<.01);
-          const H=[...new Set(v.HG.map(h=>h.typ))].map(t=>v.HG.find(q=>q.typ===t)).concat(v.HG.filter(h=>h.shared.length));for(const h of H){v.NOTICE=v.hgWarn(h);v.hudTick();const L=aan(),A=[h,...h.shared];if(L.length!==A.length||A.some(q=>!licht(q,L)))hg.push(h.nm+' '+L.length+'/'+A.length);v.NOTICE='';v.hudTick();if(aan().length)hg.push(h.nm+' blijft');}if(!H.some(h=>h.shared.length))hg.push('geen gedeeld terrein getest');
-          for(const q of v.OB.slice(0,40)){v.NOTICE='<i hidden data-h="OB'+q.id+'"></i>x';v.hudTick();if(!licht(q,aan()))hg.push('obstakel '+q.nm);}v.NOTICE='';v.hudTick();
-          /* NOTAM-cirkel: via de echte melding op je pad */const N=v.NOTAM,now=Date.now(),z=u=>new Date(now+u*36e5).toISOString(),[x,n0]=v.proj(5.9,52.3);v.setMode('map');N.on=true;N.st='ok';N.opg=z(0);N.list=[{nr:'Z9/26',q:'QWULW',lo:'GND',hi:'3000FT AMSL',loFt:0,hiFt:3000,van:z(-1),tot:z(5),sched:'',e:'UAS ACT',c:[52.3,5.9],rNM:2,ids:[]}];N.list.forEach(v.ntPlaats);N.by={};v.notamBuild();v.setMode('fly','motor');v.TIMEMODE='now';v.applyTime();v.GOAL=null;v.MISSION=null;v.misTimeOff();v.applyTime();N.vT=0;Object.assign(P,{x:x-5,n:n0,alt:1500,hdg:90});for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);v.WARNED.delete('NTZ9/26');v.NOTICE='';v.PAUSED=false;v.hudTick();v.hudTick();const nt={t:v.NOTICE.replace(/<[^>]+>/g,' ').slice(0,80),licht:v.HGSEL.visible&&Math.abs(v.HGSEL.position.x-x)<.01};
+          const H=[...new Set(v.HG.map(h=>h.typ))].map(t=>v.HG.find(q=>q.typ===t)).concat(v.HG.filter(h=>h.shared.length));for(const h of H){v.MELDING=v.hgWarn(h);v.hudTick();const L=aan(),A=[h,...h.shared];if(L.length!==A.length||A.some(q=>!licht(q,L)))hg.push(h.nm+' '+L.length+'/'+A.length);v.MELDING='';v.hudTick();if(aan().length)hg.push(h.nm+' blijft');}if(!H.some(h=>h.shared.length))hg.push('geen gedeeld terrein getest');
+          for(const q of v.OB.slice(0,40)){v.MELDING='<i hidden data-h="OB'+q.id+'"></i>x';v.hudTick();if(!licht(q,aan()))hg.push('obstakel '+q.nm);}v.MELDING='';v.hudTick();
+          /* NOTAM-cirkel: via de echte melding op je pad */const N=v.NOTAM,now=Date.now(),z=u=>new Date(now+u*36e5).toISOString(),[x,n0]=v.proj(5.9,52.3);v.setMode('map');N.on=true;N.st='ok';N.opg=z(0);N.list=[{nr:'Z9/26',q:'QWULW',lo:'GND',hi:'3000FT AMSL',loFt:0,hiFt:3000,van:z(-1),tot:z(5),sched:'',e:'UAS ACT',c:[52.3,5.9],rNM:2,ids:[]}];N.list.forEach(v.ntPlaats);N.by={};v.notamBuild();v.setMode('fly','motor');v.TIMEMODE='now';v.applyTime();v.GOAL=null;v.MISSION=null;v.misTimeOff();v.applyTime();N.vT=0;Object.assign(P,{x:x-5,n:n0,alt:1500,hdg:90});for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);v.WARNED.delete('NTZ9/26');v.MELDING='';v.PAUSED=false;v.hudTick();v.hudTick();const nt={t:v.MELDING.replace(/<[^>]+>/g,' ').slice(0,80),licht:v.HGSEL.visible&&Math.abs(v.HGSEL.position.x-x)<.01};
           v.SIM_HOLD=false;return {n,uit,na,hg,nt}}""")
     ok(r['n'] > 150, f"te weinig gebieden: {r['n']}"); ok(not r['uit'], f"licht niet op bij zijn melding ({len(r['uit'])}x): {r['uit'][:12]}"); ok(not r['na'], f"blijft oplichten: {r['na'][:8]}"); ok(not r['hg'], f"terrein licht niet op: {r['hg']}"); ok('Z9/26' in r['nt']['t'] and r['nt']['licht'], f"NOTAM-cirkel licht niet op: {r['nt']}")
 EXTRA_DET.append(('elke melding laat haar gebied oplichten', d_melding_licht))
@@ -6566,10 +6568,10 @@ async def d_obstakel_kleur(a):  # #219 (Christian 31 dec, Windpark Nijmegen: ran
     r = await a.ev("""()=>{const v=window.__vfr,B=document.getElementById('banner'),uit=[],P=v.PLANE,OR='rgb(255, 152, 0)',hx=e=>getComputedStyle(e);v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;let n=0;v.misTimeOff();
       const blokje=(e,nm)=>{const q=e&&e.querySelector('.lgn');if(!q){uit.push(nm+': geen blokje');return}const K=[...q.querySelectorAll('*'),q].flatMap(x=>{const c=hx(x);return [c.backgroundColor,c.borderLeftColor+'|'+c.borderLeftWidth]}).join(' ');if(/179, 38, 30/.test(K)||!K.includes('255, 152, 0'))uit.push(nm+': blokje niet oranje')};
       for(const o of [v.OB.find(q=>/Windpark Nijmegen/.test(q.nm)),v.OB.find(q=>/Gerbrandy/.test(q.nm)),v.OB.find(q=>/Smilde/.test(q.nm)),v.OB.find(q=>q.soort==='hoogspanningslijn')].filter(Boolean)){n++;
-        for(const q of v.LAYERS)v.WARNED.add(q.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);v.WARNED.delete('OB'+o.id);Object.assign(P,{x:o.pts[0][0],n:o.pts[0][1]-1.2,alt:Math.min(250,o.top-50),hdg:0});v.NOTICE='';v.PAUSED=false;v.hudTick();v.hudTick();v.PAUSED=true;
-        if(!v.NOTICE){uit.push(o.nm+': geen melding');continue}if(hx(B).borderLeftColor!==OR)uit.push(o.nm+': rand '+hx(B).borderLeftColor);blokje(B,o.nm+' melding');const G=v.HGSEL.parent.children.filter(m=>m.visible);if(!G.length||G.some(m=>m.material.color.getHexString()!=='ff9800'))uit.push(o.nm+': volume '+G.map(m=>m.material.color.getHexString()));
+        for(const q of v.LAYERS)v.WARNED.add(q.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);v.WARNED.delete('OB'+o.id);Object.assign(P,{x:o.pts[0][0],n:o.pts[0][1]-1.2,alt:Math.min(250,o.top-50),hdg:0});v.MELDING='';v.PAUSED=false;v.hudTick();v.hudTick();v.PAUSED=true;
+        if(!v.MELDING){uit.push(o.nm+': geen melding');continue}if(hx(B).borderLeftColor!==OR)uit.push(o.nm+': rand '+hx(B).borderLeftColor);blokje(B,o.nm+' melding');const G=v.HGSEL.parent.children.filter(m=>m.visible);if(!G.length||G.some(m=>m.material.color.getHexString()!=='ff9800'))uit.push(o.nm+': volume '+G.map(m=>m.material.color.getHexString()));
         const T=o.pts[0],pad=[];for(let k=-8;k<=8;k++)pad.push({x:T[0]+.2,n:T[1]+k*.25,d:(k+8)*.25,nl:true,col:[]});const it=v.rbAnalyze(pad,Math.min(900,o.top),'motor').items.find(i=>i.key==='OB'+o.id);if(!it||it.f.color!=='#ff9800')uit.push(o.nm+': route '+(it&&it.f.color));}
-      v.NOTICE='';v.setMode('map');const o=v.OB.find(q=>/Gerbrandy/.test(q.nm));v.PROBE.x=o.x+.2;v.PROBE.n=o.n;v.PROBE.user=true;v.showProbe();blokje([...document.querySelectorAll('#info .hgnote')].find(e=>e.textContent.includes('Gerbrandy')),'sonde');v.SIM_HOLD=false;return {n,uit}}""")
+      v.MELDING='';v.setMode('map');const o=v.OB.find(q=>/Gerbrandy/.test(q.nm));v.PROBE.x=o.x+.2;v.PROBE.n=o.n;v.PROBE.user=true;v.showProbe();blokje([...document.querySelectorAll('#info .hgnote')].find(e=>e.textContent.includes('Gerbrandy')),'sonde');v.SIM_HOLD=false;return {n,uit}}""")
     ok(r['n'] >= 3, f'te weinig obstakels: {r}'); ok(not r['uit'], f"obstakel niet overal oranje: {r['uit']}")
 EXTRA_DET.append(('obstakel overal dezelfde kleur (#219)', d_obstakel_kleur))
 
@@ -7978,24 +7980,24 @@ async def d_enr55_sites(a):  # 21 nov: alle ENR 5.5-terreinen (lier, lierstart z
         await a.ev('(h)=>{const v=window.__vfr;v.WARNED.delete("HG"+h.ident);v.hudTick()}', h)
         n = ''
         for _ in range(150):
-            await a.wait(100); n = await a.v('v.NOTICE') or ''
+            await a.wait(100); n = await a.v('v.MELDING') or ''
             if n: break
         ok(word in n and lim in n, f'{nm}: verwacht "{word}" en "{lim}": {n[:140]}')
         if typ == 'gld': ok('123.355' in n, f'Malden: frequentie ontbreekt: {n[:160]}')
         # Christian 21 nov: bij een lierterrein kwam elke 4 s opnieuw een melding. Eén keer per nadering, zoals bij luchtruim.
-        await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false}')
+        await a.ev('()=>{const v=window.__vfr;v.MELDING="";v.PAUSED=false}')
         rep = ''
         for _ in range(60):
             await a.wait(100)
             await a.ev('(h)=>{const v=window.__vfr;v.PLANE.x=h.x-h.r-0.9;v.PLANE.n=h.n;v.PLANE.alt=800;v.PAUSED=false;v.hudTick()}', h)
-            rep = await a.v('v.NOTICE') or ''
+            rep = await a.v('v.MELDING') or ''
             if word in rep: break
         ok(word not in rep, f'{nm}: melding herhaalt zich terwijl je er nog bent: {rep[:80]}')
     b = next(x for x in hg if x['nm'] == 'Boxtel')
     w = await a.ev('(nm)=>{const v=window.__vfr;const c=v.hgCyl.children.find(m=>m.userData.hg===nm&&m.userData.typ==="uas");const b=new v.THREE.Box3().setFromObject(c);return b.max.x-b.min.x}', 'Boxtel')
     ok(abs(w - 2 * 0.926) < 0.05, f'Boxtel: straal 0,5 NM verwacht, breedte {w:.2f} km')
     h = next(x for x in hg if x['nm'] == 'Malden' and x['typ'] == 'gld')
-    await a.place(h['x'] - 4, h['n'] - 3, 1500, 55, paused=True); await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.hudTick()}'); await a.frames(6); await a.shot('enr55_malden')
+    await a.place(h['x'] - 4, h['n'] - 3, 1500, 55, paused=True); await a.ev('()=>{const v=window.__vfr;v.MELDING="";v.hudTick()}'); await a.frames(6); await a.shot('enr55_malden')
 
 async def d_landscape_probe(a):  # Christian 21 nov: "kaart horizontaal op mobiel is nog steeds moeilijk leesbaar" → sonde als smalle lade rechts
     if a.form != 'p7l': return
@@ -8475,7 +8477,7 @@ async def d_start_regel(a):  # Christian 1 jan: een regel voor de gebruiker dat 
 EXTRA_DET.append(('missiebriefing: NOTAMs tellen niet mee', d_start_regel))
 
 async def d_heli_uitleg(a):  # #223 (Christian 1 jan: 'korte uitleg van de besturing' voor de helikopter). Klassen: (1) eerste helikoptermissie zonder uitleg, of de tekst past niet; (2) hij blijft staan na een gehaalde missie, of staat bij een ander toestel; (3) de uitleg klopt niet met wat de toetsen doen (dat bewaakt d_heli).
-    await a.ev("()=>localStorage.removeItem('l3d_missies')"); await a.fly('heli'); r = await a.ev("()=>{const b=document.getElementById('banner'),h=b.querySelector('.hles'),q=h&&h.getBoundingClientRect(),z=b.getBoundingClientRect();return {mis:(window.__vfr.MISSION||{}).ac,t:h?h.innerText:'',in:!!q&&q.top>=z.top&&q.bottom<=z.bottom+1&&q.right<=innerWidth,over:b.scrollHeight-b.clientHeight,hoog:z.height/innerHeight}}"); await a.shot('heli_uitleg')
+    await a.ev("()=>localStorage.removeItem('l3d_missies')"); await a.hit('#modal [data-ac=heli]'); await a.pg.wait_for_function("()=>window.__vfr.MODE==='fly'&&!/wordt gemaakt/.test(window.__vfr.NOTICE)", timeout=90000); await a.settle(); await a.frames(3); r = await a.ev("()=>{const b=document.getElementById('banner'),h=b.querySelector('.hles'),q=h&&h.getBoundingClientRect(),z=b.getBoundingClientRect();return {mis:(window.__vfr.MISSION||{}).ac,t:h?h.innerText:'',in:!!q&&q.top>=z.top&&q.bottom<=z.bottom+1&&q.right<=innerWidth,over:b.scrollHeight-b.clientHeight,hoog:z.height/innerHeight}}"); await a.shot('heli_uitleg')
     ok(r['mis'] == 'heli' and all(w in r['t'] for w in ('sneller', 'stilhangt', 'hoogte')) and r['in'] and r['over'] < 2, f'eerste helikoptermissie: uitleg ontbreekt of past niet: {r}')
     ok(('W' in r['t']) == (a.form == 'desk') and ('Hendel links' in r['t']) == (a.form != 'desk'), f'uitleg past niet bij toetsen of scherm: {r["t"]!r}')
     u = await a.ev("()=>{const v=window.__vfr,M=v.MISSIONS,h=M.filter(m=>m.ac==='heli'),z=m=>v.startRegel(m).includes('hles'),o=[z(h[0]),M.filter(m=>m.ac!=='heli').some(z)];localStorage.setItem('l3d_missies',JSON.stringify([h[0].id]));o.push(z(h[1]));return o}"); ok(u == [True, False, False], f'uitleg (eerste, ander toestel, na een gehaalde missie): {u}')
