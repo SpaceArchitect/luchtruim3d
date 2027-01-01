@@ -219,11 +219,11 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - **Zuinig met context:** zeg het als een nieuwe chat goedkoper is (lange chat, ander
   onderwerp) of als Sonnet volstaat (teksten, data, routinefixes).
 
-## 📚 Vastgelegde kennis
+## 📚 Kennis
 AIP-kennis (TMZ D, CTR-tijden, FMC/squawks, feestdagen, AIP SUP, wat nog te verifiëren is), licenties en de feedback van de eerste
 gebruikers staan in **`docs/KENNIS.md`**. Lees die bij AIRAC-werk en bij alles wat de AIP raakt. Ideeën en "niet doen": `docs/BACKLOG.md`.
 
-## 🧠 Lessen die we al betaald hebben
+## 🧠 Betaalde lessen
 
 - Een tester die alleen de happy flow probeert, mist alles. Fuzz en randgevallen vinden de echte bugs.
 - Een sensorsimulatie zonder ruis bewijst niets (kantel-bug 15 nov).
