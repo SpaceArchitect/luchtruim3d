@@ -346,6 +346,7 @@ async def t_modebtn(a):
         txt = (await a.pg.locator('#btnMode').inner_text()).strip()
         if a.form == 'se' and not txt:  # 24 dec: op 320 px een ✈, zodat 🧭 in de balk past
             i = await a.ev("()=>{const b=document.getElementById('btnMode'),r=b.getBoundingClientRect();return [getComputedStyle(b,'::before').content,b.getAttribute('aria-label'),r.width]}"); ok('✈' in i[0] and i[1] == 'Vliegen' and txt == 'Vliegen' and i[2] >= 44, f'modusknop zonder icoon of naam: {i}')
+        elif a.form == 'se' and txt == 'Vliegen': ok(await a.ev("()=>{const b=document.getElementById('btnMode');return getComputedStyle(b,'::before').content.includes('✈')&&b.getBoundingClientRect().width>=44}"), 'modusknop zonder ✈')  # #200: ✈ met het woord eronder
         elif a.form == 'se': ok(txt == 'Kaart' and await a.pg.locator('#btnMode').get_attribute('aria-label') == 'Naar de kaart', f'modusknop tekst {txt!r}')  # 26 dec: op 320 px geen pijl, zodat de balk past met woorden onder de iconen
         else: ok(txt in ('→ Kaart', '→ Vliegen'), f'modusknop tekst {txt!r}')
         await a.hit('#btnMode')
