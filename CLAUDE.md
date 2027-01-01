@@ -236,4 +236,4 @@ gebruikers staan in **`docs/KENNIS.md`**. Lees die bij AIRAC-werk en bij alles w
 - Mail verstuurd? Lees het verzonden bericht terug (9 dec: URL herschreven).
 - CI-tijd is schaars (9 dec): één werkbranch per sessie, geen twee PR's van dezelfde branch (annuleren elkaar), PR zonder inhoudsverschil = geen suite (#116).
 
-*Vliegen is: de juiste beslissing op tijd nemen. Bouwen ook. Veel plezier!* ✈️
+*Vliegen is: de juiste beslissing op tijd nemen. Bouwen ook. Veel plezier!*
