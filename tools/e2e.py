@@ -6993,6 +6993,8 @@ async def d_vlieg_link(a):  # 1 jan (Christian: 'ik zie geen previewlink'): ?vli
     await a.pg.goto(b + '&vlieg=4.25,51.965,22,330'); await a.pg.wait_for_function(kl, timeout=90000)
     r = await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(4.25,51.965);window.__hemel.S.vast=null;return [Math.hypot(v.PLANE.x-x,v.PLANE.n-n),v.PLANE.hdg,v.CUSTOM.min,v.PAUSED,v.GOAL===null,getComputedStyle(document.getElementById('modal')).display]}")
     ok(r[0] < .1 and r[1:] == [330, 1320, True, True, 'none'], f'vlieglink: {r}')
+    t = await a.ev("()=>{const v=window.__vfr,o=[],L=v.LMS[0];for(let i=0;i<8;i++){Object.assign(v.PLANE,{x:L.x+.7+i*.27,n:L.n});v.hudTick();o.push(document.getElementById('loc').innerText)}return o.join(' | ')}")
+    ok(re.search(r'\d,\d km van', t) and not re.search(r'\d\.\d km', t), f'afstand tot een herkenningspunt met een punt in plaats van een komma: {t}')  # 1 jan: '0.6 km van knooppunt'
     await a.pg.wait_for_function('()=>window.__hemel.S.nacht', timeout=20000); await a.shot('vlieg_link_nacht')
     await a.pg.goto(b + '&vlieg=99,abc'); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=90000); await a.wait(900)
     ok(await a.v('v.MODE') != 'fly' and await a.visible('#modal [data-ac=map]'), 'onzin in de vlieglink slaat het keuzescherm over'); await a.no_errs('vlieglink')

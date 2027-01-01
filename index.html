@@ -1900,7 +1900,7 @@ function whereText(x,n){const {c:best,d:bd}=plaatsBij(x,n);
   let s;if(bd<1.5)s='boven '+best.nm;else{const b=(Math.atan2(x-best.x,n-best.n)*180/Math.PI+360)%360;s=Math.round(bd)+' km '+DIRS[Math.round(b/45)%8]+' van '+best.nm;}
   return s;}
 function extraWhere(x,n){const r=nearRoad(x,n);let lm=null,ld=1e9;for(const l of LMS){const d=Math.hypot(l.x-x,l.n-n);if(d<ld){ld=d;lm=l;}}
-  return (r?' · boven de '+r:'')+(ld<3?' · '+(ld<.6?'boven ':Math.round(ld*10)/10+' km van ')+lm.nm:'');}
+  return (r?' · boven de '+r:'')+(ld<3?' · '+(ld<.6?'boven ':String(Math.round(ld*10)/10).replace('.',',')+' km van ')+lm.nm:'');}
 let COLUMN=[],INSIDE=[];
 const curAlt=()=>MODE==='fly'?PLANE.alt:SLICE;
 const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
