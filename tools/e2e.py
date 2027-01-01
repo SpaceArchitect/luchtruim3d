@@ -5832,6 +5832,20 @@ async def d_twee_regels(a):  # #214 (Christian 30 dec: 'deze manier van weergeve
     finally: await p.close()
 EXTRA_DET.append(('korte melding: hooguit twee regels, geen kopjes (#214)', d_twee_regels))
 
+async def d_palet(a):  # #206/#204 (Christian 30 dec: kleuren van gebieden botsen sinds het stoplicht), proef ?palet=a of b. Klassen: (1) een gebied heeft een kleur die iets anders betekent (zweefveld = 'vrij'-groen); (2) model en ULV hebben NOTAM-oranje (alleen b); (3) P en R zijn niet rood of verliezen hun woord; (4) zonder parameter verandert er iets.
+    js = """()=>{const v=window.__vfr,K={};for(const f of v.LAYERS)if(/^EH/.test(f.ident||''))(K[f.layer+(f.cls||'')]=K[f.layer+(f.cls||'')]||new Set()).add(String(f.color).toLowerCase());const H=new Set(v.HG.map(h=>'#'+new v.THREE.Color(v.HGT?v.HGT[h.typ].c:h.g?h.g.color:0).getHexString()));const P=v.LAYERS.find(f=>f.layer==='P'&&f.label),R=v.LAYERS.find(f=>f.layer==='R'&&f.label);v.applyTime();return {k:Object.fromEntries(Object.entries(K).map(([a,b])=>[a,[...b]])),p:P.label.el?P.label.el.innerText:'',r:R.label.el?R.label.el.innerText:'',band:(P.bands||[]).length,hatch:P.hatch}}"""
+    oud = await a.ev(js); ok(oud['band'] == 0 and oud['hatch'], f'zonder parameter is er iets veranderd: {oud}')
+    for q in 'ab':
+        p = await a.ctx.new_page()
+        try:
+            await p.goto(a.pg.url.split('#')[0] + '&palet=' + q); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000); r = await p.evaluate(js); k = r['k']
+            ok(k['P'] == ['#b3261e'] and k['R'] == ['#b3261e'] and r['band'] and not r['hatch'], f'palet {q}: P/R niet effen rood met dikke rand: {k["P"]} {k["R"]} {r["band"]}')
+            ok('verboden' in r['p'].lower() and 'beperkt' in r['r'].lower(), f'palet {q}: woord ontbreekt op het label: {r["p"]!r} {r["r"]!r}')
+            fout = [(s, c) for s, c in k.items() if set(c) & ({'#009e73', '#ff9800'} if q == 'b' else {'#009e73'})]; ok(not fout, f'palet {q}: signaalkleur voor een soort gebied: {fout}')
+            ok(all(k[s] == oud['k'][s] for s in ('CTRC', 'CTRD', 'TMAA') if s in k), f'palet {q}: klassekleur veranderd')
+        finally: await p.close()
+EXTRA_DET.append(('paletten: signaalkleur nooit voor een soort gebied (#206)', d_palet))
+
 async def d_melding_open(a):  # 30 dec (testpoort p7l): met de uitleg open paste een CTR-melding liggend 7 px niet, de knop Klaring viel eraf. Klasse: bij elke Nederlandse CTR, uitleg open en met de bredere letters van GitHub, past alles en ligt het boekje niet over de tekst.
     await a.fly('motor'); await a.ev("(px)=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#banner *{letter-spacing:'+px+'}'}))", '0' if os.environ.get('CI') else '.35px')
     ids = await a.ev("()=>{const v=window.__vfr;v.GOAL=null;v.MISSION=null;v.TASK='';v.TIMEMODE='wkday';v.applyTime();return v.LAYERS.filter(f=>f.layer==='CTR'&&/^EH/.test(f.ident)&&f.active!==false).map(f=>f.ident)}"); uit = []; n = 0
