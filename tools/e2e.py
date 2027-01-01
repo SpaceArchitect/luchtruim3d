@@ -21,6 +21,9 @@ def serve():
     if not os.path.isdir(THREE) and not os.path.isdir(VENDOR): sys.exit(f'three.js niet gevonden in {THREE} — draai eerst: python tools/setup.py')
     html = open(os.environ.get('E2E_INDEX', os.path.join(ROOT, 'index.html')), encoding='utf-8').read()
     html = html.replace('https://cdn.jsdelivr.net/npm/three@0.160.0/', '/three/')
+    # --breed (1 jan 2027): GitHub Actions toont system-ui als DejaVu Sans, zo'n 12% breder dan hier. Twee keer kwam een PR daardoor lokaal groen en in de testpoort rood binnen (regel over twee regels, link buiten het venster).
+    BREED, smal = bool(os.environ.get('E2E_BREED')), re.compile(r'system-ui(,-apple-system,"Segoe UI",Roboto)?')
+    if BREED: html = smal.sub('"DejaVu Sans"', html)
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(html)
     if os.path.isdir(os.path.join(ROOT, 'data')): os.symlink(os.path.join(ROOT, 'data'), os.path.join(d, 'data'))  # heel NL: tegels data/osm-nl
     try: os.symlink(THREE, os.path.join(d, 'three'))
@@ -33,7 +36,10 @@ def serve():
             super().do_GET()
     if os.path.isdir(os.path.join(ROOT, 'easyvfr')): os.symlink(os.path.join(ROOT, 'easyvfr'), os.path.join(d, 'easyvfr'))  # #139: callbackpagina
     for f in ('icons', 'manifest.webmanifest', 'js', 'over.html', 'robots.txt', 'sitemap.xml'):  # #37: app-icoon; #54: modules
-        if os.path.exists(os.path.join(ROOT, f)): os.symlink(os.path.join(ROOT, f), os.path.join(d, f))
+        if BREED and f == 'js':
+            os.mkdir(os.path.join(d, 'js'))
+            for q in os.listdir(os.path.join(ROOT, 'js')): open(os.path.join(d, 'js', q), 'w', encoding='utf-8').write(smal.sub('"DejaVu Sans"', open(os.path.join(ROOT, 'js', q), encoding='utf-8').read()))
+        elif os.path.exists(os.path.join(ROOT, f)): os.symlink(os.path.join(ROOT, f), os.path.join(d, f))
     if os.path.isdir(VENDOR):  # #57: three.js uit vendor/ (de CDN-vervanging hierboven doet dan niets meer)
         try: os.symlink(VENDOR, os.path.join(d, 'vendor'))
         except OSError: shutil.copytree(VENDOR, os.path.join(d, 'vendor'))
@@ -7643,8 +7649,10 @@ async def main():
     ap.add_argument('--quick', action='store_true', help='smoke op desk+p7 (snelle check per commit)')
     ap.add_argument('--shard', default='', help='i/n: alleen elke n-de test vanaf i (CI draait shards parallel)')
     ap.add_argument('--skip-logic', action='store_true', help='sla de zware vormonafhankelijke tests over (CI draait die als eigen job)')
+    ap.add_argument('--breed', action='store_true', help='met het bredere lettertype van de testpoort (DejaVu Sans); draai zo elke schermtest vóór een push')
     ap.add_argument('--webkit', default='', help='vormen die in WebKit draaien i.p.v. Chromium, bv. se')
     o = ap.parse_args()
+    if o.breed: os.environ['E2E_BREED'] = '1'
     if o.quick: o.only, o.forms = 'smoke', 'desk,p7'
     si, sn = (int(x) for x in o.shard.split('/')) if o.shard else (1, 1)
     for f in filter(None, o.webkit.split(',')): BROWSER[f] = 'webkit'
