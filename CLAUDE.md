@@ -60,10 +60,10 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
   duidelijkst; het landschap is gedempt genoeg om de kleuren van de volumes niet te verdringen.
 - **Labels staan rechtop, zijn scherp en hebben een vaste grootte.** Inhoud:
   `naam · klasse · ondergrens–bovengrens`. Een label is er óf niet. Gevaren reiken verder.
-- **Visuele consistentie is heilig .** Zelfde ding = zelfde lijn, kleur, icoon, woord, in elke modus en elk menu.
+- **Visuele consistentie is heilig.** Zelfde ding = zelfde lijn, kleur, icoon, woord, in elke modus en elk menu.
 - **Kleur = betekenis, overal dezelfde.** Groen = vrij · blauw = klaring/oproep · oranje = let op · rood = verboden ·
   zwart = neutraal. Volumes: Okabe-Ito, arcering P/R/D. Ook tekst.
-- **Leren, niet verbieden.** Naderen = melding + pauze, ▶ = toch verder.
+- **Leren, niet verbieden.** Rood/blauw naderen = melding + pauze, ▶ = toch verder; oranje 6 s in beeld.
   Missie geslaagd/mislukt met de reden erbij. Grond raken = leermoment, geen explosie.
 - **Alles standaard aan.** Elke groep kan uit in ⚙ Weergave.
 - **Toegankelijk:** WCAG 2.2 AA waar het kan, knoppen ≥ 44 px, "minder beweging" respecteren.
