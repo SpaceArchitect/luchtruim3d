@@ -2,7 +2,7 @@
    Kent geen scène. Of het reliëf aanstaat en hoe hoog het getekend wordt, zet index.html in TU (terrSet). */
 import * as THREE from 'three';
 import {gx0,gn0,gx1,gn1} from 'app/geo';
-import {TGLSL,LCGLSL} from 'app/grondglsl';
+import {TGLSL,LCGLSL,LUCHT,WATER,SNELWEG,ASFALT,WTGLSL} from 'app/grondglsl';
 
 /* #153 bolling van de aarde: CV[0] = hoeveel alles zakt per km² (0 = plat; index.html zet hem per frame), CV_GLSL = het bijbehorende stukje shader. zetBolling(true) één keer, vóór het eerste beeld. */
 export const CV=new Float32Array(1);
@@ -36,7 +36,7 @@ export function terrMax(x0,n0,x1,n1){if(!TERR)return 0;const W=TERR.W,H=TERR.H,Q
   const I=x=>(x-gx0)/(gx1-gx0)*W/Q,J=n=>(1-(n-gn0)/(gn1-gn0))*H/Q,c=(v,m)=>Math.max(0,Math.min(m-1,Math.floor(v)));let m=0;for(let j=c(J(n1)-.1,h);j<=c(J(n0)+.1,h);j++)for(let i=c(I(x0)-.1,w);i<=c(I(x1)+.1,w);i++)m=Math.max(m,GROF[j*w+i]);return m*TERR.step;}
 
 export const TERR_MATS=new Set();
-export function terr(mat,shade=true,lcSet){if(lcSet&&mat)mat.userData.lc=lcSet;if(!TERR||!mat||mat.userData.terr||mat.isShaderMaterial||mat.isSpriteMaterial||mat.isPointsMaterial)return mat;const lc=shade?(mat.userData.lc||0):0;mat.userData.terr=1;TERR_MATS.add(mat);
+export function terr(mat,shade=true,lcSet){if(lcSet&&mat)mat.userData.lc=lcSet;if(!TERR||!mat||mat.userData.terr||mat.isShaderMaterial||mat.isSpriteMaterial||mat.isPointsMaterial)return mat;const wt=LUCHT&&shade&&mat.color&&mat.color.getHex()===WATER;if(LUCHT&&mat.color&&mat.color.getHex()===SNELWEG)mat.color.setHex(ASFALT);const lc=shade?(mat.userData.lc||0):0;mat.userData.terr=1;TERR_MATS.add(mat);
   /* landbedekking (bos, heide, zand, water, wegen) schrijft geen diepte en heeft weinig hoekpunten: tussen twee hoekpunten zou de heuvel erdoorheen steken.
      Ze worden direct na de grond getekend (renderOrder < 0), dus zonder dieptetest liggen ze altijd óp het reliëf; alles daarna (toestel, luchtruim) toetst nog wel. */
   if(mat.depthWrite===false&&!mat.transparent&&(mat.userData.lc||mat.userData.noTree))mat.depthTest=false;/* alleen landbedekking; veldiconen e.d. houden hun dieptetest (Christian 8 dec: Malden-cirkel lag over het zweefvliegtuig) */
@@ -48,5 +48,5 @@ mvPosition=instanceMatrix*mvPosition;
 #endif
 vec4 tw4=modelMatrix*mvPosition;vTW=tw4.xz;tw4.y+=terrH(tw4.xz);mvPosition=viewMatrix*tw4;${CV_GLSL}gl_Position=projectionMatrix*mvPosition;`);
     if(shade&&lcm)s.fragmentShader='uniform vec4 uLMD;\n'+s.fragmentShader.replace('void main() {','void main() {\nif(vTW.x>uLMD.x&&vTW.x<uLMD.z&&-vTW.y>uLMD.y&&-vTW.y<uLMD.w)discard;');
-    if(shade)s.fragmentShader=TGLSL+(lc?'\n#define LC '+lc+'\n'+LCGLSL:'')+'\nvarying vec2 vTW;\n'+s.fragmentShader.replace('#include <opaque_fragment>',(lc?'outgoingLight=lcDetail(outgoingLight,vTW,1.0/gl_FragCoord.w);\n':'')+'outgoingLight*=terrShade(vTW);\n#include <opaque_fragment>');};
-  mat.customProgramCacheKey=()=>'terr'+(shade?1:0)+'lc'+lc+'m'+(shade?lcm:0);mat.needsUpdate=true;return mat;}
+    if(shade)s.fragmentShader=TGLSL+(wt?'\n'+WTGLSL:'')+(lc?'\n#define LC '+lc+'\n'+LCGLSL:'')+'\nvarying vec2 vTW;\n'+s.fragmentShader.replace('#include <opaque_fragment>',(lc?'outgoingLight=lcDetail(outgoingLight,vTW,1.0/gl_FragCoord.w);\n':'')+(wt?'outgoingLight=waterK(vTW,1.0/gl_FragCoord.w,'+(mat.userData.lcm===6?'0.62':'0.28')+');\n':'')+'outgoingLight*=terrShade(vTW);\n#include <opaque_fragment>');};
+  mat.customProgramCacheKey=()=>'terr'+(shade?1:0)+'lc'+lc+'m'+(shade?lcm:0)+(wt?'w'+(mat.userData.lcm||0):'');mat.needsUpdate=true;return mat;}
