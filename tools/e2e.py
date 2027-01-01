@@ -971,8 +971,8 @@ async def d_tilt(a):  # Christian 14 nov: kantelen deed niks; liggend achterover
 async def d_cam_no_jump(a):  # Christian 14 nov: 'hele beeld schokt en springt heen en weer' bij draaien (desktop) + panel Sanne/Daan: sprong bij begin slepen
     for ac in ('glider', 'balloon', 'motor'):
         await a.fly(ac)
-        st = await a.v('v.PLANE'); await a.place(st['x'], st['n'], 2000, st['hdg'], paused=False)
-        await a.ev('()=>{const v=window.__vfr;v.setTempo(5);for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);window.__R=[];const f=()=>{const c=v.camera.position,p=v.PLANE;window.__R.push([c.x-p.x,c.y,-c.z-p.n]);if(window.__R.length<500)requestAnimationFrame(f)};requestAnimationFrame(f)}')
+        st = await a.v('v.PLANE'); await a.place(st['x'], st['n'], 2000, st['hdg'], paused=False)  # de test zet een ballon in één klap van de grond op 2000 ft; de camera staat daar anders (1 jan: laag bij de grond dichterbij), dus eerst daar neerzetten. Dit gaat over draaien en slepen, niet over die verplaatsing
+        await a.ev('()=>{const v=window.__vfr;v.chase(0,true);v.setTempo(5);for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);window.__R=[];const f=()=>{const c=v.camera.position,p=v.PLANE;window.__R.push([c.x-p.x,c.y,-c.z-p.n]);if(window.__R.length<500)requestAnimationFrame(f)};requestAnimationFrame(f)}')
         await a.wait(800)
         vw = a.pg.viewport_size; cx, cy = vw['width'] * .45, vw['height'] * .55
         # 4 dec (p7l motor, 0.00→0.00): op 45/55% lag soms een label of melding, dan kwam het slepen niet bij de kaart. Zoek een vrije strook canvas, zoals een gebruiker doet
