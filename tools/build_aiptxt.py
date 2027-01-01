@@ -86,10 +86,10 @@ def kop(t, idents, na=0):
 
 
 def landt(t, k):
-    """(tekst, na) waarvan de eerste treffer de kop k is. Zo kort mogelijk: alleen de naam, dan met de ident erbij, dan met de ident als vervolg in de volgende cel, dan met het eerste woord dat op de kop volgt."""
+    """(tekst, na) waarvan de eerste treffer de kop k is. Staat de ident in dezelfde regel, dan gaat hij mee: die is uniek, ook als een volgende AIRAC de naam eerder op de pagina zet (en #218 eist per veld zijn eigen ident). Anders alleen de naam, dan met de ident als vervolg in de volgende cel, dan met het eerste woord dat op de kop volgt."""
     begin, naam, rest, cel = k
     kort = naam.split(' ')[0]; v = re.findall(r'\w+', t[begin + len(naam):begin + len(naam) + 30])
-    for tekst, na in [(naam, '')] + ([(f'{naam} {rest}', '')] if rest and cel else [(naam, rest)] if rest else []) + ([] if rest else [(kort, '')] + ([(naam, v[0])] if v else [])):
+    for tekst, na in ([(f'{naam} {rest}', '')] if rest and cel else []) + [(naam, '')] + ([(naam, rest)] if rest and not cel else []) + ([] if rest else [(kort, '')] + ([(naam, v[0])] if v else [])):
         if treffer(t, tekst, na) == begin: return tekst, na
     return None
 
