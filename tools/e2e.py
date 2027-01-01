@@ -7044,7 +7044,7 @@ async def d_straten(a):  # #107 (1 jan, Christian: 'kunnen de straten uit OSM ko
       await toets();const M=v.renderer.info.memory,g0=[M.textures,M.geometries,v.renderer.info.programs.length],F=TU.uSF.value;let F0=[...F],oud=[...PC.slot];
       for(const [lo,la] of [[4.96,52.37],[4.47,51.92],[3.3,53.6]]){const [x,n]=G.proj(lo,la);v.PLANE.x=x;v.PLANE.n=n;for(let i=0;i<500;i++){await beeld();uit.max=Math.max(uit.max,PC.slot.filter((s,z)=>s&&s!==oud[z]).length);PC.slot.forEach((s,z)=>{if(s&&((s!==oud[z]&&F[z]>.11)||(s===oud[z]&&F[z]-F0[z]>.11)))uit.sprong++});F0=[...F];oud=[...PC.slot];if(i>5&&v.STRA.klaar()&&PC.slot.every(s=>s)&&Math.min(...F)===1)break}await toets()}
       uit.smax=SMAX;rt.dispose();q.geometry.dispose();uit.gpu=[v.renderer.info.memory.textures-g0[0],v.renderer.info.programs.length-g0[2]];uit.rt=[PC.rt.width,SBLAD.px*3];return uit}""")
-    ok(r['bladen'] > 300 and r['n'] == 1600 and r['bij'] > 500 and len(r['fout']) <= 5, f"straten verschoven, gespiegeld of kwijt: {len(r['fout'])} van {r['n']} punten fout, {r['bij']} vlak bij een straat: {r['fout'][:5]}")
+    ok(r['bladen'] > 300 and r['n'] == 1600 and r['bij'] > 300 and len(r['fout']) <= 5, f"straten verschoven, gespiegeld of kwijt: {len(r['fout'])} van {r['n']} punten fout, {r['bij']} vlak bij een straat: {r['fout'][:5]}")
     ok(r['max'] <= 1 and not r['sprong'], f"{r['max']} bladen in een beeld, {r['sprong']}x in beeld gesprongen"); ok(r['gpu'][0] <= 0 and r['gpu'][1] <= 0, f"nieuwe GPU-objecten onderweg (texturen, programma's): {r['gpu']}")
     await a.no_errs('straten')
 EXTRA_DET.append(('echte straten (#107)', d_straten))

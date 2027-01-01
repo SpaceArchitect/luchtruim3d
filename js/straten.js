@@ -1,14 +1,14 @@
 /* #107 (1 jan 2027, Christian: 'is het mogelijk om de straten van OSM te halen?'): echte straten in de bebouwde kom, uit OpenStreetMap (tools/osm_straten.py). Een bestand is een lijst lijnen, klein genoeg om onderweg op te halen.
-   Elk blad (0,06 x 0,0375 graad, ±4 km, 4 m per beeldpunt) wordt op de grafische kaart een afstandskaart: 1 = midden op straat, 0 = 40 m of verder ervandaan. De grond (js/grondglsl.js) tekent daar straat, tuin en dak mee
+   Elk blad (0,12 x 0,075 graad, ±8 km, 6 m per beeldpunt: de camera hangt kilometers achter je toestel, dus het moet ver genoeg reiken) wordt op de grafische kaart een afstandskaart: 1 = midden op straat, 0 = 40 m of verder ervandaan. De grond (js/grondglsl.js) tekent daar straat, tuin en dak mee
    en de huizen (js/bos.js) schuiven erlangs: bergop is naar de straat toe. Hoofdwegen tellen 3 m breder. */
 import * as THREE from 'three';
 import {proj} from 'app/geo';
 import {TU} from 'app/relief';
 import {maakBladen} from 'app/bladen';
 
-export const SBLAD={dx:.06,dy:.0375,px:1024,deel:2},SMAX=12000;/* lijnstukken per keer tekenen; een vol stadsblad gaat in meer keren */
+export const SBLAD={dx:.12,dy:.075,px:1360,deel:1},SMAX=12000;/* lijnstukken per keer tekenen; een vol stadsblad gaat in meer keren */
 /* een bestand uitpakken: per lijn [soort, aantal, x, y, dx, dy, ...], zigzag-varint, 4096 stappen per bestand, y vanaf het noorden. Geeft [x0,y0,x1,y1,soort] per lijnstuk in bladmaat (0-1, y naar het noorden) voor het deel (a,b) */
-export function lijnstukken(u8,a,b,K=SBLAD.deel){const Q=4096/K,uit=[],m=.0125;/* ±50 m rand */let p=0;const v=()=>{let r=0,s=0,c;do{c=u8[p++];r+=(c&127)*2**s;s+=7;}while(c>127);return r%2?-(r+1)/2:r/2;};
+export function lijnstukken(u8,a,b,K=SBLAD.deel){const Q=4096/K,uit=[],m=.0063;/* ±50 m rand */let p=0;const v=()=>{let r=0,s=0,c;do{c=u8[p++];r+=(c&127)*2**s;s+=7;}while(c>127);return r%2?-(r+1)/2:r/2;};
  while(p<u8.length){const soort=v();let n=v(),x=0,y=0,ox,oy;for(let i=0;i<n;i++){x+=v();y+=v();const X=x/Q-a,Y=K-y/Q-b;if(i&&Math.max(X,ox)>-m&&Math.min(X,ox)<1+m&&Math.max(Y,oy)>-m&&Math.min(Y,oy)<1+m)uit.push(ox,oy,X,Y,soort);ox=X;oy=Y;}}
  return new Float32Array(uit);}
 export function maakStraten({renderer,plek,aan,basis='data/straten/'}){
