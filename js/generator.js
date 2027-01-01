@@ -12,7 +12,7 @@ const {LAYERS,TILE_ST,tileLoad,genTiles,featsAt,inNL,genKey,balloonPlan,balloonS
 // ---------- missiegenerator ----------
 // Elke uitdaging is 100% haalbaar: de 3D-planner vindt een route zónder klaring (omvliegen, stijgen of dalen), dus ook als de toren weigert.
 // Moeilijker per niveau: meer keerpunten, meer gebieden op de rechte lijn, hoogtewissels nodig, grotere omweg. Zelfde niveau = zelfde missie (seed).
-const GEN=new Map(),ZAAD={glider:11,motor:23,balloon:37,para:41,ulv:43};
+const GEN=new Map(),ZAAD={glider:11,motor:23,balloon:37,para:41,ulv:43,heli:47};
 function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
 /* heel NL (28 nov): start je via de sonde buiten het kerngebied, dan maakt de generator uitdagingen rond die plek (≤ 40 km). Dagelijkse uitdaging blijft in het kerngebied (zelfde voor iedereen). */
 function genPool(ac,area){const L=MPT0(),out=[],nMax=proj(5.5,51.98)[1];for(const [nm,p] of Object.entries(L)){const [x,n]=p;if(/^(Lommel|Turnhout|Arendonk|Neerpelt|Hamont|Bimmen)$/.test(nm)/* buitenland: geen luchtruimdata */||(area?Math.hypot(x-area[0],n-area[1])>40:(n>nMax||!inRegion(x/KX+LON0,n/KY+LAT0)))/* kerngebied: Brabant, Rivierenland, Arnhem–Nijmegen. 4 dec: alleen de ingebakken regio, niet wat er toevallig aan tegels geladen is (anders hangt de reeks, en de dagelijkse uitdaging, af van waar je eerder was) */||!inNL(x,n)||x<gx0+5||x>gx1-5||n<gn0+5||n>gn1-5)continue;

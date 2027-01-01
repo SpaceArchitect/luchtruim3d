@@ -51,14 +51,21 @@ Score = keerpunten + meldingen + 1,5 × klaring nodig + 1 × hoogtewissel nodig 
 - `WIND` geldt voor zweef en motor alleen als de missie wind heeft. `grond()` geeft grondkoers en grondsnelheid; `windIn` rekent na dat je zonder opsturen het gebied in drijft.
 
 ## Paraglider en ULV (#176)
-- `ac:'para'` en `ac:'ulv'`; zes vaste missies elk, daarna oefenvluchten uit dezelfde generator (kortere poten en hooguit twee keerpunten voor de paraglider). De helikopter wacht op #201.
+- `ac:'para'` en `ac:'ulv'`; zes vaste missies elk, daarna oefenvluchten uit dezelfde generator (kortere poten en hooguit twee keerpunten voor de paraglider).
 - Rekenen met de regels van het toestel zelf gaat via `metKist(ac, fn)`: snelheid, TMZ-ondergrens (ENR 2.2) en vrijstelling TMZ Schiphol Area (ENR 1.2). `basis(ac)` = zweef of motor.
 - Aanname: een paraglider heeft geen transponder. Een TMZ boven zijn eigen ondergrens is dan verboden (`geenXpdr`), ook voor de planner.
 - ULV-missies met `udp: N` hebben een klok: vertrek N minuten vóór het einde van de daglichtperiode van die dag (GEN 2.7), en de tijd loopt mee met de vliegtijd (`misKlok`). Te laat = mislukt (ENR 1.2 §3.1a). Ze hebben een vaste startplek, zodat N past bij de afstand.
 - Gemeten (di 10:00, route zonder klaring): alle twaalf 5 van de 5 sterren.
 
+## Helikopter (#176)
+- `ac:'heli'`, `basis` = motor: dezelfde regels voor klaring, RMZ en TMZ. Zes vaste missies en oefenvluchten; ze werken met beide manieren van sturen (#201).
+- Drie missies spelen dinsdag om 23:00 (`t`). Dan is de daglichtperiode het hele jaar voorbij (GEN 2.7). Een helikopter mag dan VFR vliegen, een ULV niet (ENR 1.2 §1.2 en §3.1a).
+- De route zonder klaring blijft 's nachts minstens 1000 ft boven het hoogste obstakel binnen 8 km (ENR 1.2 §1.2). De app dwingt dat niet af.
+- `hschip`: de CTR van Schiphol wordt dringend ontraden (AD 2 EHAM 2.22 §4.2.1).
+- Gemeten: alle zes 5 van de 5 sterren.
+
 ## Tests
-- `d_scherm_missies`: klokmissies haalbaar bij elk einde van de UDP tussen 16:15 en 22:15, klok, TMZ per toestel, lijst. `d_scherm_oefen`: niveau 1–6 bestaat, 1 en 4 uitgevlogen.
+- `d_scherm_missies`: klokmissies haalbaar bij elk einde van de UDP tussen 16:15 en 22:15, klok, TMZ per toestel, lijst. `d_heli_missies`: nachtmissies echt in het donker, hoog genoeg en met het juiste gebied open of dicht. `d_scherm_oefen`: niveau 1–6 bestaat, 1 en 4 uitgevlogen.
 - `d_missions_flown`: alle 18 vaste missies uitgevlogen via de knoppen (zweef/motor: zonder klaring, eerst geweigerd, melding weggetikt; ballon: hoogteplan).
 - `d_generator_lesson`: per toestel niveau 1–8 en vier dagen: het leerdoel noemt een gebied op de rechte lijn, de manier (om/onder/over) klopt met een eigen sonde langs de route, de grens komt uit de data.
 - `d_generator`: niveau 1–8 per toestel bestaat en loopt op; niveau 1, 4 en 8 echt uitgevlogen zonder klaring.

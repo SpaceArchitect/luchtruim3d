@@ -3622,12 +3622,14 @@ async def d_missions_flown_glider(a): await d_missions_flown(a, ('glider',))
 async def d_missions_flown_balloon(a): await d_missions_flown(a, ('balloon',))
 async def d_missions_flown_para(a): await d_missions_flown(a, ('para',))
 async def d_missions_flown_ulv(a): await d_missions_flown(a, ('ulv',))
+async def d_missions_flown_heli(a): await d_missions_flown(a, ('heli',))
 EXTRA_DET.append(('missies echt uitvliegen (motor, deel 2)', d_missions_flown_motor2))
 EXTRA_DET.append(('missies echt uitvliegen (motor, deel 3)', d_missions_flown_motor3))
 EXTRA_DET.append(('missies echt uitvliegen (zweef)', d_missions_flown_glider))
 EXTRA_DET.append(('missies echt uitvliegen (ballon)', d_missions_flown_balloon))
 EXTRA_DET.append(('missies echt uitvliegen (paraglider, #176)', d_missions_flown_para))
 EXTRA_DET.append(('missies echt uitvliegen (ULV, #176)', d_missions_flown_ulv))
+EXTRA_DET.append(('missies echt uitvliegen (helikopter, #176)', d_missions_flown_heli))
 
 async def d_labels_steady(a):  # Christian 24 nov: label Deelen CTR knippert in kaartmodus (mobiel). Klasse: geen enkel label mag
     # aan/uit springen terwijl de camera stilstaat. Langzaam uitzoomen (zoals knijpen) en na elke stap stilhouden.
@@ -6149,7 +6151,9 @@ async def d_scherm(a):  # #176. Klassen: (1) paraglider, ULV en helikopter vlieg
         ok(u == [ac, 'motor', kts, False, True, dag] and await tmz('wkday') == basis['wkday'], f'{ac}: {u}'); await a.shot('scherm_' + ac)
     await a.ev("()=>{const v=window.__vfr;v.openChooser('mis');document.querySelector('#modal .acrow [data-ac=heli]').click()}")
     await a.pg.wait_for_function("()=>{const v=window.__vfr;return v.MODE==='fly'&&v.SCHERM==='heli'&&!(v.GATE&&v.GATE.on)}", timeout=60000); h = await a.ev("()=>{const v=window.__vfr;return [!!v.MISSION,!!v.GOAL,v.NOTICE]}")
-    ok(not h[0] and not h[1] and 'Vrij vliegen' in h[2], f'helikopter: {h}')
+    ok(h[0] and h[1] and 'missie 1/6' in h[2], f'helikopter begint met zijn eerste missie: {h}')
+    h = await a.ev("()=>{const v=window.__vfr;v.setRelax(true);v.newTask();const o=[!!v.MISSION,!!v.GOAL,v.NOTICE];v.setRelax(false);return o}")
+    ok(not h[0] and not h[1] and 'Vrij vliegen' in h[2], f'helikopter met Rustig aan: {h}')
     fout = [(t, k, kt['para'][t][k], basis[t][k]) for t in basis for k, q in P.items() if kt['para'][t][k] != (max(basis[t][k], q[0]) if t == 'wkday' or len(q) == 1 else basis[t][k])]
     ok(not fout and kt['para']['wkday']['EHAATMZB1'] == 4500 and kt['para']['wkday']['EHTMZD1'] == 2500 and basis['wkday']['EHTMZD1'] == 1200, f'ondergrens paraglider: {fout}')
     await a.ev("()=>window.__vfr.setMode('fly','para')"); await a.frames(2); ok((await a.ev(LO, 'EHTMZD1'))[0] == 2500, 'para vliegt niet met zijn eigen TMZ')
@@ -6177,18 +6181,30 @@ async def d_scherm_missies(a):  # #176 missies voor paraglider en ULV. Klassen: 
       v.mlOpen();const T=[...document.querySelectorAll('#mlDlg [data-mlac]')];for(const b of T)b.style.fontSize='16.5px';/* 14% groter: een ander lettertype op een ander toestel mag niet afgekapt worden (31 dec, alleen rood in de testpoort) */o.tabs=T.map(b=>{const R=document.createRange();R.selectNodeContents(b);const q=R.getBoundingClientRect(),r=b.getBoundingClientRect();return [b.dataset.mlac,q.left>=r.left&&q.right<=r.right&&r.height>=40]});for(const b of T)b.style.fontSize='';T.find(b=>b.dataset.mlac==='para').click();o.rij=document.querySelectorAll('#mlRows [data-mid]').length;return o}""")
     await a.frames(2); await a.shot('scherm_missies')
     ok(t['para'] == [True, False, True] and all(t[q] == [False, False, False] for q in ('ulv', 'glider', 'motor')) and 'zonder transponder' in t['txt'], f'TMZ per toestel: {t}')
-    ok([q[0] for q in t['tabs']] == ['glider', 'motor', 'balloon', 'para', 'ulv'] and all(q[1] for q in t['tabs']) and t['rij'] == 6, f'Mijn missies: {t}')
+    ok([q[0] for q in t['tabs']] == ['glider', 'motor', 'balloon', 'para', 'ulv', 'heli'] and all(q[1] for q in t['tabs']) and t['rij'] == 6, f'Mijn missies: {t}')
 EXTRA_DET.append(('missies paraglider en ULV: klok, TMZ, lijst (#176)', d_scherm_missies))
+
+async def d_heli_missies(a):  # #176: nachtmissies. Klassen: (1) in de zomer is het om 23:00 nog licht en klopt de les 'in het donker' niet; (2) de missie laat je lager vliegen dan 's nachts mag (ENR 1.2 §1.2: 1000 ft boven het hoogste obstakel binnen 8 km);
+    # (3) het lesgebied is op dat uur niet wat de tekst zegt (toren dicht, RMZ open, EHR3 en EHP29 altijd dicht); (4) je mag als helikopter wél vliegen buiten de UDP, als ULV niet.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); nu = await a.ev('()=>Date.now()'); laatst = 0
+    for iso in ('2027-01-05T10:00:00Z', '2027-06-22T10:00:00Z'):
+        await a.pg.clock.set_fixed_time(iso); laatst = max(laatst, await a.ev('()=>window.__vfr.udpNow({dow:2,min:600,hol:false}).to'))
+    await a.pg.clock.set_fixed_time(nu / 1000); ok(1300 < laatst < 1380, f'UDP eindigt in de zomer pas om {laatst} min')
+    r = await a.ev("""()=>{const v=window.__vfr,L=v.MPT(),uit=[];let n=0;const open=id=>v.LAYERS.find(f=>f.ident===id);for(const m of v.MISSIONS.filter(m=>m.ac==='heli'&&m.t))v.metKist('heli',()=>v.atMisTime(()=>{n++;const st=v.misStart(m);let p=[st.x,st.n],alt=st.alt;if(v.alleenDag())uit.push('helikopter alleen overdag');
+      for(const q of m.legs){const g=L[q],R=v.planRoute(p,g,alt,{ac:'motor',noClr:m.call?'rmz':true});if(!R){uit.push(m.id+': geen route naar '+q);return}for(let i=1;i<R.length;i++)for(let t=0;t<=1;t+=.1){const x=R[i-1].x+(R[i].x-R[i-1].x)*t,k=R[i-1].n+(R[i].n-R[i-1].n)*t,o=v.obNear(x,k,8,0)[0];if(o&&R[i].alt<o.top+1000)uit.push(m.id+': '+R[i].alt+' ft bij een obstakel tot '+o.top+' ft')}p=g;alt=R[R.length-1].alt}
+      for(const id of m.teach||[m.les]){const f=open(id);if(f.layer==='RMZ'&&(f.active===false||open(id.replace('RMZ','')).active!==false))uit.push(m.id+': '+id+' of toren klopt niet');if(['P','R'].includes(f.layer)&&!v.noGo(f))uit.push(m.id+': '+id+' is open')}},m));return {n,uit:[...new Set(uit)].slice(0,6),ulv:v.metKist('ulv',()=>v.alleenDag())}}""")
+    ok(r['n'] == 3 and not r['uit'] and r['ulv'], f'nachtmissies helikopter: {r}')
+EXTRA_DET.append(('nachtmissies van de helikopter (#176)', d_heli_missies))
 
 async def d_scherm_oefen(a):  # #176: ook na de vaste reeks blijft er iets te vliegen, met de regels van het eigen toestel. Klassen: generator geeft niets, duurt te lang (elk rekenstapje bouwde de volumes opnieuw), loopt vast of stuurt een paraglider een TMZ in.
     await a.hit('#modal [data-ac=motor]'); await a.frames(3)
-    for ac in ('para', 'ulv'):
+    for ac in ('para', 'ulv', 'heli'):
         await a.ev('(ac)=>window.__vfr.setMode("fly",ac)', ac); await a.frames(2)
         g = await a.ev('(ac)=>[1,2,3,4,5,6].map(L=>{const m=window.__vfr.genMission(ac,L);return m&&[m.id,m.legs.length]})', ac); ok(all(g), f'{ac}: niet elk niveau een oefenvlucht: {g}')
         fixed = await a.ev('(ac)=>window.__vfr.misSeries(ac).map(m=>m.id)', ac)
         for L in (1, 4):
             st = {}; await fly_mission(a, f'gen-{ac}-{L}', 'around', st, done=fixed + [f'gen-{ac}-{k}' for k in range(1, L)]); ok(not st.get('opens'), f'gen-{ac}-{L}: had klaring nodig: {st}')
-EXTRA_DET.append(('oefenvluchten paraglider en ULV (#176)', d_scherm_oefen))
+EXTRA_DET.append(('oefenvluchten paraglider, ULV en helikopter (#176)', d_scherm_oefen))
 
 async def d_brug_soorten(a):  # #196 (Christian 30 dec: bruggen 'poeplelijk'): elke brug was dezelfde zwarte plank van 700 m, ook over een kanaal van 100 m. Klassen: (1) bekende bruggen hebben hun eigen soort; (2) geen brug is veel langer dan zijn water;
     # (3) kleur en schaduw blijven over na het samenvoegen per tegel (anders weer een egale plank); (4) licht genoeg: hooguit 2 tekenopdrachten en 2500 driehoeken per brug.
@@ -6320,14 +6336,14 @@ async def d_les_klopt(a):  # #216 (Christian 31 dec: 'zijn er meer missies die n
     ok(r['n'] >= 46, f"missies zonder start: {r}"); ok(not r['uit'], f"les van een missie klopt niet: {r['uit']}")
 EXTRA_DET.append(('de les van elke missie klopt (#216)', d_les_klopt))
 
-LES_ID = "vught:glider,EHP29 volkel:glider,EHVK torens:glider,EHGR+EHP29 lichtstad:motor,EHEH lely:motor,EHLE2 gilze:motor,EHGR bvught:balloon,EHP29 terlet:glider,EHDL peel:motor,EHEH,EHEH+EHVK tmag:glider,EHEH1 maldeng:glider,EHTRA72 tmam:motor,EHEH1 volkelm:motor,EHVK bmaas:balloon bgilze:balloon,EHGR btra:balloon,EHTRA72 bwaal:balloon arnhem:motor,EHDL gouda:glider,EHAM1 kooy:motor,EHKD harlingen:motor,EHLW harlingz:motor,EHLWRMZ,t assen:glider,EHR65 groningen:motor,EHGG teuge:glider,EHTEPJA001 rotterdam:motor,EHRD twente:motor,EHTWRMZ vaals:motor,EHBK11 texel:motor,EHTXPJA001 zijvught:motor,EHP29,wind zijolde:glider,EHR3,wind bwijk:balloon,EHAAPJA019 bassen:balloon,EHR65 boost:balloon,wind pvught:para,EHP29 prdam:para,EHRDTMZ pbergen:para,EHAM1,EHAM1+EHAMTMZ pwitten:para,EHGGTMZ poldeb:para,EHR3 plely:para,EHLETMZ4,EHLETMZ4+EHLETMZ3 udag:ulv,udp uschoon:ulv,EHAM1,EHAM1+EHAMTMZ ukooy:ulv,EHKD uolde:ulv,EHR3,udp uharen:ulv,EHGG udonker:ulv,EHR3,udp"
+LES_ID = "vught:glider,EHP29 volkel:glider,EHVK torens:glider,EHGR+EHP29 lichtstad:motor,EHEH lely:motor,EHLE2 gilze:motor,EHGR bvught:balloon,EHP29 terlet:glider,EHDL peel:motor,EHEH,EHEH+EHVK tmag:glider,EHEH1 maldeng:glider,EHTRA72 tmam:motor,EHEH1 volkelm:motor,EHVK bmaas:balloon bgilze:balloon,EHGR btra:balloon,EHTRA72 bwaal:balloon arnhem:motor,EHDL gouda:glider,EHAM1 kooy:motor,EHKD harlingen:motor,EHLW harlingz:motor,EHLWRMZ,t assen:glider,EHR65 groningen:motor,EHGG teuge:glider,EHTEPJA001 rotterdam:motor,EHRD twente:motor,EHTWRMZ vaals:motor,EHBK11 texel:motor,EHTXPJA001 zijvught:motor,EHP29,wind zijolde:glider,EHR3,wind bwijk:balloon,EHAAPJA019 bassen:balloon,EHR65 boost:balloon,wind pvught:para,EHP29 prdam:para,EHRDTMZ pbergen:para,EHAM1,EHAM1+EHAMTMZ pwitten:para,EHGGTMZ poldeb:para,EHR3 plely:para,EHLETMZ4,EHLETMZ4+EHLETMZ3 udag:ulv,udp uschoon:ulv,EHAM1,EHAM1+EHAMTMZ ukooy:ulv,EHKD uolde:ulv,EHR3,udp uharen:ulv,EHGG udonker:ulv,EHR3,udp hschip:heli,EHAM hgrond:heli,EHLW hnacht:heli,EHR3,t hrmz:heli,EHVKRMZ,t hgrens:heli,EHTEPJA001,EHTEPJA001+EHR3 hlaat:heli,EHGRRMZ,EHGRRMZ+EHP29,t"
 async def d_sterren_blijven(a):  # #217 (Christian 31 dec): verdiende sterren pakken we nooit af. Klassen: (1) opslag of voortgangscode met een missie die niet meer bestaat breekt niets en raakt niets kwijt; (2) een lagere score verlaagt niets;
     # (3) een bestaand id krijgt ongemerkt een andere les, dan staan er sterren bij een les die je nooit deed. Andere les of ander lesgebied = nieuw id (docs/MISSIES.md); een nieuwe missie zet je hier achteraan bij.
     nu = await a.ev("()=>window.__vfr.MISSIONS.map(m=>m.id+':'+[m.ac,m.les||'',(m.teach||[]).join('+'),m.udp?'udp':'',m.t?'t':'',m.wind?'wind':''].filter(Boolean).join(',')).join(' ')")
     vast, nu = dict(x.split(':') for x in LES_ID.split()), dict(x.split(':') for x in nu.split())
     ok(not [k for k in nu if k in vast and nu[k] != vast[k]], f"zelfde id, andere les: {[(k, vast[k], nu[k]) for k in nu if k in vast and nu[k] != vast[k]]}"); ok(not set(nu) - set(vast), f'nieuwe missie nog niet in LES_ID: {set(nu) - set(vast)}')
     r = await a.ev("""()=>{const v=window.__vfr,zet=(m,s)=>{localStorage.setItem('l3d_missies',JSON.stringify(m));localStorage.setItem('l3d_sterren',JSON.stringify(s))},S=()=>JSON.parse(localStorage.getItem('l3d_sterren')),o={};
-      zet(['weg-missie','vught'],{'weg-missie':5,vught:4});o.rijen=['glider','motor','balloon','para','ulv'].map(ac=>v.mlRows(ac).length);o.nieuw=v.isNieuw();v.misStar('vught',2);o.lager=S().vught;v.misStar('vught',5);o.hoger=S().vught;o.oud=S()['weg-missie'];
+      zet(['weg-missie','vught'],{'weg-missie':5,vught:4});o.rijen=['glider','motor','balloon','para','ulv','heli'].map(ac=>v.mlRows(ac).length);o.nieuw=v.isNieuw();v.misStar('vught',2);o.lager=S().vught;v.misStar('vught',5);o.hoger=S().vught;o.oud=S()['weg-missie'];
       const c=v.pgDecode(v.pgEncode({l3d_missies:['weg-missie','vught'],l3d_sterren:{'weg-missie':5,vught:5},l3d_dag:{}}));o.code=c.ok&&c.st.l3d_sterren['weg-missie']===5&&c.st.l3d_missies.includes('weg-missie');localStorage.removeItem('l3d_missies');localStorage.removeItem('l3d_sterren');return o}""")
     ok(min(r['rijen']) > 0 and not r['nieuw'] and r['lager'] == 4 and r['hoger'] == 5 and r['oud'] == 5 and r['code'], f'sterren kwijt: {r}')
 EXTRA_DET.append(('sterren blijven, ook als een missie wijzigt (#217)', d_sterren_blijven))

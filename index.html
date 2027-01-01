@@ -298,7 +298,7 @@
   #mlDlg{position:absolute;inset:0 0 17px;background:rgba(20,24,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}#mlDlg[hidden]{display:none}
   #mlDlg .box{background:#fff;border-radius:14px;width:100%;max-width:480px;max-height:100%;display:flex;flex-direction:column;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.4;box-sizing:border-box}
   #mlDlg .mlhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#mlDlg .mlhd b{font-size:18px}#mlX{width:44px;height:44px;padding:0;font-size:18px;border-radius:10px;margin:-6px -6px -6px 0}
-  #mlDlg .mltabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#mlDlg .mltabs button{grid-column:span 2}#mlDlg .mltabs button:nth-child(n+4){grid-column:span 3}@media (min-width:560px){#mlDlg .mltabs{grid-template-columns:repeat(5,auto)/* breedte naar de tekst: Paraglider paste met een breder lettertype niet */}#mlDlg .mltabs button{padding-inline:6px}#mlDlg .mltabs button,#mlDlg .mltabs button:nth-child(n+4){grid-column:auto}}#mlDlg .mltabs button{min-height:44px;border-radius:10px;font-size:14.5px}#mlDlg .mltabs button[aria-selected=true]{background:#0072b2;color:#fff;border-color:#0072b2}
+  #mlDlg .mltabs{display:grid;grid-template-columns:repeat(3,auto)/* breedte naar de tekst */;gap:6px}#mlDlg .mltabs button{padding-inline:4px}#mlDlg .mltabs button{min-height:44px;border-radius:10px;font-size:14.5px}#mlDlg .mltabs button[aria-selected=true]{background:#0072b2;color:#fff;border-color:#0072b2}
   #mlRows{list-style:none;margin:8px 0 0;padding:0 2px 2px;overflow:auto;display:grid;gap:6px;min-height:0}
   #mlRows button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 10px;text-align:left;border:1.5px solid #d6dadf;border-radius:10px;background:#fff;font-size:15px;line-height:1.25}
   #mlRows .mn{color:#4a5058;text-align:center;font-variant-numeric:tabular-nums}#mlRows .mt b{font-weight:600}#mlRows .mt small{display:block;color:#4a5058;font-size:12.5px;line-height:1.3}
@@ -308,7 +308,7 @@
   #mlRows .mlsep{padding:8px 4px 2px;font-size:13.5px;color:#4a5058}#mlRows .mlsep b{font-size:15px;color:#1c2024}body.night #mlRows .mlsep{color:#b9c0c8}body.night #mlRows .mlsep b{color:#e8ebee}
   @media (min-width:701px) and (min-height:600px){#mlRows .mg{display:inline}}
   @media (max-width:380px){#mlRows .ms i{display:none}#mlRows .ms .s1{display:inline}#mlRows button{grid-template-columns:20px minmax(0,1fr) auto;gap:6px;padding:6px 8px;font-size:14.5px}}#mlRows .ms .s1{display:none}
-  @media (orientation:landscape) and (max-height:500px){#mlDlg{padding:8px}#mlDlg .box{max-width:640px;padding:10px 14px}#mlDlg .mlhd{margin-bottom:6px}#mlDlg .mltabs button{min-height:40px}}
+  @media (orientation:landscape) and (max-height:500px){#mlDlg{padding:8px}#mlDlg .box{max-width:640px;padding:10px 14px}#mlDlg .mlhd{margin-bottom:6px}#mlDlg .mltabs{grid-template-columns:repeat(6,auto)/* breedte naar de tekst */}#mlDlg .mltabs button{min-height:40px}}
   .mllink{display:inline;border:0;background:none;padding:12px 8px;margin:-12px -8px;font:inherit;color:#0b3a6e;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:0}
   .banner .notice .mllink{color:inherit;font-weight:600}
   #keycard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;background:rgba(255,255,255,.97);border-radius:14px;padding:16px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.45;max-width:min(420px,92vw)}
@@ -392,7 +392,7 @@
 "app/hemel":"./js/hemel.js?v=05aa08a9","app/scherpte":"./js/scherpte.js?v=a212161d",
 "app/tijd":"./js/tijd.js?v=e88c4569",
 "app/aip":"./js/aip.js?v=ad926895",
-"app/missies":"./js/missies.js?v=93172e86",
+"app/missies":"./js/missies.js?v=5a6fdb1c",
 "app/notamvorm":"./js/notamvorm.js?v=c9d986ae",
 "app/notam":"./js/notam.js?v=c49b9c82",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
@@ -423,11 +423,11 @@
 "app/meldingen":"./js/meldingen.js?v=c5825211",
 "app/sonde":"./js/sonde.js?v=eed6b8d4",
 "app/planner":"./js/planner.js?v=96244237",
-"app/opdracht":"./js/opdracht.js?v=19de7625",
+"app/opdracht":"./js/opdracht.js?v=9fe9a3f2",
 "app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=f1d6b605",
 "app/muis":"./js/muis.js?v=36cb42f4",
 "app/heli":"./js/heli.js?v=94f5d53a",
-"app/generator":"./js/generator.js?v=3739cab8",
+"app/generator":"./js/generator.js?v=47eca676",
 "app/eerstevlucht":"./js/eerstevlucht.js?v=3e038990"
 }}</script>
 </head>
@@ -527,7 +527,7 @@
   <div class="more"><button data-tile="tour"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg><span>Rondleiding</span></button><button data-tile="quiz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/></svg><span>Waar ben ik?</span></button></div>
   <button id="ok" style="display:none">ok</button>
 </div></div>
-<div id="mlDlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mlT"><div class="mlhd"><b id="mlT">Mijn missies</b><button id="mlX" aria-label="Sluiten">✕</button></div><div class="mltabs" role="tablist" aria-label="Toestel"><button role="tab" data-mlac="glider">Zweef</button><button role="tab" data-mlac="motor">Motor</button><button role="tab" data-mlac="balloon">Ballon</button><button role="tab" data-mlac="para">Paraglider</button><button role="tab" data-mlac="ulv">ULV</button></div><ol id="mlRows"></ol></div></div>
+<div id="mlDlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mlT"><div class="mlhd"><b id="mlT">Mijn missies</b><button id="mlX" aria-label="Sluiten">✕</button></div><div class="mltabs" role="tablist" aria-label="Toestel"><button role="tab" data-mlac="glider">Zweef</button><button role="tab" data-mlac="motor">Motor</button><button role="tab" data-mlac="balloon">Ballon</button><button role="tab" data-mlac="para">Paraglider</button><button role="tab" data-mlac="ulv">ULV</button><button role="tab" data-mlac="heli">Helikopter</button></div><ol id="mlRows"></ol></div></div>
 
 <script type="module">
 /* #17 (4 dec): datablokken staan in data/*.txt i.p.v. ingebakken in index.html (kleinere diffs, minder merge-conflicten). Eén keer laden vóór de rest; no-cache = altijd de versie die bij deze index.html hoort (ETag, goedkoop). */
@@ -1724,7 +1724,7 @@ const startHdg=(st,ac)=>ac==='balloon'?Math.round((windAt(st.alt).from+180)%360)
 var VLIEG_KIST='';function zetScherm(k){if(SCHERM===(k||''))return;zetKist(k);applyTime();}
 /* rekent fn met de regels van toestel ac (missies en oefenvluchten worden soms gemaakt terwijl je met een ander toestel vliegt of op de kaart kijkt) */
 function metKist(ac,fn){const o=SCHERM,k=KIST[ac]?ac:'';if(o===k)return fn();zetScherm(k);try{return fn();}finally{zetScherm(o);}}
-/* vrij rondvliegen zonder missie: de helikopter (nog geen missies, wacht op #201), en elk van de drie met Rustig aan */
+/* vrij rondvliegen zonder missie: elk van de drie met Rustig aan */
 const schermVrij=k=>!!k&&(RELAX||!misSeries(k).length);
 /* #176: vrije start met een paraglider, ULV of helikopter, vlak bij een veld voor schermvliegen uit ENR 5.5, in vrij luchtruim */
 function schermStart(k){const V=k==='heli'?FIELDS.filter(q=>!q[4]&&!F_MIL.includes(q[0])).map(([,nm,lo,la])=>{const [x,n]=proj(lo,la);return {x,n,nm};}):HG.filter(h=>h.typ===(k==='ulv'?'ulm':'hg'));for(let t=0;t<400&&V.length;t++){const h=V[Math.floor(Math.random()*V.length)],b=Math.random()*2*Math.PI,x=h.x+Math.sin(b)*3.5,n=h.n+Math.cos(b)*3.5;if(misFree(x,n,1000))return {x,n,alt:1000,hdg:Math.round((b*180/Math.PI+360)%360),veld:h.nm};}return {...START,alt:1000};}
