@@ -7646,7 +7646,10 @@ EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
 VT_STAND = '()=>{const o=window.__vfr.vlucht.lees();delete o.t;return o}'
 async def vt_herlaad(a):  # het tabblad gaat naar de achtergrond, de telefoon ruimt het op, je komt terug
     vlucht = await a.ev("()=>{sessionStorage.removeItem('l3d_vlucht');Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));return sessionStorage.getItem('l3d_vlucht')}")
-    await a.pg.reload(); await a.pg.wait_for_function('()=>!!window.__vfr', timeout=60000); await a.settle(); await a.frames(3); return vlucht
+    await a.pg.reload(); await a.pg.wait_for_function('()=>!!window.__vfr', timeout=60000)
+    try: await a.pg.wait_for_function("()=>{const G=window.__vfr.GATE;return !G||!G.work&&!G.on}", timeout=90000)  # 1 jan (testpoort p7): settle geeft het na 20 s stil op; op een trage runner duurt het laadscherm na herladen langer
+    except Exception: ok(False, 'laadscherm blijft na herladen langer dan 90 s staan')
+    await a.frames(3); return vlucht
 def vt_verschil(x, y, pad=''):
     if isinstance(x, dict) and isinstance(y, dict): return [d for k in {**x, **y} for d in vt_verschil(x.get(k), y.get(k), f'{pad}.{k}')]
     if isinstance(x, (int, float)) and isinstance(y, (int, float)) and abs(x - y) < 1e-6: return []
@@ -7663,12 +7666,13 @@ async def d_vlucht_terug(a):  # #212 (Christian 30 dec: AIP-link geopend, na 1 m
         ok(await a.v('v.TOESTEL') == ac and await a.v('v.MODE') == 'fly', f'opzet {wat}'); ok(vrij or ac == 'heli' or await a.v('!!v.MISSION'), f'opzet {wat}: geen missie')
         await a.hit('#btnPause'); await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.PLANE.alt+=40;v.PLANE.hdg=(v.PLANE.hdg+7)%360;v.CLR.add('EHEH');v.CLRF.EHEH='131.005';v.REFUSED.add('EHDP');v.WARNED.add('EHEH')}"); await a.frames(8)
         voor = await a.ev(VT_STAND); ok(await vt_herlaad(a), f'{wat}: niets bewaard bij weggaan'); na = await a.ev(VT_STAND)
-        ok(await a.v('v.MODE') == 'fly' and not await a.visible('#modal') and not await a.visible('#loadScr:not(.off)'), f'{wat}: niet terug in de vlucht'); ok(await a.v('v.PAUSED'), f'{wat}: vliegt meteen door')
+        st = [await a.v('v.MODE'), await a.visible('#modal'), await a.visible('#loadScr:not(.off)')]; ok(st == ['fly', False, False], f'{wat}: niet terug in de vlucht (modus, startscherm, laadscherm): {st}'); ok(await a.v('v.PAUSED'), f'{wat}: vliegt meteen door')
+        stil = voor['w']['PAUSED']  # een waarschuwing vlak bij de start zette hem al op pauze: dan blijft die melding staan
         for o in (voor, na):  # wat hoort te verschillen: hij stond niet op pauze, en de camera- en labelstand telt per beeld
             for q in ('PAUSED', 'NOTICE', 'MDIST', 'MLAST'): o['w'].pop(q)
             o.pop('toon'); o['c'].pop('SEEN')
         d = vt_verschil(voor, na); ok(not d, f'{wat}: stand anders na herladen: {d[:5]}')
-        ok(vrij or 'op pauze' in await a.pg.inner_text('#banner'), f'{wat}: melding ontbreekt')
+        tekst = await a.pg.inner_text('#banner'); ok(vrij or ('op pauze' in tekst if not stil else bool(tekst.strip())), f'{wat}: melding ontbreekt (stond al op pauze: {stil}): {tekst[:120]}')
         if not vrij and ac in ('glider', 'motor'): await a.shot('vlucht_terug')
         p0 = await a.v('[v.PLANE.x,v.PLANE.n]'); await a.hit('#btnPause'); await a.wait(900); await a.frames(4); p1 = await a.v('[v.PLANE.x,v.PLANE.n,v.PAUSED]')
         ok(math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > .005, f'{wat}: vliegt niet verder na de startknop: {p0} {p1}')
