@@ -6977,6 +6977,22 @@ async def d_vlieg_link(a):  # 1 jan (Christian: 'ik zie geen previewlink'): ?vli
     ok(await a.v('v.MODE') != 'fly' and await a.visible('#modal [data-ac=map]'), 'onzin in de vlieglink slaat het keuzescherm over'); await a.no_errs('vlieglink')
 EXTRA_DET.append(('link naar een vlucht vanaf een plek', d_vlieg_link))
 
+async def d_percelen(a):  # #100 (1 jan, proef ?percelen=1): echte percelen per kaartblad. Klassen: (1) gespiegeld of verschoven blad; (2) alles tegelijk tekenen of wachten (hapering); (3) een blad dat er niet is geeft een fout of een gat;
+    # (4) nieuwe GPU-objecten bij elk blad; (5) zonder schakelaar wordt er niets opgehaald.
+    ok(await a.ev('()=>window.__vfr.PERC===null&&!performance.getEntriesByType("resource").some(e=>e.name.includes("percelen/"))'), 'percelen geladen zonder schakelaar')
+    await a.pg.goto(a.pg.url.split('#')[0] + '&percelen=1&vlieg=6.05,52.2,12,20'); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on&&window.__vfr.MODE==="fly"', timeout=90000)
+    r = await a.ev("""async()=>{const v=window.__vfr,{PC}=v.PERC,G=await import('app/geo'),uit={fout:[],n:0,max:0},beeld=()=>new Promise(q=>requestAnimationFrame(q)),rust=async()=>{for(let i=0;i<400&&!(v.PERC.klaar()&&PC.slot.every(s=>s));i++)await beeld()};v.SIM_HOLD=true;v.PAUSED=true;await rust();
+      const wil=(await (await fetch('data/percelen/bladen.txt')).text()).trim().split(/\\s+/),cv=document.createElement('canvas');cv.width=cv.height=1024;const cx=cv.getContext('2d',{willReadFrequently:true});
+      const toets=async()=>{for(const s of PC.slot){if(!wil.includes(s))continue;const [i,j]=s.split('_').map(Number),im=new Image();im.src='data/percelen/'+s+'.png';await im.decode();cx.clearRect(0,0,1024,1024);cx.drawImage(im,0,0);const D=cx.getImageData(0,0,1024,1024).data;
+          for(let k=0;k<60;k++){const X=8+Math.floor(k*167.3)%1008,Y=8+Math.floor(k*k*71.9+k*311)%1008,P=(x,y)=>[...D.slice((y*1024+x)*4,(y*1024+x)*4+4)].join();let egaal=true;for(let a=-4;a<5;a++)for(let b=-4;b<5;b++)if(P(X+a,Y+b)!==P(X,Y)){egaal=false;break}if(!egaal)continue;/* midden in een perceel */
+            const b=new Uint8Array(4),m=q=>((q%3)+3)%3,px=(m(i)+(X+.5)/1024)*680,py=(m(j)+1-(Y+.5)/1024)*680;v.renderer.readRenderTargetPixels(PC.rt,Math.floor(px),Math.floor(py),1,1,b);const w=P(X,Y).split(',').map(Number),t=w[3]?w:[0,0,0,0];uit.n++;if(t.some((q,z)=>Math.abs(q-b[z])>3))uit.fout.push([s,X,Y,t.join(),[...b].join()])}}};
+      await toets();const g0=v.renderer.info.memory.textures,ob=v.renderer.info.memory.geometries,[lo,la]=[6.05,52.2],w=G.proj(lo+.12,la);v.PLANE.x=w[0];let oud=PC.slot.join();for(let i=0;i<300;i++){await beeld();const nu=PC.slot.join(),o=oud.split(','),d=nu.split(',').filter((q,z)=>q!==o[z]).length;uit.max=Math.max(uit.max,d);oud=nu;if(v.PERC.klaar()&&PC.slot.every(s=>s)&&i>5)break}
+      await toets();uit.tex=v.renderer.info.memory.textures-g0;uit.ij=PC.ij;uit.slot=PC.slot;
+      const z=G.proj(3.3,53.6);v.PLANE.x=z[0];v.PLANE.n=z[1];await rust();uit.leeg=PC.slot.every(s=>s);return uit}""")
+    ok(r['n'] > 60 and not r['fout'], f"percelen verschoven of gespiegeld: {r['n']} punten, fout {r['fout'][:4]}"); ok(r['max'] <= 4, f"{r['max']} bladen in een beeld"); ok(r['tex'] <= 0 and r['leeg'], f'texturen blijven hangen of een leeg blad blijft wachten: {r}')
+    await a.no_errs('percelen')
+EXTRA_DET.append(('echte percelen, proef (#100)', d_percelen))
+
 async def d_feedback_form(a):  # #36 (route A): formulier in de app en de ontvanger. Klassen: (1) e-mail, telefoon of IP komt in het openbare issue; (2) tekst van een bezoeker breekt uit het codeblok (@-melding, link, opdracht); (3) robots en te veel meldingen; (4) je tekst is weg na een fout of een misklik; (5) sneltoetsen of doorvliegen achter het formulier; (6) zonder adres van de ontvanger verandert er iets aan de app.
     p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:160]))
     try:

@@ -32,4 +32,5 @@ if __name__ == '__main__':
             for q in r[1:]: D.polygon(naar(q), fill=0)
             for q in r: D.line(naar(q) + naar(q[:1]), fill=10, width=1)
         f = os.path.join(uit, f'{i}_{j}.png'); im.save(f, optimize=True, transparency=0, bits=4); tot.append(os.path.getsize(f))
+    open(os.path.join(uit, 'bladen.txt'), 'w').write(' '.join(sorted(f[:-4] for f in os.listdir(uit) if f.endswith('.png'))) + '\n')  # wat er is, zodat de app niet naar lege bladen vraagt
     print('percelen:', dict(n), '·', len(tot), 'bladen,', round(sum(tot) / 1e6, 1), 'MB, gemiddeld', sum(tot) // max(1, len(tot)) // 1000, 'kB, grootste', max(tot) // 1000, 'kB')
