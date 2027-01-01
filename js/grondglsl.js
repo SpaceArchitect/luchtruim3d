@@ -64,7 +64,7 @@ float sH(vec2 p){return 1.0-smoothstep(33.0,40.5,cheb(p-uTC));}
 
 /* #107 (proef, ?land=lucht): water en snelwegen zoals je ze uit een vliegtuig ziet. Water is van zichzelf donker groenblauw en spiegelt de lucht, meer naarmate je er vlakker overheen kijkt (sp); een rivier minder, daar spiegelt ook de oever in en zo blijft hij goed te vinden; dichtbij een lichte rimpel.
    Kaartblauw leek op de blauwe volumes van klasse C en D, kaartoranje op 'let op'. Alleen rekenwerk per pixel. */
-export const LUCHT=typeof location!=='undefined'&&/[?&]land=lucht\b/.test(location.search);
+export const LUCHT=typeof location!=='undefined'&&/[?&](land=lucht|proef=alles)\b/.test(location.search);
 export const WATER=0x6fa8dc,SNELWEG=0xf0a33a,ASFALT=0x565a5f;
 export const WTGLSL=`float wtH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float wtN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(wtH(i),wtH(i+vec2(1.0,0.0)),f.x),mix(wtH(i+vec2(0.0,1.0)),wtH(i+1.0),f.x),f.y);}

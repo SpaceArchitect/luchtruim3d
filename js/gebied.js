@@ -63,7 +63,7 @@ export function betekenis(g,o,ac,heb=false){const D=laagDoe({g:g||null,o},ac),k=
 /* #167 (Christian 24 dec: 'dezelfde soort informatie in één stijl'): kop en regels van één gebied; de sonde, de melding tijdens het vliegen en de briefingstop gebruiken alle drie deze functies, dus dezelfde naam, volgorde, kleur en tekst */
 export const laagNaam=f=>CTRL.includes(f.layer)?`Klasse ${f.cls} · ${tc(f.name).replace(/\b([a-z])$/,m=>m.toUpperCase())}`:tc(f.name)+(MEM[f.ident]?' (herdenking)':'');
 /* #214 (Christian 30 dec: 'deze manier van weergeven neemt extra ruimte in beslag'; 'Let op: geen NOTAM bekend is ook vreemd'): geen kolom met kopjes, elk feit is een zin die op zichzelf klopt. Proef: ?meld=kort */
-export const KORT=new URLSearchParams(location.search).get('meld')==='kort';
+export const KORT=/[?&](meld=kort|proef=alles)\b/.test(location.search);
 const hfd=t=>t&&t[0].toUpperCase()+t.slice(1);
 export const zin=(k,t)=>k==='Klaring'?({'niet nodig':'Geen klaring nodig','niet nodig, wel eerst oproepen':'Geen klaring nodig, wel eerst oproepen','niet nodig, wel radio en vliegplan':'Radio en vliegplan verplicht','militaire toestemming als actief':'Als het actief is: alleen met militaire toestemming'}[t]||(/^(nodig|geweigerd)/.test(t)?'Klaring '+t:hfd(t))):k==='Transponder'?'Transponder '+t:k==='Actief'?'Actief '+t:k==='Geldt'?'Geldt '+t:hfd(t);
 /* gebied met militaire toestemming: één regel met de voorwaarde en wat we ervan weten, één met wie het zeker weet. Nooit 'vrij' */

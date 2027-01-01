@@ -386,7 +386,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/three.module.min.js","three/addons/":"./vendor/three-0.160.0/addons/",
 "app/geo":"./js/geo.js?v=96b6bdf3",
 "app/sterren":"./js/sterren.js?v=56348b3d",
-"app/hemel":"./js/hemel.js?v=6f73be18","app/scherpte":"./js/scherpte.js?v=a212161d",
+"app/hemel":"./js/hemel.js?v=f0f2feb1","app/scherpte":"./js/scherpte.js?v=a212161d",
 "app/tijd":"./js/tijd.js?v=e88c4569",
 "app/aip":"./js/aip.js?v=ad926895",
 "app/missies":"./js/missies.js?v=93172e86",
@@ -394,13 +394,13 @@
 "app/notam":"./js/notam.js?v=2be54e64",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=dab3487a",
-"app/gebied":"./js/gebied.js?v=525b6dd1",
+"app/gebied":"./js/gebied.js?v=dc9bac25",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
 "app/iconen":"./js/iconen.js?v=c6947d4a",
 "app/vlucht":"./js/vlucht.js?v=886a943b",
-"app/grondglsl":"./js/grondglsl.js?v=07b71fe1",
+"app/grondglsl":"./js/grondglsl.js?v=8821a58e",
 "app/vormen":"./js/vormen.js?v=03059b9e",
 "app/toestellen":"./js/toestellen.js?v=13512e46",
 "app/relief":"./js/relief.js?v=d20303db",
@@ -614,8 +614,8 @@ const GROUPS=[
   {id:'lfa',label:'Militair laagvlieggebied',layers:['LFA'],on:true,color:'#8b8d98'},
 ];
 const groupOf=f=>GROUPS.find(g=>g.layers.includes(f.layer));
-/* #206/#204: drie paletten om naast elkaar te leggen, ?palet=a of ?palet=b; zonder parameter blijft alles zoals het was */
-const PALET=new URLSearchParams(location.search).get('palet'),ROOD='#b3261e',LETOP='#ff9800',SPORT='#cc79a7',MIL='#5a5a5a';
+/* #206/#204: drie paletten om naast elkaar te leggen, ?palet=a of ?palet=b (?proef=alles = palet b met de andere drie proeven); zonder parameter blijft alles zoals het was */
+const PALET=/[?&]proef=alles\b/.test(location.search)?'b':new URLSearchParams(location.search).get('palet'),ROOD='#b3261e',LETOP='#ff9800',SPORT='#cc79a7',MIL='#5a5a5a';
 const PAL=PALET==='a'?{E:'#e6dfcb',P:ROOD,R:ROOD,D:LETOP,PJA:LETOP,UAS:LETOP,TRA:LETOP,TSA:LETOP,LFA:LETOP,ATZ:LETOP,GLD:LETOP,CLIMB:LETOP,hgt:0xff9800}:PALET==='b'?{E:'#e6dfcb',P:ROOD,R:ROOD,D:MIL,UAS:MIL,TRA:MIL,TSA:MIL,LFA:MIL,PJA:SPORT,ATZ:SPORT,GLD:SPORT,CLIMB:SPORT,hgt:0xcc79a7}:null;
 if(PAL){CLS.E=PAL.E;for(const k in HGT)HGT[k].c=PAL.hgt;for(const g of GROUPS)if(PAL[g.layers[0]])g.color=PAL[g.layers[0]];document.documentElement.style.setProperty('--hg','#'+PAL.hgt.toString(16));document.documentElement.classList.add('palet');}
 const klasOf=f=>{const k=f.cls||(PAL&&(f.layer==='P'?'verboden':f.layer==='R'?'beperkt':''));return k?'· '+k+' · ':'';};

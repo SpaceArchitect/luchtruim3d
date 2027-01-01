@@ -45,7 +45,7 @@ const vlak=()=>new THREE.BufferGeometry().setAttribute('position',new THREE.Floa
 const NEVEL=[230,237,244];/* = scene.fog overdag */
 /* proef #107 (?wolken=1): stapelwolkjes als achtergrond, in de lucht zelf gerekend (geen driehoeken). Ze staan alleen waar niets voor staat, dus nooit voor het luchtruim of het landschap,
    en ze schuiven mee met waar je bent. Ze zeggen niets over het echte weer. Zonder de schakelaar staat er geen regel extra in de shader. */
-const WOLKEN=typeof location!=='undefined'&&/[?&]wolken=1\b/.test(location.search);
+const WOLKEN=typeof location!=='undefined'&&/[?&](wolken=1|proef=alles)\b/.test(location.search);
 const WOLKFN=WOLKEN?'uniform sampler2D uWk;float wolk(vec2 p){return texture2D(uWk,p).r;}\n':'';
 /* één plaatje van 256 × 256 grijswaarden dat naadloos herhaalt, één keer gemaakt bij het laden: per beeldpunt twee keer opzoeken in plaats van 32 keer rekenen (op een telefoon zijn de beeldpunten het knelpunt, #198) */
 function wolkPlaat(){const N=256,d=new Uint8Array(N*N),laag=(P,k)=>{const h=new Float32Array(P*P).map((_,i)=>{const x=Math.sin(i*127.1+P*311.7)*43758.5453;return x-Math.floor(x);});
