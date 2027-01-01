@@ -1755,6 +1755,7 @@ async def d_mission_list(a):  # #88 (Christian 6 dec, #41; docs/ONTWERP-88.md): 
     # (2) startvenster: zelfde plek voor alles, met en zonder voortgang
     rects = '()=>[...document.querySelectorAll("#modal .box>*,#modal .card,#modal .acrow button,#modal .more button")].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]})'
     await setp([], {}); await a.ev('()=>window.__vfr.tilesProgress()'); await a.frames(2); r0 = await a.ev(rects)
+    dub = await a.ev("()=>{const v=window.__vfr;v.mlOpen();const t=document.getElementById('mlDlg').innerText,g=v.misSeries('glider')[0].goal,n=document.querySelector('#mlRows .next').innerText;document.getElementById('mlX').click();return {x:(t.match(/van de 5/g)||[]).length,les:n.includes(g)}}"); ok(dub == {'x': 1, 'les': True}, f'missielijst: de eis van 4 sterren staat er dubbel, of de volgende missie zegt niet wat je leert: {dub}')  # #186
     await setp([m0, m1], {m0: 5, m1: 3}); await a.ev('()=>window.__vfr.tilesProgress()'); await a.frames(2); r1 = await a.ev(rects)
     ok(r0 == r1, f'startvenster verschoven door de nieuwe ingang (de UI staat): {[(i, x, y) for i, (x, y) in enumerate(zip(r0, r1)) if x != y][:3]}')
     await a.shot('ml_start')
