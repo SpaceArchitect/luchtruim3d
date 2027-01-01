@@ -373,7 +373,8 @@ async def t_one_menu(a):
 
 OVERLAP_JS = '''()=>{const sels=["header .title","#timeBtn","#btnMode","#btnBig","#btnPanel","#compass","#banner","#ctrl","#loc","#btnCam","#tChip"];const R=[];
   for(const q of sels){const e=document.querySelector(q);if(!e)continue;const c=getComputedStyle(e),b=e.getBoundingClientRect();if(c.display==="none"||c.visibility==="hidden"||b.width<2||b.height<2)continue;R.push([q,b.left,b.top,b.right,b.bottom])}
-  const o=[];for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a[1]<b[3]-1&&b[1]<a[3]-1&&a[2]<b[4]-1&&b[2]<a[4]-1)o.push(a[0]+"×"+b[0])}
+  const raak=(a,b)=>a[1]<b[3]-1&&b[1]<a[3]-1&&a[2]<b[4]-1&&b[2]<a[4]-1,K=[...document.querySelectorAll("#ctrl button")].filter(e=>e.offsetWidth).map(e=>{const b=e.getBoundingClientRect();return [e.id,b.left,b.top,b.right,b.bottom]});
+  const o=[];for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!raak(a,b))continue;if(a[0]==="#ctrl"&&b[0]==="#loc"&&!K.some(k=>raak(k,b)))continue;/* #186: de statusregel mag in de lege hoek naast ↑ komen, niet over een knop */o.push(a[0]+"×"+b[0])}
   const out=R.filter(x=>x[1]<-1||x[2]<-1||x[3]>innerWidth+1||x[4]>innerHeight+1).map(x=>x[0]);
   const ui=R.reduce((s,x)=>s+(x[3]-x[1])*(x[4]-x[2]),0)/(innerWidth*innerHeight);return {o,out,ui:+ui.toFixed(2)}}'''
 
