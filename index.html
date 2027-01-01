@@ -426,7 +426,7 @@
 "app/planner":"./js/planner.js?v=96244237",
 "app/opdracht":"./js/opdracht.js?v=9fe9a3f2",
 "app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=f1d6b605",
-"app/muis":"./js/muis.js?v=36cb42f4",
+"app/muis":"./js/muis.js?v=eb898a3e",
 "app/heli":"./js/heli.js?v=94f5d53a",
 "app/generator":"./js/generator.js?v=47eca676",
 "app/eerstevlucht":"./js/eerstevlucht.js?v=3e038990"
@@ -697,7 +697,7 @@ let TOUR_F=null,WJ_STOP=false;/* #24: bezig met één gewijzigd gebied */const B
 let BAND=Infinity;/* #56 hoogteband (Boyd 4 dec): 'ik vlieg tot …'; volumes die helemaal boven BAND beginnen worden vaag, zonder label */
 try{const b=+localStorage.getItem('l3d_band');if(b>0)BAND=b;}catch(_){}
 let FOCUS=null;/* briefingvlucht: alleen de gebieden van de stop vol, de rest gedimd en zonder label */
-/* #81 proef: ?kaart=laag|dichtbij|beide */const KV=new URLSearchParams(location.search).get('kaart')||'',K_LAAG=/laag|beide/.test(KV)?5500:Infinity,K_KM=/dichtbij|beide/.test(KV)?30:Infinity;
+/* #81: op de kaart is hoog (vanaf FL055) en ver luchtruim (verder dan 30 km) lichter en zonder naam. 1 jan: zelf gekozen, op verzoek van Christian; terug = 'beide' hier leeg maken. Vergelijken: ?kaart=alles|laag|dichtbij */const KV=new URLSearchParams(location.search).get('kaart')||'beide',K_LAAG=/laag|beide/.test(KV)?5500:Infinity,K_KM=/dichtbij|beide/.test(KV)?30:Infinity;
 const rustig=f=>{if(typeof MODE==='undefined'||MODE==='fly'||selected===f||f.forceShow)return false;if(f.lo>=K_LAAG)return true;if(K_KM===Infinity)return false;if(!f.bb)farAway(f,1);const t=controls.target;return Math.hypot(Math.max(f.bb[0]-t.x,0,t.x-f.bb[2]),Math.max(f.bb[1]+t.z,0,-t.z-f.bb[3]))>K_KM;};
 const aboveBand=f=>FOCUS?!FOCUS.has(f):rustig(f)||f.lo>=BAND&&!f.forceShow&&selected!==f&&!(typeof MODE!=='undefined'&&MODE==='fly'&&typeof PLANE!=='undefined'&&PLANE.alt+1000>=f.lo);/* vlieg je toch hoger: wat binnen 1000 ft boven je begint, telt weer volledig (gevaren gaan voor) */
 let MELD_F='',MELD_H=[],selected=null,selHg=null;/* #140: het aangetikte volume, of het aangetikte ENR 5.5-terrein */
@@ -1421,7 +1421,7 @@ function keyCard(){if($('keycard'))return;const b=ACTYPE==='balloon',d=document.
    (b?r('<kbd>W</kbd> <kbd>↑</kbd>','stijgen (branden)')+r('<kbd>S</kbd> <kbd>↓</kbd>','dalen')+r('','sturen doe je met de wind: elke hoogte heeft een andere windrichting')
      :isHeli()?r('<kbd>↑</kbd> <kbd>↓</kbd>','neus omlaag (sneller) / omhoog (afremmen tot stilhangen)')+r('<kbd>←</kbd> <kbd>→</kbd>','draaien')+r('<kbd>W</kbd> <kbd>S</kbd>','hendel omhoog (stijgen) / omlaag (dalen); in het midden houd je hoogte')
      :r('<kbd>S</kbd> <kbd>↓</kbd>',zonderMotor()?'klimmen':'neus omhoog (klimmen)')+r('<kbd>W</kbd> <kbd>↑</kbd>',zonderMotor()?'dalen':'neus omlaag (dalen)')+r('<kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd>','bocht links / rechts')+(SCHERM?'':r('<kbd>Shift</kbd>+<kbd>S</kbd>','looping')))+
-   r('<kbd>Spatie</kbd>','pauze / verder · na een keerpunt: door naar het volgende')+r('scrollen, <kbd>+</kbd> <kbd>−</kbd>','tempo')+(MUIS?r(MUIS==='sleep'?'muis ingedrukt slepen':'muis wijst','sturen: opzij = bocht, naar je toe = klimmen'):'')+r(MUIS?'slepen met rechts, <kbd>C</kbd>':'slepen, <kbd>C</kbd>','rondkijken, camera terug')+r('<kbd>?</kbd>','deze kaart')+
+   r('<kbd>Spatie</kbd>','pauze / verder · na een keerpunt: door naar het volgende')+r('scrollen, <kbd>+</kbd> <kbd>−</kbd>','tempo')+(MUIS&&!b?r(MUIS==='sleep'?'muis ingedrukt slepen':'muis wijst','sturen: opzij = bocht, naar je toe = klimmen'):'')+r(MUIS&&!b?'slepen met rechts, <kbd>C</kbd>':'slepen, <kbd>C</kbd>','rondkijken, camera terug')+r('<kbd>?</kbd>','deze kaart')+
    `</table><div class="go"><label><input type="checkbox" id="kcNo"> Niet meer tonen</label><span>Elke toets of klik = sluiten</span></div>`;
   document.body.appendChild(d);}
 addEventListener('pointerdown',e=>{const d=$('keycard');if(!d||e.target.closest('#keycard label'))return;e.preventDefault();e.stopPropagation();keyCardClose();},true);// klik waar dan ook = starten
@@ -1632,7 +1632,7 @@ addEventListener('pointermove',e=>{if(MODE!=='fly'||!PTR.has(e.pointerId))return
 function camPan(dx,dy){const h=PLANE.hdg*Math.PI/180+camYaw,k=.012*CAM.dist*(ACTYPE==='balloon'?1.2:1);CAM.panX+=(-Math.cos(h)*dx-Math.sin(h)*dy)*k;CAM.panN+=(Math.sin(h)*dx-Math.cos(h)*dy)*k;}
 addEventListener('pointerup',e=>{PTR.delete(e.pointerId);if(PTR.size<2)pinch0=null;if(!PTR.size){if(dragging)REL_T=performance.now();dragging=false;}});let REL_T=0;const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;addEventListener('pointercancel',e=>{PTR.delete(e.pointerId);pinch0=null;if(!PTR.size){if(dragging)REL_T=performance.now();dragging=false;}});
 
-maakMuis({el:renderer.domElement,keys,TAX,vliegt:()=>MODE==='fly',stuurVerder});
+maakMuis({el:renderer.domElement,keys,TAX,vliegt:()=>MODE==='fly'&&ACTYPE!=='balloon',stuurVerder});
 // ---------- modi ----------
 
 // ---------- stand van de missie: gedeeld door vlucht, radio en de modules planner, opdracht, generator en eerstevlucht ----------

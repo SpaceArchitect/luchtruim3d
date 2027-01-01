@@ -1,7 +1,7 @@
-/* Sturen met de muis (#143, feedback 17 dec), proef achter ?muis=sleep of ?muis=wijs. Alleen in de vlucht en alleen met een muis.
+/* Sturen met de muis (#143, feedback 17 dec), standaard slepen; ?muis=wijs is wijzen, ?muis=kijk zoals het was (slepen = rondkijken). 1 jan: zelf gekozen, op verzoek van Christian. Alleen in de vlucht en alleen met een muis; een ballon stuur je met de wind, daar blijft slepen rondkijken.
    sleep = ingedrukt slepen is de stuurknuppel, loslaten is rechtuit; rondkijken gaat dan met de rechterknop. wijs = de plek van de muis ten opzichte van het midden is de knuppel; boven een knop of melding vlieg je rechtuit.
    Naar je toe (omlaag) = klimmen, net als bij kantelen en de S-toets. De uitslag loopt via dezelfde analoge stand als kantelen (TAX). maakMuis(app): app = zie de aanroep in index.html. */
-export const MUIS=(q=>['sleep','wijs'].includes(q)?q:'')(new URLSearchParams(location.search).get('muis'));
+export const MUIS=(q=>q==='wijs'?q:q==='kijk'?'':'sleep')(new URLSearchParams(location.search).get('muis'));
 /* uitslag −1…1 uit een afstand in pixels: dode zone d, vol bij R; daartussen oplopend, zodat kleine correcties klein blijven */
 export const uitslag=(x,d,R)=>{const a=Math.abs(x);return a<=d?0:Math.sign(x)*Math.min(1,.12+.88*(a-d)/(R-d));};
 export function maakMuis({el,keys,TAX,vliegt,stuurVerder}){

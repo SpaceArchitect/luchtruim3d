@@ -870,10 +870,10 @@ async def cam_smooth(a, ac):
     await a.ev('()=>{window.__vfr.PAUSED=true;window.__L=[];const f=()=>{const c=window.__vfr.camera.position;window.__L.push([c.x,c.y,c.z,window.__vfr.dbg.CAM.dist,performance.now()]);if(window.__L.length<400)requestAnimationFrame(f)};requestAnimationFrame(f)}')
     vw = a.pg.viewport_size; cx, cy = vw['width'] / 2, vw['height'] / 2
     if not a.touch:
-        await a.pg.mouse.move(cx, cy); await a.pg.mouse.down()
+        await a.pg.mouse.move(cx, cy); await a.pg.mouse.down(button='right')  # #143: rondkijken is rechts slepen
         for k in range(25): await a.pg.mouse.move(cx + k * 14, cy + k * 2); await a.wait(25)
         for k in range(25): await a.pg.mouse.move(cx + 350 - k * 20, cy + 50 - k * 4); await a.wait(25)
-        await a.pg.mouse.up(); await a.wait(900)
+        await a.pg.mouse.up(button='right'); await a.wait(900)
     cdp = await a.ctx.new_cdp_session(a.pg)
     async def touch(kind, pts):
         await cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(pts)]})
@@ -981,9 +981,9 @@ async def d_cam_no_jump(a):  # Christian 14 nov: 'hele beeld schokt en springt h
             for k in range(20): await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': cx + k * 6, 'y': cy, 'id': 0}]}); await a.wait(25)
             await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
         else:
-            await a.pg.mouse.move(cx, cy); await a.pg.mouse.down()
+            kn = 'left' if ac == 'balloon' else 'right'; await a.pg.mouse.move(cx, cy); await a.pg.mouse.down(button=kn)  # #143: met de muis is rondkijken rechts slepen, bij de ballon ook links
             for k in range(20): await a.pg.mouse.move(cx + k * 6, cy); await a.wait(25)
-            await a.pg.mouse.up()
+            await a.pg.mouse.up(button=kn)
         yaw_rel = await a.v('v.dbg.camYaw'); await a.wait(900)
         yaw_later = await a.v('v.dbg.camYaw')
         ok(abs(yaw_later) > 0.6 * abs(yaw_rel) and abs(yaw_rel) > 0.05, f'{ac}: camera veert direct terug na loslaten ({yaw_rel:.2f}→{yaw_later:.2f})')
@@ -6562,14 +6562,15 @@ async def d_notam_ctr(a):  # #188 (issue 242 en 243, letterlijke NOTAM-teksten).
     ok(not re.search(r'(?i)inactief|niet actief|\bvrij\b', json.dumps(r)), 'verboden woord')
 EXTRA_DET.append(('NOTAM bij het goede gebied en bij de CTR (#188)', d_notam_ctr))
 
-async def d_muis(a):  # #143 (feedback 17 dec): sturen met de muis, proef achter ?muis=. Klassen: (1) zonder de optie verandert er niets: slepen = rondkijken; (2) sleep: slepen stuurt geleidelijk, loslaten = rechtuit, rechts slepen = rondkijken; (3) wijs: boven een knop, buiten het venster of bij blur vlieg je rechtuit en een melding gaat niet vanzelf weg.
+async def d_muis(a):  # #143 (feedback 17 dec): sturen met de muis; slepen is sinds 1 jan de standaard. Klassen: (1) ?muis=kijk is zoals het was, en een ballon ook: slepen = rondkijken; (2) standaard: slepen stuurt geleidelijk, loslaten = rechtuit, rechts slepen = rondkijken; (3) wijs: boven een knop, buiten het venster of bij blur vlieg je rechtuit en een melding gaat niet vanzelf weg.
     if a.touch: return
     S = "()=>{const v=window.__vfr,T=v.TAX,k=v.keys;return {r:k.tr||k.tl?T.r:0,p:k.tu||k.td?T.p:0,yaw:v.KIJKYAW(),ring:!!document.querySelector('#muisring.aan')}}"
-    async def vlieg(q):
-        u = re.sub(r'[?&]muis=\w+', '', a.pg.url.split('#')[0]); await a.pg.goto(u + (('&' if '?' in u else '?') + 'muis=' + q if q else '')); await a.wait(1500); await a.frames(3); await a.fly('motor'); await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.NOTICE='';v.PAUSED=false;v.hudTick()}"); await a.frames(2)
+    async def vlieg(q, kist='motor'):
+        u = re.sub(r'[?&]muis=\w+', '', a.pg.url.split('#')[0]); await a.pg.goto(u + (('&' if '?' in u else '?') + 'muis=' + q if q else '')); await a.wait(1500); await a.frames(3); await a.fly(kist); await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.NOTICE='';v.PAUSED=false;v.hudTick()}"); await a.frames(2)
     m = a.pg.mouse; W, H = a.pg.viewport_size['width'], a.pg.viewport_size['height']; x, y = W * .5, H * .55
-    await vlieg(''); await m.move(x, y); await m.down(); await m.move(x + 90, y, steps=4); await a.frames(4); s = await a.ev(S); await m.up(); ok(not s['r'] and not s['ring'] and abs(s['yaw']) > .05, f'zonder ?muis= hoort slepen rondkijken te zijn: {s}')
-    await vlieg('sleep'); await m.move(x, y); await m.down(); await m.move(x + 30, y); s1 = await a.ev(S); await m.move(x + 130, y + 60); await a.frames(3); s2 = await a.ev(S); await a.shot('muis_sleep'); await m.up(); s3 = await a.ev(S)
+    for q, kist in (('kijk', 'motor'), ('', 'balloon')):
+        await vlieg(q, kist); await m.move(x, y); await m.down(); await m.move(x + 90, y, steps=4); await a.frames(4); s = await a.ev(S); await m.up(); ok(not s['r'] and not s['ring'] and abs(s['yaw']) > .05, f'{q} {kist}: slepen hoort rondkijken te zijn: {s}')
+    await vlieg(''); await m.move(x, y); await m.down(); await m.move(x + 30, y); s1 = await a.ev(S); await m.move(x + 130, y + 60); await a.frames(3); s2 = await a.ev(S); await a.shot('muis_sleep'); await m.up(); s3 = await a.ev(S)
     ok(0 < s1['r'] < .5 and s1['p'] == 0 and s2['r'] == 1 and .3 < s2['p'] < 1 and abs(s2['yaw']) < .01 and s2['ring'], f'slepen stuurt niet geleidelijk: {s1} {s2}'); ok(not s3['r'] and not s3['p'] and not s3['ring'], f'na loslaten niet rechtuit: {s3}')
     await m.down(button='right'); await m.move(x, y, steps=4); await a.frames(4); s = await a.ev(S); await m.up(button='right'); ok(not s['r'] and abs(s['yaw']) > .05, f'rechts slepen kijkt niet rond: {s}')
     h = await a.ev("()=>{const v=window.__vfr,P=v.PLANE,h=P.hdg;v.TAX.r=1;v.keys.tr=true;for(let i=0;i<60;i++)v.sim(1/30);v.keys.tr=false;return (P.hdg-h+360)%360}"); ok(0 < h < 180, f'uitslag naar rechts draait niet rechtsom: {h}')
@@ -6577,7 +6578,7 @@ async def d_muis(a):  # #143 (feedback 17 dec): sturen met de muis, proef achter
     ok(not s1['r'] and -1 < s2['r'] < 0 and not s3['r'] and not s3['ring'], f'wijzen: midden {s1}, links {s2}, boven een knop {s3}')
     await m.move(W / 2 - 200, H / 2); await a.ev("()=>dispatchEvent(new Event('blur'))"); s = await a.ev(S); ok(not s['r'], f'bij een ander venster blijft hij draaien: {s}')
     await a.ev("()=>{const v=window.__vfr;v.PAUSED=true;v.NOTICE='⚠ proef'}"); await m.move(W / 2 - 220, H / 2 + 40, steps=3); await a.wait(300); ok(await a.ev('()=>window.__vfr.PAUSED'), 'melding verdwijnt door alleen de muis te bewegen')
-EXTRA_DET.append(('sturen met de muis, proef (#143)', d_muis))
+EXTRA_DET.append(('sturen met de muis (#143)', d_muis))
 
 
 async def d_notam_tma(a):  # #188: Z0107/26 en Z0108/26 (letterlijk) zeggen dat er 's nachts geen verkeersleiding of vluchtinformatie is; het filter gooide ze weg. Klassen: (1) filter: TMA-dienst wel, OAT/IFR en TMA's zonder naam niet;
