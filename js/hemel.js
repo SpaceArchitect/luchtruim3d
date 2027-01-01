@@ -43,20 +43,22 @@ vec3 neer(vec3 d){float k=kim(normalize(d.xz+1e-6));return el(d,asin(clamp(d.y,-
 const VOL='void main(){gl_Position=vec4(position.xy,1.0,1.0);}';
 const vlak=()=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
 const NEVEL=[230,237,244];/* = scene.fog overdag */
-/* proef #107 (?wolken=1): stapelwolkjes als achtergrond, in de lucht zelf gerekend (geen textuur, geen driehoeken). Ze staan alleen waar niets voor staat, dus nooit voor het luchtruim of het landschap,
+/* proef #107 (?wolken=1): stapelwolkjes als achtergrond, in de lucht zelf gerekend (geen driehoeken). Ze staan alleen waar niets voor staat, dus nooit voor het luchtruim of het landschap,
    en ze schuiven mee met waar je bent. Ze zeggen niets over het echte weer. Zonder de schakelaar staat er geen regel extra in de shader. */
 const WOLKEN=typeof location!=='undefined'&&/[?&]wolken=1\b/.test(location.search);
-const WOLKFN=WOLKEN?`float wh(vec2 p){p=fract(p*vec2(0.1031,0.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y);}
-float wn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.0-2.0*f);return mix(mix(wh(i),wh(i+vec2(1.0,0.0)),f.x),mix(wh(i+vec2(0.0,1.0)),wh(i+1.0),f.x),f.y);}
-float wolk(vec2 p){return 0.5*wn(p)+0.27*wn(p*2.1+7.3)+0.15*wn(p*4.3+3.1)+0.08*wn(p*8.9+1.7);}
-`:'';
+const WOLKFN=WOLKEN?'uniform sampler2D uWk;float wolk(vec2 p){return texture2D(uWk,p).r;}\n':'';
+/* één plaatje van 256 × 256 grijswaarden dat naadloos herhaalt, één keer gemaakt bij het laden: per beeldpunt twee keer opzoeken in plaats van 32 keer rekenen (op een telefoon zijn de beeldpunten het knelpunt, #198) */
+function wolkPlaat(){const N=256,d=new Uint8Array(N*N),laag=(P,k)=>{const h=new Float32Array(P*P).map((_,i)=>{const x=Math.sin(i*127.1+P*311.7)*43758.5453;return x-Math.floor(x);});
+    return (x,y)=>{const a=x*P/N,b=y*P/N,i=Math.floor(a),j=Math.floor(b),s=t=>t*t*(3-2*t),u=s(a-i),v=s(b-j),q=(m,n)=>h[(n%P)*P+m%P];return k*((q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v);};},
+    L=[laag(7,.5),laag(15,.27),laag(31,.15),laag(64,.08)];for(let y=0;y<N;y++)for(let x=0;x<N;x++)d[y*N+x]=255*L.reduce((t,f)=>t+f(x,y),0);
+  const t=new THREE.DataTexture(d,N,N,THREE.RedFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;}
 const WOLKMAIN=WOLKEN?`
-  if(d.y>0.015){vec2 q=(cameraPosition.xz+d.xz/(d.y+0.05)*9.0)*0.16;float w=wolk(q),m=smoothstep(0.54,0.70,w)*smoothstep(0.015,0.10,d.y)*0.65;
-    if(m>0.0){float l=clamp(0.5+(w-wolk(q+normalize(uZon.xz+1e-5)*0.22))*3.0,0.0,1.0);/* lichte kant naar de zon */
+  if(d.y>0.015){vec2 q=(cameraPosition.xz+d.xz/(d.y+0.05)*9.0)*0.0229;float w=wolk(q),m=smoothstep(0.54,0.70,w)*smoothstep(0.015,0.10,d.y)*0.65;
+    if(m>0.0){float l=clamp(0.5+(w-wolk(q+normalize(uZon.xz+1e-5)*0.03))*3.0,0.0,1.0);/* lichte kant naar de zon */
       vec3 wit=mix(uHor,vec3(1.0),0.75*smoothstep(-0.05,0.25,uZon.y))+uGk*uGl*0.18;c=mix(c,mix(mix(uMid,wit,0.55),wit,l),m);}}`:'';
 
 export function maakHemel({scene,renderer,rustig,grond}){
-  const V=()=>({value:new THREE.Vector3()}),U={uCv:{value:CV},uTop:V(),uMid:V(),uHor:V(),uGk:V(),uGl:{value:0},uZon:V(),uMaan:V(),uMs:{value:0}};
+  const V=()=>({value:new THREE.Vector3()}),U={uCv:{value:CV},uTop:V(),uMid:V(),uHor:V(),uGk:V(),uGl:{value:0},uZon:V(),uMaan:V(),uMs:{value:0}};if(WOLKEN)U.uWk={value:wolkPlaat()};
   const S={aan:true,ms:NaN,st:null,l:null,vast:null,nacht:false};
   const erin=(o,order,nm)=>{o.frustumCulled=false;o.renderOrder=order;o.name=nm;o.raycast=()=>{};scene.add(o);return o;};
   /* de lucht: alleen de beeldpunten waar niets voor staat (diepte = oneindig) */
