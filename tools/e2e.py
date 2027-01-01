@@ -531,7 +531,7 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
     ok(await a.v('v.RB.alt') == 4500, 'hoogtekeuze werkt niet')
     n = await a.v('v.G.S.length'); ok(n >= 1, 'geen stops langs de route Eindhoven')
     # hele klasse: elke AIP-verwijzing wijst naar de eAIP van deze AIRAC, met tekstfragment als we de zin kennen
-    badref = await a.v("(()=>{const o=[],ed=encodeURIComponent(v.AIRAC.ed);for(const f of v.LAYERS){if(!f.ident)continue;const r=v.aipRef(f.ident,f.layer);if(!r)continue;if(!r.url.startsWith('https://eaip.lvnl.nl/'+ed+'/eAIP/'))o.push('url '+f.ident);if(r.text&&!/#[^#]*:~:text=/.test(r.url))o.push('fragment '+f.ident)}return o.slice(0,6)})()")
+    badref = await a.v("(()=>{const o=[],ed=encodeURIComponent(v.AIRAC.ed);for(const f of v.LAYERS){if(!f.ident)continue;const r=v.aipRef(f.ident,f.layer);if(!r)continue;if(!r.url.startsWith('https://eaip.lvnl.nl/'+ed+(/^EHSUP/.test(f.ident)?'/eSUP/':'/eAIP/')))o.push('url '+f.ident);if(r.text&&!/#[^#]*:~:text=/.test(r.url))o.push('fragment '+f.ident)}return o.slice(0,6)})()")
     ok(not badref, f'AIP-verwijzing klopt niet: {badref}')
     # #96 (Christian 7 dec, 'Malden' opende het modelvliegterrein i.p.v. de lierstart): het tekstfragment springt naar de
     # eerste treffer, dus op ENR 5.5 (elk terrein een eigen alinea) mag geen tekst bij twee idents horen. Op ENR 2.x wel:
