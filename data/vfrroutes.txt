@@ -1,10 +1,10 @@
-# VFR-aankomst- en vertrekroutes uit AD 2 §4/§5 (eAIP LVNL). veld|A=aankomst,D=vertrek|naam|baan (leeg = elke baan)|hoogte ft AMSL (leeg = de AIP noemt er geen)|meldpunten in volgorde|let op · controle: tools/aip_check.py (vfr-routes)
-EHRD|A|MIKE||1000|MIKE,OSCAR,PAPA|houd 500 m rechts van het spoor
-EHRD|A|ROMEO||1500|ROMEO,OSCAR,PAPA|houd 500 m rechts van de snelweg
+# VFR-aankomst- en vertrekroutes uit AD 2 §4/§5 (eAIP LVNL). veld|A=aankomst,D=vertrek|naam|baan (leeg = elke baan)|hoogte ft AMSL (leeg = de AIP noemt er geen)|meldpunten in volgorde|let op|lijn van de VAC-kaart, lon,lat (leeg = recht; tools/vfr_lijn.py) · controle: tools/aip_check.py (vfr-routes)
+EHRD|A|MIKE||1000|MIKE,OSCAR,PAPA|houd 500 m rechts van het spoor|4.6449,52.0046 4.6149,51.9762 4.5921,51.9651 4.5376,51.9586 4.5206,51.9565 4.4647,51.9499
+EHRD|A|ROMEO||1500|ROMEO,OSCAR,PAPA|houd 500 m rechts van de snelweg|4.6053,51.8594 4.5788,51.8757 4.5669,51.8949 4.5525,51.9028 4.5416,51.9197 4.5453,51.9333 4.5340,51.9531 4.5196,51.9565 4.4647,51.9499
 EHRD|A|HOTEL||1500|WHISKEY,SIERRA,TANGO|alleen als de toren dit aanbiedt
-EHRD|D|MIKE||1000|OSCAR,MIKE|houd 500 m rechts van het spoor
-EHRD|D|ROMEO||1500|OSCAR,FOXTROT,ROMEO|houd 500 m rechts van de snelweg
-EHRD|D|HOTEL||1000|TANGO,SIERRA,WHISKEY|alleen als de toren dit aanbiedt
+EHRD|D|MIKE||1000|OSCAR,MIKE|houd 500 m rechts van het spoor|4.5280,51.9448 4.5779,51.9479 4.6103,51.9540 4.6284,51.9644 4.6626,51.9980
+EHRD|D|ROMEO||1500|OSCAR,FOXTROT,ROMEO|houd 500 m rechts van de snelweg|4.5280,51.9448 4.5295,51.9309 4.5350,51.9049 4.5541,51.8906 4.5664,51.8709 4.5926,51.8551
+EHRD|D|HOTEL||1000|TANGO,SIERRA,WHISKEY|alleen als de toren dit aanbiedt|4.3911,51.9692 4.2220,51.9684
 EHEH|A|ZULU||1500|ZULU,VICTOR,MIKE|tot 2000 kg; volgorde = vertrekroute andersom, zie de VFR-kaart
 EHEH|A|ECHO||1500|ECHO,VICTOR,MIKE|tot 2000 kg; volgorde = vertrekroute andersom, zie de VFR-kaart
 EHEH|A|WHISKEY||1500|WHISKEY,OSCAR,HOTEL|tot 2000 kg; volgorde = vertrekroute andersom, zie de VFR-kaart
@@ -13,25 +13,25 @@ EHEH|D|ZULU||1000|MIKE,VICTOR,ZULU|tot 2000 kg
 EHEH|D|ECHO||1000|MIKE,VICTOR,ECHO|tot 2000 kg
 EHEH|D|WHISKEY||1000|HOTEL,OSCAR,WHISKEY|tot 2000 kg
 EHEH|D|TANGO||1000|HOTEL,OSCAR,TANGO|tot 2000 kg
-EHLE|A|BRAVO||1300|BRAVO,YANKEE|blijf ten noordoosten van de weg; daarna over de baan heen
-EHLE|A|MIKE||1500|MIKE,X-RAY|blijf minstens 500 m ten westen van de snelweg
-EHLE|D|BRAVO||1000|YANKEE,BRAVO|langs YANKEE, niet eroverheen; blijf 500 m ten zuidwesten van de weg
-EHLE|D|MIKE||1500|MIKE|blijf minstens 500 m ten oosten van de snelweg
-EHBK|D|BRAVO|03|1300|SIERRA,BRAVO|na de start linksaf naar het kanaal
-EHBK|D|BRAVO|21|1300|GOLF,BRAVO|na de start rechtsaf; GOLF niet melden
-EHBK|D|ZULU|03|1300|GOLF,INDIA,VICTOR,PAPA,ZULU|na de start linksaf; GOLF niet melden
-EHBK|D|ZULU|21|1300|INDIA,VICTOR,PAPA,ZULU|na de start rechtsaf naar het kanaal
-EHBK|D|UNIFORM|03|1300|HOTEL,UNIFORM|na de start rechtsaf, volg de hoogspanningslijn
-EHBK|D|UNIFORM|21|1300|ROMEO,UNIFORM|na de start linksaf; ROMEO niet melden
-EHBK|A|BRAVO||1800|BRAVO,SIERRA,GOLF|wachten kan boven SIERRA
-EHBK|A|ZULU||1800|ZULU,PAPA,VICTOR,INDIA,GOLF|wachten kan boven INDIA
-EHBK|A|UNIFORM||1800|UNIFORM,HOTEL,ROMEO|wachten kan boven HOTEL
+EHLE|A|BRAVO||1300|BRAVO,YANKEE|blijf ten noordoosten van de weg; daarna over de baan heen|5.5869,52.4173 5.5637,52.4390 5.5314,52.4378
+EHLE|A|MIKE||1500|MIKE,X-RAY|blijf minstens 500 m ten westen van de snelweg|5.5248,52.5364 5.5228,52.5014 5.5114,52.4894 5.4946,52.4814 5.4887,52.4690
+EHLE|D|BRAVO||1000|YANKEE,BRAVO|langs YANKEE, niet eroverheen; blijf 500 m ten zuidwesten van de weg|5.5310,52.4332 5.5669,52.4118
+EHLE|D|MIKE||1500|MIKE|blijf minstens 500 m ten oosten van de snelweg|5.5324,52.4792 5.5367,52.4841 5.5309,52.4910 5.5399,52.5096 5.5397,52.5415
+EHBK|D|BRAVO|03|1300|SIERRA,BRAVO|na de start linksaf naar het kanaal|5.7500,50.9711 5.7924,51.0155 5.8126,51.0510
+EHBK|D|BRAVO|21|1300|GOLF,BRAVO|na de start rechtsaf; GOLF niet melden|5.7360,50.9180 5.7628,50.9509 5.7503,50.9656 5.7924,51.0155 5.8126,51.0510
+EHBK|D|ZULU|03|1300|GOLF,INDIA,VICTOR,PAPA,ZULU|na de start linksaf; GOLF niet melden|5.7360,50.9180 5.7061,50.8850 5.6863,50.8760 5.6532,50.8688 5.6457,50.8600 5.6467,50.8428 5.6546,50.8329 5.7012,50.8126 5.7377,50.7792
+EHBK|D|ZULU|21|1300|INDIA,VICTOR,PAPA,ZULU|na de start rechtsaf naar het kanaal|5.7138,50.8911 5.6899,50.8772 5.6532,50.8688 5.6457,50.8600 5.6467,50.8428 5.6546,50.8329 5.7012,50.8126 5.7377,50.7792
+EHBK|D|UNIFORM|03|1300|HOTEL,UNIFORM|na de start rechtsaf, volg de hoogspanningslijn|5.8764,50.8836 5.9297,50.8698 5.9567,50.8769
+EHBK|D|UNIFORM|21|1300|ROMEO,UNIFORM|na de start linksaf; ROMEO niet melden|5.7694,50.8824 5.7816,50.8769 5.8096,50.8731 5.8412,50.8809 5.8746,50.8818 5.9028,50.8784 5.9297,50.8698 5.9567,50.8769
+EHBK|A|BRAVO||1800|BRAVO,SIERRA,GOLF|wachten kan boven SIERRA|5.8086,51.0575 5.7888,51.0174 5.7458,50.9663 5.7585,50.9528 5.7395,50.9334 5.7403,50.9239
+EHBK|A|ZULU||1800|ZULU,PAPA,VICTOR,INDIA,GOLF|wachten kan boven INDIA|5.7333,50.7772 5.6914,50.8153 5.6732,50.8189 5.6524,50.8300 5.6436,50.8388 5.6404,50.8545 5.6484,50.8701 5.6850,50.8788 5.7058,50.8890 5.7085,50.8980 5.7193,50.9036 5.7327,50.9241 5.7382,50.9264 5.7403,50.9239
+EHBK|A|UNIFORM||1800|UNIFORM,HOTEL,ROMEO|wachten kan boven HOTEL|5.9567,50.8769 5.9300,50.8727 5.9044,50.8811 5.8752,50.8847 5.8394,50.8836 5.8073,50.8761 5.7831,50.8796 5.7736,50.8856
 EHAM|A|VICTOR||1000|VICTOR,ALPHA|1000 ft of lager; vliegplan minstens 60 minuten vooraf
 EHAM|D|VICTOR||1000|ALPHA,VICTOR|1000 ft of lager; vliegplan minstens 60 minuten vooraf
-EHGG|A|YANKEE||1500|YANKEE,NOVEMBER|2 minuten voor de CTR oproepen
-EHGG|A|ROMEO||1500|ROMEO,TANGO|2 minuten voor de CTR oproepen
+EHGG|A|YANKEE||1500|YANKEE,NOVEMBER|2 minuten voor de CTR oproepen|6.6514,53.2372 6.6206,53.1994 6.5782,53.1838 6.5897,53.1675
+EHGG|A|ROMEO||1500|ROMEO,TANGO|2 minuten voor de CTR oproepen|6.6022,53.0094 6.6290,53.0562 6.6292,53.0794
 EHGG|D|X-RAY||1000|PAPA,X-RAY|
-EHGG|D|UNIFORM||1000|VICTOR,UNIFORM|ga niet over het spoor Groningen-Assen
+EHGG|D|UNIFORM||1000|VICTOR,UNIFORM|ga niet over het spoor Groningen-Assen|6.6028,53.0803 6.5997,53.0648 6.5883,53.0485 6.5732,53.0328 6.5467,53.0189
 EHKD|A|ECHO||1500|ECHO,BRAVO|2 minuten voor de CTR oproepen
 EHKD|A|OSCAR||1500|OSCAR,HOTEL|2 minuten voor de CTR oproepen
 EHKD|A|WHISKEY||1500|WHISKEY,HOTEL|2 minuten voor de CTR oproepen
