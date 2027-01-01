@@ -387,7 +387,7 @@
 "app/hemel":"./js/hemel.js?v=3d3641f9","app/scherpte":"./js/scherpte.js?v=a212161d",
 "app/tijd":"./js/tijd.js?v=e88c4569",
 "app/aip":"./js/aip.js?v=ad926895",
-"app/missies":"./js/missies.js?v=93172e86",
+"app/missies":"./js/missies.js?v=b2b1e7c9",
 "app/notamvorm":"./js/notamvorm.js?v=f5cb3066",
 "app/notam":"./js/notam.js?v=2be54e64",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
@@ -423,7 +423,7 @@
 "app/planner":"./js/planner.js?v=96244237",
 "app/opdracht":"./js/opdracht.js?v=19de7625",
 "app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=566358a5",
-"app/generator":"./js/generator.js?v=3739cab8",
+"app/generator":"./js/generator.js?v=b2f09cb4",
 "app/eerstevlucht":"./js/eerstevlucht.js?v=3e038990"
 }}</script>
 </head>
@@ -1304,7 +1304,7 @@ let BANNER_OPEN=false,TASK='';$('banner').addEventListener('click',e=>{if(e.targ
   {const sm=PAUSED&&$('banner').querySelector('.notice details:not([open])>summary');if(sm&&!e.target.closest('button,summary')){const q=sm.getBoundingClientRect();if(e.clientY>q.top-26&&e.clientY<q.bottom+12&&e.clientX<q.right+30){e.stopPropagation();sm.parentNode.open=true;return;}}}/* 24 dec (slechtziende tester): net naast 'Wat doe je?' tikken sloot de waarschuwing en vloog door */
   if(e.target.closest('.notice')&&PAUSED&&MODE==='fly'&&!$('banner').querySelector('[data-rt]')&&!e.target.closest('button,input,select,details')){e.stopPropagation();playNext();hudTick();}});
 $('banner').addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.kd')&&e.target.open){const b=$('banner'),n=e.target.closest('.notice'),y=e.target.getBoundingClientRect().top;for(const q of [b,n])if(q&&q.scrollHeight>q.clientHeight+4){q.scrollTop+=y-q.getBoundingClientRect().top-6;break;}}},true);/* 24 dec: uitklappen leek op een klein scherm niets te doen */
-let VZ=0,VFPM=0,VZ_S=0,LOOP=null,DRIFT_HIT=false,WAS_AIR=true,ACTYPE='glider',CHOSEN=false,MODE='map',TI=2,PAUSED=true,AT_EDGE=false,camYaw=0,dragging=false,lastPX=0,FIRST_WARN_DONE=false,NOTICE='';
+let VZ=0,VFPM=0,VZ_S=0,LOOP=null,WAS_AIR=true,ACTYPE='glider',CHOSEN=false,MODE='map',TI=2,PAUSED=true,AT_EDGE=false,camYaw=0,dragging=false,lastPX=0,FIRST_WARN_DONE=false,NOTICE='';
 const TEMPO=()=>TEMPOS[TI];
 const PROBE=(()=>{const [x,n]=proj(5.4697,51.4416);return {x,n,name:'Eindhoven'};})();
 
@@ -1518,12 +1518,6 @@ addEventListener('keydown',e=>{if(e.key.length!==1||['INPUT','SELECT','TEXTAREA'
 
 const drop=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineDashedMaterial({color:0x1c2024,dashSize:.18,gapSize:.12}));drop.name='drop';drop.computeLineDistances();scene.add(drop);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.22,24),new THREE.MeshBasicMaterial({color:0x1c2024,transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
-// voorspelde drift van de ballon (stippellijn op huidige hoogte)
-/* Christian 24 dec: ballon, zweef en motor dezelfde lijn voor 'hier ga je echt heen' (was: ballon een dunne stippellijn in de lucht, vliegtuig een brede oranje strook op de grond).
-   Oranje streepjes op de grond, vanaf recht onder je: op je eigen hoogte verdween de lijn achter het toestel (voor/na bekeken, 24 dec). Reikt tot waar je over 30 seconden bent. Eenheid = camera-afstand;
-   streep, tussenruimte en breedte groeien met de afstand, zodat ze op het scherm even groot blijven. Eén vaste geometrie (d_no_new_gpu). gFlat staat verderop, dus het materiaal komt later (driftMat). */
-const DRIFT_S=[];const driftLine=(()=>{const P=[];let a=.03;for(let i=0;i<60;i++){const b=a+.034*(1+a),w=q=>.0014*(1+q);P.push(-w(a),0,-a,w(a),0,-a,w(b),0,-b,-w(a),0,-a,w(b),0,-b,-w(b),0,-b);DRIFT_S.push(b);a=b+.03*(1+b);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const o=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x1c2024}));o.name='driftLine';o.renderOrder=-.09;o.frustumCulled=false;o.visible=false;return o;})();scene.add(driftLine);
 const pin=new THREE.Group();scene.add(pin);
 {const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,1,0)]),new THREE.LineBasicMaterial({color:0x1c2024}));l.name='stick';pin.add(l);
  const c=new THREE.Mesh(new THREE.RingGeometry(.35,.6,32),new THREE.MeshBasicMaterial({color:0x1c2024,side:THREE.DoubleSide,depthWrite:false}));c.rotation.x=-Math.PI/2;c.position.y=.03;pin.add(c);}
@@ -1545,6 +1539,9 @@ function loopStep(dt){const k=Math.min(1,(LOOP.t+=dt)/3),th=k*2*Math.PI,R=300,h=
 let LOOPS=0;
 
 const grond=(hdg=PLANE.hdg,kt=AC[ACTYPE].kt,alt=PLANE.alt)=>grondkoers(ACTYPE,hdg,kt,alt);/* het toestel dat nu vliegt */
+/* #207 (Christian 30 dec: de zwarte stippellijn is lelijk en breekt de immersie): het beeld en het kompas kijken waar je heen gaat (grondkoers), niet waar je neus heen wijst. Bij zijwind hangt het toestel dus scheef in beeld.
+   DRIFT = hoek tussen neus en grondkoers; loopt zacht mee bij opstijgen, landen of andere wind. Op de grond en bij de ballon (die draait met de wind mee) nul. */
+let DRIFT=0;const driftDoel=()=>ACTYPE==='balloon'||!WIND||onGround()?0:((grond().trk-PLANE.hdg+540)%360)-180,kijkKoers=()=>PLANE.hdg+DRIFT;
 
 var FLYT=0;const TMZW=new Map();/* ms gevlogen (staat stil in de pauze) */
 function sim(dt){FLYT+=dt*1000;if(misKlok(dt*TEMPO()))tijdKop(localTime());
@@ -1569,14 +1566,10 @@ function placePlane(){
   const py=PLANE.alt*FT*EXAG,fly=MODE==='fly';
   for(const [k,m] of Object.entries(models))m.visible=CHOSEN&&k===(VLIEG_KIST||ACTYPE);
   const m=models[VLIEG_KIST||ACTYPE];sombAttach();sombTick();m.position.set(PLANE.x,py+.05,-PLANE.n);m.rotation.order='YXZ';m.rotation.set(PLANE.pitch,-PLANE.hdg*Math.PI/180,-PLANE.bank);{const dz=m.userData.cgDz||0;if(dz){const h=PLANE.hdg*Math.PI/180,k=dz*m.scale.x;m.position.x+=Math.sin(h)*k;m.position.z-=Math.cos(h)*k;}}/* #132: draaipunt op 25% koorde, maar het toestel blijft op dezelfde plek in beeld (camera/labels ongewijzigd) */
-  shadow.visible=CHOSEN;drop.visible=CHOSEN&&!fly;/* Christian 26 dec: tijdens het vliegen geen loodlijn ('lelijk'; de grondlijn en de schaduw doen het werk). Op de kaart wel, net als de stok van de sonde: schuin van een afstand zie je anders niet boven welk punt je hangt */
+  shadow.visible=CHOSEN;drop.visible=CHOSEN&&!fly;/* Christian 26 dec: tijdens het vliegen geen loodlijn ('lelijk'; de schaduw doet het werk). Op de kaart wel, net als de stok van de sonde: schuin van een afstand zie je anders niet boven welk punt je hangt */
   if(!fly){const a=drop.geometry.attributes.position;a.setXYZ(0,PLANE.x,py,-PLANE.n);a.setXYZ(1,PLANE.x,0,-PLANE.n);a.needsUpdate=true;lineDist2(drop);}
 
   shadow.position.set(PLANE.x,.02,-PLANE.n);
-  {const bal=ACTYPE==='balloon',vis=fly&&!onGround()&&(bal||PLANE.alt>terrM(PLANE.x,PLANE.n)*3.281+20)/* Christian 26 dec: altijd, niet alleen bij wind. Dan leer je één beeld, en bij zijwind zie je meteen dat de lijn opzij wijst */;driftLine.visible=vis;
-    if(vis){const w=bal?windAt(PLANE.alt):null,G=bal?{trk:(w.from+180)%360,gs:w.kt}:grond(),k=(bal?7.5:6.5)*CAM.dist*camK(),L=G.gs*1.852/3600*TEMPO()*30/k;
-      driftLine.position.set(PLANE.x,.09,-PLANE.n);driftLine.rotation.y=-G.trk*Math.PI/180;driftLine.scale.set(k,1,k);let n=DRIFT_S.findIndex(q=>q>L);if(n<0)n=DRIFT_S.length;driftLine.geometry.setDrawRange(0,Math.max(3,n)*6);}
-    driftLine.material.color.set(DRIFT_HIT?BET[DRIFT_HIT].c:0x1c2024);}
   pin.visible=!fly;{const gy=terrY(PROBE.x,PROBE.n);pin.position.set(PROBE.x,gy,-PROBE.n);pin.getObjectByName('stick').scale.y=Math.max(.01,CAP*FT*EXAG-gy);}/* #134 (issue 93): voet op het reliëf (stond op 0 → verdween in heuvels), top blijft op CAP AMSL */
 }
 
@@ -1591,7 +1584,8 @@ function chaseK(){const H=innerHeight,W=innerWidth;if(COARSE&&W>H){const Hp=W-24
 const camK=()=>chaseK();
 function chase(dt,instant){
   /* Christian 25 nov: liggend op de telefoon was het toestel nauwelijks zichtbaar (vaste afstand, verticale FOV → half zo groot bij half zo hoog scherm); lage schermen: camera dichterbij */const CK=camK();
-  const h=PLANE.hdg*Math.PI/180+camYaw,py=PLANE.alt*FT*EXAG,D0=(ACTYPE==='balloon'?7.5:6.5)*CAM.dist*CK,H0=(ACTYPE==='balloon'?2.8:2.4)*CAM.dist*CK;
+  {const q=driftDoel();DRIFT=instant||REDUCED?q:DRIFT+(q-DRIFT)*Math.min(1,(dt||0)*3);}
+  const h=kijkKoers()*Math.PI/180+camYaw,py=PLANE.alt*FT*EXAG,D0=(ACTYPE==='balloon'?7.5:6.5)*CAM.dist*CK,H0=(ACTYPE==='balloon'?2.8:2.4)*CAM.dist*CK;
   // klimmen voelbaar (Boyd): camera zakt iets achter en onder het toestel als je stijgt, komt erboven als je daalt
   const vz=(LOOP||ACTYPE==="balloon")?0:PLANE.pitch/.32,// D2: beeld kantelt in hetzelfde tempo als het toestel (zelfde demping dt*4)
   // ballon: camera kantelt niet mee bij stijgen/dalen (Christian 14 nov)
@@ -1620,7 +1614,7 @@ function plafond(f){PLAF.visible=!!f;if(!f)return;const a=PLAF.geometry.attribut
 const KIJK={y:0,p:0,k:'|'};function kijkNaar(){const k=MODE==='fly'&&PAUSED&&NOTICE&&!RELAX?MELD_F+'|'+MELD_K:'|';if(k===KIJK.k)return;KIJK.k=k;KIJK.y=KIJK.p=0;plafond(null);if(k==='|')return;
   const CK=camK(),bal=ACTYPE==='balloon',D=(bal?7.5:6.5)*CK,H0=(bal?2.8:2.4)*CK,R=Math.hypot(D,H0),f=MELD_F&&LAYERS.find(q=>q.ident===MELD_F);
   if(f&&f.lo>PLANE.alt&&COLUMN.includes(f)){const h=Math.min(H0,(f.lo-PLANE.alt)*FT*EXAG*.35-.1);KIJK.p=Math.asin(h/R)-Math.atan2(H0,D);plafond(f);return;}
-  const q=MELD_H[0];if(!q)return;const dx=q.x-PLANE.x,dn=q.n-PLANE.n,d=Math.hypot(dx,dn);if(d<Math.max(.4,q.r))return;let a=Math.atan2(dx,dn)-PLANE.hdg*Math.PI/180;a=Math.atan2(Math.sin(a),Math.cos(a));
+  const q=MELD_H[0];if(!q)return;const dx=q.x-PLANE.x,dn=q.n-PLANE.n,d=Math.hypot(dx,dn);if(d<Math.max(.4,q.r))return;let a=Math.atan2(dx,dn)-kijkKoers()*Math.PI/180;a=Math.atan2(Math.sin(a),Math.cos(a));
   const half=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect),z=D+d*Math.cos(a);if(Math.abs(a)<.6&&Math.abs(Math.atan2(d*Math.sin(a),z))<half*.75)return;KIJK.y=a-Math.sign(a)*.15;}
 function camReset(){KIJK.y=KIJK.p=0;KIJK.k='|';plafond(null);camYaw=0;CAM.pitch=0;CAM.dist=1;CAM.panX=CAM.panN=0;CAM.free=false;}
 renderer.domElement.addEventListener('pointerdown',e=>{if(MODE!=='fly')return;PTR.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey});if(!dragging){CT.yaw=camYaw;CT.pitch=CAM.pitch;}CT.dist=CAM.dist;dragging=true;try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
@@ -1629,7 +1623,7 @@ renderer.domElement.addEventListener('contextmenu',e=>{if(MODE==='fly')e.prevent
 addEventListener('pointermove',e=>{if(MODE!=='fly'||!PTR.has(e.pointerId))return;const p=PTR.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(PTR.size>=2&&pinch0){const [a,b]=[...PTR.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;CT.dist=Math.max(.35,Math.min(6,pinch0.dist*pinch0.d/Math.max(20,d)));camPan((mx-pinch0.mx)*.5,(my-pinch0.my)*.5);pinch0.mx=mx;pinch0.my=my;return;}
   CT.yaw-=dx*.006;CT.pitch=Math.max(-.5,Math.min(1.25,CT.pitch+dy*.005));});// rondkijken; bij loslaten veert de camera terug achter het toestel
-function camPan(dx,dy){const h=PLANE.hdg*Math.PI/180+camYaw,k=.012*CAM.dist*(ACTYPE==='balloon'?1.2:1);CAM.panX+=(-Math.cos(h)*dx-Math.sin(h)*dy)*k;CAM.panN+=(Math.sin(h)*dx-Math.cos(h)*dy)*k;}
+function camPan(dx,dy){const h=kijkKoers()*Math.PI/180+camYaw,k=.012*CAM.dist*(ACTYPE==='balloon'?1.2:1);CAM.panX+=(-Math.cos(h)*dx-Math.sin(h)*dy)*k;CAM.panN+=(Math.sin(h)*dx-Math.cos(h)*dy)*k;}
 addEventListener('pointerup',e=>{PTR.delete(e.pointerId);if(PTR.size<2)pinch0=null;if(!PTR.size){if(dragging)REL_T=performance.now();dragging=false;}});let REL_T=0;const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;addEventListener('pointercancel',e=>{PTR.delete(e.pointerId);pinch0=null;if(!PTR.size){if(dragging)REL_T=performance.now();dragging=false;}});
 
 // ---------- modi ----------
@@ -2023,9 +2017,9 @@ function hudTick(){if(MISSION&&MODE==='fly'){const p=[PLANE.x,PLANE.n];if(MLAST&
         if(bad){MNEAR={f:bad,d:Math.max(1,Math.min(199,Math.round(b>A?bad.lo-A:A-bad.hi))),side:b>A?'onder':'boven'};break;}}}
       /* Christian 26 nov: fout tijdens een missie → meteen stoppen met de reden, ↻ Opnieuw (▶/Spatie) of toch doorvliegen. Niet automatisch herstarten: je moet kunnen zien wáár het misging. Eén keer per missie; ▶/Spatie/tik/knop = opnieuw. */
       if(GOAL&&GOAL.mis&&MISSION&&FAILS.size&&!FAIL_SHOWN&&!PAUSED){FAIL_SHOWN=true;PAUSED=true;const [fid,why]=[...FAILS][0];
-        NOTICE=`❌ <b>Missie mislukt</b>: ${why}.<br><small>${fid==='UDP'?'Tip: vlieg de kortste route die mag, en kijk naar de klok in de opdrachtregel.':ACTYPE==='balloon'?'Tip: kies eerder een andere hoogte (andere wind).':MISSION.wind?'Tip: stuur op tijd tegen de wind in; de zwarte stippellijn laat zien waar je echt heen gaat.':(f=>{const w=[...(f.lo>0?['eronder']:[]),...(f.layer!=='P'&&f.layer!=='R'||bovenVrij(f)?['erboven']:[])];/* UX-ronde 30 dec: 'eronder' kan niet als het gebied op de grond begint */return (noGo(f,MISSION)?'Tip: ga eromheen':f.layer==='RMZ'?'Tip: roep op tijd op (📻), of ga eromheen':'Tip: vraag op tijd klaring (📻), of ga eromheen')+(w.length?' of '+w.join(' of '):'')+'.';})(LAYERS.find(f=>f.ident===fid)||{lo:0,layer:'P',hi:9e9})}</small><span class="naastel"><button class="nt">↻ Opnieuw</button>${aipA(LAYERS.find(f=>f.ident===fid),'')}</span>`;}/* 'Toch doorvliegen' weg (Christian 26 nov: nut? — missie is al mislukt; elke knop moet zich bewijzen) */
+        NOTICE=`❌ <b>Missie mislukt</b>: ${why}.<br><small>${fid==='UDP'?'Tip: vlieg de kortste route die mag, en kijk naar de klok in de opdrachtregel.':ACTYPE==='balloon'?'Tip: kies eerder een andere hoogte (andere wind).':MISSION.wind?'Tip: stuur op tijd tegen de wind in. Schuift een punt op de horizon opzij, dan zet de wind je weg.':(f=>{const w=[...(f.lo>0?['eronder']:[]),...(f.layer!=='P'&&f.layer!=='R'||bovenVrij(f)?['erboven']:[])];/* UX-ronde 30 dec: 'eronder' kan niet als het gebied op de grond begint */return (noGo(f,MISSION)?'Tip: ga eromheen':f.layer==='RMZ'?'Tip: roep op tijd op (📻), of ga eromheen':'Tip: vraag op tijd klaring (📻), of ga eromheen')+(w.length?' of '+w.join(' of '):'')+'.';})(LAYERS.find(f=>f.ident===fid)||{lo:0,layer:'P',hi:9e9})}</small><span class="naastel"><button class="nt">↻ Opnieuw</button>${aipA(LAYERS.find(f=>f.ident===fid),'')}</span>`;}/* 'Toch doorvliegen' weg (Christian 26 nov: nut? — missie is al mislukt; elke knop moet zich bewijzen) */
       const dg=goalDist(GOAL,PLANE.x,PLANE.n),REACH=GOAL.pts?(ACTYPE==='balloon'?0.8:0.5):1.5;/* ballon stuurt niet: iets ruimer bij een lijn */GOAL.min=Math.min(GOAL.min??dg,dg);GOAL.d=dg;
-      {const [gnx,gnn]=goalNear(GOAL,PLANE.x,PLANE.n),rel=(((Math.atan2(gnx-PLANE.x,gnn-PLANE.n)*180/Math.PI-PLANE.hdg)%360)+540)%360-180;GOAL.arrow=['⬇','↙','⬅','↖','⬆','↗','➡','↘','⬇'][Math.round((rel+180)/45)];
+      {const [gnx,gnn]=goalNear(GOAL,PLANE.x,PLANE.n),rel=(((Math.atan2(gnx-PLANE.x,gnn-PLANE.n)*180/Math.PI-kijkKoers())%360)+540)%360-180;GOAL.arrow=['⬇','↙','⬅','↖','⬆','↗','➡','↘','⬇'][Math.round((rel+180)/45)];
        if(dg>GOAL.min+2&&!GOAL.missed&&!PAUSED&&ACTYPE==='balloon'){PAUSED=true;NOTICE=`❌ <b>Missie mislukt</b>: je bent ${GOAL.name} voorbij gedreven. Een ballon kan niet omdraaien.<br><small>Tip: kies eerder een andere hoogte (andere wind) · ▶ = volgende opdracht</small> <button class="nt">🎯 Nieuwe opdracht</button>`;GOAL=null;TASK='';}
        else if(dg>GOAL.min+(GOAL.mis?7:2)&&!GOAL.missed&&!PAUSED){GOAL.missed=true;PAUSED=true;NOTICE=`↩ <b>Doel gemist</b>: draai om (pijl ${GOAL.arrow} in de opdrachtregel)`;}if(GOAL&&dg<GOAL.min+0.5)GOAL.missed=false;}
       if(GOAL&&GOAL.mis&&MISSION&&dg<REACH&&!PAUSED&&GOAL.li<MISSION.legs.length-1){const li=GOAL.li+1;GOAL={...misLegGoal(MISSION,li),mis:MISSION.id,li};TASK=misTask(MISSION,li);PAUSED=true;NOTICE=`✓ Keerpunt ${li}/${MISSION.legs.length} gehaald. Nu: ${misTask(MISSION,li)}<br><small>▶ = verder</small>`/* Christian 21 nov: op desktop staat hier 'Spatie = verder' */;}
@@ -2053,9 +2047,7 @@ function hudTick(){if(MISSION&&MODE==='fly'){const p=[PLANE.x,PLANE.n];if(MLAST&
     if(ACTYPE==='balloon'){const w=windAt(PLANE.alt),dh=((w.from+180)%360)*Math.PI/180,L=w.kt*1.852/60*10;let hit=null;
       for(let d=.5;d<=L&&!hit;d+=.5){const fs=applies(featsAt(PLANE.x+Math.sin(dh)*d,PLANE.n+Math.cos(dh)*d),PLANE.alt);const g=governing(fs);const p=fs.find(f=>f.layer==='P'||f.layer==='R');
         if(p&&!INSIDE.includes(p))hit={f:p,d,why:p.layer==='P'?'VERBODEN GEBIED':'BEPERKT GEBIED'};else if(needsClr(g)&&g!==governing(INSIDE))hit={f:g,d,why:'KLARING NODIG'};}
-      DRIFT_HIT=hit?aheadKl({f:hit.f,clr:needsClr(hit.f)}):false;/* drijft hij een gebied in, dan krijgt de lijn de kleur van wat je daar moet */if(hit&&!ahead)ahead={f:hit.f,d:hit.d,clr:true,drift:hit.why};
-      st.sub.unshift('Zwarte stippellijn = je drift');}
-    if(ACTYPE!=='balloon'){DRIFT_HIT=false;if(WIND&&!onGround()){st.sub.unshift('Zwarte stippellijn = waar je echt heen gaat');}}/* #44 */
+      if(hit&&!ahead)ahead={f:hit.f,d:hit.d,clr:true,drift:hit.why};}
     document.body.classList.toggle('inmis',!!(MISSION||EV)&&!!GOAL||!!EV);const b=$('banner');b.className='banner '+st.cls+(BANNER_OPEN?' open':'')+(ahead?' hasAhead':'');
     /* #89 (issue 45): een nieuwe melding sluit elk open menu; melding wint (body.menuopen verbergt de banner). Alleen bij de overgang geen → wel melding: daarna mag je ⚙ weer openen. */if(NOTICE!==NOTICE_PREV)NT_T=performance.now();if(NOTICE&&!NOTICE_PREV){for(const id of ['panel','a11y','timePop'])$(id).classList.add('hidden');document.body.classList.remove('menuopen');}NOTICE_PREV=NOTICE;MELD_F=(/data-f="(\w+)"/.exec(NOTICE)||[])[1]||'';{const k=(/data-h="([^"]+)"/.exec(NOTICE)||[])[1]||'';if(k!==MELD_K){MELD_K=k;MELD_H=k?k.split(' ').map(meldPlek).filter(Boolean):[];}}/* 30 dec: elk terrein, obstakel en elke NOTAM-cirkel uit de melding licht op */
     if(NOTICE){b.className='banner noticeonly'+(NOTICE.startsWith(GK)?' k-'+gkKl(NOTICE):'');const rz=!RELAX&&!/data-rt=|Missie (?:mislukt|geslaagd)/.test(NOTICE)/* #208: na afloop valt er niets meer op te roepen */&&INSIDE.find(f=>rmzLive(f)&&!rmzOk(f,INSIDE));/* 22 nov: een melding mag de RMZ-oproepknop niet verdringen */b.__html=`<div class="notice${NOTICE.startsWith(GK)?' gk':''}">${ntRow(kbText(NOTICE))}${rz?(NOTICE.startsWith(GK)?'':'<br>')+rtButton(rz):''}${FB.vraag(NOTICE)}</div>`;}else b.__html=(TASK?`<div class="task${EV?' ev':''}"><span class="tn">🎯 ${TASK.replace(/(<span class="mbrief">)?<br>.*$/,'').replace(/<\/?b>/g,'').replace(/\s*\(\d+ km\)/,'')}</span>${GOAL&&GOAL.d!=null?`<span class="gd"> · ${GOAL.arrow||''} nog ${GOAL.d<10?GOAL.d.toFixed(1).replace('.',','):Math.round(GOAL.d)} km${udpNog()!==null?` · 🕙 ${Math.max(0,udpNog())} min<span class="vh"> daglicht</span>`:''}</span>`:''}${FAILS.size?' · ❌<span class="vh">mislukt</span>':''}</div>`:'')+`<div class="head">${st.tags.join(' ')} <span class="hn">${st.head.replace(/ \([A-G]\)$/,'<span class="hk">$&</span>')}</span>${st.radio?`<span class="hr"><span class="sep"> · </span><b>${st.radio.replace(/^(?!squawk)(\S+) (.+) (?=\d{3}\.\d+$)/,'$1 <span class="hu">$2 </span>').replace(/ · 📻 uitluisterplicht (.+)$/,'</b></span><span class="hr"><span class="sep"> · </span><b>📻 uitluister<span class="pl">plicht</span><span class="pk">en</span> $1')/* twee losse stukken: op een smal scherm staat uitluisteren op de tweede regel */}</b></span>`:''}</div>`+
@@ -2089,12 +2081,13 @@ function prep(c){const [W,H]=csz(c);if(c.width!==W*dpr||c.height!==H*dpr){c.widt
 function drawCompass(){if(MODE!=='fly'){const d=controls.target.clone().sub(camera.position);const h=Math.atan2(d.x,-d.z);$('northIn').style.transform=`rotate(${-h}rad)`;return;}const [g,W,H]=prep($('compass'));const span=120,px=W/span;
   g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.roundRect(0,0,W,H,8);g.fill();
   g.strokeStyle='#1c2024';g.fillStyle='#1c2024';g.textAlign='center';g.font='700 13px system-ui';
-  const h=PLANE.hdg;
-  if(driftLine.visible){const tk=ACTYPE==='balloon'?windAt(PLANE.alt).from+180:grond().trk,x=W/2+((tk-PLANE.hdg+900)%360-180)*px;g.strokeStyle='#1c2024';g.setLineDash([4,3]);g.lineWidth=3;g.beginPath();g.moveTo(x,2);g.lineTo(x,H-2);g.stroke();g.setLineDash([]);}/* #44: zwarte streepjes = grondkoers, zelfde beeld als op de grond */
+  const h=kijkKoers();
   g.lineJoin='round';for(let d=Math.ceil((h-span/2)/5)*5;d<=h+span/2;d+=5){const x=W/2+(d-h)*px;const dd=((d%360)+360)%360;
     const big=dd%10===0;g.beginPath();g.moveTo(x,H-2);g.lineTo(x,H-(big?10:6));g.lineWidth=1;g.stroke();
     if(dd%30===0){const t={0:'N',90:'O',180:'Z',270:'W'}[dd]||String(dd).padStart(3,'0');g.strokeStyle='#fff';g.lineWidth=5;g.strokeText(t,x,16);g.strokeStyle='#1c2024';g.fillText(t,x,16);}}/* #171 (spelers 24 dec): '09 · 12 · 15' las als een tijdbalk; nu windrichtingen en hele graden */
-  g.fillStyle='#1c2024';g.beginPath();g.moveTo(W/2-7,H);g.lineTo(W/2+7,H);g.lineWidth=0;g.lineTo(W/2,H-10);g.fill();}
+  /* #207: zelfde symbolen als op een Garmin. Ruitje onderin, vast in het midden = waar je heen gaat; driehoek bovenin = je neus, schuift opzij bij wind */
+  g.fillStyle='#1c2024';const nx=W/2+Math.max(-span/2,Math.min(span/2,-DRIFT))*px,vorm=P=>{g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();};
+  vorm([[W/2,H-13],[W/2+5.5,H-6.5],[W/2,H],[W/2-5.5,H-6.5]]);vorm([[nx-6,0],[nx+6,0],[nx,7]]);}
 // ---------- loop ----------
 /* 28 nov (Raquel, iPhone 14): grijze strook rechts. iOS Safari meldt na draaien soms een verouderde innerWidth in het resize-event → canvas te smal. Vangnet: elke ±0,5 s vergelijken en zelf herstellen (goedkoop: 2 getallen) */
 const VSZ=new THREE.Vector2();function fitView(){const w=innerWidth,h=innerHeight;renderer.getSize(VSZ);if(w===VSZ.x&&h===VSZ.y&&Math.abs(camera.aspect-w/h)<1e-6)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
@@ -2186,7 +2179,6 @@ const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.14,.32,1,24,1,true).tran
 const gFlat=o=>{const m=new THREE.MeshBasicMaterial({color:DOEL_C,transparent:false,blending:THREE.CustomBlending,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,/* anders wordt het canvas daar doorzichtig en de ring lichtgeel */opacity:o,depthWrite:false,depthTest:false,fog:false,side:THREE.DoubleSide});m.userData.goal=1;return terr(m,false);},ribMat=gFlat(.85);
 const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,64,2).rotateX(-Math.PI/2),gFlat(.8));ring.position.y=.07;ring.renderOrder=-.1;ring.frustumCulled=false;
 const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.45,0).scale(1,1.6,1),new THREE.MeshBasicMaterial({color:DOEL_C,fog:false}));const ripple=new THREE.Mesh(new THREE.RingGeometry(1.1,1.25,64).rotateX(-Math.PI/2),gFlat(.7));ripple.position.y=.08;ripple.renderOrder=-.1;ripple.frustumCulled=false;
-driftLine.material.dispose();driftLine.material=gFlat(.95);driftLine.material.color.set(0x1c2024);/* Christian 26 dec: neutraal; oranje en rood betekenen iets anders *//* volgt het reliëf, zoals de doelring */
 const goalLbl=addLabel('','goal',()=>cap.position.clone().add(new THREE.Vector3(0,.9*cap.scale.y,0)),0);goalLbl.isGoal=true;
 function nearestOn(pts,x,n){let b=null,bd=1e9;for(let i=0;i+1<pts.length;i++){const [ax,an]=pts[i],[bx,bn]=pts[i+1],dx=bx-ax,dn=bn-an,L=dx*dx+dn*dn||1;let t=((x-ax)*dx+(n-an)*dn)/L;t=Math.max(0,Math.min(1,t));const px=ax+t*dx,pn=an+t*dn,d=Math.hypot(px-x,pn-n);if(d<bd){bd=d;b=[px,pn];}}return b||pts[0];}
 function goalVizTick(t){const g=MODE==='fly'&&GOAL&&!RELAX?GOAL:null;
