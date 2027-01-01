@@ -7687,6 +7687,38 @@ async def d_ux_200(a):  # #200 (UX-rondes 30 dec): klassen (1) route-uitslag zon
 EXTRA_DET.append(('UX-rest 30 dec: route-uitslag, tikvenster, klaringsknop, sonde', d_ux_200))
 
 
+async def d_heli(a):  # #201 (Christian 30 dec: 'beweegt realistisch', geen Hover-knop). Klassen: (1) stick = snelheid, geleidelijk, los = houdt vaart, terug = tot precies stilhangen; (2) stilhangend draaien om de as, in vaart een bocht die eerst doorschuift;
+    # (3) hendel = hoogte, blijft staan, midden houdt hoogte vast, loopt uit; (4) grond: pijl tilt hem niet op, hendel wel, landen zet alles stil; (5) kantelen en toetsen doen hetzelfde als de knoppen; (6) hendel niet over andere knoppen en groot genoeg; (7) andere toestellen merken er niets van.
+    await a.hit('#modal [data-ac=heli]'); await a.pg.wait_for_function("()=>window.__vfr.MODE==='fly'&&!/wordt gemaakt/.test(window.__vfr.NOTICE)", timeout=90000); await a.settle(); await a.frames(3)
+    await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.NOTICE='';v.PAUSED=false;v.RELAX||v.setRelax(true);v.setTempo(0)}")
+    VL = """([toets,sec,nul])=>{const v=window.__vfr,P=v.PLANE;if(nul)Object.assign(P,nul);for(const k in v.keys)v.keys[k]=false;for(const t of toets)v.keys[t]=true;const r=[];for(let i=0;i<sec*30;i++){v.sim(1/30);if(i%15===14)r.push([P.u,P.hdg,P.trk,P.alt,P.x,P.n,P.bank,P.pitch])}for(const t of toets)v.keys[t]=false;return r}"""
+    async def vl(toets, sec, nul=None): return await a.ev(VL, [toets, sec, nul])
+    vast = dict(u=0, hdg=90, trk=90, alt=1500, vs=0, coll=0, pitch=0, bank=0)
+    r = await vl(['arrowup'], 6, vast); u = [x[0] for x in r]; ok(u[0] < 20 and all(q >= p for p, q in zip(u, u[1:])) and max(q - p for p, q in zip(u, u[1:])) < 20 and u[-1] > 80, f'versnellen niet geleidelijk of niet tot vaart: {u}'); ok(r[2][7] < -.1, 'neus gaat niet omlaag bij versnellen')
+    ok(abs(r[-1][3] - 1500) < 1, 'hoogte verandert terwijl de hendel in het midden staat'); r = await vl([], 5); ok(r[-1][0] > 75 and abs(r[-1][7]) < .01, f'houdt geen vaart als je loslaat: {r[-1]}')
+    r = await vl(['arrowright'], 1); ok(r[-1][6] > .2 and 5 < (r[-1][1] - r[-1][2]) % 360 < 60, f'bocht in vaart: geen helling of schuift niet door: {r[-1]}'); r = await vl([], 4); ok(abs((r[-1][1] - r[-1][2] + 180) % 360 - 180) < 3, f'blijft schuiven na de bocht: {r[-1]}')
+    r = await vl(['arrowdown'], 7); ok(r[-1][0] == 0 and r[1][7] > .05, f'remt niet af tot stilhangen: {[x[0] for x in r]}'); r = await vl([], 2); p0 = r[-1]
+    r = await vl(['arrowright'], 2); ok(r[-1][4:6] == p0[4:6] and 50 < (r[-1][1] - p0[1]) % 360 < 90 and abs(r[-1][6]) < .05, f'stilhangend draaien om de as: {p0} -> {r[-1]}')
+    ok(await a.v('v.grond().gs===0'), 'stilhangend toch een grondsnelheid')
+    # hendel: echte vinger of muis
+    LIG = "()=>{const q=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]},C=document.getElementById('coll'),c=q(C),i=q(C.querySelector('i')),o=[];for(const e of document.querySelectorAll('#ctrl button,#tChip,#loc,#banner,header button,#compass,#foot')){const r=q(e);if(r[2]>r[0]&&getComputedStyle(e).visibility!=='hidden'&&r[0]<c[2]&&r[2]>c[0]&&r[1]<c[3]&&r[3]>c[1])o.push(e.id||e.className||e.textContent)}return {c,i,o,rol:C.getAttribute('role'),b:innerWidth,h:innerHeight}}"
+    for kant in (True, False):
+        await a.ev("(k)=>document.body.classList.toggle('tiltmode',k)", kant); await a.frames(3); k = await a.ev(LIG)
+        ok(not k['o'] and k['i'][2] - k['i'][0] >= 44 and k['i'][3] - k['i'][1] >= 44 and k['rol'] == 'slider' and k['c'][0] >= 0 and k['c'][3] <= k['h'], f'hendel ligt over iets heen of is te klein (kantelen {kant}): {k}')
+    await a.shot('heli_hendel')
+    x, y = (k['c'][0] + k['c'][2]) / 2, (k['i'][1] + k['i'][3]) / 2; await a.pg.mouse.move(x, y); await a.pg.mouse.down(); await a.pg.mouse.move(x, y - 40, steps=4); await a.pg.mouse.up(); c = await a.v('v.PLANE.coll'); ok(.4 < c <= 1, f'hendel omhoog slepen: {c}')
+    h0 = await a.v('v.PLANE.alt'); r = await vl([], 4); ok(r[-1][3] > h0 + 15 and r[0][3] - h0 < (r[-1][3] - r[-2][3]), f'hendel omhoog: stijgt niet, of meteen vol: {h0} {[x[3] for x in r]}'); ok(await a.v('v.PLANE.coll') == c, 'hendel blijft niet staan')
+    await a.pg.mouse.move(x, y - 40); await a.pg.mouse.down(); await a.pg.mouse.move(x, y + 3, steps=3); await a.pg.mouse.up(); ok(await a.v('v.PLANE.coll') == 0, 'hendel klikt niet vast in het midden'); h1 = await a.v('v.PLANE.alt'); r = await vl([], 5); ok(r[0][3] > h1 and abs(r[-1][3] - r[-4][3]) < 1, f'loopt niet uit of houdt geen hoogte: {h1} {[x[3] for x in r]}')
+    r = await vl(['s'], 1); ok(await a.v('v.PLANE.coll') < -.5, 'toets S: hendel gaat niet omlaag')
+    # landen en opstijgen
+    await a.ev("()=>{const v=window.__vfr,P=v.PLANE;P.alt=v.gndFt(P.x,P.n)+60;P.coll=-1;P.u=0}"); await vl([], 30); ok(await a.v('v.onGround()') and await a.v('v.PLANE.u') == 0 and await a.v('v.PLANE.coll') == 0, 'landt niet, of de hendel blijft omlaag staan'); g = await a.v('v.PLANE.alt')
+    r = await vl(['arrowup'], 2); ok(abs(r[-1][3] - g) < 1 and r[-1][0] == 0, f'pijl vooruit op de grond tilt of duwt hem weg: {r[-1]}'); await a.ev("()=>{window.__vfr.PAUSED=false;window.__vfr.NOTICE=''}"); await vl(['w'], 1); r = await vl([], 4); ok(r[-1][3] > g + 20, 'stijgt niet op met de hendel')
+    # kantelen: naar je toe = neus omhoog = afremmen
+    await a.ev("()=>{window.__vfr.TAX.p=1}"); r = await vl(['tu'], 2, dict(vast, u=80)); ok(r[-1][0] < 50, f'naar je toe kantelen remt niet af: {r[-1]}'); await a.ev("()=>{window.__vfr.TAX.p=0}")
+    await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=false;v.PAUSED=true}"); await a.fly('motor'); await a.frames(3); ok(not await a.visible('#coll'), 'hendel ook bij het motorvliegtuig'); ok(await a.ev("()=>{const v=window.__vfr,g=document.querySelector('#ctrl [data-k=arrowup]').getAttribute('aria-label');return g}") == 'Stijgen', 'pijl omhoog is bij het motorvliegtuig geen stijgen meer')
+EXTRA_DET.append(('helikopter: stick, hendel en stilhangen', d_heli))
+
+
 # ---------- #212: vlucht terug na herladen ----------
 VT_STAND = '()=>{const o=window.__vfr.vlucht.lees();delete o.t;return o}'
 async def vt_herlaad(a):  # het tabblad gaat naar de achtergrond, de telefoon ruimt het op, je komt terug
