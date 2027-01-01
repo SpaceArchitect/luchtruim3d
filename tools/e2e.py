@@ -4903,9 +4903,12 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
         rec = {'_id': 'EHAAZ099926', 'lowerLimit': {'value': 0, 'unit': 'FT', 'referenceDatum': 'SFC'}, 'upperLimit': {'value': 400, 'unit': 'FT', 'referenceDatum': 'AGL'},
                'geometry': {'type': 'Polygon', 'coordinates': [ring]}, 'easyvfr': {'kind': 'notam', 'fir': 'EHAA', 'validFrom': '2026-01-01T00:00:00Z', 'permanent': True,
                'lowerLimitText': 'GND', 'upperLimitText': '400FT AGL', 'notam': {'number': 'Z0999/26', 'nof': 'EHAA', 'qCode': 'QWULW', 'itemE': 'UAS ACT <i>NIJMEGEN</i>.'}, 'links': {'map': 'https://notambriefing.com/x'}}}
-        await route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'},
-                            body=_j.dumps({'data': [rec], 'meta': {'scope': 'static', 'attribution': {'text': '© EasyVFR · NOTAMbriefing.com · test', 'url': 'https://notambriefing.com'}}}))
+        await route.fulfill(status=500 if seen.get('stuk') else 200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'},
+                            body=_j.dumps({'data': [] if seen.get('leeg') else [rec], 'meta': {'scope': 'static', 'attribution': {'text': '© EasyVFR · NOTAMbriefing.com · test', 'url': 'https://notambriefing.com'}}}))
     await a.pg.route('**/auth.easyvfr.app/**', auth); await a.pg.route('**/dynam.easyvfr.stream/**', api)
+    ons = {'nr': 'Z0001/26', 'q': 'QWULW', 'c': [51.83, 5.85], 'rNM': .5, 'lo': 'GND', 'hi': '300FT AGL', 'loFt': 0, 'hiFt': 300, 'van': '2026-01-01T00:00:00Z', 'tot': 'PERM', 'sched': '', 'e': 'EIGEN LIJST', 'ids': []}
+    async def eigen(route): await route.fulfill(status=503 if seen.get('geen') else 200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=_j.dumps({'opgehaald': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() - 3600)), 'notams': [ons, {**ons, 'nr': 'Z0999/26', 'e': 'ONZE OUDE VERSIE'}]}))
+    await a.pg.route('**/data/nms/**', eigen)
     probe = "()=>{const v=window.__vfr,[x,n]=v.proj(5.85,51.83);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe();const b=document.getElementById('info');return b.textContent}"
     await a.pg.goto(base + sep + 'easyvfr=1'); await a.wait(2500); await a.frames(3)
     if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
@@ -4917,6 +4920,7 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     await a.hit('#btnPanel'); await a.frames(3); t = await a.ev("()=>document.getElementById('ntSrcRow').innerText"); ok('Inloggen op EasyVFR (optioneel)' in t and not any(q in t for q in ('bewaren niets', 'wat nu geldt', 'Heb je')), f'geen (korte) inlogregel onder NOTAMs in ⚙: {t}')
     if not await a.ev('()=>!!(window.crypto&&crypto.subtle)'):  # WebKit op http://127.0.0.1 (CI): geen crypto.subtle; echte gebruikers zitten op https
         print('    [d_easyvfr] geen crypto.subtle in deze testomgeving (http): inlogketen overgeslagen'); return
+    kn = await a.ev("()=>{const q=document.querySelector('#ntSrcRow [data-evfr=login]').getBoundingClientRect(),p=document.getElementById('panel').getBoundingClientRect();return [q.height,q.bottom,Math.min(p.bottom,innerHeight)]}"); ok(kn[0] >= 43.5 and kn[1] <= kn[2], f'#224: inlogknop te klein of pas zichtbaar na scrollen: {kn}')
     await a.hit('[data-evfr=login]')
     await a.pg.wait_for_function("()=>window.__vfr&&window.__vfr.NOTAM.src==='easyvfr'&&window.__vfr.NOTAM.st==='ok'", timeout=20000)
     try: await a.pg.wait_for_function("()=>{const m=document.getElementById('modal');return window.__vfr.MODE==='map'&&(!m||getComputedStyle(m).display==='none')&&!document.body.classList.contains('welcome')}", timeout=20000)  # 19 dec: geen vaste 1,5 s (CI desk: laadscherm duurt langer)
@@ -4939,6 +4943,14 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     ok('Z0999/26' in t and '© EasyVFR · NOTAMbriefing.com · test' in t, f'EasyVFR-NOTAM/attributie niet in de sonde: {t[:300]}')
     ok(not await a.ev("()=>!!document.querySelector('#info .ntnote q i')"), 'HTML uit itemE als opmaak getoond')
     ok(await a.ev("()=>window.__vfr.NOTAM.drawn.includes('Z0999/26')"), 'EasyVFR-NOTAM niet als 3D-volume')
+    # #225 (Christian 1 jan: gratis EasyVFR = hooguit 2 landen): een account zonder Nederland verving onze lijst door niets. Klasse: wat EasyVFR ook geeft (wel, niets, een fout), onze NOTAMs blijven staan, nooit dubbel, en de bron en tijd kloppen.
+    ok('EIGEN LIJST' in t and 'ONZE OUDE VERSIE' not in t and t.count('Z0999/26') == 1 and 'internationale NOTAM-uitwisseling' in t, f'eigen lijst vult niet aan, of een NOTAM staat er dubbel: {t[:400]}')
+    for geval in ('leeg', 'stuk'):
+        seen[geval] = 1; await a.ev("()=>window.__vfr.EVFR.haal()"); u = await a.ev(probe); seen.pop(geval)
+        ok('EIGEN LIJST' in u and 'internationale NOTAM-uitwisseling' in u, f'EasyVFR {geval}: onze NOTAMs weg: {u[:300]}')
+        await a.ev("()=>window.__vfr.EVFR.paneel()"); u = await a.ev("()=>document.getElementById('ntSrcRow').innerText"); ok(('geen NOTAMs voor Nederland' in u if geval == 'leeg' else 'niet op te halen' in u) and 'eigen lijst' in u, f'EasyVFR {geval}: ⚙ zegt niet waar de NOTAMs vandaan komen: {u}')
+    seen['leeg'] = seen['geen'] = 1; u = await a.ev("async()=>{const v=window.__vfr;v.EVFR.zonder();await v.EVFR.haal();const f=v.LAYERS.find(f=>f.ident==='EHTRA83');return [v.NOTAM.st,(v.ntStatus(f)||{}).t||'']}"); ok(u[0] != 'ok' and 'Geen NOTAM bekend' not in u[1], f"lege lijst en geen eigen lijst: de app zegt 'geen NOTAM bekend': {u}")
+    seen.pop('leeg'); seen.pop('geen'); await a.ev("()=>window.__vfr.EVFR.haal()")
     await a.hit('#btnPanel'); await a.frames(3); ok('jouw EasyVFR-account' in await a.ev("()=>document.getElementById('ntSrcRow').innerText"), '⚙ zegt niet dat de NOTAMs uit het eigen account komen')
     await a.hit('[data-evfr=logout]'); await a.frames(3)
     ok(any(f[0] == 'revoke' and f[2].get('token') == 'RT-geheim-1' for f in seen.get('form', [])) and await a.ev("()=>!window.__vfr.EVFR.tok&&window.__vfr.NOTAM.src!=='easyvfr'"), 'uitloggen: geen revoke of token nog in het geheugen')
@@ -8461,6 +8473,13 @@ async def d_start_regel(a):  # Christian 1 jan: een regel voor de gebruiker dat 
         t = await a.ev(js, [id_, van, tot, e]); ok(('CTR Eindhoven nu opgeschort' in t and 'Z0374/26' in t) == wel and 'tellen niet mee' in t, f'{id_} {van}..{tot} {e[:20]}: {t}')
     ok('NOTAM' not in await a.ev(js, [None, -1, 9, T]), 'vrij vliegen: zegt dat NOTAMs niet meetellen'); await a.no_errs('startregel')
 EXTRA_DET.append(('missiebriefing: NOTAMs tellen niet mee', d_start_regel))
+
+async def d_heli_uitleg(a):  # #223 (Christian 1 jan: 'korte uitleg van de besturing' voor de helikopter). Klassen: (1) eerste helikoptermissie zonder uitleg, of de tekst past niet; (2) hij blijft staan na een gehaalde missie, of staat bij een ander toestel; (3) de uitleg klopt niet met wat de toetsen doen (dat bewaakt d_heli).
+    await a.ev("()=>localStorage.removeItem('l3d_missies')"); await a.fly('heli'); r = await a.ev("()=>{const b=document.getElementById('banner'),h=b.querySelector('.hles'),q=h&&h.getBoundingClientRect(),z=b.getBoundingClientRect();return {mis:(window.__vfr.MISSION||{}).ac,t:h?h.innerText:'',in:!!q&&q.top>=z.top&&q.bottom<=z.bottom+1&&q.right<=innerWidth,over:b.scrollHeight-b.clientHeight,hoog:z.height/innerHeight}}"); await a.shot('heli_uitleg')
+    ok(r['mis'] == 'heli' and all(w in r['t'] for w in ('sneller', 'stilhangt', 'hoogte')) and r['in'] and r['over'] < 2, f'eerste helikoptermissie: uitleg ontbreekt of past niet: {r}')
+    ok(('W' in r['t']) == (a.form == 'desk') and ('Hendel links' in r['t']) == (a.form != 'desk'), f'uitleg past niet bij toetsen of scherm: {r["t"]!r}')
+    u = await a.ev("()=>{const v=window.__vfr,M=v.MISSIONS,h=M.filter(m=>m.ac==='heli'),z=m=>v.startRegel(m).includes('hles'),o=[z(h[0]),M.filter(m=>m.ac!=='heli').some(z)];localStorage.setItem('l3d_missies',JSON.stringify([h[0].id]));o.push(z(h[1]));return o}"); ok(u == [True, False, False], f'uitleg (eerste, ander toestel, na een gehaalde missie): {u}')
+EXTRA_DET.append(('helikopter: korte uitleg bij de eerste missie (#223)', d_heli_uitleg))
 
 async def d_vlucht_terug_rand(a):  # #212: randgevallen. Radio halverwege, kaart, startscherm, kapotte of oude stand, weg tijdens het terugzetten, adres met ?missie=
     await a.ev("()=>sessionStorage.setItem('vt_houd','1')"); await a.fly('motor'); await a.hit('#btnPause'); await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.NOTICE='';v.PAUSED=true;v.rtClick('open:EHEH');v.hudTick()}"); await a.frames(2)
