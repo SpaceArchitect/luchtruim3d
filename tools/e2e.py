@@ -210,8 +210,9 @@ async def d_vendor_three(a):  # #57 (4 dec): three.js komt uit vendor/ in de rep
 EXTRA_DET.append(('three.js uit vendor/', d_vendor_three))
 
 async def d_shards(a):  # 25 dec: testpoort verdeelt op duur. Klassen: test valt buiten elke shard of draait dubbel, shard te zwaar (60 min-grens), duur van een test die niet meer bestaat
-    namen = [n for n, _ in a.alle]; uit = verdeel(namen, 4); som = [sum(DUUR.get(n, 22) for n, s in zip(namen, uit) if s == k) for k in range(4)]
-    ok(len(uit) == len(namen) and set(uit) == {0, 1, 2, 3}, f'niet elke test heeft een shard: {len(uit)} van {len(namen)}')
+    N = 5  # tests.yml verdeelt desk, p7 en p7l over 5 (was hier nog 4)
+    namen = [n for n, _ in a.alle]; uit = verdeel(namen, N); som = [sum(DUUR.get(n, 22) for n, s in zip(namen, uit) if s == k) for k in range(N)]
+    ok(len(uit) == len(namen) and set(uit) == set(range(N)), f'niet elke test heeft een shard: {len(uit)} van {len(namen)}')
     ok(max(som) - min(som) <= max(60, max(DUUR.values())), f'shards scheef: {som} s'); ok(max(som) < 50 * 60, f'shard te zwaar voor de grens van 60 min: {som} s → extra shard in tests.yml')
     weg = [n for n in DUUR if n not in namen]; ok(not weg, f'testduur.json noemt tests die niet bestaan (hernoemd?): {weg}')
 EXTRA_DET.append(('shards even zwaar', d_shards))
