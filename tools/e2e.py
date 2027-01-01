@@ -3060,6 +3060,7 @@ async def d_fps_lab(a):  # #101 (Christian 8 dec: fps-daling sinds het landschap
     base = a.pg.url.split('#')[0].split('?')[0]
     if a.form == 'desk': await a.pg.set_viewport_size({'width': 800, 'height': 520})  # 1 jan: op de testmachine (rekent het beeld zonder videokaart) duurde dit 391 s van de 360 die mogen; het gaat hier om de standen, niet om de maat van het scherm
     vp = a.pg.viewport_size; await a.pg.set_viewport_size({'width': 640, 'height': 400})  # 1 jan (testpoort): zes standen op een volle desktop duren zonder grafische kaart soms langer dan 360 s; het gaat om de volgorde en het herstel, niet om de getallen
+    vp = a.pg.viewport_size; await a.pg.set_viewport_size({'width': 640, 'height': 400})  # 1 jan (testpoort): zes standen op een volle desktop duren zonder grafische kaart soms langer dan 360 s; het gaat om de volgorde en het herstel, niet om de getallen
     await a.pg.goto(base + '?fps=lab&labs=2')
     for _ in range(160):
         if await a.pg.evaluate("()=>!!window.__vfr&&!!window.__vfr.GATE&&!window.__vfr.GATE.on"): break
