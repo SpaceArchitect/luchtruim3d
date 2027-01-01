@@ -1949,7 +1949,10 @@ async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodu
     except Exception: pass
     ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"; toestand: ' + str(await a.ev('''()=>{const v=window.__vfr,e=document.querySelector("#segShow [data-v=uit]"),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
         return {ev:(window.__ev||[]).map(e=>e.join(' ')).join('|'),box:[r.x,r.y,r.width,r.height].map(Math.round),op:h&&(h.id||h.className||h.tagName),paneel:!document.getElementById('panel').classList.contains('hidden'),melding:v.NOTICE.slice(0,80),mode:v.MODE,nt:v.NOTAM&&v.NOTAM.st}}''')))
+    # 1 jan 2027 (#186): left:50% liet de melding maar de halve schermbreedte, dus 2 tot 3 korte regels over het beeld. Zo breed als de tekst, tenzij het scherm smaller is.
+    br = await a.ev('()=>{const c=document.getElementById("relaxChip"),b=c.offsetWidth,w=c.style.whiteSpace,m=c.style.maxWidth;c.style.whiteSpace="nowrap";c.style.maxWidth="none";c.style.width="max-content";const n=c.offsetWidth;c.style.whiteSpace=w;c.style.maxWidth=m;c.style.width="";return [b,n,innerWidth]}')
     seen = await vis(); await a.hit('#btnPanel')
+    ok(br[0] >= min(br[1], br[2] - 24) - 1, f'relaxmelding breekt onnodig af: {br[0]} px breed, tekst {br[1]} px, scherm {br[2]} px')
     ok(seen, 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
     await a.wait(5200); await a.frames(2)
     ok(not await vis(), 'relaxmelding staat na 6 s nog steeds over het beeld (#62)')
