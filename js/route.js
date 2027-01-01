@@ -292,9 +292,12 @@ $('rb').addEventListener('change',e=>{if(e.target.dataset.vfr){vfrZet(e.target.d
 addEventListener('keydown',e=>{if(!RB.open||app.MODE!=='map'||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target.tagName;if(['INPUT','SELECT','TEXTAREA'].includes(t))return;if(['BUTTON','A','SUMMARY'].includes(t)&&(e.key===' '||e.key==='Enter')&&e.target.closest('#rb')&&e.target.id!=='rbNext')return;/* knop/link in de routekaart: spatie en Enter doen wat erop staat; pijlen en Esc werken overal. Issue 130 (10 dec): focus op een knop búiten de kaart (bv. 🗺 waarmee je begon) → spatie = Verder, niet nog eens die knop */
   {const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#rb')&&ae.blur)ae.blur();}/* spatie klikt een knop pas bij keyup: focus eraf, anders start 🗺 alsnog opnieuw */
   if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();e.stopImmediatePropagation();rbNext();}else if(e.key==='ArrowLeft'&&G.i>=0){e.preventDefault();e.stopImmediatePropagation();gGoto(G.i-1,true);}
-  else if(e.key==='Escape'){rbClose();}},true);
+  else if(e.key==='Escape'){if(RB.open)$('rbClose').onclick();else rbClose();}},true);
 $('btnRoute').onclick=()=>{if(RB.open)return;/* #130: open route niet per ongeluk weggooien */if(RB.pick){rbClose();return;}if(app.MODE!=='map')setMode('map');rbClose();rbStart();};/* Boyd 4 dec: 'route vanaf hier' zat twee stappen diep in de sonde → vaste knop */
-$('rbLast').onclick=()=>{if(!RB.last)return;RB.pts=RB.last.pts.map(p=>p.slice());RB.alt=RB.last.alt;RB.alts=RB.last.alts;rbZetAc(RB.last.ac);rbShow();};$('rbUndo').onclick=()=>{RB.pts.pop();rb3Dpick();rbHintUpd();};$('rbDone').onclick=rbShow;$('rbCancel').onclick=rbClose;$('rbClose').onclick=rbClose;
+/* #169 (spelers 24 dec): ✕ gooide je route weg. Hij blijft in één tik terug te halen; verdwijnt na 8 s of zodra je iets anders doet ('Vorige route' blijft). */let wegT=0;const wegUit=()=>{clearTimeout(wegT);$('rbWeg').classList.add('hidden');};
+$('rbClose').onclick=()=>{rbClose();if(!RB.last)return;$('rbWeg').classList.remove('hidden');clearTimeout(wegT);wegT=setTimeout(wegUit,8000);};
+document.addEventListener('pointerdown',e=>{if(!$('rbWeg').contains(e.target))wegUit();},true);
+const vorige=()=>{wegUit();if(!RB.last)return;RB.pts=RB.last.pts.map(p=>p.slice());RB.alt=RB.last.alt;RB.alts=RB.last.alts;rbZetAc(RB.last.ac);rbShow();};$('rbLast').onclick=$('rbTerug').onclick=vorige;$('rbUndo').onclick=()=>{RB.pts.pop();rb3Dpick();rbHintUpd();};$('rbDone').onclick=rbShow;$('rbCancel').onclick=rbClose;
 $('info').addEventListener('click',e=>{if(e.target.closest('#rbStart')){e.stopPropagation();rbStart(PROBE.x,PROBE.n);}});
 renderer.domElement.addEventListener('pointerdown',()=>{if(RB.ride){const R=RB.ride;RB.ride=null;R.onStop();}});// zelf slepen tijdens het meevliegen = meteen naar de stop
 const RB_Q=rbParse(location.search);

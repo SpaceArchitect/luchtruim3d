@@ -4585,6 +4585,14 @@ async def d_route_keep(a):  # #130 (Christian 12 dec: 'tijdens het meevliegen is
     # bewust sluiten kan wél (Christian 12 dec): het ✕ in de routebalk en Esc
     ok(await a.visible('#rbClose'), 'geen ✕ om de route te sluiten'); await a.hit('#rbClose'); await a.frames(2)
     ok(not await a.v('v.RB.open'), '✕ sluit de route niet')
+    # #169: de route is na ✕ in één tik terug, met dezelfde punten, hoogte en toestel; een andere tik haalt de melding weg
+    k = "JSON.stringify([v.RB.pts,v.RB.alt,v.RB.ac])"; voor = await a.v(k)
+    r = await a.ev("()=>{const b=document.getElementById('rbWeg').getBoundingClientRect(),t=document.getElementById('rbTerug').getBoundingClientRect();return [b.left>=0&&b.right<=innerWidth&&b.bottom<=innerHeight,t.height]}")
+    ok(await a.visible('#rbTerug') and r[0] and r[1] >= 44, f'na ✕ geen knop om de route terug te halen: {r}')
+    await a.hit('#rbTerug'); await a.frames(4)
+    ok(await a.v('v.RB.open') and await a.v(k) == voor and not await a.visible('#rbWeg'), 'route na ✕ niet in één tik terug')
+    await a.hit('#rbClose'); await a.frames(2); await a.pg.mouse.click(W[0] * .5, W[1] * .4); await a.frames(2)
+    ok(not await a.visible('#rbWeg'), "'Route gesloten' blijft staan na een andere tik"); await a.ev("()=>document.getElementById('info').style.display='none'")
     await a.ev('()=>window.__vfr.rbStart()'); await a.frames(2)
     ok(await a.visible('#rbLast'), "na sluiten geen knop 'Vorige route'")
     await a.hit('#rbLast'); await a.frames(4)
