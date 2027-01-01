@@ -3014,6 +3014,7 @@ async def d_fps_lab(a):  # #101 (Christian 8 dec: fps-daling sinds het landschap
     # Klassen: (1) de meting doorloopt alle standen en toont één tabel; (2) toestand lekt: bomen, reliëf en pixelverhouding zijn daarna precies terug;
     # (3) pauze telt niet mee (dan loopt de klok van de meting niet), een melding houdt de meting niet op; (4) #198 (Christian 30 dec: 'de tabel is kwijt'): de tabel blijft staan tot je hem wegtikt, daarna loopt de gewone meter weer.
     base = a.pg.url.split('#')[0].split('?')[0]
+    vp = a.pg.viewport_size; await a.pg.set_viewport_size({'width': 640, 'height': 400})  # 1 jan (testpoort): zes standen op een volle desktop duren zonder grafische kaart soms langer dan 360 s; het gaat om de volgorde en het herstel, niet om de getallen
     await a.pg.goto(base + '?fps=lab&labs=2')
     for _ in range(160):
         if await a.pg.evaluate("()=>!!window.__vfr&&!!window.__vfr.GATE&&!window.__vfr.GATE.on"): break
@@ -3033,7 +3034,7 @@ async def d_fps_lab(a):  # #101 (Christian 8 dec: fps-daling sinds het landschap
     ok(st['f'] and not st['h'] and st['r'] and st['chk'] and abs(st['dpr'] - dpr0) < 1e-6, f'meetstand laat de app anders achter: {st} (dpr vóór {dpr0})')
     vind = "()=>{const d=[...document.querySelectorAll('div')].find(d=>/^(meetstand #101 klaar|frame )/.test(d.textContent)&&!d.children.length);if(!d)return null;const r=d.getBoundingClientRect();return [d.textContent.slice(0,20),r.x+r.width/2,r.y+r.height/2,r.x,r.right,innerWidth]}"
     await a.frames(40); r = await a.ev(vind); ok(r and r[0].startswith('meetstand #101 klaar'), f'tabel blijft niet staan: {r}')
-    await a.pg.mouse.click(r[1], r[2]); await a.frames(40); r = await a.ev(vind); ok(r and r[0].startswith('frame '), f'na wegtikken loopt de gewone meter niet: {r}')
+    await a.pg.mouse.click(r[1], r[2]); await a.frames(40); r = await a.ev(vind); ok(r and r[0].startswith('frame '), f'na wegtikken loopt de gewone meter niet: {r}'); await a.pg.set_viewport_size(vp)
 async def d_trees_around(a):  # #113 (Christian 9 dec, screenshot Deelen: 'ik zie alleen bomen in dit stukje van het beeld'): het bomenveld lag 4,4 km vóór het toestel
     # en bomen groeiden pas vanaf 35% van de straal → onder en naast het toestel klein of weg. Klasse: vliegend staan bomen onder het toestel en tot 2 km opzij
     # op ≥ 90% grootte, en vóór je tot 5 km (zelfde vorm als de shader: 1 − smoothstep(fade, 1, afstand/straal)).
@@ -6340,7 +6341,7 @@ async def d_melding_in_beeld(a):  # Christian 31 dec: 'waarschuwing voor lierter
       let n=0;for(const id of ['EHAMTMZ','EHAATMZC1','EHBKTMZ1','EHEH1']){const f=v.LAYERS.find(q=>q.ident===id);if(!f){uit.push(id+' ontbreekt');continue;}v.PAUSED=true;v.NOTICE='';Object.assign(P,{x:f.lp[0],n:f.lp[1],alt:f.lo-150,hdg:0});v.hudTick();if(!v.featsAt(P.x,P.n).includes(f)){uit.push(id+' plek');continue;}n++;
         v.NOTICE=v.gebiedMeld(f,'Boven je');v.hudTick();klaar();const pl=v.PLAF;if(!(v.camera.position.y<pl.position.y&&pl.visible&&pl.geometry.drawRange.count>40&&!f.camInside))uit.push(id+' camera '+v.camera.position.y.toFixed(2)+' ondergrens '+pl.position.y.toFixed(2)+' raster '+pl.visible);}
       /* slepen gaat voor, en na de melding terug achter het toestel */v.NOTICE='';v.hudTick();if(K.y||K.p||v.PLAF.visible)uit.push('blijft kijken na de melding');
-      Object.assign(P,{x:h.x-2.2,n:h.n,alt:700,hdg:0});v.NOTICE=v.hgWarn(h);v.hudTick();klaar();const y=v.dbg.camYaw;v.NOTICE='';v.hudTick();for(let i=0;i<100&&Math.abs(v.dbg.camYaw)>.05;i++)await W(100);if(!(Math.abs(y)>.8&&Math.abs(v.dbg.camYaw)<=.05))uit.push('veert niet terug: '+y+' > '+v.dbg.camYaw);
+      Object.assign(P,{x:h.x-2.2,n:h.n,alt:700,hdg:0});v.NOTICE=v.hgWarn(h);v.hudTick();klaar();const y=v.dbg.camYaw;v.NOTICE='';v.hudTick();for(let i=0;i<400&&/* per beeld een stapje: een trage testmachine had na 10 s nog 0,006 te gaan (testpoort 1 jan) */Math.abs(v.dbg.camYaw)>.05;i++)await W(100);if(!(Math.abs(y)>.8&&Math.abs(v.dbg.camYaw)<=.05))uit.push('veert niet terug: '+y+' > '+v.dbg.camYaw);
       v.SIM_HOLD=false;return {uit,n}}""")
     ok(not r['uit'] and r['n'] == 4, f"plek van de melding niet in beeld: {r}")
 EXTRA_DET.append(('de plek van een melding is in beeld', d_melding_in_beeld))
