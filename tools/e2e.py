@@ -5136,7 +5136,7 @@ async def d_landmarks_nl(a):  # #118/#119/#149/#109/#151 (22 dec): herkenningspu
     # (3) masten
     for nm, lo, la in (('Friesland', 5.80, 53.10), ('Zeeland', 3.80, 51.45), ('Noord-Holland', 4.75, 52.55), ('Brabant (oude regio)', 5.10, 51.72)):
         await a.ev(go, [lo, la, 12]); r = await a.ev("""()=>{const v=window.__vfr,P=v.PWM,c=[v.controls.target.x,-v.controls.target.z],inn=P.list.filter(s=>Math.hypot(s[0]-c[0],s[1]-c[1])<P.r).length,u=P.u.uPWc.value;return [inn,P.mesh.geometry.instanceCount,P.mesh.visible,Math.hypot(u.x-c[0],-u.y-c[1]),u.z,P.r]}""")
-        ok(r[0] > 5 and r[0] <= r[1] <= 900 and r[2] and r[3] < 2.1 and r[4] == r[5] > 5, f'hoogspanning {nm}: {r[0]} masten binnen de straal, {r[1]} getekend, midden {r[3]:.1f} km ernaast, straal {r[4]}/{r[5]}')
+        ok(r[0] > 5 and r[0] <= r[1] <= 900 and r[2] and r[3] < 2.1 and r[4] == r[5] - 2 > 3, f'hoogspanning {nm}: {r[0]} masten binnen de straal, {r[1]} getekend, midden {r[3]:.1f} km ernaast, straal {r[4]}/{r[5]} (zichtbaar moet 2 km binnen wat klaarstaat blijven: js/zicht.js)')
     # (4) taxibanen + schijf
     await a.ev(go, [4.76, 52.31, 10])
     r = await a.ev("""()=>{const v=window.__vfr,g=Object.values(v.TILE_ST).filter(t=>t.group).flatMap(t=>t.group.children).filter(o=>o.isMesh&&o.renderOrder===-.25),[x,n]=v.proj(4.76,52.31);let k=0;for(const m of g){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i+=3)if(Math.hypot(p.getX(i)-x,-p.getZ(i)-n)<4)k++;}
@@ -6035,6 +6035,24 @@ async def d_kaart_per_beeld(a):  # #198 (Christian 27 dec, A55: haperingen). Oor
     ok(max(r['mid']) <= .8, f"kaart ligt niet om het bomenveld (in stappen): {r}"); ok(r['buiten'] == 0, f"tegel ver weg laat de kaart opnieuw tekenen: {r}"); ok(1 <= r['binnen'] <= 16 and r['erbij'] > 1000, f"nieuwe tegel komt niet (zuinig) op de kaart: {r}")
     ok(max(r['anders']) <= 400 and min(r['gevuld']) > 5000, f"kaart in stroken wijkt af van een kaart in één keer: {r}")
 EXTRA_DET.append(('bos- en bodemkaart: hooguit één strook per beeld (#198)', d_kaart_per_beeld))
+
+async def d_geen_sprong(a):  # 1 jan (Chris, 19:12: 'je ziet de nieuwe vlakken verschijnen'). Oorzaak: lagen verversen per 1 of 2 km, en tekenden tot aan de rand van wat net klaargezet was. Daardoor kwam een strook bosranden op 8 km, een rij masten op 12 km of een groep gebouwen er in één beeld bij.
+    # Klasse: niets in het landschap springt erin. Zelfde camera, het beeld vóór en na het bijwerken van de lagen: er mag per stap van 100 m maar een handvol beeldpunten verschillen. Bomen hebben hun eigen test (d_trees_steady); luchtruim en hulplijnen staan uit.
+    await a.fly('motor'); await gate_off(a)
+    for nm, lo, la, hdg, van, tot in (('bosrand bij Terlet', 5.95, 52.08, 270, 20, 42), ('masten en gebouwen in de Randstad', 4.45, 51.85, 20, 1, 23)):
+        r = await a.ev("""async([lo,la,hdg,van,tot])=>{const v=window.__vfr,P=v.PLANE,[x0,n0]=v.proj(lo,la),h=hdg*Math.PI/180,R=v.renderer,gl=R.getContext(),raf=()=>new Promise(r=>requestAnimationFrame(r)),pr=R.getPixelRatio();v.SIM_HOLD=true;R.setPixelRatio(1);
+          for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);
+          /* alleen het landschap: al het andere uit tijdens het meten */const uit=[v.LAYERS.find(f=>f.meshes.length).meshes[0].parent,v.hgGroup,v.hgCyl,v.ntGroup,v.goalViz,v.model(),v.trees,v.treesN,v.treesH,...['treesX','drop','plafond'].map(k=>v.scene.getObjectByName(k))].filter(Boolean);
+          const W=R.domElement.width,H=R.domElement.height,beeld=()=>{const z=uit.map(o=>o.visible);uit.forEach(o=>o.visible=false);R.render(v.scene,v.camera);uit.forEach((o,i)=>o.visible=z[i]);const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b};
+          const zet=k=>{Object.assign(P,{x:x0+Math.sin(h)*k*.1,n:n0+Math.cos(h)*k*.1,alt:1500,hdg,roll:0,pitch:0});v.NOTICE='';v.PAUSED=false};
+          zet(van-1);for(let i=0;i<60;i++){await raf();v.tileTick()}for(let i=0;i<300&&Object.values(v.TILE_ST).some(t=>t.state==='loading');i++)await new Promise(r=>setTimeout(r,100));for(let i=0;i<30;i++)await raf();
+          const o=[],waar={};let gevuld=0;for(let k=van;k<=tot;k++){zet(k);v.chase(0,true);v.camera.updateMatrixWorld();const p=v.camera.position.clone(),q=v.camera.quaternion.clone(),A=beeld();await raf();await raf();v.camera.position.copy(p);v.camera.quaternion.copy(q);v.camera.updateMatrixWorld();const B=beeld();let n=0;const cel={};
+            for(let i=0;i<A.length;i+=4)if(Math.max(Math.abs(A[i]-B[i]),Math.abs(A[i+1]-B[i+1]),Math.abs(A[i+2]-B[i+2]))>12){n++;const c=(i/4%W>>5)+','+((H-1-(i/4/W|0))>>5);cel[c]=(cel[c]||0)+1}o.push(n);if(n>600)waar[k]=Object.entries(cel).sort((a,b)=>b[1]-a[1]).slice(0,5).join(' ');if(k===van){const S=new Set();for(let i=0;i<A.length;i+=40)S.add(A[i]<<16|A[i+1]<<8|A[i+2]);gevuld=S.size}}
+          R.setPixelRatio(pr);v.SIM_HOLD=false;return {o,waar,gevuld,px:W*H}}""", [lo, la, hdg, van, tot])
+        print('    sprong', nm, 'hooguit', max(r['o']), 'gewoon', sorted(r['o'])[len(r['o']) // 2], 'van', r['px'])
+        ok(r['gevuld'] > 100, f'meting ongeldig bij {nm}: {r}'); m = sorted(r['o'])[len(r['o']) // 2]
+        ok(m < .005 * r['px'] and max(r['o']) - m < .002 * r['px'], f'{nm}: het landschap verspringt (hooguit {max(r["o"])} beeldpunten in één beeld, gewoon is {m}): {r}')  # oude code p7: 3126 en 1470 tegen 224 en 413; nu 934 en 758 tegen 481 en 506
+EXTRA_DET.append(('het landschap verschijnt geleidelijk, zonder sprongen (Chris 1 jan)', d_geen_sprong))
 
 async def d_bomen_in_beeld(a):  # #198 (Christian 30 dec: 'komt het door de bomen?'): alle vier de bomenlagen gingen altijd helemaal door de GPU (42% van alle driehoeken), staand ruim vier vijfde daarvan buiten beeld.
     # Klassen: (1) wat overgeslagen wordt, stond echt niet in beeld: hetzelfde beeld met en zonder overslaan, op de pixel, in alle standen (koers, hoogte, dichtbij, rondkijken, kaart, heuvels, bolling); (2) het scheelt echt; (3) het opwarmen tekent wel alles.

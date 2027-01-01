@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import {gx0,gn0,gx1,gn1} from 'app/geo';
 import {LCGLSL} from 'app/grondglsl';
 import {TERR,TU,LMU,terr} from 'app/relief';
-import {LCM} from 'app/bos';
+import {LCM,FU} from 'app/bos';
 
 export function maakGrond({controls,toestel,vliegt,relief,bol}){
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600,bol?150:1,bol?150:1),new THREE.MeshBasicMaterial({color:0xc9d8b0}));
@@ -20,7 +20,7 @@ const fineGround=new THREE.Mesh(new THREE.PlaneGeometry(FG.S,FG.S,FG.N,FG.N),ter
 fineGround.rotation.x=-Math.PI/2;fineGround.renderOrder=-2;fineGround.frustumCulled=false;fineGround.visible=!!TERR;
 if(TERR){const m=fineGround.material,ob=m.onBeforeCompile;/* #124 A2: kleur en detail uit het bodemmasker (lcDetail met de klasse als getal i.p.v. #define) */
   const K=LCGLSL.replace(/^[\s\S]*?\nvec3 lcDetail\(vec3 c,vec2 xz,float d\)\{/,'vec3 lcDetailK(vec3 c,vec2 xz,float d,int k){').replace(/#if LC==(\d)/,'if(k==$1){').replace(/#elif LC==(\d)/g,'}else if(k==$1){').replace(/#endif/,'}');
-  m.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,LMU);sh.fragmentShader=sh.fragmentShader.replace('varying vec2 vTW;','varying vec2 vTW;\nuniform vec3 uLMB;uniform sampler2D uLMT;\n'+K)
+  m.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,LMU);sh.uniforms.uFG=FG.u;sh.fragmentShader=sh.fragmentShader.replace('varying vec2 vTW;','varying vec2 vTW;\nuniform vec3 uFG;uniform vec3 uLMB;uniform sampler2D uLMT;\n'+K).replace('void main() {','void main() {\nif(uFG.z>0.0&&(abs(vTW.x-uFG.x)>=uFG.z||abs(vTW.y-uFG.y)>=uFG.z))discard;')
     .replace('outgoingLight=lcDetail(outgoingLight,vTW,1.0/gl_FragCoord.w);','{vec2 muv=(vec2(vTW.x,-vTW.y)-uLMB.xy)/uLMB.z;vec4 mk=(uLMB.z>0.0&&muv.x>0.0&&muv.x<1.0&&muv.y>0.0&&muv.y<1.0)?texture(uLMT,fract(vec2(vTW.x,-vTW.y)/uLMB.z)):vec4(0.0);int k=int(mk.a*8.0+0.5);\n'+
       'if(k>0&&k<6)outgoingLight=lcDetailK(mk.rgb,vTW,1.0/gl_FragCoord.w,k);else if(k==6)outgoingLight=mk.rgb;else outgoingLight=lcDetail(outgoingLight,vTW,1.0/gl_FragCoord.w);}');};
   m.customProgramCacheKey=()=>'terr1lc4fgm';m.needsUpdate=true;}
@@ -35,8 +35,8 @@ vFragDepth=1.0+gl_Position.w*(1.0+0.1/max(cameraPosition.y-tw4.y,0.1));
 gl_Position.z=-projectionMatrix[2][2]*gl_Position.w+projectionMatrix[3][2]/(1.0+0.1/max(cameraPosition.y-tw4.y,0.1));
 #endif`);};m.needsUpdate=true;}
 function tick(){if(!TERR)return;const PLANE=toestel();const on=relief()&&!!TU.uTS.value;fineGround.visible=on;if(!on){FG.u.value.z=-1;LMU.uLMD.value.set(0,0,-1,-1);return;}
-  const c=vliegt()?[PLANE.x,PLANE.n]:[controls.target.x,-controls.target.z],k=FG.cell*8;/* per 1 km verspringen: ruim binnen de rand */
-  const x=Math.round(c[0]/k)*k,n=Math.round(c[1]/k)*k;fineGround.position.x=x;fineGround.position.z=-n;FG.u.value.set(x,-n,FG.S/2-FG.cell*.5);
-  /* #124 A2: losse bodemvlakken tekenen niets waar fijn raster én masker liggen (doorsnede, 1 cel marge) */const b=LCM.box,h=FG.S/2-FG.cell,D=LMU.uLMD.value;
-  if(!b){D.set(0,0,-1,-1);return;}const x0=Math.max(x-h,b[0]+.05),n0=Math.max(n-h,b[1]+.05),x1=Math.min(x+h,b[0]+b[2]-.05),n1=Math.min(n+h,b[1]+b[2]-.05);if(x1>x0&&n1>n0)D.set(x0,n0,x1,n1);else D.set(0,0,-1,-1);}
+  const c=vliegt()?[PLANE.x,PLANE.n]:[controls.target.x,-controls.target.z],k=FG.cell*8,R=FG.S/2-FG.cell-k/2;/* per 1 km verspringen: ruim binnen de rand */
+  const x=Math.round(c[0]/k)*k,n=Math.round(c[1]/k)*k;fineGround.position.x=x;fineGround.position.z=-n;/* 1 jan (Chris: 'je ziet de nieuwe vlakken verschijnen'): raster en masker verspringen per kilometer, en daarmee versprong op 8 km een hele strook bosranden tegelijk. De grens ligt nu vast om het toestel (R), ruim binnen wat raster en masker altijd dekken, en schuift dus elk beeld een klein stukje op. Vangnet: d_geen_sprong */FG.u.value.set(c[0],-c[1],R);
+  /* #124 A2: losse bodemvlakken tekenen niets waar fijn raster én masker liggen (doorsnede, 1 cel marge) */const b=LCM.box,D=LMU.uLMD.value;
+  if(!b){D.set(0,0,-1,-1);return;}/* het masker ligt om de bomen (uTC), vliegend ruim een km achter het toestel; Q = wat het daar altijd dekt, ook vlak voor een nieuwe strook */const m=FU.uTC.value,Q=b[2]/2-b[2]/16*.8,x0=Math.max(c[0]-R,m.x-Q,b[0]+.05),n0=Math.max(c[1]-R,m.y-Q,b[1]+.05),x1=Math.min(c[0]+R,m.x+Q,b[0]+b[2]-.05),n1=Math.min(c[1]+R,m.y+Q,b[1]+b[2]-.05);if(x1>x0&&n1>n0)D.set(x0,n0,x1,n1);else D.set(0,0,-1,-1);}
 return {ground,region,fineGround,FG,tick};}
