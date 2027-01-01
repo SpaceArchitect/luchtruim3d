@@ -14,6 +14,7 @@ Gemaakt door Christian (SpaceArchitect) en Boyd (Blender IT).
 ```bash
 python tools/setup.py        # three.js + Playwright, eenmalig (Linux én Windows)
 python tools/e2e.py --quick  # snelle check; zonder --quick de volledige suite
+python tools/e2e.py --breed -k ux  # schermtests met het bredere lettertype van de testpoort
 ```
 - `index.html` is de hele site; `main` staat live op https://luchtruim3d.nl.
 - `CLAUDE.md`: werkafspraken; `docs/STATUS.md`: stand van zaken.
