@@ -35,7 +35,7 @@ def serve():
                 self.send_response(204); self.end_headers(); return
             super().do_GET()
     if os.path.isdir(os.path.join(ROOT, 'easyvfr')): os.symlink(os.path.join(ROOT, 'easyvfr'), os.path.join(d, 'easyvfr'))  # #139: callbackpagina
-    for f in ('icons', 'manifest.webmanifest', 'js', 'over.html', 'robots.txt', 'sitemap.xml', 'sw.js'):  # #37: app-icoon; #54: modules
+    for f in ('icons', 'feedback', 'manifest.webmanifest', 'js', 'over.html', 'robots.txt', 'sitemap.xml', 'sw.js'):  # #37: app-icoon; #54: modules
         if BREED and f == 'js':
             os.mkdir(os.path.join(d, 'js'))
             for q in os.listdir(os.path.join(ROOT, 'js')): open(os.path.join(d, 'js', q), 'w', encoding='utf-8').write(smal.sub('"DejaVu Sans"', open(os.path.join(ROOT, 'js', q), encoding='utf-8').read()))
@@ -1771,6 +1771,7 @@ async def d_mission_list(a):  # #88 (Christian 6 dec, #41; docs/ONTWERP-88.md): 
     # (2) startvenster: zelfde plek voor alles, met en zonder voortgang
     rects = '()=>[...document.querySelectorAll("#modal .box>*,#modal .card,#modal .acrow button,#modal .more button")].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]})'
     await setp([], {}); await a.ev('()=>window.__vfr.tilesProgress()'); await a.frames(2); r0 = await a.ev(rects)
+    dub = await a.ev("()=>{const v=window.__vfr;v.mlOpen();const t=document.getElementById('mlDlg').innerText,g=v.misSeries('glider')[0].goal,n=document.querySelector('#mlRows .next').innerText;document.getElementById('mlX').click();return {x:(t.match(/van de 5/g)||[]).length,les:n.includes(g)}}"); ok(dub == {'x': 1, 'les': True}, f'missielijst: de eis van 4 sterren staat er dubbel, of de volgende missie zegt niet wat je leert: {dub}')  # #186
     await setp([m0, m1], {m0: 5, m1: 3}); await a.ev('()=>window.__vfr.tilesProgress()'); await a.frames(2); r1 = await a.ev(rects)
     ok(r0 == r1, f'startvenster verschoven door de nieuwe ingang (de UI staat): {[(i, x, y) for i, (x, y) in enumerate(zip(r0, r1)) if x != y][:3]}')
     await a.shot('ml_start')
@@ -1963,7 +1964,10 @@ async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodu
     except Exception: pass
     ok(await a.v('v.RELAX') is True, 'relaxmodus niet aan na "Vliegen zonder luchtruim"; toestand: ' + str(await a.ev('''()=>{const v=window.__vfr,e=document.querySelector("#segShow [data-v=uit]"),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
         return {ev:(window.__ev||[]).map(e=>e.join(' ')).join('|'),box:[r.x,r.y,r.width,r.height].map(Math.round),op:h&&(h.id||h.className||h.tagName),paneel:!document.getElementById('panel').classList.contains('hidden'),melding:v.NOTICE.slice(0,80),mode:v.MODE,nt:v.NOTAM&&v.NOTAM.st}}''')))
+    # 1 jan 2027 (#186): left:50% liet de melding maar de halve schermbreedte, dus 2 tot 3 korte regels over het beeld. Zo breed als de tekst, tenzij het scherm smaller is.
+    br = await a.ev('()=>{const c=document.getElementById("relaxChip"),b=c.offsetWidth,w=c.style.whiteSpace,m=c.style.maxWidth;c.style.whiteSpace="nowrap";c.style.maxWidth="none";c.style.width="max-content";const n=c.offsetWidth;c.style.whiteSpace=w;c.style.maxWidth=m;c.style.width="";return [b,n,innerWidth]}')
     seen = await vis(); await a.hit('#btnPanel')
+    ok(br[0] >= min(br[1], br[2] - 24) - 1, f'relaxmelding breekt onnodig af: {br[0]} px breed, tekst {br[1]} px, scherm {br[2]} px')
     ok(seen, 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
     rg = await a.ev('()=>{const c=document.getElementById("relaxChip"),o=c.style.display;c.style.display="block";const r=document.createRange();r.selectNodeContents(c);const n=new Set([...r.getClientRects()].map(q=>Math.round(q.top/12))).size;c.style.display=o;return n}')
     ok(rg == 1, f'relaxmelding loopt over {rg} regels (#186)')
@@ -3057,7 +3061,7 @@ async def d_fps_lab(a):  # #101 (Christian 8 dec: fps-daling sinds het landschap
     # Klassen: (1) de meting doorloopt alle standen en toont één tabel; (2) toestand lekt: bomen, reliëf en pixelverhouding zijn daarna precies terug;
     # (3) pauze telt niet mee (dan loopt de klok van de meting niet), een melding houdt de meting niet op; (4) #198 (Christian 30 dec: 'de tabel is kwijt'): de tabel blijft staan tot je hem wegtikt, daarna loopt de gewone meter weer.
     base = a.pg.url.split('#')[0].split('?')[0]
-    if a.form == 'desk': await a.pg.set_viewport_size({'width': 800, 'height': 520})  # 1 jan: op de testmachine (rekent het beeld zonder videokaart) duurde dit 391 s van de 360 die mogen; het gaat hier om de standen, niet om de maat van het scherm
+    vp = a.pg.viewport_size; await a.pg.set_viewport_size({'width': 640, 'height': 400})  # 1 jan (testpoort): zes standen op een volle desktop duren zonder grafische kaart soms langer dan 360 s; het gaat om de volgorde en het herstel, niet om de getallen
     await a.pg.goto(base + '?fps=lab&labs=2')
     for _ in range(160):
         if await a.pg.evaluate("()=>!!window.__vfr&&!!window.__vfr.GATE&&!window.__vfr.GATE.on"): break
@@ -3077,7 +3081,7 @@ async def d_fps_lab(a):  # #101 (Christian 8 dec: fps-daling sinds het landschap
     ok(st['f'] and not st['h'] and st['r'] and st['chk'] and abs(st['dpr'] - dpr0) < 1e-6, f'meetstand laat de app anders achter: {st} (dpr vóór {dpr0})')
     vind = "()=>{const d=[...document.querySelectorAll('div')].find(d=>/^(meetstand #101 klaar|frame )/.test(d.textContent)&&!d.children.length);if(!d)return null;const r=d.getBoundingClientRect();return [d.textContent.slice(0,20),r.x+r.width/2,r.y+r.height/2,r.x,r.right,innerWidth]}"
     await a.frames(40); r = await a.ev(vind); ok(r and r[0].startswith('meetstand #101 klaar'), f'tabel blijft niet staan: {r}')
-    await a.pg.mouse.click(r[1], r[2]); await a.frames(40); r = await a.ev(vind); ok(r and r[0].startswith('frame '), f'na wegtikken loopt de gewone meter niet: {r}')
+    await a.pg.mouse.click(r[1], r[2]); await a.frames(40); r = await a.ev(vind); ok(r and r[0].startswith('frame '), f'na wegtikken loopt de gewone meter niet: {r}'); await a.pg.set_viewport_size(vp)
 async def d_trees_around(a):  # #113 (Christian 9 dec, screenshot Deelen: 'ik zie alleen bomen in dit stukje van het beeld'): het bomenveld lag 4,4 km vóór het toestel
     # en bomen groeiden pas vanaf 35% van de straal → onder en naast het toestel klein of weg. Klasse: vliegend staan bomen onder het toestel en tot 2 km opzij
     # op ≥ 90% grootte, en vóór je tot 5 km (zelfde vorm als de shader: 1 − smoothstep(fade, 1, afstand/straal)).
@@ -5862,6 +5866,55 @@ async def d_plek_leesbaar(a):  # #186: op de telefoon stond er '2 km O van …':
     ok(not any(u['raak'] for u in uit), f'statusregel ligt over een knop: {uit}'); ok(len(uit) <= 1, f'plek afgekapt ({len(uit)} van 6): {uit}')  # één heel lange naam mag
 EXTRA_DET.append(('je plek staat er helemaal (#186)', d_plek_leesbaar))
 
+async def d_speld_vrij(a):  # 1 jan (nakijken #186): in het beginbeeld lag de ▼ van de sonde op de bovengrens van CTR Eindhoven ('grond – ▼00 ft'). Oorzaak: sinds #61 telt de sonde niet mee bij het plaatsen, zodat hij geen naam wegduwt. Klasse: waar je ook tikt, de ▼ bedekt geen naam als er plek naast is, en er verdwijnt geen naam door.
+    await a.hit('#modal [data-ac=map]'); await a.frames(6); uit = []
+    for lo, la in ((5.3745, 51.4501), (4.76, 52.31), (5.87, 51.96), (5.71, 51.65), (4.44, 51.96)):
+        r = await a.ev("""async([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x,60,-n+70);v.controls.update();v.PROBE.x=x;v.PROBE.n=n;v.showProbe();for(let i=0;i<6;i++)await new Promise(q=>requestAnimationFrame(q));
+          const P=v.labels.find(l=>l.isPin),b=l=>l.el.getBoundingClientRect(),p=b(P);return {speld:P.show,weg:v.labels.filter(l=>l.show&&!l.isPin&&l.tickFt===undefined).filter(l=>{const q=b(l);return q.left<p.right-1&&q.right>p.left+1&&q.top<p.bottom-1&&q.bottom>p.top+1}).map(l=>l.el.textContent)}}""", [lo, la])
+        ok(r['speld'], f'de sonde staat niet in beeld bij {lo}, {la}')
+        if r['weg']: uit.append(r['weg'])
+    ok(len(uit) <= 1, f'▼ ligt op een naam ({len(uit)} van 5 plekken): {uit}')
+EXTRA_DET.append(('de sonde bedekt geen naam', d_speld_vrij))
+
+async def d_sonde_taal(a):  # 1 jan: boven de Vliehors stond 'én klaring van aanvragen via Dutch MIL Info', verder 'Zweefvliegveld Texel/Texel' en 'verboden als het actief is, Geen NOTAM bekend'. Oorzaak: teksten worden uit stukken geplakt en niemand las ze samen. Klasse: elke laag boven elke 12 km van Nederland, op drie tijden, zonder kromme overgang.
+    r = await a.ev("""async()=>{const v=window.__vfr,G=await import('app/gebied'),o={},R=[[/ van aanvragen/,'van aanvragen'],[/, Geen /,'hoofdletter na komma'],[/undefined|null|NaN/,'leeg'],[/(^|[^.])\\.\\.(?!\\.)|,,| ,|· ·|·\\s*$/,'leestekens'],[/\\b([a-zà-ÿ]{3,}) \\1\\b/,'dubbel woord']];let n=0;
+      for(const t of ['wkday','weekend','now']){v.TIMEMODE=t;v.applyTime();for(let x=-130;x<=140;x+=12)for(let y=-160;y<=170;y+=12){if(!v.inNL(x,y))continue;for(const l of G.lagenVan(v.featsAt(x,y),9500)){n++;for(const q of G.laagDoe(l)){const s=(q[2]+(q[3]||'')).replace(/<[^>]+>/g,'');for(const [k,w] of R)if(k.test(s))o[w+': '+s]=1;}}}}
+      return {n,o:Object.keys(o).slice(0,8),hg:v.HG.filter(h=>/^(.+)\\/\\1$/.test(h.nm)).map(h=>h.nm)}}""")
+    ok(r['n'] > 300, f'te weinig lagen bekeken: {r["n"]}'); ok(not r['o'], f'kromme tekst: {r["o"]}'); ok(not r['hg'], f'dubbele veldnaam: {r["hg"]}')
+EXTRA_DET.append(('teksten van de sonde lopen', d_sonde_taal))
+
+async def d_kniebord_dubbel(a):  # 1 jan: Hilversum-Zeeland gaf 'Squawk 7000 Squawk 7000; sterk aangeraden: luister 124.300 uit …'. Oorzaak: dubbele regels werden op de hele tekst vergeleken. Klasse: op het kniebord begint geen enkele regel met een andere regel.
+    r = await a.ev("""()=>{const v=window.__vfr,o=[];for(const P of [[[5.147,52.192],[4.6,51.75],[3.73,51.51]],[[5.6,51.255],[5.8,51.05],[5.77,50.91]],[[6.046,52.244],[5.1,52.9],[4.83,53.11]]]){v.rbClose();v.RB.ac='motor';v.RB.alt=2000;v.RB.pts=P.map(q=>v.proj(...q));v.rbShow();v.gGoto(v.G.S.length,true);o.push([...document.querySelectorAll('#rb .kn')].map(e=>e.textContent))}return o}""")
+    ok(all(r) and '124.300' in ' '.join(r[0]) and 'Squawk 7000' in r[0], f'kniebord mist iets: {r}')
+    ok(not [1 for K in r for i, x in enumerate(K) for j, y in enumerate(K) if i != j and y.startswith(x)], f'dubbele regel op het kniebord: {r}')
+EXTRA_DET.append(('kniebord zegt niets dubbel', d_kniebord_dubbel))
+
+async def d_oordeel_verboden(a):  # 1 jan: Teuge-Lelystad-Texel gaat dwars door Oldebroek (EHR3, H24 verboden), maar het oordeel was blauw 'Klaring nodig' en eronder stond 'kijk of EHR3 actief is'. Oorzaak: elk R-gebied telde als 'misschien actief'. Klasse: kruist de route iets waar je niet in mag, dan is het oordeel rood.
+    r = await a.ev("""()=>{const v=window.__vfr,o=[],P=[[[6.046,52.244],[5.1,52.9],[4.83,53.11]]];
+      for(const f of v.LAYERS.filter(f=>f.layer==='P'||f.ident==='EHR3')){const b=f.rings[0].bb,c=[(b[0]+b[2])/2,(b[1]+b[3])/2];P.push([[c[0]-25,c[1]],[c[0]+25,c[1]],'km'])}
+      for(const p of P){v.rbClose();v.RB.ac='motor';v.RB.alt=1400;v.RB.pts=p[2]==='km'?p.slice(0,2):p.map(q=>v.proj(...q));v.rbShow();const I=v.RB.res.items,d=document.createElement('div');d.innerHTML=v.rbBriefingHtml();const K=[...d.querySelectorAll('p')].find(e=>/Kijk vóór vertrek/.test(e.textContent));
+        o.push({dicht:I.filter(i=>i.key==='EHR3'||i.f&&i.f.layer==='P').map(i=>i.key),rood:I.filter(i=>v.gCat(i).o===0).map(i=>i.key),oordeel:[...d.querySelectorAll('h2')].find(e=>e.textContent==='Oordeel').nextElementSibling.textContent,kijk:K?K.textContent:'',kaart:document.getElementById('rb').textContent.slice(0,120)})}
+      v.rbClose();return o}""")
+    ok('EHR3' in r[0]['dicht'], f'testroute raakt Oldebroek niet meer: {r[0]}')
+    for x in r:
+        ok(not x['dicht'] or ('erboden' in x['oordeel'] and set(x['dicht']) <= set(x['rood']) and 'EHR3,' not in x['kijk'] + ','), f'oordeel zwijgt over verboden gebied: {x}')
+EXTRA_DET.append(('oordeel noemt een verboden gebied', d_oordeel_verboden))
+
+async def d_plek_heel_nl(a):  # 1 jan: in de briefing heette Texel '68 km N van Wormer' en Teuge '4 km W van Twello'. Oorzaak: de plaatsnaam kwam uit de tegels die toevallig geladen waren. Klasse: overal in Nederland staat meteen een plaats in de buurt, ook waar je nog niet geweest bent.
+    r = await a.ev("""()=>{const v=window.__vfr,o=[];for(const p of v.NL_PLACES.filter((p,i)=>p.k!=='v'&&i%7===0))o.push([v.whereText(p.x+3,p.n),p.nm]);return {o,tx:v.whereText(...v.proj(4.83,53.11)),te:v.whereText(...v.proj(6.046,52.244)),ma:v.whereText(...v.proj(5.69,50.85))}}""")
+    ver = [q for q in r['o'] if re.match(r'(\d+)', q[0]) and int(re.match(r'(\d+)', q[0])[1]) > 3]
+    ok('Den Burg' in r['tx'] and 'Teuge' in r['te'] and r['ma'] == 'boven Maastricht', f"plaatsen: {r['tx']} | {r['te']} | {r['ma']}"); ok(len(r['o']) > 100 and not ver, f"{len(ver)} van {len(r['o'])} plekken noemen een verre plaats: {ver[:6]}")
+EXTRA_DET.append(('plaatsnaam in de buurt, heel Nederland', d_plek_heel_nl))
+
+async def d_oordeel_lijn(a):  # 1 jan: van 4000 willekeurige routes hadden er ruim 200 een rode lijn zonder rood oordeel (nu verboden R-gebied, lierkabels onderweg), en soms stond er zelfs 'Vrij'. Oorzaak: lijn en oordeel telden elk op hun eigen manier. Klasse: het oordeel is nooit milder dan de ergste kleur op de lijn.
+    r = await a.ev("""()=>{const v=window.__vfr,o=[];let seed=7,n=0;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,P=v.NL_PLACES.filter(p=>p.k!=='v'),A=v.RB.ac;v.TIMEMODE='custom';
+      for(const T of [{dow:2,min:600,hol:false},{dow:6,min:600,hol:false}]){v.CUSTOM=T;v.applyTime();for(let i=0;i<700;i++){const a=P[R()*P.length|0],b=P[R()*P.length|0],d=Math.hypot(a.x-b.x,a.n-b.n);if(d<8||d>70)continue;n++;
+        v.RB.alts=null;v.RB.alt=[500,1000,1400,2000,2500,4500][R()*6|0];v.RB.ac=['motor','glider','balloon'][R()*3|0];v.RB.pts=[[a.x,a.n],[b.x,b.n]];v.RB.P=v.rbPath(v.RB.pts);v.RB.res=v.rbAnalyze(v.RB.P,v.RB.alt,v.RB.ac);v.RB.F={lo:0,free:[]};v.RB.sug=null;const w=v.rbVerdict(),D=v.RB.P.D,/* herdenking (ENR 2.2): de lijn is het hele jaar rood, het oordeel alleen als hij geldt */mid=v.RB.P.filter(s=>s.d>6&&s.d<D-6&&!s.at.some(f=>v.MEM[f.ident])),kl=mid.some(s=>s.kl==='no')?'no':v.RB.P.some(s=>s.kl==='no')?'rand':v.RB.P.some(s=>s.kl==='cl')?'cl':'ok';
+        if(kl==='no'&&w.o!==0||kl!=='ok'&&w.o<0&&(kl==='no'||kl==='rand'||/^Vrij/.test(w.t)))o.push([a.nm,b.nm,v.RB.alt,v.RB.ac,kl,w.t,v.RB.res.items.filter(i=>v.gCat(i).o===0).map(i=>i.key).join()])}}
+      v.RB.ac=A;v.RB.pts=[];v.RB.P=v.RB.res=null;v.TIMEMODE='now';v.applyTime();return {n,o}}""")
+    ok(r['n'] > 150 and not r['o'], f"oordeel milder dan de lijn bij {len(r['o'])} van {r['n']} routes: {r['o'][:6]}")
+EXTRA_DET.append(('oordeel nooit milder dan de lijn', d_oordeel_lijn))
+
 async def d_diepte_lin(a):  # #198 (c): proef ?diepte=lin, zonder logaritmische diepte (die laat de telefoon verborgen pixels toch uitrekenen). Klasse: iets verdwijnt achter de grond of knippert omdat de diepte te grof is. Zelfde uitzicht, laag en hoog, en hooguit 0,5% van de pixels anders.
     import base64
     async def beelden(q):
@@ -7201,6 +7254,69 @@ async def d_feedback(a):  # #64 (Christian 3 dec, mijlpaal RT-groep): feedbackwe
         ok(exp in body, f'sonde: link zegt niet wat de sonde zegt ({exp[:60]})')
         ok('5.390' in body and '51.450' in body, 'sonde: coördinaten ontbreken')
     await a.shot('feedback_sonde')
+
+async def d_strand(a):  # #107 (1 jan): bij Zandvoort liep het weiland door tot in zee. De kust is op 25 dec vernieuwd (#173), duin en strand in relief.png stonden nog op de oude kustlijn. Klasse: bodemsoort en kust komen uit twee bestanden die los van elkaar verouderen. Nieuwe zee.txt = ook `build_relief.py --kust`.
+    r = await a.ev("""async()=>{const R=await import('app/relief'),G=await import('app/geo'),t=R.TU.uTH.value.image,D=t.data,W=t.width,H=t.height,ringen=(await (await fetch('data/zee.txt')).text()).split('\\n').filter(l=>l&&l[0]!=='#').map(l=>l.split(';').map(r=>r.trim().split(' ').map(p=>G.proj(...p.split(',').map(Number)))));
+      const zee=(x,n)=>ringen.some(r=>G.insideRing([x,n],r[0])&&!r.slice(1).some(h=>G.insideRing([x,n],h))),k=(x,n,c)=>{const u=(x-G.gx0)/(G.gx1-G.gx0)*W-.5,v=(1-(n-G.gn0)/(G.gn1-G.gn0))*H-.5,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,q=(i,j)=>D[(j*W+i)*4+c];return ((q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b)/255;},uit={};
+      for(const [nm,lo,la] of [['Zandvoort',4.46,52.37],['Scheveningen',4.2,52.11],['Egmond',4.55,52.62],['Katwijk',4.3,52.2],['Noordwijk',4.36,52.25],['Texel',4.62,53.05],['IJmuiden',4.5,52.44]]){let [x,n]=G.proj(lo,la),i=0;while(zee(x,n)&&i++<900)x+=.02;uit[nm]=[.02,.08].map(d=>[+k(x+d,n,2).toFixed(2),+k(x+d,n,1).toFixed(2)]);}
+      const [hx,hn]=G.proj(5.45,53.2);/* dijk langs de Waddenzee: geen strand verzinnen */let y=hn,x=hx,i=0;while(!zee(x,y)&&i++<900)x-=.02;uit.dijk=[+k(x+.06,y,2).toFixed(2),+k(x+.06,y,1).toFixed(2)];return uit}""")
+    dijk = r.pop('dijk'); ok(max(dijk) < .1, f'strand of duin langs de Waddendijk: {dijk}')
+    mis = {n: v for n, v in r.items() if any(b + g < .6 for b, g in v) or v[0][0] < .35}; ok(not mis, f'geen strand aan de waterlijn (strand, duin op 20 en 80 m van het water): {mis}')
+EXTRA_DET.append(('strand ligt aan de waterlijn (#107)', d_strand))
+
+async def d_feedback_form(a):  # #36 (route A): formulier in de app en de ontvanger. Klassen: (1) e-mail, telefoon of IP komt in het openbare issue; (2) tekst van een bezoeker breekt uit het codeblok (@-melding, link, opdracht); (3) robots en te veel meldingen; (4) je tekst is weg na een fout of een misklik; (5) sneltoetsen of doorvliegen achter het formulier; (6) zonder adres van de ontvanger verandert er iets aan de app.
+    p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:160]))
+    try:
+        ok(not await a.ev('()=>window.__fb.AAN||!!document.querySelector(".fbvraag")'), 'formulier staat aan zonder adres en zonder proef')
+        await p.goto(a.pg.url.split('#')[0] + '&feedback=1'); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000)
+        r = await p.evaluate("""async()=>{const W=await import(location.origin+'/feedback/worker.js'),w=W.default,uit={},mk=()=>{const kv=new Map();return {GITHUB_TOKEN:'geheim',REPO:'x/y',kv,POST:{get:async k=>kv.get(k)??null,put:async(k,v,o)=>{kv.set(k,v);kv['ttl '+k]=o.expirationTtl},delete:async k=>kv.delete(k),list:async()=>({keys:[...kv.keys()].filter(k=>k.startsWith('mail:')).map(name=>({name})),list_complete:true})}}},
+            req=(b,h={},method='POST')=>{h={Origin:'https://luchtruim3d.nl','CF-Connecting-IP':'203.0.113.9',...h};return {method,headers:{get:k=>h[k]??null},arrayBuffer:async()=>new TextEncoder().encode(typeof b==='string'?b:JSON.stringify(b)).buffer}},
+            m=(o={})=>({v:1,soort:'plek',tekst:'De grens klopt niet',ctx:['Data: AIRAC'],open:5000,...o}),echt=window.fetch;let calls=[],status=201,staat='closed';window.fetch=async(u,i={})=>{calls.push({u:String(u),i});return i.method==='POST'?new Response(JSON.stringify({number:42}),{status}):new Response(JSON.stringify({state:staat}),{status:200})};
+          try{const env=mk(),doe=async(b,h,e=env,me)=>{calls=[];const a=await w.fetch(req(b,h,me),e);return {s:a.status,j:a.status===204?{}:await a.json().catch(()=>({})),c:calls.length,b:calls[0]&&calls[0].i.body?JSON.parse(calls[0].i.body):null,co:a.headers.get('Access-Control-Allow-Origin')}};
+            const gif='```\\n````\\n@christian <img src=x> [x](http://e.vil) mail me@voorbeeld.nl of 06-12345678 of +31 6 1234 5678 \\u202Eom';uit.gif=await doe(m({tekst:gif,mail:'piloot@voorbeeld.nl',vlieger:'zweef',kop:'EHP29 @iemand `x`',ctx:['Sonde: ```@b']}));uit.kv=[...env.kv.entries()];uit.ttl=env.kv['ttl mail:42'];
+            await w.scheduled({},env);uit.na=[...env.kv.keys()];const e2=mk();e2.kv.set('mail:7','a@b.nl');staat='open';await w.scheduled({},e2);uit.open=[...e2.kv.keys()];
+            uit.herkomst=await doe(m(),{Origin:'https://kwaad.nl'});uit.pre=(await w.fetch(req('',{},'OPTIONS'),env)).status;uit.pot=await doe(m({website:'x'}));uit.snel=await doe(m({open:300}));uit.leeg=await doe(m({tekst:' '}));uit.duim=await doe(m({soort:'missie',tekst:'',duim:'slecht'}));uit.mailfout=await doe(m({mail:'geen mail'}));uit.groot=await doe('x'.repeat(9000));uit.stuk=await doe('{');uit.proto=await doe(m({soort:'constructor'}));
+            uit.limiet=await doe(m(),{},{...mk(),LIMIET:{limit:async()=>({success:false})}});const vol=mk();vol.kv.set('dag:'+new Date().toISOString().slice(0,10),'60');uit.dag=await doe(m(),{},vol);status=401;uit.gh=await doe(m());}finally{window.fetch=echt}return uit}""")
+        b = r['gif']['b']; t = b['body']; hele = json.dumps(b)
+        ok(r['gif']['s'] == 200 and r['gif']['j']['nr'] == 42, f'melding niet aangekomen: {r["gif"]["j"]}')
+        for w in ('piloot@voorbeeld.nl', 'me@voorbeeld.nl', '12345678', '1234 5678', '203.0.113.9', 'geheim', '\u202e'): ok(w not in hele, f'"{w}" staat in het openbare issue')
+        ok('@' not in b['title'] and '`' not in b['title'], f'titel niet schoon: {b["title"]}')
+        hek = None  # lees het issue zoals GitHub: wat van de bezoeker komt moet binnen een blok staan
+        for lijn in t.split('\n'):
+            k = re.match(r'^(`{3,})(\w*)$', lijn)
+            if hek is None:
+                if k: hek = len(k[1]); continue
+                ok('@' not in lijn and '<' not in lijn and 'http' not in lijn, f'bezoekerstekst buiten het codeblok: {lijn[:80]}')
+            elif k and not k[2] and len(k[1]) >= hek: hek = None
+        ok(hek is None, 'codeblok niet gesloten'); ok(b['labels'] == ['feedback', 'vlieger'], f'labels: {b["labels"]}')
+        ok(['mail:42', 'piloot@voorbeeld.nl'] in r['kv'] and r['ttl'] == 90 * 86400, f'adres niet apart bewaard of niet 90 dagen: {r["kv"]} {r["ttl"]}')
+        ok('mail:42' not in r['na'] and r['open'] == ['mail:7'], f'adres blijft na sluiten, of verdwijnt te vroeg: {r["na"]} {r["open"]}')
+        for k, s, c in (('herkomst', 403, 0), ('pot', 200, 0), ('snel', 200, 0), ('leeg', 400, 0), ('duim', 200, 1), ('mailfout', 400, 0), ('groot', 413, 0), ('stuk', 400, 0), ('proto', 400, 0), ('limiet', 429, 0), ('dag', 429, 0), ('gh', 502, 1)):
+            ok(r[k]['s'] == s and r[k]['c'] == c, f'{k}: status {r[k]["s"]} (moet {s}), {r[k]["c"]}x naar GitHub (moet {c})')
+        ok(r['herkomst']['co'] is None and r['pre'] == 204, 'herkomst niet afgeschermd')
+        # het formulier: fout → tekst blijft, daarna gelukt
+        gestuurd = []; lukt = [False]
+        async def ontvang(route):
+            gestuurd.append(route.request.post_data_json); await route.fulfill(status=200 if lukt[0] else 502, content_type='application/json', body=json.dumps({'ok': True, 'nr': 42} if lukt[0] else {'fout': 'doorsturen lukt nu niet'}))
+        await p.route('**/feedback-proef', ontvang)
+        await p.evaluate("()=>{const v=window.__vfr;document.querySelector('#modal [data-ac=map]').click();const [x,n]=v.proj(5.39,51.45);v.PROBE.x=x;v.PROBE.n=n;v.PROBE.user=true;v.showProbe()}"); await p.wait_for_timeout(1200)
+        await p.evaluate("()=>document.querySelector('#info a.fb').click()"); ok(await p.is_visible('#fbTekst'), 'formulier opent niet vanaf de sonde')
+        ok(len(p.context.pages) <= 2, 'opent toch GitHub'); d = await p.evaluate("()=>{const b=document.querySelector('#fbDlg .box').getBoundingClientRect(),k=[...document.querySelectorAll('#fbDlg button,#fbDlg select,#fbDlg input[type=email]')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().height);const s=document.getElementById('fbStuur').getBoundingClientRect();return {knop:s.bottom<=b.bottom+1,l:b.left,r:b.right,b:b.bottom,w:innerWidth,h:innerHeight,k:Math.min(...k),foc:document.activeElement.id}}")
+        ok(d['knop'] and d['l'] >= 0 and d['r'] <= d['w'] and d['b'] <= d['h'] and d['k'] >= 43.5 and d['foc'] == 'fbTekst', f'formulier past niet, knop te klein of focus verkeerd: {d}')
+        await p.click('#fbStuur'); ok(not gestuurd and await p.inner_text('#fbFout'), 'lege melding wordt verstuurd')
+        await p.fill('#fbTekst', 'De grens van Eindhoven klopt niet'); await p.select_option('#fbVl', 'zweef'); await p.keyboard.press('Escape'); ok(not await p.is_visible('#fbDlg'), 'Esc sluit het formulier niet')
+        await p.evaluate("()=>document.querySelector('#info a.fb').click()"); ok(await p.input_value('#fbTekst') == 'De grens van Eindhoven klopt niet' and await p.input_value('#fbVl') == 'zweef', 'tekst of antwoord weg na sluiten')
+        await p.click('#fbStuur'); await p.wait_for_selector('#fbGh', timeout=8000); ok(await p.input_value('#fbTekst') == 'De grens van Eindhoven klopt niet' and 'De%20grens%20van%20Eindhoven' in await p.get_attribute('#fbGh', 'href'), 'na een fout is de tekst weg of mist de weg via GitHub')
+        lukt[0] = True; await p.click('#fbStuur'); await p.wait_for_selector('#fbKlaar', timeout=8000); ok('42' in await p.inner_text('#fbNa'), 'geen bevestiging met nummer')
+        g = gestuurd[-1]; ok(g['soort'] == 'plek' and g['vlieger'] == 'zweef' and any('5.390' in x or '51.450' in x for x in g['ctx']), f'context mist: {g}'); ok('l3d_' not in json.dumps(g) and 'Mozilla' not in json.dumps(g), 'browsergegevens in de melding'); await p.click('#fbKlaar')
+        # na een missie: één keer per bezoek, op pauze, en typen stuurt het toestel niet
+        v = await p.evaluate("""async()=>{const v=window.__vfr,F=window.__fb;v.setMode('fly','motor');for(let i=0;i<300&&(v.GATE.on||!/Vlieg naar/.test(v.NOTICE));i++)await new Promise(r=>setTimeout(r,100));v.MISSION=v.MISSIONS.find(m=>m.ac==='motor');v.PAUSED=true;v.NOTICE='✅ <b>Missie geslaagd!</b> Doel bereikt';v.hudTick();v.hudTick();const een=document.querySelectorAll('#banner .fbvraag').length,rij=new Set([...document.querySelectorAll('#banner .fbvraag button')].map(b=>Math.round(b.getBoundingClientRect().top))).size;document.querySelector('#banner [data-fbduim=slecht]').click();const o={een,rij,open:F.F.open,duim:F.F.duim,druk:document.querySelector('[data-duim=slecht]').getAttribute('aria-pressed')};return o}""")
+        ok(v == {'een': 1, 'rij': 1, 'open': True, 'duim': 'slecht', 'druk': 'true'}, f'vraag na de missie: {v}')
+        await p.fill('#fbTekst', ''); await p.keyboard.type('was w'); w = await p.evaluate("()=>({t:document.getElementById('fbTekst').value,k:Object.entries(window.__vfr.keys||{}).filter(x=>x[1]).map(x=>x[0]),p:window.__vfr.PAUSED})"); ok(w == {'t': 'was w', 'k': [], 'p': True}, f'typen stuurt het toestel of start de vlucht: {w}')
+        await p.keyboard.press('Escape'); ok(await p.evaluate("()=>{const v=window.__vfr;v.NOTICE='❌ <b>Missie mislukt</b> bij X';v.hudTick();return !document.querySelector('.fbvraag')}"), 'tweede keer gevraagd in hetzelfde bezoek')
+        ok(not fouten, f'fout in de pagina: {fouten[:2]}')
+    finally: await p.close()
+EXTRA_DET.append(('feedbackformulier en ontvanger (#36)', d_feedback_form))
 
 async def d_tempo_start(a, acs=('glider',), part=(0, 2)):
     async with a.ongetekend(): await _tempo_start(a, acs, part)

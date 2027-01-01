@@ -57,12 +57,13 @@ function freeLine(col,x,n,NT0){const quiz=!!NT0,NT=NT0||app.ntHier(x,n);
 }
 /* #64 (Christian 3 dec, mijlpaal RT-groep): feedbackweg zonder server. Vooringevuld GitHub-issue (label feedback); alleen context die de gebruiker
    in het formulier ziet en zelf kan aanpassen: plek, tijd in de app, modus/toestel, schermgrootte, wat de sonde zegt. Geen ID's, geen localStorage. */
-function fbUrl(src){const ll=(x,n)=>`${(LON0+x/KX).toFixed(3)}, ${(LAT0+n/KY).toFixed(3)}`,airac=(document.getElementById('foot')||{}).textContent||'';/* 6 dec: de bronregel staat nu in de voetregel (#82) */
-  const L=['Wat klopt er niet, of wat kan beter?','','','---','_Automatisch ingevuld, pas gerust aan of haal weg:_',`- Bron in de app: ${src}`,`- Data: ${(airac.match(/AIRAC[^)]*/)||[''])[0]}`,
-    `- Modus: ${app.MODE==='fly'?'vliegen ('+app.ACTYPE+')':'kaart'}`,`- Tijd in de app: ${app.TIMELABEL.replace(/<[^>]+>/g,'')}`,`- Scherm: ${innerWidth}×${innerHeight} (${innerWidth>innerHeight?'liggend':'staand'})`];
-  if(src==='sonde'){const col=featsAt(PROBE.x,PROBE.n).filter(f=>f.layer!=='LFA');L.push(`- Sonde: ${PROBE.name} (${ll(PROBE.x,PROBE.n)})`,`- Sonde zegt: ${freeLine(col,PROBE.x,PROBE.n).txt.replace(/<[^>]+>/g,'')}`);}
-  else if(app.MODE==='fly')L.push(`- Toestel: ${Math.round(PLANE.alt)} ft bij ${whereText(PLANE.x,PLANE.n).replace(/<[^>]+>/g,'')} (${ll(PLANE.x,PLANE.n)})`);
-  const t=src==='sonde'?`Klopt dit niet? Sonde ${PROBE.name}`:'Feedback';
+function fbCtx(src){const ll=(x,n)=>`${(LON0+x/KX).toFixed(3)}, ${(LAT0+n/KY).toFixed(3)}`,airac=(document.getElementById('foot')||{}).textContent||'';/* 6 dec: de bronregel staat nu in de voetregel (#82) */
+  const L=[`Bron in de app: ${src}`,`Data: ${(airac.match(/AIRAC[^)]*/)||[''])[0]}`,
+    `Modus: ${app.MODE==='fly'?'vliegen ('+app.ACTYPE+')':'kaart'}`,`Tijd in de app: ${app.TIMELABEL.replace(/<[^>]+>/g,'')}`,`Scherm: ${innerWidth}×${innerHeight} (${innerWidth>innerHeight?'liggend':'staand'})`];
+  if(src==='sonde'){const col=featsAt(PROBE.x,PROBE.n).filter(f=>f.layer!=='LFA');L.push(`Sonde: ${PROBE.name} (${ll(PROBE.x,PROBE.n)})`,`Sonde zegt: ${freeLine(col,PROBE.x,PROBE.n).txt.replace(/<[^>]+>/g,'')}`);}
+  else if(app.MODE==='fly')L.push(`Toestel: ${Math.round(PLANE.alt)} ft bij ${whereText(PLANE.x,PLANE.n).replace(/<[^>]+>/g,'')} (${ll(PLANE.x,PLANE.n)})`);
+  return L;}
+function fbUrl(src,tekst=''){const L=[tekst||'Wat klopt er niet, of wat kan beter?','','','---','_Automatisch ingevuld, pas gerust aan of haal weg:_',...fbCtx(src).map(r=>'- '+r)],t=src==='sonde'?`Klopt dit niet? Sonde ${PROBE.name}`:'Feedback';
   return 'https://github.com/SpaceArchitect/luchtruim3d/issues/new?labels=feedback&title='+encodeURIComponent(t)+'&body='+encodeURIComponent(L.join('\n'));}
 {const b=$('btnFeedback');const up=()=>{b.href=fbUrl('menu');};b.addEventListener('pointerdown',up);b.addEventListener('focus',up);b.addEventListener('click',up);}
 /* #121 (Christian 9 dec: sonde-lade 'een hele muur tekst, moet korter; directe links naar de AIP zoals bij de routeplanner'). Standaard sinds 12 dec (Christian: 'ja is goed'):
@@ -113,4 +114,4 @@ function showProbe(){if(app.MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(app.s
     /* #140: een gebied binnen de laag openen licht precies dat volume op */d.querySelectorAll('.bin>details.kort').forEach((k,j)=>{const f=L[i].all[j];k.ontoggle=e=>{e.stopPropagation();if(!k.isConnected)return;if(k.open){box.querySelectorAll('details.kort[open]').forEach(q=>{if(q!==k)q.open=false;});app.selected=f;}else if(app.selected===f)app.selected=d.open?t:null;else return;update();};});});}
   box.querySelector('#zkOpen').onclick=e=>{e.stopPropagation();app.zkOpen();};box.style.display='block';infoBelowHeader();naarGrond();if(innerWidth<=700)$('panel').classList.add('hidden');box.querySelector('.close').onclick=()=>{box.style.display='none';};}
 
-return {probeAt,freeStop,nietVrij,freeLine,fbUrl,sqkOf,sondeOne,sondeKort,lagen,gebied,gebiedMeld,showProbe};}
+return {probeAt,freeStop,nietVrij,freeLine,fbUrl,fbCtx,sqkOf,sondeOne,sondeKort,lagen,gebied,gebiedMeld,showProbe};}
