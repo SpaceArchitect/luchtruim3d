@@ -6874,6 +6874,15 @@ async def d_feedback(a):  # #64 (Christian 3 dec, mijlpaal RT-groep): feedbackwe
         ok('5.390' in body and '51.450' in body, 'sonde: coördinaten ontbreken')
     await a.shot('feedback_sonde')
 
+async def d_strand(a):  # #107 (1 jan): bij Zandvoort liep het weiland door tot in zee. De kust is op 25 dec vernieuwd (#173), duin en strand in relief.png stonden nog op de oude kustlijn. Klasse: bodemsoort en kust komen uit twee bestanden die los van elkaar verouderen. Nieuwe zee.txt = ook `build_relief.py --kust`.
+    r = await a.ev("""async()=>{const R=await import('app/relief'),G=await import('app/geo'),t=R.TU.uTH.value.image,D=t.data,W=t.width,H=t.height,ringen=(await (await fetch('data/zee.txt')).text()).split('\\n').filter(l=>l&&l[0]!=='#').map(l=>l.split(';').map(r=>r.trim().split(' ').map(p=>G.proj(...p.split(',').map(Number)))));
+      const zee=(x,n)=>ringen.some(r=>G.insideRing([x,n],r[0])&&!r.slice(1).some(h=>G.insideRing([x,n],h))),k=(x,n,c)=>{const u=(x-G.gx0)/(G.gx1-G.gx0)*W-.5,v=(1-(n-G.gn0)/(G.gn1-G.gn0))*H-.5,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,q=(i,j)=>D[(j*W+i)*4+c];return ((q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b)/255;},uit={};
+      for(const [nm,lo,la] of [['Zandvoort',4.46,52.37],['Scheveningen',4.2,52.11],['Egmond',4.55,52.62],['Katwijk',4.3,52.2],['Noordwijk',4.36,52.25],['Texel',4.62,53.05],['IJmuiden',4.5,52.44]]){let [x,n]=G.proj(lo,la),i=0;while(zee(x,n)&&i++<900)x+=.02;uit[nm]=[.02,.08].map(d=>[+k(x+d,n,2).toFixed(2),+k(x+d,n,1).toFixed(2)]);}
+      const [hx,hn]=G.proj(5.45,53.2);/* dijk langs de Waddenzee: geen strand verzinnen */let y=hn,x=hx,i=0;while(!zee(x,y)&&i++<900)x-=.02;uit.dijk=[+k(x+.06,y,2).toFixed(2),+k(x+.06,y,1).toFixed(2)];return uit}""")
+    dijk = r.pop('dijk'); ok(max(dijk) < .1, f'strand of duin langs de Waddendijk: {dijk}')
+    mis = {n: v for n, v in r.items() if any(b + g < .6 for b, g in v) or v[0][0] < .35}; ok(not mis, f'geen strand aan de waterlijn (strand, duin op 20 en 80 m van het water): {mis}')
+EXTRA_DET.append(('strand ligt aan de waterlijn (#107)', d_strand))
+
 async def d_feedback_form(a):  # #36 (route A): formulier in de app en de ontvanger. Klassen: (1) e-mail, telefoon of IP komt in het openbare issue; (2) tekst van een bezoeker breekt uit het codeblok (@-melding, link, opdracht); (3) robots en te veel meldingen; (4) je tekst is weg na een fout of een misklik; (5) sneltoetsen of doorvliegen achter het formulier; (6) zonder adres van de ontvanger verandert er iets aan de app.
     p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:160]))
     try:
