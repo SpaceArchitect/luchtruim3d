@@ -1,34 +1,33 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 31 dec 2026.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 1 jan 2027.*
 
-## Live sinds 30 dec
-- **Drie nieuwe toestellen**: paraglider, ULV en helikopter (vliegen nog vrij rond, zonder missies)
-- **Bruggen** met een eigen vorm
-- **Kortere meldingen**: geen overbodige 'meer', een aangetikt gebied zegt in twee regels via wie en wanneer
-- **Vaste kleuren**: oranje als een stoplicht, een verboden NOTAM-gebied is rood, het missiedoel magenta
-- **Minder haperingen** tijdens het vliegen (Boyd en Claude)
-- **NOTAM's in hun echte vorm** (Boyd): de drones tussen Klundert en Boxtel zijn een smalle strook in plaats van drie grote cirkels
-- **NOTAM's** elk uur en bij het juiste gebied; CTR Eindhoven opgeschort van 1 februari t/m 30 april
-- **Jouw bugs van 28 dec** en eerst contact maken in de radio
-- Terug naar de vorige versie kan met `release/2026-12-30b`
+## Wacht op jou: eerst dit, dan kan het live
+**Test op je A55** (5 minuten): [open deze versie](https://raw.githack.com/SpaceArchitect/luchtruim3d/9c04ac93b459d6609ef41e5a4c42608b83a99a9d/index.html?sw=1)
+1. Start een vlucht, ga een minuut naar een andere app en kom terug. Goed: je vlucht staat op pauze waar je was.
+2. Wacht een halve minuut, zet vliegtuigstand aan en herlaad. Goed: de app start, en onderaan staat 'Offline, geen NOTAM's'.
+3. Antwoord met 'goed' of met wat je zag.
 
-## Als eerste aan de beurt
-- **Bug: alle tijden rekenen in UTC**, tonen in Nederlandse tijd (#202)
-- **Offline te gebruiken** (#215): zonder internet openen, behalve de live NOTAM's; liefst live vóór 5 jan. Je krijgt bericht of het gelukt is
-- **Jouw bugs van 31 dec**: zwevende huizen in het donker (#220) en één AIP-link per veld bij Malden (#218), allebei eerder "opgelost" en toch terug; bruggen in het donker (#196), windparken altijd oranje (#219). En waarom oude bugs terugkomen (#221)
-- **Bug: kleuren van gebieden lijken te veel op elkaar** (#206): je krijgt eerst plaatjes te zien
-- **Terlet hapert nog** (#198) en het scherm na een mislukte missie wordt opgeruimd (#208); de klaring in TRA/TSA-meldingen wordt rechtgezet (#209)
-- **Jouw bugs van 30 dec**: AIP-links die op de verkeerde plek landen, alle links zijn nagelopen (#211), je vlucht is weg na terugkeren uit een ander tabblad (#212), en codes als EHTRA14 staan niet in hoofdletters (#213)
-- **Meldingen korter** (#214): geen kolom met kopjes meer, en geen 'Let op' als er niets aan de hand is; je krijgt eerst plaatjes te zien
-- NOTAM's komen bijna elk uur binnen; soms weigert de FAA een ronde (#205)
-- **RT-toets** (#193): de rest naast de AIP en de syllabus, af vóór 1 feb
-- **Missies voor alle zes toestellen** (#176) en een helikopter die realistisch beweegt (#201)
-- **Zwarte stippellijn weg** (#207): de camera kijkt waar je echt heen gaat; daarna test jij op je telefoon
+Daarna gaan jouw bugs van 30 en 31 dec, de missies voor paraglider en ULV en offline samen live.
 
-## Later, als Nederland af is
-- **Delen van België en Duitsland** (#191, #192): eerst bronnen en regels uitzoeken, dan als eerste Niederrhein. Claude meldt wanneer het zover is
+## Wacht op jou: kiezen (mag later)
+- **De grens van 2 MB** vervangen door drie grenzen die je merkt (voorstel, 1 jan): (1) starten: hooguit 2 MB over de lijn, nu 1,1; (2) bijladen tijdens het vliegen: alleen wat dichtbij ligt, zonder haperen; (3) 30 beelden per seconde op je A55. Ja of nee?
+- **Kassen** [bij dag](https://raw.githack.com/SpaceArchitect/luchtruim3d/c81d4b89fbd667dff96aed3f278761a6f9effa8a/index.html?vlieg=4.25,51.965,12,330) en [bij nacht](https://raw.githack.com/SpaceArchitect/luchtruim3d/c81d4b89fbd667dff96aed3f278761a6f9effa8a/index.html?vlieg=4.25,51.965,22,330) · **kerken** [bij Leeuwarden](https://raw.githack.com/SpaceArchitect/luchtruim3d/c81d4b89fbd667dff96aed3f278761a6f9effa8a/index.html?vlieg=5.78,53.13,12,10). Goed zo?
+- **[Kleuren](https://raw.githack.com/SpaceArchitect/luchtruim3d/f72c39b4c69ac1d519172b7c92502ffa93ab8a08/index.html?palet=b)**, **[korte meldingen](https://raw.githack.com/SpaceArchitect/luchtruim3d/f72c39b4c69ac1d519172b7c92502ffa93ab8a08/index.html?meld=kort)**, **[water en wegen](https://raw.githack.com/SpaceArchitect/luchtruim3d/f72c39b4c69ac1d519172b7c92502ffa93ab8a08/index.html?land=lucht)**, **[wolken](https://raw.githack.com/SpaceArchitect/luchtruim3d/f72c39b4c69ac1d519172b7c92502ffa93ab8a08/index.html?wolken=1)**: per onderdeel ja of nee
+- **[Camera volgt je grondkoers](https://raw.githack.com/SpaceArchitect/luchtruim3d/f0fd9e14d3e8da0d457b830264768b8132981ee4/index.html?missie=terlet)**: op je telefoon, met bochten. Rustig of onrustig?
+- **[Helikopter](https://raw.githack.com/SpaceArchitect/luchtruim3d/11d743047700785cbf2b751437c942e7198e79c3/index.html?heli=stick)** op je telefoon: goed, te traag of te vlug?
+- **Beginbeeld**: [nu](https://raw.githack.com/SpaceArchitect/luchtruim3d/11d743047700785cbf2b751437c942e7198e79c3/index.html) of [hoog en ver weg vaag](https://raw.githack.com/SpaceArchitect/luchtruim3d/11d743047700785cbf2b751437c942e7198e79c3/index.html?kaart=beide) · **Muis** op de computer: [slepen](https://raw.githack.com/SpaceArchitect/luchtruim3d/11d743047700785cbf2b751437c942e7198e79c3/index.html?muis=sleep) of [wijzen](https://raw.githack.com/SpaceArchitect/luchtruim3d/11d743047700785cbf2b751437c942e7198e79c3/index.html?muis=wijs)
 
-## Wacht op jou
-- **Test met leerlingen**: papieren kaart naast de app, bij de workshop tijdens het winteronderhoud
-- Werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
+## Klaar, nog niet live
+- Alle vaste tijden rekenen in UTC, zoals in de AIP (#202). Je ziet geen verschil: geen tijd verandert vandaag
+- Offline te gebruiken, met alle kaarttegels (#215)
+- Jouw bugs van 30 en 31 dec: zwevende huizen, AIP-link per veld, bruggen in het donker, windpark oranje, groene sonde bij een NOTAM, klaring bij de juiste toren
+- Opgeloste bugs kunnen niet meer stil terugkomen: 33 keuzes van jou zijn vastgelegd
+
+## Hierna
+- **AIRAC van 21 januari**: al nagelopen. Alleen de zweefgebieden Hoek van Holland en Valkenburg vervallen
+- AIP-links op de juiste plek (#211), RT-toets af vóór 1 feb (#193), helikoptermissies (#176)
+- Later: delen van België en Duitsland (#191, #192)
+
+## Wacht op anderen of op een moment
+- Test met leerlingen bij de workshop · werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
