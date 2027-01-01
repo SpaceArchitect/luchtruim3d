@@ -4588,12 +4588,13 @@ async def d_melding_leestijd(a):  # UX-ronde 24 dec (A1, A3, B1): na elke '▶ v
     async with a.ongetekend():
         for ronde in range(2):
             await a.ev("()=>{window.__vfr.keys['arrowup']=true}"); t1 = time.time() + 40
-            while time.time() < t1 and not await a.v('v.PAUSED&&!!v.MELDING') and await a.v('v.PLANE.alt') < 1250: await a.frames(2)
+            while time.time() < t1 and not await a.v('!!v.MELDING') and await a.v('v.PLANE.alt') < 1250: await a.frames(2)
             await a.ev("()=>{window.__vfr.keys['arrowup']=false}")
             n, h = await a.v('v.MELDING') or '', await a.v('v.PLANE.alt')
             if ronde: ok('TMZ' not in n, f'zelfde TMZ-melding opnieuw op {h:.0f} ft, na 5 s lezen: {n[:140]}'); break
             ok('TMZ' in n and h < 1200, f'geen TMZ-melding vóór 1200 ft ({h:.0f} ft): {n[:140]}')
-            await a.wait(5000); await a.hit('#btnPause'); await a.wait(1200)  # leest, tikt ▶, en pakt daarna pas weer de knop
+            await a.ev('()=>{const v=window.__vfr,t=v.MELDING;v.MELDING=t;v.PAUSED=true;v.hudTick()}')  # #222: oranje staat nu kort in beeld; wie erop tikt, leest hem stilstaand
+            await a.wait(5000); await a.hit('#btnPause'); await a.ev("()=>{window.__vfr.KORT_M=[]}"); await a.wait(1200)  # leest, tikt ▶, en pakt daarna pas weer de knop
             ok(not await a.v('v.PAUSED'), 'vlucht loopt niet door na ▶')
 EXTRA_DET.append(('melding boven je komt na het lezen niet terug', d_melding_leestijd))
 
@@ -5863,7 +5864,7 @@ async def d_melding_net(a):  # 30 dec (Christian, Malden: 'dit ziet er lelijk ui
     await a.fly('motor')
     r = await a.ev("""async()=>{const v=window.__vfr,uit=[],B=document.getElementById('banner');let n=0;v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;v.PAUSED=true;const L=id=>v.LAYERS.find(q=>q.ident===id),K=[];
       for(const h of v.HG.filter(h=>h.shared.length).slice(0,6))K.push(['terrein '+h.nm,v.hgWarn(h)]);for(const t of new Set(v.HG.map(h=>h.typ))){const h=v.HG.find(q=>q.typ===t);K.push([t+' '+h.nm,v.hgWarn(h)]);}for(const id of ['EHVK','EHAMTMZ','EHP29','EHEH1','EHVKRMZ','EHTRA10A','EHR3'])if(L(id))K.push([id,v.gebiedMeld(L(id),'Over 2 km',{knop:true})]);
-      /* de meldingen die de app zelf maakt: obstakel, NOTAM, opstijgen en missie; via de echte aanleiding */const P=v.PLANE,vang=(nm,f)=>{for(const q of v.LAYERS)v.WARNED.add(q.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);v.NOTICE='';v.PAUSED=false;f();v.hudTick();v.hudTick();if(!v.NOTICE)uit.push(nm+': melding kwam niet');else K.push([nm,v.NOTICE]);v.PAUSED=true;};
+      /* de meldingen die de app zelf maakt: obstakel, NOTAM, opstijgen en missie; via de echte aanleiding */const P=v.PLANE,vang=(nm,f)=>{for(const q of v.LAYERS)v.WARNED.add(q.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);v.NOTICE='';v.PAUSED=false;f();v.hudTick();v.hudTick();const t=v.MELDING;v.MELDING='';if(!t)uit.push(nm+': melding kwam niet');else K.push([nm,t]);v.PAUSED=true;};
       for(const o of [v.OB.find(q=>/Windpark/.test(q.nm)),v.OB.find(q=>/Gerbrandy/.test(q.nm))])vang('obstakel '+o.nm,()=>{for(const q of v.OB)v.WARNED.add('OB'+q.id);v.WARNED.delete('OB'+o.id);Object.assign(P,{x:o.pts[0][0],n:o.pts[0][1]-1.2,alt:250,hdg:0});});
       {const N=v.NOTAM,now=Date.now(),z=u=>new Date(now+u*36e5).toISOString(),[x,n0]=v.proj(5.9,52.3);v.setMode('map');N.on=true;N.st='ok';N.opg=z(0);N.by={};N.list=[{nr:'Z9/26',q:'QWULW',lo:'GND',hi:'3000FT AMSL',loFt:0,hiFt:3000,van:z(-1),tot:z(5),sched:'DAILY 0000-2359',e:'UNMANNED ACFT ACTIVITY WILL TAKE PLACE WI 3KM RADIUS CENTERED ON 521800N 0055400E. PILOTS SHALL KEEP CLEAR OF THE AREA AND CONTACT DUTCH MIL INFO FOR DETAILS.',c:[52.3,5.9],rNM:2,ids:[]}].map(v.ntPlaats);v.notamBuild();v.setMode('fly','motor');v.GOAL=null;v.MISSION=null;v.misTimeOff();v.TIMEMODE='now';v.applyTime();N.vT=0;for(const q of v.OB)v.WARNED.add('OB'+q.id);vang('NOTAM',()=>{v.WARNED.delete('NTZ9/26');Object.assign(P,{x:x-5,n:n0,alt:1500,hdg:90});});}
       for(const [nm0,t] of K)for(const open of [false,true]){const nm=nm0+(open?' (▾ meer open)':'');v.NOTICE='';v.hudTick();v.NOTICE=t;v.hudTick();if(open){const d=B.querySelector('details.mr');if(!d)continue;d.open=true;}await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));n++;const N=B.querySelector('.notice');if(!N){uit.push(nm+': geen melding');continue;}
@@ -6085,7 +6086,7 @@ async def d_notam_vorm(a):  # #188 rest: de vorm uit regel E in plaats van de ci
     # (4) vliegen: op koers van de strook = melding; langs de strook, binnen de oude cirkel = geen
     await a.fly('motor'); await gate_off(a)
     for nm, lo, la, hdg, wil in (('erop af', 5.25, 51.55, 0, True), ('erlangs', 5.20, 51.55, 100, False)):
-        r = await a.ev("""([lo,la,hdg])=>{const v=window.__vfr,P=v.PLANE,[x,n]=v.proj(lo,la);v.SIM_HOLD=true;v.TIMEMODE='now';v.applyTime();v.GOAL=null;v.MISSION=null;v.misTimeOff();v.setWind&&0;v.NOTAM.vT=0;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);for(const q of v.NOTAM.list)v.WARNED.delete('NT'+q.nr);Object.assign(P,{x,n,alt:1200,hdg});v.NOTICE='';v.PAUSED=false;v.hudTick();v.hudTick();return v.NOTICE.replace(/<[^>]+>/g,' ')}""", [lo, la, hdg])
+        r = await a.ev("""([lo,la,hdg])=>{const v=window.__vfr,P=v.PLANE,[x,n]=v.proj(lo,la);v.SIM_HOLD=true;v.TIMEMODE='now';v.applyTime();v.GOAL=null;v.MISSION=null;v.misTimeOff();v.setWind&&0;v.NOTAM.vT=0;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);for(const q of v.NOTAM.list)v.WARNED.delete('NT'+q.nr);Object.assign(P,{x,n,alt:1200,hdg});v.MELDING='';v.PAUSED=false;v.hudTick();v.hudTick();return v.MELDING.replace(/<[^>]+>/g,' ')}""", [lo, la, hdg])
         ok(('NOTAM boxtel' in r) == wil, f'vliegend {nm}: {r[:160]!r}')
 EXTRA_DET.append(('NOTAM in de vorm uit de tekst (#188)', d_notam_vorm))
 
