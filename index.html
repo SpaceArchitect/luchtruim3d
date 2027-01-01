@@ -600,7 +600,7 @@ const LAYERS=DATA.airspace.trim().split('\n').filter(l=>!l.startsWith('R|EHSUP28
   const f=line.split('|');
   const rings=f[11].split(';').map(decode).map(r=>clipBox(r.map(([lo,la])=>proj(lo,la)))).filter(r=>r.length>=3&&Math.abs(area(r))>0.05);
   return {layer:f[0],ident:f[1],name:prettyName(f[2],f[1],f[0]),typ:f[3],cls:f[4],
-    lo:f[7]==='SFC'?0:toFt(+f[5],f[6]),hi:toFt(+f[8],f[9]),
+    lo:toFt(+f[5],f[6])/* #19: '925 ft AGL' (Terlet 2) werd 0: de app zette je al op de grond in dat gebied. AGL ≈ AMSL, dus aan de lage kant; GND staat als 0 in de bron */,hi:toFt(+f[8],f[9]),
     loTxt:fmt(+f[5],f[6],f[7]),hiTxt:fmt(+f[8],f[9],f[10]),rings};
 }).filter(f=>f.rings.length);
 
