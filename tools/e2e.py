@@ -3876,6 +3876,13 @@ async def d_css_snel(a):  # 30 dec: één stijlregel ('.notice.gk:has(…)>*') m
     ok(r['n'] > 10, f"geen :has-regels gevonden: {r}"); ok(r['met'] - r['zonder'] < 2.5 and not r['ster'], f":has()-regels vertragen elk beeldje: {r['met']} ms met, {r['zonder']} ms zonder; {r['ster'][:3]}")
 EXTRA_DET.append(('stijlregels vertragen het beeld niet', d_css_snel))
 
+async def spoor(a):  # browserspoor: geeft een functie die stopt en de gebeurtenissen teruggeeft; 'tdur' = rekentijd van de pagina zelf, zonder wachten op een drukke machine. Alleen Chromium; WebKit geeft een lege lijst
+    if BROWSER.get(a.form): return lambda: asyncio.sleep(0, [])
+    c = await a.ctx.new_cdp_session(a.pg); ev, klaar = [], asyncio.Event(); c.on('Tracing.dataCollected', lambda d: ev.extend(d['value'])); c.on('Tracing.tracingComplete', lambda d: klaar.set())
+    await c.send('Tracing.start', {'traceConfig': {'includedCategories': ['devtools.timeline']}, 'transferMode': 'ReportEvents'})
+    async def stop(): await c.send('Tracing.end'); await asyncio.wait_for(klaar.wait(), 60); await c.detach(); return ev
+    return stop
+
 async def d_nl_density(a):  # #52 (4 dec): heel NL. Labelbudget, geen overlap en geen haperen ook waar het landelijk het drukst is (tegels geladen)
     js = '''(fly)=>{const v=window.__vfr,W=innerWidth,H=innerHeight,R=[];let ne=0;for(const L of v.labels){if(L.el.style.display!=='block')continue;const r=L.el.getBoundingClientRect();if(r.right<0||r.left>W||r.bottom<0||r.top>H)continue;R.push([r,L.el.textContent.slice(0,24)]);if(!(L.isAir||L.isGoal||L.isPin||L.isProbe))ne+=r.width*r.height;}
       const ov=[];for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const [a,x]=R[i],[b,y]=R[j],w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>4&&h>4)ov.push(x+' / '+y);}
@@ -3900,9 +3907,15 @@ async def d_nl_density(a):  # #52 (4 dec): heel NL. Labelbudget, geen overlap en
         if r['ne'] > .11: bad.append(f'vlieg {nm}: overige labels {r["ne"]:.0%}')
         bad += [f'vlieg {nm}: overlap {o}' for o in r['ov']]
         await a.ev('()=>{const v=window.__vfr;v.placeLabels();}'); await a.frames(4)
-        await a.ev('()=>{const T=window.__TW;T.F=[];T.on=true;const v=window.__vfr;v.NOTICE="";v.PAUSED=false}'); await a.wait(4000)
-        f = await a.ev('()=>{const T=window.__TW;T.on=false;const F=T.F.slice().sort((x,y)=>x-y);return {med:F[F.length>>1]||0,max:F[F.length-1]||0,n:F.length}}')
-        if f['max'] > max(40, 4 * f['med']): bad.append(f"vlieg {nm}: frame {f['max']:.0f} ms (mediaan {f['med']:.1f}, {f['n']} frames)")
+        async def stuk():
+            ev = await spoor(a)
+            await a.ev('()=>{const T=window.__TW;T.F=[];T.on=true;const v=window.__vfr;v.NOTICE="";v.PAUSED=false}'); await a.wait(4000)
+            f = await a.ev('()=>{const T=window.__TW;T.on=false;window.__vfr.PAUSED=true;const F=T.F.slice().sort((x,y)=>x-y);return {med:F[F.length>>1]||0,max:F[F.length-1]||0,n:F.length}}')
+            f['cpu'] = max([e.get('tdur', 0) / 1000 for e in await ev() if e['name'] == 'FireAnimationFrame'] or [0]); return f
+        f = await stuk(); gr = max(40, 4 * f['med'])
+        if f['max'] > gr and f['cpu'] <= gr:  # 1 jan (testpoort PR 325, 64 ms bij Groningen; thuis tien keer niet te vinden): op een volle testmachine ligt de pagina soms even stil zonder zelf te rekenen. Eigen rekenwerk boven de grens = meteen fout; anders hetzelfde stuk nog eens: een echte hapering komt terug (zoals d_smooth_flight)
+            await a.ev('([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);Object.assign(v.PLANE,{x,n,alt:1500,hdg:45});v.chase(0,true);v.hudTick();v.placeLabels()}', [lo, la]); await a.frames(4); f = await stuk(); gr = max(40, 4 * f['med'])
+        if max(f['max'], f['cpu']) > gr: bad.append(f"vlieg {nm}: frame {f['max']:.0f} ms (eigen rekenwerk {f['cpu']:.0f} ms, mediaan {f['med']:.1f}, {f['n']} frames)")
         await a.ev('()=>{window.__vfr.PAUSED=true}')
     ok(not bad, f'heel NL te druk, overlap of haperen: {bad[:6]}')
 
