@@ -153,6 +153,7 @@ async def new_app(p, b, form, url):
     kw['device_scale_factor'] = 1
     ctx = await b.new_context(**kw)
     await ctx.add_init_script("try{localStorage.setItem('l3d_keys_seen','1')}catch(e){}")  # sneltoetskaart alleen in d_keycard
+    await ctx.add_init_script("try{if(!sessionStorage.vt_houd)sessionStorage.removeItem('l3d_vlucht')}catch(e){}")  # #212: opnieuw laden is in een test een nieuw bezoek, zonder bewaarde vlucht; d_vlucht_terug* zet vt_houd
     # 22 dec: NOTAMs staan standaard aan; de echte lijst wisselt per uur → in de suite een verse lege lijst (elke andere uitslag zou van de dag afhangen). d_notam_* zetten hun eigen lijst op de pagina (gaat vóór).
     async def _nms(rt): await rt.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'opgehaald': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'notams': []}))
     await ctx.route('**/data/nms/**', _nms)
@@ -7640,6 +7641,64 @@ async def d_og_image(a):  # #58 (4 dec): het linkvoorbeeld (og:image) bestaat, i
     kb = os.path.getsize(p) / 1024; ok(kb < 150, f'og.png te zwaar: {kb:.0f} kB')
     w, h = __import__('struct').unpack('>II', open(p, 'rb').read()[16:24]); ok((w, h) == (1200, 630), f'og.png is {w}x{h}, verwacht 1200x630')
 EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
+
+# ---------- #212: vlucht terug na herladen ----------
+VT_STAND = '()=>{const o=window.__vfr.vlucht.lees();delete o.t;return o}'
+async def vt_herlaad(a):  # het tabblad gaat naar de achtergrond, de telefoon ruimt het op, je komt terug
+    vlucht = await a.ev("()=>{sessionStorage.removeItem('l3d_vlucht');Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));return sessionStorage.getItem('l3d_vlucht')}")
+    await a.pg.reload(); await a.pg.wait_for_function('()=>!!window.__vfr', timeout=60000)
+    try: await a.pg.wait_for_function("()=>{const G=window.__vfr.GATE;return !G||!G.work&&!G.on}", timeout=90000)  # 1 jan (testpoort p7): settle geeft het na 20 s stil op; op een trage runner duurt het laadscherm na herladen langer
+    except Exception: ok(False, 'laadscherm blijft na herladen langer dan 90 s staan')
+    await a.frames(3); return vlucht
+def vt_verschil(x, y, pad=''):
+    if isinstance(x, dict) and isinstance(y, dict): return [d for k in {**x, **y} for d in vt_verschil(x.get(k), y.get(k), f'{pad}.{k}')]
+    if isinstance(x, (int, float)) and isinstance(y, (int, float)) and abs(x - y) < 1e-6: return []
+    return [] if x == y else [f'{pad}: {str(x)[:90]} -> {str(y)[:90]}']
+
+async def d_vlucht_terug(a):  # #212 (Christian 30 dec: AIP-link geopend, na 1 minuut terug, vlucht weg): elk toestel, vrij en in missie. De hele stand komt terug, op pauze, en de vlucht gaat daarna door
+    await a.ev("()=>sessionStorage.setItem('vt_houd','1')"); TOE = ['glider', 'motor', 'balloon', 'para', 'ulv', 'heli']; k = ['desk', 'p7', 'p7l', 'se'].index(a.form)
+    for i, ac in enumerate(TOE):  # per schermvorm drie toestellen; samen elk toestel vrij én in missie
+        if (i + k) % 2: continue
+        vrij = k >= 2
+        await a.ev("()=>sessionStorage.removeItem('l3d_vlucht')")
+        if await a.v('v.CHOSEN||!document.body.classList.contains("welcome")'): await a.hit('#btnHome')
+        await a.ev('r=>window.__vfr.setRelax(r)', vrij); await a.hit(f'#modal [data-ac={ac}]'); await a.pg.wait_for_function("()=>!/wordt gemaakt/.test(window.__vfr.NOTICE)", timeout=120000); await a.settle(); await a.frames(2); wat = f'{ac} {"vrij" if vrij else "missie"}'
+        ok(await a.v('v.TOESTEL') == ac and await a.v('v.MODE') == 'fly', f'opzet {wat}'); ok(vrij or ac == 'heli' or await a.v('!!v.MISSION'), f'opzet {wat}: geen missie')
+        await a.hit('#btnPause'); await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.PLANE.alt+=40;v.PLANE.hdg=(v.PLANE.hdg+7)%360;v.CLR.add('EHEH');v.CLRF.EHEH='131.005';v.REFUSED.add('EHDP');v.WARNED.add('EHEH')}"); await a.frames(8)
+        voor = await a.ev(VT_STAND); ok(await vt_herlaad(a), f'{wat}: niets bewaard bij weggaan'); na = await a.ev(VT_STAND)
+        st = [await a.v('v.MODE'), await a.visible('#modal'), await a.visible('#loadScr:not(.off)')]; ok(st == ['fly', False, False], f'{wat}: niet terug in de vlucht (modus, startscherm, laadscherm): {st}'); ok(await a.v('v.PAUSED'), f'{wat}: vliegt meteen door')
+        stil = voor['w']['PAUSED']  # een waarschuwing vlak bij de start zette hem al op pauze: dan blijft die melding staan
+        for o in (voor, na):  # wat hoort te verschillen: hij stond niet op pauze, en de camera- en labelstand telt per beeld
+            for q in ('PAUSED', 'NOTICE', 'MDIST', 'MLAST'): o['w'].pop(q)
+            o.pop('toon'); o['c'].pop('SEEN')
+        d = vt_verschil(voor, na); ok(not d, f'{wat}: stand anders na herladen: {d[:5]}')
+        tekst = await a.pg.inner_text('#banner'); ok(vrij or ('op pauze' in tekst if not stil else bool(tekst.strip())), f'{wat}: melding ontbreekt (stond al op pauze: {stil}): {tekst[:120]}')
+        if not vrij and ac in ('glider', 'motor'): await a.shot('vlucht_terug')
+        p0 = await a.v('[v.PLANE.x,v.PLANE.n]'); await a.hit('#btnPause'); await a.wait(900); await a.frames(4); p1 = await a.v('[v.PLANE.x,v.PLANE.n,v.PAUSED]')
+        ok(math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > .005, f'{wat}: vliegt niet verder na de startknop: {p0} {p1}')
+    await a.no_errs('vlucht terug')
+EXTRA_DET.append(('vlucht terug na herladen: elk toestel', d_vlucht_terug))
+
+async def d_vlucht_terug_rand(a):  # #212: randgevallen. Radio halverwege, kaart, startscherm, kapotte of oude stand, weg tijdens het terugzetten, adres met ?missie=
+    await a.ev("()=>sessionStorage.setItem('vt_houd','1')"); await a.fly('motor'); await a.hit('#btnPause'); await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.NOTICE='';v.PAUSED=true;v.rtClick('open:EHEH');v.hudTick()}"); await a.frames(2)
+    n0 = await a.v('v.NOTICE'); ok('data-rt="pick:0"' in n0, f'opzet: geen radiogesprek: {n0[:80]}'); await vt_herlaad(a); ok(await a.v('v.NOTICE') == n0, 'radiogesprek niet terug')
+    await a.hit('#banner [data-rt="pick:0"]'); await a.frames(2); ok(await a.v('v.NOTICE') != n0 and await a.visible('#banner'), 'antwoord in het teruggezette gesprek doet niets')
+    await a.ev("()=>{const v=window.__vfr;v.rtClick('close')}"); m0 = await a.v('v.MISSION&&v.MISSION.id'); pl = await a.v('[v.PLANE.x,v.PLANE.n,v.PLANE.alt]')
+    await a.hit('#btnMode'); await a.frames(2); ok(await a.v('v.MODE') == 'map', 'opzet kaart'); await vt_herlaad(a)  # op de kaart, met een vlucht op pauze
+    ok(await a.v('v.MODE') == 'map' and await a.visible('#info') and not await a.visible('#modal'), 'kaart met sonde niet terug'); await a.ev('()=>window.__vfr.SIM_HOLD=true'); await a.hit('#btnMode'); await a.frames(3)
+    ok(await a.v('v.MODE') == 'fly' and await a.v('v.MISSION&&v.MISSION.id') == m0 and not vt_verschil(dict(enumerate(pl)), dict(enumerate(await a.v('[v.PLANE.x,v.PLANE.n,v.PLANE.alt]')))), 'vlucht na de kaart niet dezelfde')
+    await a.ev("()=>Object.defineProperty(document,'hidden',{get:()=>true,configurable:true})"); goed = await a.ev("()=>{document.dispatchEvent(new Event('visibilitychange'));return sessionStorage.getItem('l3d_vlucht')}"); ok(goed, 'opzet: niets bewaard')
+    async def met(tekst, naam, start=True):  # laad met deze bewaarde stand, zonder dat weggaan hem overschrijft
+        await a.pg.goto('about:blank'); await a.ctx.add_init_script(f"if(location.search&&!sessionStorage.vt_{naam}){{sessionStorage.vt_{naam}=1;sessionStorage.setItem('l3d_vlucht',{json.dumps(tekst)})}}")
+        await a.pg.goto(base); await a.pg.wait_for_function('()=>!!window.__vfr', timeout=60000); await a.settle(); await a.frames(3)
+        ok(await a.visible('#modal') == start, f'{naam}: {"geen startscherm" if start else "vlucht niet terug"}')
+    base = a.pg.url; o = json.loads(goed); fout = lambda **k: json.dumps({**o, **k})
+    await met(goed, 'goed', False)
+    await met('{kapot', 'kapot'); await met(fout(t=o['t'] - 13 * 3600e3), 'oud'); await met(fout(airac='01-2000'), 'airac'); await met(fout(keer=2), 'vastgelopen'); await met(fout(mis={'id': 'bestaatniet'}), 'missieweg')
+    await a.fly('glider'); ok(await a.v('v.MODE') == 'fly' and await a.v('!!v.MISSION'), 'na een mislukte terugkeer start geen gewone missie')
+    await a.hit('#btnHome'); await a.frames(2); ok(not await vt_herlaad(a) and await a.visible('#modal'), 'op het startscherm komt een oude vlucht terug')
+    await a.no_errs('vlucht terug rand')
+EXTRA_DET.append(('vlucht terug na herladen: randgevallen', d_vlucht_terug_rand))
 
 d_refuse_turn.limiet = 540  # vliegt echt (sim-tijd): ±295 s op CI, te dicht op 360
 LOGIC_ONLY = {d_missions_flown, d_missions_flown_glider, d_missions_flown_balloon, d_generator, d_stars, d_stars_reachable, d_day_variety, d_corridor}  # vormonafhankelijk en zwaar (±15 min per vorm)
