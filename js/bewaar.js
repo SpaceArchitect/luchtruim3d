@@ -14,7 +14,7 @@ const misIn=m=>!m?null:MISSIONS.includes(m)?{id:m.id}:{los:m},misUit=o=>{if(!o)r
 export function maakBewaar(app,V){
 const {PLANE,PROBE,LAYERS,setMode,setRelax,setTempo,applyTime,chase,hudTick,newTask,gatePrep,showProbe,$}=app,laag=id=>{const f=LAYERS.find(q=>q.ident===id);if(!f)throw Error('gebied bestaat niet meer');return f;};
 let BEZIG=null;/* de bewaarde vlucht, zolang hij nog teruggezet wordt: ga je intussen weer weg, dan blijft hij staan */
-const P0=['x','n','alt','hdg','bank','pitch','vs','heat'];
+const P0=['x','n','alt','hdg','bank','pitch','vs','heat','u','trk','coll'];
 function lees(){const o={v:1,t:Date.now(),airac:app.AIRAC.nr,url:location.search,mode:app.MODE,ac:app.TOESTEL,relax:app.RELAX,ti:app.TI,wind:WIND,wacht:app.NOTICE===V.WACHT,
     plane:Object.fromEntries(P0.map(k=>[k,PLANE[k]])),probe:{x:PROBE.x,n:PROBE.n,name:PROBE.name,user:!!PROBE.user},tijd:{m:app.TIMEMODE,c:app.CUSTOM,t:app.MIS_T,t0:app.MIS_T0,k:app.klokStand()},
     mis:misIn(app.MISSION),dag:app.LAST_DAY&&{m:misIn(app.LAST_DAY.m),n:app.LAST_DAY.n},near:app.MNEAR&&{...app.MNEAR,f:app.MNEAR.f.ident},rt:V.RT&&{...V.RT,f:V.RT.f.ident},toon:LAYERS.filter(f=>f.forceShow).map(f=>f.ident),w:{},c:{}};

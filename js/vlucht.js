@@ -33,11 +33,19 @@ export function stuurStap(P,soort,turn,dt){const ac=AC[soort];let kt=ac.kt;
   if(soort==='balloon'){const w=windAt(P.alt);P.hdg+=(((w.from+180)%360-P.hdg+540)%360-180)*Math.min(1,dt*1.5);P.hdg=(P.hdg+360)%360;kt=w.kt;}
   else P.hdg=(P.hdg+turn*ac.turn*dt+360)%360;
   P.bank+=(turn*.5-P.bank)*Math.min(1,dt*4);return kt;}
+/* #201: helikopter. P.u = snelheid door de lucht (kt), P.trk = kant waar hij heen gaat, P.vs = stijgen of dalen (−1…1). Vereenvoudigd vlieggevoel, geen AIP-gegeven en geen les in helikoptervliegen.
+   stick 1 = neus omlaag: sneller; −1 = neus omhoog: afremmen tot hij stilhangt. Laat je los, dan houdt hij zijn snelheid. Stilhangend draait hij om zijn as; in vaart helt hij en schuift hij eerst nog even door. */
+export const HELI={neus:.24,versn:24,uitloop:1.8,hendel:1.6};
+export function heliStap(P,turn,stick,coll,dt){const max=AC.motor.kt,f=P.u/max,st=stick>0&&f>=1||stick<0&&P.u<=0?stick*.25:stick;
+  P.pitch+=(-st*HELI.neus-P.pitch)*Math.min(1,dt*3.5);P.u=Math.max(0,Math.min(max,P.u-P.pitch/HELI.neus*HELI.versn*dt));if(!stick&&P.u<3)P.u=0;
+  P.hdg=(P.hdg+turn*AC.motor.turn*dt+360)%360;P.bank+=(turn*.5*Math.min(1,f*1.6)-P.bank)*Math.min(1,dt*4);
+  const d=((P.hdg-P.trk+540)%360)-180;P.trk=P.u<1?P.hdg:(P.trk+d*Math.min(1,dt*HELI.uitloop)+360)%360;
+  P.vs+=(coll-P.vs)*Math.min(1,dt*HELI.hendel);if(!coll&&Math.abs(P.vs)<.01)P.vs=0;return P.u;}
 export function neusStap(P,soort,climb,dt){P.pitch+=((soort==='balloon'?0:climb*.32)-P.pitch)*Math.min(1,dt*4);}
 /* hoogte tussen de grond (gft) en top; geeft de werkelijke stijgsnelheid in ft/min vliegtijd (Christian 25 nov: vario = werkelijk, niet de vaste maximumwaarde) */
 export function hoogteStap(P,soort,climb,T,dt,gft,top){const a0=P.alt;P.alt=Math.max(gft,Math.min(top,P.alt+(soort==='balloon'?balLag(P,climb,T*dt):climb*AC[soort].fpm/60*T*dt)));if(soort==='balloon'&&P.alt<=gft&&P.vs<0)P.vs=P.heat=0;return dt>0?(P.alt-a0)/(T*dt)*60:0;}
 /* nieuwe plaats [x,n] in km, met wind over de grond (#44) */
-export function plaatsStap(P,soort,kt,T,dt){let sp=kt*1.852/3600*T,h=P.hdg*Math.PI/180;if(kt&&soort!=='balloon'&&WIND){const g=grondkoers(soort,P.hdg,kt,P.alt);sp=g.gs*1.852/3600*T;h=g.trk*Math.PI/180;}
+export function plaatsStap(P,soort,kt,T,dt,koers=P.hdg){let sp=kt*1.852/3600*T,h=koers*Math.PI/180;if(kt&&soort!=='balloon'&&WIND){const g=grondkoers(soort,koers,kt,P.alt);sp=g.gs*1.852/3600*T;h=g.trk*Math.PI/180;}
   return [P.x+Math.sin(h)*sp*dt,P.n+Math.cos(h)*sp*dt];}
 export function driftStep(x,n,a,ds){const to=(windAt(a).from+180)*Math.PI/180;return [x+Math.sin(to)*ds,n+Math.cos(to)*ds];}
 /* #49a (4 dec, OPDRACHT-21nov blok 6): ballon-traagheid. Branden verwarmt de envelop (heat), de stijgsnelheid (vs) volgt de warmte: twee trappen van BAL_TAU s

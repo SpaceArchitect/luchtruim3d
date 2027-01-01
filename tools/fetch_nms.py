@@ -22,8 +22,9 @@ def call(url, data=None, headers=None, tries=4):
             print('fout', type(e).__name__); time.sleep(30)
     return 0, b''
 
-def token(tries=3, wacht=190):
-    """#189: op 21 en 28 dec gaf de server een paar keer HTTP 403 met een webpagina, een uur later weer 200. Dus niet meteen opgeven (limiet: 1 vraag per 3 minuten)."""
+def token(tries=1, wacht=190):
+    """#189: op 21 en 28 dec gaf de server een paar keer HTTP 403 met een webpagina, een uur later weer 200. Dus niet meteen opgeven (limiet: 1 vraag per 3 minuten).
+    #205: op dezelfde machine hielp opnieuw proberen in geen van de 6 mislukte rondes (29 dec t/m 1 jan). Nu één poging; data-nms start zelf een nieuwe machine."""
     if not (ID and SECRET): sys.exit('secrets NMS_CLIENT_ID/NMS_CLIENT_SECRET ontbreken')
     auth = base64.b64encode(f'{ID}:{SECRET}'.encode()).decode()
     for k in range(tries):

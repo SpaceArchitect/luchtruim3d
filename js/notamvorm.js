@@ -25,6 +25,14 @@ export function ntLees(e){const T=String(e||'').toUpperCase().replace(/\s+/g,' '
   const out=[];let r=[];for(let i=0;i<P.length;i++){if(r.length&&!/^[\s,;-]*(?:(?:BACK )?TO)?\s*$/.test(tus[i-1]))return null;if(r.length>2&&zelfde(P[i],r[0])){if(kruist(r))return null;out.push({s:'v',p:r});r=[];}else if(!r.length||!zelfde(P[i],r[r.length-1]))r.push(P[i]);}
   return out.length&&!r.length?out:null;}
 
+/* #46/#105: tijdelijke hoge obstakels (QOB: kranen, windparken). De hoogte en de plek staan alleen in de tekst. Zelfde grens als ENR 5.4: vanaf 328 ft (100 m) boven de grond; lager, of zonder hoogte in de tekst (boorplatforms op zee) = null.
+   Meer punten ('BTN … AND …', een windpark) = een cirkel om alle punten heen: eerder te groot dan te klein. Zonder leesbare plek blijft de cirkel uit de Q-regel. */
+export const ntOb=q=>/^QOB(?!TT|XX|CN|CC)..$/.test(q||'');
+export function ntObst(n){const T=String(n.e||'').toUpperCase().replace(/\s+/g,' '),A=[...T.matchAll(/\b(\d{2,4})\s?FT AMSL\b/g)].map(m=>+m[1]),G=[...T.matchAll(/\bHEIGHT (\d{1,4})\s?(FT|M)\b/g)].map(m=>m[2]==='M'?m[1]*3.281:+m[1]);
+  if(!A.length)return null;const top=Math.max(...A);if((G.length?Math.max(...G):top)<328)return null;
+  const P=[...T.matchAll(CO)].map(m=>[gr(m[2],3),gr(m[1],2)]),o={ob:true,lo:'GND',hi:top+' ft AMSL',loFt:0,hiFt:top};if(!P.length||P.some(([o,a])=>!(o>1&&o<10&&a>49&&a<57)))return o;
+  const X=P.map(p=>proj(...p)),mid=k=>P.reduce((s,p)=>s+p[k],0)/P.length,c=[mid(1),mid(0)],[cx,cn]=proj(c[1],c[0]);return {...o,c,rNM:Math.max(.1,...X.map(p=>Math.hypot(p[0]-cx,p[1]-cn)/1.852))};}
+
 /* afstand in km tot de rand van de NOTAM: negatief of 0 = erin. Voor sonde, route, doorsnede en melding, zodat die altijd hetzelfde zeggen als het beeld */
 export function ntRand(m,x,n){let d=Infinity;const q=[x,n];for(const v of m.vorm||[]){let a=Infinity;
     if(v.s==='c')a=Math.hypot(v.p[0][0]-x,v.p[0][1]-n)-v.w;

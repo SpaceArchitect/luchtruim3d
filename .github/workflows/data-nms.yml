@@ -2,11 +2,13 @@ name: data-nms
 # #105 (Christian 8 dec): NOTAMs rond NL via de NMS-API → branch data/nms. Eén token + één vraag per run (limiet 1 request / 3 min). Raakt main/live niet. Nooit sleutels in de uitvoer.
 # #189 (Christian 28 dec): GitHub voert maar 3 tot 5 van de 24 geplande rondes per dag uit. Daarom start 'wachter' (zelfde aanpak als in data-aup) elke 55 minuten zelf een ronde
 # en na 5,5 uur zijn eigen opvolger; de planning is alleen nog de reserve die de ketting weer op gang brengt. Er draait er altijd maar één. Stoppen: deze workflow uitzetten in Actions.
+# #205 (30 dec): binnen een ronde lukken alle pogingen of geen (HTTP 403), het ligt dus aan de machine. Een mislukte ronde start na 5 minuten een nieuwe, op een andere machine, hooguit 4 keer.
 on:
   schedule: [{cron: '23,53 * * * *'}]
   workflow_dispatch:
     inputs:
       keten: {description: 'ja = ook de wachter starten (elk uur ophalen)', required: false, default: 'nee'}
+      poging: {description: 'hoeveelste nieuwe poging na een mislukte ronde (vult zichzelf in)', required: false, default: '0'}
 permissions:
   contents: read
 jobs:
@@ -61,3 +63,15 @@ jobs:
         if: always()
         env: {GH_TOKEN: '${{ github.token }}'}
         run: git checkout -q "$GITHUB_SHA" 2>/dev/null; python3 tools/nms_vers.py /tmp/app.json --meld
+  opnieuw:
+    needs: fetch
+    if: failure() && fromJSON(inputs.poging || '0') < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {actions: write}
+    steps:
+      - name: Na 5 minuten een nieuwe ronde op een andere machine
+        env: {GH_TOKEN: '${{ github.token }}', POGING: "${{ inputs.poging || '0' }}"}
+        run: |
+          sleep 300
+          for p in 1 2 3; do gh workflow run data-nms.yml -R "$GITHUB_REPOSITORY" --ref main -f poging=$((POGING + 1)) && { echo "poging $((POGING + 1)) gestart"; break; }; sleep 60; done
