@@ -6957,20 +6957,24 @@ async def d_kassen(a):  # #107 (1 jan): kassen uit OpenStreetMap, hét herkennin
 EXTRA_DET.append(('kassen op hun plek (#107)', d_kassen))
 
 async def d_kerken(a):  # #107 (1 jan): kerken uit OpenStreetMap. Klassen: (1) gespiegeld of gedraaid (de toren staat dan naast de kerk); (2) een verzonnen toren waar OSM er geen kent; (3) dubbel op een plek met een eigen model of obstakel;
-    # (4) nieuwe GPU-objecten of een leeg beeld als je verder vliegt; (5) uit met de herkenningspunten.
+    # (4) nieuwe GPU-objecten of een leeg beeld als je verder vliegt; (5) uit met de herkenningspunten; (6) een toren als een naald, en een losse toren zonder kerk ontbreekt (Christian 1 jan: 'torens te spits, ik mis de Oldehove').
     await a.fly('motor')
     r = await a.ev("""async()=>{const v=window.__vfr,K=v.KERK,G=await import('app/geo'),uit={n:K.list.length,t:K.list.filter(k=>k.t).length},beeld=()=>new Promise(q=>requestAnimationFrame(q)),M=K.S.instanceMatrix.array,T=K.T.instanceMatrix.array;
-      const L=(await (await fetch('data/kerken.txt')).text()).split('\\n').filter(l=>l&&l[0]!=='#');uit.data=[L.length,L.filter(l=>l.split(',').length===9).length];uit.ver=K.list.filter(k=>k.t&&Math.hypot(k.t.x-k.x,k.t.n-k.n)>.09).length;
+      const L=(await (await fetch('data/kerken.txt')).text()).split('\\n').filter(l=>l&&l[0]!=='#');uit.data=[L.length,L.filter(l=>l.split(',').length===10).length];uit.ver=K.list.filter(k=>k.t&&Math.hypot(k.t.x-k.x,k.t.n-k.n)>.09).length;
       v.SIM_HOLD=true;v.PAUSED=true;v.GOAL=null;const naar=async(lo,la)=>{const [x,n]=G.proj(lo,la);Object.assign(v.PLANE,{x,n,alt:1000,hdg:0,bank:0,pitch:0});v.chase(0,true);for(let i=0;i<6;i++)await beeld()};
       await naar(5.33,51.59);await naar(5.6,51.7);/* alleen de kerken zelf; nieuwe tegels horen bij het landschap (d_no_new_gpu) */const M0=K.S.instanceMatrix;uit.gpu0=[K.grp.children.length,K.S.geometry.uuid,K.T.geometry.uuid,K.S.instanceMatrix.array.length,K.S.instanceMatrix===M0];uit.plek=[];
       for(const c of [[5.8,53.13],[5.8,51.95],[6.57,53.1]]){await naar(...c);let langs=0,dwars=0,fout=0;for(let i=0;i<K.S.count;i++){const x=M[i*16+12],n=-M[i*16+14],k=K.list.find(q=>Math.abs(q.x-x)<1e-4&&Math.abs(q.n-n)<1e-4);if(!k){fout++;continue}if(!k.t||k.l<k.b*1.3)continue;
           /* de lange as zoals hij op het scherm komt: eerste kolom van de matrix */const e=Math.hypot(M[i*16],M[i*16+2]),ax=M[i*16]/e,an=-M[i*16+2]/e,dx=k.t.x-k.x,dn=k.t.n-k.n;if(Math.abs(dx*ax+dn*an)>Math.abs(dx*an-dn*ax))langs++;else dwars++}
         uit.plek.push({n:K.S.count,t:K.T.count,langs,dwars,fout,dub:[...Array(K.S.count)].filter((_,i)=>v.LMK.own.some(o=>Math.hypot(o[0]-M[i*16+12],o[1]+M[i*16+14])<.15)).length})}
-      uit.gpu1=[K.grp.children.length,K.S.geometry.uuid,K.T.geometry.uuid,K.S.instanceMatrix.array.length,K.S.instanceMatrix===M0];uit.vol=K.S.count<=K.CAP;return uit}""")
+      uit.gpu1=[K.grp.children.length,K.S.geometry.uuid,K.T.geometry.uuid,K.S.instanceMatrix.array.length,K.S.instanceMatrix===M0];uit.vol=K.S.count<=K.CAP;
+      /* (6) het tentdak: laagste en hoogste punt van de deelvorm 0, als deel van de toren; de Oldehove: los, plat, 39 m, en echt in beeld */
+      const P=K.T.geometry.attributes.position,A=K.T.geometry.attributes.aDeel;let lo=9,hi=-9;for(let i=0;i<P.count;i++)if(A.getX(i)===0){lo=Math.min(lo,P.getY(i));hi=Math.max(hi,P.getY(i))}uit.spits=hi-lo;
+      const [ox,on]=G.proj(5.78971,53.20298),o=K.list.find(k=>k.t&&Math.hypot(k.t.x-ox,k.t.n-on)<.03);await naar(5.79,53.19);const TT=K.T.instanceMatrix.array;uit.olde=o?[o.l,Math.round(o.t.h*1e3),o.t.d,[...Array(K.T.count)].some((_,i)=>Math.hypot(TT[i*16+12]-ox,-TT[i*16+14]-on)<.03)]:null;uit.los=K.list.filter(k=>!k.l).length;return uit}""")
     ok(r['n'] > 1500 and r['data'] == [r['n'], r['t']] and r['t'] > 300, f'kerken of torens kwijt of verzonnen: {r}'); ok(r['ver'] < r['t'] * .02, f"torens te ver van hun kerk: {r['ver']} van {r['t']}")
     for p in r['plek']: ok(p['n'] > 20 and p['t'] > 3 and not p['fout'] and not p['dub'], f'kerken in beeld: {p}')
     lan, dw = sum(p['langs'] for p in r['plek']), sum(p['dwars'] for p in r['plek']); ok(lan > dw * 2, f'kerken gedraaid of gespiegeld: toren {lan}x in het verlengde, {dw}x dwars')
     ok(r['gpu1'] == r['gpu0'], f"nieuw GPU-werk tijdens het vliegen: {r['gpu0']} -> {r['gpu1']}")
+    ok(r['spits'] <= .26, f"de spits is {r['spits']:.0%} van de toren: een naald"); ok(r['olde'] == [0, 39, 2, True] and r['los'] >= 30, f"losse torens: Oldehove {r['olde']}, {r['los']} torens")
 EXTRA_DET.append(('kerken op hun plek (#107)', d_kerken))
 
 async def d_vlieg_link(a):  # 1 jan (Christian: 'ik zie geen previewlink'): ?vlieg=lon,lat,uur,koers start meteen op die plek. Klassen: (1) verkeerde plek of tijd; (2) onzin in het adres breekt de start; (3) nog een missie of keuzescherm ervoor.
