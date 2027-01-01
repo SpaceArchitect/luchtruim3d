@@ -6234,10 +6234,10 @@ async def d_nacht_landschap(a):  # #196 (Christian 31 dec: bruggen lelijk in het
     for nm, lo, la, alt, hdg in (('Waalbrug', 5.853, 51.842, 350, 20), ('Erasmusbrug', 4.487, 51.898, 500, 0), ('Zaltbommel', 5.262, 51.80, 400, 10)):
         r = await a.ev("""async([lo,la,alt,hdg])=>{"""+NACHT_PX+"""await ga(lo,la,alt,hdg);v.setRelax(true);v.hudTick();await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));Object.assign(P,{alt,hdg});v.chase(0,true);
           const o={},mat=[];v.scene.traverse(q=>{for(const m of [q.material].flat())if(m&&m.transparent&&v.TERR_MATS.has(m)&&!mat.includes(q.type+' #'+m.color?.getHexString()+' '+(q.parent.name||'')))mat.push(q.type+' #'+m.color?.getHexString()+' '+(q.parent.name||''))});o.mat=mat;
-          zon(11);const d=beeld();zon(21);for(const m of [...H.steden,H.sterren])m.visible=false;const n=beeld();let k=0,licht=0,w=null;for(let i=0;i<d.length;i+=4){const a=L(d,i),b=L(n,i);if(b<70&&a<70)continue;k++;if(b>.62*a+12){licht++;w=w||[i/4%W(),i/4/W()|0,d.slice(i,i+3).join(),n.slice(i,i+3).join()]}}
+          zon(11);const d=beeld();zon(21);for(const m of [...H.steden,H.sterren])m.visible=false;const n=beeld();let k=0,licht=0,w=null;o.gat=0;for(let i=3;i<n.length;i+=4)if(n[i]<250||d[i]<250)o.gat++;/* doorzichtig canvas = de lichte pagina schijnt erdoor */for(let i=0;i<d.length;i+=4){const a=L(d,i),b=L(n,i);if(b<70&&a<70)continue;k++;if(b>.62*a+12){licht++;w=w||[i/4%W(),i/4/W()|0,d.slice(i,i+3).join(),n.slice(i,i+3).join()]}}
           o.k=k;o.licht=licht;o.w=w;for(const m of H.steden)m.visible=true;v.setRelax(false);zon(11);v.SIM_HOLD=false;return o}""", [lo, la, alt, hdg])
         ok(r['k'] > 2000, f'meting ongeldig bij {nm}: {r}')
-        if r['licht'] > 3 or r['mat']: uit.append((nm, r))
+        if r['licht'] > 3 or r['mat'] or r['gat']: uit.append((nm, r))
     ok(not uit, f"landschap 's nachts zo licht als overdag: {uit}")
 EXTRA_DET.append(("landschap 's nachts nergens daglichtwit (#196)", d_nacht_landschap))
 
@@ -6945,26 +6945,36 @@ async def d_kassen(a):  # #107 (1 jan): kassen uit OpenStreetMap, hét herkennin
       const g=bij(4.22,51.99,5).sort((p,q)=>opp(q)-opp(p))[0],c=G.labelPoint?G.labelPoint(g):null,m=c&&G.insideRing(c,g)?c:[(g[0][0]+g[1][0]+g[2][0])/3,(g[0][1]+g[1][1]+g[2][1])/3];uit.erin=G.insideRing(m,g);
       v.SIM_HOLD=true;v.PAUSED=true;v.GOAL=null;Object.assign(v.PLANE,{x:m[0],n:m[1]-2,alt:1500,hdg:0,bank:0,pitch:0});v.chase(0,true);for(let i=0;i<40;i++){v.forestTick();v.fgTick();await new Promise(q=>requestAnimationFrame(q))}
       const lees=F=>{const b=new Uint8Array(4),f=q=>((q%1)+1)%1;v.renderer.readRenderTargetPixels(F.rt,Math.floor(f(m[0]/F.size)*1024),Math.floor(f(m[1]/F.size)*1024),1,1,b);return [...b]};uit.bodem=Math.round(lees(v.LCM)[3]/255*8);uit.bos=lees(v.FOREST).slice(0,3);
-      uit.licht=[];v.scene.traverse(o=>{if(o.name==='stadslicht'&&o.geometry===K.geometry)uit.licht.push(o.material.customProgramCacheKey())});return uit}""")
+      uit.licht=[];v.scene.traverse(o=>{if(o.name==='stadslicht'&&o.geometry===K.geometry)uit.licht.push(o.material.customProgramCacheKey())});/* (6) 's nachts een zaagtand langs het glas (Christian 1 jan): van bovenaf, alleen het groeilicht, 0,4 m per beeldpunt: nergens een harde sprong */
+      const H=window.__hemel,T3=v.THREE,ms=Date.UTC(2026,11,31,21);H.S.vast=ms;H.tick(0,ms,false);const l=H.steden.find(q=>q.material.userData.dicht),N=512,rt=new T3.WebGLRenderTarget(N,N),R=.1,cam=new T3.OrthographicCamera(-R,R,R,-R,.01,60),sc=new T3.Scene(),kop=new T3.Mesh(l.geometry,l.material);kop.frustumCulled=false;kop.matrixAutoUpdate=false;l.updateWorldMatrix(true,false);kop.matrix.copy(l.matrixWorld);sc.add(kop);
+      cam.up.set(0,0,-1);uit.sprong=0;uit.bereik=0;const q=g[0];cam.position.set(q[0],30,-q[1]);cam.lookAt(q[0],0,-q[1]);cam.updateMatrixWorld();const b=new Uint8Array(N*N*4);v.renderer.setRenderTarget(rt);v.renderer.setClearColor(0,0);v.renderer.clear();v.renderer.render(sc,cam);v.renderer.readRenderTargetPixels(rt,0,0,N,N,b);v.renderer.setRenderTarget(null);
+      for(let y=1;y<N;y++)for(let x=1;x<N;x++){const i=(y*N+x)*4,c=b[i];uit.bereik=Math.max(uit.bereik,c);uit.sprong=Math.max(uit.sprong,Math.abs(c-b[i-4]),Math.abs(c-b[i-N*4]))}/* (7) spierwitte kabels en randen tegen de nachtlucht (Christian 1 jan): daar bleef het canvas doorzichtig en scheen de lichte pagina erdoor. Kijkt van het Westland naar Dordrecht */
+      const [wx,wn]=G.proj(4.25,51.965);Object.assign(v.PLANE,{x:wx,n:wn,alt:1000,hdg:100,bank:0,pitch:0});v.chase(0,true);H.tick(0,ms,false);v.renderer.render(v.scene,v.camera);const gl=v.renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,px=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);uit.gat=0;for(let i=3;i<px.length;i+=4)if(px[i]<250)uit.gat++;return uit}""")
+    ok(r['gat'] == 0, f"{r['gat']} beeldpunten doorzichtig: daar schijnt 's nachts de lichte pagina door")
+    ok(r['bereik'] > 25 and r['sprong'] < r['bereik'] * .25, f"zaagtand langs de kas 's nachts: {r['sprong']} van {r['bereik']}")
     ok(r['n'] > 900 and r['meshes'] == 1 and r['tri'] < 20000, f'kassen: {r}'); ok(all(o > 4 for _, o in r['streek']), f"te weinig glas (km2): {r['streek']}"); ok(r['hoek'] == [0, 4, 2], f"dakrichting: {r['hoek']}")
     ok(r['erin'] and r['bodem'] == 7, f"kas niet in het bodemmasker: {r['bodem']}"); ok(max(r['bos']) == 0, f"bomen of huizen op de kas: {r['bos']}"); ok(r['licht'] == ['stadslichtk'], f"geen groeilicht: {r['licht']}")
 EXTRA_DET.append(('kassen op hun plek (#107)', d_kassen))
 
 async def d_kerken(a):  # #107 (1 jan): kerken uit OpenStreetMap. Klassen: (1) gespiegeld of gedraaid (de toren staat dan naast de kerk); (2) een verzonnen toren waar OSM er geen kent; (3) dubbel op een plek met een eigen model of obstakel;
-    # (4) nieuwe GPU-objecten of een leeg beeld als je verder vliegt; (5) uit met de herkenningspunten.
+    # (4) nieuwe GPU-objecten of een leeg beeld als je verder vliegt; (5) uit met de herkenningspunten; (6) een toren als een naald, en een losse toren zonder kerk ontbreekt (Christian 1 jan: 'torens te spits, ik mis de Oldehove').
     await a.fly('motor')
     r = await a.ev("""async()=>{const v=window.__vfr,K=v.KERK,G=await import('app/geo'),uit={n:K.list.length,t:K.list.filter(k=>k.t).length},beeld=()=>new Promise(q=>requestAnimationFrame(q)),M=K.S.instanceMatrix.array,T=K.T.instanceMatrix.array;
-      const L=(await (await fetch('data/kerken.txt')).text()).split('\\n').filter(l=>l&&l[0]!=='#');uit.data=[L.length,L.filter(l=>l.split(',').length===9).length];uit.ver=K.list.filter(k=>k.t&&Math.hypot(k.t.x-k.x,k.t.n-k.n)>.09).length;
+      const L=(await (await fetch('data/kerken.txt')).text()).split('\\n').filter(l=>l&&l[0]!=='#');uit.data=[L.length,L.filter(l=>l.split(',').length===10).length];uit.ver=K.list.filter(k=>k.t&&Math.hypot(k.t.x-k.x,k.t.n-k.n)>.09).length;
       v.SIM_HOLD=true;v.PAUSED=true;v.GOAL=null;const naar=async(lo,la)=>{const [x,n]=G.proj(lo,la);Object.assign(v.PLANE,{x,n,alt:1000,hdg:0,bank:0,pitch:0});v.chase(0,true);for(let i=0;i<6;i++)await beeld()};
       await naar(5.33,51.59);await naar(5.6,51.7);/* alleen de kerken zelf; nieuwe tegels horen bij het landschap (d_no_new_gpu) */const M0=K.S.instanceMatrix;uit.gpu0=[K.grp.children.length,K.S.geometry.uuid,K.T.geometry.uuid,K.S.instanceMatrix.array.length,K.S.instanceMatrix===M0];uit.plek=[];
       for(const c of [[5.8,53.13],[5.8,51.95],[6.57,53.1]]){await naar(...c);let langs=0,dwars=0,fout=0;for(let i=0;i<K.S.count;i++){const x=M[i*16+12],n=-M[i*16+14],k=K.list.find(q=>Math.abs(q.x-x)<1e-4&&Math.abs(q.n-n)<1e-4);if(!k){fout++;continue}if(!k.t||k.l<k.b*1.3)continue;
           /* de lange as zoals hij op het scherm komt: eerste kolom van de matrix */const e=Math.hypot(M[i*16],M[i*16+2]),ax=M[i*16]/e,an=-M[i*16+2]/e,dx=k.t.x-k.x,dn=k.t.n-k.n;if(Math.abs(dx*ax+dn*an)>Math.abs(dx*an-dn*ax))langs++;else dwars++}
         uit.plek.push({n:K.S.count,t:K.T.count,langs,dwars,fout,dub:[...Array(K.S.count)].filter((_,i)=>v.LMK.own.some(o=>Math.hypot(o[0]-M[i*16+12],o[1]+M[i*16+14])<.15)).length})}
-      uit.gpu1=[K.grp.children.length,K.S.geometry.uuid,K.T.geometry.uuid,K.S.instanceMatrix.array.length,K.S.instanceMatrix===M0];uit.vol=K.S.count<=K.CAP;return uit}""")
+      uit.gpu1=[K.grp.children.length,K.S.geometry.uuid,K.T.geometry.uuid,K.S.instanceMatrix.array.length,K.S.instanceMatrix===M0];uit.vol=K.S.count<=K.CAP;
+      /* (6) het tentdak: laagste en hoogste punt van de deelvorm 0, als deel van de toren; de Oldehove: los, plat, 39 m, en echt in beeld */
+      const P=K.T.geometry.attributes.position,A=K.T.geometry.attributes.aDeel;let lo=9,hi=-9;for(let i=0;i<P.count;i++)if(A.getX(i)===0){lo=Math.min(lo,P.getY(i));hi=Math.max(hi,P.getY(i))}uit.spits=hi-lo;
+      const [ox,on]=G.proj(5.78971,53.20298),o=K.list.find(k=>k.t&&Math.hypot(k.t.x-ox,k.t.n-on)<.03);await naar(5.79,53.19);const TT=K.T.instanceMatrix.array;uit.olde=o?[o.l,Math.round(o.t.h*1e3),o.t.d,[...Array(K.T.count)].some((_,i)=>Math.hypot(TT[i*16+12]-ox,-TT[i*16+14]-on)<.03)]:null;uit.los=K.list.filter(k=>!k.l).length;return uit}""")
     ok(r['n'] > 1500 and r['data'] == [r['n'], r['t']] and r['t'] > 300, f'kerken of torens kwijt of verzonnen: {r}'); ok(r['ver'] < r['t'] * .02, f"torens te ver van hun kerk: {r['ver']} van {r['t']}")
     for p in r['plek']: ok(p['n'] > 20 and p['t'] > 3 and not p['fout'] and not p['dub'], f'kerken in beeld: {p}')
     lan, dw = sum(p['langs'] for p in r['plek']), sum(p['dwars'] for p in r['plek']); ok(lan > dw * 2, f'kerken gedraaid of gespiegeld: toren {lan}x in het verlengde, {dw}x dwars')
     ok(r['gpu1'] == r['gpu0'], f"nieuw GPU-werk tijdens het vliegen: {r['gpu0']} -> {r['gpu1']}")
+    ok(r['spits'] <= .26, f"de spits is {r['spits']:.0%} van de toren: een naald"); ok(r['olde'] == [0, 39, 2, True] and r['los'] >= 30, f"losse torens: Oldehove {r['olde']}, {r['los']} torens")
 EXTRA_DET.append(('kerken op hun plek (#107)', d_kerken))
 
 async def d_vlieg_link(a):  # 1 jan (Christian: 'ik zie geen previewlink'): ?vlieg=lon,lat,uur,koers start meteen op die plek. Klassen: (1) verkeerde plek of tijd; (2) onzin in het adres breekt de start; (3) nog een missie of keuzescherm ervoor.

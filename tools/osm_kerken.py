@@ -36,10 +36,16 @@ if __name__ == '__main__':
             tt, ts = T[i]; m2 = ts.area * 1e6
             if not 6 <= m2 <= 400 or ts.distance(s) > .025 or m2 > s.area * 6e5: continue
             h = getal(tt, 'height') or 0; br.append((ts.centroid, m2))
-            if best is None or (h, m2) > best[:2]: best = (h, m2, ts.centroid, round(math.sqrt(m2)))
-        toren = None if best is None else [round((best[2].x - c.x) * 1000), round((best[2].y - c.y) * 1000), round(math.sqrt(max(m for p, m in br if p.distance(best[2]) < .008))), best[0]]  # de breedste laag van die toren, niet de spits
+            if best is None or (h, m2) > best[:2]: best = (h, m2, ts.centroid, round(math.sqrt(m2)), tt.get('roof:shape', ''))
+        toren = None if best is None else [round((best[2].x - c.x) * 1000), round((best[2].y - c.y) * 1000), round(math.sqrt(max(m for p, m in br if p.distance(best[2]) < .008))), best[0], best[4]]  # de breedste laag van die toren, niet de spits
         tel['met toren' if toren else 'zonder toren'] += 1; tel['hoogte toren'] += bool(toren and toren[3]); tel['hoogte kerk'] += getal(t, 'height') is not None
         g = max(s.geoms, key=lambda q: q.area) if s.geom_type == 'MultiPolygon' else s; v = [[round((x - c.x) * 1e4) / 10, round((y - c.y) * 1e4) / 10] for x, y in g.simplify(.0006).exterior.coords[:-1]]
         R.append({'v': v, 'p': [round(c.x / KX, 5), round(c.y / KY, 5)], 'l': L, 'b': B, 'r': hoek, 'm2': round(s.area * 1e6), 'h': getal(t, 'height'), 't': toren, 'n': t.get('name', ''), 'j': t.get('start_date', '')[:12], 's': t.get('building')})
-    json.dump({'bron': '© OpenStreetMap-bijdragers (ODbL), Geofabrik netherlands-latest', 'kerken': R}, open(uit, 'w'), ensure_ascii=False, separators=(',', ':'))
-    print('kerken:', len(K), 'gebouwen →', len(R), dict(tel), '· torens:', len(T), '·', os.path.getsize(uit), 'bytes')
+    # losse torens zonder kerk eraan (Oldehove, Christian 1 jan): alleen met een naam of als klokkentoren
+    kb = STRtree([s for _, s in K]); los = []
+    for t, s in T:
+        if t.get('building:part') or s.is_empty or not 16 <= s.area * 1e6 <= 900 or len(kb.query(s.buffer(.002), predicate='intersects')): continue
+        if not (t.get('name') or 'bell' in t.get('tower:type', '') + t.get('building', '')) or t.get('tower:type', '') in ('communication', 'cooling', 'observation', 'watchtower', 'lighting'): continue
+        L, B, hoek = rechthoek(s); los.append({'p': [round(s.centroid.x / KX, 5), round(s.centroid.y / KY, 5)], 'l': L, 'b': B, 'r': hoek, 'h': getal(t, 'height'), 'n': t.get('name', ''), 'tags': {k: v for k, v in t.items() if k in ('building', 'man_made', 'tower:type', 'historic', 'roof:shape', 'start_date', 'heritage', 'building:levels', 'religion', 'amenity')}})
+    json.dump({'los': los, 'bron': '© OpenStreetMap-bijdragers (ODbL), Geofabrik netherlands-latest', 'kerken': R}, open(uit, 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('losse torens:', len(los), [q['n'] for q in los][:60]); print('kerken:', len(K), 'gebouwen →', len(R), dict(tel), '· torens:', len(T), '·', os.path.getsize(uit), 'bytes')
