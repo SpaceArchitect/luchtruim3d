@@ -136,11 +136,13 @@ export const LM={
     // ASML-toren (gebouw 8), 82,6 m, 20 verdiepingen (Skyscraper Center), ±70 m O / 55 m Z van het campusmidden
     const tw=new THREE.Mesh(new THREE.BoxGeometry(.03,.0826,.03),dg);tw.position.set(.069,.0413,.056);g.add(tw);for(const [x,z,sx,sz] of [[-.12,-.06,.161,.101],[-.1,.08,.121,.121],[.08,.07,.141,.111]]){const bb=new THREE.Mesh(new THREE.BoxGeometry(sx,.005,sz),b);bb.position.set(x,.02,z);g.add(bb);}/* #114: blauwe band op elke hal (huisstijl) */const tb=new THREE.Mesh(new THREE.BoxGeometry(.031,.006,.031),b);tb.position.set(.069,.078,.056);g.add(tb);}},
 };
-export const LM_EDGE=new THREE.LineBasicMaterial({color:0x3a3f45,transparent:true,opacity:.6});/* 4 dec (#5): gedeeld randmateriaal → flattenGroup voegt samen */
+/* #196: doorschijnend, maar getekend bij het landschap en niet bij het luchtruim, anders dimt de nacht het niet mee (hemel.js) en blijven kabels en randen daglichtwit */
+const DOOR={transparent:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor};
+export const LM_EDGE=new THREE.LineBasicMaterial({...DOOR,color:0x3a3f45,opacity:.6});/* 4 dec (#5): gedeeld randmateriaal → flattenGroup voegt samen */
 /* #196 (Christian 30 dec: 'poeplelijk'): elke brug was dezelfde zwarte plank van 700 m. Nu zes soorten met lichte kleuren en schaduw, en een lengte die bij het water past.
    De soort van de bekende bruggen staat in BRUG; de rest krijgt een rustige liggerbrug (over het Amsterdam-Rijnkanaal een kleine boog, daar staan geen pijlers in de vaargeul).
    Illustratie: plek en richting komen uit OSM, vorm en maten zijn vereenvoudigd. Per brug één gekleurde vorm en één lijnobject (tuien, hangers). */
-export const BRM={vc:new THREE.MeshBasicMaterial({vertexColors:true}),kabel:new THREE.LineBasicMaterial({color:0xdfe5ea,transparent:true,opacity:.85})};
+export const BRM={vc:new THREE.MeshBasicMaterial({vertexColors:true}),kabel:new THREE.LineBasicMaterial({...DOOR,color:0xdfe5ea,opacity:.85})};
 /* naam → [soort, lengte, grootste overspanning, breedte (km), kleur of aantal pylonen] */
 const BRUG=[[/^Waalbrug/,'boog',.6,.244,.026],[/^De Oversteek/,'boog',.6,.285,.026,0xf0f3f5],[/Brienenoord/,'boog',.8,.3,.07,0xc3ced6],[/^Brug over de Noord|^Verkeersbrug Dordrecht/,'boog',.4,.18,.026],[/^Hogeweidebrug/,'boog',.2,.15,.03,0xe3b93c],
   [/^Erasmusbrug/,'tui',.6,.28,.034,1,.139],[/^Prins Clausbrug/,'tui',.24,.15,.03,1,.09],[/^Martinus Nijhoff|^A2 Waal/,'tui',.8,.256,.045,2,.075],[/^Tacitus|^A50 Waal/,'tui',.8,.27,.045,2,.08],[/^Galecopper/,'tui',.32,.18,.06,2,.05],[/^Muiderbrug/,'tui',.32,.16,.06,2,.05],[/^Molenbrug|^Eilandbrug/,'tui',.5,.194,.024,2,.07],[/^Dafne/,'tui',.2,.11,.008,2,.03],

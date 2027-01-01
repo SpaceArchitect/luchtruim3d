@@ -7,7 +7,7 @@ import {perMinuut,udpNow} from 'app/tijd';
 import {AC,WIND,zetWind,windAt,basis,geenXpdr} from 'app/vlucht';
 
 export function maakOpdracht(app){
-const {DATA,LAYERS,CITYXY,TOWNXY,FIELDS,OSM,featsAt,inNL,applyTime,FAILS,CLR,MIS_TD,genKey,driftHits,balloonPlan,balloonSim,planBlocked,planRoute,newTask,startRoom,hudTick,nextTo,obNear,hgNear,nearestOn}=app;
+const {DATA,LAYERS,CITYXY,TOWNXY,FIELDS,OSM,featsAt,inNL,applyTime,FAILS,CLR,MIS_TD,genKey,driftHits,driftMist,balloonPlan,balloonSim,planBlocked,planRoute,newTask,startRoom,hudTick,nextTo,obNear,hgNear,nearestOn}=app;
 // ---------- OPDRACHT ----------
 // ---------- willekeurige start + passende opdracht ----------
 const TASKF=(()=>{const out=[];for(const [t,name,a,b] of OSM){if(t==='L'){if(name==='Zweefveld Malden')continue;const [x,n]=proj(+a,+b);out.push({t,name,pts:[[x,n]]});}
@@ -61,8 +61,9 @@ function misStart0(m){const L=MPT(),g=L[m.legs[0]];if(!g)return null;const al=m.
   for(let d=9;d<=(m.ac==='balloon'?18:m.ac==='para'?14:basis(m.ac)==='motor'?34:22);d+=1.5)for(let k=0;k<36;k++){const brg=(k*10+(m.ac==='balloon'?0:5))%360;const to=(brg+180)%360;// brg = richting vanaf het doel naar de start
     if(m.ac==='balloon'&&!balloonReach(to))continue;const x=g[0]+Math.sin(brg*Math.PI/180)*d,n=g[1]+Math.cos(brg*Math.PI/180)*d;
     if(!misFree(x,n,al)||!misFree(x+Math.sin(to*Math.PI/180)*1.5,n+Math.cos(to*Math.PI/180)*1.5,al)||planBlocked(x,n,al,true,.6)||!startRoom(x,n,al,to,m.ac)||(m.ac!=='balloon'&&!lineInNL(x,n,g)))continue;/* 25 nov: start ruim (0,6 km, ±150 ft) buiten klaringsgebieden: niet op de grens */
-    if(m.ac==='balloon'){if(m.les&&!driftHits(x,n,300,d*1.2,m.les))continue;if(!balloonPlan(x,n,g,d,al))continue;return {x,n,alt:al,hdg:Math.round(to)};}
-    let hit=!m.les;for(let s2=0;s2<=d&&!hit;s2+=.25){const px=x+(g[0]-x)*s2/d,pn=n+(g[1]-n)*s2/d;if(featsAt(px,pn).some(f=>f.ident===m.les&&f.lo<=al&&f.hi>al))hit=true;}
+    if(m.ac==='balloon'){if(m.les&&!driftHits(x,n,300,d*1.2,m.les)||m.kies&&driftMist(x,n,al,d*1.4,g)<2)continue;/* kies (#216): op de starthoogte blijven hangen mag het doel niet halen, anders hoef je geen hoogte te kiezen */if(!balloonPlan(x,n,g,d,al))continue;return {x,n,alt:al,hdg:Math.round(to)};}
+    /* #216: niet alleen de lijn zelf, ook de lijnen 500 m links en rechts ervan. 'Langs Witten' sneed EHR65 over 150 m: wie iets scheef vloog, kwam het lesgebied nooit tegen */
+    const ux=(g[0]-x)/d,un=(g[1]-n)/d,raakt=o=>{for(let s2=0;s2<=d;s2+=.25)if(featsAt(x+ux*s2+un*o,n+un*s2-ux*o).some(f=>f.ident===m.les&&f.lo<=al&&f.hi>al))return true;return false;},hit=!m.les||raakt(0)&&raakt(-.5)&&raakt(.5);
     if(hit)return {x,n,alt:al,hdg:Math.round(to)};}return null;}
 
 const LVL=['','makkelijk','medium','pittig'];

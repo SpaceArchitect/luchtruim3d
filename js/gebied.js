@@ -27,6 +27,8 @@ export function tikRegel(f){const c=R_AIP[f.ident],k=(c||'').toLowerCase();if(f.
   if(!c)return '';const per=c===k?'per NOTAM':'per AUP/UUP of NOTAM';return R_WHEN[k]?`${R_WHEN[k].replace('binnen de daglichtperiode (UDP)','in de UDP').replace(' en vr',', vr')}, anders ${per}`:per;}
 /* van wie, in plaats van twee keer 'toestemming' (Christian 30 dec) */
 const tikWie=f=>{const c=R_AIP[f.ident];return c?c===c.toLowerCase()?'Dutch MIL Info 132.350':'de militaire verkeersleiding':(TRA_WIE[f.ident]||'Dutch MIL Info 132.350').replace(/^militaire/,'de militaire');};
+/* #209: in een CTR of TMA gaat de regel Klaring over de toren; van het militaire gebied zelf wil je weten of het actief is (Christian 30 dec: bij twijfel Dutch MIL Info 132.350). ENR 5.2: 'Prohibited when activated, unless permission' */
+export const actiefVraag=f=>['TRA','TSA'].includes(f.layer)&&!MEM[f.ident]&&/Dutch MIL Info/.test(tikWie(f))?`actief? vraag ${tikWie(f)} · dan alleen met toestemming`:'';
 export const tikRij=(f,q)=>R_AIP[f.ident]||!MEM[f.ident]&&['TRA','TSA'].includes(f.layer)?[q[0],q[1],q[2].replace('nu alleen met militaire toestemming','nu alleen via '+tikWie(f)).replace('militaire toestemming als actief','als actief via '+tikWie(f)),q[3]]:q;
 /* alle rijen van het tikvenster: alleen wat iets van je vraagt, en wat er nog niet staat */
 export function tikRijen(f,ac){const A=gebiedRijen(f,[f],ac),heeftK=A.some(x=>x[1]==='Klaring'&&/^nu |^verboden gebied/.test(x[2]));let R=A.filter(q=>q[0]!=='ok'&&!(q[1]==='Let op'&&(/^(nu|altijd) verboden$/.test(q[2])&&heeftK||f.ident==='EHD70'&&/verboden/.test(q[2])))).map(q=>tikRij(f,q));
@@ -63,7 +65,10 @@ export const laagNaam=f=>CTRL.includes(f.layer)?`Klasse ${f.cls} · ${tc(f.name)
 export const rij=([c,k,t,u])=>`<span class="d ${c}${/^aan, als/.test(t)?' nt':''/* geen betekenis, dus zwart: groen is 'vrij' */}" data-k="${k}"><span class="k">${k}</span><span><b>${t}</b>${u||''}</span></span>`,laagRijen=(l,ac)=>laagDoe(l,ac).map(rij).join('');
 export const blok=(kleur,pre,hoogte,naam,rijen)=>`<div class="lgn een"><div class="lg" style="border-left-color:${kleur}"><span class="h">${pre?`<span class="km">${pre}</span>${hoogte?' · ':''}`:''}${hoogte}</span><span class="w">${naam}</span>${rijen}</div></div>`;
 /* anders = eigen regel voor Klaring (bv. 'geweigerd') */
-export function gebiedRijen(f,F,ac){if(!F.includes(f))F=[...F,f];const g=CTRL.includes(f.layer)?f:governing(F)||null;return laagDoe({g,o:F.filter(q=>q===f||['P','RMZ','TMZ'].includes(q.layer))},ac).map(q=>[q[0],q[1],q[2].replace(tc(f.name)+': ','').replace(/^(herdenking|TRA\w+|TSA\w+): /,''),q[3]]);}/* alleen dit gebied en wat Klaring of Transponder bepaalt; andere gebieden krijgen hun eigen melding of stop */
+export function gebiedRijen(f,F,ac){if(!F.includes(f))F=[...F,f];const g=CTRL.includes(f.layer)?f:governing(F)||null;return laagDoe({g,o:F.filter(q=>q===f||['P','RMZ','TMZ'].includes(q.layer))},ac).map(q=>[q[0],q[1],vanWie(g,f,q[1],q[2].replace(tc(f.name)+': ','').replace(/^(herdenking|TRA\w+|TSA\w+): /,'')),q[3]]);}
+/* #209 (Christian 30 dec: 'Klaring nodig · Deelen Tower' stond onder Ginkel): hoort de klaring bij de CTR of TMA eromheen en niet bij dit gebied, dan staat erbij van welke */
+const vanWie=(g,f,k,t)=>!g||g===f||k!=='Klaring'?t:t==='nodig'?'nodig in '+tc(g.name):t==='VFR mag hier niet'?`geen VFR in ${tc(g.name)} (klasse A)`:t;
+/* alleen dit gebied en wat Klaring of Transponder bepaalt; andere gebieden krijgen hun eigen melding of stop */
 export function gebiedBlok(f,F,ac,pre='',anders=null){const R=gebiedRijen(f,F,ac);
   return blok(f.color,pre,`${f.loTxt} – ${f.hiTxt}`,laagNaam(f),(anders?[anders,...R.filter(q=>q[1]!=='Klaring')]:R).map(rij).join(''));}
 /* melding tijdens het vliegen: blok + (zo nodig) één zin + '▾ meer' + AIP + knop (geen uitleg over ← → en ▶: Christian 28 dec) */
@@ -71,7 +76,9 @@ export const GK='<!--gk-->',overKm=d=>`Over ${d.toFixed(1).replace('.',',')} km`
 export function meldBlok(f,kop,o={}){const i=AIPINFO[f.ident],u=o.uitleg??rtAdvice(f);
   return `${GK}${kop.replace('<div class="lgn','<div data-f="'+f.ident+'" class="lgn')}${o.zin?`<p class="rg">${o.zin}</p>`:''}<div class="vt">${!o.geen&&(u||i)?`<details class="mr"><summary aria-label="Meer uitleg"></summary><p class="rtadv">${u||''}</p>${u&&i&&i.freq?'':rtLine(i)}</details>`:''}${o.aip||''}</div>${o.knop?rtButton(f):''}`;}
 export const laagH=a=>a===0?'grond':fmtAlt(a).replace(/ \(.*\)/,'');
-export const tc=w=>w.toLowerCase().replace(/(^|[\s/-])([a-z'])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Tmz|Rmz|Ctr|Tma|Atz|Cta|Tra|Tsa)\b/g,m=>m.toUpperCase());
+/* #213 (Christian 30 dec: 'Ehtra14'): codes (alles met een cijfer erin: EHTRA14, EHD41A, LE3, L179), afkortingen en Romeinse cijfers blijven in hoofdletters, zoals in de AIP */
+const HOOFD=/\b(?:Tmz|Rmz|Rtmz|Ctr|Tma|Atz|Cta|Tra|Tsa|Rpas|Uas|Nlr|Hns|Awy|Glv|[A-Z][a-z]*\d\w*|I{2,3}|I[vx]|Vi{0,3}|Xi{0,2}|Ii{1,2})\b/g;
+export const tc=w=>w.toLowerCase().replace(/(^|[\s/-])([a-z'])/g,(m,a,b)=>a+b.toUpperCase()).replace(HOOFD,m=>m.toUpperCase());
 export function rtLine(i){if(!i)return '';return i.freq?`<br>📻 ${unitS(i.unit)} <b>${i.freq}</b>`:i.unit?`<br>📻 Frequentie: ${i.unit}`:'';}// S1: Kleine-Brogel had geen frequentie → toon waar je hem vindt
 export const unitS=u=>{const m=u.match(/(Tower|Arrival|Approach|Ground|Radio|MIL Info|Info)/);return m?m[1]:u;};
 // Backlog 15 nov: 'schermvlieg-, lier-, ULV-terreinen: nee'. Bron: data/lvnl (tools/fetch_lvnl.py). Kabelhoogte staat niet in de data.
@@ -87,4 +94,4 @@ const lier=h=>h.typ==='hg'||h.typ==='gld';
 /* raakt een lierkabel je op deze hoogte (ft AMSL)? Rood = in het gebied zelf (Christian 26 dec); tot 500 ft erboven = let op. topA = bovengrens uit de AIP + maaiveld. Zonder hoogte (sonde): ja */
 export const inLier=(h,alt=0)=>lier(h)&&!(alt>h.topA),lierTop=h=>Math.ceil(h.topA/50)*50;/* lierkabels = niet doorheen (rood); de rest = let op (oranje) */
 export const terreinBlok=(h,pre='',alt=0)=>blok('#'+HGT[h.typ].c.toString(16).padStart(6,'0'),pre,`grond – ${h.top} ft ${h.ref}`,`${HGT[h.typ].what} ${h.nm}`,rij([inLier(h,alt)?'no':'op','Let op',h.nowinch?'zweefvliegtuigen':HGT[h.typ].kort||HGT[h.typ].txt,(h.nowinch?' (geen lierstarts)':'')+(lier(h)&&!inLier(h,alt)?` · tot ${lierTop(h)} ft AMSL, je zit erboven`:'')])+(h.com?rij(['cl','Radio',h.com,' · uitluisteren']):'')+h.shared.map(g=>rij([inLier(g,alt)?'no':'op','Ook hier',`${HGT[g.typ].what} ${g.nm}`,` · tot ${g.top} ft ${g.ref}`])).join(''));
-export const obBlok=(o,pre,extra='')=>blok('#b3261e',pre,`top ${o.top} ft (AMSL)`,o.nm,rij(['op','Let op','hoog obstakel',extra]));
+export const obBlok=(o,pre,extra='')=>blok('#ff9800'/* #219: een obstakel is 'let op', dus overal oranje: rand, blokje, volume en routebriefing */,pre,`top ${o.top} ft (AMSL)`,o.nm,rij(['op','Let op','hoog obstakel',extra]));
