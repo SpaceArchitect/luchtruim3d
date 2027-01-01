@@ -2789,7 +2789,8 @@ async def d_tmz_glider_free(a):  # Christian 5 dec ('overprikkeld', zweef bij Sc
 
 async def d_hatch_fade(a):  # Christian 5 dec: arcering (Schiphol TMA klasse A, P/R/D, vloeren) van dichtbij lelijk en onrustig. Klasse: elk gearceerd
     # luchtruimmateriaal vervaagt per pixel met de afstand (hatchMat); een nieuw gearceerd materiaal zonder fade faalt hier.
-    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    # Sinds 1 jan 2027 (#206) staat arcering alleen nog in ?palet=oud; d_palet bewaakt dat de gewone kleuren er geen hebben.
+    await a.pg.goto(a.pg.url.split('#')[0] + '&palet=oud'); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000); await a.frames(3)
     r = await a.ev("()=>{const v=window.__vfr;let n=0,bad=[];for(const f of v.LAYERS)for(const o of f.meshes||[])if(o.material&&o.material.map){n++;if(!o.material.userData.hatchFade)bad.push(f.ident)};return {n,bad:bad.slice(0,5)}}")
     ok(r['n'] > 10, f'te weinig gearceerde volumes gevonden: {r["n"]}')
     ok(not r['bad'], f'gearceerd materiaal zonder afstandsvervaging: {r["bad"]}')
@@ -5964,28 +5965,32 @@ async def d_water_lucht(a):  # #107 (proef ?land=lucht): water en snelwegen zoal
     finally: await p.close()
 EXTRA_DET.append(('water zoals uit de lucht (#107, proef)', d_water_lucht))
 
-async def d_wolken(a):  # #107 (proef ?wolken=1): stapelwolkjes in de lucht. Klassen: (1) shader compileert niet; (2) je ziet ze niet, of de lucht wordt dicht wit; (3) ze komen vóór luchtruim of landschap te staan (dan verstoppen ze waar het om gaat); (4) ze kosten tekenwerk of geheugen extra; (5) zonder schakelaar verandert er iets.
+async def d_wolken(a):  # #107 (Christian 1 jan: 'leuk', en graag stapelwolken, maar niet in de weg van missies): hoge bewolking en stapelwolken. Klassen: (1) shader compileert niet; (2) je ziet ze niet, of de lucht wordt dicht wit; (3) ze komen vóór luchtruim of landschap te staan (dan verstoppen ze waar het om gaat); (4) ze kosten meer dan één tekenopdracht; (5) ?wolken=uit laat ze staan; (6) een stapelwolk staat vlak bij je toestel, alsof je ervoor moet uitwijken; (7) op de kaart dekken ze het land af.
     beeld = []; fout = []
-    for q in ('', '&wolken=1'):
+    for q in ('&wolken=uit', ''):
         p = await a.ctx.new_page(); p.on('pageerror', lambda e: fout.append(str(e)[:160])); p.on('console', lambda m: fout.append(m.text[:160]) if m.type == 'error' and 'hader' in m.text else None)
         try:
             await p.goto(a.pg.url.split('#')[0] + q); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000)
             beeld.append(await p.evaluate("""async()=>{const v=window.__vfr,R=v.renderer,gl=R.getContext();v.setMode('fly','motor');v.GOAL=null;v.MISSION=null;v.SIM_HOLD=true;v.PAUSED=true;const [x,n]=v.proj(5.3,51.85);Object.assign(v.PLANE,{x,n,alt:2500,hdg:250,bank:0,pitch:0});v.chase(0,true);
-              const L=v.scene.getObjectByName('lucht'),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,lees=()=>{const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b;};
-              await new Promise(r=>setTimeout(r,1500));const weg=[];v.scene.traverse(o=>{if(o!==v.scene&&o!==L&&(o.isMesh||o.isLine||o.isPoints||o.isSprite)&&o.visible){o.visible=false;weg.push(o)}});v.chase(0,true);R.render(v.scene,v.camera);const b=lees(),calls=R.info.render.calls;let wit=0,t=0,som=0;
+              const L=v.scene.getObjectByName('lucht'),T=v.scene.getObjectByName('stapelwolken'),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,lees=()=>{const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b;};
+              await new Promise(r=>setTimeout(r,1500));const weg=[];v.scene.traverse(o=>{if(o!==v.scene&&o!==L&&o!==T&&(o.isMesh||o.isLine||o.isPoints||o.isSprite)&&o.visible){o.visible=false;weg.push(o)}});v.chase(0,true);R.render(v.scene,v.camera);const b=lees(),calls=R.info.render.calls;let wit=0,t=0,som=0;
               for(let y=Math.floor(H*.75);y<H;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4;t++;som+=b[i+2];if(Math.min(b[i],b[i+1],b[i+2])>205)wit++;}for(const o of weg)o.visible=true;
-              return {wit:wit/t,calls,src:/wolk\(/.test(L.material.fragmentShader),blok:L.material.depthWrite,ls:L.material.depthFunc===v.THREE.LessEqualDepth,vol:/gl_Position=vec4\(position\.xy,1\.0,1\.0\)/.test(L.material.vertexShader)}}"""))
+              const S=T?T.material:null;let dicht=0,ver=0;if(T){const tel=()=>{const P=new Uint8Array(W*H*4);R.render(v.scene,v.camera);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,P);return P},teken=(bron)=>{S.fragmentShader=bron;S.needsUpdate=true;T.visible=true;const p=tel();T.visible=false;const q=tel();let n=0;for(let i=0;i<p.length;i+=16)if(Math.abs(p[i]-q[i])+Math.abs(p[i+1]-q[i+1])+Math.abs(p[i+2]-q[i+2])>12)n++;return n},F=S.fragmentShader;const weg2=weg.filter(o=>o.visible);for(const o of weg2)o.visible=false;ver=teken(F);dicht=teken(F.replace('if(m<0.004)discard;','if(m<0.004||vS.z>10.0)discard;'));S.fragmentShader=F;S.needsUpdate=true;T.visible=true;for(const o of weg2)o.visible=true;}
+              v.setMode('map');for(let i=0;i<3;i++)await new Promise(r=>requestAnimationFrame(r));const cv=S?S.uniforms.uCv.value[0]:0;
+              return {ver,dicht,cv,diep:S?/gl_Position\\.z=gl_Position\\.w/.test(S.vertexShader)&&!S.depthWrite:null,order:T?T.renderOrder:null,wit:wit/t,calls,src:/wolk\\(/.test(L.material.fragmentShader),blok:L.material.depthWrite,ls:L.material.depthFunc===v.THREE.LessEqualDepth,vol:/gl_Position=vec4\\(position\\.xy,1\\.0,1\\.0\\)/.test(L.material.vertexShader)}}"""))
         finally: await p.close()
     u, w = beeld
-    ok(not fout, f'fout of shader compileert niet: {fout[:2]}'); ok(not u['src'] and u['wit'] < .02, f'zonder schakelaar toch wolken: {u}')
-    ok(w['src'] and .03 < w['wit'] < .6, f'geen stapelwolkjes of een dichte lucht: {w["wit"]:.2f} van de lucht is wit'); ok(w['calls'] == u['calls'], f'wolken kosten extra tekenopdrachten: {u["calls"]} naar {w["calls"]}')
+    ok(not fout, f'fout of shader compileert niet: {fout[:2]}'); ok(not u['src'] and u['wit'] < .02, f'?wolken=uit laat wolken staan: {u}')
+    ok(w['src'] and .03 < w['wit'] < .6, f'geen stapelwolkjes of een dichte lucht: {w["wit"]:.2f} van de lucht is wit'); ok(w['calls'] <= u['calls'] + 1, f'wolken kosten meer dan één tekenopdracht: {u["calls"]} naar {w["calls"]}')
     ok(not w['blok'] and w['ls'] and w['vol'], 'de lucht met wolken staat niet meer helemaal achteraan')
-EXTRA_DET.append(('wolken staan achter het luchtruim (#107, proef)', d_wolken))
+    ok(u['ver'] == 0 and u['order'] is None and w['ver'] > 200, f'stapelwolken niet te zien of niet uit te zetten: {u["ver"]} / {w["ver"]}'); ok(w['dicht'] == 0, f'een stapelwolk binnen 10 km van het toestel: {w["dicht"]} beeldpunten')
+    ok(w['diep'], 'stapelwolken staan niet helemaal achteraan'); ok(w['cv'] == 0, 'op de kaart zijn de stapelwolken niet uit')
+EXTRA_DET.append(('wolken staan achter het luchtruim en nooit dichtbij (#107)', d_wolken))
 
-async def d_twee_regels(a):  # #214 (Christian 30 dec: 'deze manier van weergeven neemt extra ruimte in beslag'): geen kolom met kopjes. Klasse: elk Nederlands gebied, in de melding én het tikvenster: hooguit twee regels feiten, geen kopjes, geen 'vrij' of 'inactief', en wat onzeker is zegt wie het weet. Proef achter ?meld=kort; valt de keuze, dan haalt deze test de schakelaar weg.
+async def d_twee_regels(a):  # #214 (Christian 30 dec: 'deze manier van weergeven neemt extra ruimte in beslag'): geen kolom met kopjes. Klasse: elk Nederlands gebied, in de melding én het tikvenster: hooguit twee regels feiten, geen kopjes, geen 'vrij' of 'inactief', en wat onzeker is zegt wie het weet.
     p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:120]))
     try:
-        await p.goto(a.pg.url.split('#')[0] + '&meld=kort'); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000)
+        await p.goto(a.pg.url.split('#')[0] + '&x=1'); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000)
         r = await p.evaluate("""async()=>{const v=window.__vfr,uit=[],B=document.getElementById('banner'),I=document.getElementById('info'),L=v.LAYERS.filter(f=>/^EH/.test(f.ident||'')&&f.active!==false);let n=0;v.TIMEMODE='wkday';v.applyTime();
           const keur=(w,f,R)=>{const D=[...R.querySelectorAll('.lgn .d')].filter(e=>e.offsetHeight),t=D.map(e=>e.innerText.trim());n++;if(D.length>2)uit.push(w+' '+f.ident+': '+D.length+' regels');if(D.some(e=>[...e.querySelectorAll('.k')].some(k=>k.offsetWidth)))uit.push(w+' '+f.ident+': kopje');if(t.some(q=>/\\bvrij\\b|inactief|^undefined|^$/i.test(q)))uit.push(w+' '+f.ident+': '+t.join('|'));
             if(t.some(q=>/geen (NOTAM )?bekend/i.test(q))&&!t.some(q=>/\\d\\d:\\d\\d UTC/.test(q)))uit.push(w+' '+f.ident+': geen ophaaltijd');if(t.some(q=>/als het actief is|^Verboden bij NOTAM/.test(q))&&!t.some(q=>/toestemming|Twijfel\\?|NOTAM/.test(q)))uit.push(w+' '+f.ident+': zegt niet wie het weet');
@@ -5997,19 +6002,25 @@ async def d_twee_regels(a):  # #214 (Christian 30 dec: 'deze manier van weergeve
     finally: await p.close()
 EXTRA_DET.append(('korte melding: hooguit twee regels, geen kopjes (#214)', d_twee_regels))
 
-async def d_palet(a):  # #206/#204 (Christian 30 dec: kleuren van gebieden botsen sinds het stoplicht), proef ?palet=a of b. Klassen: (1) een gebied heeft een kleur die iets anders betekent (zweefveld = 'vrij'-groen); (2) model en ULV hebben NOTAM-oranje (alleen b); (3) P en R zijn niet rood of verliezen hun woord; (4) zonder parameter verandert er iets.
-    js = """()=>{const v=window.__vfr,K={};for(const f of v.LAYERS)if(/^EH/.test(f.ident||''))(K[f.layer+(f.cls||'')]=K[f.layer+(f.cls||'')]||new Set()).add(String(f.color).toLowerCase());const H=new Set(v.HG.map(h=>'#'+new v.THREE.Color(v.HGT?v.HGT[h.typ].c:h.g?h.g.color:0).getHexString()));const P=v.LAYERS.find(f=>f.layer==='P'&&f.label),R=v.LAYERS.find(f=>f.layer==='R'&&f.label);v.applyTime();return {k:Object.fromEntries(Object.entries(K).map(([a,b])=>[a,[...b]])),p:P.label.el?P.label.el.innerText:'',r:R.label.el?R.label.el.innerText:'',band:(P.bands||[]).length,hatch:P.hatch}}"""
-    oud = await a.ev(js); ok(oud['band'] == 0 and oud['hatch'], f'zonder parameter is er iets veranderd: {oud}')
-    for q in 'ab':
-        p = await a.ctx.new_page()
-        try:
-            await p.goto(a.pg.url.split('#')[0] + '&palet=' + q); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000); r = await p.evaluate(js); k = r['k']
-            ok(k['P'] == ['#b3261e'] and k['R'] == ['#b3261e'] and r['band'] and not r['hatch'], f'palet {q}: P/R niet effen rood met dikke rand: {k["P"]} {k["R"]} {r["band"]}')
-            ok('verboden' in r['p'].lower() and 'beperkt' in r['r'].lower(), f'palet {q}: woord ontbreekt op het label: {r["p"]!r} {r["r"]!r}')
-            fout = [(s, c) for s, c in k.items() if set(c) & ({'#009e73', '#ff9800'} if q == 'b' else {'#009e73'})]; ok(not fout, f'palet {q}: signaalkleur voor een soort gebied: {fout}')
-            ok(all(k[s] == oud['k'][s] for s in ('CTRC', 'CTRD', 'TMAA') if s in k), f'palet {q}: klassekleur veranderd')
-        finally: await p.close()
-EXTRA_DET.append(('paletten: signaalkleur nooit voor een soort gebied (#206)', d_palet))
+async def d_palet(a):  # #206/#204 (Christian 1 jan: 'bijna alles is roze', 'een kleur per categorie', 'arceringen weghalen'). Klassen: (1) een soort gebied heeft een kleur die iets anders betekent (zweefveld = 'vrij'-groen, model = NOTAM-oranje); (2) twee soorten hebben dezelfde of bijna dezelfde kleur, ook voor wie kleuren slecht ziet; (3) P of R is niet rood of verliest zijn woord; (4) er is nog ergens arcering; (5) de legenda noemt een andere kleur dan het volume.
+    r = await a.ev("""()=>{const v=window.__vfr,K={};let map=0;for(const f of v.LAYERS){if(/^EH/.test(f.ident||'')){const s=['TMA','CTA'].includes(f.layer)?'TMA '+f.cls:f.layer;(K[s]=K[s]||new Set()).add(String(f.color).toLowerCase())}for(const o of f.meshes||[])if(o.material&&o.material.map)map++}
+        const P=v.LAYERS.find(f=>f.layer==='P'&&f.label),R=v.LAYERS.find(f=>f.layer==='R'&&f.label);v.applyTime();return {map,hatch:v.LAYERS.filter(f=>f.hatch).length,k:Object.fromEntries(Object.entries(K).map(([a,b])=>[a,[...b]])),p:P.label.el?P.label.el.innerText:'',r:R.label.el?R.label.el.innerText:'',band:(P.bands||[]).length,tekst:[...document.querySelectorAll('body *:not(script):not(style)')].some(e=>[...e.childNodes].some(n=>n.nodeType===3&&/gearceerd|arcering/i.test(n.data)))}}""")
+    k = r['k']; ok(not r['map'] and not r['hatch'], f'nog arcering: {r["map"]} vlakken, {r["hatch"]} gebieden'); ok(k['P'] == ['#b3261e'] and k['R'] == ['#b3261e'] and r['band'], f'P/R niet rood met dikke rand: {k["P"]} {k["R"]} {r["band"]}')
+    ok('verboden' in r['p'].lower() and 'beperkt' in r['r'].lower(), f'woord ontbreekt op het label: {r["p"]!r} {r["r"]!r}')
+    fout = [(s, c) for s, c in k.items() if set(c) & {'#009e73', '#ff9800'}]; ok(not fout, f'signaalkleur voor een soort gebied: {fout}')
+    def lab(h, m):
+        c = [(lambda q: q / 12.92 if q <= .04045 else ((q + .055) / 1.055) ** 2.4)(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)]; c = [max(0, min(1, sum(x * y for x, y in zip(w, c)))) for w in m]
+        X = [sum(x * y for x, y in zip(q, c)) / w for q, w in (((.4124, .3576, .1805), .9505), ((.2126, .7152, .0722), 1), ((.0193, .1192, .9505), 1.089))]; f = [x ** (1 / 3) if x > .008856 else 7.787 * x + 16 / 116 for x in X]; return 116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])
+    oog = {'normaal': ((1, 0, 0), (0, 1, 0), (0, 0, 1)), 'deuteranopie': ((.367322, .860646, -.227968), (.280085, .672501, .047413), (-.01182, .04294, .968881)), 'protanopie': ((.152286, 1.052583, -.204868), (.114503, .786281, .099216), (-.003882, -.048116, 1.051998))}
+    soort = [s for s in ('CTR', 'TMA A', 'TMA D', 'TMA E', 'P', 'D', 'PJA', 'ATZ', 'UAS') if s in k]; dicht = []
+    for s in soort: ok(len(k[s]) == 1, f'{s} heeft meer dan één kleur: {k[s]}')
+    for naam, m in oog.items():
+        for i, s in enumerate(soort):
+            for t in soort[i + 1:]:
+                d = sum((x - y) ** 2 for x, y in zip(lab(k[s][0], m), lab(k[t][0], m))) ** .5
+                if d < (20 if naam == 'normaal' else 10): dicht.append((naam, s, t, round(d)))
+    ok(len(soort) >= 8 and not dicht, f'soorten lijken op elkaar ({len(soort)} soorten): {dicht}'); ok(not r['tekst'], 'de legenda noemt nog arcering')
+EXTRA_DET.append(('elke soort gebied een eigen kleur, zonder arcering (#206)', d_palet))
 
 async def d_melding_open(a):  # 30 dec (testpoort p7l): met de uitleg open paste een CTR-melding liggend 7 px niet, de knop Klaring viel eraf. Klasse: bij elke Nederlandse CTR, uitleg open en met de bredere letters van GitHub, past alles en ligt het boekje niet over de tekst.
     await a.fly('motor'); await a.ev("(px)=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#banner *{letter-spacing:'+px+'}'}))", '0' if os.environ.get('CI') else '.35px')

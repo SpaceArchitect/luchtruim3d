@@ -43,9 +43,9 @@ vec3 neer(vec3 d){float k=kim(normalize(d.xz+1e-6));return el(d,asin(clamp(d.y,-
 const VOL='void main(){gl_Position=vec4(position.xy,1.0,1.0);}';
 const vlak=()=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
 const NEVEL=[230,237,244];/* = scene.fog overdag */
-/* proef #107 (?wolken=1): stapelwolkjes als achtergrond, in de lucht zelf gerekend (geen driehoeken). Ze staan alleen waar niets voor staat, dus nooit voor het luchtruim of het landschap,
+/* #107 wolken (Christian 1 jan: 'leuk', en graag ook stapelwolken). ?wolken=uit zet ze uit. Hoge bewolking als achtergrond, in de lucht zelf gerekend (geen driehoeken). Ze staan alleen waar niets voor staat, dus nooit voor het luchtruim of het landschap,
    en ze schuiven mee met waar je bent. Ze zeggen niets over het echte weer. Zonder de schakelaar staat er geen regel extra in de shader. */
-const WOLKEN=typeof location!=='undefined'&&/[?&](wolken=1|proef=alles)\b/.test(location.search);
+const WOLKEN=typeof location!=='undefined'&&!/[?&]wolken=uit\b/.test(location.search);
 const WOLKFN=WOLKEN?'uniform sampler2D uWk;float wolk(vec2 p){return texture2D(uWk,p).r;}\n':'';
 /* één plaatje van 256 × 256 grijswaarden dat naadloos herhaalt, één keer gemaakt bij het laden: per beeldpunt twee keer opzoeken in plaats van 32 keer rekenen (op een telefoon zijn de beeldpunten het knelpunt, #198) */
 function wolkPlaat(){const N=256,d=new Uint8Array(N*N),laag=(P,k)=>{const h=new Float32Array(P*P).map((_,i)=>{const x=Math.sin(i*127.1+P*311.7)*43758.5453;return x-Math.floor(x);});
@@ -56,6 +56,27 @@ const WOLKMAIN=WOLKEN?`
   if(d.y>0.015){vec2 q=(cameraPosition.xz+d.xz/(d.y+0.05)*9.0)*0.0229;float w=wolk(q),m=smoothstep(0.54,0.70,w)*smoothstep(0.015,0.10,d.y)*0.65;
     if(m>0.0){float l=clamp(0.5+(w-wolk(q+normalize(uZon.xz+1e-5)*0.03))*3.0,0.0,1.0);/* lichte kant naar de zon */
       vec3 wit=mix(uHor,vec3(1.0),0.75*smoothstep(-0.05,0.25,uZon.y))+uGk*uGl*0.18;c=mix(c,mix(mix(uMid,wit,0.55),wit,l),m);}}`:'';
+
+/* stapelwolken: één tekenopdracht met 169 staande vlakken op een vast raster van 6,5 km, alles in de shader (geen rekenwerk per beeld op de processor). Basis ±3800 ft, top tot ±6000 ft.
+   Nooit in de weg van een missie: ze worden met diepte 'oneindig' getekend, dus alleen waar niets voor staat, en onder het luchtruim. Binnen 10 km van je toestel lossen ze op, zodat je er nooit in vliegt
+   en je nooit hoeft te denken dat je ervoor moet uitwijken. Alleen vliegend (uCv > 0), want boven de kaart zouden ze het land afdekken. */
+function stapelVorm(){const K=6,P=[],I=[];let n=0;for(let i=-K;i<=K;i++)for(let j=-K;j<=K;j++){for(const q of [[-1,0],[1,0],[1,1],[-1,1]])P.push(i,j,q[0]+4*q[1]);I.push(n,n+1,n+2,n,n+2,n+3);n+=4;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);return g;}
+const STAPELV=`uniform float uCv[1],uSch;varying vec2 vP;varying vec3 vS;varying float vA;
+float h1(vec2 p){p=fract(p*vec2(0.1031,0.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y);}
+void main(){vec2 C=vec2(6.5),c=floor(cameraPosition.xz/C)+position.xy;float ty=step(2.0,position.z),tx=position.z-4.0*ty;/* tx -1..1, ty 0..1 */
+  float a=h1(c),b=h1(c+17.3),e=h1(c+41.7);vec2 m=(c+0.5+(vec2(b,e)-0.5)*0.8)*C;vec3 w=vec3(m.x,(3800.0+300.0*(e-0.5))*0.0003048*uSch,m.y);vec2 q=w.xz-cameraPosition.xz;float d=length(q);
+  float br=mix(1.5,3.0,b),ho=mix(900.0,2100.0,b*0.7+e*0.3)*0.0003048*uSch;vA=step(0.58,a)*smoothstep(10.0,15.0,d)*(1.0-smoothstep(29.0,37.0,d))*step(1e-9,uCv[0]);vP=vec2(tx,ty);vS=vec3(a*37.0,b*11.0,d);
+  if(vA<=0.0){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}
+  vec2 rt=vec2(-q.y,q.x)/d;w.xz+=rt*tx*br;w.y+=ty*ho;float k=sqrt(max(cameraPosition.y,0.01)/uCv[0]);w.y-=uCv[0]*(d<k?d*d:k*(2.0*d-k));/* bolling, zelfde regel als relief.js */
+  gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0);gl_Position.z=gl_Position.w;}`;
+const STAPELF=`uniform sampler2D uWk;uniform vec3 uMid,uHor,uGk,uZon;uniform float uGl;varying vec2 vP;varying vec3 vS;varying float vA;
+void main(){vec2 w=vS.xy;float n=texture2D(uWk,vP*vec2(0.16,0.09)+w).r-0.5,n2=texture2D(uWk,vP*vec2(0.45,0.25)+w).r-0.5;vec2 p=vP+vec2(n*0.22+n2*0.10,n*0.30+n2*0.22);float t=-1.0,li=0.0;
+  for(int i=0;i<8;i++){float f=float(i),u=fract(sin(f*12.9+vS.x*7.1)*437.5),v=fract(sin(f*78.2+vS.y*3.7)*437.5),hg=step(4.5,f),x=mix((f-2.0)*0.33,(f-6.0)*0.30,hg)+(u-0.5)*0.20,r=mix(0.30,0.42,v)*(1.0-0.45*abs(x))*mix(1.0,0.85,hg);
+    vec2 o=(p-vec2(x,mix(0.14+r*0.35,0.44+0.14*u-0.35*abs(x),hg)))/vec2(r,r*0.92);float k=1.0-length(o);if(k>t){t=k;li=o.y*0.6+o.x*0.3;}}
+  float m=smoothstep(0.0,0.20,t)*smoothstep(0.03,0.13,p.y)*vA;if(m<0.004)discard;
+  float l=clamp(0.34+0.42*li+0.55*vP.y+n2*0.5,0.0,1.0);vec3 wit=mix(uHor,vec3(1.0),0.85*smoothstep(-0.05,0.25,uZon.y))+uGk*uGl*0.18,c=mix(mix(uMid,uHor,0.35)*0.90,wit,l);
+  gl_FragColor=vec4(mix(c,uHor,smoothstep(12.0,40.0,vS.z)*0.45),m*0.94);}`;
 
 export function maakHemel({scene,renderer,rustig,grond}){
   const V=()=>({value:new THREE.Vector3()}),U={uCv:{value:CV},uTop:V(),uMid:V(),uHor:V(),uGk:V(),uGl:{value:0},uZon:V(),uMaan:V(),uMs:{value:0}};if(WOLKEN)U.uWk={value:wolkPlaat()};
@@ -91,6 +112,9 @@ void main(){vec3 d=uH*position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix
   gl_PointSize=clamp(4.2-0.62*aM.x,1.5,5.2)*uPx;a*=clamp(1.15-0.17*aM.x,0.3,1.0);
   vC=vec4(aM.y<0.5?vec3(0.78,0.86,1.0):aM.y<1.5?vec3(0.9,0.94,1.0):aM.y<2.5?vec3(1.0,0.98,0.92):aM.y<3.5?vec3(1.0,0.88,0.7):vec3(1.0,0.76,0.55),a);if(a<=0.0)gl_Position=vec4(2.0,2.0,2.0,1.0);}`,
     fragmentShader:'varying vec4 vC;void main(){float r=length(gl_PointCoord-0.5)*2.0;gl_FragColor=vec4(vC.rgb*vC.a*(1.0-smoothstep(0.25,1.0,r)),0.0);}'})),53,'sterren');
+  if(WOLKEN)U.uSch={value:6};
+  const stapel=WOLKEN?erin(new THREE.Mesh(stapelVorm(),new THREE.ShaderMaterial({uniforms:U,depthWrite:false,depthFunc:THREE.LessEqualDepth,toneMapped:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,
+    vertexShader:STAPELV,fragmentShader:STAPELF})),54,'stapelwolken'):null;
   /* het dimvlak: vermenigvuldigt alles wat er al staat. De nevel hoort daarna bij het gedimde landschap, anders zou ver luchtruim 's nachts naar wit vervagen */
   const DU={uDim:V()},dim=erin(new THREE.Mesh(vlak(),new THREE.ShaderMaterial({uniforms:DU,depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.ZeroFactor,blendDst:THREE.SrcColorFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,
     vertexShader:VOL,fragmentShader:'uniform vec3 uDim;void main(){gl_FragColor=vec4(uDim,1.0);}'})),50,'dimvlak');
@@ -125,7 +149,7 @@ vec3 lpLaag(vec2 p,float s,float vol,float r0){vec2 q=p*s,i=floor(q),f=fract(q)-
     SU.uSt.value=l.ster*(1-.25*mh);sterren.visible=l.ster>0;if(l.ster>0){const d=draaiing(ms),a=d([1,0,0]),b=d([0,1,0]),e=d([0,0,1]);SU.uH.value.set(a[0],b[0],e[0],a[1],b[1],e[1],a[2],b[2],e[2]);}
     LU.uStad.value=l.stad;for(const m of steden)m.visible=S.nacht;}
   /* elk beeld. Zet je de klok om, dan loopt de zon in ±1 s naar zijn nieuwe plek; staat de tijd stil, dan gebeurt hier niets. dag = altijd daglicht (Landschap op Rustig, of hoog contrast) */
-  function tick(dt,doel,dag){scene.fog.color.copy(FD);SU.uPx.value=renderer.getPixelRatio();LU.uVer.value.set(scene.fog.near,scene.fog.far);
+  function tick(dt,doel,dag,schaal=6){if(stapel){stapel.visible=S.aan&&!dag;U.uSch.value=schaal;}scene.fog.color.copy(FD);SU.uPx.value=renderer.getPixelRatio();LU.uVer.value.set(scene.fog.near,scene.fog.far);
     lucht.visible=S.aan&&!dag;/* achter het landschap altijd een dekkende kleur (na het dimvlak = de horizon). Zonder dat bleef het canvas doorzichtig waar een kabel of rand voor de lucht staat, en scheen de lichte pagina erdoor: spierwitte gebouwen in de nacht (Christian 1 jan) */renderer.setClearColor(FD,lucht.visible?1:0);if(!lucht.visible){dim.visible=sterren.visible=false;if(S.ms===S.ms){for(const m of steden)m.visible=false;S.ms=NaN;}return;}
     const t=S.vast===null?doel:S.vast;if(t===S.ms)return;const v=t-S.ms;if(!(Math.abs(v)>4*6e4)||rustig()||!(dt>0))zet(t);else zet(S.ms+v*Math.min(1,dt*4));}
   return {S,U,tick,stad,zet,lucht,dim,sterren,steden,lamp};}
