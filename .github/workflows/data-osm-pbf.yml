@@ -9,7 +9,7 @@ on:
     inputs:
       tiles: {description: 'tegels (bv. nl-01 nl-12), leeg = alle', required: false, default: ''}
       target: {description: 'doelbranch (proef: bv. data/osm-nl-proef; standaard data/osm-nl)', required: false, default: 'data/osm-nl'}
-      alleen: {description: '"kassen" of "kerken" = alleen dat ophalen, geen tegels en geen kust (#107)', required: false, default: ''}
+      alleen: {description: '"kassen", "kerken" of "percelen" = alleen dat ophalen, geen tegels en geen kust (#107)', required: false, default: ''}
 permissions:
   contents: write
 jobs:
@@ -22,11 +22,14 @@ jobs:
       - name: Geofabrik-extract Nederland
         run: curl -sSfL -o nl.osm.pbf https://download.geofabrik.de/europe/netherlands-latest.osm.pbf && ls -la nl.osm.pbf
       - name: Kassen (#107)
-        if: github.event.inputs.alleen != 'kerken'
+        if: github.event.inputs.alleen == '' || github.event.inputs.alleen == 'kassen'
         run: python3 tools/osm_kassen.py nl.osm.pbf kassen.json
       - name: Kerken (#107)
-        if: github.event.inputs.alleen != 'kassen'
+        if: github.event.inputs.alleen == '' || github.event.inputs.alleen == 'kerken'
         run: python3 tools/osm_kerken.py nl.osm.pbf kerken.json
+      - name: Percelen (#100, proef)
+        if: github.event.inputs.alleen == 'percelen'
+        run: pip install -q pillow && mkdir -p osm-nl && python3 tools/osm_percelen.py nl.osm.pbf osm-nl/percelen
       - name: Lagen per tegel
         if: github.event.inputs.alleen == ''
         run: python3 tools/osm_pbf_tiles.py nl.osm.pbf ${{ github.event.inputs.tiles }}

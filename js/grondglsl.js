@@ -22,6 +22,9 @@ float lcN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(lc
 /* #107: elke wijk heeft een eigen getal (0-1), daaruit volgen de richting van de straten en de kleur van de daken. De grond en de huizen (js/bos.js) gebruiken hetzelfde getal, dus een rij huizen staat langs een getekende straat */
 #define STRAAT 0.062
 float wijk(vec2 p){vec2 w=p+vec2(lcN(p*1.9),lcN(p*1.9+17.3))*0.35;return lcH(floor(w*1.7)+2.9);}
+uniform sampler2D uKT;uniform vec4 uKA;uniform vec3 uKC;uniform vec2 uKP;uniform float uKF[9];
+/* #100: echte percelen (js/percelen.js): rgb = tint (0,5 = gelijk), a = hoeveel perceel hier bekend is. Ze lopen naar de rand van de negen bladen toe over in de berekende kavels en een nieuw blad komt in een seconde op, dus je ziet nergens een blad verschijnen (Christian 1 jan) */
+vec4 perceel(vec2 p){if(uKC.z<=0.0)return vec4(0.0);vec2 k=p*uKA.xz+uKA.yw,m=k-uKC.xy;vec4 t=texture(uKT,k/3.0);float in3=step(0.0,min(min(m.x,3.0-m.x),min(m.y,3.0-m.y)));ivec2 b=ivec2(mod(floor(k),3.0));return vec4(t.rgb/max(t.a,0.01)*2.0,t.a*in3*uKF[b.y*3+b.x]*(1.0-smoothstep(0.65,1.0,length(k-uKP))));}
 vec3 lcDetail(vec3 c,vec2 xz,float d){float near=1.0-smoothstep(4.0,22.0,d),fine=1.0-smoothstep(1.5,7.0,d);vec2 p=vec2(xz.x,-xz.y);
 #if LC==1
   float n=lcN(p*22.0)*0.55+lcN(p*65.0)*0.45*fine+0.45*(1.0-fine);c*=vec3(0.74,0.8,0.74);c*=mix(1.0,mix(0.72,1.1,n),near);
@@ -39,14 +42,14 @@ vec3 lcDetail(vec3 c,vec2 xz,float d){float near=1.0-smoothstep(4.0,22.0,d),fine
   c=mix(c,vec3(0.95,0.9,0.76),sb);if(du+sb>0.6)return c;
 ${KAAL?'':`  /* #107: verkaveling. Christian 8 dec wilde geen lappendeken van gelijke vierkantjes, daarom: blokken van ±1,5 km met een kromme rand, elk met een eigen richting, daarin lange smalle kavels van wisselende breedte
      en lengte, tinten dicht bij elkaar, hier en daar een akker en een sloot ertussen. Verzonnen indeling (geen percelen uit een kaart), alleen rekenwerk per pixel: geen textuur, geen driehoeken. */
-  {float v=1.0-smoothstep(9.0,42.0,d);if(v>0.0){vec2 w=p+vec2(lcN(p*0.8),lcN(p*0.8+31.7))*0.9,b=w*0.55;b.x+=0.5*step(1.0,mod(floor(b.y),2.0));vec2 id=floor(b),f=fract(b);float h=lcH(id+3.7),an=(h-0.5)*2.4+0.35;
+  {float v=1.0-smoothstep(9.0,42.0,d);vec4 kv=v>0.0?perceel(p):vec4(0.0);if(kv.a>0.97)c*=mix(vec3(0.91,0.94,0.83),kv.rgb*mix(1.0,0.95+0.1*lcN(p*70.0),near*fine),v);else if(v>0.0){vec2 w=p+vec2(lcN(p*0.8),lcN(p*0.8+31.7))*0.9,b=w*0.55;b.x+=0.5*step(1.0,mod(floor(b.y),2.0));vec2 id=floor(b),f=fract(b);float h=lcH(id+3.7),an=(h-0.5)*2.4+0.35;
     vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*p;float br=mix(0.085,0.24,lcH(id+9.1)),k=q.x/br+0.12*sin(q.x*9.0+h*6.0),i=floor(k),ln=mix(0.35,1.1,lcH(id+vec2(i,1.3))),m=q.y/ln+lcH(vec2(i,h*7.0)),j=floor(m);
     float t=lcH(vec2(i+id.x*7.0,j+id.y*13.0)+0.5),ak=step(0.74-0.3*lcN(p*0.12),lcH(vec2(t*91.0,h*17.0)));
     vec3 gras=mix(vec3(0.80,0.88,0.72),vec3(0.98,1.0,0.90),t),akker=t<0.45?vec3(1.02,0.95,0.78):t<0.75?vec3(0.87,0.80,0.70):vec3(0.96,1.0,0.66);vec3 g=mix(gras,akker,ak);
     g*=mix(1.0,0.94+0.12*lcN(vec2(q.x*60.0,q.y*5.0)),near*fine);
     float px=d*0.0016+0.0015,e=min(min(fract(k),1.0-fract(k))*br,min(fract(m),1.0-fract(m))*ln),r=min(min(f.x,1.0-f.x),min(f.y,1.0-f.y))*1.6;
     g*=1.0-0.30*(1.0-smoothstep(0.0,px+0.004,e))*min(1.0,0.006/px+0.15);g*=1.0-0.22*(1.0-smoothstep(0.004,px+0.012,r))*min(1.0,0.012/px+0.2);
-    c*=mix(vec3(0.91,0.94,0.83),g,v);}else c*=vec3(0.91,0.94,0.83);}`}
+    g=mix(g,kv.rgb,kv.a);c*=mix(vec3(0.91,0.94,0.83),g,v);}else c*=vec3(0.91,0.94,0.83);}`}
 #elif LC==5
 ${KAAL?'  vec2 id=floor(p*28.0);c*=mix(1.0,0.9+0.16*lcH(id),near*fine);':`  /* #107: straten met rijen daken en tuinen ertussen; elke wijk een eigen richting en dakkleur. Verzonnen indeling, alleen rekenwerk per pixel. Verder weg de kleur van het geheel. */
   c*=vec3(0.97,0.94,0.92);float v=1.0-smoothstep(4.0,14.0,d);if(v>0.0){float h=wijk(p),an=h*3.1;vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*p;
