@@ -73,3 +73,13 @@ float sX(vec2 p){return 1.0-smoothstep(12.8,15.3,cheb(p-uTC));}
 vec2 pick(vec2 c){return c*3.0+floor(vec2(lcH(c+5.3),lcH(c+8.1))*2.999);}
 float sH(vec2 p){return 1.0-smoothstep(33.0,40.5,cheb(p-uTC));}
 `;
+
+/* #107 (proef, ?land=lucht): water en snelwegen zoals je ze uit een vliegtuig ziet. Water is van zichzelf donker groenblauw en spiegelt de lucht, meer naarmate je er vlakker overheen kijkt (sp); een rivier minder, daar spiegelt ook de oever in en zo blijft hij goed te vinden; dichtbij een lichte rimpel.
+   Kaartblauw leek op de blauwe volumes van klasse C en D, kaartoranje op 'let op'. Alleen rekenwerk per pixel. */
+export const LUCHT=typeof location!=='undefined'&&/[?&](land=lucht|proef=alles)\b/.test(location.search);
+export const WATER=0x6fa8dc,SNELWEG=0xf0a33a,ASFALT=0x565a5f;
+export const WTGLSL=`float wtH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float wtN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(wtH(i),wtH(i+vec2(1.0,0.0)),f.x),mix(wtH(i+vec2(0.0,1.0)),wtH(i+1.0),f.x),f.y);}
+vec3 waterK(vec2 xz,float d,float sp){vec3 v=normalize(cameraPosition-vec3(xz.x,0.0,xz.y));float f=pow(1.0-clamp(v.y,0.0,1.0),3.0),near=1.0-smoothstep(3.0,14.0,d);
+  float g=wtN(xz*0.55)*0.6+wtN(xz*2.1)*0.4,r=(wtN(xz*vec2(34.0,58.0))-0.5)*near;
+  vec3 diep=mix(vec3(0.25,0.39,0.47),vec3(0.31,0.46,0.53),g);if(sp<0.5)diep+=vec3(-0.06,-0.02,0.06);return mix(diep,vec3(0.66,0.78,0.87),clamp(0.06+sp*f+0.16*r,0.0,1.0));}`;

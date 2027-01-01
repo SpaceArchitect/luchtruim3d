@@ -43,16 +43,29 @@ vec3 neer(vec3 d){float k=kim(normalize(d.xz+1e-6));return el(d,asin(clamp(d.y,-
 const VOL='void main(){gl_Position=vec4(position.xy,1.0,1.0);}';
 const vlak=()=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
 const NEVEL=[230,237,244];/* = scene.fog overdag */
+/* proef #107 (?wolken=1): stapelwolkjes als achtergrond, in de lucht zelf gerekend (geen driehoeken). Ze staan alleen waar niets voor staat, dus nooit voor het luchtruim of het landschap,
+   en ze schuiven mee met waar je bent. Ze zeggen niets over het echte weer. Zonder de schakelaar staat er geen regel extra in de shader. */
+const WOLKEN=typeof location!=='undefined'&&/[?&](wolken=1|proef=alles)\b/.test(location.search);
+const WOLKFN=WOLKEN?'uniform sampler2D uWk;float wolk(vec2 p){return texture2D(uWk,p).r;}\n':'';
+/* één plaatje van 256 × 256 grijswaarden dat naadloos herhaalt, één keer gemaakt bij het laden: per beeldpunt twee keer opzoeken in plaats van 32 keer rekenen (op een telefoon zijn de beeldpunten het knelpunt, #198) */
+function wolkPlaat(){const N=256,d=new Uint8Array(N*N),laag=(P,k)=>{const h=new Float32Array(P*P).map((_,i)=>{const x=Math.sin(i*127.1+P*311.7)*43758.5453;return x-Math.floor(x);});
+    return (x,y)=>{const a=x*P/N,b=y*P/N,i=Math.floor(a),j=Math.floor(b),s=t=>t*t*(3-2*t),u=s(a-i),v=s(b-j),q=(m,n)=>h[(n%P)*P+m%P];return k*((q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v);};},
+    L=[laag(7,.5),laag(15,.27),laag(31,.15),laag(64,.08)];for(let y=0;y<N;y++)for(let x=0;x<N;x++)d[y*N+x]=255*L.reduce((t,f)=>t+f(x,y),0);
+  const t=new THREE.DataTexture(d,N,N,THREE.RedFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;}
+const WOLKMAIN=WOLKEN?`
+  if(d.y>0.015){vec2 q=(cameraPosition.xz+d.xz/(d.y+0.05)*9.0)*0.0229;float w=wolk(q),m=smoothstep(0.54,0.70,w)*smoothstep(0.015,0.10,d.y)*0.65;
+    if(m>0.0){float l=clamp(0.5+(w-wolk(q+normalize(uZon.xz+1e-5)*0.03))*3.0,0.0,1.0);/* lichte kant naar de zon */
+      vec3 wit=mix(uHor,vec3(1.0),0.75*smoothstep(-0.05,0.25,uZon.y))+uGk*uGl*0.18;c=mix(c,mix(mix(uMid,wit,0.55),wit,l),m);}}`:'';
 
 export function maakHemel({scene,renderer,rustig,grond}){
-  const V=()=>({value:new THREE.Vector3()}),U={uCv:{value:CV},uTop:V(),uMid:V(),uHor:V(),uGk:V(),uGl:{value:0},uZon:V(),uMaan:V(),uMs:{value:0}};
+  const V=()=>({value:new THREE.Vector3()}),U={uCv:{value:CV},uTop:V(),uMid:V(),uHor:V(),uGk:V(),uGl:{value:0},uZon:V(),uMaan:V(),uMs:{value:0}};if(WOLKEN)U.uWk={value:wolkPlaat()};
   const S={aan:true,ms:NaN,st:null,l:null,vast:null,nacht:false};
   const erin=(o,order,nm)=>{o.frustumCulled=false;o.renderOrder=order;o.name=nm;o.raycast=()=>{};scene.add(o);return o;};
   /* de lucht: alleen de beeldpunten waar niets voor staat (diepte = oneindig) */
   const lucht=erin(new THREE.Mesh(vlak(),new THREE.ShaderMaterial({uniforms:U,depthWrite:false,depthFunc:THREE.LessEqualDepth,toneMapped:false,
     vertexShader:'varying vec3 vD;void main(){vD=vec3(position.x/projectionMatrix[0][0],position.y/projectionMatrix[1][1],-1.0)*mat3(viewMatrix);gl_Position=vec4(position.xy,1.0,1.0);}',
-    fragmentShader:KIM+`varying vec3 vD;uniform vec3 uTop,uMid,uHor,uGk,uZon,uMaan;uniform float uGl,uMs;
-void main(){vec3 d=op(normalize(vD));float e=max(d.y,0.0);vec3 c=mix(uHor,uMid,smoothstep(0.0,0.2,e));c=mix(c,uTop,smoothstep(0.12,0.75,e));
+    fragmentShader:KIM+WOLKFN+`varying vec3 vD;uniform vec3 uTop,uMid,uHor,uGk,uZon,uMaan;uniform float uGl,uMs;
+void main(){vec3 d=op(normalize(vD));float e=max(d.y,0.0);vec3 c=mix(uHor,uMid,smoothstep(0.0,0.2,e));c=mix(c,uTop,smoothstep(0.12,0.75,e));${WOLKMAIN}
   /* gloed: breed langs de horizon aan de kant van de zon, en een krans om de zon zelf */
   float a=max(dot(normalize(d.xz+1e-5),normalize(uZon.xz+1e-5)),0.0),z=dot(d,uZon);c=mix(c,uGk,clamp(uGl*pow(a,3.0)*exp(-e*6.5),0.0,1.0));
   float boven=smoothstep(-0.003,0.003,d.y);c+=vec3(1.0,0.85,0.6)*(0.35*pow(max(z,0.0),220.0)+0.12*pow(max(z,0.0),24.0))*boven*smoothstep(-0.12,0.02,uZon.y);
