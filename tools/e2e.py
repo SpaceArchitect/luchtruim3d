@@ -972,7 +972,7 @@ async def d_cam_no_jump(a):  # Christian 14 nov: 'hele beeld schokt en springt h
     for ac in ('glider', 'balloon', 'motor'):
         await a.fly(ac)
         st = await a.v('v.PLANE'); await a.place(st['x'], st['n'], 2000, st['hdg'], paused=False)  # de test zet een ballon in één klap van de grond op 2000 ft; de camera staat daar anders (1 jan: laag bij de grond dichterbij), dus eerst daar neerzetten. Dit gaat over draaien en slepen, niet over die verplaatsing
-        await a.ev('()=>{const v=window.__vfr;v.chase(0,true);v.setTempo(5);for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);window.__R=[];const f=()=>{const c=v.camera.position,p=v.PLANE;window.__R.push([c.x-p.x,c.y,-c.z-p.n]);if(window.__R.length<500)requestAnimationFrame(f)};requestAnimationFrame(f)}')
+        await a.ev('()=>{const v=window.__vfr;v.chase(0,true);v.setTempo(5);for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const g of v.HG)v.WARNED.add("HG"+g.ident);const R=window.__R=[];const f=()=>{if(window.__R!==R)return;/* 1 jan: de meting van het vorige toestel liep door, dus stond elk beeld er dubbel in */const c=v.camera.position,p=v.PLANE;R.push([c.x-p.x,c.y,-c.z-p.n,performance.now()]);if(R.length<500)requestAnimationFrame(f)};requestAnimationFrame(f)}')
         await a.wait(800)
         vw = a.pg.viewport_size; cx, cy = vw['width'] * .45, vw['height'] * .55
         # 4 dec (p7l motor, 0.00→0.00): op 45/55% lag soms een label of melding, dan kwam het slepen niet bij de kaart. Zoek een vrije strook canvas, zoals een gebruiker doet
@@ -993,9 +993,11 @@ async def d_cam_no_jump(a):  # Christian 14 nov: 'hele beeld schokt en springt h
         ok(abs(yaw_later) > 0.6 * abs(yaw_rel) and abs(yaw_rel) > 0.05, f'{ac}: camera veert direct terug na loslaten ({yaw_rel:.2f}→{yaw_later:.2f})')
         await a.wait(600)
         R = await a.ev('()=>window.__R')
-        st_ = [math.dist(R[i], R[i - 1]) for i in range(1, len(R))]
+        # 1 jan (testpoort, ballon 0,64 bij een grens van 0,6): slepen draait door terwijl een trage machine een beeld overslaat; dat ene beeld haalt dan meer in. Duurt een beeld langer dan gewoon, dan telt de verplaatsing naar verhouding; een sprong in een gewoon beeld telt helemaal
+        dt = [R[i][3] - R[i - 1][3] for i in range(1, len(R))]; gewoon = sorted(dt)[len(dt) // 2]
+        st_ = [math.dist(R[i][:3], R[i - 1][:3]) / max(1, dt[i - 1] / gewoon) for i in range(1, len(R))]
         med = sorted(st_)[len(st_) // 2] + 1e-6
-        ok(max(st_) < max(0.6, 8 * med), f'{ac}: camera springt t.o.v. het toestel (max {max(st_):.2f}, mediaan {med:.3f})')
+        print(f'    camera {ac}: hooguit {max(st_):.2f}, beeld {gewoon:.0f} ms'); ok(max(st_) < max(0.6, 3 * med), f'{ac}: camera springt t.o.v. het toestel (max {max(st_):.2f} in een beeld van {max(zip(st_, dt))[1]:.0f} ms, gewoon is {gewoon:.0f} ms, mediaan {med:.3f})')
         await a.ev('()=>{const v=window.__vfr;v.PAUSED=true;v.setTempo(2)}')
 
 async def d_panel_fixes(a):  # panelronde 14 nov (Fatima, Noor, Daan): elk punt als test
