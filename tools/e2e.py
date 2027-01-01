@@ -198,6 +198,7 @@ async def run(layer, name, form, fn, a):
         if BROWSER.get(form) == 'webkit' and ('only available in Chromium' in str(e) or 'cdp' in str(e).lower()):
             RES[layer].append((form, name, 'SKIP', 'CDP bestaat alleen in Chromium; gedekt op de andere vormen')); a.errs.clear(); return
         RES[layer].append((form, name, 'FAIL', str(e)[:300]))
+        print(f'  ROOD [{form}] {name}: {str(e)[:300]}', flush=True)  # 1 jan: stond alleen in de uitslag aan het eind; een afgebroken ronde leek daardoor groen
         try: await a.shot('FAIL_' + name)
         except Exception: pass
         a.errs.clear()
