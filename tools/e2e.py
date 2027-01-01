@@ -5783,6 +5783,24 @@ async def d_plek_leesbaar(a):  # #186: op de telefoon stond er '2 km O van …':
     ok(not any(u['raak'] for u in uit), f'statusregel ligt over een knop: {uit}'); ok(len(uit) <= 1, f'plek afgekapt ({len(uit)} van 6): {uit}')  # één heel lange naam mag
 EXTRA_DET.append(('je plek staat er helemaal (#186)', d_plek_leesbaar))
 
+async def d_diepte_lin(a):  # #198 (c): proef ?diepte=lin, zonder logaritmische diepte (die laat de telefoon verborgen pixels toch uitrekenen). Klasse: iets verdwijnt achter de grond of knippert omdat de diepte te grof is. Zelfde uitzicht, laag en hoog, en hooguit 0,5% van de pixels anders.
+    import base64
+    async def beelden(q):
+        p = await a.ctx.new_page(); fout = []; p.on('pageerror', lambda e: fout.append(str(e)[:160])); p.on('console', lambda m: fout.append(m.text[:160]) if m.type == 'error' and 'hader' in m.text else None)
+        try:
+            await p.goto(a.pg.url.split('#')[0] + q); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000); uit = []
+            for lo, la, alt, h in ((5.86, 51.875, 900, 160), (5.3, 51.85, 6000, 250), (5.99, 50.80, 1500, 120)):  # laag boven Nijmegen, hoog, heuvels
+                uit.append(base64.b64decode(await p.evaluate("""async([lo,la,alt,hdg])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);if(v.MODE!=='fly')v.setMode('fly','motor');v.GOAL=null;v.MISSION=null;v.SIM_HOLD=true;v.PAUSED=true;Object.assign(v.PLANE,{x,n,alt,hdg,bank:0,pitch:0});v.chase(0,true);v.tileTick();for(let i=0;i<150;i++){await new Promise(q=>setTimeout(q,100));if(i>40&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break}for(let i=0;i<30;i++){v.forestTick();v.fgTick()}
+                  v.chase(0,true);v.renderer.render(v.scene,v.camera);const g=v.renderer.getContext(),W=g.drawingBufferWidth,H=g.drawingBufferHeight,b=new Uint8Array(4*W*H);g.readPixels(0,0,W,H,g.RGBA,g.UNSIGNED_BYTE,b);let t='';for(let i=0;i<b.length;i+=32768)t+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(t)}""", [lo, la, alt, h])))
+            return uit, fout, await p.evaluate('()=>window.__vfr.renderer.capabilities.logarithmicDepthBuffer')
+        finally: await p.close()
+    oud, _, lo = await beelden(''); nieuw, fout, ln = await beelden('&diepte=lin')
+    ok(lo and not ln, f'schakelaar werkt niet: {lo} {ln}'); ok(not fout, f'fout of shader: {fout[:2]}'); ander = []
+    for x, y in zip(oud, nieuw):
+        ok(len(x) == len(y) > 40000, 'beeld leeg of andere maat'); ander.append(round(100 * sum(abs(x[i] - y[i]) > 24 or abs(x[i + 1] - y[i + 1]) > 24 for i in range(0, len(x), 4)) / (len(x) / 4), 2))
+    ok(max(ander) < .5, f'beeld anders zonder logaritmische diepte: {ander} %'); ok(len(set(oud)) == 3 and all(len(set(x[:40000])) > 8 for x in oud), 'beelden zijn leeg of gelijk')
+EXTRA_DET.append(('zelfde beeld zonder logaritmische diepte (#198)', d_diepte_lin))
+
 async def d_melding_open(a):  # 30 dec (testpoort p7l): met de uitleg open paste een CTR-melding liggend 7 px niet, de knop Klaring viel eraf. Klasse: bij elke Nederlandse CTR, uitleg open en met de bredere letters van GitHub, past alles en ligt het boekje niet over de tekst.
     await a.fly('motor'); await a.ev("(px)=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#banner *{letter-spacing:'+px+'}'}))", '0' if os.environ.get('CI') else '.35px')
     ids = await a.ev("()=>{const v=window.__vfr;v.GOAL=null;v.MISSION=null;v.TASK='';v.TIMEMODE='wkday';v.applyTime();return v.LAYERS.filter(f=>f.layer==='CTR'&&/^EH/.test(f.ident)&&f.active!==false).map(f=>f.ident)}"); uit = []; n = 0
