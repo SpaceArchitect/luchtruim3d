@@ -19,6 +19,9 @@ export const HEIDE_GLSL=`float n=lcN(p*9.0),m=lcN(p*55.0),g=lcN(p*1.7+2.6)*0.7+l
 const KAAL=typeof location!=='undefined'&&/[?&]grond=kaal\b/.test(location.search);
 export const LCGLSL=`float lcH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float lcN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(lcH(i),lcH(i+vec2(1.0,0.0)),f.x),mix(lcH(i+vec2(0.0,1.0)),lcH(i+1.0),f.x),f.y);}
+/* #107: elke wijk heeft een eigen getal (0-1), daaruit volgen de richting van de straten en de kleur van de daken. De grond en de huizen (js/bos.js) gebruiken hetzelfde getal, dus een rij huizen staat langs een getekende straat */
+#define STRAAT 0.062
+float wijk(vec2 p){vec2 w=p+vec2(lcN(p*1.9),lcN(p*1.9+17.3))*0.35;return lcH(floor(w*1.7)+2.9);}
 vec3 lcDetail(vec3 c,vec2 xz,float d){float near=1.0-smoothstep(4.0,22.0,d),fine=1.0-smoothstep(1.5,7.0,d);vec2 p=vec2(xz.x,-xz.y);
 #if LC==1
   float n=lcN(p*22.0)*0.55+lcN(p*65.0)*0.45*fine+0.45*(1.0-fine);c*=vec3(0.74,0.8,0.74);c*=mix(1.0,mix(0.72,1.1,n),near);
@@ -46,8 +49,8 @@ ${KAAL?'':`  /* #107: verkaveling. Christian 8 dec wilde geen lappendeken van ge
     c*=mix(vec3(0.91,0.94,0.83),g,v);}else c*=vec3(0.91,0.94,0.83);}`}
 #elif LC==5
 ${KAAL?'  vec2 id=floor(p*28.0);c*=mix(1.0,0.9+0.16*lcH(id),near*fine);':`  /* #107: straten met rijen daken en tuinen ertussen; elke wijk een eigen richting en dakkleur. Verzonnen indeling, alleen rekenwerk per pixel. Verder weg de kleur van het geheel. */
-  c*=vec3(0.97,0.94,0.92);float v=1.0-smoothstep(4.0,14.0,d);if(v>0.0){vec2 w=p+vec2(lcN(p*1.9),lcN(p*1.9+17.3))*0.35,id=floor(w*1.7);float h=lcH(id+2.9),an=h*3.1;vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*p;
-    float b=q.x/0.062,i=floor(b),f=abs(fract(b)-0.5)*2.0,y=q.y/mix(0.07,0.16,lcH(vec2(i,h*9.0)))+lcH(vec2(i,4.7)),j=floor(y),t=lcH(vec2(i*1.7+h,j)),e=d*0.012;
+  c*=vec3(0.97,0.94,0.92);float v=1.0-smoothstep(4.0,14.0,d);if(v>0.0){float h=wijk(p),an=h*3.1;vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*p;
+    float b=q.x/STRAAT,i=floor(b),f=abs(fract(b)-0.5)*2.0,y=q.y/mix(0.07,0.16,lcH(vec2(i,h*9.0)))+lcH(vec2(i,4.7)),j=floor(y),t=lcH(vec2(i*1.7+h,j)),e=d*0.012;
     float dak=smoothstep(0.30-e,0.36+e,f)*(1.0-smoothstep(0.62-e,0.68+e,f))*smoothstep(0.04,0.09+e,fract(y))*step(0.12,t);vec3 g=mix(vec3(0.72,0.78,0.60),vec3(0.84,0.83,0.83),smoothstep(0.70,0.80,f));
     g=mix(g,h<0.55?mix(vec3(0.68,0.44,0.36),vec3(0.80,0.56,0.46),t):mix(vec3(0.50,0.50,0.54),vec3(0.66,0.64,0.65),t),dak);c=mix(c,g,v*0.85);}`}
 #elif LC==7

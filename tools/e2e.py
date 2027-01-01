@@ -3081,6 +3081,27 @@ async def d_trees_steady(a):  # #158 (Christian 22 dec, A55: bomen verschijnen e
     ok(all(px[k] > 20 for k in ('treesN', 'trees', 'treesX', 'treesH')) and px['err'] == 0, f'een bomenlaag tekent niets: {px}')
 EXTRA_DET.append(('bomen verschijnen niet in beeld (#158)', d_trees_steady))
 
+async def d_huizen_rij(a):  # #107 (2 jan): huizen in rijtjes langs de straat die de grond tekent. Klassen: (1) huis midden op straat of dwars erop (richting gespiegeld); (2) grond en huizen rekenen met
+    # een andere wijk; (3) huis in het water of buiten de bebouwing doordat het opschuift; (4) shader compileert niet. Van bovenaf: eerst de straten zoals de grond ze uitrekent, dan alleen de huizen.
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""async()=>{const v=window.__vfr,T=v.THREE,G=(await import('app/grondglsl')).LCGLSL.replace(/\\nvec3 lcDetail[\\s\\S]*$/,'');v.PAUSED=true;v.NOTICE='';const out=[];
+      for(const [lo,la] of [[5.84,51.832],[5.12,52.1],[4.63,52.38]]){const [x,n]=v.proj(lo,la);Object.assign(v.PLANE,{x,n,alt:1000,hdg:0,bank:0,pitch:0});v.chase(0,true);v.tileTick();for(let i=0;i<80;i++){await new Promise(q=>setTimeout(q,100));if(i>10&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break}
+        for(let i=0;i<20;i++)v.forestTick(i===0);v.chase(0,true);v.renderer.render(v.scene,v.camera);
+        const cn=v.FU.uTC.value.y;let t=null;v.scene.traverse(o=>{if(o.name==='treesN')t=o});const W=1024,R=.6,cam=new T.OrthographicCamera(-R,R,R,-R,.01,60);cam.up.set(0,0,-1);cam.position.set(x,30,-cn);cam.lookAt(x,0,-cn);cam.updateMatrixWorld();
+        const rt=new T.WebGLRenderTarget(W,W),sc=new T.Scene(),g=()=>{const b=new Uint8Array(W*W*4);v.renderer.setRenderTarget(rt);v.renderer.setClearColor(0,0);v.renderer.clear();v.renderer.render(sc,cam);v.renderer.readRenderTargetPixels(rt,0,0,W,W,b);v.renderer.setRenderTarget(null);return b};
+        const pl=new T.Mesh(new T.PlaneGeometry(2*R,2*R),new T.ShaderMaterial({uniforms:v.FU,vertexShader:'varying vec2 vp;void main(){vec4 w=modelMatrix*vec4(position,1.0);vp=vec2(w.x,-w.z);gl_Position=projectionMatrix*viewMatrix*w;}',
+          fragmentShader:G.replace('uniform sampler2D uKT;','')+'varying vec2 vp;uniform sampler2D uFM;uniform vec3 uFB;void main(){float an=wijk(vp)*3.1;vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*vp;gl_FragColor=vec4(abs(fract(q.x/STRAAT)-0.5)*2.0,step(0.5,texture2D(uFM,fract(vp/uFB.z)).b),wijk(vp),1.0);}'}));
+        pl.rotation.x=-Math.PI/2;pl.position.set(x,0,-cn);sc.add(pl);const A=g();sc.remove(pl);const h=new T.Mesh(t.geometry,t.material);h.frustumCulled=false;h.onBeforeRender=t.onBeforeRender;sc.add(h);const B=g();rt.dispose();
+        let nH=0,straat=0,rij=0,buiten=0;for(let i=0;i<W*W;i++){const k=i*4;if(!B[k+3])continue;const xs=i%W,ys=(i/W)|0;if(xs<12||ys<12||xs>W-12||ys>W-12)continue;let rand=false;for(const d of [-12,12,-12*W,12*W])if(Math.abs(A[(i+d)*4+2]-A[k+2])>1)rand=true;/* op de grens van twee wijken mag het */if(rand)continue;
+          if(A[k+1]<128){buiten++;continue;}nH++;const f=A[k]/255;if(f>.8)straat++;if(f>.2&&f<.8)rij++;}
+        out.push({nH,straat:+(straat/nH).toFixed(3),rij:+(rij/nH).toFixed(3),buiten:+(buiten/(nH+buiten)).toFixed(3),err:v.renderer.getContext().getError()});}
+      return out}""")
+    for q in r:
+        ok(q['nH'] > 2000 and q['err'] == 0, f'te weinig huizen om te meten: {r}')
+        ok(q['straat'] < .03 and q['rij'] > .83, f'huizen staan niet langs de straat: {r}')
+        ok(q['buiten'] < .05, f'huizen buiten de bebouwing of in het water: {r}')
+EXTRA_DET.append(('huizen in rijtjes langs de straat (#107)', d_huizen_rij))
+
 async def d_one_ground_layer(a):  # #112 (Christian 9 dec, Loonse en Drunense Duinen: 'lagen op lagen, nét niet'). Klassen: (1) één bron per bodemsoort: geen regiozand
     # naast het tegelzand (oud: twee zandkleuren, hoger, met dieptebuffer); (2) zand ligt boven heide, in beeld én in de boskaart (geen heidestruikjes op stuifzand).
     await a.hit('#modal [data-ac=map]'); await a.frames(3)

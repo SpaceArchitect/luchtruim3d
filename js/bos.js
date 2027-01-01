@@ -32,7 +32,7 @@ function zetIn(sc,o,mat,order){const g=perVak(o.geometry),box=new THREE.Box3();f
 export const FU={uTC:{value:new THREE.Vector2()},uTN:{value:FOREST.N},uTSp:{value:FOREST.sp},uTSc:{value:new THREE.Vector2(.045,.09)},uFM:{value:FOREST.rt.texture},uFB:{value:new THREE.Vector3(0,0,FOREST.size)},uTL:{value:new THREE.Vector4(0,0,7.4,10.2)}};
 
 export const TREE_NEAR=48,treeGeo=treeCells(treeSets([[...coneT(5,.5,0,1,1,0,.1)],tubeT(5,.3,.52,.08,.55,1,.5).concat(coneT(5,.52,.55,1,1,0,.5)),tubeT(4,.62,.62,0,.5,0,0,.5).concat(coneT(4,.68,.5,1,1,.5))]),FOREST.N,9);
-export const treeGeoN=treeCells(treeSets([[...tubeT(3,.07,.06,0,.2,0),...coneT(8,.5,.14,.62,1,0,.1),...coneT(8,.4,.42,.82,1,.5,.38),...coneT(8,.27,.66,1,1,0,.62)],[...tubeT(3,.06,.05,0,.38,0),...blobT(8)],[...houseT(-.55,-.1,.62,.95),...houseT(.55,.25,.62,.85)]]),TREE_NEAR,8);
+export const treeGeoN=treeCells(treeSets([[...tubeT(3,.07,.06,0,.2,0),...coneT(8,.5,.14,.62,1,0,.1),...coneT(8,.4,.42,.82,1,.5,.38),...coneT(8,.27,.66,1,1,0,.62)],[...tubeT(3,.06,.05,0,.38,0),...blobT(8)],[...houseT(-.39,-.06,.4,1.05),...houseT(.39,.08,.4,1)]/* twee rijtjes met de straat ertussen */]),TREE_NEAR,8);
 /* #113 (22 dec): derde laag: verre bossen en dorpen van ±4,5 tot 17 km, één vorm per 390 m (staat voor een groepje), uit een eigen grovere boskaart (48 km, zelfde vlakken). Loopt in elkaar over met de laag ervoor; daarna is het bos alleen nog kleur. */
 export const FAR3={N:80,B:10,sp:.39,K:3,size:48,c:new THREE.Vector2(1e9,1e9),rt:new THREE.WebGLRenderTarget(1024,1024,{depthBuffer:false,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),u:{value:new THREE.Vector3(0,0,48)},w:1.6,h:1.6};
 /* 22 dec (Christian: 'objecten tot aan de horizon tekenen'): vierde laag van 12 tot 45 km, één brede vorm per 1,2 km uit een kaart van 100 km. Eén draw call. */
@@ -46,12 +46,14 @@ attribute vec3 pB,pC,sh,pt;attribute vec2 aCell;uniform vec4 uTL;uniform vec2 uT
 float h1=lcH(cell),h2=lcH(cell+17.31),h3=lcH(cell+3.17);vec2 pn=(cell+0.5+vec2(h1-0.5,h2-0.5)*0.85)*${FOREST.sp};float dc=length(pn-uTC),rn=RN*uTSp;float s=${!far3?'sF(pn)':far3===FAR3?'(1.0-sF(pn))*sX(pn)':'(1.0-sX(pn))*sH(pn)'};
 vec2 muv=(pn-uFB.xy)/uFB.z;vec3 mk=(muv.x>0.0&&muv.x<1.0&&muv.y>0.0&&muv.y<1.0)?texture(uFM,fract(pn/uFB.z)).rgb:vec3(0.0);float m=max(max(mk.r,mk.g),mk.b);
 if(m<0.5||s<0.004${near?'||dc>=rn':far3?'':'||dc<rn'}){gl_Position=vec4(2.0,2.0,2.0,1.0);vTr=vec3(0.0);return;}
+float wk=0.0;if(mk.b>=0.5&&mk.r<0.5&&mk.g<0.5){/* #107: huizen in rijtjes aan weerszijden van de straat die de grond daar tekent: schuif naar het midden van de dichtstbijzijnde straat (hooguit 31 m) */
+  wk=wijk(pn);float a=wk*3.1;vec2 r=vec2(cos(a),sin(a));pn+=r*(floor(dot(pn,r)/STRAAT+0.5)*STRAAT-dot(pn,r));if(texture(uFM,fract(pn/uFB.z)).b<0.5){gl_Position=vec4(2.0,2.0,2.0,1.0);vTr=vec3(0.0);return;}}
 float hz=step(0.5,mk.g)*step(mk.r,0.5),ub=step(0.5,mk.b)*step(mk.r,0.5)*step(mk.g,0.5),dec=step(0.55,lcH(cell+9.7))*(1.0-hz)*(1.0-ub),con=(1.0-dec)*(1.0-hz)*(1.0-ub),sm=1.0;{float q=lcH(cell+41.3)+0.12*step(0.6,lcH(floor(cell/7.0)+1.9));if(hz>0.5&&q>0.95){hz=0.0;sm=0.6;if(h2>0.45)dec=1.0;else con=1.0;}}float lo=dec+hz;/* #110: hier en daar een berk of jeneverbes op de heide, liefst in groepjes *//* #20: ±45% loofbomen */
 vec3 P=position*con+pB*lo+pC*ub;float shd=dot(sh,vec3(con,lo,ub)),part=dot(pt,vec3(con,lo,ub));
-float an=ub>0.5?floor(lcH(floor(cell/5.0)+2.7)*4.0)*0.7854+(h3-0.5)*0.12:h2*6.2832;/* huizen in een buurt staan evenwijdig */P.xz=mat2(cos(an),sin(an),-sin(an),cos(an))*P.xz;
-vec3 sc=vec3(0.75+0.5*h3,0.7+0.6*h1,0.75+0.5*h3)*con+vec3(1.2+0.6*h3,0.55+0.3*h1,1.2+0.6*h3)*dec+vec3(0.75+0.35*h3,0.17+0.08*h1,0.75+0.35*h3)*hz/* lage struikjes in elke heidecel (Christian 8 dec) */+vec3(0.72+0.35*h3,0.2+0.16*h1,0.72+0.35*h3)*ub;
+float an=ub>0.5?-wk*3.1:h2*6.2832;P.xz=mat2(cos(an),sin(an),-sin(an),cos(an))*P.xz;
+vec3 sc=vec3(0.75+0.5*h3,0.7+0.6*h1,0.75+0.5*h3)*con+vec3(1.2+0.6*h3,0.55+0.3*h1,1.2+0.6*h3)*dec+vec3(0.75+0.35*h3,0.17+0.08*h1,0.75+0.35*h3)*hz/* lage struikjes in elke heidecel (Christian 8 dec) */+vec3(0.86+0.08*h3,0.2+0.12*h1,0.8+0.5*h3)*ub;
 vec3 tp=vec3(pn.x,terrH(vec2(pn.x,-pn.y)),-pn.y)+P*vec3(uTSc.x,uTSc.y,uTSc.x)*sc*s*sm${far3?`*vec3(${far3.w.toFixed(1)},${far3.h.toFixed(1)},${far3.w.toFixed(1)})`:''};
-float hv=lcH(cell+31.7);vec3 cf=mix(vec3(0.11,0.24,0.14),vec3(0.17,0.31,0.16),hv)*con+mix(vec3(0.24,0.36,0.13),vec3(0.33,0.42,0.16),hv)*dec+mix(vec3(0.42,0.31,0.36),vec3(0.55,0.47,0.36),hv)*hz+(hv>0.45?vec3(0.6,0.35,0.28):vec3(0.45,0.46,0.5))*ub;
+float hv=lcH(cell+31.7);vec3 cf=mix(vec3(0.11,0.24,0.14),vec3(0.17,0.31,0.16),hv)*con+mix(vec3(0.24,0.36,0.13),vec3(0.33,0.42,0.16),hv)*dec+mix(vec3(0.42,0.31,0.36),vec3(0.55,0.47,0.36),hv)*hz+(wk<0.55?vec3(0.6,0.35,0.28):vec3(0.45,0.46,0.5))*(0.9+0.2*hv)*ub;
 vec3 cs=vec3(0.36,0.28,0.21)*(1.0-ub)+(h2>0.4?vec3(0.78,0.62,0.52):vec3(0.9,0.87,0.8))*ub;vTr=mix(cs,cf,part)*shd*(0.92+0.16*h3);
 vec4 mvPosition=viewMatrix*vec4(tp,1.0);${CV_GLSL}gl_Position=projectionMatrix*mvPosition;`);
   sh.fragmentShader='varying vec3 vTr;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=vTr;\n#include <opaque_fragment>');};
