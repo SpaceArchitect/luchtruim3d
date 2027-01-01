@@ -16,6 +16,7 @@
 ## Als eerste aan de beurt
 - **Bug: alle tijden rekenen in UTC**, tonen in Nederlandse tijd (#202)
 - **Offline te gebruiken** (#215): zonder internet openen, behalve de live NOTAM's; liefst live vóór 5 jan. Je krijgt bericht of het gelukt is
+- **Jouw bugs van 31 dec**: zwevende huizen in het donker (#220) en één AIP-link per veld bij Malden (#218), allebei eerder "opgelost" en toch terug; bruggen in het donker (#196), windparken altijd oranje (#219). En waarom oude bugs terugkomen (#221)
 - **Bug: kleuren van gebieden lijken te veel op elkaar** (#206): je krijgt eerst plaatjes te zien
 - **Terlet hapert nog** (#198) en het scherm na een mislukte missie wordt opgeruimd (#208); de klaring in TRA/TSA-meldingen wordt rechtgezet (#209)
 - **Jouw bugs van 30 dec**: AIP-links die op de verkeerde plek landen, alle links zijn nagelopen (#211), je vlucht is weg na terugkeren uit een ander tabblad (#212), en codes als EHTRA14 staan niet in hoofdletters (#213)
