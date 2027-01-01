@@ -7990,7 +7990,7 @@ EXTRA_DET.append(('even weg: pauze en kantelen terug', d_even_weg))
 
 async def d_start_regel(a):  # Christian 1 jan: een regel voor de gebruiker dat NOTAMs in een missie niet meetellen, en dat CTR Eindhoven in het echt is opgeschort. Klassen: (1) elke missiebriefing zegt het, en de regel staat echt in beeld; (2) vrij vliegen niet: daar tellen ze wel mee;
     # (3) opgeschort alleen bij een les over die CTR, en alleen zolang precies die NOTAM nu geldt
-    await a.fly('glider'); t = await a.pg.inner_text('#banner'); ok("▶ = start · de NOTAM's van vandaag tellen niet mee" in t, f'missiebriefing zonder de regel: {t[:300]}')
+    await a.fly('glider'); t = await a.pg.inner_text('#banner'); ok("= start · de NOTAM's van vandaag tellen niet mee" in t, f'missiebriefing zonder de regel: {t[-300:]}')  # op de pc staat er een toets in plaats van ▶
     r = await a.ev("()=>{const b=document.getElementById('banner'),q=[...b.querySelectorAll('small')].pop().getBoundingClientRect(),z=b.getBoundingClientRect();return [q.left>=0&&q.right<=innerWidth&&q.bottom<=z.bottom+1,z.height/innerHeight]}"); ok(r[0], f'regel valt buiten de briefing: {r}'); await a.shot('start_regel')
     js = """([id,van,tot,e])=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHEH'),u=d=>new Date(Date.now()+d*864e5).toISOString();f.ntN=[{nr:'Z0374/26',q:'QACCD',e,van:u(van),tot:u(tot),sched:''}];const t=v.startRegel(id?v.MISSIONS.find(q=>q.id===id):null);f.ntN=[];return t}"""
     T = 'EHEH CTR SUSPENDED, AIRSPACE GND/A015 CLASS G, AIRSPACE A015/A030 CLASS C (EHEH TMA 1).'
