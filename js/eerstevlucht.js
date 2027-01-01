@@ -7,7 +7,7 @@ import {DAYS,hm} from 'app/tijd';
 import {zetWind,windAt} from 'app/vlucht';
 
 export function maakEersteVlucht(app){
-const {LAYERS,featsAt,inNL,START,PLANE,WARNED,REFUSED,setRelax,PROBE,tempoMem,tempoLoad,setTempo,COARSE,chase,FAILS,CLR,planNo,pickTask,NL_PLACES,misDone,LVL,misRef,misStars,misSeries,misTimeOn,misTimeOff,nextMission,misLegGoal,misTask,genAsync,newTask,setMode,hudTick,hgNear}=app;
+const {LAYERS,featsAt,inNL,START,PLANE,WARNED,REFUSED,setRelax,PROBE,tempoMem,tempoLoad,setTempo,COARSE,chase,FAILS,CLR,planNo,pickTask,NL_PLACES,misDone,LVL,misRef,misStars,misSeries,misTimeOn,misTimeOff,nextMission,misLegGoal,misTask,genAsync,newTask,setMode,hudTick}=app;
 // ---------- EERSTE VLUCHT ----------
 /* #88b (24 dec): beginnen. Nieuwe bezoeker: 'Begin hier' (= de rondleiding) → Eerste vlucht → missie 1. Alles mag je overslaan; wie al een missie haalde, ziet er niets van.
    Eerste vlucht: vijf oefeningen in het gewone missievak, in vrije lucht op di 10:00, in rustig tempo. De volgende komt als de vorige lukt. Onthouden: l3d_start (r = rondleiding, v = vlucht), lokaal, geen ID. */
@@ -17,7 +17,7 @@ const evKnop=(k,ac=app.ACTYPE)=>COARSE?({r:'→ of kantelen',l:'← of kantelen'
 function evStap(ac){const a=app.EV.a0,hi=a+(ac==='balloon'?500:200),b={o:{t:`Klim naar ${hi} ft`,k:'o',ok:()=>PLANE.alt>=hi-10},n:{t:`Daal terug naar ${a} ft`,k:'n',ok:()=>PLANE.alt<=a+49/* de hoogte in beeld is afgerond: staat er 900, dan is het ook goed (3 spelers) */},p:{t:'Even stil en weer door',k:'p',ok:()=>app.EV.p&&!app.PAUSED}};
   return ac==='balloon'?[b.o,b.n,b.p]:[{t:'Maak een bocht naar rechts',k:'r',ok:()=>app.EV.som>=45},{t:'Maak een bocht naar links',k:'l',ok:()=>app.EV.som<=-45},b.o,b.n,b.p];}
 /* vrije plek: 10 km rondom geen gebied onder 2300 ft waar je iets voor moet doen (de TMZ begint op 1200 ft; zweef en motor blijven eronder) en geen terrein uit ENR 5.5. Eerst een paar vaste plaatsen, na een AIRAC-wissel zo nodig een andere. */
-const evVrij=p=>{const bad=f=>f.lo<2300&&(planNo(f)||['CTR','ATZ','RMZ','D'].includes(f.layer)||needsClr(f));for(let q=0;q<25;q++){const d=q?10/3*(1+(q-1)%3):0,h=Math.floor((q-1)/3)*Math.PI/4,x=p.x+Math.sin(h)*d,n=p.n+Math.cos(h)*d;if(!(x>gx0+5&&x<gx1-5&&n>gn0+5&&n<gn1-5&&inNL(x,n))||featsAt(x,n).some(bad)||hgNear(x,n,2.6).length)return false;}return true;};
+const evVrij=p=>{const bad=f=>f.lo<2300&&(planNo(f)||['CTR','ATZ','RMZ','D'].includes(f.layer)||needsClr(f));for(let q=0;q<25;q++){const d=q?10/3*(1+(q-1)%3):0,h=Math.floor((q-1)/3)*Math.PI/4,x=p.x+Math.sin(h)*d,n=p.n+Math.cos(h)*d;if(!(x>gx0+5&&x<gx1-5&&n>gn0+5&&n<gn1-5&&inNL(x,n))||featsAt(x,n).some(bad)||app.hgNear(x,n,2.6).length)return false;}return true;};
 function evPlek(){const f=['Raalte','Hasselt','Sommelsdijk'];for(const p of [...f.map(k=>NL_PLACES.find(q=>q.nm===k)).filter(Boolean),...NL_PLACES])if(evVrij(p))return p;return null;}
 function evStart(ac){if(app.RELAX)setRelax(false);/* anders is de banner met de oefeningen onzichtbaar */misTimeOff();misTimeOn(null);app.MISSION=null;zetWind(null);app.GOAL=null;app.FAIL_SHOWN=false;app.GEN_HERE=false;app.GEN_AREA=null;PROBE.user=false;const p=evPlek();if(!p){misTimeOff();newTask();return;}
   setMode('fly',ac);setTempo(ac==='balloon'?3:1);const a0=ac==='balloon'?1000:900;Object.assign(PLANE,{x:p.x,n:p.n,alt:a0,hdg:ac==='balloon'?Math.round((windAt(a0).from+180)%360):90,bank:0,pitch:0,vs:0,heat:0,u:60,coll:0});PLANE.trk=PLANE.hdg;app.ST0=[p.x,p.n];WARNED.clear();FAILS.clear();CLR.clear();REFUSED.clear();
@@ -34,6 +34,6 @@ function randomStart(ac){if(app.EV)tempoLoad();app.EV=null;app.FAIL_SHOWN=false;
     for(let d=0;d<=12&&ok;d+=1){const h=hdg*Math.PI/180,ax=x+Math.sin(h)*d,an=n+Math.cos(h)*d;
       if(ax<gx0+3||ax>gx1-3||an<gn0+3||an>gn1-3){ok=false;break;}
       const fs=applies(featsAt(ax,an),alt);if(needsClr(governing(fs))||fs.some(f=>['P','R','UAS','PJA'].includes(f.layer)||(d<=4&&rmzLive(f))))ok=false;}
-    if(!ok||hgNear(x,n,2.6).some(h=>alt<=h.topA+700))continue;const task=pickTask(x,n,hdg,ac);if(!task)continue;return {x,n,alt,hdg,task};}
+    if(!ok||app.hgNear(x,n,2.6).some(h=>alt<=h.topA+700))continue;const task=pickTask(x,n,hdg,ac);if(!task)continue;return {x,n,alt,hdg,task};}
   return {...START,task:null};}
 return {startGet,startSet,isNieuw,evStap,evPlek,evStart,evTaak,evTick,randomStart};}
