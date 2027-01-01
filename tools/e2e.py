@@ -7642,6 +7642,34 @@ async def d_og_image(a):  # #58 (4 dec): het linkvoorbeeld (og:image) bestaat, i
     w, h = __import__('struct').unpack('>II', open(p, 'rb').read()[16:24]); ok((w, h) == (1200, 630), f'og.png is {w}x{h}, verwacht 1200x630')
 EXTRA_DET.append(('linkvoorbeeld og.png', d_og_image))
 
+async def d_ux_200(a):  # #200 (UX-rondes 30 dec): klassen (1) route-uitslag zonder aantallen, of de CTR-waarschuwing buiten de kaart; (2) tikvenster tijdens het vliegen te laag voor één gebied met zijn AIP-link, of over knoppen of toestel;
+    # (3) de klaringsknop zegt niet wat hij doet of is te klein; (4) de ▼ van de sonde ligt op de naam van het gebied waar je tikt.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    BINNEN = "(e,k)=>{const q=e.getBoundingClientRect(),z=k.getBoundingClientRect();return q.height>0&&q.top>=z.top-1&&q.bottom<=z.bottom+1}"
+    r = await a.ev("""async(B)=>{const v=window.__vfr,bin=eval(B),o=[];v.RB.alt=1500;for(const P of [[[4.776,51.572],[5.36,51.75],[5.9,51.98]],[[5.37,51.45],[6.0,51.9]]]){v.rbClose();v.RB.pts=P.map(q=>v.proj(...q));v.rbShow();await new Promise(r=>setTimeout(r,500));
+      const R=document.getElementById('rb'),G=R.querySelector('.gbody'),q=R.getBoundingClientRect(),c=R.querySelector('.gcnt'),t=R.querySelector('.gtip');o.push({tel:/\\d× klaring/.test(c.innerText)&&bin(c,G),tip:!t||!t.getBoundingClientRect().height||bin(t,G),opp:q.width*q.height/innerWidth/innerHeight,kies:[...R.querySelectorAll('.gsel select')].every(s=>bin(s,G)),t:c.innerText})}v.rbClose();return o}""", BINNEN)
+    for x in r: ok(x['tel'] and x['tip'] and x['kies'] and x['opp'] <= .34, f'route-uitslag: {x}')
+    p = []
+    for nm, lo, la in (('Eindhoven', 5.37, 51.45), ('Volkel', 5.7, 51.65), ('Leeuwarden', 5.76, 53.22), ('Eelde', 6.58, 53.12)):
+        await a.ev("([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);Object.assign(v.PROBE,{x,n,user:true});const T=v.controls.target,d=v.camera.position.clone().sub(T);T.set(x,0,-n);v.camera.position.copy(T).add(d);v.controls.update();v.showProbe()}", [lo, la]); await a.wait(900); await a.settle(); await a.frames(4)
+        p += await a.ev("(nm)=>{const q=e=>e.getBoundingClientRect(),P=document.querySelector('.lbl.pin');if(!P||P.style.display!=='block')return [nm+': geen sonde'];const k=q(P);return window.__vfr.labels.filter(L=>L.isAir&&L.show).filter(L=>{const r=q(L.el);return r.left<k.right-2&&r.right>k.left+2&&r.top<k.bottom-2&&r.bottom>k.top+2}).map(L=>nm+': ▼ op '+L.el.textContent)}", nm)
+    await a.shot('ux200_sonde'); ok(len(p) <= 1, f'sonde ligt op de naam: {p}')  # één mag: dan is er boven en onder geen plek
+    await a.fly('motor'); xy = await a.ev("()=>window.__vfr.proj(5.7,51.55)"); await a.ev("()=>{const v=window.__vfr;v.CUSTOM={dow:2,min:600,hol:false};v.TIMEMODE='custom';v.applyTime();v.MISSION=null;v.GOAL=null;v.TASK=''}")
+    await a.place(xy[0], xy[1], 1500, 0, paused=True); await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.hudTick();v.showInfo([v.LAYERS.find(f=>f.ident==='EHVK')],[],true)}"); await a.frames(4)
+    t = await a.ev("""(B)=>{const bin=eval(B),q=e=>e.getBoundingClientRect(),I=document.getElementById('info'),i=q(I),raakt=(r)=>r.width&&r.height&&i.left<r.right&&i.right>r.left&&i.top<r.bottom&&i.bottom>r.top,o=[];for(const s of ['#ctrl button','#tChip','#loc','#banner','header button'])for(const e of document.querySelectorAll(s))if(getComputedStyle(e).visibility!=='hidden'&&raakt(q(e)))o.push(s+' '+e.textContent.slice(0,20));
+      const A=window.__vfr.acRect&&window.__vfr.acRect();if(innerHeight<500&&A)o.A=A.map(Math.round);if(innerHeight<500&&A&&raakt({left:A[0],top:A[1],right:A[2],bottom:A[3],width:1,height:1}))o.push('toestel');return {o,A:o.A,aip:bin(I.querySelector('a.aipl'),I)}}""", BINNEN); await a.shot('ux200_tik')
+    ok(not t['o'] and t['aip'], f'tikvenster in de vlucht: {t}')
+    await a.ev("()=>{document.querySelector('#info .close').click()}"); await a.frames(3)
+    b = await a.ev("""()=>[...document.querySelectorAll('#banner [data-rt^="open:EHVK"]')].map(e=>{const r=e.getBoundingClientRect();return [e.innerText.trim(),r.height,r.right<=innerWidth]})"""); ok(b and all(('klaring' in x[0].lower()) and x[1] >= 30 and x[2] for x in b), f'klaringsknop: {b}')
+    xy = await a.ev("()=>window.__vfr.proj(5.12,51.36)"); await a.place(xy[0], xy[1], 1200, 50, paused=False)
+    await a.ev("()=>{const v=window.__vfr;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);v.NOTICE='';v.PAUSED=false}")
+    try: await a.pg.wait_for_function("()=>document.querySelector('#banner .ahead [data-rt^=open]')", timeout=25000)
+    except Exception: ok(False, f"geen regel vooruit: {await a.ev('()=>document.getElementById(`banner`).innerText.slice(0,200)')}")
+    await a.ev('()=>{window.__vfr.PAUSED=true}'); await a.shot('ux200_vooruit')
+    b = await a.ev("()=>{const e=document.querySelector('#banner .ahead [data-rt^=open]'),r=e.getBoundingClientRect(),w=e.closest('.ahead').getBoundingClientRect();const N=e.closest('.ahead').querySelector('b');return [e.innerText.trim(),r.height,r.right<=w.right+1&&r.right<=innerWidth,N.scrollWidth<=N.clientWidth+1||getComputedStyle(N).overflow!=='hidden',w.height]}"); ok(re.search(r'\d{3}\.\d{3}' if a.form == 'se' else r'(klaring|oproepen).*\d{3}\.\d{3}', b[0], re.I) and b[1] >= 30 and b[2] and b[3] and b[4] < 50, f'knop in de regel vooruit (naam heel, één regel): {b}')
+EXTRA_DET.append(('UX-rest 30 dec: route-uitslag, tikvenster, klaringsknop, sonde', d_ux_200))
+
+
 # ---------- #212: vlucht terug na herladen ----------
 VT_STAND = '()=>{const o=window.__vfr.vlucht.lees();delete o.t;return o}'
 async def vt_herlaad(a):  # het tabblad gaat naar de achtergrond, de telefoon ruimt het op, je komt terug
