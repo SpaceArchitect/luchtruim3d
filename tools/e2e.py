@@ -5944,6 +5944,33 @@ async def d_notam_vorm(a):  # #188 rest: de vorm uit regel E in plaats van de ci
         ok(('NOTAM boxtel' in r) == wil, f'vliegend {nm}: {r[:160]!r}')
 EXTRA_DET.append(('NOTAM in de vorm uit de tekst (#188)', d_notam_vorm))
 
+
+async def d_notam_obstakel(a):  # #46/#105: NOTAM's over obstakels (QOB) bleven weg, ook een kraan van 712 ft bij Rotterdam. Teksten letterlijk uit data/nms (1 jan 2027). Klassen: (1) filter: met hoogte wel, boorplatform zonder hoogte niet;
+    # (2) hoog (≥ 328 ft boven de grond, zelfde grens als ENR 5.4) wel, laag niet, ook als AMSL hoog is door de heuvel; (3) plek = de coördinaat uit de tekst, niet het midden van de Q-cirkel; (4) sonde en vliegmelding op hoogte wel, ruim erboven niet
+    T = {'rtm': ([51.95, 4.4333], 5, 'FLOATING CRANE ERECTED AT PSN 515403N 0042230E. TRUE BEARING FROM \r\nARP 215DEG AND DISTANCE 7500M. 712FT AMSL, MARKED AND LGTD.'),
+         'hkw': ([52.7167, 3.85], 6, 'NEW WINDFARM NORTH SEA HOLLANDSE KUST WEST ERECTED, 52 TURBINES \r\nIN AREA BTN 523832N 0034918E - 524219N 0034447E - 524827N 0035156E, \r\n889FT AMSL, LGTD.'),
+         'ehbk': ([50.9167, 5.7833], 5, 'CRANE ERECTED AT PSN 505459.8N 0054611.3E. TRUE BEARING FROM ARP\r\n276 DEG AND DISTANCE 455M. ELEV 435FT AMSL (HEIGHT 70FT AGL), \r\nMARKED AND LGTD, OCA/H NOT AFFECTED.'),
+         'aalburg': ([51.75, 5.1333], 1, 'MULTIPLE CRANES ERECTED AT WIJK EN AALBURG PSN 514459N 0050744E\r\nELEVATION 140FT AMSL (HEIGHT 40M AGL). NOT MARKED.'),
+         'rig': ([53.5333, 4.3], 1, 'MOBILE RIG BORR BESTLA RELOCATED PSN 5332N 00418E (ACP L7-F\r\nPLATFORM).')}
+    import importlib.util as _iu
+    sp = _iu.spec_from_file_location('bna', os.path.join(ROOT, 'tools', 'build_notam_app.py')); bna = _iu.module_from_spec(sp); sp.loader.exec_module(bna)
+    raw = {'pages': [{'data': {'geojson': [{'properties': {'coreNOTAMData': {'notam': {'number': k, 'selectionCode': q, 'affectedFir': 'EHAA', 'type': 'N', 'text': e, 'effectiveStart': '2026-12-01T00:00:00Z', 'effectiveEnd': '2099-01-01T00:00:00Z', 'coordinates': '5157N00426E', 'radius': '5'}}}}
+           for k, q, e in [(k, 'QOBCE', v[2]) for k, v in T.items()] + [('uit', 'QOBCN', T['rtm'][2]), ('licht', 'QOLAS', T['rtm'][2])]]}}]}
+    N = bna.build(raw, '2027-01-01T00:00:00Z'); ok({n['nr'] for n in N} == {'rtm', 'hkw', 'ehbk', 'aalburg'}, f"build_notam_app: {[n['nr'] for n in N]}")
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    r = await a.ev("""(T)=>{const v=window.__vfr,z=u=>new Date(Date.now()+u*36e5).toISOString(),N=v.NOTAM;N.on=true;
+      v.notamIngest({opgehaald:z(0),notams:Object.entries(T).map(([k,[c,r,e]])=>({nr:k,q:'QOBCE',c,rNM:r,e:e.replace(/\\r\\n/g,' '),ids:[],lo:'',hi:'',loFt:null,hiFt:null,van:z(-1),tot:z(9),sched:''}))});
+      const m=N.list.find(q=>q.nr==='rtm'),[x,n]=v.proj(4.375,51.9008),[x2,n2]=v.proj(4.4333,51.95);
+      return {L:N.list.map(q=>[q.nr,q.hiFt]),vol:N.vol.map(q=>q.nr),af:Math.hypot(m.xy[0]-x,m.xy[1]-n),r:m.rKm,op:v.notamHere(x,n),q:v.notamHere(x2,n2),hkw:N.list.find(q=>q.nr==='hkw').rKm}}""", T)
+    ok(sorted(r['L']) == [['hkw', 889], ['rtm', 712]] and sorted(r['vol']) == ['hkw', 'rtm'], f"alleen de hoge obstakels, als volume: {r['L']} {r['vol']}")
+    ok(r['af'] < .05 and r['r'] < .3 and 5 < r['hkw'] < 15, f"plek of maat uit de tekst: {r['af']:.2f} km ernaast, straal {r['r']:.2f}, windpark {r['hkw']:.1f}")
+    ok('NOTAM rtm' in r['op'] and 'NOTAM rtm' not in r['q'], f"sonde: {r['op'][:200]} / {r['q'][:200]}")
+    await a.fly('motor'); await gate_off(a)
+    for alt, wil in ((800, True), (1300, False)):
+        t = await a.ev("""(alt)=>{const v=window.__vfr,P=v.PLANE,[x,n]=v.proj(4.375,51.9008);v.SIM_HOLD=true;v.TIMEMODE='now';v.applyTime();v.GOAL=null;v.MISSION=null;v.misTimeOff();v.NOTAM.vT=0;for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);for(const q of v.NOTAM.list)v.WARNED.delete('NT'+q.nr);Object.assign(P,{x,n:n-1.2,alt,hdg:0});v.NOTICE='';v.PAUSED=false;v.hudTick();v.hudTick();return v.NOTICE}""", alt)
+        ok(('NOTAM rtm' in t and 'Kraan' in t and '712 ft' in t) == wil, f'vliegend op {alt} ft: {t[:300]!r}')
+EXTRA_DET.append(("NOTAM's over hoge kranen en windparken (#46)", d_notam_obstakel))
+
 async def d_kaart_per_beeld(a):  # #198 (Christian 27 dec, A55: haperingen). Oorzaak: boskaart, bodemmasker en de verre kaart werden in één beeld getekend, met elke geladen tegel erin: bijna evenveel werk als het hele scherm. Sinds 30 dec schuift elke kaart in stroken mee.
     # Klassen: (1) nooit twee kaarten in één beeld; (2) al vliegend is het werk per beeld een strook: hooguit 1/16 van de kaart en een fractie van de driehoeken; (3) alle kaarten liggen goed en komen tot rust; (4) een kaart die in stroken is opgebouwd, is gelijk aan een die in één keer getekend is (op een handvol randpunten na: een andere uitsnede rondt anders af; 400 van de 4 miljoen waarden),
     # ook na bochten, een sprong en een nieuwe tegel onderweg; (5) een tegel buiten de kaart kost niets, een tegel erin alleen de kolommen die hij raakt; (6) vakken delen de geometrie van hun vlak (30 dec, d_route_briefing op se: een eigen geometrie per vak werd pas bij de eerste strook aangemaakt, midden in de vlucht); (7) een vlak dat na het laadscherm binnenkomt, kost later geen nieuw GPU-object (30 dec, d_no_new_gpu rood op se).

@@ -5,7 +5,7 @@ import {zetNotam} from 'app/gebied';
 import {FT,proj,insideRing} from 'app/geo';
 import {AIPINFO,milNight} from 'app/aip';
 import {ntKleur,ntVerboden,ntVal,ntNow,ntSched,ntLang,ntUitz,ntVorm,ntVeld,ntDienst,ntTma,ntBuiten,ntWeg,ntNu} from 'app/notam';
-import {ntPlaats,ntRand} from 'app/notamvorm';
+import {ntPlaats,ntRand,ntOb,ntObst} from 'app/notamvorm';
 import {MEM,AUP_ID,R_AIP,needsClr} from 'app/regels';
 import {hm,localTime} from 'app/tijd';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -46,7 +46,7 @@ function aupTxt(f){if(!AUP.on||!aupN(f)||!['TRA','TSA','R','D'].includes(f.layer
   return `Niet gepland volgens ${AUP.plans.map(p=>p.type).filter((x,i,a)=>a.indexOf(x)===i).join('/')} van ${aupHm(last.uit)}: lijkt vrij, maar kan alsnog actief worden via EUUP/NOTAM. Check zelf vóór vertrek.${dag} ${src}`;}
 aupLoad();setInterval(()=>{if(AUP.on&&!document.hidden)aupLoad();},30*60e3);
 /* #46 deel 1 (go 16 dec na #105): NOTAMs (luchtruim QR* en waarschuwingen QW*, FIR EHAA) uit data/nms/notam/app.json (Action data-nms, 4×/dag; tools/build_notam_app.py).
-   Bron niet 'FAA' noemen (ToS, KENNIS). Altijd: nummer, tekst (regel E), wanneer het geldt (B/C + schema D), wanneer opgehaald. Nooit 'inactief'. Obstakels ontbreken (gat #105) → dat zeggen.
+   Bron niet 'FAA' noemen (ToS, KENNIS). Altijd: nummer, tekst (regel E), wanneer het geldt (B/C + schema D), wanneer opgehaald. Nooit 'inactief'. Van de obstakels alleen de hoge (ntObst) en de FAA mist er soms een (#105) → dat zeggen.
    Standaard aan sinds 22 dec (productietoegang, Christian 20/21 dec); ?notam=0 = uit; de volumes kunnen uit in ⚙. Een NOTAM die een volume noemt (EHTRA83 …) staat bij dat volume; de rest (UAS, vuurwerk, laser, PJE …) als cirkel op de plek. */
 const NOTAM_URL='https://raw.githubusercontent.com/SpaceArchitect/luchtruim3d/data/nms/notam/app.json';
 const NOTAM_DEF=!/[?&]notam=0\b/.test(location.search),NOTAM={on:NOTAM_DEF,st:'laden',list:[],by:{},opg:null};
@@ -57,6 +57,7 @@ function notamIngest(d){const by={},L=[],C=LAYERS.filter(f=>f.layer==='CTR'),had
   for(const n of d.notams||[]){if(!n||!n.nr)continue;
     if(ntVeld(n.q)){/* #188: hoort bij de CTR van dat veld; geen CTR = niets te melden over het luchtruim */if(/^EH[A-Z]{2}$/.test(n.ad||''))for(const f of C)if(f.ident.replace(/\d+$/,'')===n.ad){f.ntN.push(n);(by[f.ident]=by[f.ident]||[]).push(n);}continue;}
     if(ntDienst(n.q)){/* #188: hoort bij de TMA's die de tekst noemt; onder de genoemde hoogte */const t=/BELOW FL(\d{3})/.exec(n.e||'');for(const f of LAYERS)if(f.layer==='TMA'&&/^EH/.test(f.ident)&&ntTma(n.e,f.name)&&(!t||f.lo<t[1]*100))(by[f.ident]=by[f.ident]||[]).push(n);continue;}
+    if(ntOb(n.q)){const o=ntObst(n);if(!o)continue;Object.assign(n,o);}
     const uit=ntUitz(n.e),ids=(n.ids||[]).filter(i=>!uit.has(i)&&LAYERS.some(f=>f.ident===i));ntPlaats(n);
     if(ids.length)for(const i of ids)(by[i]=by[i]||[]).push(n);if(!ids.length||ntVorm(n.e))L.push(n);}
   NOTAM.by=by;NOTAM.list=L;NOTAM.opg=d.opgehaald;NOTAM.st=Date.now()-new Date(d.opgehaald)>864e5||isNaN(new Date(d.opgehaald))?'oud':'ok';notamBuild();if(had||C.some(f=>f.ntN.length))app.applyTime();if(typeof aupMark==='function'&&AUP.st==='ok')aupMark();}
@@ -68,7 +69,7 @@ const ntT=iso=>iso==='PERM'?'tot nader order':aupHm(iso);
 const ntSchedTxt=n=>{if(!n.sched||!(new Date(n.van)<=Date.now()))return '';const s=ntSched(n);const e=app.TIMEMODE==='now'?'':' (echte tijd, niet de tijd in de app)';return s===true?` · <b>nu binnen het schema</b>${e}`:s===false?` · nu buiten het schema${e} (kan wijzigen: check zelf)`:'';};
 function ntLine(n){return `<b>NOTAM ${esc(n.nr)}</b> ${ntVeld(n.q)||ntDienst(n.q)?'':`· ${esc(n.lo||'?')}–${esc(n.hi||'?')} `}· geldig ${ntT(n.van)} – ${ntT(n.tot)}${n.sched?(ntLang(n)?'':' · alleen '+esc(n.sched)+' (UTC)')+ntSchedTxt(n):''}: ${n.e.length>160?`<q>${esc(n.e.slice(0,140))}…</q> <details class="ntfull"><summary>hele tekst</summary><q>${esc(n.e)}</q></details>`:`<q>${esc(n.e)}</q>`}${ntLang(n)?` <details class="ntfull nttijd"><summary>alle tijden van het schema (UTC)</summary>alleen ${esc(n.sched)}</details>`:''}${n.twee?' <b>De tekst en de code van deze NOTAM noemen een andere plek; allebei getekend.</b>':''}`;}/* lange tekst (coördinatenlijsten) ingeklapt: de sonde blijft kort */
 function ntSrc(){if(NOTAM.src==='easyvfr'){const a=NOTAM.attr||{};return `<a href="${esc(/^https:\/\//.test(a.url||'')?a.url:'https://notambriefing.com')}" target="_blank" rel="noopener">${esc(a.text||'© EasyVFR · NOTAMbriefing.com')}</a>, voor jou opgehaald ${aupHm(NOTAM.opg)}${NOTAM.scope==='static'?' (Essential: alleen vandaag)':''}. Geen officiële briefing: de pilot in command blijft verantwoordelijk; LVNL/AIP is leidend.`;}
-  return `Bron: internationale NOTAM-uitwisseling${NOTAM.opg?', opgehaald '+aupHm(NOTAM.opg):''}. Niet volledig (o.a. obstakels ontbreken): de officiële briefing en LVNL/AIP zijn leidend.`;}
+  return `Bron: internationale NOTAM-uitwisseling${NOTAM.opg?', opgehaald '+aupHm(NOTAM.opg):''}. Niet volledig (o.a. lage kranen en boorplatforms ontbreken): de officiële briefing en LVNL/AIP zijn leidend.`;}
 /* 28 dec (Christian): 'geen NOTAM gevonden' op een lijst van 20 uur oud mag niet. Ouder dan 6 uur: niet meer zeggen dat er niets is; NOTAM's die er wél in staan blijven we tonen */
 const ntVers=()=>Date.now()-new Date(NOTAM.opg)<6*36e5;
 function ntStale(){return NOTAM.st==='ok'&&ntVers()?'':NOTAM.st==='laden'?'NOTAMs worden opgehaald…':`Geen actuele NOTAMs (${NOTAM.st==='oud'||NOTAM.st==='ok'?'laatst opgehaald '+aupHm(NOTAM.opg):'niet op te halen'}): check zelf de NOTAMs vóór vertrek.`;}
@@ -150,7 +151,7 @@ function evfrGeo(r){const e=r.easyvfr||{},g=r.geometry;let P=[];const walk=c=>{i
   if(!P.length&&Array.isArray(e.bbox)&&e.bbox.length===4)P=[[e.bbox[0],e.bbox[1]],[e.bbox[2],e.bbox[3]]];if(!P.length&&Array.isArray(e.position))P=[e.position];if(!P.length)return null;
   const lo=P.map(p=>p[0]),la=P.map(p=>p[1]),c=[(Math.min(...la)+Math.max(...la))/2,(Math.min(...lo)+Math.max(...lo))/2],[cx,cn]=proj(c[1],c[0]);
   const rKm=Math.max(.3,...P.map(p=>{const [x,n]=proj(p[0],p[1]);return Math.hypot(x-cx,n-cn);}));return {c,rNM:rKm/1.852};}/* vereenvoudigd: cirkel die het hele gebied omvat (veilige kant) */
-function evfrMap(r){const e=r.easyvfr||{},n=e.notam||{},q=String(n.qCode||'');if(e.kind!=='notam'||!(e.fir==='EHAA'||/^EH/.test(n.nof||''))||q[1]!=='R'&&q[1]!=='W'&&!ntVeld(q)&&!ntDienst(q)||(e.topics||[]).includes('trigger'))return null;
+function evfrMap(r){const e=r.easyvfr||{},n=e.notam||{},q=String(n.qCode||'');if(e.kind!=='notam'||!(e.fir==='EHAA'||/^EH/.test(n.nof||''))||q[1]!=='R'&&q[1]!=='W'&&!ntVeld(q)&&!ntDienst(q)&&!ntOb(q)||(e.topics||[]).includes('trigger'))return null;
   const g=evfrGeo(r),E=String(n.itemE||'');return {nr:n.number||r._id,q,ad:ntVeld(q)?[].concat(n.locations||[]).map(String).find(l=>/^EH[A-Z]{2}$/.test(l))||'':undefined,lo:e.lowerLimitText||'',hi:e.upperLimitText||'',loFt:evfrFt(r.lowerLimit,0),hiFt:evfrFt(r.upperLimit,app.CAP),van:e.validFrom||'',tot:e.permanent||!e.validUntil?'PERM':e.validUntil,
     sched:n.itemD||'',e:E,c:g&&g.c,rNM:g&&g.rNM,ids:[...new Set(E.match(/\bEH(?:TRA|TSA|R|D|P)\d+[A-Z]?\b/g)||[])],map:(e.links||{}).map||''};}
 async function evfrFetch(retry){if(!EVFR.tok)return;const body={area:{type:'circle',center:{lat:52.25,lon:5.3},radiusNm:100},includeGeometry:true,limit:100},out=[];let meta={};
@@ -173,4 +174,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const g=$('g_notam'),d=document.createElement('p');d.id='ntSrcRow';d.className='note';const lg=document.querySelector('.lagen'),rw=g&&g.closest('.row');if(rw){if(lg)lg.before(rw,d);else rw.after(d);}ntPanel();$('btnPanel').addEventListener('click',()=>setTimeout(ntPanel,0));setInterval(()=>{if(!$('panel').classList.contains('hidden'))ntPanel();},1000);}
 evfrReturn();setInterval(()=>{if(EVFR.tok&&!document.hidden)evfrFetch();},30*60e3);
 
-return {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntBlock,EVFR,evfrLogout};}
+return {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,notamIngest,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntBlock,EVFR,evfrLogout};}
