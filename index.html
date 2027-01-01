@@ -1565,13 +1565,13 @@ function sim(dt){FLYT+=dt*1000;if(misKlok(dt*TEMPO()))tijdKop(localTime());
 function placePlane(){
   const py=PLANE.alt*FT*EXAG,fly=MODE==='fly';
   for(const [k,m] of Object.entries(models))m.visible=CHOSEN&&k===(VLIEG_KIST||ACTYPE);
-  const m=models[VLIEG_KIST||ACTYPE];sombAttach();sombTick();m.position.set(PLANE.x,py+.05,-PLANE.n);m.rotation.order='YXZ';m.rotation.set(PLANE.pitch,-PLANE.hdg*Math.PI/180,-PLANE.bank);{const dz=m.userData.cgDz||0;if(dz){const h=PLANE.hdg*Math.PI/180,k=dz*m.scale.x;m.position.x+=Math.sin(h)*k;m.position.z-=Math.cos(h)*k;}}/* #132: draaipunt op 25% koorde, maar het toestel blijft op dezelfde plek in beeld (camera/labels ongewijzigd) */
+  const m=models[VLIEG_KIST||ACTYPE];sombAttach();sombTick();{const k=fly?LAAG:1;m.scale.setScalar(k);shadow.scale.setScalar(k);}m.position.set(PLANE.x,py+.05,-PLANE.n);m.rotation.order='YXZ';m.rotation.set(PLANE.pitch,-PLANE.hdg*Math.PI/180,-PLANE.bank);{const dz=m.userData.cgDz||0;if(dz){const h=PLANE.hdg*Math.PI/180,k=dz*m.scale.x;m.position.x+=Math.sin(h)*k;m.position.z-=Math.cos(h)*k;}}/* #132: draaipunt op 25% koorde, maar het toestel blijft op dezelfde plek in beeld (camera/labels ongewijzigd) */
   shadow.visible=CHOSEN;drop.visible=CHOSEN&&!fly;/* Christian 26 dec: tijdens het vliegen geen loodlijn ('lelijk'; de grondlijn en de schaduw doen het werk). Op de kaart wel, net als de stok van de sonde: schuin van een afstand zie je anders niet boven welk punt je hangt */
   if(!fly){const a=drop.geometry.attributes.position;a.setXYZ(0,PLANE.x,py,-PLANE.n);a.setXYZ(1,PLANE.x,0,-PLANE.n);a.needsUpdate=true;lineDist2(drop);}
 
   shadow.position.set(PLANE.x,.02,-PLANE.n);
   {const bal=ACTYPE==='balloon',vis=fly&&!onGround()&&(bal||PLANE.alt>terrM(PLANE.x,PLANE.n)*3.281+20)/* Christian 26 dec: altijd, niet alleen bij wind. Dan leer je één beeld, en bij zijwind zie je meteen dat de lijn opzij wijst */;driftLine.visible=vis;
-    if(vis){const w=bal?windAt(PLANE.alt):null,G=bal?{trk:(w.from+180)%360,gs:w.kt}:grond(),k=(bal?7.5:6.5)*CAM.dist*camK(),L=G.gs*1.852/3600*TEMPO()*30/k;
+    if(vis){const w=bal?windAt(PLANE.alt):null,G=bal?{trk:(w.from+180)%360,gs:w.kt}:grond(),k=(bal?7.5:6.5)*CAM.dist*camK()*LAAG,L=G.gs*1.852/3600*TEMPO()*30/k;
       driftLine.position.set(PLANE.x,.09,-PLANE.n);driftLine.rotation.y=-G.trk*Math.PI/180;driftLine.scale.set(k,1,k);let n=DRIFT_S.findIndex(q=>q>L);if(n<0)n=DRIFT_S.length;driftLine.geometry.setDrawRange(0,Math.max(3,n)*6);}
     driftLine.material.color.set(DRIFT_HIT?BET[DRIFT_HIT].c:0x1c2024);}
   pin.visible=!fly;{const gy=terrY(PROBE.x,PROBE.n);pin.position.set(PROBE.x,gy,-PROBE.n);pin.getObjectByName('stick').scale.y=Math.max(.01,CAP*FT*EXAG-gy);}/* #134 (issue 93): voet op het reliëf (stond op 0 → verdween in heuvels), top blijft op CAP AMSL */
@@ -1586,21 +1586,24 @@ let LASTAHEAD=null,CAMOFF_OK=false;const PLANEPOS=new THREE.Vector3(),CAMOFF=new
 const COARSE=matchMedia('(pointer:coarse)').matches;
 function chaseK(){const H=innerHeight,W=innerWidth;if(COARSE&&W>H){const Hp=W-24,Kp=Math.min(1,Math.max(.5,Hp/700)),r=H/Hp;return Math.min(1,Math.max(.25,Kp*(.135+.88*r)));}/* geijkt 2 dec op 8 schermvormen (Pixel 7, iPhone SE, A55-achtig; spanwijdte liggend = staand ±4%); de oude ondergrens 0,5 maakte het toestel op lage schermen (A55 + adresbalk) kleiner */return Math.min(1,Math.max(.5,H/700));}
 const camK=()=>chaseK();
+/* 1 jan (gebruiker, via Chris: 'objecten zijn klein naast het toestel, vooral dicht bij de grond'). Het toestel is ruim een kilometer breed getekend, een huis 45 m. Laag bij de grond gaan toestel en camera samen dichterbij:
+   even groot in beeld, maar huizen, bomen en masten worden tot 2,5 keer zo groot. Vanaf 2000 ft boven de grond is alles als voorheen. Gedempt, zodat een heuvel het beeld niet laat pompen. Vangnet: d_laag_groter */
+let LAAG=1;const laagDoel=()=>{const q=Math.max(0,Math.min(1,(PLANE.alt*FT*EXAG-terrY(PLANE.x,PLANE.n))/(2000*FT*EXAG)));return .4+.6*q*q*(3-2*q);};
 function chase(dt,instant){
-  /* Christian 25 nov: liggend op de telefoon was het toestel nauwelijks zichtbaar (vaste afstand, verticale FOV → half zo groot bij half zo hoog scherm); lage schermen: camera dichterbij */const CK=camK();
+  /* Christian 25 nov: liggend op de telefoon was het toestel nauwelijks zichtbaar (vaste afstand, verticale FOV → half zo groot bij half zo hoog scherm); lage schermen: camera dichterbij */{const d=laagDoel();LAAG=instant||!CAMOFF_OK?d:LAAG+(d-LAAG)*Math.min(1,(dt||0)*1.5);}const CK=camK()*LAAG;
   const h=PLANE.hdg*Math.PI/180+camYaw,py=PLANE.alt*FT*EXAG,D0=(ACTYPE==='balloon'?7.5:6.5)*CAM.dist*CK,H0=(ACTYPE==='balloon'?2.8:2.4)*CAM.dist*CK;
   // klimmen voelbaar (Boyd): camera zakt iets achter en onder het toestel als je stijgt, komt erboven als je daalt
   const vz=(LOOP||ACTYPE==="balloon")?0:isHeli()?PLANE.vs*.6:PLANE.pitch/.32,// D2: beeld kantelt in hetzelfde tempo als het toestel (zelfde demping dt*4)
   // ballon: camera kantelt niet mee bij stijgen/dalen (Christian 14 nov)
   el=Math.atan2(H0,D0)+CAM.pitch-vz*.22,R=Math.hypot(D0,H0),D=Math.cos(el)*R,H=Math.sin(el)*R;
-  camTarget.set(PLANE.x+CAM.panX-Math.sin(h)*D,Math.max(.35,py+H),-(PLANE.n+CAM.panN-Math.cos(h)*D));
+  camTarget.set(PLANE.x+CAM.panX-Math.sin(h)*D,Math.max(.35*LAAG,py+H),-(PLANE.n+CAM.panN-Math.cos(h)*D));
   camTween=null;// S1b (Christian: 'beeld schokt en springt heen en weer', panel Sanne/Daan): de camera volgde de wereldpositie met vertraging en sprong naar het doel bij slepen.
   // Nu dempen we alleen de stand t.o.v. het toestel; verplaatsen van het toestel geeft dus geen achterstand en geen sprong meer.
   PLANEPOS.set(PLANE.x,py,-PLANE.n);CAMOFF_T.copy(camTarget).sub(PLANEPOS);
   if(instant||!CAMOFF_OK){CAMOFF.copy(CAMOFF_T);CAMOFF_OK=true;}else CAMOFF.lerp(CAMOFF_T,Math.min(1,(dt||0)*(dragging?14:4)));
-  camera.position.copy(PLANEPOS).add(CAMOFF);camFloor(.35);
-  const hh=h,lk=3*Math.min(1,CAM.dist);// S1b: kijkpunt draait mee met de camera (zuivere baan om het toestel); geen wissel tussen 'vooruit' en 'toestel' meer bij slepen (glitch desktop)
-  look.set(PLANE.x+CAM.panX+Math.sin(hh)*lk,py+.35*CAM.dist+vz*.6,-(PLANE.n+CAM.panN+Math.cos(hh)*lk));
+  camera.position.copy(PLANEPOS).add(CAMOFF);camFloor(.35*LAAG);
+  const hh=h,lk=3*Math.min(1,CAM.dist)*LAAG;// S1b: kijkpunt draait mee met de camera (zuivere baan om het toestel); geen wissel tussen 'vooruit' en 'toestel' meer bij slepen (glitch desktop)
+  look.set(PLANE.x+CAM.panX+Math.sin(hh)*lk,py+(.35*CAM.dist+vz*.6)*LAAG,-(PLANE.n+CAM.panN+Math.cos(hh)*lk));
   camera.lookAt(look);
 }
 // ---------- camera in vliegmodus (Boyd): draaien, kantelen, zoomen en schuiven met muis en vinger ----------

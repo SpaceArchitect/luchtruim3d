@@ -6054,6 +6054,23 @@ async def d_geen_sprong(a):  # 1 jan (Chris, 19:12: 'je ziet de nieuwe vlakken v
         ok(m < .005 * r['px'] and max(r['o']) - m < .002 * r['px'], f'{nm}: het landschap verspringt (hooguit {max(r["o"])} beeldpunten in één beeld, gewoon is {m}): {r}')  # oude code p7: 3126 en 1470 tegen 224 en 413; nu 934 en 758 tegen 481 en 506
 EXTRA_DET.append(('het landschap verschijnt geleidelijk, zonder sprongen (Chris 1 jan)', d_geen_sprong))
 
+async def d_laag_groter(a):  # 1 jan (gebruiker, via Chris: 'objecten zijn wat klein naast het toestel, vooral dicht bij de grond'). Oorzaak: het toestel is ruim 1 km breed getekend en de camera hield op elke hoogte dezelfde afstand.
+    # Klassen: (1) laag bij de grond zijn objecten ruim twee keer zo groot naast het toestel; (2) het toestel zelf blijft even groot in beeld, in elk toestel; (3) hoog verandert er niets; (4) geen sprong of pompen: bij klimmen en over heuvels verandert de maat per beeld hooguit een paar procent; (5) op de kaart is het toestel op gewone maat.
+    for kist in ('motor', 'balloon'):
+        await a.fly(kist); await gate_off(a)
+        r = await a.ev("""async()=>{const v=window.__vfr,P=v.PLANE,f=()=>new Promise(r=>requestAnimationFrame(r)),[x,n]=v.proj(5.62,52.02);v.SIM_HOLD=true;await f();
+          const zet=async(alt,x1=x,n1=n)=>{Object.assign(P,{x:x1,n:n1,alt,hdg:90,roll:0,bank:0,pitch:0});v.chase(0,true);await f();v.chase(0,true);},maat=()=>{const m=v.model(),B=new v.THREE.Box3().setFromObject(m),w=B.getSize(new v.THREE.Vector3()).length(),d=v.camera.position.distanceTo(m.position);return {beeld:w/d,k:m.scale.x,d}};
+          const o={};for(const h of [200,800,2500,6000]){await zet(h);o[h]=maat()}
+          /* klimmen van 200 naar 2500 ft in 3 s en daarna op 500 ft over de Veluwezoom */await zet(200);const afst=()=>v.camera.position.distanceTo(new v.THREE.Vector3(P.x,P.alt*.0003048*v.EXAG,-P.n));let was=afst(),max=0;const K=()=>{const d=afst();max=Math.max(max,Math.abs(d/was-1));was=d};for(let i=0;i<180;i++){P.alt=200+2300*i/180;v.chase(1/60);K();}await f();
+          const [hx,hn]=v.proj(6.0,52.03);await zet(700,hx,hn);was=afst();for(let i=0;i<120;i++){P.n=hn+i*.05;v.chase(1/60);K();}
+          o.pomp=max;v.setMode('map');await f();await f();o.kaart=v.model().scale.x;v.setMode('fly');v.SIM_HOLD=false;return o}""")
+        L, M, H, T = r['200'], r['800'], r['2500'], r['6000']
+        ok(L['d'] < .5 * H['d'] and L['d'] < M['d'] < H['d'], f'{kist}: laag bij de grond komen objecten niet dichterbij: {r}')
+        ok(all(abs(q['beeld'] / H['beeld'] - 1) < .05 for q in (L, M, T)), f'{kist}: het toestel is niet op elke hoogte even groot in beeld: {r}')
+        ok(H['k'] == T['k'] == 1 and abs(H['d'] / T['d'] - 1) < .01 and r['kaart'] == 1, f'{kist}: hoog of op de kaart is de maat veranderd: {r}')
+        ok(r['pomp'] < .03, f'{kist}: de maat springt of pompt: {r}'); print('    laag groter', kist, {k: (round(q['d'], 2) if isinstance(q, dict) else round(q, 4)) for k, q in r.items()})
+EXTRA_DET.append(('laag bij de grond zijn huizen en bomen groter naast het toestel (Chris 1 jan)', d_laag_groter))
+
 async def d_bomen_in_beeld(a):  # #198 (Christian 30 dec: 'komt het door de bomen?'): alle vier de bomenlagen gingen altijd helemaal door de GPU (42% van alle driehoeken), staand ruim vier vijfde daarvan buiten beeld.
     # Klassen: (1) wat overgeslagen wordt, stond echt niet in beeld: hetzelfde beeld met en zonder overslaan, op de pixel, in alle standen (koers, hoogte, dichtbij, rondkijken, kaart, heuvels, bolling); (2) het scheelt echt; (3) het opwarmen tekent wel alles.
     await a.fly('motor'); await gate_off(a)
