@@ -47,10 +47,11 @@ def test():
     import fetch_nms as F
     antw = [(403, b'<html><h1>Forbidden</h1></html>'), (403, b'<html></html>'), (200, b'{"access_token":"x"}')]; n = []
     F.ID = F.SECRET = 'x'; F.call = lambda *a, **k: (n.append(1), antw[len(n) - 1])[1]
-    assert F.token(wacht=0) == 'x' and len(n) == 3, 'na een 403 opnieuw proberen'
+    assert F.token(3, 0) == 'x' and len(n) == 3, 'na een 403 opnieuw proberen'
     antw[:] = [(403, b'<html></html>')] * 3; n.clear()
-    try: F.token(wacht=0); raise AssertionError('drie keer 403 moet een rode run geven')
+    try: F.token(wacht=0); raise AssertionError('een 403 moet een rode run geven')
     except SystemExit: pass
+    assert len(n) == 1, 'op dezelfde machine niet blijven proberen (#205)'
     # #205: een mislukte ronde start zelf een nieuwe, op een andere machine, en dat houdt een keer op. Ook: niet sneller dan de limiet (1 vraag per 3 minuten) en klaar voordat de wachter de volgende ronde start
     y = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.github', 'workflows', 'data-nms.yml'), encoding='utf-8').read(); op = y[y.index('\n  opnieuw:'):]
     g = re.search(r"if: failure\(\) && fromJSON\(inputs\.poging \|\| '0'\) < (\d+)", op); z = re.search(r'sleep (\d+)\n', op)
