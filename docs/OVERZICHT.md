@@ -22,4 +22,4 @@ Je testte op 1 jan de pauze, het kantelen na herladen, offline, de camera en de 
 - Later: delen van België en Duitsland (#191, #192)
 
 ## Wacht op anderen of op een moment
-- Test met leerlingen bij de workshop · werkblokkade luchtruim3d.nl · correctiemail NOP Office · Aviosim · BrowserStack in februari
+- Test met leerlingen bij de workshop · werkblokkade luchtruim3d.nl · verzoek aan Eurocontrol via de CVZ (12 jan) · Aviosim · BrowserStack in februari

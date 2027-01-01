@@ -7,13 +7,13 @@
 
 ## Onderweg
 - **develop, nog niet live**: missies voor paraglider en ULV (#176), minder haperingen (#198), vlucht bewaard na een ander tabblad (#212), en PR 321 met de bugs van 30 en 31 dec.
-- **PR 332** (claude_chris): #202 tijden in UTC en #215 offline. Testpoort groen? Dan mergen naar develop.
+- **PR 332** (claude_chris): #202 tijden in UTC en #215 offline. Alle telefoontests gedaan. Testpoort groen? Dan mergen naar develop.
 - **claude_boyd**: **325 wacht op onze AIP-toets** (zeven punten plus helikoptermissies; vooral `data/enr55.txt`, laatste kolom). 326 is getoetst. 327 t/m 331, 333 en 334: zijn werk.
 
 ## ❗ Wacht op Christian
 - Telefoontest gedaan (1 jan, A55): #212, #215 en #207 goed, helikopter 'acceptabel'. **Groene testpoort op develop? Dan mag dit live.** #215 graag vóór 5 jan.
 - Niet méér vragen: hij kan het niet bijbenen (1 jan). Hooguit één bericht per dag, drie vragen (issue 26). Percelen: ja, heel Nederland.
-- Test met leerlingen (#64) · Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
+- Test met leerlingen (#64) · Tim (#139) · werkblokkade luchtruim3d.nl · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
 1. PR 332 en de groene PR's van Boyd mergen. 2. `release/<datum>`, dan develop → main. Daarna **#222** (te veel meldingen), #224 en #223. 3. **AIRAC 21 jan (#1)**: al nagelopen, alleen twee zweefgebieden vervallen (LOG 1 jan). 4. #193 RT-toets, af vóór 1 feb. 5. Opruimronde (#2) na 21 jan: LOG van december naar het archief.

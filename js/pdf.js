@@ -27,7 +27,7 @@ export const pdfVan=async(html,nr)=>{const D=new DOMParser().parseFromString(htm
     else text(el,9.5);}
   const O=[],add=o=>{O.push(o);return O.length;},str=(d,x)=>`<<${d}/Length ${x.length}>>\nstream\n${x}\nendstream`;add('<</Type/Catalog/Pages 2 0 R/Lang(nl-NL)/ViewerPreferences<</DisplayDocTitle true>>>>');add('');
   for(const f of ['Helvetica','Helvetica-Bold'])add(`<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`);const kids=[];
-  pages.forEach((p,i)=>{const ft=pdfTxt(`Alleen voor educatie · de AIP en NOTAMs van LVNL zijn leidend · AIRAC ${nr} · luchtruim3d.nl · blad ${i+1}/${pages.length}`);p.c.push(`.29 .31 .33 rg BT /F1 8 Tf ${n2((PW-pdfLen(ft,0,8))/2)} 30 Td (${q(ft)}) Tj ET`);
+  pages.forEach((p,i)=>{const ft=pdfTxt(`De AIP en NOTAMs van LVNL zijn leidend · AIRAC ${nr} · luchtruim3d.nl · blad ${i+1}/${pages.length}`);p.c.push(`.29 .31 .33 rg BT /F1 8 Tf ${n2((PW-pdfLen(ft,0,8))/2)} 30 Td (${q(ft)}) Tj ET`);
     const c=add(str('',p.c.join('\n'))),im=p.img?add(str(`/Type/XObject/Subtype/Image/Width ${p.img.w}/Height ${p.img.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode`,p.img.d)):0,an=p.a.map(([a,b,c2,d,u])=>add(`<</Type/Annot/Subtype/Link/Rect[${[a,b,c2,d].map(n2).join(' ')}]/Border[0 0 0]/A<</S/URI/URI(${q(pdfTxt(u))})>>>>`));
     kids.push(add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>${im?`/XObject<</I0 ${im} 0 R>>`:''}>>/Contents ${c} 0 R/Annots[${an.map(a=>a+' 0 R').join(' ')}]>>`));});
   O[1]=`<</Type/Pages/Count ${kids.length}/Kids[${kids.map(k=>k+' 0 R').join(' ')}]>>`;const inf=add(`<</Title(${q(pdfTxt(D.title))})/Creator(luchtruim3d.nl)>>`);

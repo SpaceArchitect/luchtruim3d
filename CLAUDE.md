@@ -16,13 +16,12 @@ Daarvoor hebben we twee modi:
 
 Elke keuze toets je aan één vraag:
 **"Ziet een leerling-vlieger hiermee sneller waar het conflict zit dan met de papieren kaart?"**
-Gevaren en conflictgebieden gaan voor mooie dingen.
+Gevaren en conflictgebieden gaan voor mooie dingen. Ook bij de voorbereiding van een echte vlucht: dan zeggen we wat we niet weten.
 
 ## 🪂 Vrijheid
 
 Je kiest zelf wat je bouwt, in welke volgorde, hoe je het test en hoe je het opschrijft.
-Er zijn geen sprints, geen PI's, geen DFMEA-tabellen en geen verplichte panelrondes.
-Gebruik zo'n middel alleen als het jou helpt; het is nooit een ritueel.
+Geen sprints, PI's, DFMEA of verplichte panelrondes, tenzij het jou helpt.
 Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en zet in
 `docs/LOG.md` waarom.
 

@@ -35,7 +35,7 @@ function aupMark(){for(const f of LAYERS)f.aupNo=AUP.st==='ok'&&AUP_ID.test(f.id
 const aupN=f=>f.layer==='TRA'||f.layer==='TSA'?!MEM[f.ident]&&(AUP_ID.test(f.ident)||(AUP.st==='ok'&&!!AUP.by[f.ident])):true;
 function aupShort(f){if(!AUP.on||!aupN(f)||!(f.layer==='TRA'||f.layer==='TSA'))return '';if(aupVal()!=='ok')return 'geen actueel dagplan (AUP): ga uit van actief';const P=AUP.by[f.ident];
   if(P)return 'AUP: gepland '+[...new Set(P.map(p=>`${p.wef}–${p.til} UTC, ${p.lo}–${p.hi}`))].join('; ');return ntAct(f)?'er geldt een NOTAM: ga uit van actief':'AUP: niet gepland ('+aupHm(AUP.opg)+'), kan alsnog';}
-function aupTxt(f){if(!AUP.on||!aupN(f)||!['TRA','TSA','R','D'].includes(f.layer))return '';aupVal();const mil=f.layer==='TRA'||f.layer==='TSA',P=AUP.by[f.ident],src=`Bron: EUROCONTROL NOP (EAUP/EUUP)${AUP.opg?', opgehaald '+aupHm(AUP.opg):''}. Alleen voor educatie: LVNL/AIP en NOTAMs zijn leidend.`;
+function aupTxt(f){if(!AUP.on||!aupN(f)||!['TRA','TSA','R','D'].includes(f.layer))return '';aupVal();const mil=f.layer==='TRA'||f.layer==='TSA',P=AUP.by[f.ident],src=`Bron: EUROCONTROL NOP (EAUP/EUUP)${AUP.opg?', opgehaald '+aupHm(AUP.opg):''}. LVNL/AIP en NOTAMs zijn leidend.`;
   const dag=app.TIMEMODE!=='now'?' Dit plan geldt voor vandaag, niet voor de gekozen tijd.':'';
   if(AUP.st==='laden')return mil?'EAUP/EUUP wordt opgehaald…':'';
   if(AUP.st!=='ok')return mil?`Geen actuele EAUP/EUUP (${AUP.st==='oud'?'laatst opgehaald '+aupHm(AUP.opg):'niet op te halen'}): ga uit van actief. Check zelf vóór vertrek (NOP, NOTAMs).`:'';

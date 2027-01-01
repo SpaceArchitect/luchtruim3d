@@ -524,7 +524,7 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
         ok(not off, f'briefing ({tag}): knoppen buiten beeld {off}')
     # startkaart (Christian 6 dec, briefingvlucht): geldigheid + disclaimer bovenaan, hoogte/toestel, één startknop
     vt = await a.ev("()=>document.getElementById('rbValid').innerText+' '+document.getElementById('rbValid').title")
-    ok(re.search(r'AIRAC \d\d-\d{4}', vt) and 'educatie' in vt and 'NOTAM' in vt, f'geldigheid/disclaimer ontbreekt bovenaan: {vt}')
+    ok(re.search(r'AIRAC \d\d-\d{4}', vt) and 'leidend' in vt and 'NOTAM' in vt, f'geldigheid/disclaimer ontbreekt bovenaan: {vt}')
     ok(await a.visible('#rbGo') and await a.visible('#rbAlt') and await a.visible('#rbAc'), 'startkaart mist start, hoogte of toestel')
     await cov('start'); await a.shot('route_briefing')
     await a.pg.select_option('#rbAlt', '4500'); await a.frames(2)
@@ -577,7 +577,7 @@ async def d_route_briefing(a):  # #61 routebriefing (Boyd 4 dec): route aantikke
     ok(await a.v('v.renderer.info.memory.geometries') == g0, 'nieuwe geometrie tijdens de briefingvlucht')
     ok(await a.visible('#rbAgain'), 'geen eindkaart na de laatste stop'); await cov('eind')
     html = await a.v('v.rbBriefingHtml()')
-    ok('AIRAC' in html and 'educatie' in html.lower() and 'eaip.lvnl.nl' in html, 'downloadbare briefing mist AIRAC, disclaimer of AIP-links')
+    ok('AIRAC' in html and 'leidend' in html.lower() and 'eaip.lvnl.nl' in html, 'downloadbare briefing mist AIRAC, disclaimer of AIP-links')
     await a.pg.keyboard.press('ArrowLeft'); await a.frames(2)
     ok(await a.v(f'v.G.i=={n - 1}'), 'pijl links gaat niet terug')
     # deellink: zelfde route, hoogte, toestel en uitkomst
@@ -1693,6 +1693,9 @@ async def d_disclaimer(a):  # #82 (grens 1, Christian 6 dec optie c; 1 jan: 'all
         ok(not r.get('bad'), f'voetregel overlapt UI ({where}): {r["bad"]}')
     await check('start')
     await a.hit('#modal [data-ac=map]'); await a.wait(800); await check('kaart + sonde')
+    # 1 jan: de eerste zoekronde miste de PDF en de briefing, die zeiden het in andere woorden. Nergens in de code die de gebruiker leest staat nog 'alleen ... educatie'
+    rest = [n for n in ['index.html', 'over.html', 'manifest.webmanifest'] + ['js/' + e.name for e in os.scandir(os.path.join(ROOT, 'js'))] for t in [re.sub(r'/\*.*?\*/', '', open(os.path.join(ROOT, *n.split('/')), encoding='utf-8').read(), flags=re.S)] if re.search(r'alleen\W+(?:voor\W+)?educatie', t, re.I)]
+    ok(not rest, f"'alleen voor educatie' staat nog in: {rest}")
     await a.hit('#btnPanel'); await check('⚙ open')
     # issue #40 (Christian 6 dec): makers bij 'Over' in ⚙, ook als author-meta; tekst, dus ook voor schermlezers
     cr = await a.ev('''()=>{const c=document.getElementById('credits'),m=document.querySelector('meta[name=author]');
@@ -4989,7 +4992,7 @@ async def d_route_pdf(a):  # #130 (Christian 21 dec: deellink én PDF). Klasse: 
     ST = re.findall(rb'<</Length \d+>>\nstream\n(.*?)\nendstream', b, re.S); n = int(re.search(rb'/Count (\d+)', b).group(1))
     ok(n == len(ST) >= 2, f'{n} bladzijden, {len(ST)} inhoudsblokken')
     airac = await a.v('v.AIRAC.nr'); word = lambda st: ' '.join(w.replace(rb'\(', b'(').replace(rb'\)', b')').decode('cp1252') for w in re.findall(rb'\(((?:\\.|[^\\)])*)\) Tj', st))
-    for i, st in enumerate(ST): ok('AIP van LVNL is leidend' in word(st) and airac in word(st), f'blad {i + 1} zonder disclaimer of AIRAC')
+    for i, st in enumerate(ST): ok('De AIP en NOTAMs van LVNL zijn leidend' in word(st) and 'educatie' not in word(st) and airac in word(st), f'blad {i + 1} zonder disclaimer of AIRAC')
     txt = word(b'\n'.join(ST)); html = await a.v('v.rbBriefingHtml()')
     fr = set(re.findall(r'\b1[1-3]\d\.\d{3}\b', html)); ok(fr and all(f in txt for f in fr), f'frequentie uit de briefing ontbreekt in de PDF: {[f for f in fr if f not in txt]}')
     import html as _h

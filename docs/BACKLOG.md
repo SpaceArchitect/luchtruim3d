@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #226**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #227**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -34,7 +34,7 @@
 - **#124** · 1 SP · **Terrein laag bij de grond: oordeel** — A1–A3 gebouwd; A3 (zichtafstand per soort object) zit in PR 175. Open: Christians blik op de A55. (Christian 19 dec)
 
 ### Epic — live status militaire gebieden (TRA/TSA/EHR, evt. PJA)
-- **#11** · 1 SP · **Militair plan (EAUP/EUUP): afronden** — staat live sinds 23 dec, het plan van 25 dec was om 07:15 UTC binnen. Open: antwoord NOP Office (weigering → eerst naar Christian), Christians blik op de tekst, en op 31 dec nakijken of het plan elke ochtend op tijd was. Vangnet: exit 2 bij lege tabel, `fetch_aup.js --test`, d_aup_status. (Christian 9 dec)
+- **#11** · 1 SP · **Militair plan (EAUP/EUUP): afronden** — staat live sinds 23 dec, het plan van 25 dec was om 07:15 UTC binnen. Open: wijzigingen overdag op tijd (PR 326). Zegt Eurocontrol nee, dan eerst naar Christian; er loopt een verzoek via de CVZ. Vangnet: exit 2 bij lege tabel, `fetch_aup.js --test`, d_aup_status. (Christian 9 dec)
 *Christian 28 nov: live status met disclaimer 'de vlieger blijft zelf verantwoordelijk voor NOTAMs en AUP/UUP'. Nooit "inactief" tonen.*
 
 ## P2 — daarna
@@ -58,6 +58,7 @@
 - **#91** · 3 SP · **PR-strategie en concepten (outreach)** — concepten klaar voor zijn akkoord; overleg zo 13 dec (`docs/PR-STRATEGIE.md`). Niets gaat weg zonder zijn ja. (issue 43)
 
 ## P3 — koers en groter werk
+- **#226** · 2 SP · **Installeerbare app** — het besluit 'geen app in de stores' (31 dec) is nu 'later'. Stap 1: installeren vanaf de site zelf (kan met #215); nagaan op Android en iPhone, en of de NOTAMs bij het openen verversen. Stap 2, bij vraag: Play Store met dezelfde site. Eerst #225 en een verlopen AIRAC die je niet mist. Vangnet: d_offline, installatietest op de telefoon. (Christian 1 jan)
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
 - **#19** · 2 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, hoge randen buiten het raster. Vangnet: d_relief, d_ground_ref.
 - **#68** · 1 SP · **Bron standaard-kruishoogte 2000 ft** — verifiëren (zweefvliegopleiding.nl via pc, KNVvL/AOPA-lesstof); bij afwijking alleen CRUISE aanpassen. (Christian 5 dec)
@@ -77,7 +78,7 @@
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
 - **#133** BrowserStack: pas na 3 maanden → feb 2027 opnieuw (Christian); dan oude Android, oude iPhone, laptop; LOD aan prestaties koppelen (#124/#5). (issue 132)
 - **#165** Klasse C of A boven CTR Schiphol en Rotterdam 1500–3000 ft: navragen bij LVNL. Bewust zo: TMA A boven Texel, EHR2 in EHR2A. Vangnet: aip_check, d_aip_toets_25dec.
-- EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777) · MyEAD alleen als NOP Office positief reageert.
+- EasyVFR server-to-server-partnerverzoek · LVNL GIS (ticket GIS00000777).
 
 ## Ideeën (niet gepland, geen SP)
 - Nachtvliegen / zonsop- en ondergang simuleren (Maxwell 17 dec): eerst AIP-regels VFR bij nacht (NVFR, ENR 1.2) en UDP; alleen als het leerdoel duidelijk is.
