@@ -55,7 +55,7 @@
 - **#91** · 3 SP · **PR-strategie en concepten (outreach)** — concepten klaar voor zijn akkoord; overleg zo 13 dec (`docs/PR-STRATEGIE.md`). Niets gaat weg zonder zijn ja. (issue 43)
 
 ## P3 — koers en groter werk
-- **#226** · 2 SP · **Installeerbare app** — het besluit 'geen app in de stores' (31 dec) is nu 'later'. Stap 1: installeren vanaf de site zelf (kan met #215); nagaan op Android en iPhone, en of de NOTAMs bij het openen verversen. Stap 2, bij vraag: Play Store met dezelfde site. Eerst #225 en een verlopen AIRAC die je niet mist. Vangnet: d_offline, installatietest op de telefoon. (Christian 1 jan)
+- **#226** · 2 SP · **Installeerbare app** — het besluit 'geen app in de stores' (31 dec) is nu 'later'. Stap 1: installeren vanaf de site zelf (kan met #215); nagaan op Android en iPhone (na lang weg verversen de NOTAMs al meteen). Stap 2, bij vraag: Play Store met dezelfde site. Eerst #225 en een verlopen AIRAC die je niet mist. Vangnet: d_offline, installatietest op de telefoon. (Christian 1 jan)
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
 - **#19** · 2 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, hoge randen buiten het raster. Vangnet: d_relief, d_ground_ref.
 - **#68** · 1 SP · **Bron standaard-kruishoogte 2000 ft** — verifiëren (zweefvliegopleiding.nl via pc, KNVvL/AOPA-lesstof); bij afwijking alleen CRUISE aanpassen. (Christian 5 dec)

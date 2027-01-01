@@ -184,5 +184,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const g=$('g_notam'),d=document.createElement('p');d.id='ntSrcRow';d.className='note';const lg=document.querySelector('.lagen'),rw=g&&g.closest('.row');if(rw){const r=document.createElement('div'),k=document.createElement('button');r.className='ntrij';k.id='ntIn';k.hidden=true;k.title='Optioneel: ook de NOTAMs uit je eigen EasyVFR-account';if(lg)lg.before(r,d);else rw.after(r,d);r.append(rw,k);}ntPanel();$('btnPanel').addEventListener('click',()=>setTimeout(ntPanel,0));setInterval(()=>{if(!$('panel').classList.contains('hidden'))ntPanel();},1000);}
 evfrReturn();setInterval(()=>{if(EVFR.tok&&!document.hidden)evfrFetch();},30*60e3);
 
+/* 1 jan (#226): op de achtergrond staat de klok van elke 30 minuten stil. Kom je na 10 minuten of langer terug, dan meteen verversen; anders keek je nog een half uur naar de lijst van vanochtend */
+let WEG=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){WEG=Date.now();return;}if(!WEG||Date.now()-WEG<6e5)return;WEG=0;if(AUP.on)aupLoad();notamLoad();if(EVFR.tok)evfrFetch();});
 EVFR.haal=()=>evfrFetch();EVFR.paneel=ntPanel;EVFR.zonder=()=>{OWN=EV=null;};/* voor d_easyvfr */
 return {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntHier,ntOp,ntKop,ntLim,ntBlock,EVFR,evfrLogout,notamIngest};}

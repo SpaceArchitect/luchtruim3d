@@ -8478,6 +8478,14 @@ async def d_start_regel(a):  # Christian 1 jan: een regel voor de gebruiker dat 
     ok('NOTAM' not in await a.ev(js, [None, -1, 9, T]), 'vrij vliegen: zegt dat NOTAMs niet meetellen'); await a.no_errs('startregel')
 EXTRA_DET.append(('missiebriefing: NOTAMs tellen niet mee', d_start_regel))
 
+async def d_terug_vers(a):  # 1 jan (#226, zelf gevonden): de NOTAMs verversen elke 30 min, maar die klok staat op de achtergrond stil. Klasse: na lang weg (telefoon in de zak) meteen een nieuwe lijst, NOTAM én militair plan; na even weg geen extra verzoek.
+    n = {'nms': 0, 'aup': 0}
+    async def tel(route): n['nms' if '/nms/' in route.request.url else 'aup'] += 1; await route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'opgehaald': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'notams': [], 'plans': []}))
+    await a.pg.route('**/data/nms/**', tel); await a.pg.route('**/data/aup/**', tel)
+    async def weg(min_): await a.ev("(m)=>{const zet=h=>{Object.defineProperty(document,'hidden',{get:()=>h,configurable:true});document.dispatchEvent(new Event('visibilitychange'))},D=window.__nu||(window.__nu=Date.now);zet(true);Date.now=()=>D()+m*6e4;zet(false);Date.now=D}", min_); await a.wait(700)
+    await a.ev("()=>{window.__vfr.AUP.on=true}"); await weg(2); ok(n["nms"] == 0, f'na 2 minuten al een extra verzoek: {n}'); await weg(180); ok(n['nms'] == 1 and n['aup'] >= 1, f'na 3 uur weg niet ververst: {n}'); a.errs[:] = [e for e in a.errs if 'Failed to load' not in e]
+EXTRA_DET.append(('na lang weg meteen verse NOTAMs (#226)', d_terug_vers))
+
 async def d_heli_uitleg(a):  # #223 (Christian 1 jan: 'korte uitleg van de besturing' voor de helikopter). Klassen: (1) eerste helikoptermissie zonder uitleg, of de tekst past niet; (2) hij blijft staan na een gehaalde missie, of staat bij een ander toestel; (3) de uitleg klopt niet met wat de toetsen doen (dat bewaakt d_heli).
     await a.ev("()=>localStorage.removeItem('l3d_missies')"); await a.hit('#modal [data-ac=heli]'); await a.pg.wait_for_function("()=>window.__vfr.MODE==='fly'&&!/wordt gemaakt/.test(window.__vfr.NOTICE)", timeout=90000); await a.settle(); await a.frames(3); r = await a.ev("()=>{const b=document.getElementById('banner'),h=b.querySelector('.hles'),q=h&&h.getBoundingClientRect(),z=b.getBoundingClientRect();return {mis:(window.__vfr.MISSION||{}).ac,t:h?h.innerText:'',in:!!q&&q.top>=z.top&&q.bottom<=z.bottom+1&&q.right<=innerWidth,over:b.scrollHeight-b.clientHeight,hoog:z.height/innerHeight}}"); await a.shot('heli_uitleg')
     ok(r['mis'] == 'heli' and all(w in r['t'] for w in ('sneller', 'stilhangt', 'hoogte')) and r['in'] and r['over'] < 2, f'eerste helikoptermissie: uitleg ontbreekt of past niet: {r}')
