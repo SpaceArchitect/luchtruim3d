@@ -3,7 +3,7 @@
 export function maakOffline(app){
 const {AIRAC,NOTAM,laadLive}=app,KOPIE=document.documentElement.dataset.kopie||'';let NET=!KOPIE&&navigator.onLine!==false;
 /* de voetregel is altijd in beeld, in elke modus. #197: na 28 dagen geldt een nieuwe AIRAC; is onze data dan nog de oude, dan staat dat er ook */
-let WAS='';function voet(){const e=document.getElementById('ftAip');if(!e)return;const nt=NOTAM.on&&NOTAM.st==='ok'?'':", geen NOTAM's";
+let WAS='';function voet(){const e=document.getElementById('ftAip');if(!e)return;document.getElementById('foot').classList.toggle('off',!NET);const nt=NOTAM.on&&NOTAM.st==='ok'?'':", geen NOTAM's";
   const h=!NET?`<b>Offline${nt}</b> · ${AIRAC.oud?`<b>verlopen op ${AIRAC.toS}</b>`:`AIRAC ${AIRAC.fromS}`}`:AIRAC.oud?`<b>data verlopen op ${AIRAC.toS}</b><span class="fs">, check de AIP</span>`:'';
   if(h!==WAS){if(!voet.van)voet.van=e.innerHTML;e.innerHTML=h||voet.van;WAS=h;}}
 /* navigator.onLine zegt alleen dat er een netwerk is, niet of het werkt: vraag de site zelf ('net' gaat langs de kopie heen) */

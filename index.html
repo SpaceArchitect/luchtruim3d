@@ -30,7 +30,7 @@
   body{position:relative;height:calc(100% - var(--foot))!important}
   #foot{position:fixed;left:0;right:0;bottom:0;height:var(--foot);box-sizing:border-box;padding:1px 6px env(safe-area-inset-bottom,0px);z-index:60;pointer-events:none;
     background:rgba(255,255,255,.82);color:#1c2024;font:12px/15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #foot b{font-weight:650}
+  #foot b{font-weight:650}#foot.off{background:#ffe8c2}/* #215: offline = let op, zelfde oranje als in de balk */
   @media (max-width:420px){#foot .fs{display:none}}
   canvas{display:block;touch-action:none}body:not(.flymode) canvas:active{cursor:grabbing}
   #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -385,7 +385,7 @@
 "app/geo":"./js/geo.js?v=96b6bdf3",
 "app/sterren":"./js/sterren.js?v=56348b3d",
 "app/hemel":"./js/hemel.js?v=05aa08a9","app/scherpte":"./js/scherpte.js?v=a212161d",
-"app/offline":"./js/offline.js?v=9a9d7b90",
+"app/offline":"./js/offline.js?v=54113301",
 "app/tijd":"./js/tijd.js?v=a8956dfd",
 "app/aip":"./js/aip.js?v=b25ffc4e",
 "app/missies":"./js/missies.js?v=93172e86",
@@ -1391,7 +1391,7 @@ addEventListener('keyup',e=>{const k0=e.key.toLowerCase();keys[k0]=false;if(KMAP
 /* 24 dec (6 van 12 testers stuurden tijdens een waarschuwing en er gebeurde niets). Alleen bij een naderingsmelding die er al even staat; wie de knop al vasthield toen hij kwam, vliegt niet ongemerkt door. */
 let NT_T=0;function stuurVerder(k,e){if(MODE!=='fly'||!PAUSED||RT||!NOTICE.startsWith(GK)||e&&(e.ctrlKey||e.metaKey||e.altKey||$('banner').contains(document.activeElement)&&document.activeElement!==$('banner'))||['panel','a11y','timePop'].some(id=>!$(id).classList.contains('hidden')))return;const w=700-(performance.now()-NT_T);if(w>0){/* te snel om gelezen te hebben; houd je vast, dan telt hij zo alsnog */const n=NOTICE;setTimeout(()=>{if(keys[k]&&NOTICE===n)stuurVerder(k);},w+1300);/* 2 s na de melding */return;}togglePause();}
 const releaseAll=()=>{for(const k in keys)keys[k]=false;if(typeof PTR!=='undefined'){PTR.clear();pinch0=null;dragging=false;}document.querySelectorAll('[data-k].on').forEach(b=>b.classList.remove('on'));};
-addEventListener('blur',releaseAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});addEventListener('pointerleave',releaseAll);
+addEventListener('blur',releaseAll);document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAll();if(MODE==='fly'&&!PAUSED){PAUSED=true;if(!RELAX)NOTICE='⏸ <b>Je vlucht staat op pauze</b><br>Je was even weg.<br><small>▶ = verder</small>';hudTick();}}});/* 1 jan (Christian, A55): terug uit een andere app vloog hij meteen door. Staat vóór de bewaarstap van js/bewaar.js, dus na herladen staat dezelfde melding er */addEventListener('pointerleave',releaseAll);
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
   const on=e=>{e.preventDefault();stuurVerder(k);keys[k]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}};
   const off=()=>{keys[k]=false;b.classList.remove('on');};
@@ -2257,7 +2257,7 @@ const VLUCHT={get LOOP(){return LOOP},get RT(){return RT},set RT(v){RT=v},WACHT:
   waarden:{get PAUSED(){return PAUSED},set PAUSED(v){PAUSED=v},get NOTICE(){return NOTICE},set NOTICE(v){NOTICE=v},get TASK(){return TASK},set TASK(v){TASK=v},get GOAL(){return GOAL},set GOAL(v){GOAL=v},get LASTGOAL(){return LASTGOAL},set LASTGOAL(v){LASTGOAL=v},get MDIST(){return MDIST},set MDIST(v){MDIST=v},get MREF(){return MREF},set MREF(v){MREF=v},get MLAST(){return MLAST},set MLAST(v){MLAST=v},get MRT(){return MRT},set MRT(v){MRT=v},get MLOW(){return MLOW},set MLOW(v){MLOW=v},get ST0(){return ST0},set ST0(v){ST0=v},
     get GEN_AREA(){return GEN_AREA},set GEN_AREA(v){GEN_AREA=v},get GEN_HERE(){return GEN_HERE},set GEN_HERE(v){GEN_HERE=v},get EV(){return EV},set EV(v){EV=v},get EV_HOLD(){return EV_HOLD},set EV_HOLD(v){EV_HOLD=v},get FAIL_SHOWN(){return FAIL_SHOWN},set FAIL_SHOWN(v){FAIL_SHOWN=v},get LAND_HINT(){return LAND_HINT},set LAND_HINT(v){LAND_HINT=v},get FLYT(){return FLYT},set FLYT(v){FLYT=v},get TAKEOFF_ASKED(){return TAKEOFF_ASKED},set TAKEOFF_ASKED(v){TAKEOFF_ASKED=v},get WAS_AIR(){return WAS_AIR},set WAS_AIR(v){WAS_AIR=v},get CLRF(){return CLRF},set CLRF(v){for(const k in CLRF)delete CLRF[k];Object.assign(CLRF,v);}}};
 const {bewaar,terug,lees}=maakBewaar(APP,VLUCHT);window.__vfr.vlucht={bewaar,lees};
-const TERUG=!LES_Q&&!rbParse(location.search)&&!ONLY_MAP&&terug(()=>{leaveWelcome();addEventListener('click',autoTilt,{once:true,capture:true});/* kantelen: iOS geeft de sensor pas na een tik */},()=>{document.body.classList.add('welcome');goHome();});
+const TERUG=!LES_Q&&!rbParse(location.search)&&!ONLY_MAP&&terug(()=>{leaveWelcome();autoTilt();addEventListener('click',autoTilt,{once:true,capture:true});/* kantelen stond na herladen uit tot je eerste tik, met alle pijlknoppen in beeld (Christian 1 jan, A55). Nu meteen; weigert de browser dat zonder tik (iOS) of komt de sensor laat op gang, dan alsnog bij je eerste tik */},()=>{document.body.classList.add('welcome');goHome();});
 /* #39 (akkoord Christian 26 dec): cookieloze teller. Eén keer per keer openen een telplaatje van GoatCounter, alleen op de echte site. Bewust niet hun script: geen vreemde code, geen verwijzer, geen schermmaat, en een vast pad (een route- of leslink gaat dus nooit mee). 'Niet volgen' of GPC aan = niet tellen. Privacytekst: over.html; vangnet: d_teller */
 if(/^(www\.)?luchtruim3d\.nl$/.test(location.hostname)&&navigator.doNotTrack!=='1'&&!navigator.globalPrivacyControl)setTimeout(()=>{const i=new Image();i.referrerPolicy='no-referrer';i.src='https://luchtruim3d.goatcounter.com/count?p=/&rnd='+Math.random().toString(36).slice(2,8);},3000);
 

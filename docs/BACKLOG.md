@@ -68,7 +68,7 @@
 ### Epic — over de grens: delen van België en Duitsland (Christian 29 dec)
 *Start zodra Nederland 'af' is: #188 weg, #176 klaar, en een sessie levert vooral polijstwerk op. Claude meldt dat moment. Alleen delen langs de grens, niet de hele landen.*
 - **#191** · 2 SP · **BE/DE: bronnen en regels uitzoeken** — mag eerder, als vulwerk. Per land: officiële AIP-bron (skeyes, DFS), mogen we de data publiceren, in welk formaat, en welke VFR-regels wijken af van NL. openAIP alleen als controle. Uitkomst: ja/nee per land in KENNIS. (Christian 29 dec)
-- **#192** · 8 SP · **BE/DE: eerste proefstrook = Niederrhein** — na #191, dus eerst de Duitse bron en regels. Luchtruim rond Niederrhein met landschap, labels en de Duitse regels; let op de TMZ (KENNIS, nog te verifiëren). Daarna pas meer stroken inschatten. Pagina < 2 MB en 30 fps blijven gelden. Vangnet: bronvergelijking zoals aip_check, inNL-tests, d_smooth_flight. (Christian 29 dec)
+- **#192** · 8 SP · **BE/DE: eerste proefstrook = Niederrhein** — na #191, dus eerst de Duitse bron en regels. Luchtruim rond Niederrhein met landschap, labels en de Duitse regels; let op de TMZ (KENNIS, nog te verifiëren). Daarna pas meer stroken inschatten. Start ≤ 2 MB en 30 fps blijven gelden. Vangnet: bronvergelijking zoals aip_check, inNL-tests, d_smooth_flight. (Christian 29 dec)
 
 ## Wacht op anderen (geen werk voor ons tot er antwoord is)
 - **#133** BrowserStack: pas na 3 maanden → feb 2027 opnieuw (Christian); dan oude Android, oude iPhone, laptop; LOD aan prestaties koppelen (#124/#5). (issue 132)
