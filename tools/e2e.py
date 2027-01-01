@@ -219,7 +219,6 @@ EXTRA_DET.append(('three.js uit vendor/', d_vendor_three))
 async def d_shards(a):  # 25 dec: testpoort verdeelt op duur. Klassen: test valt buiten elke shard of draait dubbel, shard te zwaar (60 min-grens), duur van een test die niet meer bestaat
     # 1 jan: rekende nog met 4 delen, terwijl tests.yml er 5 heeft (se 3): rood op een grens die niet bestaat, en blind voor se. Nu komen de aantallen uit tests.yml zelf.
     yml = open(os.path.join(ROOT, '.github', 'workflows', 'tests.yml'), encoding='utf-8').read(); m = re.search(r"--shard \$\{\{ matrix\.shard \}\}/\$\{\{ matrix\.form == 'se' && (\d+) \|\| (\d+) \}\}", yml); ok(m, 'aantal delen niet gevonden in tests.yml')
-    N = 5  # tests.yml verdeelt desk, p7 en p7l over 5 (was hier nog 4)
     namen = [n for n, _ in a.alle]
     for vorm, sn, tempo in (('se', int(m[1]), .5), ('desk, p7 en p7l', int(m[2]), 1)):  # se (WebKit) is twee keer zo snel: deel 1/3 duurde 1 jan 30 min, geschat 66
         uit = verdeel(namen, sn); som = [sum(DUUR.get(n, 22) for n, s in zip(namen, uit) if s == k) for k in range(sn)]
