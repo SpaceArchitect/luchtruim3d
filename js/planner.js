@@ -8,6 +8,8 @@ export function maakPlanner(app){
 const {LAND_KM,lowTown,featsAt,inNL,obDist}=app;
 // ---------- PLANNER ----------
 function driftHits(x,n,a,D,id){for(let s2=0;s2<D;s2+=.2){[x,n]=driftStep(x,n,a,.2);if(featsAt(x,n).some(f=>f.ident===id&&f.lo<=a&&f.hi>a))return true;}return false;}
+/* hoe dicht kom je bij g als je D km op één hoogte blijft drijven? */
+function driftMist(x,n,a,D,g){let m=Math.hypot(x-g[0],n-g[1]);for(let s2=0;s2<D;s2+=.2){[x,n]=driftStep(x,n,a,.2);m=Math.min(m,Math.hypot(x-g[0],n-g[1]));}return m;}
 const BAL_ALTS=[300,600,900,1000,1200,1500,1800,2100,2400,2700,3000];/* 0c: 1000 ft erbij (laagste hoogte boven bebouwing) */
 function balloonPlan(x0,n0,g,d,a0=1000){// bestaat er een hoogteplan (eerst a1, dan a2) dat binnen 1,2 km van het doel komt zonder P/R/TRA/CTR?
   // 25 nov: eerlijk gerekend: de ballon stijgt/daalt 500 ft/min vanaf de starthoogte en drijft intussen mee (was: direct op hoogte)
@@ -33,7 +35,7 @@ function planBlocked(x,n,alt,noClr,m,goal){for(const [dx,dn] of [[0,0],[m,0],[-m
 function planRoute(from,to,alt0,opt={}){const S=.4,A=PLAN_ALTS(opt.ac||app.ACTYPE),K=A.length,pad=opt.pad||10,GL_CAP=basis(opt.ac||app.ACTYPE)==='glider'&&!opt.thermal;/* BACKLOG P2 (25 nov): zweefkist zonder thermiek hooguit ±1000 ft boven de starthoogte (was 1000 → 3500 ft over Volkel). Na de wijziging: mission_report --fly, vaste zweefmissies moeten haalbaar blijven */
   const bx0=Math.min(from[0],to[0])-pad,bn0=Math.min(from[1],to[1])-pad,W=Math.ceil((Math.max(from[0],to[0])+pad-bx0)/S)+1,H=Math.ceil((Math.max(from[1],to[1])+pad-bn0)/S)+1;
   const pos=(i,j)=>[bx0+i*S,bn0+j*S],ci=x=>Math.round((x-bx0)/S),cj=n=>Math.round((n-bn0)/S);
-  const memo=new Map(),blk=(i,j,k,m=.3)=>{const key=((i*H+j)*K+k)*2+(m>.4?1:0);let b=memo.get(key);if(b===undefined){const [x,n]=pos(i,j);b=planBlocked(x,n,A[k],opt.noClr,m,to);memo.set(key,b);}return b;};
+  const memo=new Map(),blk=(i,j,k,m=.3)=>{const key=((i*H+j)*K+k)*2+(m>.4?1:0);let b=memo.get(key);if(b===undefined){const [x,n]=pos(i,j);b=planBlocked(x,n,A[k],opt.noClr,m,to)||!!(opt.dicht&&opt.dicht(x,n,A[k]));memo.set(key,b);}return b;};
   const k0=A.reduce((b,a,k)=>Math.abs(a-alt0)<Math.abs(A[b]-alt0)?k:b,0),si=ci(from[0]),sj=cj(from[1]),ti=ci(to[0]),tj=cj(to[1]);
   const id=(i,j,k)=>(i*H+j)*K+k,g=new Map(),prev=new Map(),heap=[],push=(f,s)=>{heap.push([f,s]);let c=heap.length-1;while(c>0){const p=(c-1)>>1;if(heap[p][0]<=heap[c][0])break;[heap[p],heap[c]]=[heap[c],heap[p]];c=p;}},
     pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let c=0;for(;;){const l=2*c+1,r=l+1;let m=c;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===c)break;[heap[m],heap[c]]=[heap[c],heap[m]];c=m;}}return top;};
@@ -49,4 +51,4 @@ function planRoute(from,to,alt0,opt={}){const S=.4,A=PLAN_ALTS(opt.ac||app.ACTYP
   const free=(a,b)=>{const d=Math.hypot(b.x-a.x,b.n-a.n);for(let t=0;t<=d;t+=.15){const x=a.x+(b.x-a.x)*t/(d||1),n=a.n+(b.n-a.n)*t/(d||1);if(blk(ci(x),cj(n),A.indexOf(a.alt)))return false;}return true;};
   const out=[raw[0]];let q=0;while(q<raw.length-1){let m=raw.length-1;while(m>q+1&&!(raw[m].alt===raw[q].alt&&raw.slice(q,m+1).every(r=>r.alt===raw[q].alt)&&free(raw[q],raw[m])))m--;out.push(raw[m]);q=m;}
   out.len=out.reduce((t,p,k)=>k?t+Math.hypot(p.x-out[k-1].x,p.n-out[k-1].n):0,0);out.alts=[...new Set(out.map(p=>p.alt))];return out;}
-return {driftHits,balloonPlan,balloonSim,planNo,PLAN_BAD,planBlocked,planRoute};}
+return {driftHits,driftMist,balloonPlan,balloonSim,planNo,PLAN_BAD,planBlocked,planRoute};}
