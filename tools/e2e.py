@@ -5817,6 +5817,21 @@ async def d_water_lucht(a):  # #107 (proef ?land=lucht): water en snelwegen zoal
     finally: await p.close()
 EXTRA_DET.append(('water zoals uit de lucht (#107, proef)', d_water_lucht))
 
+async def d_twee_regels(a):  # #214 (Christian 30 dec: 'deze manier van weergeven neemt extra ruimte in beslag'): geen kolom met kopjes. Klasse: elk Nederlands gebied, in de melding én het tikvenster: hooguit twee regels feiten, geen kopjes, geen 'vrij' of 'inactief', en wat onzeker is zegt wie het weet. Proef achter ?meld=kort; valt de keuze, dan haalt deze test de schakelaar weg.
+    p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:120]))
+    try:
+        await p.goto(a.pg.url.split('#')[0] + '&meld=kort'); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000)
+        r = await p.evaluate("""async()=>{const v=window.__vfr,uit=[],B=document.getElementById('banner'),I=document.getElementById('info'),L=v.LAYERS.filter(f=>/^EH/.test(f.ident||'')&&f.active!==false);let n=0;v.TIMEMODE='wkday';v.applyTime();
+          const keur=(w,f,R)=>{const D=[...R.querySelectorAll('.lgn .d')].filter(e=>e.offsetHeight),t=D.map(e=>e.innerText.trim());n++;if(D.length>2)uit.push(w+' '+f.ident+': '+D.length+' regels');if(D.some(e=>[...e.querySelectorAll('.k')].some(k=>k.offsetWidth)))uit.push(w+' '+f.ident+': kopje');if(t.some(q=>/\\bvrij\\b|inactief|^undefined|^$/i.test(q)))uit.push(w+' '+f.ident+': '+t.join('|'));
+            if(t.some(q=>/geen (NOTAM )?bekend/i.test(q))&&!t.some(q=>/\\d\\d:\\d\\d UTC/.test(q)))uit.push(w+' '+f.ident+': geen ophaaltijd');if(t.some(q=>/als het actief is|^Verboden bij NOTAM/.test(q))&&!t.some(q=>/toestemming|Twijfel\\?|NOTAM/.test(q)))uit.push(w+' '+f.ident+': zegt niet wie het weet');
+            if(innerWidth<innerHeight)for(const e of D){const s=e.lastElementChild,h=s.getBoundingClientRect().height,l=parseFloat(getComputedStyle(s).lineHeight)||20;if(h>l*3.2)uit.push(w+' '+f.ident+': feit over '+Math.round(h/l)+' regels');}};
+          for(const f of L){v.showInfo([f],[],true);keur('tikvenster',f,I);}document.querySelector('#info .close').click();
+          v.setMode('fly','motor');v.GOAL=null;v.MISSION=null;v.SIM_HOLD=true;v.PAUSED=true;v.applyTime();for(const f of L){v.NOTICE='';v.hudTick();v.NOTICE=v.warnText(f,'Over 3 km');v.hudTick();keur('melding',f,B);}
+          return {n,uit:[...new Set(uit)]}}""")
+        ok(r['n'] >= 400, f"te weinig gebieden: {r['n']}"); ok(not fouten, f'fout op de pagina: {fouten[:2]}'); ok(not r['uit'], f"korte melding klopt niet ({len(r['uit'])}x): {r['uit'][:8]}")
+    finally: await p.close()
+EXTRA_DET.append(('korte melding: hooguit twee regels, geen kopjes (#214)', d_twee_regels))
+
 async def d_melding_open(a):  # 30 dec (testpoort p7l): met de uitleg open paste een CTR-melding liggend 7 px niet, de knop Klaring viel eraf. Klasse: bij elke Nederlandse CTR, uitleg open en met de bredere letters van GitHub, past alles en ligt het boekje niet over de tekst.
     await a.fly('motor'); await a.ev("(px)=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#banner *{letter-spacing:'+px+'}'}))", '0' if os.environ.get('CI') else '.35px')
     ids = await a.ev("()=>{const v=window.__vfr;v.GOAL=null;v.MISSION=null;v.TASK='';v.TIMEMODE='wkday';v.applyTime();return v.LAYERS.filter(f=>f.layer==='CTR'&&/^EH/.test(f.ident)&&f.active!==false).map(f=>f.ident)}"); uit = []; n = 0
