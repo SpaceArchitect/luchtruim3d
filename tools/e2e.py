@@ -3022,6 +3022,7 @@ async def d_fps_lab(a):  # #101 (Christian 8 dec: fps-daling sinds het landschap
     # Klassen: (1) de meting doorloopt alle standen en toont één tabel; (2) toestand lekt: bomen, reliëf en pixelverhouding zijn daarna precies terug;
     # (3) pauze telt niet mee (dan loopt de klok van de meting niet), een melding houdt de meting niet op; (4) #198 (Christian 30 dec: 'de tabel is kwijt'): de tabel blijft staan tot je hem wegtikt, daarna loopt de gewone meter weer.
     base = a.pg.url.split('#')[0].split('?')[0]
+    if a.form == 'desk': await a.pg.set_viewport_size({'width': 800, 'height': 520})  # 1 jan: op de testmachine (rekent het beeld zonder videokaart) duurde dit 391 s van de 360 die mogen; het gaat hier om de standen, niet om de maat van het scherm
     await a.pg.goto(base + '?fps=lab&labs=2')
     for _ in range(160):
         if await a.pg.evaluate("()=>!!window.__vfr&&!!window.__vfr.GATE&&!window.__vfr.GATE.on"): break
