@@ -99,7 +99,7 @@ function* genWind(ac,L,key){const T={t:GANG_T},area=app.GEN_AREA,at=(f,w)=>atMis
       const cv={id:'wind',ac,gen:true,legs:[nm],wind};MIS_OK.delete(cv.id);const good=misVerify(cv,st);MIS_OK.delete(cv.id);if(!good)return null;
       const rel=((from-st.hdg+540)%360)-180,wc=Math.round(Math.asin(Math.min(1,k*Math.sin(Math.abs(rel)*Math.PI/180)/kt))*180/Math.PI);
       return {id:`gen-${ac}-${L}`+(area?`@${area.join(',')}`:''),gen:true,t:GANG_T,wind,zijwind:{id:f.ident,wc,rel,mn},lvl:Math.min(3,1+Math.floor((L-1)/3)),genL:L,ac,title:`Oefenvlucht ${L} · zijwind`,legs:[nm],les:null,teach:[f.ident],alt,
-        goal:`Zijwind van ${rel<0?'links':'rechts'} (${k} kt) duwt je naar ${gebNaam(f)}. Stuur ongeveer ${wc}° naar ${rel<0?'links':'rechts'}, tegen de wind in; de zwarte stippellijn op de grond laat zien waar je echt heen gaat.`,
+        goal:`Zijwind van ${rel<0?'links':'rechts'} (${k} kt) duwt je naar ${gebNaam(f)}. Stuur ongeveer ${wc}° naar ${rel<0?'links':'rechts'}, tegen de wind in. Kies een punt op de horizon: schuift het opzij, dan zet de wind je weg en stuur je meer op.`,
         brief:`${nm}. De rechte lijn is vrij, maar er staat ${k} kt dwars op je route. Houd je de koers van de rechte lijn (${String(st.hdg).padStart(3,'0')}°) aan, dan drijf je ${gebNaam(f)} in.`,tip:`Opsturen: bij ${kt} kt vliegsnelheid en ${k} kt zijwind is de correctie ongeveer ${wc}°. Alleen je neus op het doel houden is ook niet handig: dan vlieg je een boog, met de wind mee naar het gebied toe.`};},wind);
     if(!M)continue;MIS_ST.set(M.id,st);GEN.set(key,M);return M;}
   return null;}
