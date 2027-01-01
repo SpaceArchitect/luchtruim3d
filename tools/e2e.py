@@ -1950,6 +1950,8 @@ async def d_relax_chip(a):  # #62 (Christian 4 dec, liggend): '🌤️ Relaxmodu
         return {ev:(window.__ev||[]).map(e=>e.join(' ')).join('|'),box:[r.x,r.y,r.width,r.height].map(Math.round),op:h&&(h.id||h.className||h.tagName),paneel:!document.getElementById('panel').classList.contains('hidden'),melding:v.NOTICE.slice(0,80),mode:v.MODE,nt:v.NOTAM&&v.NOTAM.st}}''')))
     seen = await vis(); await a.hit('#btnPanel')
     ok(seen, 'relaxmelding niet zichtbaar bij de start (uitleg hoort er eerst te staan)')
+    rg = await a.ev('()=>{const c=document.getElementById("relaxChip"),o=c.style.display;c.style.display="block";const r=document.createRange();r.selectNodeContents(c);const n=new Set([...r.getClientRects()].map(q=>Math.round(q.top/12))).size;c.style.display=o;return n}')
+    ok(rg == 1, f'relaxmelding loopt over {rg} regels (#186)')
     await a.wait(5200); await a.frames(2)
     ok(not await vis(), 'relaxmelding staat na 6 s nog steeds over het beeld (#62)')
     ok(await a.v('v.RELAX') is True, 'relaxmodus ging uit toen de melding verdween')
