@@ -9,6 +9,7 @@ on:
     inputs:
       tiles: {description: 'tegels (bv. nl-01 nl-12), leeg = alle', required: false, default: ''}
       target: {description: 'doelbranch (proef: bv. data/osm-nl-proef; standaard data/osm-nl)', required: false, default: 'data/osm-nl'}
+      alleen: {description: '"kassen", "kerken", "percelen" of "straten" = alleen dat ophalen, geen tegels en geen kust (#107)', required: false, default: ''}
 permissions:
   contents: write
 jobs:
@@ -19,10 +20,26 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && pip install -q shapely
       - name: Geofabrik-extract Nederland
-        run: curl -sSfL -o nl.osm.pbf https://download.geofabrik.de/europe/netherlands-latest.osm.pbf && ls -la nl.osm.pbf
+        run: |  # 1 jan: Geofabrik was even onbereikbaar; dan opnieuw en anders dezelfde OSM-data van OpenStreetMap Frankrijk
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 20 -o nl.osm.pbf https://download.geofabrik.de/europe/netherlands-latest.osm.pbf || curl -sSfL --retry 4 --retry-all-errors --retry-delay 20 -o nl.osm.pbf https://download.openstreetmap.fr/extracts/europe/netherlands-latest.osm.pbf
+          ls -la nl.osm.pbf
+      - name: Kassen (#107)
+        if: github.event.inputs.alleen == '' || github.event.inputs.alleen == 'kassen'
+        run: python3 tools/osm_kassen.py nl.osm.pbf kassen.json
+      - name: Kerken (#107)
+        if: github.event.inputs.alleen == '' || github.event.inputs.alleen == 'kerken'
+        run: python3 tools/osm_kerken.py nl.osm.pbf kerken.json
+      - name: Percelen (#100, proef)
+        if: github.event.inputs.alleen == 'percelen'
+        run: pip install -q pillow && mkdir -p osm-nl && python3 tools/osm_percelen.py nl.osm.pbf osm-nl/percelen
+      - name: Straten (#107)
+        if: github.event.inputs.alleen == 'straten'
+        run: mkdir -p osm-nl && python3 tools/osm_straten.py nl.osm.pbf osm-nl/straten
       - name: Lagen per tegel
+        if: github.event.inputs.alleen == ''
         run: python3 tools/osm_pbf_tiles.py nl.osm.pbf ${{ github.event.inputs.tiles }}
       - name: Compact maken
+        if: github.event.inputs.alleen == ''
         run: |
           mkdir -p art/out
           for d in osm/nl-*; do t=$(basename $d)
@@ -31,12 +48,13 @@ jobs:
           done
           ls -la art/out
       - name: Kustlijn (#173)
+        if: github.event.inputs.alleen == ''
         run: python3 tools/osm_kust.py nl.osm.pbf kust.json
       - name: Naar branch data/osm-nl (samenvoegen; een tegel met meer ontbrekende lagen vervangt nooit een betere)
         run: |
-          mkdir -p osm-nl new && find art -name '*.json' -exec cp {} new/ \;
+          mkdir -p osm-nl new art && find art -name '*.json' -exec cp {} new/ \;
           if git fetch -q origin data/osm-nl; then git archive FETCH_HEAD osm-nl | tar -x; fi
-          mkdir -p osm-nl && cp kust.json osm-nl/kust.json
+          mkdir -p osm-nl && for f in kassen kerken kust; do if [ -f $f.json ]; then cp $f.json osm-nl/; fi; done
           python3 - <<'PY'
           import glob, json, os, shutil
           for m in sorted(glob.glob('new/*.meta.json')):

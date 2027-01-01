@@ -22,7 +22,7 @@ if(TERR){const m=fineGround.material,ob=m.onBeforeCompile;/* #124 A2: kleur en d
   const K=LCGLSL.replace(/^[\s\S]*?\nvec3 lcDetail\(vec3 c,vec2 xz,float d\)\{/,'vec3 lcDetailK(vec3 c,vec2 xz,float d,int k){').replace(/#if LC==(\d)/,'if(k==$1){').replace(/#elif LC==(\d)/g,'}else if(k==$1){').replace(/#endif/,'}');
   m.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,LMU);sh.uniforms.uFG=FG.u;sh.fragmentShader=sh.fragmentShader.replace('varying vec2 vTW;','varying vec2 vTW;\nuniform vec3 uFG;uniform vec3 uLMB;uniform sampler2D uLMT;\n'+K).replace('void main() {','void main() {\nif(uFG.z>0.0&&(abs(vTW.x-uFG.x)>=uFG.z||abs(vTW.y-uFG.y)>=uFG.z))discard;')
     .replace('outgoingLight=lcDetail(outgoingLight,vTW,1.0/gl_FragCoord.w);','{vec2 muv=(vec2(vTW.x,-vTW.y)-uLMB.xy)/uLMB.z;vec4 mk=(uLMB.z>0.0&&muv.x>0.0&&muv.x<1.0&&muv.y>0.0&&muv.y<1.0)?texture(uLMT,fract(vec2(vTW.x,-vTW.y)/uLMB.z)):vec4(0.0);int k=int(mk.a*8.0+0.5);\n'+
-      'if(k>0&&k<6)outgoingLight=lcDetailK(mk.rgb,vTW,1.0/gl_FragCoord.w,k);else if(k==6)outgoingLight=mk.rgb;else outgoingLight=lcDetail(outgoingLight,vTW,1.0/gl_FragCoord.w);}');};
+      'if(k>0&&k!=6)outgoingLight=lcDetailK(mk.rgb,vTW,1.0/gl_FragCoord.w,k);else if(k==6)outgoingLight=mk.rgb;else outgoingLight=lcDetail(outgoingLight,vTW,1.0/gl_FragCoord.w);}');};
   m.customProgramCacheKey=()=>'terr1lc4fgm';m.needsUpdate=true;}
 if(TERR){const m=region.material,ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);sh.uniforms.uFG=FG.u;sh.fragmentShader='uniform vec3 uFG;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uFG.z>0.0&&abs(vTW.x-uFG.x)<uFG.z&&abs(vTW.y-uFG.y)<uFG.z)discard;');};
   m.customProgramCacheKey=()=>'terr1lc4fg';m.needsUpdate=true;}

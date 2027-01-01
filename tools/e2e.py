@@ -219,6 +219,7 @@ EXTRA_DET.append(('three.js uit vendor/', d_vendor_three))
 async def d_shards(a):  # 25 dec: testpoort verdeelt op duur. Klassen: test valt buiten elke shard of draait dubbel, shard te zwaar (60 min-grens), duur van een test die niet meer bestaat
     # 1 jan: rekende nog met 4 delen, terwijl tests.yml er 5 heeft (se 3): rood op een grens die niet bestaat, en blind voor se. Nu komen de aantallen uit tests.yml zelf.
     yml = open(os.path.join(ROOT, '.github', 'workflows', 'tests.yml'), encoding='utf-8').read(); m = re.search(r"--shard \$\{\{ matrix\.shard \}\}/\$\{\{ matrix\.form == 'se' && (\d+) \|\| (\d+) \}\}", yml); ok(m, 'aantal delen niet gevonden in tests.yml')
+    N = 5  # tests.yml verdeelt desk, p7 en p7l over 5 (was hier nog 4)
     namen = [n for n, _ in a.alle]
     for vorm, sn, tempo in (('se', int(m[1]), .5), ('desk, p7 en p7l', int(m[2]), 1)):  # se (WebKit) is twee keer zo snel: deel 1/3 duurde 1 jan 30 min, geschat 66
         uit = verdeel(namen, sn); som = [sum(DUUR.get(n, 22) for n, s in zip(namen, uit) if s == k) for k in range(sn)]
@@ -274,7 +275,7 @@ async def d_hemel(a):  # dag en nacht met zon, maan en sterren op de klok (Chris
     # (7) dubbele horizon (Christian 28 dec): de gloed hield op bij de wiskundige horizon, terwijl de getekende horizon door de bolling graden lager ligt. Eis: de lucht loopt zonder sprong door tot aan het land, op elke hoogte en ook op de kaart
     SPR = """([ms,alt,kaart])=>{const v=window.__vfr,H=window.__hemel,R=v.renderer,g=R.getContext(),c=v.camera,T=v.THREE,pr=R.getPixelRatio();R.setPixelRatio(1);H.S.vast=ms;H.zet(ms);const z=H.S.st.zon.v,q=Math.hypot(z[0],z[2]),ux=z[0]/q,uz=z[2]/q;
       const [x,n]=v.proj(5.2,52.25),cv=v.CV[0];if(kaart)v.CV[0]=0;c.position.set(x,alt,-n);c.lookAt(x+ux,alt,-n+uz);c.updateMatrixWorld();const W=g.drawingBufferWidth,Q=g.drawingBufferHeight,X=Math.floor(W*.38),lees=()=>{R.render(v.scene,c);const b=new Uint8Array(Q*4);g.readPixels(X,0,1,Q,g.RGBA,g.UNSIGNED_BYTE,b);return b};
-      const uit=[...v.AB.out,v.goalViz,v.model(),H.lucht,H.sterren],was=uit.map(o=>o.visible);uit.forEach(o=>o.visible=false);const m=lees();H.lucht.visible=true;const b=lees();uit.forEach((o,i)=>o.visible=was[i]);v.CV[0]=cv;R.setPixelRatio(pr);
+      const uit=[...v.AB.out,v.goalViz,v.model(),H.lucht,H.sterren],was=uit.map(o=>o.visible);uit.forEach(o=>o.visible=false);R.setClearColor(0,0);/* 's nachts is de achtergrond dekkend */const m=lees();H.lucht.visible=true;const b=lees();uit.forEach((o,i)=>o.visible=was[i]);v.CV[0]=cv;R.setPixelRatio(pr);
       let y=0;for(let i=0;i<Q;i++)if(m[i*4+3]>0)y=i+1;let mx=0,bij=0;for(let i=y+2;i<Q-1;i++){const d=Math.max(...[0,1,2].map(k=>Math.abs(b[i*4+4+k]-b[i*4+k])));if(d>mx){mx=d;bij=i-y}}return {land:y,Q,mx,bij}}"""
     for ms in (1792513680000, 1792514700000):  # 20 okt 2026 16:28 en 16:45 UTC: zon net boven en net onder de horizon
         for alt, kaart in ((1.8, False), (9, False), (12, True)):
@@ -3131,6 +3132,27 @@ async def d_trees_steady(a):  # #158 (Christian 22 dec, A55: bomen verschijnen e
     ok(all(px[k] > 20 for k in ('treesN', 'trees', 'treesX', 'treesH')) and px['err'] == 0, f'een bomenlaag tekent niets: {px}')
 EXTRA_DET.append(('bomen verschijnen niet in beeld (#158)', d_trees_steady))
 
+async def d_huizen_rij(a):  # #107 (1 jan): huizen in rijtjes langs de echte straten. Klassen: (1) huis midden op straat of ver ervandaan (verkeerde kant op geschoven, richting gespiegeld); (2) grond en huizen rekenen met
+    # een andere straat; (3) huis in het water of buiten de bebouwing doordat het opschuift; (4) shader compileert niet. Van bovenaf: eerst de afstand tot de straat zoals de grond die kent, dan alleen de huizen.
+    await a.fly('motor'); await a.frames(3)
+    r = await a.ev("""async()=>{const v=window.__vfr,T=v.THREE,TU=(await import('app/relief')).TU,G=(await import('app/grondglsl')).LCGLSL.replace(/\\nvec3 lcDetail[\\s\\S]*$/,'');v.PAUSED=true;v.NOTICE='';const out=[];
+      for(const [lo,la] of [[5.84,51.832],[5.12,52.1],[4.63,52.38]]){const [x,n]=v.proj(lo,la);Object.assign(v.PLANE,{x,n,alt:1000,hdg:0,bank:0,pitch:0});v.chase(0,true);v.tileTick();for(let i=0;i<80;i++){await new Promise(q=>setTimeout(q,100));if(i>10&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break}
+        for(let i=0;i<300&&!(v.STRA.klaar()&&v.STRA.PC.slot.every(s=>s)&&Math.min(...TU.uSF.value)===1);i++)await new Promise(q=>requestAnimationFrame(q));for(let i=0;i<20;i++)v.forestTick(i===0);v.chase(0,true);v.renderer.render(v.scene,v.camera);
+        const cn=v.FU.uTC.value.y;let t=null;v.scene.traverse(o=>{if(o.name==='treesN')t=o});const W=1024,R=.6,cam=new T.OrthographicCamera(-R,R,R,-R,.01,60);cam.up.set(0,0,-1);cam.position.set(x,30,-cn);cam.lookAt(x,0,-cn);cam.updateMatrixWorld();
+        const rt=new T.WebGLRenderTarget(W,W),sc=new T.Scene(),g=()=>{const b=new Uint8Array(W*W*4);v.renderer.setRenderTarget(rt);v.renderer.setClearColor(0,0);v.renderer.clear();v.renderer.render(sc,cam);v.renderer.readRenderTargetPixels(rt,0,0,W,W,b);v.renderer.setRenderTarget(null);return b};
+        const pl=new T.Mesh(new T.PlaneGeometry(2*R,2*R),new T.ShaderMaterial({uniforms:{...TU,...v.FU},vertexShader:'varying vec2 vp;void main(){vec4 w=modelMatrix*vec4(position,1.0);vp=vec2(w.x,-w.z);gl_Position=projectionMatrix*viewMatrix*w;}',
+          fragmentShader:G+'varying vec2 vp;uniform sampler2D uFM;uniform vec3 uFB;void main(){vec2 s=straat(vp);gl_FragColor=vec4(s.x,step(0.5,texture2D(uFM,fract(vp/uFB.z)).b),s.y,1.0);}'}));
+        pl.rotation.x=-Math.PI/2;pl.position.set(x,0,-cn);sc.add(pl);const A=g();sc.remove(pl);const h=new T.Mesh(t.geometry,t.material);h.frustumCulled=false;h.onBeforeRender=t.onBeforeRender;sc.add(h);const B=g();rt.dispose();
+        let nH=0,straat=0,rij=0,buiten=0;for(let i=0;i<W*W;i++){const k=i*4;if(!B[k+3])continue;const xs=i%W,ys=(i/W)|0;if(xs<12||ys<12||xs>W-12||ys>W-12)continue;
+          if(A[k+1]<128){buiten++;continue;}nH++;const m=(1-A[k]/255)*40;if(m<4)straat++;if(m>=4&&m<32)rij++;}
+        out.push({nH,straat:+(straat/nH).toFixed(3),rij:+(rij/nH).toFixed(3),buiten:+(buiten/(nH+buiten)).toFixed(3),bekend:A[(W/2*W+W/2)*4+2]/255,err:v.renderer.getContext().getError()});}
+      return out}""")
+    for q in r:
+        ok(q['nH'] > 2000 and q['err'] == 0, f'te weinig huizen om te meten: {r}')
+        ok(q['bekend'] > .95 and q['straat'] < .045 and q['rij'] > .94, f'huizen staan niet langs de straat: {r}')
+        ok(q['buiten'] < .05, f'huizen buiten de bebouwing of in het water: {r}')
+EXTRA_DET.append(('huizen in rijtjes langs de straat (#107)', d_huizen_rij))
+
 async def d_one_ground_layer(a):  # #112 (Christian 9 dec, Loonse en Drunense Duinen: 'lagen op lagen, nét niet'). Klassen: (1) één bron per bodemsoort: geen regiozand
     # naast het tegelzand (oud: twee zandkleuren, hoger, met dieptebuffer); (2) zand ligt boven heide, in beeld én in de boskaart (geen heidestruikjes op stuifzand).
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
@@ -5171,7 +5193,7 @@ async def d_horizon(a):  # #153 (idee Christian 22 dec; standaard aan sinds 22 d
     ok(await a.v('v.BOL'), 'bolling staat niet standaard aan')
     await a.fly('glider'); await gate_off(a)
     await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(4.60,51.85);Object.assign(v.PLANE,{x,n,alt:1500,hdg:300,bank:0,pitch:0});v.PAUSED=true;v.NOTICE='';v.tileTick();document.querySelectorAll('#toggles input').forEach(e=>{if(e.checked)e.click()});v.chase(0,true)}"); await a.wait(3000); await a.frames(4)
-    r = await a.ev("""()=>new Promise(res=>requestAnimationFrame(()=>{const v=window.__vfr,g=v.renderer.getContext(),W=g.drawingBufferWidth,H=g.drawingBufferHeight,c=v.camera,k=v.CV[0];window.__hemel.lucht.visible=false;/* zonder getekende lucht: alfa 0 = niets ervoor */v.renderer.render(v.scene,c);
+    r = await a.ev("""()=>new Promise(res=>requestAnimationFrame(()=>{const v=window.__vfr,g=v.renderer.getContext(),W=g.drawingBufferWidth,H=g.drawingBufferHeight,c=v.camera,k=v.CV[0];window.__hemel.lucht.visible=false;v.renderer.setClearColor(0,0);/* zonder getekende lucht en zonder dekkende achtergrond: alfa 0 = niets ervoor */v.renderer.render(v.scene,c);
       const hz=Math.sqrt(c.position.y/k),d=new v.THREE_V3();c.getWorldDirection(d);const p=new v.THREE_V3(c.position.x+d.x/Math.hypot(d.x,d.z)*hz,0,c.position.z+d.z/Math.hypot(d.x,d.z)*hz);v.cvDrop(p);p.project(c);const y=Math.round((p.y+1)/2*H),b=new Uint8Array(4);
       const px=dy=>{const o=[];for(const fx of [.2,.35,.65,.8]){g.readPixels(Math.round(W*.5+(fx-.5)*W*.2),y+dy,1,1,g.RGBA,g.UNSIGNED_BYTE,b);o.push(b[3]);}return o};res({k,y,H,hz,up:px(Math.round(H*.03)),dn:px(-Math.round(H*.02))})}))""")
     ok(abs(r['k'] - await a.v('v.EXAG') / 14669) < 1e-6 and 60 < r['hz'] < 140, f'horizonafstand onlogisch: {r}')
@@ -6511,10 +6533,10 @@ async def d_nacht_landschap(a):  # #196 (Christian 31 dec: bruggen lelijk in het
     for nm, lo, la, alt, hdg in (('Waalbrug', 5.853, 51.842, 350, 20), ('Erasmusbrug', 4.487, 51.898, 500, 0), ('Zaltbommel', 5.262, 51.80, 400, 10)):
         r = await a.ev("""async([lo,la,alt,hdg])=>{"""+NACHT_PX+"""await ga(lo,la,alt,hdg);v.setRelax(true);v.hudTick();await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));Object.assign(P,{alt,hdg});v.chase(0,true);
           const o={},mat=[];v.scene.traverse(q=>{for(const m of [q.material].flat())if(m&&m.transparent&&v.TERR_MATS.has(m)&&!mat.includes(q.type+' #'+m.color?.getHexString()+' '+(q.parent.name||'')))mat.push(q.type+' #'+m.color?.getHexString()+' '+(q.parent.name||''))});o.mat=mat;
-          zon(11);const d=beeld();zon(21);for(const m of [...H.steden,H.sterren])m.visible=false;const n=beeld();let k=0,licht=0,w=null;for(let i=0;i<d.length;i+=4){const a=L(d,i),b=L(n,i);if(b<70&&a<70)continue;k++;if(b>.62*a+12){licht++;w=w||[i/4%W(),i/4/W()|0,d.slice(i,i+3).join(),n.slice(i,i+3).join()]}}
+          zon(11);const d=beeld();zon(21);for(const m of [...H.steden,H.sterren])m.visible=false;const n=beeld();let k=0,licht=0,w=null;o.gat=0;for(let i=3;i<n.length;i+=4)if(n[i]<250||d[i]<250)o.gat++;/* doorzichtig canvas = de lichte pagina schijnt erdoor */for(let i=0;i<d.length;i+=4){const a=L(d,i),b=L(n,i);if(b<70&&a<70)continue;k++;if(b>.62*a+12){licht++;w=w||[i/4%W(),i/4/W()|0,d.slice(i,i+3).join(),n.slice(i,i+3).join()]}}
           o.k=k;o.licht=licht;o.w=w;for(const m of H.steden)m.visible=true;v.setRelax(false);zon(11);v.SIM_HOLD=false;return o}""", [lo, la, alt, hdg])
         ok(r['k'] > 2000, f'meting ongeldig bij {nm}: {r}')
-        if r['licht'] > 3 or r['mat']: uit.append((nm, r))
+        if r['licht'] > 3 or r['mat'] or r['gat']: uit.append((nm, r))
     ok(not uit, f"landschap 's nachts zo licht als overdag: {uit}")
 EXTRA_DET.append(("landschap 's nachts nergens daglichtwit (#196)", d_nacht_landschap))
 
@@ -6879,7 +6901,7 @@ async def d_obstakel_afstand(a):  # #182 en #181 (Christian 28 dec: 'overal wolk
       const V=v.OB.find(b=>b.id==='308'),M=v.OB.find(b=>/^windpark/.test(b.soort)&&b.pts.length>5&&b.hgt>500),bg=v.scene.background;
       for(const [nm,b] of [['mast',V],['molen',M]]){const [bx,bn]=b.pts[0];o[nm]=[];for(const d of [3,3.6,6.3,8,12]){Object.assign(v.PLANE,{x:bx,n:bn-d,alt:1200,hdg:0,bank:0,pitch:0});await fr();await fr();await fr();v.placeLabels();v.camera.updateMatrixWorld(true);
         v.renderer.setPixelRatio(1.5);/* scherp als op een telefoon; headless kiest de app zelf een grof beeld */W=gl.drawingBufferWidth;H=gl.drawingBufferHeight;u=new Uint8Array(W*H*4);const weg=[];v.scene.traverse(q=>{if(!q.isLight&&!keep.has(q)&&q.visible&&(q.isMesh||q.isLine||q.isLineSegments||q.isPoints||q.isSprite)){weg.push(q);q.layers.disable(0)}});const G=[L,v.windGroup],zien=nm==='mast'?L:v.windGroup;
-        const tel=aan=>{for(const g of G)g.traverse(c=>{(aan&&(g===zien))?c.layers.enable(0):c.layers.disable(0)});v.renderer.render(v.scene,v.camera);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,u);return u.slice()};const P=new v.THREE.Vector3(bx,v.terrY(bx,bn),-bn),t=P.clone();t.y+=b.hgt*.0003048*v.EXAG;P.project(v.camera);t.project(v.camera);
+        const tel=aan=>{for(const g of G)g.traverse(c=>{(aan&&(g===zien))?c.layers.enable(0):c.layers.disable(0)});v.renderer.setClearColor(0,0);/* een witte molen op een lichte achtergrond telt anders niet */v.renderer.render(v.scene,v.camera);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,u);return u.slice()};const P=new v.THREE.Vector3(bx,v.terrY(bx,bn),-bn),t=P.clone();t.y+=b.hgt*.0003048*v.EXAG;P.project(v.camera);t.project(v.camera);
         const A=tel(true),B=tel(false),cx=Math.round((t.x+1)/2*W),y0=Math.max(0,Math.round((P.y+1)/2*H)),y1=Math.min(H-1,Math.round((t.y+1)/2*H)),R=Math.max(12,Math.round((y1-y0)*.12));let n=0,rij=0;for(let y=y0;y<=y1;y++){let w=0;for(let x=Math.max(0,cx-R);x<=Math.min(W-1,cx+R);x++){const i=(y*W+x)*4;if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>24)w++}n+=w;if(w)rij++}
         for(const g of G)g.traverse(c=>c.layers.enable(0));for(const q of weg)q.layers.enable(0);v.renderer.setPixelRatio(pr);const lb=v.labels.find(l=>l.isOb&&l.el.textContent.includes(b.nm)&&l.el.textContent.includes(b.top+' ft'));
         o[nm].push({d,n,rij,hoog:y1-y0,breed:rij?+(n/rij).toFixed(1):0,naam:!!(lb&&lb.show&&Math.hypot(lb.pos3().x-v.PLANE.x,-lb.pos3().z-v.PLANE.n)>40/v.EXAG)/* de naam van een windpark hangt boven het midden, niet boven molen 1 */});}}
@@ -7266,6 +7288,97 @@ async def d_strand(a):  # #107 (1 jan): bij Zandvoort liep het weiland door tot 
     dijk = r.pop('dijk'); ok(max(dijk) < .1, f'strand of duin langs de Waddendijk: {dijk}')
     mis = {n: v for n, v in r.items() if any(b + g < .6 for b, g in v) or v[0][0] < .35}; ok(not mis, f'geen strand aan de waterlijn (strand, duin op 20 en 80 m van het water): {mis}')
 EXTRA_DET.append(('strand ligt aan de waterlijn (#107)', d_strand))
+
+async def d_kassen(a):  # #107 (1 jan): kassen uit OpenStreetMap, hét herkenningspunt van het Westland, Bleiswijk en Venlo. Klassen: (1) een kas verschuift of verdwijnt bij nieuwe data; (2) het bodemmasker van dichtbij en het losse vlak van ver weg verschillen (gat of sprong);
+    # (3) bomen of huizen op het glas; (4) 's nachts geen licht; (5) te veel tekenwerk: één vlak voor heel NL.
+    await a.fly('motor')
+    r = await a.ev("""async()=>{const v=window.__vfr,G=await import('app/geo'),T=await import('app/tegels'),K=v.scene.getObjectByName('kassen'),uit={n:0,tri:K.geometry.index.count/3,meshes:0};v.scene.traverse(o=>{if(o.name==='kassen')uit.meshes++});
+      const P=(await (await fetch('data/kassen.txt')).text()).split('\\n').filter(l=>l&&l[0]!=='#').map(l=>G.decode(l).map(p=>G.proj(...p)));uit.n=P.length;const opp=p=>Math.abs(p.reduce((s,q,i)=>{const w=p[(i+1)%p.length];return s+q[0]*w[1]-w[0]*q[1]},0)/2),bij=(lo,la,R)=>{const [x,n]=G.proj(lo,la);return P.filter(p=>Math.hypot(p[0][0]-x,p[0][1]-n)<R)};
+      uit.streek=[['Westland',4.22,51.99],['Bleiswijk',4.53,52.01],['Venlo',6.1,51.4]].map(([nm,lo,la])=>[nm,+bij(lo,la,7).reduce((s,p)=>s+opp(p),0).toFixed(1)]);uit.hoek=[[[0,0],[4,0],[4,1],[0,1]],[[0,0],[0,4],[1,4],[1,0]],[[0,0],[3,3],[2,4],[-1,1]]].map(T.kasHoek);
+      const g=bij(4.22,51.99,5).sort((p,q)=>opp(q)-opp(p))[0],c=G.labelPoint?G.labelPoint(g):null,m=c&&G.insideRing(c,g)?c:[(g[0][0]+g[1][0]+g[2][0])/3,(g[0][1]+g[1][1]+g[2][1])/3];uit.erin=G.insideRing(m,g);
+      v.SIM_HOLD=true;v.PAUSED=true;v.GOAL=null;Object.assign(v.PLANE,{x:m[0],n:m[1]-2,alt:1500,hdg:0,bank:0,pitch:0});v.chase(0,true);for(let i=0;i<40;i++){v.forestTick();v.fgTick();await new Promise(q=>requestAnimationFrame(q))}
+      const lees=F=>{const b=new Uint8Array(4),f=q=>((q%1)+1)%1;v.renderer.readRenderTargetPixels(F.rt,Math.floor(f(m[0]/F.size)*1024),Math.floor(f(m[1]/F.size)*1024),1,1,b);return [...b]};uit.bodem=Math.round(lees(v.LCM)[3]/255*8);uit.bos=lees(v.FOREST).slice(0,3);
+      uit.licht=[];v.scene.traverse(o=>{if(o.name==='stadslicht'&&o.geometry===K.geometry)uit.licht.push(o.material.customProgramCacheKey())});/* (6) 's nachts een zaagtand langs het glas (Christian 1 jan): van bovenaf, alleen het groeilicht, 0,4 m per beeldpunt: nergens een harde sprong */
+      const H=window.__hemel,T3=v.THREE,ms=Date.UTC(2026,11,31,21);H.S.vast=ms;H.tick(0,ms,false);const l=H.steden.find(q=>q.material.userData.dicht),N=512,rt=new T3.WebGLRenderTarget(N,N),R=.1,cam=new T3.OrthographicCamera(-R,R,R,-R,.01,60),sc=new T3.Scene(),kop=new T3.Mesh(l.geometry,l.material);kop.frustumCulled=false;kop.matrixAutoUpdate=false;l.updateWorldMatrix(true,false);kop.matrix.copy(l.matrixWorld);sc.add(kop);
+      cam.up.set(0,0,-1);uit.sprong=0;uit.bereik=0;const q=g[0];cam.position.set(q[0],30,-q[1]);cam.lookAt(q[0],0,-q[1]);cam.updateMatrixWorld();const b=new Uint8Array(N*N*4);v.renderer.setRenderTarget(rt);v.renderer.setClearColor(0,0);v.renderer.clear();v.renderer.render(sc,cam);v.renderer.readRenderTargetPixels(rt,0,0,N,N,b);v.renderer.setRenderTarget(null);
+      for(let y=1;y<N;y++)for(let x=1;x<N;x++){const i=(y*N+x)*4,c=b[i];uit.bereik=Math.max(uit.bereik,c);uit.sprong=Math.max(uit.sprong,Math.abs(c-b[i-4]),Math.abs(c-b[i-N*4]))}/* (7) spierwitte kabels en randen tegen de nachtlucht (Christian 1 jan): daar bleef het canvas doorzichtig en scheen de lichte pagina erdoor. Kijkt van het Westland naar Dordrecht */
+      const [wx,wn]=G.proj(4.25,51.965);Object.assign(v.PLANE,{x:wx,n:wn,alt:1000,hdg:100,bank:0,pitch:0});v.chase(0,true);H.tick(0,ms,false);v.renderer.render(v.scene,v.camera);const gl=v.renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,px=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);uit.gat=0;for(let i=3;i<px.length;i+=4)if(px[i]<250)uit.gat++;return uit}""")
+    ok(r['gat'] == 0, f"{r['gat']} beeldpunten doorzichtig: daar schijnt 's nachts de lichte pagina door")
+    ok(r['bereik'] > 25 and r['sprong'] < r['bereik'] * .25, f"zaagtand langs de kas 's nachts: {r['sprong']} van {r['bereik']}")
+    ok(r['n'] > 900 and r['meshes'] == 1 and r['tri'] < 20000, f'kassen: {r}'); ok(all(o > 4 for _, o in r['streek']), f"te weinig glas (km2): {r['streek']}"); ok(r['hoek'] == [0, 4, 2], f"dakrichting: {r['hoek']}")
+    ok(r['erin'] and r['bodem'] == 7, f"kas niet in het bodemmasker: {r['bodem']}"); ok(max(r['bos']) == 0, f"bomen of huizen op de kas: {r['bos']}"); ok(r['licht'] == ['stadslichtk'], f"geen groeilicht: {r['licht']}")
+EXTRA_DET.append(('kassen op hun plek (#107)', d_kassen))
+
+async def d_kerken(a):  # #107 (1 jan): kerken uit OpenStreetMap. Klassen: (1) gespiegeld of gedraaid (de toren staat dan naast de kerk); (2) een verzonnen toren waar OSM er geen kent; (3) dubbel op een plek met een eigen model of obstakel;
+    # (4) nieuwe GPU-objecten of een leeg beeld als je verder vliegt; (5) uit met de herkenningspunten; (6) een toren als een naald, en een losse toren zonder kerk ontbreekt (Christian 1 jan: 'torens te spits, ik mis de Oldehove').
+    await a.fly('motor')
+    r = await a.ev("""async()=>{const v=window.__vfr,K=v.KERK,G=await import('app/geo'),uit={n:K.list.length,t:K.list.filter(k=>k.t).length},beeld=()=>new Promise(q=>requestAnimationFrame(q)),M=K.S.instanceMatrix.array,T=K.T.instanceMatrix.array;
+      const L=(await (await fetch('data/kerken.txt')).text()).split('\\n').filter(l=>l&&l[0]!=='#');uit.data=[L.length,L.filter(l=>l.split(',').length===10).length];uit.ver=K.list.filter(k=>k.t&&Math.hypot(k.t.x-k.x,k.t.n-k.n)>.09).length;
+      v.SIM_HOLD=true;v.PAUSED=true;v.GOAL=null;const naar=async(lo,la)=>{const [x,n]=G.proj(lo,la);Object.assign(v.PLANE,{x,n,alt:1000,hdg:0,bank:0,pitch:0});v.chase(0,true);for(let i=0;i<6;i++)await beeld()};
+      await naar(5.33,51.59);await naar(5.6,51.7);/* alleen de kerken zelf; nieuwe tegels horen bij het landschap (d_no_new_gpu) */const M0=K.S.instanceMatrix;uit.gpu0=[K.grp.children.length,K.S.geometry.uuid,K.T.geometry.uuid,K.S.instanceMatrix.array.length,K.S.instanceMatrix===M0];uit.plek=[];
+      for(const c of [[5.8,53.13],[5.8,51.95],[6.57,53.1]]){await naar(...c);let langs=0,dwars=0,fout=0;for(let i=0;i<K.S.count;i++){const x=M[i*16+12],n=-M[i*16+14],k=K.list.find(q=>Math.abs(q.x-x)<1e-4&&Math.abs(q.n-n)<1e-4);if(!k){fout++;continue}if(!k.t||k.l<k.b*1.3)continue;
+          /* de lange as zoals hij op het scherm komt: eerste kolom van de matrix */const e=Math.hypot(M[i*16],M[i*16+2]),ax=M[i*16]/e,an=-M[i*16+2]/e,dx=k.t.x-k.x,dn=k.t.n-k.n;if(Math.abs(dx*ax+dn*an)>Math.abs(dx*an-dn*ax))langs++;else dwars++}
+        uit.plek.push({n:K.S.count,t:K.T.count,langs,dwars,fout,dub:[...Array(K.S.count)].filter((_,i)=>v.LMK.own.some(o=>Math.hypot(o[0]-M[i*16+12],o[1]+M[i*16+14])<.15)).length})}
+      uit.gpu1=[K.grp.children.length,K.S.geometry.uuid,K.T.geometry.uuid,K.S.instanceMatrix.array.length,K.S.instanceMatrix===M0];uit.vol=K.S.count<=K.CAP;
+      /* (6) het tentdak (deelvorm 0) naast de breedte van de toren zelf, zoals de shader het uitrekent; de Oldehove: los, plat, 39 m, en echt in beeld */
+      const P=K.T.geometry.attributes.position,A=K.T.geometry.attributes.aDeel;let lo=9,hi=-9,br=0;for(let i=0;i<P.count;i++)if(A.getX(i)===0){lo=Math.min(lo,P.getY(i));hi=Math.max(hi,P.getY(i));br=Math.max(br,P.getX(i)*2)}uit.spits=(hi-lo)*K.DAK[0]/br;
+      const [ox,on]=G.proj(5.78971,53.20298),o=K.list.find(k=>k.t&&Math.hypot(k.t.x-ox,k.t.n-on)<.03);await naar(5.79,53.19);const TT=K.T.instanceMatrix.array;uit.olde=o?[o.l,Math.round(o.t.h*1e3),o.t.d,[...Array(K.T.count)].some((_,i)=>Math.hypot(TT[i*16+12]-ox,-TT[i*16+14]-on)<.03)]:null;uit.los=K.list.filter(k=>!k.l).length;return uit}""")
+    ok(r['n'] > 1500 and r['data'] == [r['n'], r['t']] and r['t'] > 300, f'kerken of torens kwijt of verzonnen: {r}'); ok(r['ver'] < r['t'] * .02, f"torens te ver van hun kerk: {r['ver']} van {r['t']}")
+    for p in r['plek']: ok(p['n'] > 20 and p['t'] > 3 and not p['fout'] and not p['dub'], f'kerken in beeld: {p}')
+    lan, dw = sum(p['langs'] for p in r['plek']), sum(p['dwars'] for p in r['plek']); ok(lan > dw * 2, f'kerken gedraaid of gespiegeld: toren {lan}x in het verlengde, {dw}x dwars')
+    ok(r['gpu1'] == r['gpu0'], f"nieuw GPU-werk tijdens het vliegen: {r['gpu0']} -> {r['gpu1']}")
+    ok(.5 < r['spits'] <= 1.4, f"de spits is {r['spits']:.1f} keer zo hoog als de toren breed is: een naald"); ok(r['olde'] == [0, 39, 2, True] and r['los'] >= 30, f"losse torens: Oldehove {r['olde']}, {r['los']} torens")
+EXTRA_DET.append(('kerken op hun plek (#107)', d_kerken))
+
+async def d_vlieg_link(a):  # 1 jan (Christian: 'ik zie geen previewlink'): ?vlieg=lon,lat,uur,koers start meteen op die plek. Klassen: (1) verkeerde plek of tijd; (2) onzin in het adres breekt de start; (3) nog een missie of keuzescherm ervoor.
+    b = a.pg.url.split('#')[0]; kl = '()=>window.__vfr&&!window.__vfr.GATE.on&&window.__vfr.MODE==="fly"'
+    await a.pg.goto(b + '&vlieg=4.25,51.965,22,330'); await a.pg.wait_for_function(kl, timeout=90000)
+    r = await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(4.25,51.965);window.__hemel.S.vast=null;return [Math.hypot(v.PLANE.x-x,v.PLANE.n-n),v.PLANE.hdg,v.CUSTOM.min,v.PAUSED,v.GOAL===null,getComputedStyle(document.getElementById('modal')).display]}")
+    ok(r[0] < .1 and r[1:] == [330, 1320, True, True, 'none'], f'vlieglink: {r}')
+    t = await a.ev("()=>{const v=window.__vfr,o=[],L=v.LMS[0];for(let i=0;i<8;i++){Object.assign(v.PLANE,{x:L.x+.7+i*.27,n:L.n});v.hudTick();o.push(document.getElementById('loc').innerText)}return o.join(' | ')}")
+    ok(re.search(r'\d,\d km van', t) and not re.search(r'\d\.\d km', t), f'afstand tot een herkenningspunt met een punt in plaats van een komma: {t}')  # 1 jan: '0.6 km van knooppunt'
+    await a.pg.wait_for_function('()=>window.__hemel.S.nacht', timeout=20000); await a.shot('vlieg_link_nacht')
+    await a.pg.goto(b + '&vlieg=99,abc'); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=90000); await a.wait(900)
+    ok(await a.v('v.MODE') != 'fly' and await a.visible('#modal [data-ac=map]'), 'onzin in de vlieglink slaat het keuzescherm over'); await a.no_errs('vlieglink')
+EXTRA_DET.append(('link naar een vlucht vanaf een plek', d_vlieg_link))
+
+async def d_percelen(a):  # #100 (1 jan): echte percelen per kaartblad. Klassen: (1) gespiegeld of verschoven blad; (2) alles tegelijk tekenen of wachten (hapering); (3) een blad dat er niet is geeft een fout of een gat;
+    # (4) nieuwe GPU-objecten bij elk blad; (5) met ?percelen=uit wordt er niets opgehaald; (6) je ziet een blad verschijnen (Christian 1 jan): elk nieuw blad begint onzichtbaar en komt geleidelijk op, ook op ×30.
+    basis = a.pg.url.split('#')[0]; await a.pg.goto(basis + '&percelen=uit'); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=90000)
+    ok(await a.ev('()=>window.__vfr.PERC===null&&!performance.getEntriesByType("resource").some(e=>e.name.includes("percelen/"))'), 'percelen geladen met ?percelen=uit')
+    await a.pg.goto(basis + '&percelen=6.05,52.2,12,20'); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on&&window.__vfr.MODE==="fly"', timeout=90000)
+    r = await a.ev("""async()=>{const v=window.__vfr,{PC}=v.PERC,G=await import('app/geo'),uit={fout:[],n:0,max:0},beeld=()=>new Promise(q=>requestAnimationFrame(q)),rust=async()=>{for(let i=0;i<400&&!(v.PERC.klaar()&&PC.slot.every(s=>s));i++)await beeld()};v.SIM_HOLD=true;v.PAUSED=true;await rust();
+      const wil=(await (await fetch('data/percelen/bladen.txt')).text()).trim().split(/\\s+/),cv=document.createElement('canvas');cv.width=cv.height=1024;const cx=cv.getContext('2d',{willReadFrequently:true});
+      const toets=async()=>{for(const s of PC.slot){if(!wil.includes(s))continue;const [i,j]=s.split('_').map(Number),im=new Image();im.src='data/percelen/'+s+'.png';await im.decode();cx.clearRect(0,0,1024,1024);cx.drawImage(im,0,0);const D=cx.getImageData(0,0,1024,1024).data;
+          for(let k=0;k<60;k++){const X=8+Math.floor(k*167.3)%1008,Y=8+Math.floor(k*k*71.9+k*311)%1008,P=(x,y)=>[...D.slice((y*1024+x)*4,(y*1024+x)*4+4)].join();let egaal=true;for(let a=-4;a<5;a++)for(let b=-4;b<5;b++)if(P(X+a,Y+b)!==P(X,Y)){egaal=false;break}if(!egaal)continue;/* midden in een perceel */
+            const b=new Uint8Array(4),m=q=>((q%3)+3)%3,px=(m(i)+(X+.5)/1024)*680,py=(m(j)+1-(Y+.5)/1024)*680;v.renderer.readRenderTargetPixels(PC.rt,Math.floor(px),Math.floor(py),1,1,b);const w=P(X,Y).split(',').map(Number),t=w[3]?w:[0,0,0,0];uit.n++;if(t.some((q,z)=>Math.abs(q-b[z])>3))uit.fout.push([s,X,Y,t.join(),[...b].join()])}}};
+      await toets();const g0=v.renderer.info.memory.textures,ob=v.renderer.info.memory.geometries,[lo,la]=[6.05,52.2],w=G.proj(lo+.12,la);const F=(await import('app/relief')).TU.uKF.value;for(let i=0;i<60&&Math.min(...F)<1;i++)await beeld();let F0=[...F];uit.vol0=Math.min(...F0);v.PLANE.x=w[0];let oud=PC.slot.join();uit.sprong=0;for(let i=0;i<300;i++){await beeld();const nu=PC.slot.join(),o=oud.split(','),d=nu.split(',').filter((q,z)=>q!==o[z]).length;nu.split(',').forEach((q,z)=>{if((q&&q!==o[z]&&F[z]>.11)||(q&&q===o[z]&&F[z]-F0[z]>.11)){uit.sprong++;(uit.sp=uit.sp||[]).push([i,z,q,o[z],F[z],F0[z]])}});F0=[...F];uit.max=Math.max(uit.max,d);oud=nu;if(v.PERC.klaar()&&PC.slot.every(s=>s)&&i>5)break}
+      await toets();uit.tex=v.renderer.info.memory.textures-g0;uit.ij=PC.ij;uit.slot=PC.slot;
+      const z=G.proj(3.3,53.6);v.PLANE.x=z[0];v.PLANE.n=z[1];await rust();uit.leeg=PC.slot.every(s=>s);return uit}""")
+    ok(r['n'] > 60 and not r['fout'], f"percelen verschoven of gespiegeld: {r['n']} punten, fout {r['fout'][:4]}"); ok(r['vol0'] == 1 and not r['sprong'], f"een blad springt in beeld: {r['sprong']}x {r.get('sp')}, na rust {r['vol0']}"); ok(r['max'] <= 4, f"{r['max']} bladen in een beeld"); ok(r['tex'] <= 0 and r['leeg'], f'texturen blijven hangen of een leeg blad blijft wachten: {r}')
+    await a.no_errs('percelen')
+EXTRA_DET.append(('echte percelen (#100)', d_percelen))
+
+
+async def d_straten(a):  # #107 (1 jan, Christian: 'kunnen de straten uit OSM komen?'): echte straten als afstandskaart. Klassen: (1) gespiegeld, verschoven of van het verkeerde kwart van het bestand; (2) een vol stadsblad past niet in één keer
+    # en raakt straten kwijt; (3) alles tegelijk tekenen (hapering) of nieuwe GPU-objecten onderweg; (4) een blad zonder straten geeft een fout of oude straten; (5) een blad springt in beeld. Rekent de afstand na uit het bestand zelf.
+    basis = a.pg.url.split('#')[0]; await a.pg.goto(basis + '&vlieg=4.9,52.37,12,20'); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on&&window.__vfr.MODE==="fly"', timeout=90000)
+    r = await a.ev("""async()=>{const v=window.__vfr,T=v.THREE,{PC}=v.STRA,G=await import('app/geo'),{SBLAD,SMAX,lijnstukken}=await import('app/straten'),TU=(await import('app/relief')).TU,GL=(await import('app/grondglsl')).LCGLSL.replace(/\\nvec3 lcDetail[\\s\\S]*$/,''),uit={fout:[],n:0,bij:0,max:0,sprong:0,stuk:0};
+      const beeld=()=>new Promise(q=>requestAnimationFrame(q)),rust=async()=>{for(let i=0;i<500&&!(v.STRA.klaar()&&PC.slot.every(s=>s)&&Math.min(...TU.uSF.value)===1);i++)await beeld()};v.SIM_HOLD=true;v.PAUSED=true;await rust();
+      const wil=(await (await fetch('data/straten/bladen.txt')).text()).trim().split(/\\s+/);uit.bladen=wil.length;const W=1024/* zo fijn als de kaart zelf, anders meet je een verkleinde versie */,rt=new T.WebGLRenderTarget(W,W),sc=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,0,1),U={...TU,o:{value:new T.Vector4()}};
+      const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:U,vertexShader:'varying vec2 w;uniform vec4 o;void main(){w=o.xy+uv*o.zw;gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:GL+'varying vec2 w;void main(){gl_FragColor=vec4(straat(w),0.0,1.0);}'}));q.frustumCulled=false;sc.add(q);
+      const toets=async()=>{const [i,j]=PC.ij,K=SBLAD.deel,f=Math.floor(i/K)+'_'+Math.floor(j/K),A=G.proj(i*SBLAD.dx,j*SBLAD.dy),B=G.proj((i+1)*SBLAD.dx,(j+1)*SBLAD.dy),w=(B[0]-A[0])*1e3,h=(B[1]-A[1])*1e3;U.o.value.set(A[0],A[1],B[0]-A[0],B[1]-A[1]);
+          const b=new Uint8Array(W*W*4);v.renderer.setRenderTarget(rt);v.renderer.render(sc,cam);v.renderer.readRenderTargetPixels(rt,0,0,W,W,b);v.renderer.setRenderTarget(null);
+          const S=wil.includes(f)?lijnstukken(new Uint8Array(await (await fetch('data/straten/'+f+'.bin')).arrayBuffer()),i-Math.floor(i/K)*K,j-Math.floor(j/K)*K):[];uit.stuk=Math.max(uit.stuk,S.length/5);
+          for(let k=0;k<400;k++){const X=8+(k*397)%1008,Y=8+(k*k*131+k*257)%1008,px=(X+.5)/W*w,py=(Y+.5)/W*h;let d=99;for(let s=0;s<S.length;s+=5){const ax=S[s]*w,ay=S[s+1]*h,dx=S[s+2]*w-ax,dy=S[s+3]*h-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1)));d=Math.min(d,Math.max(0,Math.hypot(px-ax-t*dx,py-ay-t*dy)-[0,1.5,3][S[s+4]]))}
+            const is=(1-b[(Y*W+X)*4]/255)*40,moet=Math.min(40,d);uit.n++;if(moet<25)uit.bij++;if(Math.abs(is-moet)>3.5)uit.fout.push([f,X,Y,+is.toFixed(1),+moet.toFixed(1)])}};
+      await toets();const M=v.renderer.info.memory,g0=[M.textures,M.geometries,v.renderer.info.programs.length],F=TU.uSF.value;let F0=[...F],oud=[...PC.slot];
+      for(const [lo,la] of [[4.96,52.37],[4.47,51.92],[3.3,53.6]]){const [x,n]=G.proj(lo,la);v.PLANE.x=x;v.PLANE.n=n;for(let i=0;i<500;i++){await beeld();uit.max=Math.max(uit.max,PC.slot.filter((s,z)=>s&&s!==oud[z]).length);PC.slot.forEach((s,z)=>{if(s&&((s!==oud[z]&&F[z]>.11)||(s===oud[z]&&F[z]-F0[z]>.11)))uit.sprong++});F0=[...F];oud=[...PC.slot];if(i>5&&v.STRA.klaar()&&PC.slot.every(s=>s)&&Math.min(...F)===1)break}await toets()}
+      uit.smax=SMAX;rt.dispose();q.geometry.dispose();uit.gpu=[v.renderer.info.memory.textures-g0[0],v.renderer.info.programs.length-g0[2]];uit.rt=[PC.rt.width,SBLAD.px*3];return uit}""")
+    ok(r['bladen'] > 300 and r['n'] == 1600 and r['bij'] > 300 and len(r['fout']) <= 5, f"straten verschoven, gespiegeld of kwijt: {len(r['fout'])} van {r['n']} punten fout, {r['bij']} vlak bij een straat: {r['fout'][:5]}")
+    ok(r['max'] <= 1 and not r['sprong'], f"{r['max']} bladen in een beeld, {r['sprong']}x in beeld gesprongen"); ok(r['gpu'][0] <= 0 and r['gpu'][1] <= 0, f"nieuwe GPU-objecten onderweg (texturen, programma's): {r['gpu']}")
+    await a.no_errs('straten')
+EXTRA_DET.append(('echte straten (#107)', d_straten))
 
 async def d_feedback_form(a):  # #36 (route A): formulier in de app en de ontvanger. Klassen: (1) e-mail, telefoon of IP komt in het openbare issue; (2) tekst van een bezoeker breekt uit het codeblok (@-melding, link, opdracht); (3) robots en te veel meldingen; (4) je tekst is weg na een fout of een misklik; (5) sneltoetsen of doorvliegen achter het formulier; (6) zonder adres van de ontvanger verandert er iets aan de app.
     p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:160]))
