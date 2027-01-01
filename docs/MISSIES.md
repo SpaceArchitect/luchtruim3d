@@ -66,13 +66,12 @@ Score = keerpunten + meldingen + 1,5 × klaring nodig + 1 × hoogtewissel nodig 
 ## Klopt de les? (#216, nagerekend 31 dec)
 Alle vaste missies (develop, AMDT 13-2026) nagerekend: ligt het lesgebied op de lijn of in de drift, op de starthoogte, en is het actief op de missietijd?
 - `uwitten`, `udonker` (ULV, nog niet live): EHR65 geldt ma–vr 08–17 uur (ENR 5.1). Bij vertrek vlak vóór het einde van de UDP is hij alleen rond de kortste dagen actief (`uwitten` wel op 10 nov en 1 jan, niet op 1 nov en 15 jan). Oplossing: andere tijd, of een gebied dat H24 dicht is.
-- `assen` (zweef): de rechte lijn snijdt EHR65 maar 0,15–0,2 km; 250 m opzij en je bent erlangs. Start verleggen.
-- `boost` (ballon): wie op 800 ft blijft, komt 0,5 km langs het doel en dat telt (grens 1,5 km). Hoogtes combineren hoeft dus niet. Start of wind aanpassen.
+- Opgelost 1 jan: `assen` (sneed EHR65 over 150 m) en `boost` (wie op 800 ft bleef, haalde het doel). Een start telt nu pas als ook de lijnen 500 m links en rechts het lesgebied raken; daardoor verhuisden ook `kooy`, `texel` en `ukooy`. Veld `kies` bij een ballonmissie: op de starthoogte blijven hangen mag het doel niet halen. Vangnet: d_les_klopt.
 - `lichtstad`, `peel`: CTR Eindhoven is van 1 feb t/m 30 apr 2027 opgeschort (Z0374/26). De missies vliegen op een gewone AIP-dag, dus de les werkt, maar in het echt geldt hij dan niet. Overweeg één regel in de briefing.
 - Geen bezwaar: `bwaal` (nietsdoen haalt het doel, maar de les is herkenningspunten).
 - Niet nagerekend: de missies uit de generator.
 
-## Sterren als een missie wijzigt (#217, voorstel 31 dec)
+## Sterren als een missie wijzigt (#217, vangnet d_sterren_blijven)
 Nu: sterren hangen aan het id, de beste score blijft altijd staan. Wijzigt de missie, dan houdt de speler zijn sterren, ook als de les anders is.
 1. Behaalde sterren pakken we nooit af.
 2. Zelfde les (tekst, start of tijd bijgesteld): zelfde id, sterren blijven.

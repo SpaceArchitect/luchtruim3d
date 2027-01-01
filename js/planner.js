@@ -8,6 +8,8 @@ export function maakPlanner(app){
 const {LAND_KM,lowTown,featsAt,inNL,obDist}=app;
 // ---------- PLANNER ----------
 function driftHits(x,n,a,D,id){for(let s2=0;s2<D;s2+=.2){[x,n]=driftStep(x,n,a,.2);if(featsAt(x,n).some(f=>f.ident===id&&f.lo<=a&&f.hi>a))return true;}return false;}
+/* hoe dicht kom je bij g als je D km op één hoogte blijft drijven? */
+function driftMist(x,n,a,D,g){let m=Math.hypot(x-g[0],n-g[1]);for(let s2=0;s2<D;s2+=.2){[x,n]=driftStep(x,n,a,.2);m=Math.min(m,Math.hypot(x-g[0],n-g[1]));}return m;}
 const BAL_ALTS=[300,600,900,1000,1200,1500,1800,2100,2400,2700,3000];/* 0c: 1000 ft erbij (laagste hoogte boven bebouwing) */
 function balloonPlan(x0,n0,g,d,a0=1000){// bestaat er een hoogteplan (eerst a1, dan a2) dat binnen 1,2 km van het doel komt zonder P/R/TRA/CTR?
   // 25 nov: eerlijk gerekend: de ballon stijgt/daalt 500 ft/min vanaf de starthoogte en drijft intussen mee (was: direct op hoogte)
@@ -49,4 +51,4 @@ function planRoute(from,to,alt0,opt={}){const S=.4,A=PLAN_ALTS(opt.ac||app.ACTYP
   const free=(a,b)=>{const d=Math.hypot(b.x-a.x,b.n-a.n);for(let t=0;t<=d;t+=.15){const x=a.x+(b.x-a.x)*t/(d||1),n=a.n+(b.n-a.n)*t/(d||1);if(blk(ci(x),cj(n),A.indexOf(a.alt)))return false;}return true;};
   const out=[raw[0]];let q=0;while(q<raw.length-1){let m=raw.length-1;while(m>q+1&&!(raw[m].alt===raw[q].alt&&raw.slice(q,m+1).every(r=>r.alt===raw[q].alt)&&free(raw[q],raw[m])))m--;out.push(raw[m]);q=m;}
   out.len=out.reduce((t,p,k)=>k?t+Math.hypot(p.x-out[k-1].x,p.n-out[k-1].n):0,0);out.alts=[...new Set(out.map(p=>p.alt))];return out;}
-return {driftHits,balloonPlan,balloonSim,planNo,PLAN_BAD,planBlocked,planRoute};}
+return {driftHits,driftMist,balloonPlan,balloonSim,planNo,PLAN_BAD,planBlocked,planRoute};}
