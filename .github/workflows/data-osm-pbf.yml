@@ -9,7 +9,7 @@ on:
     inputs:
       tiles: {description: 'tegels (bv. nl-01 nl-12), leeg = alle', required: false, default: ''}
       target: {description: 'doelbranch (proef: bv. data/osm-nl-proef; standaard data/osm-nl)', required: false, default: 'data/osm-nl'}
-      alleen: {description: '"kassen", "kerken" of "percelen" = alleen dat ophalen, geen tegels en geen kust (#107)', required: false, default: ''}
+      alleen: {description: '"kassen", "kerken", "percelen" of "straten" = alleen dat ophalen, geen tegels en geen kust (#107)', required: false, default: ''}
 permissions:
   contents: write
 jobs:
@@ -30,6 +30,9 @@ jobs:
       - name: Percelen (#100, proef)
         if: github.event.inputs.alleen == 'percelen'
         run: pip install -q pillow && mkdir -p osm-nl && python3 tools/osm_percelen.py nl.osm.pbf osm-nl/percelen
+      - name: Straten (#107)
+        if: github.event.inputs.alleen == 'straten'
+        run: mkdir -p osm-nl && python3 tools/osm_straten.py nl.osm.pbf osm-nl/straten
       - name: Lagen per tegel
         if: github.event.inputs.alleen == ''
         run: python3 tools/osm_pbf_tiles.py nl.osm.pbf ${{ github.event.inputs.tiles }}
