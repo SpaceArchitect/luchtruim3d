@@ -5825,6 +5825,15 @@ async def d_plek_heel_nl(a):  # 1 jan: in de briefing heette Texel '68 km N van 
     ok('Den Burg' in r['tx'] and 'Teuge' in r['te'] and r['ma'] == 'boven Maastricht', f"plaatsen: {r['tx']} | {r['te']} | {r['ma']}"); ok(len(r['o']) > 100 and not ver, f"{len(ver)} van {len(r['o'])} plekken noemen een verre plaats: {ver[:6]}")
 EXTRA_DET.append(('plaatsnaam in de buurt, heel Nederland', d_plek_heel_nl))
 
+async def d_oordeel_lijn(a):  # 1 jan: van 4000 willekeurige routes hadden er ruim 200 een rode lijn zonder rood oordeel (nu verboden R-gebied, lierkabels onderweg), en soms stond er zelfs 'Vrij'. Oorzaak: lijn en oordeel telden elk op hun eigen manier. Klasse: het oordeel is nooit milder dan de ergste kleur op de lijn.
+    r = await a.ev("""()=>{const v=window.__vfr,o=[];let seed=7,n=0;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,P=v.NL_PLACES.filter(p=>p.k!=='v'),A=v.RB.ac;v.TIMEMODE='custom';
+      for(const T of [{dow:2,min:600,hol:false},{dow:6,min:600,hol:false}]){v.CUSTOM=T;v.applyTime();for(let i=0;i<700;i++){const a=P[R()*P.length|0],b=P[R()*P.length|0],d=Math.hypot(a.x-b.x,a.n-b.n);if(d<8||d>70)continue;n++;
+        v.RB.alts=null;v.RB.alt=[500,1000,1400,2000,2500,4500][R()*6|0];v.RB.ac=['motor','glider','balloon'][R()*3|0];v.RB.pts=[[a.x,a.n],[b.x,b.n]];v.RB.P=v.rbPath(v.RB.pts);v.RB.res=v.rbAnalyze(v.RB.P,v.RB.alt,v.RB.ac);v.RB.F={lo:0,free:[]};v.RB.sug=null;const w=v.rbVerdict(),D=v.RB.P.D,/* herdenking (ENR 2.2): de lijn is het hele jaar rood, het oordeel alleen als hij geldt */mid=v.RB.P.filter(s=>s.d>6&&s.d<D-6&&!s.at.some(f=>v.MEM[f.ident])),kl=mid.some(s=>s.kl==='no')?'no':v.RB.P.some(s=>s.kl==='no')?'rand':v.RB.P.some(s=>s.kl==='cl')?'cl':'ok';
+        if(kl==='no'&&w.o!==0||kl!=='ok'&&w.o<0&&(kl==='no'||kl==='rand'||/^Vrij/.test(w.t)))o.push([a.nm,b.nm,v.RB.alt,v.RB.ac,kl,w.t,v.RB.res.items.filter(i=>v.gCat(i).o===0).map(i=>i.key).join()])}}
+      v.RB.ac=A;v.RB.pts=[];v.RB.P=v.RB.res=null;v.TIMEMODE='now';v.applyTime();return {n,o}}""")
+    ok(r['n'] > 150 and not r['o'], f"oordeel milder dan de lijn bij {len(r['o'])} van {r['n']} routes: {r['o'][:6]}")
+EXTRA_DET.append(('oordeel nooit milder dan de lijn', d_oordeel_lijn))
+
 async def d_diepte_lin(a):  # #198 (c): proef ?diepte=lin, zonder logaritmische diepte (die laat de telefoon verborgen pixels toch uitrekenen). Klasse: iets verdwijnt achter de grond of knippert omdat de diepte te grof is. Zelfde uitzicht, laag en hoog, en hooguit 0,5% van de pixels anders.
     import base64
     async def beelden(q):
