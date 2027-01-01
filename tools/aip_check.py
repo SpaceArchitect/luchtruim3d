@@ -103,16 +103,44 @@ app_para = {q[0]: (int(q[1]), bool(q[2])) for q in re.findall(r"(EH[A-Z0-9]+):\[
 for i in sorted(set(para) | set(app_para)):
     if para.get(i) != app_para.get(i): bad += 1; print(f'AFWIJKING   {i:9} ondergrens schermen: AIP {para.get(i)}, app {app_para.get(i)}')
 print(len(para), 'TMZ-ondergrenzen voor schermen getoetst')
-# 30 dec (Christian: 'reken in UTC'; 'skeptisch'): R_AIP, TRA/TSA en TMZ staan in Nederlandse tijd. Dat mag alleen zolang winter (UTC+1) en zomer (tussen haakjes, UTC+2) dezelfde Nederlandse tijd geven (GEN 2.1).
-wn = 0; twente = 0
-for pg in ('EH-ENR_5.1-en-GB.html', 'EH-ENR_5.2-en-GB.html', 'EH-ENR_2.2-en-GB.html'):
-    for x in re.finditer(r'(\d{4})\s*-\s*(\d{4})\s*\((?:[A-Z, \-]*?)(\d{4})\s*-\s*(\d{4})\)', plat(pg)):
-        wn += 1; w1, w2, z1, z2 = [int(q[:2]) * 60 + int(q[2:]) for q in x.groups()]
-        if ((w1 + 60) % 1440, (w2 + 60) % 1440) == ((z1 + 120) % 1440, (z2 + 120) % 1440): continue
-        if '2.2' in pg and 'TWENTE' in plat(pg)[max(0, x.start() - 420):x.start()]: twente += 1; continue  # Twente: hrsSched() in js/tijd.js rekent met UTC, winter en zomer apart
-        bad += 1; print(f'AFWIJKING   {pg[3:10]} {x[0]}: winter en zomer geven een andere Nederlandse tijd → de app moet hier per seizoen rekenen')
-if wn < 80: bad += 1; print(f'AFWIJKING   maar {wn} UTC-tijden gevonden: is de opmaak van ENR 5.1/5.2/2.2 veranderd?')
-print(wn, 'UTC-tijden: winter en zomer zijn dezelfde Nederlandse tijd,', twente, 'uitzonderingen bij Twente (rekent per seizoen)')
+# #202 (Christian 30 dec: 'reken in UTC'): de vaste tijden staan in js/aip.js (AIP_TIJD) en js/regels.js (MEM_UTC) letterlijk zoals in de AIP; hier moet elke regel terug te vinden zijn bij zijn eigen gebied.
+# Tot 1 jan vroeg deze toets alleen of winter en zomer dezelfde Nederlandse tijd gaven; nu rekent de app zelf per seizoen.
+glad = lambda s: re.sub(r'\s*([-,])\s*', r'\1', re.sub(r'\s+', ' ', s.replace('excluding HOL', 'EXC HOL'))).strip()
+T = dict(re.findall(r"(\w+):'([^']*)'", re.search(r'AIP_TIJD=\{(.*?)\};', src, re.S).group(1)))
+e22, e51, e55 = plat('EH-ENR_2.2-en-GB.html'), plat('EH-ENR_5.1-en-GB.html'), plat('EH-ENR_5.5-en-GB.html')
+def blok(t, naam, n=1600):  # elk blok dat met deze naam begint; leeg als de naam er niet staat
+    return [t[m.start():m.start() + n] for m in re.finditer(naam, t)]
+def heeft(sl, blokken, wat):
+    global bad
+    for c in [x.strip() for x in re.sub(r',? HOL H24', '', T[sl]).split(';')]:
+        if not any(glad(c) in glad(b) for b in blokken): bad += 1; print(f'AFWIJKING   tijd {sl} ({wat}): {c!r} staat daar niet (meer) in de AIP')
+    if 'HOL H24' in T[sl] and not any(re.search(r'HOL H24', b) for b in blokken): bad += 1; print(f'AFWIJKING   tijd {sl} ({wat}): HOL H24 staat er niet')
+def tot(t, ident):  # ENR 5.1/5.2: van de ident tot de volgende ident
+    return [m.group(0) for m in re.finditer(r'\b%s\b(?:(?!\bEH[RDPT][A-Z]*\d).)*' % ident, t)]
+heeft('eh', blok(e21, r'EINDHOVEN TMA', 2500), 'Eindhoven TMA'); heeft('bk', blok(e21, r'MAASTRICHT TMA', 2500), 'Maastricht TMA')
+for q in ('VOLKEL CTR', 'GILZE-RIJEN CTR'): heeft('mil', blok(e21, q, 2500), q)
+heeft('nacht', [e21], 'Dutch MIL'); heeft('wkE', blok(e21, 'Classified E up to and including FL 095', 90), 'Nieuw Milligen TMA'); heeft('malden', blok(e55, 'Malden area lateral', 900), 'Malden')
+heeft('tmz', blok(e22, r'\(EHAATMZG1\)', 900), 'TMZ G1')
+w1, w2, z1, z2 = re.findall(r'\d{4}', T['tmz']); zin = f'MON-FRI before {w1} ({z1}) and after {w2} ({z2}); SAT SUN HOL H24'  # de andere TMZ's noemen juist de uren met de hoge ondergrens
+off = re.findall(r'(EH\w+):\d+', re.search(r'TMZ_OFF=\{(.*?)\}', src).group(1)); nz = e22.count(zin); los = len(re.findall(r'MON-FRI before ', e22))
+if nz < 8 or nz != los: bad += 1; print(f'AFWIJKING   TMZ-ondergrens: {nz} van {los} keer {zin!r} in ENR 2.2, {len(off)} gebieden in de app')
+heeft('s', [plat(f) for f in sup], 'SUP 28/2026')
+s03 = ' '.join(plat(f) for f in os.listdir(os.path.join(d, 'eaip')) if f.startswith('eSUP_03-2022'))
+if s03:  # SUP 03/2022 schrijft zijn weekend anders op: 'FRI 1600 - SUN 2300 (FRI 1500 - SUN 2200) and HOL'
+    heeft('supD', [s03], 'SUP 03/2022'); w = re.findall(r'\d{4}', T['supE'])
+    if f'FRI {w[0]} - SUN {w[2]} (FRI {w[1]} - SUN {w[3]}) and HOL' not in s03: bad += 1; print('AFWIJKING   tijd supE staat niet zo in SUP 03/2022')
+else: bad += 1; print('AFWIJKING   SUP 03/2022 is weg: gelden de wisselende klassen van Lelystad en Nieuw Milligen nog (SUP0322 in js/aip.js)?')
+R = dict(re.findall(r"(EH[RD]\w+):'(\w)'", re.search(r'R_AIP=\{(.*?)\}', src, re.S).group(1))); nr = 0
+for i, c in R.items():
+    if c.lower() in 'mw': nr += 1; heeft(c.lower(), tot(e51, i), i)
+    b = tot(e51, i)
+    if c.lower() in 'nu' and any(re.search(r'(MON|FRI)[-A-Z]* \d{4}-\d{4}', x) for x in b): bad += 1; print(f'AFWIJKING   {i}: de AIP geeft vaste tijden, de app niet')
+mem = dict(re.findall(r"(EHTSA\w+):'([^']+)'", re.search(r'MEM_UTC=\{(.*?)\}', src).group(1)))
+for i, h in mem.items():
+    b = tot(e22, i)
+    if not any(glad(h) in glad(x) for x in b): bad += 1; print(f'AFWIJKING   {i:9} herdenking {h!r} staat niet zo in ENR 2.2: {b and b[0][-260:]}')
+if nr < 20 or len(mem) < 8 or len(T) < 12: bad += 1; print(f'AFWIJKING   maar {nr} R/D-gebieden, {len(mem)} herdenkingen en {len(T)} schema’s gelezen: is de tabel verplaatst?')
+print(f'{len(T)} vaste tijden in UTC getoetst: {nr} R- en D-gebieden, {len(mem)} herdenkingen')
 from build_vrp import verschil  # 24 dec: VFR-meldpunten van alle velden (AD 2)
 vn, vw, vt = verschil()
 if vn or vw or vt < 40: bad += 1; print(f'AFWIJKING   VFR-meldpunten: {vt} in de AIP, nieuw of gewijzigd {vn}, vervallen {vw}')
