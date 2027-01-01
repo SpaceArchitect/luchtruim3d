@@ -675,7 +675,7 @@ async def d_banner_rmz(a):
     ico = await a.ev("()=>[...document.querySelectorAll('#banner .head svg.ic')].some(e=>/^\\s*Dutch MIL Info 132\\.350/.test((e.closest('b')||{}).textContent||'')&&e.getBoundingClientRect().width>8)")  # #81: lijn-icoon in plaats van het radio-emoji
     ok('Dutch MIL Info 132.350' in hit and ico, f'RMZ-frequentie (met radio-icoon) niet zichtbaar: {hit!r}')
     ok('MHz' not in hit and '▾' not in hit, f'MHz of ▾ in banner: {hit!r}')
-    h = await a.ev('()=>{const t=document.querySelector("#banner .head");return [t.scrollHeight,parseFloat(getComputedStyle(t).lineHeight)||18]}')
+    h = await a.ev('()=>{const t=document.querySelector("#banner .head");const T=t.getBoundingClientRect(),K=[...t.children].map(e=>e.getBoundingClientRect()).filter(r=>r.width);return [Math.max(T.height,Math.max(...K.map(r=>r.bottom))-Math.min(...K.map(r=>r.top))),parseFloat(getComputedStyle(t).lineHeight)||18]}')  # wat je ziet; scrollHeight telt ook het onzichtbare raakvlak van de klaringsknop mee (#200)
     n = 2 if a.form in ('p7', 'se') else 1  # 29 dec (keuze Christian, PR 261): staand mag de statusregel een tweede regel krijgen, nooit een derde
     ok(h[0] <= (h[1] * 1.6 + 2) * n, f'statusregel hoger dan {n} regel(s): {h}')
     await a.shot('banner_rmz')
@@ -4604,7 +4604,9 @@ async def d_route_keep(a):  # #130 (Christian 12 dec: 'tijdens het meevliegen is
     r = await a.ev("()=>{document.getElementById('rbClose').click();const b=document.getElementById('rbWeg').getBoundingClientRect(),t=document.getElementById('rbTerug').getBoundingClientRect();return [b.left>=0&&b.right<=innerWidth&&b.bottom<=innerHeight,t.height]}")
     ok(r[0] and r[1] >= 44, f'na ✕ geen knop om de route terug te halen: {r}')
     await a.pg.mouse.click(W[0] * .5, W[1] * .4); await a.frames(2)
-    ok(not await a.visible('#rbWeg'), "'Route gesloten' blijft staan na een andere tik"); await a.ev("()=>document.getElementById('info').style.display='none'")
+    ok(not await a.visible('#rbWeg'), "'Route gesloten' blijft staan na een andere tik")
+    await a.pg.wait_for_function("()=>getComputedStyle(document.getElementById('info')).display!=='none'", timeout=8000)  # een tik telt pas na 0,3 s (het kan een dubbele tik zijn); op een trage machine kwam hij na rbStart en zette hij een punt
+    await a.ev("()=>document.getElementById('info').style.display='none'")
     await a.ev('()=>window.__vfr.rbStart()'); await a.frames(2)
     ok(await a.visible('#rbLast'), "na sluiten geen knop 'Vorige route'")
     await a.hit('#rbLast'); await a.frames(4)
