@@ -22,9 +22,9 @@ float lcN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(lc
 /* #107: elke wijk heeft een eigen getal (0-1), daaruit volgen de richting van de straten en de kleur van de daken. De grond en de huizen (js/bos.js) gebruiken hetzelfde getal, dus een rij huizen staat langs een getekende straat */
 #define STRAAT 0.062
 float wijk(vec2 p){vec2 w=p+vec2(lcN(p*1.9),lcN(p*1.9+17.3))*0.35;return lcH(floor(w*1.7)+2.9);}
-uniform sampler2D uKT;uniform vec4 uKA;uniform vec3 uKC;
-/* #100: echte percelen (js/percelen.js): rgb = tint (0,5 = gelijk), a = hoeveel perceel hier bekend is */
-vec4 perceel(vec2 p){if(uKC.z<=0.0)return vec4(0.0);vec2 k=p*uKA.xz+uKA.yw,m=k-uKC.xy;vec4 t=texture(uKT,k/3.0);float in3=step(0.0,min(min(m.x,3.0-m.x),min(m.y,3.0-m.y)));return vec4(t.rgb/max(t.a,0.01)*2.0,t.a*in3);}
+uniform sampler2D uKT;uniform vec4 uKA;uniform vec3 uKC;uniform vec2 uKP;uniform float uKF[9];
+/* #100: echte percelen (js/percelen.js): rgb = tint (0,5 = gelijk), a = hoeveel perceel hier bekend is. Ze lopen naar de rand van de negen bladen toe over in de berekende kavels en een nieuw blad komt in een seconde op, dus je ziet nergens een blad verschijnen (Christian 1 jan) */
+vec4 perceel(vec2 p){if(uKC.z<=0.0)return vec4(0.0);vec2 k=p*uKA.xz+uKA.yw,m=k-uKC.xy;vec4 t=texture(uKT,k/3.0);float in3=step(0.0,min(min(m.x,3.0-m.x),min(m.y,3.0-m.y)));ivec2 b=ivec2(mod(floor(k),3.0));return vec4(t.rgb/max(t.a,0.01)*2.0,t.a*in3*uKF[b.y*3+b.x]*(1.0-smoothstep(0.65,1.0,length(k-uKP))));}
 vec3 lcDetail(vec3 c,vec2 xz,float d){float near=1.0-smoothstep(4.0,22.0,d),fine=1.0-smoothstep(1.5,7.0,d);vec2 p=vec2(xz.x,-xz.y);
 #if LC==1
   float n=lcN(p*22.0)*0.55+lcN(p*65.0)*0.45*fine+0.45*(1.0-fine);c*=vec3(0.74,0.8,0.74);c*=mix(1.0,mix(0.72,1.1,n),near);

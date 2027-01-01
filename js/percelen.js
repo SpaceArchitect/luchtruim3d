@@ -1,4 +1,4 @@
-/* #100 (proef, 1 jan 2027): echte percelen uit OpenStreetMap op de grond. Elk kaartblad (0,12 x 0,075 graad, ±8 km) is een plaatje met één tint per perceel en een donkere sloot als rand (tools/osm_percelen.py).
+/* #100 (1 jan 2027): echte percelen uit OpenStreetMap op de grond. Elk kaartblad (0,12 x 0,075 graad, ±8 km) is een plaatje met één tint per perceel en een donkere sloot als rand (tools/osm_percelen.py).
    De 3 x 3 bladen rond je liggen samen in één textuur, die rondloopt: blad i staat altijd op plek i mod 3. Vlieg je een blad verder, dan komen er drie nieuwe bij, één per beeld. Ophalen en uitpakken gebeurt buiten de hoofdlus.
    Waar geen perceel bekend is (of het blad nog onderweg is) blijft de berekende verkaveling staan. maakPercelen({renderer, plek, aan}) geeft {PC, tick, klaar}: plek() = [x,n] waar je bent. */
 import * as THREE from 'three';
@@ -14,10 +14,10 @@ export function maakPercelen({renderer,plek,aan,basis='data/percelen/'}){
  const KL=new THREE.Color();
  function teken(i,j,bm){const rt=PC.rt,P=BLAD.px,oud=renderer.getRenderTarget(),a=renderer.getClearAlpha();renderer.getClearColor(KL);const t=bm?new THREE.Texture(bm):null;if(t){t.flipY=false;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;t.premultiplyAlpha=false;t.needsUpdate=true;}
   U.t.value=t;U.leeg.value=t?0:1;rt.viewport.set(md(i)*P,md(j)*P,P,P);rt.scissor.copy(rt.viewport);rt.scissorTest=true;const ac=renderer.autoClear;renderer.autoClear=false;renderer.setRenderTarget(rt);renderer.render(sc,cam);renderer.setRenderTarget(oud);renderer.autoClear=ac;renderer.setClearColor(KL,a);
-  if(t)t.dispose();if(bm)bm.close();PC.slot[md(j)*3+md(i)]=i+'_'+j;}
+  if(t)t.dispose();if(bm)bm.close();const s=md(j)*3+md(i);PC.slot[s]=i+'_'+j;TU.uKF.value[s]=0;}
  async function haal(i,j){const k=i+'_'+j;if(PC.wacht.has(k))return;PC.wacht.set(k,1);let bm=null;try{if(!PC.lijst)PC.lijst=fetch(basis+'bladen.txt').then(r=>r.ok?r.text():'').then(t=>new Set(t.trim().split(/\s+/)));const r=(await PC.lijst).has(k)?await fetch(basis+k+'.png'):null;if(r&&r.ok){const b=await r.blob();PC.bytes+=b.size;bm=await createImageBitmap(b,{premultiplyAlpha:'premultiply',colorSpaceConversion:'none'});}}catch(_){}PC.wacht.delete(k);PC.geladen++;PC.rij.push([i,j,bm]);}
  /* hooguit één blad per beeld tekenen */
- function tick(alles){const on=aan();TU.uKC.value.z=on&&PC.ij?1:0;if(!on)return false;const [x,n]=plek(),i=Math.floor((x-x0)/sx),j=Math.floor((n-n0)/sn);
+ function tick(alles,dt=1){const on=aan();TU.uKC.value.z=on&&PC.ij?1:0;if(!on)return false;const [x,n]=plek(),i=Math.floor((x-x0)/sx),j=Math.floor((n-n0)/sn);TU.uKP.value.set((x-x0)/sx,(n-n0)/sn);for(let s=0;s<9;s++)if(PC.slot[s])TU.uKF.value[s]=Math.min(1,TU.uKF.value[s]+(alles?1:dt));
   if(!PC.ij||PC.ij[0]!==i||PC.ij[1]!==j){PC.ij=[i,j];TU.uKC.value.set(i-1,j-1,1);for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(PC.slot[md(j+b)*3+md(i+a)]!==(i+a)+'_'+(j+b)){PC.slot[md(j+b)*3+md(i+a)]='';PC.rij.unshift([i+a,j+b,null,1]);haal(i+a,j+b);}}
   while(PC.rij.length){const [a,b,bm,wis]=PC.rij.shift();if(Math.abs(a-i)>1||Math.abs(b-j)>1){if(bm)bm.close();continue;}teken(a,b,bm);if(wis)PC.slot[md(b)*3+md(a)]='';if(!alles)break;}
   return true;}
