@@ -7759,6 +7759,29 @@ async def d_heli(a):  # #201 (Christian 30 dec: 'beweegt realistisch', geen Hove
 EXTRA_DET.append(('helikopter: stick, hendel en stilhangen', d_heli))
 
 
+async def d_aip_landt(a):  # #211 (Christian 30 dec): CTR Eindhoven opende een alinea over drones, obstakels bovenaan ENR 5.4. Klasse: de link bestaat, maar de browser springt naar de EERSTE plek met die tekst, en dat is een andere rij.
+    # (1) build_aiptxt.py kent het verschil (zelftest; met de spiegel erbij: elke link nog eens); (2) de app geeft tekst én vervolg door, ook voor elk obstakel; (3) een echte browser landt erop (nagemaakte AIP-pagina).
+    import subprocess as sp
+    T = os.path.join(ROOT, 'tools', 'build_aiptxt.py'); q = sp.run([sys.executable, T, '--test'], capture_output=True, text=True); ok(q.returncode == 0, f'build_aiptxt --test: {q.stderr[-300:]}')
+    r = await a.ev("""()=>{const v=window.__vfr,o=[],U={};for(const q of v.OB){const r=v.aipRef('OB'+q.id,'OB');if(r.url.includes('/eSUP/'))continue;const k=r.url.split('text=')[1]||'';if(!/^[\\w.%]+,-./.test(k))o.push('OB'+q.id+' zonder rij: '+r.url.slice(-60));if(U[k])o.push('OB'+q.id+' zelfde link als '+U[k]);U[k]='OB'+q.id;}
+      for(const f of v.LAYERS){const r=v.aipRef(f.ident,f.layer);if(!r.text&&!r.url.includes('/eSUP/'))o.push(f.ident+' zonder tekst');}return [o,['EHEH','EHVK','EHGGT','EHP25','EHSUP28','OB424'].map(i=>v.aipRef(i,i[0]==='O'?'OB':'CTR').url),Object.keys(U).length]}""")
+    ok(not r[0], f'AIP-link zonder eigen rij: {r[0][:6]}'); ok(r[2] > 350, f'maar {r[2]} obstakels met een link')
+    ok('/eSUP/28-2026' in r[1][4], f'EHSUP28 wijst niet naar zijn AIP SUP: {r[1][4]}')
+    rij = lambda *c: '<tr>' + ''.join(f'<td>{x}</td>' for x in c) + '</tr>'
+    H = '<!DOCTYPE html><p>Flying drones in Eindhoven CTR, Volkel CTR or Eelde TMA. EHP1, EHP25, 424.</p>' + '<p style="height:3000px">x</p><table>' + rij('<b>EINDHOVEN CTR</b><br><b>(EHEH)</b>', 'C') + rij('<b>VOLKEL CTR</b><br><b>(EHVK)</b>', 'C') + rij('<b>EELDE TMA</b>') + rij('(EHGG)') + \
+        rij('424 Elders', 'x') + rij('<b>EHP25 DRAKENSTEIJN CASTLE</b><br>Circle') + rij('424', 'Aalten', 'Windmill farm') + '</table><p style="height:3000px">x</p>'
+    p = await a.ctx.new_page()
+    try:
+        async def aip(rt): await rt.fulfill(status=200, content_type='text/html', body=H)
+        await p.route('https://eaip.lvnl.nl/**', aip)
+        for u, wil in ((r[1][0], 'EINDHOVEN CTR'), (r[1][1], 'VOLKEL CTR'), (r[1][2], 'EELDE TMA'), (r[1][3], 'EHP25 DRAK'), (r[1][5], '424\tAalten')):
+            await p.goto('about:blank'); await p.goto(u); await p.wait_for_timeout(400)
+            z = await p.evaluate("w=>{const t=[...document.querySelectorAll('tr')].find(t=>t.innerText.trim().startsWith(w)).getBoundingClientRect();return [scrollY,t.top,t.bottom,innerHeight]}", wil)
+            ok(z[0] > 1000 and z[1] >= 0 and z[2] <= z[3], f'browser landt niet op de rij van {wil}: {z} · {u[-70:]}')
+    finally: await p.close()
+EXTRA_DET.append(('AIP-links landen in de eigen rij', d_aip_landt))
+
+
 # ---------- #212: vlucht terug na herladen ----------
 VT_STAND = '()=>{const o=window.__vfr.vlucht.lees();delete o.t;return o}'
 async def vt_herlaad(a):  # het tabblad gaat naar de achtergrond, de telefoon ruimt het op, je komt terug

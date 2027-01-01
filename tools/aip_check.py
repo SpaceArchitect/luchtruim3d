@@ -125,6 +125,10 @@ if wz not in meta: bad += 1; print(f'AFWIJKING   data/wijzigingen.txt is van AIR
 import build_obstakels  # #166: hoge obstakels (ENR 5.4)
 on, ow, ot = build_obstakels.verschil()
 if on or ow or ot < 350: bad += 1; print(f'AFWIJKING   obstakels ENR 5.4: {ot} in de AIP, nieuw of gewijzigd {len(on)}, vervallen {len(ow)} → tools/build_obstakels.py --write')
+from build_aiptxt import verschil as aip_links  # #211: elke AIP-link landt in de rij van zijn eigen gebied
+ln, lf = aip_links()
+for x in lf: bad += 1; print('AFWIJKING   AIP-link ' + x + ' → tools/build_aiptxt.py')
+print(ln, 'AIP-links nagelopen')
 print(f'ENR 2.1: {len(want)} volumes, {len(gap)} ontbreken · {len(EAIP_EXTRA)} met de hand overgenomen · {nt} TRA/TSA op activering')
 print(re.search(r'"edition": "([^"]+)"', meta).group(1), '·', len(info), 'frequenties en', nh, 'tijden gecontroleerd,', bad, 'afwijkingen')
 sys.exit(1 if bad else 0)

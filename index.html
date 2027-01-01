@@ -416,7 +416,7 @@
 "app/quiz":"./js/quiz.js?v=a58fd77a",
 "app/leslink":"./js/leslink.js?v=25be11f5",
 "app/pdf":"./js/pdf.js?v=6c5ca6d2",
-"app/aiplink":"./js/aiplink.js?v=8f855e35",
+"app/aiplink":"./js/aiplink.js?v=4ab82f3a",
 "app/doorsnede":"./js/doorsnede.js?v=ec10e48f",
 "app/route":"./js/route.js?v=344b85d8",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
@@ -2141,7 +2141,7 @@ function hgWarn(h){const A=[h,...h.shared],K=[...new Set(A.map(hgKern))],een=new
 /* #179: de naam die iedereen kent en de vorm waar ENR 5.4 alleen 'obstakel' zegt (OSM). Op de plek uit de AIP, niet op het nummer: verhuist of vervalt het punt, dan vervalt de naam mee. */
 const OB_NAAM={'4.9169,52.3450':'Rembrandttoren','4.9261,51.9703':'KNMI-mast Cabauw','4.3603,52.0122':'Nieuwe Kerk Delft','4.3358,52.0808':'Zendmast Bezuidenhout','4.3242,52.0717':'Het Strijkijzer','6.9011,52.2161':'Alphatoren','5.7042,51.5264':'KPN-toren De Mortel','3.8844,51.5108':'Televisietoren Goes','6.6175,53.1983':'Zendmast Groningen','4.6697,52.3881':'KPN-toren Haarlem','5.8467,50.8750':'Zendmast Emmaberg','5.8356,51.1769':'Mast Ittervoort','5.7917,53.1981':'Achmeatoren','5.4378,52.5261':'KPN-toren Lelystad','6.4417,52.2369':'Televisietoren Markelo','5.6047,51.4381':'Televisietoren Mierlo','5.9756,51.1839':'Televisietoren Roermond','4.4486,51.8758':'Telecomtoren Waalhaven','4.4667,51.9056':'Euromast','4.4786,51.9250':'De Hofpoort','4.4933,51.9089':'Maastoren','4.7625,52.3075':'Verkeerstoren Schiphol','5.6989,52.9092':'Toren van Spannenburg','5.1214,52.0906':'Domtoren','5.1431,52.0778':'Galghenwert','3.6692,51.6219':'De Lange Neel','4.7961,52.4978':'Toren van Wormer','5.0536,52.0100':'Gerbrandytoren','4.4808,51.9103':'Zalmhaventoren','4.4878,51.9092':'Erasmusbrug'},OB_WAT={'4.3603,52.0122':'kerk','5.1214,52.0906':'kerk','4.7625,52.3075':'verkeerstoren','4.8414,51.7056':'gebouw','5.9069,51.1567':'gebouw'};
 var OB=(DATA.obstakels||'').trim().split('\n').filter(Boolean).map(l=>{const [id,pl,soort,top,hgt,P,sup]=l.split('|'),pts=P.split(';').map(q=>proj(...q.split(',').map(Number)));
-  if(sup)AIPREF['OB'+id]={page:'SUP '+sup.slice(0,7).replace('-','/'),sup};/* #165: tijdelijk obstakel, bron is de SUP en niet ENR 5.4 */
+  if(sup)AIPREF['OB'+id]={page:'SUP '+sup.slice(0,7).replace('-','/'),sup};/* #165: tijdelijk obstakel, bron is de SUP en niet ENR 5.4 */else if(!AIPREF['OB'+id])AIPREF['OB'+id]={page:'ENR 5.4',anchor:'',text:id,na:pl};/* #211: de rij is 'nummer, plaats'; een park met een regel per molen staat in aiptxt */
   return {id,wat:OB_WAT[P],nm:OB_NAAM[P]||(soort[0].toUpperCase()+soort.slice(1)+' '+pl.replace(/^([^,]+), (Windpark .*)$/,'$2')).replace(/^Windpark Windpark/,'Windpark')+(sup?' (tijdelijk)':''),soort,top:+top,hgt:+hgt,pts,x:pts.reduce((a,q)=>a+q[0],0)/pts.length,n:pts.reduce((a,q)=>a+q[1],0)/pts.length};}).map(o=>({...o,r:Math.max(...o.pts.map(q=>Math.hypot(q[0]-o.x,q[1]-o.n)))}));
 const OB_KM=.6;
 function obDist(o,x,n){const c=Math.hypot(o.x-x,o.n-n)-o.r;if(c>6)return c;let d=1e9;for(let i=0;i<o.pts.length;i++){d=Math.min(d,Math.hypot(o.pts[i][0]-x,o.pts[i][1]-n));if(i)d=Math.min(d,segDist([x,n],o.pts[i-1],o.pts[i]));}return o.soort==='windpark'&&o.pts.length>3&&insideRing([x,n],o.pts)?0:d;}
