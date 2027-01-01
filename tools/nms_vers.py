@@ -4,7 +4,7 @@ Draait in de Actions data-nms en data-aup, dus ook als een van de twee stilvalt.
 Gebruik: python tools/nms_vers.py app.json            → minuten sinds het ophalen (999999 = niet te lezen)
          python tools/nms_vers.py app.json --meld     → issue openen of sluiten via gh (GITHUB_REPOSITORY, GH_TOKEN)
          python tools/nms_vers.py --test"""
-import datetime as D, json, os, subprocess, sys
+import datetime as D, json, os, re, subprocess, sys
 
 GRENS, TITEL = 180, 'NOTAM-lijst is verouderd (automatische melding)'
 
@@ -51,6 +51,11 @@ def test():
     antw[:] = [(403, b'<html></html>')] * 3; n.clear()
     try: F.token(wacht=0); raise AssertionError('drie keer 403 moet een rode run geven')
     except SystemExit: pass
+    # #205: een mislukte ronde start zelf een nieuwe, op een andere machine, en dat houdt een keer op. Ook: niet sneller dan de limiet (1 vraag per 3 minuten) en klaar voordat de wachter de volgende ronde start
+    y = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.github', 'workflows', 'data-nms.yml'), encoding='utf-8').read(); op = y[y.index('\n  opnieuw:'):]
+    g = re.search(r"if: failure\(\) && fromJSON\(inputs\.poging \|\| '0'\) < (\d+)", op); z = re.search(r'sleep (\d+)\n', op)
+    assert 'needs: fetch' in op and g and 1 <= int(g[1]) <= 4 and '-f poging=$((POGING + 1))' in op and 'keten' not in op, 'mislukte ronde: hooguit 4 nieuwe pogingen, zonder tweede wachter'
+    assert z and 180 < int(z[1]) and int(g[1]) * (2 * 190 + int(z[1])) < 3300, 'nieuwe poging te snel, of nog bezig bij de volgende ronde'
     print('nms_vers: groen')
 
 
