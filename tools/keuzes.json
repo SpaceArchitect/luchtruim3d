@@ -56,7 +56,7 @@
   "d_melding_open": {"vinger": "c686a36c8a08"},
   "d_menu_kop": {"vinger": "19a21b3df390"},
   "d_nacht_huizen": {"vinger": "fcdcb1c0eb0a"},
-  "d_nacht_landschap": {"vinger": "83f409153e46"},
+  "d_nacht_landschap": {"vinger": "f9dc89111241", "gewijzigd": ["2027-01-01: de keuze blijft: bruggen mooi in het donker; de meting telt nu ook het groeilicht van de kassen niet mee als brug (#107)", "2027-01-01: de keuze blijft gelijk; de test telt er doorzichtige beeldpunten bij, want daardoor scheen de lichte pagina 's nachts door gebouwen (#107)"]},
   "d_no_new_gpu": {"vinger": "d9e6def89b1f"},
   "d_no_zfight": {"vinger": "75b8a25ad032"},
   "d_notam_overal_rood": {"vinger": "8d6ff7d4b08f"},

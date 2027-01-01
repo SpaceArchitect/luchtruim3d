@@ -19,9 +19,11 @@ export const HEIDE_GLSL=`float n=lcN(p*9.0),m=lcN(p*55.0),g=lcN(p*1.7+2.6)*0.7+l
 const KAAL=typeof location!=='undefined'&&/[?&]grond=kaal\b/.test(location.search);
 export const LCGLSL=`float lcH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float lcN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(lcH(i),lcH(i+vec2(1.0,0.0)),f.x),mix(lcH(i+vec2(0.0,1.0)),lcH(i+1.0),f.x),f.y);}
-/* #107: elke wijk heeft een eigen getal (0-1), daaruit volgen de richting van de straten en de kleur van de daken. De grond en de huizen (js/bos.js) gebruiken hetzelfde getal, dus een rij huizen staat langs een getekende straat */
-#define STRAAT 0.062
+/* #107: elke wijk heeft een eigen getal (0-1): de kleur van de daken. De grond en de huizen (js/bos.js) gebruiken hetzelfde getal */
 float wijk(vec2 p){vec2 w=p+vec2(lcN(p*1.9),lcN(p*1.9+17.3))*0.35;return lcH(floor(w*1.7)+2.9);}
+uniform sampler2D uST;uniform vec4 uSA;uniform vec3 uSC;uniform vec2 uSP;uniform float uSF[9];
+/* #107: echte straten (js/straten.js): x = 1 midden op straat, 0 = 40 m of verder; y = hoeveel we hier weten (0 = blad niet geladen of te ver weg) */
+vec2 straat(vec2 p){if(uSC.z<=0.0)return vec2(0.0);vec2 k=p*uSA.xz+uSA.yw,m=k-uSC.xy;ivec2 b=ivec2(mod(floor(k),3.0));return vec2(texture(uST,k/3.0).r,step(0.0,min(min(m.x,3.0-m.x),min(m.y,3.0-m.y)))*uSF[b.y*3+b.x]*(1.0-smoothstep(0.65,1.0,length(k-uSP))));}
 uniform sampler2D uKT;uniform vec4 uKA;uniform vec3 uKC;uniform vec2 uKP;uniform float uKF[9];
 /* #100: echte percelen (js/percelen.js): rgb = tint (0,5 = gelijk), a = hoeveel perceel hier bekend is. Ze lopen naar de rand van de negen bladen toe over in de berekende kavels en een nieuw blad komt in een seconde op, dus je ziet nergens een blad verschijnen (Christian 1 jan) */
 vec4 perceel(vec2 p){if(uKC.z<=0.0)return vec4(0.0);vec2 k=p*uKA.xz+uKA.yw,m=k-uKC.xy;vec4 t=texture(uKT,k/3.0);float in3=step(0.0,min(min(m.x,3.0-m.x),min(m.y,3.0-m.y)));ivec2 b=ivec2(mod(floor(k),3.0));return vec4(t.rgb/max(t.a,0.01)*2.0,t.a*in3*uKF[b.y*3+b.x]*(1.0-smoothstep(0.65,1.0,length(k-uKP))));}
@@ -51,11 +53,11 @@ ${KAAL?'':`  /* #107: verkaveling. Christian 8 dec wilde geen lappendeken van ge
     g*=1.0-0.30*(1.0-smoothstep(0.0,px+0.004,e))*min(1.0,0.006/px+0.15);g*=1.0-0.22*(1.0-smoothstep(0.004,px+0.012,r))*min(1.0,0.012/px+0.2);
     g=mix(g,kv.rgb,kv.a);c*=mix(vec3(0.91,0.94,0.83),g,v);}else c*=vec3(0.91,0.94,0.83);}`}
 #elif LC==5
-${KAAL?'  vec2 id=floor(p*28.0);c*=mix(1.0,0.9+0.16*lcH(id),near*fine);':`  /* #107: straten met rijen daken en tuinen ertussen; elke wijk een eigen richting en dakkleur. Verzonnen indeling, alleen rekenwerk per pixel. Verder weg de kleur van het geheel. */
-  c*=vec3(0.97,0.94,0.92);float v=1.0-smoothstep(4.0,14.0,d);if(v>0.0){float h=wijk(p),an=h*3.1;vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*p;
-    float b=q.x/STRAAT,i=floor(b),f=abs(fract(b)-0.5)*2.0,y=q.y/mix(0.07,0.16,lcH(vec2(i,h*9.0)))+lcH(vec2(i,4.7)),j=floor(y),t=lcH(vec2(i*1.7+h,j)),e=d*0.012;
-    float dak=smoothstep(0.30-e,0.36+e,f)*(1.0-smoothstep(0.62-e,0.68+e,f))*smoothstep(0.04,0.09+e,fract(y))*step(0.12,t);vec3 g=mix(vec3(0.72,0.78,0.60),vec3(0.84,0.83,0.83),smoothstep(0.70,0.80,f));
-    g=mix(g,h<0.55?mix(vec3(0.68,0.44,0.36),vec3(0.80,0.56,0.46),t):mix(vec3(0.50,0.50,0.54),vec3(0.66,0.64,0.65),t),dak);c=mix(c,g,v*0.85);}`}
+${KAAL?'  vec2 id=floor(p*28.0);c*=mix(1.0,0.9+0.16*lcH(id),near*fine);':`  /* #107: bebouwing. De straten zijn echt (OpenStreetMap, js/straten.js); tuinen, daken en tinten ertussen zijn rekenwerk per pixel. Verder weg, of waar het blad er nog niet is, alleen de kleur van het geheel. */
+  c*=vec3(0.97,0.965,0.91);c*=mix(1.0,0.93+0.14*lcN(p*9.0),1.0-smoothstep(6.0,20.0,d));vec2 s=straat(p);float v=s.y*(1.0-smoothstep(3.0,9.0,d));if(v>0.0){float m=(1.0-s.x)*40.0,e=1.5+d*1.6,t=lcH(floor(p*vec2(62.0,71.0))),n=lcN(p*30.0);
+    vec3 g=mix(vec3(0.60,0.67,0.50),vec3(0.72,0.73,0.61),n);/* tuinen en plantsoen */
+    vec3 dk=wijk(p)<0.55?mix(vec3(0.62,0.42,0.35),vec3(0.76,0.55,0.46),t):mix(vec3(0.49,0.49,0.52),vec3(0.64,0.62,0.63),t);g=mix(g,dk,smoothstep(8.0-e,10.0+e,m)*(1.0-smoothstep(24.0-e,27.0+e,m))*mix(0.35,0.9,step(0.3,t)));
+    g=mix(g,vec3(0.86,0.85,0.84),(1.0-smoothstep(4.5,5.5+e,m))*min(1.0,6.0/(4.0+e)));c=mix(c,g,v*0.9);}`}
 #elif LC==7
   /* #107: kassen. De vlakken zijn echt (OpenStreetMap, data/kassen.txt) en de richting van het dak ook (langste gevel, in stappen van 22,5 graden in de roodwaarde); glasnokken, paden en tinten zijn rekenwerk per pixel. */
   float an=(floor(c.r*8.0)+0.5)*0.3927,kt=c.g;vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*p;vec2 v=vec2(q.x/0.19,q.y/0.096),i=floor(v),f=fract(v);float t=lcH(i+1.7),e=d*0.0016;
