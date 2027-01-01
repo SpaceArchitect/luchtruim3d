@@ -2562,7 +2562,7 @@ async def d_rt_info(a):  # #157 (Christian 22 dec): Dutch MIL Info gaf in de app
             const st=i.unit.replace(/\\s*\\(.*$/,'');const Z=__rtAlles();if(Z.length<2||Z[0][0]!==st||!Z.flat().some(q=>(P.alt>3500?/^FL\\d{3}/:/^altitude\\s/).test(q))){bad.add(id+'geen goede oproep');continue;}
             const t1=say();if(f.layer==='RMZ')continue;
             if(/Info$/.test(st)&&!/militaire verkeersleiding/.test(t1))bad.add(id+'niet gezegd wie de klaring geeft: '+t1.slice(0,90));
-            if(out==='yes'){if(!click(e=>/^rb/.test(e.dataset.rt)&&/maintain/.test(e.textContent)))bad.add(id+'geen readback');say();if(!v.cleared(f))bad.add(id+'klaring niet verwerkt');}
+            if(out==='yes'){if(!click(e=>/^rb/.test(e.dataset.rt)&&/maintain/.test(e.textContent)&&(/FL\\d/.test(e.textContent)||/QNH/.test(e.textContent))))bad.add(id+'geen readback');say();if(!v.cleared(f))bad.add(id+'klaring niet verwerkt');}
             if(/Info$/.test(st)){const adv=v.rtAdvice(f).replace(/<[^>]+>/g,'');if(/klaring van (de )?Dutch MIL Info/.test(adv)||!/militaire verkeersleiding/.test(adv))bad.add(id+'advies: '+adv.slice(0,90));}}
           if(f.layer==='RMZ'){v.CLR.clear();v.CLR.add(f.ident);for(const g of v.LAYERS)if(v.needsClr(g)&&v.cleared(g)){bad.add(f.ident+' opgeroepen telt als klaring voor '+g.ident);break;}}}}
       v.CLR.clear();v.NOTICE='';P.alt=alt0;return {n,bad:[...bad]}}""")
@@ -2603,6 +2603,24 @@ async def d_rt_contact(a):  # #193 (Christian 29 dec): een oproep begint met con
       v.NOTICE='';return {n,info,mx,lang,bad}}""")
     ok(r['n'] > 60 and r['info'] > 10, f'te weinig oproepen getest: {r}'); ok(not r['bad'], f"eerst contact, dan het bericht ({len(r['bad'])}x): {r['bad'][:5]}"); ok(r['mx'] < 260, f"muur van tekst: een ronde telt {r['mx']} tekens (Christian 29 dec): {r['lang']}")
 EXTRA_DET.append(('RT: eerst contact maken (#193)', d_rt_contact))
+
+async def d_rt_qnh(a):  # #193: klaring op een hoogte zonder QNH, en teruglezen zonder QNH was goed. SERA.8015 (e)(1)(iii): hoogte en hoogtemeterinstelling lees je altijd terug; op een flight level hoort geen QNH.
+    # Klasse: elk gebied met klaring, onder en boven 3500 ft; elke foute keuze legt uit wat er ontbreekt; de keuzes passen op het scherm.
+    await a.hit('#modal [data-ac=motor]'); await a.frames(2)
+    r = await a.ev("""()=>{""" + RT_KIES + """const v=window.__vfr,bad=new Set(),P=v.PLANE,mis=new Set();let n=0,fl=0;v.PAUSED=true;v.CUSTOM={dow:2,min:600,hol:false};v.TIMEMODE='custom';v.applyTime();
+      const K=()=>{const d=document.createElement('div');d.innerHTML=v.NOTICE;return {t:d.textContent,k:[...d.querySelectorAll('[data-rt^=rb]')].map(e=>[e.dataset.rt,[...e.querySelectorAll('span')].map(x=>x.textContent)])}};
+      for(const f of v.LAYERS){if(!v.needsClr(f)||!(v.AIPINFO[f.ident]||{}).freq)continue;for(let j=0;j<4;j++){v.CLR.clear();v.REFUSED.clear();v.NOTICE='';v.RTOUT.clear();v.RTOUT.set(f.ident,{t:performance.now(),o:'yes'});P.alt=Math.max(1000,f.lo+100);v.rtClick('open:'+f.ident);if(!v.NOTICE)break;__rtAlles();
+        const q=K(),id=f.ident+': ';if(q.k.length!==3){bad.add(id+q.k.length+' keuzes');break;}n++;const hoog=/maintain FL/.test(q.t),zeg=q.t.split('Lees de klaring')[0];if(hoog)fl++;if(/QNH/.test(q.t)===hoog||/QNH \\d{4}/.test(zeg)===hoog)bad.add(id+'QNH en hoogte passen niet: '+zeg);
+        const G=q.k.filter(([,s])=>s.some(z=>/maintain/.test(z))&&(hoog||s.some(z=>/^QNH/.test(z))));if(G.length!==1){bad.add(id+G.length+' goede antwoorden');continue;}
+        for(const [b,s] of q.k)if(b!==G[0][0]){v.rtClick(b);const t=K().t,w=s[0]==='Roger'?'Roger':s.some(z=>/maintain/.test(z))?'QNH':'hoogte';mis.add(w);if(!t.startsWith('❌')||!t.split('"PH')[0].includes(w)||v.cleared(f))bad.add(id+'fout antwoord '+s+': '+t.slice(0,80));}
+        v.rtClick(G[0][0]);if(!v.cleared(f))bad.add(id+'goed teruggelezen, geen klaring');}}
+      v.CLR.clear();v.NOTICE='';return {n,fl,mis:[...mis].sort(),bad:[...bad]}}""")
+    ok(r['n'] > 60 and r['fl'] > 5 and r['mis'] == ['QNH', 'Roger', 'hoogte'], f"te weinig getest: {r['n']} {r['fl']} {r['mis']}"); ok(not r['bad'], f"QNH in klaring en teruglezen ({len(r['bad'])}x): {r['bad'][:5]}")
+    await a.ev("()=>{" + RT_KIES + "const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHEH'),P=v.PLANE;P.x=f.lp[0]-9;P.n=f.lp[1]+3;P.alt=1500;v.RTOUT.clear();v.RTOUT.set('EHEH',{t:performance.now(),o:'yes'});v.rtClick('open:EHEH');__rtAlles();v.hudTick()}"); await a.frames(4); await a.wait(300)
+    await a.pg.screenshot(path=os.path.join(SHOTS, f'rt-qnh-{a.form}.png'))
+    q = await a.ev("""()=>{const n=document.querySelector('#banner .notice'),o=[];for(const e of n.querySelectorAll('[data-rt]')){e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);o.push([e.dataset.rt,!!h&&(h===e||e.contains(h)),r.left>=0&&r.right<=innerWidth,Math.round(r.height)])}return o}""")
+    ok(len(q) == 4 and all(k[1] and k[2] for k in q), f'een keuze is niet te bereiken: {q}')
+EXTRA_DET.append(('RT: QNH in klaring en teruglezen (#193)', d_rt_qnh))
 
 async def d_rt_cross(a):  # #161: AIP ENR 1.2 §3.2.5.3: de oproep om een CTR over te steken bevat roepnaam + type, vliegregels, vertrek- en bestemmingsveld, positie, 'request crossing' met route en hoogte.
     # Klassen: een onderdeel ontbreekt; het veld ligt in de CTR zelf (dan steek je niet over); vertrek = bestemming; de foute keuze legt het niet uit; het past niet op het scherm.
@@ -3511,7 +3529,7 @@ FLY_STEP = '''(noClr)=>{const v=window.__vfr;
 
 RT_PICK = '''(wrong)=>{const B=[...document.querySelectorAll("#banner [data-rt^=pick],#banner [data-rt^=rb]")];if(!B.length)return null;
   const sp=e=>[...e.querySelectorAll('span')].map(x=>x.textContent);
-  const P=B.filter(e=>e.dataset.rt.startsWith('pick')).sort((x,y)=>sp(y).length-sp(x).length||(sp(x)[0]==='PH-ABC')-(sp(y)[0]==='PH-ABC')),good=P[0]||B.find(e=>/maintain (altitude|FL)/.test(e.textContent));
+  const P=B.filter(e=>e.dataset.rt.startsWith('pick')).sort((x,y)=>sp(y).length-sp(x).length||(sp(x)[0]==='PH-ABC')-(sp(y)[0]==='PH-ABC')),good=P[0]||[...B].sort((x,y)=>sp(y).length-sp(x).length)[0];
   if(wrong){const w=B.find(e=>e!==good);if(w)return 'wrong'+w.dataset.rt;}return good?good.dataset.rt:B[0].dataset.rt}'''  # #31: kies zoals een vlieger die de volgorde kent (station · roepnaam · toestel · positie · hoogte · verzoek; readback mét hoogte)
 
 async def fly_mission(a, mid, mode, stats=None, **kw):  # #69: de app-simulatie staat stil zolang de test zelf vliegt (de test is de enige klok)
