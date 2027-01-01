@@ -2,7 +2,7 @@
    maakSonde(app) hangt de knoppen eraan en geeft terug wat index.html nodig heeft. app = zie 'const APP' in index.html. */
 import * as THREE from 'three';
 import {EXCL,AIPINFO} from 'app/aip';
-import {fmtAlt,laagKl,lagenVan,laagNaam,laagRijen,gebiedBlok,meldBlok,laagH,terreinBlok,obBlok} from 'app/gebied';
+import {fmtAlt,laagKl,lagenVan,laagNaam,laagRijen,gebiedBlok,meldBlok,laagH,terreinBlok,obBlok,HGT} from 'app/gebied';
 import {LON0,LAT0,KX,KY,gx0,gn0,gx1,gn1} from 'app/geo';
 import {ico,lijn} from 'app/iconen';
 import {LSM} from 'app/leslink';
@@ -91,7 +91,7 @@ function lagenHtml(col){const h=laagH,ac=wieVlieg();
 function showProbe(){if(app.MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(app.selected||app.selHg){app.selected=app.selHg=null;update();}oneMenu('info');const col=featsAt(PROBE.x,PROBE.n).filter(f=>f.layer!=='LFA').sort((a,b)=>a.lo-b.lo||a.hi-b.hi);
   const fl=freeLine(col,PROBE.x,PROBE.n);
   const PB='<div class="pbtns"><button class="xsbtn" id="xsStart">📏 Doorsnede vanaf hier</button><button class="xsbtn" id="rbStart">🧭 Route vanaf hier</button></div>';
-  /* NOTAMs, terreinen en obstakels: onder de lagen, zodat de lagen altijd op dezelfde plek beginnen */const EX=`${(()=>{const A=hgNear(PROBE.x,PROBE.n,2),K=A.find(q=>q.typ==='gld'||q.typ==='hg');/* 25 dec: een gasstation verdrong het lierterrein ernaast; lierkabels eerst */return [...new Set([K,A[0]].filter(Boolean))].map(h=>`<div class="hgnote">${terreinBlok(h,'Dichtbij')}${winchNote(h)?`<p class="tip">${winchNote(h).trim()}</p>`:''}<p>${[h,...h.shared].map(g=>{const r=app.aipRef(g.ident,'GLD');return app.aipL(r)}).join(' ')}</p></div>`).join('')})()}
+  /* NOTAMs, terreinen en obstakels: onder de lagen, zodat de lagen altijd op dezelfde plek beginnen */const EX=`${(()=>{const A=hgNear(PROBE.x,PROBE.n,2),K=A.find(q=>q.typ==='gld'||q.typ==='hg');/* 25 dec: een gasstation verdrong het lierterrein ernaast; lierkabels eerst */return [...new Set([K,A[0]].filter(Boolean))].map(h=>`<div class="hgnote">${terreinBlok(h,'Dichtbij')}${winchNote(h)?`<p class="tip">${winchNote(h).trim()}</p>`:''}<p>${[h,...h.shared].map(g=>{const r=app.aipRef(g.ident,'GLD');return app.aipL(r).replace('aria-label="','aria-label="'+HGT[g.typ].what+': ')}).join(' ')}</p></div>`).join('')})()}
    ${obNear(PROBE.x,PROBE.n,1,0).slice(0,2).map(o=>`<div class="hgnote">${obBlok(o,'Binnen 1 km')}<p>${app.aipL(app.aipRef('OB'+o.id,'OB'))}</p></div>`).join('')}
    ${notamHere(PROBE.x,PROBE.n)}`;
   const box=$('info');

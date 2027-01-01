@@ -384,7 +384,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three-0.160.0/three.module.min.js","three/addons/":"./vendor/three-0.160.0/addons/",
 "app/geo":"./js/geo.js?v=96b6bdf3",
 "app/sterren":"./js/sterren.js?v=56348b3d",
-"app/hemel":"./js/hemel.js?v=e8946d6b","app/scherpte":"./js/scherpte.js?v=a212161d",
+"app/hemel":"./js/hemel.js?v=8f238b15","app/scherpte":"./js/scherpte.js?v=a212161d",
 "app/tijd":"./js/tijd.js?v=e88c4569",
 "app/aip":"./js/aip.js?v=ad926895",
 "app/missies":"./js/missies.js?v=b1eb8e08",
@@ -392,14 +392,14 @@
 "app/notam":"./js/notam.js?v=2be54e64",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=dab3487a",
-"app/gebied":"./js/gebied.js?v=4edca992",
+"app/gebied":"./js/gebied.js?v=ebc70c2e",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=81254540",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
 "app/iconen":"./js/iconen.js?v=c6947d4a",
 "app/vlucht":"./js/vlucht.js?v=886a943b",
 "app/grondglsl":"./js/grondglsl.js?v=8f0a6a68",
-"app/vormen":"./js/vormen.js?v=32f4e995",
+"app/vormen":"./js/vormen.js?v=03059b9e",
 "app/toestellen":"./js/toestellen.js?v=13512e46",
 "app/relief":"./js/relief.js?v=42ea0b0f",
 "app/bos":"./js/bos.js?v=aeb6db19",
@@ -413,10 +413,10 @@
 "app/pdf":"./js/pdf.js?v=6c5ca6d2",
 "app/aiplink":"./js/aiplink.js?v=8f855e35",
 "app/doorsnede":"./js/doorsnede.js?v=ec10e48f",
-"app/route":"./js/route.js?v=ef83df49",
+"app/route":"./js/route.js?v=9b16139d",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
 "app/meldingen":"./js/meldingen.js?v=acd13fec",
-"app/sonde":"./js/sonde.js?v=d863b841",
+"app/sonde":"./js/sonde.js?v=eed6b8d4",
 "app/planner":"./js/planner.js?v=b2de319f",
 "app/opdracht":"./js/opdracht.js?v=25fd41a9",
 "app/voortgang":"./js/voortgang.js?v=42f3e46e",
@@ -899,7 +899,7 @@ let FAR_AT=null;function farTick(){if(MODE!=='fly')return;if(!FAR_AT||Math.hypot
 /* #198: 'staat het infovak open?' als klasse op body. Eerst vroeg de opmaak dat zelf, met body:has(#info[style*=block]); elk label dat verschoof liet de browser toen de hele pagina (±2.500 elementen) opnieuw doorrekenen */
 new MutationObserver(()=>document.body.classList.toggle('sondeopen',document.getElementById('info').style.display==='block')).observe(document.getElementById('info'),{attributes:true,attributeFilter:['style']});
 let HGSEL=null,MELD_K='';
-const meldPlek=k=>{if(k.startsWith('OB')){const o=OB.find(q=>'OB'+q.id===k);return o&&{x:o.x,n:o.n,r:Math.max(.3,o.r+.2),gft:o.top-o.hgt,topA:o.top,c:0xb3261e};}return HG.find(h=>h.ident===k)||ntGroup.children.flatMap(o=>o.userData.nts||[]).find(h=>h.ident===k);};
+const meldPlek=k=>{if(k.startsWith('OB')){const o=OB.find(q=>'OB'+q.id===k);return o&&{x:o.x,n:o.n,r:Math.max(.3,o.r+.2),gft:o.top-o.hgt,topA:o.top,c:0xff9800};}return HG.find(h=>h.ident===k)||ntGroup.children.flatMap(o=>o.userData.nts||[]).find(h=>h.ident===k);};
 /* 30 dec (Christian): RMZ en TMZ bestaan alleen uit een stippellijn en lichtten bij hun melding of na een tik dus niet op. Eén lichtvlak, met de vorm die er al is */
 const LICHT=new THREE.Group(),LICHT_M=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide});LICHT.name='lichtvlak';scene.add(LICHT);
 function lichtOp(){const f=RELAX?null:LAYERS.find(q=>q.group.outline&&!q.hidden&&q.meshes&&(selected===q||q.ident===MELD_F));LICHT.visible=!!f&&!f.camInside;LICHT.scale.y=EXAG;if(!f||LICHT.userData.f===f)return;LICHT.userData.f=f;LICHT.clear();LICHT_M.color.set(f.color);for(const m of f.meshes){const q=new THREE.Mesh(m.geometry,LICHT_M);q.renderOrder=f.order;LICHT.add(q);}}
@@ -2127,8 +2127,9 @@ for(const h of HG)h.shared=HG.filter(g=>g!==h&&g.typ!==h.typ&&Math.hypot(g.x-h.x
 const meldLicht=ids=>`<i hidden data-h="${ids.join(' ')}"></i>`;
 /* #199: de rijen zeggen al wat er is; hier alleen nog wanneer, en bij een lier hoe ver de kabel reikt (ENR 5.5). Bij twee velden op dezelfde AIP-pagina volstaat één boekje */
 const hgKern=g=>g.typ==='gas'?'kan altijd · motor kan haperen':'overdag (UDP)'+((g.typ==='hg'||g.typ==='gld')&&!g.nowinch?' · kabel tot 1 NM':'');
-function hgWarn(h){const A=[h,...h.shared],K=[...new Set(A.map(hgKern))],een=new Set(A.map(hgPag)).size===1,kop=g=>`<b>${HGT[g.typ].what} ${g.nm}</b>: `;
-  return `${GK}${meldLicht(A.map(g=>g.ident))}${terreinBlok(h,'',PLANE.alt)}<div class="vt"><details class="mr"><summary aria-label="Meer uitleg"></summary>${een?`<p class="rtadv">${K.length===1?K[0][0].toUpperCase()+K[0].slice(1):A.map(g=>kop(g)+hgKern(g)).join('<br>')}</p>`:A.map(g=>`<p class="rtadv">${kop(g)}${hgKern(g)}</p>${aipP({ident:g.ident,layer:'GLD'}).replace('aria-label="','aria-label="'+HGT[g.typ].what+': ')}`).join('')}</details>${een?aipA({ident:h.ident,layer:'GLD'},''):''}</div>`;}
+/* #218 (Christian 30 en 31 dec, Malden): elk veld heeft zijn eigen rij in ENR 5.5, dus ook zijn eigen knop onder zijn eigen kopje, ook als de pagina dezelfde is */
+function hgWarn(h){const A=[h,...h.shared],twee=A.length>1,groot=t=>t[0].toUpperCase()+t.slice(1);
+  return `${GK}${meldLicht(A.map(g=>g.ident))}${terreinBlok(h,'',PLANE.alt)}<div class="vt"><details class="mr"><summary aria-label="Meer uitleg"></summary>${A.map(g=>twee?`<p class="rtadv"><b>${HGT[g.typ].what} ${g.nm}</b>: ${hgKern(g)}</p>${aipP({ident:g.ident,layer:'GLD'}).replace('aria-label="','aria-label="'+HGT[g.typ].what+': ')}`:`<p class="rtadv">${groot(hgKern(g))}</p>`).join('')}</details>${twee?'':aipA({ident:h.ident,layer:'GLD'},'')}</div>`;}
 /* #166 (24 dec): hoge obstakels uit ENR 5.4 (≥ 328 ft boven de grond; tools/build_obstakels.py). De Gerbrandytoren (1234 ft) en de toren bij Smilde (1033 ft) steken boven de gewone vlieghoogte uit, en niets waarschuwde.
    Meer punten = windpark of lijn: afstand tot de lijn ertussen, of 0 erbinnen (vereenvoudigd). Modellen: zie obGroup hieronder. */
 /* #179: de naam die iedereen kent en de vorm waar ENR 5.4 alleen 'obstakel' zegt (OSM). Op de plek uit de AIP, niet op het nummer: verhuist of vervalt het punt, dan vervalt de naam mee. */
@@ -2221,7 +2222,7 @@ function warmAll(done){terrAll();hemelStad();try{forestTick(true);}catch(e){cons
 /* 1 dec (0h stap 3): ook na elke 'Missie klaarzetten' (nieuwe doel-, route- en waarschuwingsobjecten), onder het laadscherm */
 sombAttach();
 /* dag en nacht op de klok van de app (js/hemel.js). In de testsuite staat de zon vast op een zomermiddag, anders hangt een pixeltest van het uur af; d_hemel_* zetten hem los. */
-var HEMEL=maakHemel({scene,renderer,rustig:()=>REDUCED||GATE.on})/* var: een tegel kan eerder klaar zijn dan deze regel */;function hemelStad(){HEMEL.stad(scene,m=>m.userData.lc===5);}window.__hemel=HEMEL;/* voor de tests */if(E2E)HEMEL.S.vast=Date.UTC(2026,5,21,12);
+var HEMEL=maakHemel({scene,renderer,grond:TERR&&fineGround,rustig:()=>REDUCED||GATE.on})/* var: een tegel kan eerder klaar zijn dan deze regel */;function hemelStad(){HEMEL.stad(scene,m=>m.userData.lc===5);}window.__hemel=HEMEL;/* voor de tests */if(E2E)HEMEL.S.vast=Date.UTC(2026,5,21,12);
 function hemelTick(dt){HEMEL.tick(dt,moment(localTime().min,utcOffsetMin()),!LM_ON||HC/* Landschap op Rustig, of hoog contrast: altijd daglicht. Geen eigen knop (#177: hooguit 38) */);AB.u.abN.value=HEMEL.dim.visible?Math.min(1,(1-HEMEL.S.dim[1])/.6):0;const d=!!HEMEL.S.nacht&&HEMEL.dim.visible;if(d!==HEMEL.S.cls){HEMEL.S.cls=d;document.body.classList.toggle('avond',d);}}
 /* Laadscherm-poort: weg na 4 vloeiende frames (≤ max(70 ms, 1,6× het snelste frame), zodat het ook op trage apparaten en headless werkt), minstens GATE.min ms, uiterlijk 8 s. */
 var GATE={on:true,ok:0,t0:performance.now(),min:0,best:1e9,work:true};warmAll(()=>{GATE.work=false;GATE.ok=0;});

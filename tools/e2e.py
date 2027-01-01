@@ -5770,7 +5770,7 @@ async def d_melding_net(a):  # 30 dec (Christian, Malden: 'dit ziet er lelijk ui
         const kn=[...N.querySelectorAll('a.nta,button')].filter(e=>e.offsetWidth),R=e=>e.getBoundingClientRect(),raak=(p,q)=>Math.min(p.right,q.right)-Math.max(p.left,q.left)>2&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>2;
         for(let i=0;i<kn.length;i++)for(let j=i+1;j<kn.length;j++)if(raak(R(kn[i]),R(kn[j])))uit.push(nm+': knoppen over elkaar');
         const W=document.createTreeWalker(N,NodeFilter.SHOW_TEXT);while(W.nextNode()){const e=W.currentNode;if(!e.data.trim()||kn.some(k=>k.contains(e))||e.parentElement.closest('details:not([open])'))continue;const g=document.createRange();g.selectNodeContents(e);for(const q of g.getClientRects())if(q.width&&kn.some(k=>raak(R(k),q)))uit.push(nm+': knop over tekst "'+e.data.trim().slice(0,20)+'"');}
-        const T=[...N.querySelectorAll('a.nta')].map(e=>e.textContent.trim());if(new Set(T).size!==T.length)uit.push(nm+': zelfde bron dubbel '+T);/* links op één lijn, en bij twee velden noemt elke knop zijn veld */if(open){const X=[...N.querySelectorAll('.kl a.aipl')].map(e=>Math.round(R(e).left)),p=N.querySelector('p.rtadv');if(X.length&&(new Set(X).size>1||Math.abs(X[0]-R(p).left)>2))uit.push(nm+': knoppen niet uitgelijnd '+X+' / '+Math.round(R(p).left));if(X.length===1||X.length&&[...N.querySelectorAll('.kl a.aipl')].some(e=>{const k=e.closest('.kl').previousElementSibling;return !k||!k.querySelector('b')||!/terrein|veld|station/i.test(e.getAttribute('aria-label'))}))uit.push(nm+': knop niet onder het kopje van zijn veld');}const len=N.innerText.replace(/\\s+/g,' ').length;if(!open&&len>(nm0==='NOTAM'?320:230)/* de tekst van de NOTAM zelf hoort erbij (grens 1) */)uit.push(nm+': '+len+' tekens');}
+        const T=[...N.querySelectorAll('a.nta')].map(e=>e.href)/* #218: zelfde rij in de AIP, niet zelfde tekst: twee velden hebben allebei 'ENR 5.5' */;if(new Set(T).size!==T.length)uit.push(nm+': zelfde bron dubbel '+T);/* links op één lijn, en bij twee velden noemt elke knop zijn veld */if(open){const X=[...N.querySelectorAll('.kl a.aipl')].map(e=>Math.round(R(e).left)),p=N.querySelector('p.rtadv');if(X.length&&(new Set(X).size>1||Math.abs(X[0]-R(p).left)>2))uit.push(nm+': knoppen niet uitgelijnd '+X+' / '+Math.round(R(p).left));if(X.length===1||X.length&&[...N.querySelectorAll('.kl a.aipl')].some(e=>{const k=e.closest('.kl').previousElementSibling;return !k||!k.querySelector('b')||!/terrein|veld|station/i.test(e.getAttribute('aria-label'))}))uit.push(nm+': knop niet onder het kopje van zijn veld');}const len=N.innerText.replace(/\\s+/g,' ').length;if(!open&&len>(nm0==='NOTAM'?320:230)/* de tekst van de NOTAM zelf hoort erbij (grens 1) */)uit.push(nm+': '+len+' tekens');}
       v.NOTICE='';v.hudTick();v.SIM_HOLD=false;return {n,uit:[...new Set(uit)]}}""")
     ok(r['n'] >= 30, f"te weinig meldingen: {r['n']}"); ok(not r['uit'], f"melding rommelig ({len(r['uit'])}x): {r['uit'][:6]}")
 EXTRA_DET.append(('elke melding netjes: niets over elkaar, bron één keer', d_melding_net))
@@ -6130,6 +6130,58 @@ async def d_melding_licht(a):  # 30 dec (Christian: 'als ik Volkel benader, lich
           v.SIM_HOLD=false;return {n,uit,na,hg,nt}}""")
     ok(r['n'] > 150, f"te weinig gebieden: {r['n']}"); ok(not r['uit'], f"licht niet op bij zijn melding ({len(r['uit'])}x): {r['uit'][:12]}"); ok(not r['na'], f"blijft oplichten: {r['na'][:8]}"); ok(not r['hg'], f"terrein licht niet op: {r['hg']}"); ok('Z9/26' in r['nt']['t'] and r['nt']['licht'], f"NOTAM-cirkel licht niet op: {r['nt']}")
 EXTRA_DET.append(('elke melding laat haar gebied oplichten', d_melding_licht))
+
+NACHT_PX = """const v=window.__vfr,H=window.__hemel,R=v.renderer,g=R.getContext(),P=v.PLANE,wacht=ms=>new Promise(q=>setTimeout(q,ms));v.SIM_HOLD=true;v.MISSION=null;v.GOAL=null;v.PAUSED=true;R.setPixelRatio(1);
+      const W=()=>g.drawingBufferWidth,Q=()=>g.drawingBufferHeight,zon=u=>{const ms=Date.UTC(2026,11,31,u);H.S.vast=ms;H.tick(0,ms,false)},ga=async(lo,la,alt,hdg)=>{const [x,n]=v.proj(lo,la);for(let i=0;i<60;i++){Object.assign(P,{x,n,alt,hdg,bank:0,pitch:0});v.chase(0,true);await wacht(60)}for(let i=0;i<4;i++)await new Promise(q=>requestAnimationFrame(q));Object.assign(P,{x,n,alt,hdg,bank:0,pitch:0});v.chase(0,true);},
+      beeld=()=>{R.render(v.scene,v.camera);const b=new Uint8Array(W()*Q()*4);g.readPixels(0,0,W(),Q(),g.RGBA,g.UNSIGNED_BYTE,b);return b},L=(b,i)=>.2126*b[i]+.7152*b[i+1]+.0722*b[i+2];"""
+async def d_nacht_huizen(a):  # #220 (Christian 31 dec, Beuningen op 450 ft, 's nachts: 'huizen zweven weer'). Oorzaak: de stadslichten (28 dec) waren een eigen vlak dat het reliëf alleen op de hoekpunten van de stadsrand volgde;
+    # het lag meters naast de grond en schoof over de huizen heen. d_trees_on_ground kent alleen bomen, overdag. Klasse: wat op de grond staat, zie je 's nachts op dezelfde plek en even heel als overdag,
+    # en elk vlak dat dichtbij licht geeft volgt precies de getekende grond.
+    await a.fly('motor')
+    for nm, lo, la, alt, hdg in (('Beuningen', 5.772, 51.868, 450, 90), ('Nijmegen', 5.853, 51.842, 350, 20)):
+        r = await a.ev("""async([lo,la,alt,hdg])=>{"""+NACHT_PX+"""await ga(lo,la,alt,hdg);v.setRelax(true);const T=v.trees,o={};v.chase(0,true);
+          const stil=()=>{for(const q of v.scene.children)if(/^trees[XH]$/.test(q.name))q.visible=false},masker=()=>{stil();T.visible=true;const a=beeld();T.visible=false;const b=beeld();T.visible=true;const m=new Uint8Array(a.length/4);for(let i=0;i<m.length;i++)m[i]=Math.abs(a[i*4]-b[i*4])+Math.abs(a[i*4+1]-b[i*4+1])+Math.abs(a[i*4+2]-b[i*4+2])>5?1:0;return m};
+          zon(11);const d=masker();zon(21);const n=masker();o.nacht=H.S.nacht;let k=0,weg=0;for(let i=0;i<d.length;i++)if(d[i]){k++;if(!n[i])weg++}o.k=k;o.weg=+(weg/k).toFixed(3);
+          /* het lichtvlak: dichtbij dezelfde hoekpunten als de grond, en de stadsvormen zelf zwijgen daar */const S=H.steden.filter(m=>m.visible);o.n=S.length;o.fijn=S.filter(m=>m.geometry===v.fineGround.geometry&&m.parent===v.fineGround&&!m.position.length()).length;v.setRelax(false);zon(11);v.SIM_HOLD=false;return o}""", [lo, la, alt, hdg])
+        ok(r['nacht'] and r['k'] > 120 and r['n'] > 3, f'meting ongeldig bij {nm}: {r}')
+        ok(r['weg'] < .02, f"{nm}: {r['weg']*100:.0f}% van de bomen en huizen verdwijnt 's nachts onder de stadslichten: {r}"); ok(r['fijn'] == 1, f'{nm}: lichten hangen niet aan de getekende grond: {r}')
+EXTRA_DET.append(("huizen staan ook 's nachts op de grond (#220)", d_nacht_huizen))
+
+async def d_nacht_landschap(a):  # #196 (Christian 30 dec: 'bruggen worden lelijk in het donker', kabels bleven daglichtwit). Oorzaak: doorschijnend materiaal wordt na het dimvlak getekend, dus de nacht dimt het niet.
+    # Klasse: niets van het landschap is 's nachts zo licht als overdag. Gemeten in beeld (bruggen van Nijmegen, Rotterdam, Zaltbommel) en voor elk materiaal dat op het reliëf ligt.
+    await a.fly('motor'); uit = []
+    for nm, lo, la, alt, hdg in (('Waalbrug', 5.853, 51.842, 350, 20), ('Erasmusbrug', 4.487, 51.898, 500, 0), ('Zaltbommel', 5.262, 51.80, 400, 10)):
+        r = await a.ev("""async([lo,la,alt,hdg])=>{"""+NACHT_PX+"""await ga(lo,la,alt,hdg);v.setRelax(true);v.hudTick();await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));Object.assign(P,{alt,hdg});v.chase(0,true);
+          const o={},mat=[];v.scene.traverse(q=>{for(const m of [q.material].flat())if(m&&m.transparent&&v.TERR_MATS.has(m)&&!mat.includes(q.type+' #'+m.color?.getHexString()+' '+(q.parent.name||'')))mat.push(q.type+' #'+m.color?.getHexString()+' '+(q.parent.name||''))});o.mat=mat;
+          zon(11);const d=beeld();zon(21);for(const m of [...H.steden,H.sterren])m.visible=false;const n=beeld();let k=0,licht=0,w=null;for(let i=0;i<d.length;i+=4){const a=L(d,i),b=L(n,i);if(b<70&&a<70)continue;k++;if(b>.62*a+12){licht++;w=w||[i/4%W(),i/4/W()|0,d.slice(i,i+3).join(),n.slice(i,i+3).join()]}}
+          o.k=k;o.licht=licht;o.w=w;for(const m of H.steden)m.visible=true;v.setRelax(false);zon(11);v.SIM_HOLD=false;return o}""", [lo, la, alt, hdg])
+        ok(r['k'] > 2000, f'meting ongeldig bij {nm}: {r}')
+        if r['licht'] > 3 or r['mat']: uit.append((nm, r))
+    ok(not uit, f"landschap 's nachts zo licht als overdag: {uit}")
+EXTRA_DET.append(("landschap 's nachts nergens daglichtwit (#196)", d_nacht_landschap))
+
+async def d_obstakel_kleur(a):  # #219 (Christian 31 dec, Windpark Nijmegen: rand oranje, blokje en cilinder rood, 'welke is het?'). Oorzaak: obstakels kregen op vijf plekken hun eigen, losse kleur; alleen de rand volgde de betekenis.
+    # Klasse: rand, blokje en volume van een obstakel hebben overal dezelfde betekenis, in de melding, de sonde en de routebriefing; en dat is oranje, 'let op'.
+    await a.fly('motor')
+    r = await a.ev("""()=>{const v=window.__vfr,B=document.getElementById('banner'),uit=[],P=v.PLANE,OR='rgb(255, 152, 0)',hx=e=>getComputedStyle(e);v.SIM_HOLD=true;v.GOAL=null;v.MISSION=null;let n=0;v.misTimeOff();
+      const blokje=(e,nm)=>{const q=e&&e.querySelector('.lgn');if(!q){uit.push(nm+': geen blokje');return}const K=[...q.querySelectorAll('*'),q].flatMap(x=>{const c=hx(x);return [c.backgroundColor,c.borderLeftColor+'|'+c.borderLeftWidth]}).join(' ');if(/179, 38, 30/.test(K)||!K.includes('255, 152, 0'))uit.push(nm+': blokje niet oranje')};
+      for(const o of [v.OB.find(q=>/Windpark Nijmegen/.test(q.nm)),v.OB.find(q=>/Gerbrandy/.test(q.nm)),v.OB.find(q=>/Smilde/.test(q.nm)),v.OB.find(q=>q.soort==='hoogspanningslijn')].filter(Boolean)){n++;
+        for(const q of v.LAYERS)v.WARNED.add(q.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);v.WARNED.delete('OB'+o.id);Object.assign(P,{x:o.pts[0][0],n:o.pts[0][1]-1.2,alt:Math.min(250,o.top-50),hdg:0});v.NOTICE='';v.PAUSED=false;v.hudTick();v.hudTick();v.PAUSED=true;
+        if(!v.NOTICE){uit.push(o.nm+': geen melding');continue}if(hx(B).borderLeftColor!==OR)uit.push(o.nm+': rand '+hx(B).borderLeftColor);blokje(B,o.nm+' melding');const G=v.HGSEL.parent.children.filter(m=>m.visible);if(!G.length||G.some(m=>m.material.color.getHexString()!=='ff9800'))uit.push(o.nm+': volume '+G.map(m=>m.material.color.getHexString()));
+        const T=o.pts[0],pad=[];for(let k=-8;k<=8;k++)pad.push({x:T[0]+.2,n:T[1]+k*.25,d:(k+8)*.25,nl:true,col:[]});const it=v.rbAnalyze(pad,Math.min(900,o.top),'motor').items.find(i=>i.key==='OB'+o.id);if(!it||it.f.color!=='#ff9800')uit.push(o.nm+': route '+(it&&it.f.color));}
+      v.NOTICE='';v.setMode('map');const o=v.OB.find(q=>/Gerbrandy/.test(q.nm));v.PROBE.x=o.x+.2;v.PROBE.n=o.n;v.PROBE.user=true;v.showProbe();blokje([...document.querySelectorAll('#info .hgnote')].find(e=>e.textContent.includes('Gerbrandy')),'sonde');v.SIM_HOLD=false;return {n,uit}}""")
+    ok(r['n'] >= 3, f'te weinig obstakels: {r}'); ok(not r['uit'], f"obstakel niet overal oranje: {r['uit']}")
+EXTRA_DET.append(('obstakel overal dezelfde kleur (#219)', d_obstakel_kleur))
+
+async def d_link_per_veld(a):  # #218 (Christian 30 én 31 dec, Malden: 'onder Zweefvliegveld hoort zijn eigen link, onder Modelvliegterrein de zijne'). Hersteld op 30 dec, anderhalf uur later weggehaald door #199 ('zelfde pagina = één boekje').
+    # De oude test keurde twee knoppen met dezelfde tekst juist af. Klasse: elk veld in een melding of sonde heeft onder zijn eigen naam zijn eigen link naar zijn eigen rij in de AIP.
+    await a.fly('glider')
+    r = await a.ev("""()=>{const v=window.__vfr,uit=[];let n=0;const D=document.createElement('div');
+      for(const h of v.HG.filter(h=>h.shared.length)){n++;const A=[h,...h.shared];D.innerHTML=v.hgWarn(h);const K=[...D.querySelectorAll('.kl a.aipl')];if(K.length!==A.length||D.querySelectorAll('a.aipl').length!==A.length)uit.push(h.nm+': '+K.length+' knoppen onder een veld voor '+A.length+' velden');
+        else A.forEach((g,i)=>{const kop=K[i].closest('.kl').previousElementSibling.textContent;if(!kop.includes(g.nm)||!decodeURIComponent(K[i].href).includes(g.ident))uit.push(h.nm+': '+g.nm+' kreeg '+K[i].href.slice(-30)+' onder '+kop.slice(0,30))});if(new Set(K.map(e=>e.href)).size!==K.length)uit.push(h.nm+': twee keer dezelfde rij');}
+      v.setMode('map');const h=v.HG.find(h=>h.nm==='Malden'&&h.shared.length);v.PROBE.x=h.x;v.PROBE.n=h.n;v.PROBE.user=true;v.showProbe();const S=[...document.querySelectorAll('#info .hgnote a.aipl')];for(const g of [h,...h.shared])if(!S.some(e=>decodeURIComponent(e.href).includes(g.ident)))uit.push('sonde mist '+g.ident);return {n,uit}}""")
+    ok(r['n'] >= 8, f"te weinig gedeelde terreinen: {r['n']}"); ok(not r['uit'], f"AIP-link niet per veld: {r['uit']}")
+EXTRA_DET.append(('elk veld zijn eigen AIP-link (#218)', d_link_per_veld))
 
 async def d_scherpte(a):  # #198 (Christian 31 dec, A55): 22-25% van de beelden te laat op scherpte 2, 0% op scherpte 1. Headless zie je geen haperende GPU, dus de regelaar krijgt nagebootste telefoons: beeldtijd = functie van de scherpte.
     # Klassen: (1) een telefoon als de A55 vloeit binnen 10 s en blijft daar; (2) snel toestel, korte hik, pauze en laden: nooit minder scherp; (3) traag door iets anders: terug naar scherp, ook na een bezoek; (4) de volgende keer meteen goed, na een week opnieuw; (5) hij zit echt aan de renderer vast.
