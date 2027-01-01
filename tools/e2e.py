@@ -5802,6 +5802,12 @@ async def d_sonde_taal(a):  # 1 jan: boven de Vliehors stond 'én klaring van aa
     ok(r['n'] > 300, f'te weinig lagen bekeken: {r["n"]}'); ok(not r['o'], f'kromme tekst: {r["o"]}'); ok(not r['hg'], f'dubbele veldnaam: {r["hg"]}')
 EXTRA_DET.append(('teksten van de sonde lopen', d_sonde_taal))
 
+async def d_kniebord_dubbel(a):  # 1 jan: Hilversum-Zeeland gaf 'Squawk 7000 Squawk 7000; sterk aangeraden: luister 124.300 uit …'. Oorzaak: dubbele regels werden op de hele tekst vergeleken. Klasse: op het kniebord begint geen enkele regel met een andere regel.
+    r = await a.ev("""()=>{const v=window.__vfr,o=[];for(const P of [[[5.147,52.192],[4.6,51.75],[3.73,51.51]],[[5.6,51.255],[5.8,51.05],[5.77,50.91]],[[6.046,52.244],[5.1,52.9],[4.83,53.11]]]){v.rbClose();v.RB.ac='motor';v.RB.alt=2000;v.RB.pts=P.map(q=>v.proj(...q));v.rbShow();v.gGoto(v.G.S.length,true);o.push([...document.querySelectorAll('#rb .kn')].map(e=>e.textContent))}return o}""")
+    ok(all(r) and '124.300' in ' '.join(r[0]) and 'Squawk 7000' in r[0], f'kniebord mist iets: {r}')
+    ok(not [1 for K in r for i, x in enumerate(K) for j, y in enumerate(K) if i != j and y.startswith(x)], f'dubbele regel op het kniebord: {r}')
+EXTRA_DET.append(('kniebord zegt niets dubbel', d_kniebord_dubbel))
+
 async def d_diepte_lin(a):  # #198 (c): proef ?diepte=lin, zonder logaritmische diepte (die laat de telefoon verborgen pixels toch uitrekenen). Klasse: iets verdwijnt achter de grond of knippert omdat de diepte te grof is. Zelfde uitzicht, laag en hoog, en hooguit 0,5% van de pixels anders.
     import base64
     async def beelden(q):
