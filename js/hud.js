@@ -15,7 +15,9 @@ export function maakHud(app){
 const {$}=app;
 // ---------- HUD ----------
 const DIRS=['N','NO','O','ZO','Z','ZW','W','NW'];
-function whereText(x,n){let best=null,bd=1e9;for(const c of [...app.CITYXY,...app.TOWNXY]){if(c.nm==='Lommel')continue;const d=Math.hypot(c.x-x,c.n-n);if(d<bd){bd=d;best=c;}}
+/* 1 jan: uit de lijst van heel NL, niet uit de tegels die toevallig geladen zijn ('68 km N van Wormer' voor Texel). Een klein dorp alleen als het minstens twee keer zo dichtbij ligt: je zoekt een naam die je kent. */
+function plaatsBij(x,n){let best=null,bd=1e9,w=1e9;for(const c of app.NL_PLACES){const d=Math.hypot(c.x-x,c.n-n),q=c.k==='v'?2*d:d;if(q<w){w=q;bd=d;best=c;}}return {c:best,d:bd};}
+function whereText(x,n){const {c:best,d:bd}=plaatsBij(x,n);
   let s;if(bd<1.5)s='boven '+best.nm;else{const b=(Math.atan2(x-best.x,n-best.n)*180/Math.PI+360)%360;s=Math.round(bd)+' km '+DIRS[Math.round(b/45)%8]+' van '+best.nm;}
   return s;}
 function extraWhere(x,n){const r=app.nearRoad(x,n);let lm=null,ld=1e9;for(const l of app.LMS){const d=Math.hypot(l.x-x,l.n-n);if(d<ld){ld=d;lm=l;}}
@@ -211,4 +213,4 @@ function drawCompass(){if(app.MODE!=='fly'){const d=app.controls.target.clone().
     const big=dd%10===0;g.beginPath();g.moveTo(x,H-2);g.lineTo(x,H-(big?10:6));g.lineWidth=1;g.stroke();
     if(dd%30===0){const t={0:'N',90:'O',180:'Z',270:'W'}[dd]||String(dd).padStart(3,'0');g.strokeStyle='#fff';g.lineWidth=5;g.strokeText(t,x,16);g.strokeStyle='#1c2024';g.fillText(t,x,16);}}/* #171 (spelers 24 dec): '09 · 12 · 15' las als een tijdbalk; nu windrichtingen en hele graden */
   g.fillStyle='#1c2024';g.beginPath();g.moveTo(W/2-7,H);g.lineTo(W/2+7,H);g.lineWidth=0;g.lineTo(W/2,H-10);g.fill();}
-return {whereText,aheadKl,gkKl,status,scanAhead,turnNeed,startRoom,userTempo,dpUnit,ntMeld,hudTick,nm,nextTo,cleared,short,drawCompass};}
+return {whereText,plaatsBij,aheadKl,gkKl,status,scanAhead,turnNeed,startRoom,userTempo,dpUnit,ntMeld,hudTick,nm,nextTo,cleared,short,drawCompass};}

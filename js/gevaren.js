@@ -11,7 +11,7 @@ export function maakGevaren(app){
 // ---------- lierterreinen scherm-/deltavliegen (LVNL Geoportaal, laag Aerodrome/Hangglider, CC BY 4.0, ingang 29 okt 2026) ----------
 
 const HG=app.DATA.enr55.trim().split('\n').map(l=>{const [typ,nm,ident,lo,la,r,top,ref,op,com,nw]=l.split('|');const [x,n]=proj(+lo,+la);
-  const g=terrM0(x,n)*3.281;return {typ,nm,ident,x,n,r:+r,top:+top,ref,gft:g,topA:+top+(ref==='AGL'?g:0)/* #19: bovengrens in ft AMSL (AGL + maaiveld ter plaatse); top blijft de AIP-waarde voor de tekst */,op,com,nowinch:nw==='nowinch',lim:'grond – '+top+' ft'+(ref==='AGL'?' AGL':'')/* zelfde schrijfwijze als bij het luchtruim (UX-ronde 30 dec); AMSL is de gewone maat */};}).filter(h=>HGT[h.typ]);
+  const g=terrM0(x,n)*3.281;return {typ,nm:nm.replace(/^(.+)\/\1$/,'$1')/* plaats/veld uit de AIP: 'Texel/Texel' is gewoon Texel */,ident,x,n,r:+r,top:+top,ref,gft:g,topA:+top+(ref==='AGL'?g:0)/* #19: bovengrens in ft AMSL (AGL + maaiveld ter plaatse); top blijft de AIP-waarde voor de tekst */,op,com,nowinch:nw==='nowinch',lim:'grond – '+top+' ft'+(ref==='AGL'?' AGL':'')/* zelfde schrijfwijze als bij het luchtruim (UX-ronde 30 dec); AMSL is de gewone maat */};}).filter(h=>HGT[h.typ]);
 // Gedeelde terreinen (A3, Christian 23 nov): twee ENR 5.5-cirkels die overlappen = één terrein, één melding. De AIP zegt niets over
 // gelijktijdig gebruik; alleen voor Malden weten we (Christian, lid) dat model- en zweefvliegen nooit tegelijk gebeuren → lokale afspraak.
 /* #135 (12 dec): HG_LOCAL (Malden 'nooit tegelijk') niet meer getoond: Christian wil twee gebieden, elk met eigen AIP-verwijzing */
