@@ -228,6 +228,7 @@
   #ctrl [data-k=arrowup]{grid-column:2;grid-row:1}#ctrl [data-k=arrowleft]{grid-column:1;grid-row:2}#btnPause{grid-column:2;grid-row:2}#ctrl [data-k=arrowright]{grid-column:3;grid-row:2}#ctrl [data-k=arrowdown]{grid-column:2;grid-row:3}
   /* #201: hendel voor de hoogte, links; op een telefoon onder je linkerduim */
   #coll{display:none;position:absolute;left:10px;bottom:28px;width:60px;height:132px;border-radius:14px;background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;z-index:4}
+  #muisring{position:fixed;display:none;transform:translate(-50%,-50%);border:2px solid rgba(28,32,36,.45);box-shadow:0 0 0 1px rgba(255,255,255,.6);border-radius:50%;pointer-events:none;z-index:4}#muisring.aan{display:block}#muisring i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#1c2024;box-shadow:0 0 0 2px #fff}
   body.heli #coll{display:block}body.looking #coll,body.onlymap #coll{display:none}#coll:focus-visible{outline:3px solid #0072b2;outline-offset:2px}
   #coll span{position:absolute;left:0;right:0;text-align:center;font-size:12px;top:3px;pointer-events:none}#coll span+span{top:auto;bottom:3px}#coll::before{content:'';position:absolute;left:29px;top:20px;bottom:20px;width:2px;background:#8a939c}#coll::after{content:'';position:absolute;left:18px;right:18px;top:50%;height:2px;margin-top:-1px;background:#8a939c}
   #coll i{position:absolute;z-index:1;left:6px;right:6px;top:50%;height:44px;margin-top:-22px;border-radius:10px;background:#1c2024;box-shadow:0 1px 4px rgba(0,0,0,.4)}#coll i::before{content:'';position:absolute;left:12px;right:12px;top:16px;height:12px;border-top:2px solid #fff;border-bottom:2px solid #fff;box-sizing:border-box}
@@ -426,7 +427,7 @@
 "app/sonde":"./js/sonde.js?v=64ee54b1",
 "app/planner":"./js/planner.js?v=56716c38",
 "app/opdracht":"./js/opdracht.js?v=babee419",
-"app/voortgang":"./js/voortgang.js?v=42f3e46e","app/heli":"./js/heli.js?v=94f5d53a","app/bewaar":"./js/bewaar.js?v=f1d6b605",
+"app/voortgang":"./js/voortgang.js?v=42f3e46e","app/muis":"./js/muis.js?v=36cb42f4","app/heli":"./js/heli.js?v=94f5d53a","app/bewaar":"./js/bewaar.js?v=f1d6b605",
 "app/generator":"./js/generator.js?v=3739cab8",
 "app/eerstevlucht":"./js/eerstevlucht.js?v=3e038990"
 }}</script>
@@ -575,6 +576,7 @@ import {maakOpdracht} from 'app/opdracht';
 import {maakVoortgang} from 'app/voortgang';
 import {maakBewaar} from 'app/bewaar';
 import {maakHeli} from 'app/heli';
+import {MUIS,maakMuis} from 'app/muis';
 import {maakGenerator} from 'app/generator';
 import {maakEersteVlucht} from 'app/eerstevlucht';
 zetKlok(appTijd);/* alle modules rekenen met de gekozen tijd */
@@ -1428,7 +1430,7 @@ function keyCard(){if($('keycard'))return;const b=ACTYPE==='balloon',d=document.
    (b?r('<kbd>W</kbd> <kbd>↑</kbd>','stijgen (branden)')+r('<kbd>S</kbd> <kbd>↓</kbd>','dalen')+r('','sturen doe je met de wind: elke hoogte heeft een andere windrichting')
      :isHeli()?r('<kbd>↑</kbd> <kbd>↓</kbd>','neus omlaag (sneller) / omhoog (afremmen tot stilhangen)')+r('<kbd>←</kbd> <kbd>→</kbd>','draaien')+r('<kbd>W</kbd> <kbd>S</kbd>','hendel omhoog (stijgen) / omlaag (dalen); in het midden houd je hoogte')
      :r('<kbd>S</kbd> <kbd>↓</kbd>',zonderMotor()?'klimmen':'neus omhoog (klimmen)')+r('<kbd>W</kbd> <kbd>↑</kbd>',zonderMotor()?'dalen':'neus omlaag (dalen)')+r('<kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd>','bocht links / rechts')+(SCHERM?'':r('<kbd>Shift</kbd>+<kbd>S</kbd>','looping')))+
-   r('<kbd>Spatie</kbd>','pauze / verder · na een keerpunt: door naar het volgende')+r('scrollen, <kbd>+</kbd> <kbd>−</kbd>','tempo')+r('slepen, <kbd>C</kbd>','rondkijken, camera terug')+r('<kbd>?</kbd>','deze kaart')+
+   r('<kbd>Spatie</kbd>','pauze / verder · na een keerpunt: door naar het volgende')+r('scrollen, <kbd>+</kbd> <kbd>−</kbd>','tempo')+(MUIS?r(MUIS==='sleep'?'muis ingedrukt slepen':'muis wijst','sturen: opzij = bocht, naar je toe = klimmen'):'')+r(MUIS?'slepen met rechts, <kbd>C</kbd>':'slepen, <kbd>C</kbd>','rondkijken, camera terug')+r('<kbd>?</kbd>','deze kaart')+
    `</table><div class="go"><label><input type="checkbox" id="kcNo"> Niet meer tonen</label><span>Elke toets of klik = sluiten</span></div>`;
   document.body.appendChild(d);}
 addEventListener('pointerdown',e=>{const d=$('keycard');if(!d||e.target.closest('#keycard label'))return;e.preventDefault();e.stopPropagation();keyCardClose();},true);// klik waar dan ook = starten
@@ -1636,6 +1638,7 @@ addEventListener('pointermove',e=>{if(MODE!=='fly'||!PTR.has(e.pointerId))return
 function camPan(dx,dy){const h=PLANE.hdg*Math.PI/180+camYaw,k=.012*CAM.dist*(ACTYPE==='balloon'?1.2:1);CAM.panX+=(-Math.cos(h)*dx-Math.sin(h)*dy)*k;CAM.panN+=(Math.sin(h)*dx-Math.cos(h)*dy)*k;}
 addEventListener('pointerup',e=>{PTR.delete(e.pointerId);if(PTR.size<2)pinch0=null;if(!PTR.size){if(dragging)REL_T=performance.now();dragging=false;}});let REL_T=0;const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;addEventListener('pointercancel',e=>{PTR.delete(e.pointerId);pinch0=null;if(!PTR.size){if(dragging)REL_T=performance.now();dragging=false;}});
 
+maakMuis({el:renderer.domElement,keys,TAX,vliegt:()=>MODE==='fly',stuurVerder});
 // ---------- modi ----------
 
 // ---------- stand van de missie: gedeeld door vlucht, radio en de modules planner, opdracht, generator en eerstevlucht ----------
@@ -2262,7 +2265,7 @@ if(new URLSearchParams(location.search).get('missie')==='eerste'){const go=()=>{
 /* ?missie=<id>: meteen naar deze missie, ook als hij nog op slot zit (voor een preview of een instructeur) */
 {const m=MISSIONS.find(q=>q.id===new URLSearchParams(location.search).get('missie'));if(m){const go=()=>{if(TERUG)return;if(GATE&&GATE.on){setTimeout(go,200);return;}PLAY_REQ={ac:m.ac,id:m.id};CHOICE='mis';PROBE.user=false;document.querySelector(`#modal .acrow [data-ac=${m.ac}]`).click();};setTimeout(go,300);}}
 Object.defineProperty(window.__vfr,'SCHERM',{get(){return SCHERM}});window.__vfr.failVrij=()=>{FAIL_SHOWN=false;};Object.assign(window.__vfr,{ntMeld,ntKern,LICHT,brugSoort,bridgeGroup,TILE_BR,KIST,alleenDag,models,TMZ_PARA,TMZ_FREE,AC,OB,startLoop,evTaak,kiesMissie(q){PLAY_REQ=q},obDist,obNear,obAhead,posRT,hgR,rbSuggest,rbLvlOk,openChooser,lagen,laagDoe,freeStop,planNo,CLRF,status,aupMark,rtAdvice,evStart,evPlek,startGet,isNieuw,genIsWind,windIn,grond,turnNeed,sim,windKt,noGo,R_AIP,rNu,rTxt,gndFt,rbFree,short,genIsGang,genGang,genWall,ringD,genMarge,udpNow,genIsCall,atMisTime,misScore,rmzLive,rtPlan,FIELDS,insideRing});/* alleen voor de tests (#41, #42, #161) */
-Object.assign(window.__vfr,{TM,maskAdd,CAM_ZET(y,p,d){camYaw=CT.yaw=y;CAM.pitch=CT.pitch=p;CAM.dist=CT.dist=d;}});/* alleen voor de tests (#198) */
+Object.assign(window.__vfr,{TM,maskAdd,KIJKYAW:()=>camYaw,CAM_ZET(y,p,d){camYaw=CT.yaw=y;CAM.pitch=CT.pitch=p;CAM.dist=CT.dist=d;}});/* alleen voor de tests (#198) */
 Object.defineProperty(window.__vfr,'EV',{get:()=>EV});
 /* #212: de stand van de vlucht, voor js/bewaar.js. Komt er iets bij dat een vlucht moet onthouden, zet het hier; d_vlucht_terug vergelijkt alles vóór en na herladen */
 const VLUCHT={get LOOP(){return LOOP},get RT(){return RT},set RT(v){RT=v},WACHT:GEN_WAIT,sets:{FAILS,CLR,REFUSED,REFW,WARNED,SEEN,TMZW},

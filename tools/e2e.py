@@ -6255,6 +6255,23 @@ async def d_notam_ctr(a):  # #188 (issue 242 en 243, letterlijke NOTAM-teksten).
     ok(not re.search(r'(?i)inactief|niet actief|\bvrij\b', json.dumps(r)), 'verboden woord')
 EXTRA_DET.append(('NOTAM bij het goede gebied en bij de CTR (#188)', d_notam_ctr))
 
+async def d_muis(a):  # #143 (feedback 17 dec): sturen met de muis, proef achter ?muis=. Klassen: (1) zonder de optie verandert er niets: slepen = rondkijken; (2) sleep: slepen stuurt geleidelijk, loslaten = rechtuit, rechts slepen = rondkijken; (3) wijs: boven een knop, buiten het venster of bij blur vlieg je rechtuit en een melding gaat niet vanzelf weg.
+    if a.touch: return
+    S = "()=>{const v=window.__vfr,T=v.TAX,k=v.keys;return {r:k.tr||k.tl?T.r:0,p:k.tu||k.td?T.p:0,yaw:v.KIJKYAW(),ring:!!document.querySelector('#muisring.aan')}}"
+    async def vlieg(q):
+        u = re.sub(r'[?&]muis=\w+', '', a.pg.url.split('#')[0]); await a.pg.goto(u + (('&' if '?' in u else '?') + 'muis=' + q if q else '')); await a.wait(1500); await a.frames(3); await a.fly('motor'); await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.NOTICE='';v.PAUSED=false;v.hudTick()}"); await a.frames(2)
+    m = a.pg.mouse; W, H = a.pg.viewport_size['width'], a.pg.viewport_size['height']; x, y = W * .5, H * .55
+    await vlieg(''); await m.move(x, y); await m.down(); await m.move(x + 90, y, steps=4); await a.frames(4); s = await a.ev(S); await m.up(); ok(not s['r'] and not s['ring'] and abs(s['yaw']) > .05, f'zonder ?muis= hoort slepen rondkijken te zijn: {s}')
+    await vlieg('sleep'); await m.move(x, y); await m.down(); await m.move(x + 30, y); s1 = await a.ev(S); await m.move(x + 130, y + 60); await a.frames(3); s2 = await a.ev(S); await a.shot('muis_sleep'); await m.up(); s3 = await a.ev(S)
+    ok(0 < s1['r'] < .5 and s1['p'] == 0 and s2['r'] == 1 and .3 < s2['p'] < 1 and abs(s2['yaw']) < .01 and s2['ring'], f'slepen stuurt niet geleidelijk: {s1} {s2}'); ok(not s3['r'] and not s3['p'] and not s3['ring'], f'na loslaten niet rechtuit: {s3}')
+    await m.down(button='right'); await m.move(x, y, steps=4); await a.frames(4); s = await a.ev(S); await m.up(button='right'); ok(not s['r'] and abs(s['yaw']) > .05, f'rechts slepen kijkt niet rond: {s}')
+    h = await a.ev("()=>{const v=window.__vfr,P=v.PLANE,h=P.hdg;v.TAX.r=1;v.keys.tr=true;for(let i=0;i<60;i++)v.sim(1/30);v.keys.tr=false;return (P.hdg-h+360)%360}"); ok(0 < h < 180, f'uitslag naar rechts draait niet rechtsom: {h}')
+    await vlieg('wijs'); await m.move(W / 2, H / 2); s1 = await a.ev(S); await m.move(W / 2 - min(W, H) * .25, H / 2); s2 = await a.ev(S); b = await a.pg.locator('#btnMode').bounding_box(); await m.move(b['x'] + 9, b['y'] + 9); s3 = await a.ev(S)
+    ok(not s1['r'] and -1 < s2['r'] < 0 and not s3['r'] and not s3['ring'], f'wijzen: midden {s1}, links {s2}, boven een knop {s3}')
+    await m.move(W / 2 - 200, H / 2); await a.ev("()=>dispatchEvent(new Event('blur'))"); s = await a.ev(S); ok(not s['r'], f'bij een ander venster blijft hij draaien: {s}')
+    await a.ev("()=>{const v=window.__vfr;v.PAUSED=true;v.NOTICE='⚠ proef'}"); await m.move(W / 2 - 220, H / 2 + 40, steps=3); await a.wait(300); ok(await a.ev('()=>window.__vfr.PAUSED'), 'melding verdwijnt door alleen de muis te bewegen')
+EXTRA_DET.append(('sturen met de muis, proef (#143)', d_muis))
+
 async def d_windpark_molens(a):  # #179 (Christian 26 dec, foto Nijmegen: 'bruine lijnen zonder label'; 'als het een windpark is, waarom zie ik geen windmolens?'; 'geen bruine lijnen meer, ieder obstakel een mooie visual met een hoogte erbij').
     # Klassen: (1) punt uit ENR 5.4 zonder model, of nog als streep; (2) model niet op de AIP-hoogte; (3) obstakel zonder label met hoogte, of label weg met de zweefvelden uit; (4) hetzelfde bouwwerk ook nog uit OSM; (5) weg bij Landschap Rustig.
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
