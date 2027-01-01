@@ -1287,7 +1287,7 @@ const SVG={para:'<svg viewBox="0 0 40 20" width="26" height="13"><path d="M5 8Q2
 
 const START=(()=>{const [x,n]=proj(5.137,51.486);return {x,n,alt:1000,hdg:20};})();
 const PLANE={...START,bank:0,pitch:0,vs:0,heat:0,u:60,trk:0,coll:0};/* u, trk en coll: alleen de helikopter (#201) */
-const isHeli=()=>SCHERM==='heli'&&MODE==='fly',nuKt=()=>isHeli()?PLANE.u:AC[ACTYPE].kt;/* de snelheid van nu: een helikopter kan stilhangen *//* #49a: vs/heat = ballon-traagheid (fractie van de max. stijgsnelheid) */
+/* #201: eerst aan Christian laten zien; tot die tijd alleen met ?heli=stick, anders vliegt de helikopter als voorheen */const HSTICK=new URLSearchParams(location.search).get('heli')==='stick',isHeli=()=>HSTICK&&SCHERM==='heli'&&MODE==='fly',nuKt=()=>isHeli()?PLANE.u:AC[ACTYPE].kt;/* de snelheid van nu: een helikopter kan stilhangen *//* #49a: vs/heat = ballon-traagheid (fractie van de max. stijgsnelheid) */
 const SEEN=new Map(),WARNED=new Set(),REFUSED=new Set(),REFW=new Set(),WARN_LAYERS=['P','R','PJA','UAS','TRA','TSA'];let TAKEOFF_ASKED=false,TO_WAIT=false;
 
 /* 'ruim erboven' alleen als dat voor VFR ook echt kan: boven Den Haag (EHP26) begint op 1500 ft klasse A (losse review 24 dec) */

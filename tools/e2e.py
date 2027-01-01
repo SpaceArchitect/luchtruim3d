@@ -7689,6 +7689,9 @@ EXTRA_DET.append(('UX-rest 30 dec: route-uitslag, tikvenster, klaringsknop, sond
 
 async def d_heli(a):  # #201 (Christian 30 dec: 'beweegt realistisch', geen Hover-knop). Klassen: (1) stick = snelheid, geleidelijk, los = houdt vaart, terug = tot precies stilhangen; (2) stilhangend draaien om de as, in vaart een bocht die eerst doorschuift;
     # (3) hendel = hoogte, blijft staan, midden houdt hoogte vast, loopt uit; (4) grond: pijl tilt hem niet op, hendel wel, landen zet alles stil; (5) kantelen en toetsen doen hetzelfde als de knoppen; (6) hendel niet over andere knoppen en groot genoeg; (7) andere toestellen merken er niets van.
+    # (8) tot Christians akkoord alleen met ?heli=stick; zonder vliegt hij als voorheen
+    await a.hit('#modal [data-ac=heli]'); await a.pg.wait_for_function("()=>window.__vfr.MODE==='fly'&&!/wordt gemaakt/.test(window.__vfr.NOTICE)", timeout=90000); await a.settle(); await a.frames(3); ok(not await a.visible('#coll'), 'hendel ook zonder ?heli=stick')
+    u = a.pg.url.split('#')[0]; await a.pg.goto(u + ('&' if '?' in u else '?') + 'heli=stick'); await a.wait(1800); await a.frames(3)
     await a.hit('#modal [data-ac=heli]'); await a.pg.wait_for_function("()=>window.__vfr.MODE==='fly'&&!/wordt gemaakt/.test(window.__vfr.NOTICE)", timeout=90000); await a.settle(); await a.frames(3)
     await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.NOTICE='';v.PAUSED=false;v.RELAX||v.setRelax(true);v.setTempo(0)}")
     VL = """([toets,sec,nul])=>{const v=window.__vfr,P=v.PLANE;if(nul)Object.assign(P,nul);for(const k in v.keys)v.keys[k]=false;for(const t of toets)v.keys[t]=true;const r=[];for(let i=0;i<sec*30;i++){v.sim(1/30);if(i%15===14)r.push([P.u,P.hdg,P.trk,P.alt,P.x,P.n,P.bank,P.pitch])}for(const t of toets)v.keys[t]=false;return r}"""
