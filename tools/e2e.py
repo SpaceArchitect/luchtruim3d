@@ -5775,6 +5775,14 @@ async def d_melding_net(a):  # 30 dec (Christian, Malden: 'dit ziet er lelijk ui
     ok(r['n'] >= 30, f"te weinig meldingen: {r['n']}"); ok(not r['uit'], f"melding rommelig ({len(r['uit'])}x): {r['uit'][:6]}")
 EXTRA_DET.append(('elke melding netjes: niets over elkaar, bron één keer', d_melding_net))
 
+async def d_plek_leesbaar(a):  # #186: op de telefoon stond er '2 km O van …': je las niet waar je was, terwijl er 70 tot 90 px vrij was. Oorzaak: een maximale breedte uit de tijd dat de regel naast de hele knoppenrij stond. Klasse: bij gewone plekken staat de plaatsnaam er staand helemaal, en de regel raakt geen knop.
+    await a.fly('motor'); uit = []
+    for lo, la in ((5.87, 51.75), (5.66, 51.80), (5.18, 52.10), (4.62, 51.95), (6.05, 52.30), (5.30, 51.60)):
+        r = await a.ev("""([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.SIM_HOLD=true;v.PAUSED=true;Object.assign(v.PLANE,{x,n,alt:1000,hdg:290});v.NOTICE='';v.hudTick();const L=document.getElementById('loc'),q=L.getBoundingClientRect(),raak=[...document.querySelectorAll('#ctrl button,#tChip')].filter(e=>e.offsetWidth).filter(e=>{const b=e.getBoundingClientRect();return q.right>b.left&&q.left<b.right&&q.bottom>b.top&&q.top<b.bottom}).map(e=>e.id||e.dataset.k);return {t:L.innerText,kort:L.scrollWidth-L.clientWidth,raak}}""", [lo, la])
+        if r['raak'] or (a.form in ('p7', 'se') and r['kort'] > 1): uit.append(r)
+    ok(not any(u['raak'] for u in uit), f'statusregel ligt over een knop: {uit}'); ok(len(uit) <= 1, f'plek afgekapt ({len(uit)} van 6): {uit}')  # één heel lange naam mag
+EXTRA_DET.append(('je plek staat er helemaal (#186)', d_plek_leesbaar))
+
 async def d_melding_open(a):  # 30 dec (testpoort p7l): met de uitleg open paste een CTR-melding liggend 7 px niet, de knop Klaring viel eraf. Klasse: bij elke Nederlandse CTR, uitleg open en met de bredere letters van GitHub, past alles en ligt het boekje niet over de tekst.
     await a.fly('motor'); await a.ev("(px)=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#banner *{letter-spacing:'+px+'}'}))", '0' if os.environ.get('CI') else '.35px')
     ids = await a.ev("()=>{const v=window.__vfr;v.GOAL=null;v.MISSION=null;v.TASK='';v.TIMEMODE='wkday';v.applyTime();return v.LAYERS.filter(f=>f.layer==='CTR'&&/^EH/.test(f.ident)&&f.active!==false).map(f=>f.ident)}"); uit = []; n = 0
