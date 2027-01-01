@@ -6967,6 +6967,16 @@ async def d_kerken(a):  # #107 (1 jan): kerken uit OpenStreetMap. Klassen: (1) g
     ok(r['gpu1'] == r['gpu0'], f"nieuw GPU-werk tijdens het vliegen: {r['gpu0']} -> {r['gpu1']}")
 EXTRA_DET.append(('kerken op hun plek (#107)', d_kerken))
 
+async def d_vlieg_link(a):  # 1 jan (Christian: 'ik zie geen previewlink'): ?vlieg=lon,lat,uur,koers start meteen op die plek. Klassen: (1) verkeerde plek of tijd; (2) onzin in het adres breekt de start; (3) nog een missie of keuzescherm ervoor.
+    b = a.pg.url.split('#')[0]; kl = '()=>window.__vfr&&!window.__vfr.GATE.on&&window.__vfr.MODE==="fly"'
+    await a.pg.goto(b + '&vlieg=4.25,51.965,22,330'); await a.pg.wait_for_function(kl, timeout=90000)
+    r = await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(4.25,51.965);window.__hemel.S.vast=null;return [Math.hypot(v.PLANE.x-x,v.PLANE.n-n),v.PLANE.hdg,v.CUSTOM.min,v.PAUSED,v.GOAL===null,getComputedStyle(document.getElementById('modal')).display]}")
+    ok(r[0] < .1 and r[1:] == [330, 1320, True, True, 'none'], f'vlieglink: {r}')
+    await a.pg.wait_for_function('()=>window.__hemel.S.nacht', timeout=20000); await a.shot('vlieg_link_nacht')
+    await a.pg.goto(b + '&vlieg=99,abc'); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=90000); await a.wait(900)
+    ok(await a.v('v.MODE') != 'fly' and await a.visible('#modal [data-ac=map]'), 'onzin in de vlieglink slaat het keuzescherm over'); await a.no_errs('vlieglink')
+EXTRA_DET.append(('link naar een vlucht vanaf een plek', d_vlieg_link))
+
 async def d_feedback_form(a):  # #36 (route A): formulier in de app en de ontvanger. Klassen: (1) e-mail, telefoon of IP komt in het openbare issue; (2) tekst van een bezoeker breekt uit het codeblok (@-melding, link, opdracht); (3) robots en te veel meldingen; (4) je tekst is weg na een fout of een misklik; (5) sneltoetsen of doorvliegen achter het formulier; (6) zonder adres van de ontvanger verandert er iets aan de app.
     p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:160]))
     try:
