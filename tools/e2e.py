@@ -2745,7 +2745,8 @@ async def d_tmz_glider_free(a):  # Christian 5 dec ('overprikkeld', zweef bij Sc
 
 async def d_hatch_fade(a):  # Christian 5 dec: arcering (Schiphol TMA klasse A, P/R/D, vloeren) van dichtbij lelijk en onrustig. Klasse: elk gearceerd
     # luchtruimmateriaal vervaagt per pixel met de afstand (hatchMat); een nieuw gearceerd materiaal zonder fade faalt hier.
-    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    # Sinds 1 jan 2027 (#206) staat arcering alleen nog in ?palet=oud; d_palet bewaakt dat de gewone kleuren er geen hebben.
+    await a.pg.goto(a.pg.url.split('#')[0] + '&palet=oud'); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000); await a.frames(3)
     r = await a.ev("()=>{const v=window.__vfr;let n=0,bad=[];for(const f of v.LAYERS)for(const o of f.meshes||[])if(o.material&&o.material.map){n++;if(!o.material.userData.hatchFade)bad.push(f.ident)};return {n,bad:bad.slice(0,5)}}")
     ok(r['n'] > 10, f'te weinig gearceerde volumes gevonden: {r["n"]}')
     ok(not r['bad'], f'gearceerd materiaal zonder afstandsvervaging: {r["bad"]}')
@@ -5852,19 +5853,25 @@ async def d_twee_regels(a):  # #214 (Christian 30 dec: 'deze manier van weergeve
     finally: await p.close()
 EXTRA_DET.append(('korte melding: hooguit twee regels, geen kopjes (#214)', d_twee_regels))
 
-async def d_palet(a):  # #206/#204 (Christian 30 dec: kleuren van gebieden botsen sinds het stoplicht), proef ?palet=a of b. Klassen: (1) een gebied heeft een kleur die iets anders betekent (zweefveld = 'vrij'-groen); (2) model en ULV hebben NOTAM-oranje (alleen b); (3) P en R zijn niet rood of verliezen hun woord; (4) zonder parameter verandert er iets.
-    js = """()=>{const v=window.__vfr,K={};for(const f of v.LAYERS)if(/^EH/.test(f.ident||''))(K[f.layer+(f.cls||'')]=K[f.layer+(f.cls||'')]||new Set()).add(String(f.color).toLowerCase());const H=new Set(v.HG.map(h=>'#'+new v.THREE.Color(v.HGT?v.HGT[h.typ].c:h.g?h.g.color:0).getHexString()));const P=v.LAYERS.find(f=>f.layer==='P'&&f.label),R=v.LAYERS.find(f=>f.layer==='R'&&f.label);v.applyTime();return {k:Object.fromEntries(Object.entries(K).map(([a,b])=>[a,[...b]])),p:P.label.el?P.label.el.innerText:'',r:R.label.el?R.label.el.innerText:'',band:(P.bands||[]).length,hatch:P.hatch}}"""
-    oud = await a.ev(js); ok(oud['band'] == 0 and oud['hatch'], f'zonder parameter is er iets veranderd: {oud}')
-    for q in 'ab':
-        p = await a.ctx.new_page()
-        try:
-            await p.goto(a.pg.url.split('#')[0] + '&palet=' + q); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000); r = await p.evaluate(js); k = r['k']
-            ok(k['P'] == ['#b3261e'] and k['R'] == ['#b3261e'] and r['band'] and not r['hatch'], f'palet {q}: P/R niet effen rood met dikke rand: {k["P"]} {k["R"]} {r["band"]}')
-            ok('verboden' in r['p'].lower() and 'beperkt' in r['r'].lower(), f'palet {q}: woord ontbreekt op het label: {r["p"]!r} {r["r"]!r}')
-            fout = [(s, c) for s, c in k.items() if set(c) & ({'#009e73', '#ff9800'} if q == 'b' else {'#009e73'})]; ok(not fout, f'palet {q}: signaalkleur voor een soort gebied: {fout}')
-            ok(all(k[s] == oud['k'][s] for s in ('CTRC', 'CTRD', 'TMAA') if s in k), f'palet {q}: klassekleur veranderd')
-        finally: await p.close()
-EXTRA_DET.append(('paletten: signaalkleur nooit voor een soort gebied (#206)', d_palet))
+async def d_palet(a):  # #206/#204 (Christian 1 jan: 'bijna alles is roze', 'een kleur per categorie', 'arceringen weghalen'). Klassen: (1) een soort gebied heeft een kleur die iets anders betekent (zweefveld = 'vrij'-groen, model = NOTAM-oranje); (2) twee soorten hebben dezelfde of bijna dezelfde kleur, ook voor wie kleuren slecht ziet; (3) P of R is niet rood of verliest zijn woord; (4) er is nog ergens arcering; (5) de legenda noemt een andere kleur dan het volume.
+    r = await a.ev("""()=>{const v=window.__vfr,K={};let map=0;for(const f of v.LAYERS){if(/^EH/.test(f.ident||'')){const s=['TMA','CTA'].includes(f.layer)?'TMA '+f.cls:f.layer;(K[s]=K[s]||new Set()).add(String(f.color).toLowerCase())}for(const o of f.meshes||[])if(o.material&&o.material.map)map++}
+        const P=v.LAYERS.find(f=>f.layer==='P'&&f.label),R=v.LAYERS.find(f=>f.layer==='R'&&f.label);v.applyTime();return {map,hatch:v.LAYERS.filter(f=>f.hatch).length,k:Object.fromEntries(Object.entries(K).map(([a,b])=>[a,[...b]])),p:P.label.el?P.label.el.innerText:'',r:R.label.el?R.label.el.innerText:'',band:(P.bands||[]).length,tekst:[...document.querySelectorAll('body *:not(script):not(style)')].some(e=>[...e.childNodes].some(n=>n.nodeType===3&&/gearceerd|arcering/i.test(n.data)))}}""")
+    k = r['k']; ok(not r['map'] and not r['hatch'], f'nog arcering: {r["map"]} vlakken, {r["hatch"]} gebieden'); ok(k['P'] == ['#b3261e'] and k['R'] == ['#b3261e'] and r['band'], f'P/R niet rood met dikke rand: {k["P"]} {k["R"]} {r["band"]}')
+    ok('verboden' in r['p'].lower() and 'beperkt' in r['r'].lower(), f'woord ontbreekt op het label: {r["p"]!r} {r["r"]!r}')
+    fout = [(s, c) for s, c in k.items() if set(c) & {'#009e73', '#ff9800'}]; ok(not fout, f'signaalkleur voor een soort gebied: {fout}')
+    def lab(h, m):
+        c = [(lambda q: q / 12.92 if q <= .04045 else ((q + .055) / 1.055) ** 2.4)(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)]; c = [max(0, min(1, sum(x * y for x, y in zip(w, c)))) for w in m]
+        X = [sum(x * y for x, y in zip(q, c)) / w for q, w in (((.4124, .3576, .1805), .9505), ((.2126, .7152, .0722), 1), ((.0193, .1192, .9505), 1.089))]; f = [x ** (1 / 3) if x > .008856 else 7.787 * x + 16 / 116 for x in X]; return 116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])
+    oog = {'normaal': ((1, 0, 0), (0, 1, 0), (0, 0, 1)), 'deuteranopie': ((.367322, .860646, -.227968), (.280085, .672501, .047413), (-.01182, .04294, .968881)), 'protanopie': ((.152286, 1.052583, -.204868), (.114503, .786281, .099216), (-.003882, -.048116, 1.051998))}
+    soort = [s for s in ('CTR', 'TMA A', 'TMA D', 'TMA E', 'P', 'D', 'PJA', 'ATZ', 'UAS') if s in k]; dicht = []
+    for s in soort: ok(len(k[s]) == 1, f'{s} heeft meer dan één kleur: {k[s]}')
+    for naam, m in oog.items():
+        for i, s in enumerate(soort):
+            for t in soort[i + 1:]:
+                d = sum((x - y) ** 2 for x, y in zip(lab(k[s][0], m), lab(k[t][0], m))) ** .5
+                if d < (20 if naam == 'normaal' else 10): dicht.append((naam, s, t, round(d)))
+    ok(len(soort) >= 8 and not dicht, f'soorten lijken op elkaar ({len(soort)} soorten): {dicht}'); ok(not r['tekst'], 'de legenda noemt nog arcering')
+EXTRA_DET.append(('elke soort gebied een eigen kleur, zonder arcering (#206)', d_palet))
 
 async def d_melding_open(a):  # 30 dec (testpoort p7l): met de uitleg open paste een CTR-melding liggend 7 px niet, de knop Klaring viel eraf. Klasse: bij elke Nederlandse CTR, uitleg open en met de bredere letters van GitHub, past alles en ligt het boekje niet over de tekst.
     await a.fly('motor'); await a.ev("(px)=>document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#banner *{letter-spacing:'+px+'}'}))", '0' if os.environ.get('CI') else '.35px')

@@ -614,13 +614,15 @@ const GROUPS=[
   {id:'lfa',label:'Militair laagvlieggebied',layers:['LFA'],on:true,color:'#8b8d98'},
 ];
 const groupOf=f=>GROUPS.find(g=>g.layers.includes(f.layer));
-/* #206/#204: drie paletten om naast elkaar te leggen, ?palet=a of ?palet=b (?proef=alles = palet b met de andere drie proeven); zonder parameter blijft alles zoals het was */
-const PALET=/[?&]proef=alles\b/.test(location.search)?'b':new URLSearchParams(location.search).get('palet'),ROOD='#b3261e',LETOP='#ff9800',SPORT='#cc79a7',MIL='#5a5a5a';
-const PAL=PALET==='a'?{E:'#e6dfcb',P:ROOD,R:ROOD,D:LETOP,PJA:LETOP,UAS:LETOP,TRA:LETOP,TSA:LETOP,LFA:LETOP,ATZ:LETOP,GLD:LETOP,CLIMB:LETOP,hgt:0xff9800}:PALET==='b'?{E:'#e6dfcb',P:ROOD,R:ROOD,D:MIL,UAS:MIL,TRA:MIL,TSA:MIL,LFA:MIL,PJA:SPORT,ATZ:SPORT,GLD:SPORT,CLIMB:SPORT,hgt:0xcc79a7}:null;
-if(PAL){CLS.E=PAL.E;for(const k in HGT)HGT[k].c=PAL.hgt;for(const g of GROUPS)if(PAL[g.layers[0]])g.color=PAL[g.layers[0]];document.documentElement.style.setProperty('--hg','#'+PAL.hgt.toString(16));document.documentElement.classList.add('palet');}
+/* #206/#204 (Christian 1 jan: 'een kleur per categorie', 'rood voor verboden gebied: goed idee', 'arceringen weghalen, liever solide, mits doorschijnend'): elke soort gebied één kleur, effen en doorschijnend.
+   De tinten verschillen ook voor wie rood en groen of blauw en paars slecht ziet (kleinste verschil 14, was 5). Blauw = daar hoort een klaring bij; rood alleen voor P en R; geen groen (vrij) en geen oranje (let op, NOTAM) voor een soort gebied. ?palet=oud = de kleuren van vóór januari 2027, om te vergelijken. */
+const ROOD='#b3261e',MIL='#969340',SPORT='#7f2dd2';
+const PAL=new URLSearchParams(location.search).get('palet')==='oud'?null:{CTR:'#0072b2',P:ROOD,R:ROOD,D:MIL,TRA:MIL,TSA:MIL,LFA:MIL,PJA:'#ac3973',UAS:'#2e3238',ATZ:SPORT,GLD:SPORT,CLIMB:SPORT,hgt:0x7f2dd2};
+if(PAL){Object.assign(CLS,{A:'#18228b',B:'#18228b',C:'#56b4e9',D:'#56b4e9',E:'#d9c27a'});for(const k in HGT)HGT[k].c=PAL.hgt;for(const g of GROUPS){if(PAL[g.layers[0]]){g.color=PAL[g.layers[0]];if(g.id==='ctr')delete g.colorBy;}g.label=g.label.replace(' · gearceerd','');}
+ GROUPS.find(g=>g.id==='prd').label='Verboden / beperkt (P, R) rood · gevaarlijk (D) olijf';document.documentElement.style.setProperty('--hg','#'+PAL.hgt.toString(16));document.documentElement.classList.add('palet');}
 const klasOf=f=>{const k=f.cls||(PAL&&(f.layer==='P'?'verboden':f.layer==='R'?'beperkt':''));return k?'· '+k+' · ':'';};
 const colorOf=f=>{const g=groupOf(f);if(PAL&&PAL[f.layer])return PAL[f.layer];return g.colorBy==='cls'?(CLS[f.cls]||'#888'):g.color;};
-const WEIGHT=f=>(f.cls==='E'?0.35:f.cls==='A'?0.5:(f.hatch?2.4:1))*(f.aupNo?.5:1);/* #13: niet gepland volgens EAUP/EUUP = half zo fel, nooit weg */// heel NL 26 nov: klasse A (Schiphol TMA 1, Amsterdam CTA's) met arcering ×2,4 maakte het hele landschap rond Schiphol donker; arcering + label 'A' blijven het tweede kanaal
+const WEIGHT=f=>(f.cls==='E'?0.35:f.cls==='A'?0.5:(f.hatch?2.4:PAL&&(f.layer==='P'||f.layer==='R')?2:PAL&&f.layer==='CTR'?1.5:PAL&&PAL[f.layer]===SPORT&&f.size>40?.55:1))*(f.aupNo?.5:1);/* #13: niet gepland volgens EAUP/EUUP = half zo fel, nooit weg */// heel NL 26 nov: klasse A (Schiphol TMA 1, Amsterdam CTA's) met arcering ×2,4 maakte het hele landschap rond Schiphol donker; arcering + label 'A' blijven het tweede kanaal
 const HATCH=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,64,64);g.strokeStyle='#555';g.lineWidth=7;for(let k=-64;k<128;k+=16){g.beginPath();g.moveTo(k,0);g.lineTo(k+64,64);g.stroke();}const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(1.5,1.5);tx.anisotropy=8;return tx;})();
 const PRIO={CTR:1,TMA:2,CTA:2,ATZ:3,P:3,R:3,D:3,TRA:4,TSA:4,PJA:4,UAS:4,GLD:5,CLIMB:5,RMZ:6,TMZ:6,LFA:7};
 
@@ -747,7 +749,7 @@ if(abN>0.0){float y=dot(vAC.rgb,vec3(0.2126,0.7152,0.0722));vAC.rgb=min(vAC.rgb*
     sh.fragmentShader='#define FD_AB\nvarying vec4 vAC;varying float vDG;\n'+sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vAC;');};m.customProgramCacheKey=()=>'ab-'+key;return m;}
 function airBatch(){if(AB.off)return;for(const o of AB.out)o.geometry.dispose();AB.out=[];AB.objs=airGroup.children.filter(o=>o.material&&o.material.visible!==false).sort((a,b)=>a.renderOrder-b.renderOrder);
   const n=AB.objs.length,H=Math.max(1,Math.ceil(n/AB.W));if(AB.tex)AB.tex.dispose();AB.data=new Float32Array(AB.W*H*4);AB.tex=new THREE.DataTexture(AB.data,AB.W,H,THREE.RGBAFormat,THREE.FloatType);AB.tex.needsUpdate=true;AB.u.abT.value=AB.tex;
-  AB.dg=AB.objs.map(o=>!!(o.userData.f&&DANGER.has(o.userData.f.layer)));const B={};AB.objs.forEach((o,i)=>{const c=o.material.color;AB.data.set([c.r,c.g,c.b,0],i*4);o.layers.set(1);const k=o.isMesh?(o.userData.floor?'vloer':o.material.map?'arceer':'wand'):o.material.isLineDashedMaterial?'streep':'rand';(B[k]=B[k]||[]).push([o,i]);});
+  AB.dg=AB.objs.map(o=>!!(o.userData.f&&DANGER.has(o.userData.f.layer)));const B={};AB.objs.forEach((o,i)=>{const c=o.material.color;AB.data.set([c.r,c.g,c.b,0],i*4);o.layers.set(1);const k=o.isMesh?(o.userData.floor&&o.material.map?'vloer':o.material.map?'arceer':'wand'):o.material.isLineDashedMaterial?'streep':'rand';(B[k]=B[k]||[]).push([o,i]);});
   for(const o of airGroup.children)o.layers.set(1);
   let ord=0;for(const k of ['wand','arceer','vloer','rand','streep']){const L=B[k];if(!L)continue;const att={position:3,...(k==='arceer'||k==='vloer'?{uv:2}:{}),...(k==='streep'?{lineDistance:1}:{})};
     const cnt=L.reduce((t,[o])=>t+(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count),0),g=new THREE.BufferGeometry(),V=new Float32Array(cnt);
@@ -787,7 +789,7 @@ function build(){
       const mat=distFade(f.group.outline?new THREE.LineDashedMaterial({color:col,dashSize:.6,gapSize:.5,transparent:true,opacity:.8,depthWrite:false}):new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.55,depthWrite:false}));
       const e=new THREE.LineSegments(eg,mat);e.renderOrder=1000+f.order+LAYERS.indexOf(f)*1e-3;if(f.group.outline)e.computeLineDistances();airGroup.add(e);f.edges.push(e);
       if(f.lo>0&&!f.group.outline){const fg=new THREE.ShapeGeometry(shape);fg.rotateX(-Math.PI/2);fg.translate(0,f.lo*FT+.0005,0);
-        const fm=new THREE.Mesh(fg,hatchMat({color:col,map:FLOORHATCH,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}));fm.renderOrder=f.order+.5;fm.userData.floor=true;airGroup.add(fm);f.meshes.push(fm);
+        const fm=new THREE.Mesh(fg,(PAL?o=>distFade(new THREE.MeshBasicMaterial(o)):hatchMat)({color:col,map:PAL?null:FLOORHATCH,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}));fm.renderOrder=f.order+.5;fm.userData.floor=true;airGroup.add(fm);f.meshes.push(fm);
         const fl0=r.map(([x,n])=>new THREE.Vector3(x,f.lo*FT,-n)),fl=[];fl0.forEach((p,i)=>{fl.push(p,fl0[(i+1)%fl0.length]);});const ll=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fl),distFade(new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.95,depthWrite:false})));ll.renderOrder=1001+f.order;ll.userData.floor=true;airGroup.add(ll);f.edges.push(ll);}
     }
   }
@@ -919,7 +921,7 @@ function update(){try{if(HGSEL){const Q=selHg?[selHg]:MELD_H,G=HGSEL.parent;whil
   for(const f of LAYERS){if(f.hidden)continue;
     const on=(vis[f.group.id]||!!f.forceShow)&&!farAway(f);const dim=aboveBand(f);
     const hl=selected===f||f.ident===MELD_F/* 28 dec (Christian): het gebied waar de waarschuwing over gaat was bijna onzichtbaar */||(!!FOCUS&&FOCUS.has(f));/* #127 (9 dec): oplichten werd ×klassegewicht (E ×0,35) en ×0 als inactief → TMA Nieuw Milligen/TSA lichtten niet op. Opgelicht = altijd zichtbaar, gewicht ≥ 1 */
-    for(const m of f.meshes){m.visible=on;if(m.material.visible!==false){m.material.opacity=hl&&!m.userData.floor&&!f.camInside?.4*Math.max(1,WEIGHT(f)):(m.userData.floor?(HC?.08:(typeof MODE!=='undefined'&&MODE==='fly')?.12:(dim?.12:.3)):(dim?.04:.1))*WEIGHT(f)*(f.camInside&&!m.userData.floor?0:1)*(f.active===false&&!f.viaRmz?0:1);}}
+    for(const m of f.meshes){m.visible=on;if(m.material.visible!==false){m.material.opacity=hl&&!m.userData.floor&&!f.camInside?.4*Math.max(1,WEIGHT(f)):(m.userData.floor?(PAL?.5:1)*(HC?.08:(typeof MODE!=='undefined'&&MODE==='fly')?.12:(dim?.12:.3)):(dim?.04:.1))*WEIGHT(f)*(f.camInside&&!m.userData.floor?0:1)*(f.active===false&&!f.viaRmz?0:1);}}
     for(const b of f.bands||[]){b.visible=on;b.material.opacity=aboveBand(f)?.08:f.active===false&&!f.viaRmz?.15:(dim?.25:.7)*(f.aupNo?.5:1);}
     for(const e of f.edges){e.visible=on;e.material.opacity=hl&&!e.userData.floor?1:aboveBand(f)?.1:f.active===false&&!f.viaRmz?.18:e.userData.floor?(dim?.3:.95):(dim?.15:.55)*(WEIGHT(f)<1?.6:1);}
   }
@@ -934,7 +936,7 @@ for(const g of GROUPS){const row=document.createElement('div');row.className='ro
   row.querySelector('input').onchange=e=>{vis[g.id]=e.target.checked;update();};
   if(g.id==='tma'){const leg=document.createElement('div');leg.className='clsleg';
     const sq=k=>`<span class="sw" style="background:${CLS[k]}"></span>`;
-    leg.innerHTML=`<div class="note" style="margin:2px 0 4px">Kleur van CTR en TMA = luchtruimklasse:</div>
+    leg.innerHTML=`<div class="note" style="margin:2px 0 4px">${PAL?'Kleur van TMA en CTA':'Kleur van CTR en TMA'} = luchtruimklasse:</div>
     <div class="row">${sq('A')}<span><b>A</b> – VFR niet toegestaan</span></div>
     <div class="row">${sq('B')}${sq('C')}${sq('D')}<span><b>B C D</b> – klaring nodig</span></div>
     <div class="row">${sq('E')}<span><b>E</b> – geen klaring nodig voor VFR</span></div>`;tg.appendChild(leg);}
