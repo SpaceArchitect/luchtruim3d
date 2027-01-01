@@ -5786,6 +5786,16 @@ async def d_plek_leesbaar(a):  # #186: op de telefoon stond er '2 km O van …':
     ok(not any(u['raak'] for u in uit), f'statusregel ligt over een knop: {uit}'); ok(len(uit) <= 1, f'plek afgekapt ({len(uit)} van 6): {uit}')  # één heel lange naam mag
 EXTRA_DET.append(('je plek staat er helemaal (#186)', d_plek_leesbaar))
 
+async def d_speld_vrij(a):  # 1 jan (nakijken #186): in het beginbeeld lag de ▼ van de sonde op de bovengrens van CTR Eindhoven ('grond – ▼00 ft'). Oorzaak: sinds #61 telt de sonde niet mee bij het plaatsen, zodat hij geen naam wegduwt. Klasse: waar je ook tikt, de ▼ bedekt geen naam als er plek naast is, en er verdwijnt geen naam door.
+    await a.hit('#modal [data-ac=map]'); await a.frames(6); uit = []
+    for lo, la in ((5.3745, 51.4501), (4.76, 52.31), (5.87, 51.96), (5.71, 51.65), (4.44, 51.96)):
+        r = await a.ev("""async([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x,60,-n+70);v.controls.update();v.PROBE.x=x;v.PROBE.n=n;v.showProbe();for(let i=0;i<6;i++)await new Promise(q=>requestAnimationFrame(q));
+          const P=v.labels.find(l=>l.isPin),b=l=>l.el.getBoundingClientRect(),p=b(P);return {speld:P.show,weg:v.labels.filter(l=>l.show&&!l.isPin&&l.tickFt===undefined).filter(l=>{const q=b(l);return q.left<p.right-1&&q.right>p.left+1&&q.top<p.bottom-1&&q.bottom>p.top+1}).map(l=>l.el.textContent)}}""", [lo, la])
+        ok(r['speld'], f'de sonde staat niet in beeld bij {lo}, {la}')
+        if r['weg']: uit.append(r['weg'])
+    ok(len(uit) <= 1, f'▼ ligt op een naam ({len(uit)} van 5 plekken): {uit}')
+EXTRA_DET.append(('de sonde bedekt geen naam', d_speld_vrij))
+
 async def d_diepte_lin(a):  # #198 (c): proef ?diepte=lin, zonder logaritmische diepte (die laat de telefoon verborgen pixels toch uitrekenen). Klasse: iets verdwijnt achter de grond of knippert omdat de diepte te grof is. Zelfde uitzicht, laag en hoog, en hooguit 0,5% van de pixels anders.
     import base64
     async def beelden(q):
