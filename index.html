@@ -702,7 +702,9 @@ let TOUR_F=null,WJ_STOP=false;/* #24: bezig met één gewijzigd gebied */const B
 let BAND=Infinity;/* #56 hoogteband (Boyd 4 dec): 'ik vlieg tot …'; volumes die helemaal boven BAND beginnen worden vaag, zonder label */
 try{const b=+localStorage.getItem('l3d_band');if(b>0)BAND=b;}catch(_){}
 let FOCUS=null;/* briefingvlucht: alleen de gebieden van de stop vol, de rest gedimd en zonder label */
-const aboveBand=f=>FOCUS?!FOCUS.has(f):f.lo>=BAND&&!f.forceShow&&selected!==f&&!(typeof MODE!=='undefined'&&MODE==='fly'&&typeof PLANE!=='undefined'&&PLANE.alt+1000>=f.lo);/* vlieg je toch hoger: wat binnen 1000 ft boven je begint, telt weer volledig (gevaren gaan voor) */
+/* #81 proef: ?kaart=laag|dichtbij|beide */const KV=new URLSearchParams(location.search).get('kaart')||'',K_LAAG=/laag|beide/.test(KV)?5500:Infinity,K_KM=/dichtbij|beide/.test(KV)?30:Infinity;
+const rustig=f=>{if(typeof MODE==='undefined'||MODE==='fly'||selected===f||f.forceShow)return false;if(f.lo>=K_LAAG)return true;if(K_KM===Infinity)return false;if(!f.bb)farAway(f,1);const t=controls.target;return Math.hypot(Math.max(f.bb[0]-t.x,0,t.x-f.bb[2]),Math.max(f.bb[1]+t.z,0,-t.z-f.bb[3]))>K_KM;};
+const aboveBand=f=>FOCUS?!FOCUS.has(f):rustig(f)||f.lo>=BAND&&!f.forceShow&&selected!==f&&!(typeof MODE!=='undefined'&&MODE==='fly'&&typeof PLANE!=='undefined'&&PLANE.alt+1000>=f.lo);/* vlieg je toch hoger: wat binnen 1000 ft boven je begint, telt weer volledig (gevaren gaan voor) */
 let MELD_F='',MELD_H=[],selected=null,selHg=null;/* #140: het aangetikte volume, of het aangetikte ENR 5.5-terrein */
 const vis=Object.fromEntries(GROUPS.map(g=>[g.id,g.on]));
 
@@ -905,9 +907,9 @@ function placeLabels(){lmMinSize();
 
 // ---------- update ----------
 /* heel NL 26 nov: in vliegmodus geen volumes tekenen die > 80 km van het toestel liggen (tekenkosten; je ziet ze toch niet). bbox per volume, eenmalig */
-function farAway(f){if(typeof MODE==='undefined'||MODE!=='fly'||typeof PLANE==='undefined')return false;if(!f.bb){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const r of f.rings)for(const [x,n] of r){a=Math.min(a,x);b=Math.min(b,n);c=Math.max(c,x);d=Math.max(d,n);}f.bb=[a,b,c,d];}
+function farAway(f,k){if(!k&&(typeof MODE==='undefined'||MODE!=='fly'||typeof PLANE==='undefined'))return false;if(!f.bb){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const r of f.rings)for(const [x,n] of r){a=Math.min(a,x);b=Math.min(b,n);c=Math.max(c,x);d=Math.max(d,n);}f.bb=[a,b,c,d];}if(k)return false;
   const dx=Math.max(f.bb[0]-PLANE.x,0,PLANE.x-f.bb[2]),dn=Math.max(f.bb[1]-PLANE.n,0,PLANE.n-f.bb[3]);return Math.hypot(dx,dn)>80;}
-let FAR_AT=null;function farTick(){if(MODE!=='fly')return;if(!FAR_AT||Math.hypot(PLANE.x-FAR_AT[0],PLANE.n-FAR_AT[1])>5){FAR_AT=[PLANE.x,PLANE.n];update();}}
+let FAR_AT=null,RUST_AT=null;function farTick(){if(MODE!=='fly'){if(K_KM<Infinity){const t=controls.target;if(!RUST_AT||Math.hypot(t.x-RUST_AT[0],t.z-RUST_AT[1])>3){RUST_AT=[t.x,t.z];update();}}return;}if(!FAR_AT||Math.hypot(PLANE.x-FAR_AT[0],PLANE.n-FAR_AT[1])>5){FAR_AT=[PLANE.x,PLANE.n];update();}}
 /* #198: 'staat het infovak open?' als klasse op body. Eerst vroeg de opmaak dat zelf, met body:has(#info[style*=block]); elk label dat verschoof liet de browser toen de hele pagina (±2.500 elementen) opnieuw doorrekenen */
 new MutationObserver(()=>document.body.classList.toggle('sondeopen',document.getElementById('info').style.display==='block')).observe(document.getElementById('info'),{attributes:true,attributeFilter:['style']});
 let HGSEL=null,MELD_K='';
