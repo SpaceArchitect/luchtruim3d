@@ -6980,7 +6980,7 @@ EXTRA_DET.append(('link naar een vlucht vanaf een plek', d_vlieg_link))
 async def d_percelen(a):  # #100 (1 jan, proef ?percelen=1): echte percelen per kaartblad. Klassen: (1) gespiegeld of verschoven blad; (2) alles tegelijk tekenen of wachten (hapering); (3) een blad dat er niet is geeft een fout of een gat;
     # (4) nieuwe GPU-objecten bij elk blad; (5) zonder schakelaar wordt er niets opgehaald.
     ok(await a.ev('()=>window.__vfr.PERC===null&&!performance.getEntriesByType("resource").some(e=>e.name.includes("percelen/"))'), 'percelen geladen zonder schakelaar')
-    await a.pg.goto(a.pg.url.split('#')[0] + '&percelen=1&vlieg=6.05,52.2,12,20'); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on&&window.__vfr.MODE==="fly"', timeout=90000)
+    await a.pg.goto(a.pg.url.split('#')[0] + '&percelen=6.05,52.2,12,20'); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on&&window.__vfr.MODE==="fly"', timeout=90000)
     r = await a.ev("""async()=>{const v=window.__vfr,{PC}=v.PERC,G=await import('app/geo'),uit={fout:[],n:0,max:0},beeld=()=>new Promise(q=>requestAnimationFrame(q)),rust=async()=>{for(let i=0;i<400&&!(v.PERC.klaar()&&PC.slot.every(s=>s));i++)await beeld()};v.SIM_HOLD=true;v.PAUSED=true;await rust();
       const wil=(await (await fetch('data/percelen/bladen.txt')).text()).trim().split(/\\s+/),cv=document.createElement('canvas');cv.width=cv.height=1024;const cx=cv.getContext('2d',{willReadFrequently:true});
       const toets=async()=>{for(const s of PC.slot){if(!wil.includes(s))continue;const [i,j]=s.split('_').map(Number),im=new Image();im.src='data/percelen/'+s+'.png';await im.decode();cx.clearRect(0,0,1024,1024);cx.drawImage(im,0,0);const D=cx.getImageData(0,0,1024,1024).data;
