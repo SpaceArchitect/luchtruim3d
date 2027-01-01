@@ -387,7 +387,7 @@
 "app/hemel":"./js/hemel.js?v=05aa08a9","app/scherpte":"./js/scherpte.js?v=a212161d",
 "app/tijd":"./js/tijd.js?v=e88c4569",
 "app/aip":"./js/aip.js?v=ad926895",
-"app/missies":"./js/missies.js?v=93172e86",
+"app/missies":"./js/missies.js?v=93172e86","app/vondst":"./js/vondst.js?v=c901eebd","app/missielijst":"./js/missielijst.js?v=f02506c3",
 "app/notamvorm":"./js/notamvorm.js?v=f5cb3066",
 "app/notam":"./js/notam.js?v=2be54e64",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
@@ -546,7 +546,7 @@ if(!matchMedia('(pointer:coarse)').matches)zetMuis(true);/* #175: op een laptop 
 import {AC,KIST,SCHERM,zonderMotor,alleenDag,zetKist,TEMPOS,WIND,zetWind,windAt,windKt,grondkoers,stuurStap,neusStap,hoogteStap,plaatsStap,driftStep,BAL_TAU,balLag,balloonStep,keerRuimte} from 'app/vlucht';
 import {TREE_LOD} from 'app/grondglsl';
 import {mergeStatic,flattenGroup,vcGeo,OB_VORM,LM,LM_EDGE,bridgeGroup,brugSoort,lineDist2} from 'app/vormen';
-import {maakToestellen,maakSombrero} from 'app/toestellen';
+import {maakToestellen} from 'app/toestellen';
 import {CV,zetBolling,TERR,laadRelief,LMU,TU,terrM0,TERR_MATS,terr} from 'app/relief';
 import {FOREST,LCM,FU,FAR3,FAR4,maskAdd,terrTree,maakBos} from 'app/bos';
 import {maakGrond} from 'app/grond';
@@ -571,6 +571,8 @@ import {maakVoortgang} from 'app/voortgang';
 import {maakBewaar} from 'app/bewaar';
 import {maakGenerator} from 'app/generator';
 import {maakEersteVlucht} from 'app/eerstevlucht';
+import {maakMissielijst} from 'app/missielijst';
+import {maakVondsten} from 'app/vondst';
 zetKlok(appTijd);/* alle modules rekenen met de gekozen tijd */
 /* #153 (idee Christian 22 dec): bolling van de aarde, alleen vliegend; standaard aan (Christian 22 dec). Alles wat getekend wordt zakt met d²/14669 km (straal incl. refractie, zelfde als de
    3,83·√h-regel van de labels) × de hoogteschaal: grond, objecten, luchtruim én labels buigen samen, dus er ontstaat een echte horizon en wat erachter ligt zakt weg. Eén ingreep in het gedeelde
@@ -1313,81 +1315,6 @@ addEventListener('keydown',e=>{const t=e.target.tagName;if(t==='INPUT'||t==='SEL
   if(k==='+'||k==='='){userTempo(TI+1);return;} if(k==='-'||k==='_'){userTempo(TI-1);return;}
   if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){if(k0.startsWith('arrow'))e.preventDefault();if(!e.repeat)stuurVerder(k,e);}keys[k]=true;});
 addEventListener('keyup',e=>{const k0=e.key.toLowerCase();keys[k0]=false;if(KMAP[k0])keys[KMAP[k0]]=false;});
-/* Easter egg (Boyd 8 dec): 'oreo' typen, of 5× snel tikken op de makersregel (⚙ › Over), en het Token Monster vliegt over met een reclamesleep van koekjes,
-   draait een looping en snoept de laatste op. Puur DOM/SVG, pas gebouwd bij de trigger en daarna weer weg: geen invloed op het luchtruim, de 3D-scène of de fps. Geen knop. */
-(function(){let buf='',taps=[],busy=null;const T=11000,L0=3300,L1=5900,R=72,P0=[672,76],TAIL=[-76,-2],MOUTH=[-6,-34],CK0=[40,94];
-  function egg(){if(busy)return busy;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(!$('eggCss')){const s=document.createElement('style');s.id='eggCss';s.textContent=
-      '#egg{position:fixed;left:0;top:22vh;transform:translateX(-100%);width:clamp(420px,62vw,760px);z-index:250;pointer-events:none;animation:eggFly 11s linear forwards}'+
-      '#egg svg{display:block;width:100%;height:auto;overflow:visible;animation:eggBob 1.6s ease-in-out infinite}'+
-      '#egg .ck{animation:eggCk 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}#egg .pr{animation:eggPr .12s linear infinite;transform-box:fill-box;transform-origin:50% 50%}'+
-      '#egg .wb{animation:eggWb .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}#egg .bl{animation:eggBl 2.7s linear infinite;transform-box:fill-box;transform-origin:50% 50%}'+
-      '#egg .bb{opacity:0;animation:eggBb 11s linear forwards}'+
-      '@keyframes eggFly{from{opacity:1}to{opacity:1}}@keyframes eggBob{50%{transform:translateY(7px)}}'+
-      '@keyframes eggCk{0%,100%{transform:rotate(-9deg)}50%{transform:translateY(4px) rotate(9deg)}}@keyframes eggPr{50%{transform:scaleY(.15)}}'+
-      '@keyframes eggWb{from{transform:rotate(-5deg) translateY(-2px)}to{transform:rotate(4deg) translateY(3px)}}@keyframes eggBl{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}}'+
-      '@keyframes eggBb{0%,55%{opacity:0}57%,72%{opacity:1}75%,100%{opacity:0}}'+
-      '#egg.still{left:50%;transform:translateX(-50%);animation:eggStill 5s linear forwards}@keyframes eggStill{0%,90%{opacity:1}to{opacity:0}}#egg.still *{animation:none!important}#egg.still .bb{opacity:1}';
-      document.head.appendChild(s);}
-    const ck=(x,i)=>`<g id="eggCk${i}"><g class="ck" style="animation-delay:${-i*.13}s"><line x1="${x}" y1="70" x2="${x}" y2="78" stroke="#7a6a5a" stroke-width="1.5"/>`+
-      `<circle cx="${x}" cy="102" r="20" fill="#1f1510"/><circle cx="${x}" cy="98" r="20" fill="#f6f1e7"/>`+
-      `<circle cx="${x}" cy="94" r="20" fill="#2e211a"/><circle cx="${x}" cy="94" r="14" fill="none" stroke="#4d3a2d" stroke-width="2" stroke-dasharray="3 3"/>`+
-      `<circle cx="${x}" cy="94" r="5" fill="none" stroke="#4d3a2d" stroke-width="2"/></g></g>`;
-    let cks='';for(let i=0;i<9;i++)cks+=ck(40+i*55,i);
-    let fur='';for(let i=0;i<36;i++){const a=i/36*2*Math.PI,r=i%2?27:31;fur+=(i?'L':'M')+(r*Math.sin(a)).toFixed(1)+' '+(-r*Math.cos(a)).toFixed(1);}
-    const d=document.createElement('div');d.id='egg';d.setAttribute('role','img');
-    d.setAttribute('aria-label','Het Token Monster vliegt over met een reclamesleep van koekjes, draait een looping en snoept de laatste op. OM NOM NOM, over!');
-    /* Eigen figuur: een blauwe harige munt met horentjes, vliegbril en tanden (geen bestaand personage). Vliegtuig lokaal rond (0,0). */
-    d.innerHTML=`<svg viewBox="0 -150 780 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<path id="eggRope" d="" fill="none" stroke="#7a6a5a" stroke-width="1.8"/>${cks}
-<g id="eggPl" transform="translate(${P0})"><g class="wb">
- <path d="M-20 -26 q -30 2 -50 -10 q 18 16 46 20 z" fill="#D55E00"/>
- <path d="M-76 -2 L-68 -36 L-50 -36 L-40 -6 Z" fill="#D55E00" stroke="#8a3a00" stroke-width="2"/>
- <g transform="translate(-8,-36)">
-  <path d="M-14 -24 l-6 -14 l12 8 z M14 -24 l6 -14 l-12 8 z" fill="#f2e6c8" stroke="#8a7a50" stroke-width="1.2"/>
-  <path d="${fur}Z" fill="#2F7FD8" stroke="#1d4f8c" stroke-width="2" stroke-linejoin="round"/>
-  <circle r="21" fill="none" stroke="#9cc7f5" stroke-width="1.5" stroke-dasharray="2 3"/>
-  <text y="22" text-anchor="middle" font-size="6.5" font-weight="700" fill="#cfe4fb" font-family="system-ui,sans-serif">TOKEN</text>
-  <path d="M-30 -15 Q 0 -20 30 -15 L30 -7 Q 0 -12 -30 -7 Z" fill="#6b4a2b" stroke="#3f2a16" stroke-width="1"/><rect x="24" y="-15" width="5" height="8" fill="none" stroke="#c9a24a" stroke-width="1.5"/>
-  <circle cx="-10" cy="-10" r="10" fill="#d9eefc" fill-opacity=".75" stroke="#b8862b" stroke-width="4"/><circle cx="10" cy="-10" r="10" fill="#d9eefc" fill-opacity=".75" stroke="#b8862b" stroke-width="4"/>
-  <circle cx="-10" cy="-10" r="12" fill="none" stroke="#6b4a2b" stroke-width="1.2"/><circle cx="10" cy="-10" r="12" fill="none" stroke="#6b4a2b" stroke-width="1.2"/><path d="M-1 -12 q 1 -3 2 0" fill="none" stroke="#b8862b" stroke-width="3"/>
-  <g class="bl"><circle cx="-8" cy="-9" r="3.8" fill="#111"/><circle cx="12" cy="-9" r="3.8" fill="#111"/><circle cx="-7" cy="-10.5" r="1.2" fill="#fff"/><circle cx="13" cy="-10.5" r="1.2" fill="#fff"/></g><path d="M-16 -14 q 3 -4 7 -4 M4 -14 q 3 -4 7 -4" fill="none" stroke="#fff" stroke-width="1.8" opacity=".8"/>
-  <path d="M-15 3 q 15 18 30 0 z" fill="#3a0d0d"/><path d="M-12 4 l3 4 l3 -4 l3 4 l3 -4 l3 4 l3 -4 l3 4 l3 -4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
- <path d="M-76 -4 Q -66 -18 -32 -18 L40 -18 Q 72 -16 78 0 Q 72 16 40 18 L-32 18 Q -66 14 -76 -4 Z" fill="#E69F00" stroke="#8a5d00" stroke-width="2"/>
- <path d="M18 -18 L28 -34 L36 -34 L32 -18 Z" fill="#9ad0f0" stroke="#4a8ab0" stroke-width="1.5" opacity=".85"/>
- <path d="M-60 4 L48 0 Q 58 4 48 10 L-54 14 Z" fill="#D55E00" stroke="#8a3a00" stroke-width="2"/>
- <circle cx="78" cy="0" r="6" fill="#444"/><ellipse class="pr" cx="83" cy="0" rx="3" ry="26" fill="#666" opacity=".55"/>
- <line x1="18" y1="16" x2="14" y2="36" stroke="#444" stroke-width="2.5"/><circle cx="14" cy="40" r="7" fill="#222"/><circle cx="14" cy="40" r="3" fill="#888"/>
-</g></g>
-<text id="eggNom" x="0" y="0" text-anchor="middle" font-size="18" font-weight="800" fill="#D55E00" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="system-ui,sans-serif" opacity="0">NOM!</text>
-<g class="bb"><rect x="575" y="-42" width="170" height="30" rx="12" fill="#fff" stroke="#333" stroke-width="1.5"/><path d="M660 -12 l2 10 l8 -10 z" fill="#fff" stroke="#333" stroke-width="1.5"/>
- <rect x="659" y="-14" width="12" height="3" fill="#fff"/><text x="660" y="-22" text-anchor="middle" font-size="14" font-weight="700" fill="#111" font-family="system-ui,sans-serif">OM NOM NOM, over!</text></g>
-</svg>`;
-    if(rm)d.classList.add('still');document.body.appendChild(d);
-    const pl=d.querySelector('#eggPl'),rope=d.querySelector('#eggRope'),c0=d.querySelector('#eggCk0'),nom=d.querySelector('#eggNom'),fly=d.getAnimations()[0];
-    /* Looping tussen L0 en L1: het toestel draait een cirkel (straal R) boven zijn baan; halverwege schiet het achterste koekje in een boog naar de bek. */
-    const rot=([x,y],a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
-    function pose(t){const k=Math.max(0,Math.min(1,(t-L0)/(L1-L0))),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,f=e*2*Math.PI;
-      return {x:P0[0]+R*Math.sin(f),y:P0[1]-R+R*Math.cos(f),a:-f,k};}
-    /* Baan over het scherm: u(s)=s−A/2π·[sin 2π(s−c) − sin(−2πc)], snelheid 1−A·cos 2π(s−c): overal vloeiend, het traagst (25%) midden in de looping (c). */
-    const C=(L0+L1)/2/T,A=.75,u=s=>s-A/(2*Math.PI)*(Math.sin(2*Math.PI*(s-C))-Math.sin(-2*Math.PI*C));let W=0;
-    function frame(t){if(!rm){W=W||d.offsetWidth;d.style.transform=`translateX(${(-W+(innerWidth+W)*u(Math.min(1,t/T))).toFixed(1)}px)`;}const p=pose(t),at=(v)=>{const r=rot(v,p.a);return [p.x+r[0],p.y+r[1]];};
-      pl.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${(p.a*180/Math.PI).toFixed(1)})`);
-      const m=at(MOUTH),q=Math.max(0,Math.min(1,(p.k-.3)/.32)),eaten=q>=1,tl=at(TAIL);
-      if(q>0&&!eaten){const s=q*q*(3-2*q),x=CK0[0]+(m[0]-CK0[0])*s,y=CK0[1]+(m[1]-CK0[1])*s-140*Math.sin(Math.PI*q);
-        c0.setAttribute('transform',`translate(${(x-CK0[0]).toFixed(1)},${(y-CK0[1]).toFixed(1)}) rotate(${(q*540).toFixed(0)} ${CK0[0]} ${CK0[1]})`);}
-      c0.style.display=eaten?'none':'';
-      const nt=eaten?(t-(L0+(L1-L0)*.62))/700:-1;nom.setAttribute('opacity',nt>=0&&nt<1?(1-nt).toFixed(2):'0');
-      if(nt>=0&&nt<1){nom.setAttribute('x',m[0].toFixed(0));nom.setAttribute('y',(m[1]-20-20*nt).toFixed(0));}
-      rope.setAttribute('d',`M${(40+55*Math.min(1,q*3)).toFixed(1)} 70 Q 260 82 480 70 T ${tl[0].toFixed(1)} ${tl[1].toFixed(1)}`);}
-    frame(rm?L1+800:0);
-    if(!rm&&fly){const tick=()=>{if(!d.isConnected)return;frame(+fly.currentTime||0);requestAnimationFrame(tick);};requestAnimationFrame(tick);}
-    busy=new Promise(res=>{d.addEventListener('animationend',e=>{if(e.target===d){d.remove();busy=null;res();}});});
-    return busy;}
-  addEventListener('keydown',e=>{const t=e.target.tagName;if(['INPUT','SELECT','TEXTAREA'].includes(t)||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return;
-    buf=(buf+e.key.toLowerCase()).slice(-4);if(buf==='oreo'){buf='';egg();}});
-  const c=$('credits');if(c)c.addEventListener('click',()=>{const n=performance.now();taps=taps.filter(x=>n-x<3000);taps.push(n);if(taps.length>=5){taps=[];egg();}});
-  window.__egg=egg;})();
 /* 24 dec (6 van 12 testers stuurden tijdens een waarschuwing en er gebeurde niets). Alleen bij een naderingsmelding die er al even staat; wie de knop al vasthield toen hij kwam, vliegt niet ongemerkt door. */
 let NT_T=0;function stuurVerder(k,e){if(MODE!=='fly'||!PAUSED||RT||!NOTICE.startsWith(GK)||e&&(e.ctrlKey||e.metaKey||e.altKey||$('banner').contains(document.activeElement)&&document.activeElement!==$('banner'))||['panel','a11y','timePop'].some(id=>!$(id).classList.contains('hidden')))return;const w=700-(performance.now()-NT_T);if(w>0){/* te snel om gelezen te hebben; houd je vast, dan telt hij zo alsnog */const n=NOTICE;setTimeout(()=>{if(keys[k]&&NOTICE===n)stuurVerder(k);},w+1300);/* 2 s na de melding */return;}togglePause();}
 const releaseAll=()=>{for(const k in keys)keys[k]=false;if(typeof PTR!=='undefined'){PTR.clear();pinch0=null;dragging=false;}document.querySelectorAll('[data-k].on').forEach(b=>b.classList.remove('on'));};
@@ -1485,26 +1412,6 @@ function autoTilt(){/* S1c (Christian): op telefoon/tablet standaard kantelen, k
 $('tempo').oninput=e=>userTempo(+e.target.value);
 
 const models=maakToestellen();for(const m of Object.values(models))scene.add(m);
-/* Sombrero (Christian 9 dec, vervangt de hoedentoren #32): easter egg. Typ 'sombrero' (of tik op een telefoon 5× snel op je toestel) → een echte Mexicaanse
-   sombrero op je toestel, tot je het nog eens doet (#154; onthouden op dit toestel). Op 1 april draagt elk toestel de hele dag een sombrero. Eén lowpoly mesh per toestel (vertexkleuren, één draw call), al bij het laden
-   aan het toestel gehangen en verborgen: warmGPU tekent hem onder het laadscherm mee, dus tijdens het vliegen niets nieuws naar de GPU (d_no_new_gpu). Vangnet d_sombrero */
-const SOMB={on:false,meshes:{},taps:0};try{localStorage.removeItem('l3d_sombrero');/* #184: een hoed die vóór 27 dec per ongeluk is opgezet, bleef bewaard. Oude sleutel eenmalig weg; wie hem zelf opzet, krijgt de nieuwe */SOMB.on=localStorage.getItem('l3d_hoed')==='1';}catch(_){}
-
-Object.assign(SOMB,maakSombrero());
-const HAT_AT={glider:[0,.11,-.43+.22,.8],motor:[0,.167,-.12+.185,.8],balloon:[0,1.41,0,1.5]}/* #132: zelfde verschuiving als cg25 */;// anker (bovenop kap / vleugel / ballonkroon) + schaal
-const april1=()=>{const d=new Date();return d.getMonth()===3&&d.getDate()===1;};
-function sombAttach(){for(const k of Object.keys(HAT_AT)){const m=models[k],a=HAT_AT[k];if(!m||SOMB.meshes[k])continue;const h=new THREE.Mesh(SOMB.geo,SOMB.mat);h.name='sombrero';h.position.set(a[0],a[1],a[2]);h.scale.setScalar(a[3]);h.visible=false;m.add(h);SOMB.meshes[k]=h;}}
-function sombrero(){SOMB.on=!SOMB.on;try{SOMB.on?localStorage.setItem('l3d_hoed','1'):localStorage.removeItem('l3d_hoed');}catch(_){}}
-function sombTick(){const on=april1()||SOMB.on;for(const k in SOMB.meshes)SOMB.meshes[k].visible=on;}
-/* Telefoon: 5× tikken op je toestel, kort achter elkaar (Christian 26 dec: 'verschijnt soms onverwacht'). Telde 5 aanrakingen binnen 4 s, ook het begin van een veeg of knijp; rondkijken zette hem dus op.
-   Nu alleen echte tikken: één vinger, korter dan 0,3 s, minder dan 12 px bewogen, en hooguit 0,4 s na de vorige. Al het andere begint opnieuw bij nul. */
-SOMB.neer=null;SOMB.nul=()=>{SOMB.taps=0;SOMB.neer=null;};SOMB.nul();
-addEventListener('pointerdown',e=>{const t=e.timeStamp;/* moment van aanraken, ook als de app even hapert */if(!e.isPrimary||SOMB.neer||e.target.closest&&e.target.closest('button,a,input,select,label,#panel,#info,#modal')/* wel als een doorzichtige balk (#ctrl) over het toestel ligt (kleine iPhone) */){SOMB.nul();return;}
-  const r=typeof acRect==='function'&&acRect();if(!r||e.clientX<r[0]-12||e.clientX>r[2]+12||e.clientY<r[1]-12||e.clientY>r[3]+12){SOMB.nul();return;}
-  if(SOMB.taps&&t-SOMB.op>400)SOMB.taps=0;SOMB.neer={t,x:e.clientX,y:e.clientY};},true);
-addEventListener('pointerup',e=>{const d=SOMB.neer,t=e.timeStamp;if(!d)return;SOMB.neer=null;if(t-d.t>300||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12){SOMB.nul();return;}SOMB.op=t;if(++SOMB.taps>=5){SOMB.nul();sombrero();}},true);
-addEventListener('pointercancel',()=>SOMB.nul(),true);
-addEventListener('keydown',e=>{if(e.key.length!==1||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;SOMB.buf=((SOMB.buf||'')+e.key.toLowerCase()).slice(-8);if(SOMB.buf==='sombrero'){SOMB.buf='';sombrero();}});
 
 const drop=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineDashedMaterial({color:0x1c2024,dashSize:.18,gapSize:.12}));drop.name='drop';drop.computeLineDistances();scene.add(drop);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.22,24),new THREE.MeshBasicMaterial({color:0x1c2024,transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
@@ -1634,11 +1541,12 @@ let GEN_AREA=null,GEN_HERE=false;/* #50 (Christian 5 dec: 'de generator verzint 
 let GEN_STEPS=0;let EV=null,EV_HOLD=null;/* toestel van een eerste vlucht die je voor de kaart onderbrak: terug = opnieuw beginnen */
 /* #54: wat de schermen in js/ van de app gebruiken. get = verandert of bestaat pas later; set = een scherm mag het ook zetten */
 const APP={zetScherm,metKist,get TOESTEL(){return SCHERM||ACTYPE},get VLIEG_KIST(){return VLIEG_KIST},WAS_HIER,DATA,SUP0322_SPLIT,LAYERS,E2E,scene,camera,controls,CITYXY,TOWNXY,update,$,oneMenu,featsAt,inNL,applyTime,setRelax,tweenCam,setMode,openChooser,TYPE_TXT,renderer,vis,FIELDS,VRP,TILE_ST,tileTick,nearBuilt,gndFt,PROBE,models,REDUCED,whereText,dpUnit,hudTick,nextTo,obNear,hgNear,gatePrep,ray,pickHits,infoBelowHeader,winchNote,PLANE,OSM,tileLoad,genTiles,LAND_KM,lowTown,START,WARNED,REFUSED,tempoMem,tempoLoad,setTempo,COARSE,chase,FAILS,CLR,MIS_TD,genKey,newTask,setApply,setSave,startRoom,obDist,nearestOn,
-  get startGet(){return startGet},get startSet(){return startSet},get isNieuw(){return isNieuw},get NL_PLACES(){return NL_PLACES},get planNo(){return planNo},get planRoute(){return planRoute},get ntHier(){return ntHier},get ntOp(){return ntOp},get ntKop(){return ntKop},get ntLim(){return ntLim},get freeStop(){return freeStop},get freeLine(){return freeLine},get short(){return short},get aupHm(){return aupHm},get ntStale(){return ntStale},get NOTAM(){return NOTAM},get ntEsc(){return ntEsc},get ntT(){return ntT},get ntSrc(){return ntSrc},get notamFor(){return notamFor},get ntBlock(){return ntBlock},get gebied(){return gebied},get showProbe(){return showProbe},get TOUR_F(){return TOUR_F},set TOUR_F(v){TOUR_F=v},get WJ_STOP(){return WJ_STOP},set WJ_STOP(v){WJ_STOP=v},get CAP(){return CAP},get EXAG(){return EXAG},get FOCUS(){return FOCUS},set FOCUS(v){FOCUS=v},get selected(){return selected},set selected(v){selected=v},get RELAX(){return RELAX},get TIMEMODE(){return TIMEMODE},set TIMEMODE(v){TIMEMODE=v},get CUSTOM(){return CUSTOM},set CUSTOM(v){CUSTOM=v},get TIMELABEL(){return TIMELABEL},get MODE(){return MODE},get qzAsk(){return qzAsk},get qzShow(){return qzShow},get qzStop(){return qzStop},get lesEnd(){return lesEnd},get lesTop(){return lesTop},get lesRestore(){return lesRestore},get GATE(){return GATE},get ACTYPE(){return ACTYPE},get CHOSEN(){return CHOSEN},get AIRAC(){return AIRAC},get aipRef(){return aipRef},get drawProfile(){return drawProfile},get RB(){return RB},get BET(){return BET},get erger(){return erger},get rbAdd(){return rbAdd},get HG(){return HG},get OB_KM(){return OB_KM},get obTxt(){return obTxt},get hgR(){return hgR},get BAND(){return BAND},get selHg(){return selHg},set selHg(v){selHg=v},get aupTxt(){return aupTxt},get notamHere(){return notamHere},get lmAdd(){return lmAdd},get aipA(){return aipA},get aipL(){return aipL},get XS(){return XS},get showXS(){return showXS},get zkOpen(){return zkOpen},get TASK(){return TASK},set TASK(v){TASK=v},get TI(){return TI},get PAUSED(){return PAUSED},set PAUSED(v){PAUSED=v},get NOTICE(){return NOTICE},set NOTICE(v){NOTICE=v},get LASTGOAL(){return LASTGOAL},set LASTGOAL(v){LASTGOAL=v},get GOAL(){return GOAL},set GOAL(v){GOAL=v},get DAY_REQ(){return DAY_REQ},set DAY_REQ(v){DAY_REQ=v},get LAST_DAY(){return LAST_DAY},set LAST_DAY(v){LAST_DAY=v},get MISSION(){return MISSION},set MISSION(v){MISSION=v},get MDIST(){return MDIST},set MDIST(v){MDIST=v},get MREF(){return MREF},set MREF(v){MREF=v},get MLAST(){return MLAST},set MLAST(v){MLAST=v},get MRT(){return MRT},set MRT(v){MRT=v},get MNEAR(){return MNEAR},set MNEAR(v){MNEAR=v},get MLOW(){return MLOW},set MLOW(v){MLOW=v},get PLAY_REQ(){return PLAY_REQ},set PLAY_REQ(v){PLAY_REQ=v},get MIS_T(){return MIS_T},set MIS_T(v){MIS_T=v},get MIS_T0(){return MIS_T0},set MIS_T0(v){MIS_T0=v},get GEN_AREA(){return GEN_AREA},set GEN_AREA(v){GEN_AREA=v},get GEN_HERE(){return GEN_HERE},set GEN_HERE(v){GEN_HERE=v},get GEN_STEPS(){return GEN_STEPS},set GEN_STEPS(v){GEN_STEPS=v},get EV(){return EV},set EV(v){EV=v},get driftHits(){return driftHits},get driftMist(){return driftMist},get balloonPlan(){return balloonPlan},get balloonSim(){return balloonSim},get PLAN_BAD(){return PLAN_BAD},get planBlocked(){return planBlocked},get pickTask(){return pickTask},get MPT0(){return MPT0},get MPT(){return MPT},get misDone(){return misDone},get DAY_L(){return DAY_L},get dayStreak(){return dayStreak},get misFree(){return misFree},get MIS_ST(){return MIS_ST},get lineInNL(){return lineInNL},get LVL(){return LVL},get misRef(){return misRef},get misStars(){return misStars},get MIS_LIM(){return MIS_LIM},get misSeries(){return misSeries},get atMisTime(){return atMisTime},get misTimeOn(){return misTimeOn},get misTimeOff(){return misTimeOff},get udpNog(){return udpNog},get nextMission(){return nextMission},get MIS_OK(){return MIS_OK},get misVerify(){return misVerify},get misLegGoal(){return misLegGoal},get misTask(){return misTask},get GEN(){return GEN},get genAsync(){return genAsync},get rmzOk(){return rmzOk},get ST0(){return ST0},set ST0(v){ST0=v},get FAIL_SHOWN(){return FAIL_SHOWN},set FAIL_SHOWN(v){FAIL_SHOWN=v},get nm(){return nm},get OB(){return OB},get klokStand(){return klokStand}};
+  get startGet(){return startGet},get startSet(){return startSet},get isNieuw(){return isNieuw},get NL_PLACES(){return NL_PLACES},get planNo(){return planNo},get planRoute(){return planRoute},get ntHier(){return ntHier},get ntOp(){return ntOp},get ntKop(){return ntKop},get ntLim(){return ntLim},get freeStop(){return freeStop},get freeLine(){return freeLine},get short(){return short},get aupHm(){return aupHm},get ntStale(){return ntStale},get NOTAM(){return NOTAM},get ntEsc(){return ntEsc},get ntT(){return ntT},get ntSrc(){return ntSrc},get notamFor(){return notamFor},get ntBlock(){return ntBlock},get gebied(){return gebied},get showProbe(){return showProbe},get TOUR_F(){return TOUR_F},set TOUR_F(v){TOUR_F=v},get WJ_STOP(){return WJ_STOP},set WJ_STOP(v){WJ_STOP=v},get CAP(){return CAP},get EXAG(){return EXAG},get FOCUS(){return FOCUS},set FOCUS(v){FOCUS=v},get selected(){return selected},set selected(v){selected=v},get RELAX(){return RELAX},get TIMEMODE(){return TIMEMODE},set TIMEMODE(v){TIMEMODE=v},get CUSTOM(){return CUSTOM},set CUSTOM(v){CUSTOM=v},get TIMELABEL(){return TIMELABEL},get MODE(){return MODE},get qzAsk(){return qzAsk},get qzShow(){return qzShow},get qzStop(){return qzStop},get lesEnd(){return lesEnd},get lesTop(){return lesTop},get lesRestore(){return lesRestore},get GATE(){return GATE},get ACTYPE(){return ACTYPE},get CHOSEN(){return CHOSEN},get AIRAC(){return AIRAC},get aipRef(){return aipRef},get drawProfile(){return drawProfile},get RB(){return RB},get BET(){return BET},get erger(){return erger},get rbAdd(){return rbAdd},get HG(){return HG},get OB_KM(){return OB_KM},get obTxt(){return obTxt},get hgR(){return hgR},get BAND(){return BAND},get selHg(){return selHg},set selHg(v){selHg=v},get aupTxt(){return aupTxt},get notamHere(){return notamHere},get lmAdd(){return lmAdd},get aipA(){return aipA},get aipL(){return aipL},get XS(){return XS},get showXS(){return showXS},get zkOpen(){return zkOpen},get TASK(){return TASK},set TASK(v){TASK=v},get TI(){return TI},get PAUSED(){return PAUSED},set PAUSED(v){PAUSED=v},get NOTICE(){return NOTICE},set NOTICE(v){NOTICE=v},get LASTGOAL(){return LASTGOAL},set LASTGOAL(v){LASTGOAL=v},get GOAL(){return GOAL},set GOAL(v){GOAL=v},get DAY_REQ(){return DAY_REQ},set DAY_REQ(v){DAY_REQ=v},get LAST_DAY(){return LAST_DAY},set LAST_DAY(v){LAST_DAY=v},get MISSION(){return MISSION},set MISSION(v){MISSION=v},get MDIST(){return MDIST},set MDIST(v){MDIST=v},get MREF(){return MREF},set MREF(v){MREF=v},get MLAST(){return MLAST},set MLAST(v){MLAST=v},get MRT(){return MRT},set MRT(v){MRT=v},get MNEAR(){return MNEAR},set MNEAR(v){MNEAR=v},get MLOW(){return MLOW},set MLOW(v){MLOW=v},get acRect(){return acRect},get misPassed(){return misPassed},get MIS_PASS(){return MIS_PASS},get genId(){return genId},get tilesProgress(){return tilesProgress},get leaveWelcome(){return leaveWelcome},get tourStart(){return tourStart},get CHOICE(){return CHOICE},set CHOICE(v){CHOICE=v},get PLAY_REQ(){return PLAY_REQ},set PLAY_REQ(v){PLAY_REQ=v},get MIS_T(){return MIS_T},set MIS_T(v){MIS_T=v},get MIS_T0(){return MIS_T0},set MIS_T0(v){MIS_T0=v},get GEN_AREA(){return GEN_AREA},set GEN_AREA(v){GEN_AREA=v},get GEN_HERE(){return GEN_HERE},set GEN_HERE(v){GEN_HERE=v},get GEN_STEPS(){return GEN_STEPS},set GEN_STEPS(v){GEN_STEPS=v},get EV(){return EV},set EV(v){EV=v},get driftHits(){return driftHits},get driftMist(){return driftMist},get balloonPlan(){return balloonPlan},get balloonSim(){return balloonSim},get PLAN_BAD(){return PLAN_BAD},get planBlocked(){return planBlocked},get pickTask(){return pickTask},get MPT0(){return MPT0},get MPT(){return MPT},get misDone(){return misDone},get DAY_L(){return DAY_L},get dayStreak(){return dayStreak},get misFree(){return misFree},get MIS_ST(){return MIS_ST},get lineInNL(){return lineInNL},get LVL(){return LVL},get misRef(){return misRef},get misStars(){return misStars},get MIS_LIM(){return MIS_LIM},get misSeries(){return misSeries},get atMisTime(){return atMisTime},get misTimeOn(){return misTimeOn},get misTimeOff(){return misTimeOff},get udpNog(){return udpNog},get nextMission(){return nextMission},get MIS_OK(){return MIS_OK},get misVerify(){return misVerify},get misLegGoal(){return misLegGoal},get misTask(){return misTask},get GEN(){return GEN},get genAsync(){return genAsync},get rmzOk(){return rmzOk},get ST0(){return ST0},set ST0(v){ST0=v},get FAIL_SHOWN(){return FAIL_SHOWN},set FAIL_SHOWN(v){FAIL_SHOWN=v},get nm(){return nm},get OB(){return OB},get klokStand(){return klokStand}};
 const {driftHits,driftMist,balloonPlan,balloonSim,planNo,PLAN_BAD,planBlocked,planRoute}=maakPlanner(APP);
 const {TASKF,balloonReach,pickTask,GLINES,goalDist,goalNear,nearRing,distPoly,MPT0,MPT,NL_PLACES,MPT_EXTRA,misDone,DAY_L,daySeed,dayLog,dayRecord,dayStreak,dayShareText,startDay,dayShare,misMark,misFree,MIS_ST,misStart,lineInNL,LVL,misRef,misStars,misStar,MIS_LIM,misScore,MIS_ORDER,misSeries,MIS_PASS,misPassed,genId,nextGen,atMisTime,misTimeOn,misTimeOff,misKlok,klokStand,udpNog,nextMission,MIS_OK,noGo,noGoTxt,misVerify,misLegGoal,misTask,misLesson}=maakOpdracht(APP);
 const {pgImport}=maakVoortgang(APP);
 const {GEN,genPool,lineAreas,genReg,genTrack,genHow,genNear,genIsCall,genIsWind,windIn,genIsGang,genWall,ringD,genMarge,genGang,genMission,genDay,GEN_RUN,GEN_WAIT,genAsync}=maakGenerator(APP);
+const {SOMB,sombrero,sombAttach,sombTick}=maakVondsten(APP);
 const {startGet,startSet,isNieuw,evStap,evPlek,evStart,evTaak,evTick,randomStart}=maakEersteVlucht(APP);
 // ---------- RT-blok: klaring aanvragen (suggestie Dinant, VCZ; Christian: ATC weigert vaak) ----------
 const CALLSIGN='PH-ABC',ACNAME={para:'paraglider',ulv:'microlight',heli:'helicopter',glider:'glider',motor:'Cessna 172',balloon:'balloon'};
@@ -1763,37 +1671,6 @@ let CHOICE='mis';const DAY_ACS=['glider','motor','balloon'];
 function dayAc(){let h=daySeed();h=Math.imul(h^(h>>>13),2654435761)>>>0;return DAY_ACS[h%3];}
 function tilesProgress(){document.body.classList.toggle('nieuw',isNieuw());{const b=document.querySelector('#modal [data-tile=tour]'),nw=isNieuw()&&!startGet()['v'];b.classList.toggle('nieuw',nw);b.querySelector('span').textContent=nw?'Begin hier':'Rondleiding';}/* #88b */const n=MISSIONS.filter(m=>misPassed(m.id)).length;$('flySub').innerHTML='Missies · <button class="mllink" data-mlopen aria-label="Mijn missies: '+n+' van '+MISSIONS.length+' gehaald">'+n+'/'+MISSIONS.length+'</button>';/* Christian 7 dec (KISS): 'Missies · n/25', n/25 = ingang naar het overzicht *//* korter dan 'Missies met een leerdoel · n van 25 gehaald': blijft op één regel, het startvenster verschuift niet (d_mission_list) */
   const st=dayStreak(),nm={glider:'zweefvliegtuig',motor:'motorvliegtuig',balloon:'ballon'}[dayAc()];$('dayTxt').textContent=`${nm[0].toUpperCase()+nm.slice(1)}${st?` · reeks ${st}`:''}`;}
-/* #88 missieoverzicht (docs/ONTWERP-88.md). Reeks per toestel; status per regel: door (sterren) · volgende (eerste die nog niet door is) · op slot. */
-let ML_AC='glider',ML_WAS=false;
-function mlRows(ac){const done=misDone(),st=misStars(),rows=[];let open=true;
-  const row=(id,nr,title,sub,goal,gen)=>{const pass=misPassed(id,done,st),state=pass?'pass':open?'next':'lock';if(!pass)open=false;rows.push({id,nr,title,sub,goal,gen,state,n:st[id]});};
-  misSeries(ac).forEach((m,i)=>row(m.id,i+1,m.title,LVL[m.lvl]||'',m.goal,false));
-  /* #103 (Christian 9 dec): Missies = de vaste reeks; Oefenvluchten = de gegenereerde, eigen kopje en nummering, pas in de lijst als alle missies ≥ 4 ⭐ hebben. Niet te maken niveaus (GEN null) overslaan, net als nextGen. */
-  if(open)for(let L=1;L<=99&&open;L++){const id='gen-'+ac+'-'+L;if(GEN.get(ac+L)===null&&!misPassed(id,done,st))continue;row(id,L,'Oefenvlucht '+L,L<=2?'één keerpunt':L<=5?'twee keerpunten':'meerdere keerpunten','',true);}
-  return rows;}
-/* #103: de knop in de eindmelding noemt wat hij opent: de eerste regel zonder 4 ⭐ (zelfde regel als het blauwe kader in 'Mijn missies'). Alleen opslag lezen, geen nextMission() (zwaar). */
-function misNextName(ac){if(RELAX)return '';if(GEN_HERE){const done=misDone(),st=misStars();let L=1;while(misPassed(genId(ac,L),done,st)||GEN.get(genKey(ac,L,0))===null)L++;return 'Oefenvlucht '+L;}
-  const r=mlRows(ac).find(x=>x.state==='next');return r?r.title:'';}
-const mlEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function mlRender(){document.querySelectorAll('#mlDlg [data-mlac]').forEach(b=>b.setAttribute('aria-selected',b.dataset.mlac===ML_AC?'true':'false'));
-  const LOCK='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  const stars=n=>n===undefined?'':`<i aria-hidden="true">${'★'.repeat(n)}<span class="e">${'☆'.repeat(5-n)}</span></i><span class="s1" aria-hidden="true">★</span> ${n}/5`;
-  const rows=mlRows(ML_AC),g0=rows.findIndex(r=>r.gen),SEP=`<li class="mlsep">${g0<0?'Daarna: <b>oefenvluchten</b>, steeds moeilijker':'<b>Oefenvluchten</b> · steeds moeilijker'}</li>`;
-  /* #88b */const sg=startGet(),BEG=isNieuw()&&!(sg.r&&sg.v)?'<li class="mlsep"><b>Beginnen</b> · mag je overslaan</li>'+[['tour','r','Rondleiding','De soorten luchtruim in 1 minuut'],['ev','v','Eerste vlucht','Sturen, klimmen, dalen en stilzetten']].map(([k,f,t,u])=>`<li class="${sg[f]?'pass':''}"><button data-start="${k}"><span class="mn">${sg[f]?'✓':'▸'}</span><span class="mt"><b>${t}</b><small>${u}</small></span><span class="ms">${sg[f]?'Gedaan':'▶'}</span></button></li>`).join(''):'';
-  $('mlRows').innerHTML=BEG+`<li class="mlsep"><b>Missies</b> · ${MIS_PASS} van de 5 ⭐ opent de volgende</li>`/* testers 22 dec: kop boven elke groep, regel scrolt mee (liggend waren er maar 2 rijen te zien) */+rows.map((r,i)=>{
-    const sub=r.state==='next'?`<span class="nx">Volgende</span> · ${r.n!==undefined?`nog ${MIS_PASS-r.n} ⭐ nodig om door te gaan`:mlEsc(r.goal||r.sub)}`/* #186: de grens van 4 ⭐ staat al in de kop; hier wat je leert */:mlEsc(r.sub)+(r.goal?`<span class="mg"> · ${mlEsc(r.goal)}</span>`:'');
-    const lab=`${r.gen?'':r.nr+'. '}${r.title}, ${r.sub}. ${r.goal?r.goal+'. ':''}`+(r.state==='lock'?'Op slot: eerst de vorige met 4 van de 5 sterren.':r.state==='next'?'Volgende missie.'+(r.n!==undefined?` ${r.n} van 5 sterren.`:''):r.n!==undefined?`Gehaald, ${r.n} van 5 sterren.`:'Gehaald.');
-    return (i===g0?SEP:'')+`<li class="${r.state}"><button data-mid="${r.id}" aria-label="${mlEsc(lab)}"${r.state==='lock'?' aria-disabled="true"':''}><span class="mn">${r.state==='lock'?LOCK:r.nr}</span><span class="mt"><b>${mlEsc(r.title)}</b><small>${sub}</small></span><span class="ms">${r.state==='lock'?'':r.state==='next'&&r.n===undefined?'▶':stars(r.n)||'✓'}</span></button></li>`;}).join('')+(g0<0?SEP:'');
-  const nx=$('mlRows').querySelector('.next');if(nx)nx.scrollIntoView({block:'nearest'});}
-function mlOpen(){ML_WAS=PAUSED;if(MODE==='fly')PAUSED=true;['panel','a11y','timePop'].forEach(id=>$(id).classList.add('hidden'));if(innerWidth<=700||MODE==='fly')$('info').style.display='none';
-  ML_AC=MODE==='fly'||CHOSEN?VLIEG_KIST||ACTYPE:'glider';if(!misSeries(ML_AC).length)ML_AC='motor';$('mlDlg').hidden=false;mlRender();$('mlX').focus();if(MODE==='fly')hudTick();}
-function mlClose(){if($('mlDlg').hidden)return;$('mlDlg').hidden=true;tilesProgress();}
-document.addEventListener('click',e=>{if(e.target.closest('[data-mlopen]')){e.preventDefault();e.stopPropagation();mlOpen();}},true);
-$('mlX').onclick=mlClose;$('mlDlg').addEventListener('click',e=>{if(e.target===$('mlDlg'))mlClose();});
-document.querySelectorAll('#mlDlg [data-mlac]').forEach(b=>b.onclick=()=>{ML_AC=b.dataset.mlac;mlRender();});
-$('mlRows').onclick=e=>{const s0=e.target.closest('[data-start]');if(s0){$('mlDlg').hidden=true;if(s0.dataset.start==='tour'){leaveWelcome();tourStart();}else{CHOICE='ev';document.querySelector(`#modal .acrow [data-ac=${ML_AC}]`).click();}return;}const b=e.target.closest('[data-mid]');if(!b||b.getAttribute('aria-disabled')==='true')return;
-  PLAY_REQ={ac:ML_AC,id:b.dataset.mid};$('mlDlg').hidden=true;CHOICE='mis';PROBE.user=false;document.querySelector(`#modal .acrow [data-ac=${ML_AC}]`).click();};
-addEventListener('keydown',e=>{if($('mlDlg').hidden)return;e.stopPropagation();/* geen sneltoetsen (spatie = ▶) achter het venster; Enter/spatie op een knop werkt gewoon */if(e.key==='Escape')mlClose();},true);
 function openChooser(k){CHOICE=k==='ev'?'ev':'mis';oneMenu('modal');tilesProgress();$('modal').classList.add('acOnly');{const t=[...document.querySelectorAll('#modal .card b')].find(b=>/^(Vliegen|Eerste vlucht)/.test(b.textContent));if(t)t.textContent=CHOICE==='ev'?'Eerste vlucht: kies je toestel':'Vliegen';}$('modal').style.display='flex';}
 function goHome(){PAUSED=true;if(MODE==='fly')hudTick();tilesProgress();oneMenu('modal');$('modal').classList.remove('acOnly');$('modal').style.display='flex';}
 /* #122 (Christian 9 dec: 'Esc is terug naar home'): Esc sluit eerst het bovenste venster of de lade; pas als er niets open is → startscherm (goHome pauzeert).
@@ -2096,6 +1973,7 @@ const fromUI=()=>{CUSTOM={dow:+$('tDay').value,min:Math.min(1439,+$('tSlide').va
 if(ONLY_MAP){$('ok').onclick=()=>{$('modal').style.display='none';showProbe();};}
 
 const {TOUR,tourStart,tourStop,WJ,wjGo,wjAuto}=maakRondleiding(APP);
+const {mlRows,misNextName,mlOpen,mlEsc}=maakMissielijst(APP);
 window.__wj={WJ,wjGo,get FOCUS(){return FOCUS}};/* voor de tests; niet in window.__vfr, want die regel botst bij elke merge */
 const {qzLvl,QZ_REGEL,qzRegel,qzWhere,qzAsk,qzMake,qzStart,qzShow,qzStop}=maakQuiz(APP);
 const {lesParse,lesMake,lesStart,lesEnd,lesTop,lesResultText,lesRestore,lesLinkUrl,lmOpen,lmClose,lmAdd,lmRender,LES_Q}=maakLes(APP);
