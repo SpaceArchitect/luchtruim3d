@@ -397,7 +397,7 @@
 "app/notam":"./js/notam.js?v=5b2f2772",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=dab3487a",
-"app/gebied":"./js/gebied.js?v=95627301",
+"app/gebied":"./js/gebied.js?v=dc57d29b",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=ef19b9db",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
@@ -543,7 +543,7 @@ import {ntKleur,ntSched,ntUur,ntNu,ntKern} from 'app/notam';
 import {ntLees,ntPlaats,ntRand,ntRaakt} from 'app/notamvorm';
 import {pgEncode,pgDecode,SET_IDS,SET_K} from 'app/voortgangscode';
 import {contains,MEM,memTxt,isMil,typeKey,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu,rTxt,VFR_BAN,rmzLive,CTR_FPL} from 'app/regels';
-import {tikRijen,meldFeit,gebiedRijen,VFR_TA,vfrLvl,fmtAlt,kern,rtButton,laagDoe,betekenis,laagNaam,rij,blok,GK,overKm,tc,rtLine,unitS,HGT,hgPag,hgWanneer,terreinBlok,obBlok} from 'app/gebied';
+import {hgUren,tikRijen,meldFeit,gebiedRijen,VFR_TA,vfrLvl,fmtAlt,kern,rtButton,laagDoe,betekenis,laagNaam,rij,blok,GK,overKm,tc,rtLine,unitS,HGT,hgPag,hgWanneer,terreinBlok,obBlok} from 'app/gebied';
 import {maakGebaren} from 'app/gebaren';
 import {ico,lijn,klik,zetMuis} from 'app/iconen';
 if(!matchMedia('(pointer:coarse)').matches)zetMuis(true);/* #175: op een laptop 'klik', op een telefoon 'tik' */
@@ -2110,8 +2110,8 @@ const {RB,RB_ALTS,BET,rbFt,rbSquawk,rbPath,rbHoogten,rbAnalyze,RB_NEAR,rbNotams,
 const {zkLijst,zkOpen}=maakZoekvak(APP);
 // ---------- lierterreinen scherm-/deltavliegen (LVNL Geoportaal, laag Aerodrome/Hangglider, CC BY 4.0, ingang 29 okt 2026) ----------
 
-const HG=DATA.enr55.trim().split('\n').map(l=>{const [typ,nm,ident,lo,la,r,top,ref,op,com,nw]=l.split('|');const [x,n]=proj(+lo,+la);
-  const g=terrM0(x,n)*3.281;return {typ,nm,ident,x,n,r:+r,top:+top,ref,gft:g,topA:+top+(ref==='AGL'?g:0)/* #19: bovengrens in ft AMSL (AGL + maaiveld ter plaatse); top blijft de AIP-waarde voor de tekst */,op,com,nowinch:nw==='nowinch',lim:'grond – '+top+' ft'+(ref==='AGL'?' AGL':'')/* zelfde schrijfwijze als bij het luchtruim (UX-ronde 30 dec); AMSL is de gewone maat */};}).filter(h=>HGT[h.typ]);
+const HG=DATA.enr55.trim().split('\n').map(l=>{const [typ,nm,ident,lo,la,r,top,ref,op,com,nw,uren]=l.split('|');const [x,n]=proj(+lo,+la);
+  const g=terrM0(x,n)*3.281;return {typ,nm,ident,x,n,r:+r,top:+top,ref,gft:g,topA:+top+(ref==='AGL'?g:0)/* #19: bovengrens in ft AMSL (AGL + maaiveld ter plaatse); top blijft de AIP-waarde voor de tekst */,op,com,nowinch:nw==='nowinch',uren,lim:'grond – '+top+' ft'+(ref==='AGL'?' AGL':'')/* zelfde schrijfwijze als bij het luchtruim (UX-ronde 30 dec); AMSL is de gewone maat */};}).filter(h=>HGT[h.typ]);
 // Gedeelde terreinen (A3, Christian 23 nov): twee ENR 5.5-cirkels die overlappen = één terrein, één melding. De AIP zegt niets over
 // gelijktijdig gebruik; alleen voor Malden weten we (Christian, lid) dat model- en zweefvliegen nooit tegelijk gebeuren → lokale afspraak.
 /* #135 (12 dec): HG_LOCAL (Malden 'nooit tegelijk') niet meer getoond: Christian wil twee gebieden, elk met eigen AIP-verwijzing */
@@ -2133,7 +2133,7 @@ for(const h of HG)h.shared=HG.filter(g=>g!==h&&g.typ!==h.typ&&Math.hypot(g.x-h.x
 /* 30 dec (Christian, Malden: 'ziet er lelijk uit'; alleen het lierveld lichtte op): zelfde opbouw als elke melding (regels · ▾ meer · AIP), en alles wat in de melding staat licht op. Liggen er twee velden op één plek, dan staat onder ▾ meer per veld: naam, uitleg, eigen knop */
 const meldLicht=ids=>`<i hidden data-h="${ids.join(' ')}"></i>`;
 /* #199: de rijen zeggen al wat er is; hier alleen nog wanneer, en bij een lier hoe ver de kabel reikt (ENR 5.5). Bij twee velden op dezelfde AIP-pagina volstaat één boekje */
-const hgKern=g=>g.typ==='gas'?'kan altijd · motor kan haperen':'overdag (UDP)'+((g.typ==='hg'||g.typ==='gld')&&!g.nowinch?' · kabel tot 1 NM':'');
+const hgKern=g=>g.typ==='gas'?'kan altijd · motor kan haperen':hgUren(g)+((g.typ==='hg'||g.typ==='gld')&&!g.nowinch?' · kabel tot 1 NM':'');
 function hgWarn(h){const A=[h,...h.shared],K=[...new Set(A.map(hgKern))],een=new Set(A.map(hgPag)).size===1,kop=g=>`<b>${HGT[g.typ].what} ${g.nm}</b>: `;
   return `${GK}${meldLicht(A.map(g=>g.ident))}${terreinBlok(h,'',PLANE.alt)}<div class="vt"><details class="mr"><summary aria-label="Meer uitleg"></summary>${een?`<p class="rtadv">${K.length===1?K[0][0].toUpperCase()+K[0].slice(1):A.map(g=>kop(g)+hgKern(g)).join('<br>')}</p>`:A.map(g=>`<p class="rtadv">${kop(g)}${hgKern(g)}</p>${aipP({ident:g.ident,layer:'GLD'}).replace('aria-label="','aria-label="'+HGT[g.typ].what+': ')}`).join('')}</details>${een?aipA({ident:h.ident,layer:'GLD'},''):''}</div>`;}
 /* #166 (24 dec): hoge obstakels uit ENR 5.4 (≥ 328 ft boven de grond; tools/build_obstakels.py). De Gerbrandytoren (1234 ft) en de toren bij Smilde (1033 ft) steken boven de gewone vlieghoogte uit, en niets waarschuwde.

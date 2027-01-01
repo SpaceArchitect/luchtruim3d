@@ -82,7 +82,8 @@ export const HGT={hg:{c:0x7a3ea8,icon:'🪁',lbl:'Lier',what:'Lierterrein',kort:
   uas:{c:0xff9800,icon:'🛩',lbl:'Modelvliegen',what:'Modelvliegterrein',txt:'modelvliegtuigen en drones'},
   ulm:{c:0xff9800,icon:'🛺',lbl:'ULV',what:'ULV-terrein',kort:'ultralichte vliegtuigen',txt:'ultralichte vliegtuigen starten en landen'},
   gas:{c:0x7a5c2e,icon:'💨',lbl:'Gas afblazen',what:'Gasstation',kort:'gas afblazen: plots zware turbulentie',txt:'als er gas wordt afgeblazen: plots zware turbulentie en een haperende motor; zelden, maar niet te voorspellen'}};/* 25 dec: ENR 5.3 §1.1 'severe turbulence and engine power fluctuations', 'Avoid flying in and in close vicinity' */
-export const hgPag=h=>h.typ==='gas'?'ENR 5.3':'ENR 5.5',hgWanneer=h=>h.typ==='gas'?'kan altijd, dag en nacht':'mogelijk actief tijdens de UDP (daglichtperiode)';
+/* ENR 5.5 geeft per terrein een eigen activiteitstijd; 22 terreinen wijken af van 'UDP'. Alleen als uitleg: het terrein blijft altijd zichtbaar en heet nooit 'niet actief' */
+export const hgPag=h=>h.typ==='gas'?'ENR 5.3':'ENR 5.5',hgUren=h=>h.uren?h.uren+(/\d:\d/.test(h.uren)?' (lokale tijd)':''):'overdag (UDP)',hgWanneer=h=>h.typ==='gas'?'kan altijd, dag en nacht':h.uren?'mogelijk actief: '+hgUren(h):'mogelijk actief tijdens de UDP (daglichtperiode)';
 const lier=h=>h.typ==='hg'||h.typ==='gld';
 /* raakt een lierkabel je op deze hoogte (ft AMSL)? Rood = in het gebied zelf (Christian 26 dec); tot 500 ft erboven = let op. topA = bovengrens uit de AIP + maaiveld. Zonder hoogte (sonde): ja */
 export const inLier=(h,alt=0)=>lier(h)&&!(alt>h.topA),lierTop=h=>Math.ceil(h.topA/50)*50;/* lierkabels = niet doorheen (rood); de rest = let op (oranje) */

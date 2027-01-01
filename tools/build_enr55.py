@@ -24,6 +24,32 @@ def dms(v, deg):
     return int(v[:deg]) + int(v[deg:deg + 2]) / 60 + int(v[deg + 2:deg + 4]) / 3600
 
 
+DAG = {'MON': 'ma', 'TUE': 'di', 'WED': 'wo', 'THU': 'do', 'FRI': 'vr', 'SAT': 'za', 'SUN': 'zo', 'HOL': 'feestdagen'}
+MND = {'JAN': 'jan', 'FEB': 'feb', 'MAR': 'mrt', 'APR': 'apr', 'MAY': 'mei', 'JUN': 'jun', 'JUL': 'jul', 'AUG': 'aug', 'SEP': 'sep', 'OCT': 'okt', 'NOV': 'nov', 'DEC': 'dec'}
+
+
+def uren(rest):
+    """kolom 'activity time' van ENR 5.5 in gewone taal en lokale tijd; '' = gewoon UDP. De AIP geeft wintertijd (zomertijd) in UTC: lokaal is dat twee keer dezelfde klok. Onbekende woorden → fout, zodat een nieuwe vorm opvalt."""
+    d = r'(?:MON|TUE|WED|THU|FRI|SAT|SUN|HOL)'; m = re.search(rf'(?:^| )((?:(?:\d\d )?(?:{"|".join(MND)})-|{d}[ -]|\d{{4}}-|UDP).*?)(?= (?:Gliding|Paragliding|Hanggliding|UAS|ULM)\b)', rest)
+    if not m: return 'tijden staan niet in de AIP'
+    s = m[1]
+    if s == 'UDP': return ''
+    lok = lambda t, u: f'{(int(t[:2]) + u) % 24:02d}:{t[2:]}'
+    klok = lambda q, u: [lok(t, u) for t in re.findall(r'\d{4}', q)]
+    for w, z in re.findall(r'([^()]*?)\(([^)]*)\)', s):  # wintertijd en zomertijd moeten lokaal dezelfde klok zijn; anders mag de app niet één tijd noemen
+        a, b = klok(w, 1), klok(z, 2)
+        if a and b and a[-len(b):] != b: raise SystemExit(f'ENR 5.5, zomer en winter verschillen lokaal: {m[1]!r}')
+    s = re.sub(r' - \(([^)]*)\)', lambda q: ' ' + re.sub(r'\d{4}', lambda t: lok(t[0], 2), q[1]), s)  # alleen in de zomer
+    s = re.sub(r' ?\([^)]*\)', '', s); s = re.sub(r'\b\d{4}\b', lambda t: lok(t[0], 1), s)
+    for a, b in (('outside AD OPR HR', 'buiten de openingstijden van het vliegveld'), ('during UDP', 'bij daglicht'), ('Start UDP', 'begin daglicht'), ('end UDP', 'einde daglicht'), ('UDP', 'overdag'), ('H24', 'dag en nacht')): s = s.replace(a, b)
+    s = re.sub(r'\b([A-Z]{3})\b', lambda q: {**DAG, **MND}.get(q[1], q[1]), s); s = re.sub(r'(?<=[a-z0-9])-(?=[a-z0-9])', '–', s); s = re.sub(r'(?<!:)\b0(\d) (?=[a-z]{3}\b)', r'\1 ', s)
+    dg = r'(?:ma|di|wo|do|vr|za|zo|feestdagen)'
+    s = re.sub(rf'(overdag|daglicht|:\d\d) (?=(?:{dg}|\d\d? [a-z]{{3}}–)\b)', r'\1; ', s); s = re.sub(rf'\b{dg}(?: {dg})+\b', lambda q: ', '.join(q[0].split()[:-1]) + ' en ' + q[0].split()[-1], s)
+    s = s.replace('.', '').replace('overdag, buiten', 'overdag buiten').strip(' ,')
+    if re.search(r'[A-Z]{2}|\(|\d{4}', s): raise SystemExit(f'ENR 5.5, onbekende tijden: {m[1]!r} → {s!r}')
+    return s
+
+
 def parse(t):
     ids = list(re.finditer(r'\((EH[A-Z0-9]+)\)', t))
     out = []
@@ -59,14 +85,14 @@ def parse(t):
             continue
         r = float(c.group(1)) * (1.852 if c.group(2) == 'NM' else 0.001)
         op = re.split(r' \+31| UDP| \d\d (?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)| MON| WED| FRI| SAT| APR-| 0[0-9]{3}-', rest)[0].strip()
-        if op in ('', 'UDP') or re.match(r'^(UDP|ULM|UAS|Paragliding)\b|^\d', op):
+        if op in ('', 'UDP') or re.match(r'^(MON|TUE|WED|THU|FRI|SAT|SUN|UDP|ULM|UAS|Paragliding)\b|^\d', op):
             op = ''
         if typ == 'gas': op = ''
         com = re.search(r'COM CH: (\d{3}\.\d+(?:, ?\d{3}\.\d+)*)', rest)
         out.append(dict(typ=typ, name=' '.join(name).title().replace("'S-", "'s-"), ident=m.group(1),
                         lon=round(dms(c.group(4), 3), 5), lat=round(dms(c.group(3), 2), 5), r=round(r, 3),
                         top=int(c.group(5)), ref=c.group(6), op=op[:60], com=com.group(1) if com else '',
-                        nowinch='No winch' in rest))
+                        nowinch='No winch' in rest, uren='' if typ == 'gas' else uren(rest)))
     return out
 
 
@@ -83,7 +109,7 @@ def main():
     gas = [] if a.src else [e for e in parse(text_of(subprocess.run(['git', 'show', 'origin/data/eaip:eaip/EH-ENR_5.3-en-GB.html'], cwd=ROOT, capture_output=True, text=True, check=True).stdout)) if e['typ'] == 'gas']
     rows = [e for e in parse(text_of(src)) + gas if x0 <= e['lon'] <= x1 and y0 <= e['lat'] <= y1]
     rows.sort(key=lambda e: (e['typ'], e['name'], e['ident']))
-    lines = ['|'.join(str(e[k]) for k in ('typ', 'name', 'ident', 'lon', 'lat', 'r', 'top', 'ref', 'op', 'com')) + ('|nowinch' if e['nowinch'] else '') for e in rows]
+    lines = ['|'.join(str(e[k]) for k in ('typ', 'name', 'ident', 'lon', 'lat', 'r', 'top', 'ref', 'op', 'com')) + ('|nowinch' if e['nowinch'] else '|' if e['uren'] else '') + ('|' + e['uren'] if e['uren'] else '') for e in rows]
     from collections import Counter
     print(Counter(e['typ'] for e in rows), file=sys.stderr)
     if a.check:

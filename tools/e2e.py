@@ -7400,6 +7400,10 @@ async def d_enr55_sites(a):  # 21 nov: alle ENR 5.5-terreinen (lier, lierstart z
     hg = await a.v('v.HG'); typs = {h['typ'] for h in hg}
     ok(typs == {'hg', 'gld', 'uas', 'ulm', 'gas'}, f'niet alle soorten terreinen: {typs}')
     g = await a.ev("()=>{const v=window.__vfr,L=v.HG.filter(h=>h.typ==='gas');return [L.length,L.map(h=>v.hgWarn(h)).filter(t=>/UDP/.test(t)||!/ENR%205.3|ENR 5.3/.test(t)||!/turbulentie/.test(t)).length,v.HG.filter(h=>h.typ!=='gas'&&/ENR%205.3/.test(v.hgWarn(h))).length]}"); ok(g == [15, 0, 0], f'gasstations (ENR 5.3, 25 dec): aantal, foute melding, verkeerde bron elders: {g}')
+    # 1 jan 2027: bij elk terrein stond 'overdag (UDP)', ook waar ENR 5.5 andere tijden geeft. Klasse: melding en sonde noemen de tijd uit de AIP, in lokale tijd, en nooit dat een terrein niet actief is
+    u = await a.ev("()=>{const v=window.__vfr,T=id=>v.hgWarn(Object.assign({},v.HG.find(h=>h.ident===id),{shared:[]}));return {n:v.HG.filter(h=>h.uren).length,st:T('EHAAGLD054'),ni:T('EHAAGLD091'),dl:T('EHDLGLD001'),am:T('EHAAGLD033'),fout:v.HG.filter(h=>/undefined|niet actief|inactief/.test(v.hgWarn(h))||h.uren&&/UDP|HOL|OCT|\\b\\d{4}\\b/.test(h.uren)).map(h=>h.ident)}}")
+    ok(u['n'] >= 15 and 'r–zo overdag' in u['st'] and '17:00–einde daglicht' in u['ni'] and 'lokale tijd' in u['ni'] and 'buiten de openingstijden' in u['dl'] and 'verdag (UDP)' in u['am'], f'activiteitstijden ENR 5.5: {u}')
+    ok(not u['fout'], f"tijd van een terrein onleesbaar of 'niet actief': {u['fout']}")
     noname = [h['ident'] for h in hg if not h['nm']]
     ok(not noname, f'terrein zonder naam (accent in de AIP-naam, bv. WÂNSWERT?): {noname}')  # 27 nov: naam-regex kende alleen A–Z
     ok(await a.v('v.hgCyl.children.filter(c=>c.userData.h).length') == len(hg), 'niet elk terrein heeft een cilinder')
