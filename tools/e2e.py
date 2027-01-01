@@ -5953,6 +5953,36 @@ CONTRAST = """()=>{const L=c=>{const [r,g,b]=c.slice(0,3).map(x=>(x/=255)<=.0392
  for(const R of document.querySelectorAll('#banner,#info,#modal .box,#timePop,header,#loc,#rb,#rbTop,#panel')){if(!R.offsetHeight||getComputedStyle(R).visibility==='hidden')continue;const W=document.createTreeWalker(R,NodeFilter.SHOW_TEXT);while(W.nextNode()){const e=W.currentNode.parentElement,t=W.currentNode.data.trim();if(!t||!e.offsetParent&&getComputedStyle(e).position!=='fixed'||e.closest('button:disabled,.vh,option'))continue;const q=e.getBoundingClientRect();if(q.width<2||q.height<2)continue;let op=1;for(let z=e;z&&z!==document.body;z=z.parentElement)op*=+getComputedStyle(z).opacity;const b=bg(e),c=P(getComputedStyle(e).color),k=(c[3]??1)*op,f=[0,1,2].map(i=>c[i]*k+b[i]*(1-k)),x=L(f),y=L(b),r=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);if(r<4.5)o.push([R.id||R.className,t.slice(0,34),+r.toFixed(2)])}}
  return [...new Map(o.map(z=>[z[1],z])).values()]}"""
 
+async def d_melding_rust(a):  # #222 (Christian 1 jan, zijvught: 'kort achter elkaar iets van 4 meldingen (Maas/Waal, TMZ, Vlijmen), persoonlijk storend'; dat hij laat zien waar het gebied ligt is fijn).
+    # Klassen: (1) oranje zet de vlucht stil; (2) rood, blauw of een gebied dat je missie kost glipt erdoor zonder stilstand; (3) een oranje melding komt niet in beeld, licht niet op, blijft hangen, of haalt de knop voor de klaring weg; (4) een tik erop leest hem niet rustig na.
+    await a.fly('motor'); await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true}")
+    try:
+        async with a.ongetekend():
+            r = await a.ev("""async()=>{const v=window.__vfr,uit=[],st={},L=v.MPT();let gebieden=0;
+              for(const m of v.MISSIONS.filter(m=>m.ac!=='balloon')){if(v.TOESTEL!==m.ac)v.setMode('fly',m.ac);localStorage.setItem('l3d_missies',JSON.stringify(v.MISSIONS.filter(x=>x.ac===m.ac&&x.id!==m.id).map(x=>x.id)));v.newTask();if((v.MISSION||{}).id!==m.id){uit.push(m.id+': niet gekozen');continue;}
+                v.NOTICE='';v.PAUSED=false;let p=[v.PLANE.x,v.PLANE.n],t=0,n=0,wel=new Set(),kort=0;v.PLANE.alt=m.alt||1000;v.TI=v.TEMPOS.indexOf(10);const spd=(v.AC[m.ac]||v.KIST[m.ac]).kt*1.852/3600*10*.25;/* ×10, kwart seconde */
+                for(const q of m.legs.map(k=>L[k]))for(let i=0;i<900;i++){const dx=q[0]-p[0],dn=q[1]-p[1],d=Math.hypot(dx,dn);if(d<1.4)break;const h=Math.atan2(dx,dn)+(m.id==='zijvught'?.35*Math.min(1,d/5):0)/* niet opsturen: dan drijf je langs alles wat hij zag */;p=[p[0]+Math.sin(h)*Math.min(spd,d),p[1]+Math.cos(h)*Math.min(spd,d)];v.PLANE.x=p[0];v.PLANE.n=p[1];v.PLANE.hdg=(h*180/Math.PI+360)%360;v.PLANE.trk=v.PLANE.hdg;v.FLYT+=250;t+=.25;v.hudTick();
+                  if(v.PAUSED){const h=v.NOTICE;if(/Missie (mislukt|geslaagd)|Keerpunt/.test(h)){v.NOTICE='';v.PAUSED=false;if(/mislukt|geslaagd/.test(h))break;continue;}const id=(/data-f="(\\w+)"/.exec(h)||[])[1]||'',k=v.gkKl(h),f=v.LAYERS.find(f=>f.ident===id);n++;wel.add(id);
+                    if(!['no','cl'].includes(k)&&!(f&&(v.noGo(f,v.MISSION)||(m.teach||[]).includes(id)||f.layer==='RMZ'))&&/data-[fh]=/.test(h))uit.push(m.id+': stil voor '+(id||h.replace(/<[^>]+>/g,' ').slice(0,50))+' ('+k+')');v.NOTICE='';v.PAUSED=false;}
+                  else if(v.KORT_M.length)kort++;
+                  for(const f of v.INSIDE)if((v.noGo(f,v.MISSION)||(f===v.governing(v.INSIDE)&&v.needsClr(f)))&&t>2){gebieden++;if(!wel.has(f.ident)&&![...wel].some(w=>{const g=v.LAYERS.find(q=>q.ident===w);return g&&(v.AIPINFO[g.ident]||{}).freq&&(v.AIPINFO[g.ident]||{}).freq===(v.AIPINFO[f.ident]||{}).freq}))uit.push(m.id+': '+f.ident+' in zonder stilstand');wel.add(f.ident);}}
+                st[m.id]=[n,Math.round(t),kort];}
+              return {uit:[...new Set(uit)],st,gebieden}}""")
+        print('RUST', r['st'], flush=True); ok(len(r['st']) >= 30 and r['gebieden'] > 10, f"te weinig gevlogen: {len(r['st'])} missies, {r['gebieden']}x in een gebied"); ok(not r['uit'], f"melding klopt niet: {r['uit'][:8]}")
+        z = r['st']['zijvught']; ok(z[0] <= 2 and z[2] > 0, f'zijvught staat nog {z[0]}x stil (kort in beeld: {z[2]})')
+        # in beeld, oplichten, weg na 6 s vliegen, tik = stilstaan
+        await a.ev("()=>{const v=window.__vfr;v.setMode('fly','motor');v.GOAL=null;v.TASK='';v.NOTICE='';v.PAUSED=false;v.KORT_M=[];v.PLANE.x=-400;v.PLANE.n=-400;const f=v.LAYERS.find(f=>f.ident==='EHTRA82');v.meld(v.warnText(f,'Over 3 km'),f);v.hudTick()}")
+        k = "()=>{const v=window.__vfr,b=document.getElementById('banner'),q=b.getBoundingClientRect();return {p:v.PAUSED,t:b.innerText,c:b.className,f:v.MELD_F,hoog:q.height/innerHeight,over:b.scrollHeight-b.clientHeight}}"
+        x = await a.ev(k); ok(not x['p'] and 'Zaltbommel' in x['t'] and 'kort k-op' in x['c'] and x['f'] == 'EHTRA82' and x['hoog'] < .34 and x['over'] < 2, f'korte melding niet goed in beeld: {x}')
+        await a.ev("()=>{const v=window.__vfr;v.FLYT+=5000;v.hudTick()}"); x = await a.ev(k); ok('Zaltbommel' in x['t'], f'korte melding al na 5 s weg: {x}')
+        await a.ev("()=>{const v=window.__vfr;v.FLYT+=1500;v.hudTick()}"); x = await a.ev(k); ok('kort' not in x['c'] and not x['f'], f'korte melding blijft hangen: {x}')
+        await a.ev("()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHTRA82');v.meld(v.warnText(f,'Over 3 km'),f);v.hudTick()}"); await a.hit('#banner .notice .lgn'); x = await a.ev(k); ok(x['p'] and 'noticeonly' in x['c'] and ' kort' not in x['c'] and 'Zaltbommel' in x['t'], f'tik op de korte melding zet hem niet stil: {x}')
+        # een rode melding gaat voor; daarna komt de oranje terug
+        await a.ev("()=>{const v=window.__vfr,g=i=>v.LAYERS.find(f=>f.ident===i);v.NOTICE='';v.PAUSED=false;v.meld(v.warnText(g('EHTRA82'),'Over 3 km'),g('EHTRA82'));v.meld(v.warnText(g('EHP29'),'Over 3 km'),g('EHP29'));v.hudTick()}"); x = await a.ev(k); ok(x['p'] and x['f'] == 'EHP29', f'rood zet de vlucht niet stil: {x}')
+        await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=false;v.hudTick()}"); x = await a.ev(k); ok(x['f'] == 'EHTRA82', f'oranje melding kwijt na een rode: {x}')
+    finally: await a.ev("()=>{const v=window.__vfr;v.KORT_M=[];v.NOTICE='';v.SIM_HOLD=false}")
+EXTRA_DET.append(('oranje meldingen zetten de vlucht niet stil (#222)', d_melding_rust))
+
 async def d_donker(a):  # 30 dec (Christian: 'heb je ook de donkere modus gecontroleerd?'). Klasse: tekst in de meldingen, de sonde, het startscherm en de balken haalt 4,5:1, in het licht en in het donker; iconen op een knop of kop 3:1. Nieuwe vaste kleuren vallen hier door de mand.
     async def meet(waar):
         for nacht in (False, True):
