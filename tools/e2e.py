@@ -300,7 +300,7 @@ EXTRA_DET.append(('dag en nacht: zon, maan en sterren', d_hemel))
 async def t_load(a):
     ok(await a.ev('()=>!!window.__vfr'), 'app niet gestart (JS-fout bij laden)')
     ok(await a.visible('#modal'), 'welkomstvenster niet zichtbaar')
-    ok('Alleen voor educatie' in await a.ev('()=>document.body.innerText'), 'disclaimer ontbreekt')
+    ok('De AIP van LVNL is leidend' in await a.ev('()=>document.body.innerText'), 'disclaimer ontbreekt')
 
 async def t_map_probe(a):
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
@@ -1677,10 +1677,10 @@ async def d_show_segment(a):  # #77 (instructeur 6 dec): 'eerst alleen CTR's, da
     ok(await a.v('v.RELAX') is False, 'Alles zet het luchtruim niet terug')
     ok(all(s3.values()), f'Alles zet niet alles aan: {s3}')
 
-async def d_disclaimer(a):  # #82 (grens 1, Christian 6 dec optie c): 'alleen voor educatie' + bronvermelding altijd zichtbaar, ook op telefoons, en de voetregel
+async def d_disclaimer(a):  # #82 (grens 1, Christian 6 dec optie c; 1 jan: 'alleen voor educatie' weg, korter, en de hele disclaimer past): 'de AIP is leidend' + bronvermelding altijd zichtbaar, ook op telefoons, en de voetregel
     # raakt nooit een knop of menu. Klasse: elke toestand (start, kaart+sonde, ⚙, vliegen, quiz, rondleiding, routebriefing) × 4 vormen.
     chk = """()=>{const f=document.getElementById('foot');if(!f)return {err:'geen voetregel'};const r=f.getBoundingClientRect(),c=getComputedStyle(f),H=innerHeight;
-      const vis=r.height>=12&&c.display!=='none'&&c.visibility!=='hidden'&&r.bottom<=H+1&&r.top>=H-60&&/Alleen voor educatie/.test(f.textContent);
+      const vis=r.height>=12&&c.display!=='none'&&c.visibility!=='hidden'&&r.bottom<=H+1&&r.top>=H-60&&/De AIP.* is leidend/.test(f.textContent)&&/© LVNL/.test(f.textContent)&&/© OpenStreetMap/.test(f.textContent)&&(f.style.letterSpacing='.35px',f.scrollWidth<=f.clientWidth);/* Christian 1 jan: kort, en de hele regel past (ook met bredere letters) */
       const sels='button,a,input,select,#info,#panel,#ctrl,#loc,#quiz,#tour,#rb,#rbHint,#banner,#tape,#modal .box,#compass,#north,#tChip,#btnCam,#gtoast,#xs,#timePop,#a11y';
       const bad=[...document.querySelectorAll(sels)].filter(e=>{if(e.closest('#foot'))return false;const q=e.getBoundingClientRect(),s=getComputedStyle(e);
         if(!q.width||!q.height||s.display==='none'||s.visibility==='hidden'||+s.opacity===0||e.closest('.hidden'))return false;
@@ -4989,7 +4989,7 @@ async def d_route_pdf(a):  # #130 (Christian 21 dec: deellink én PDF). Klasse: 
     ST = re.findall(rb'<</Length \d+>>\nstream\n(.*?)\nendstream', b, re.S); n = int(re.search(rb'/Count (\d+)', b).group(1))
     ok(n == len(ST) >= 2, f'{n} bladzijden, {len(ST)} inhoudsblokken')
     airac = await a.v('v.AIRAC.nr'); word = lambda st: ' '.join(w.replace(rb'\(', b'(').replace(rb'\)', b')').decode('cp1252') for w in re.findall(rb'\(((?:\\.|[^\\)])*)\) Tj', st))
-    for i, st in enumerate(ST): ok('Alleen voor educatie' in word(st) and airac in word(st), f'blad {i + 1} zonder disclaimer of AIRAC')
+    for i, st in enumerate(ST): ok('AIP van LVNL is leidend' in word(st) and airac in word(st), f'blad {i + 1} zonder disclaimer of AIRAC')
     txt = word(b'\n'.join(ST)); html = await a.v('v.rbBriefingHtml()')
     fr = set(re.findall(r'\b1[1-3]\d\.\d{3}\b', html)); ok(fr and all(f in txt for f in fr), f'frequentie uit de briefing ontbreekt in de PDF: {[f for f in fr if f not in txt]}')
     import html as _h
@@ -5600,7 +5600,7 @@ async def d_over(a):  # #37: pagina 'Over' en vindbaarheid. Klassen: (1) onvindb
     # 26 dec (testpoort desk en p7l): dezelfde pagina, zoals een gebruiker; met de 3D-app in een tweede tabblad ernaast mislukte de schermfoto ('Unable to capture screenshot')
     await b.wait_for_load_state('networkidle'); await b.goto(base + '/over.html'); r = await b.evaluate("()=>({t:document.title,d:document.querySelector('meta[name=description]').content,w:document.documentElement.scrollWidth<=innerWidth,k:[...document.querySelectorAll('.btn')].every(e=>e.getBoundingClientRect().height>=44),x:document.body.innerText})")
     await b.screenshot(path=f'{SHOTS}/{a.form}_over.png'); ok(r['w'] and r['k'], f'Over past niet of heeft een kleine knop: {r["w"]} {r["k"]}')
-    ok(all(w in r['x'] for w in ('Alleen voor educatie', 'AIP van LVNL is leidend', 'CC BY 4.0', 'ODbL', 'Copernicus', 'Geen cookies', 'GitHub', 'GoatCounter')), 'Over mist een bron, licentie of de disclaimer')
+    ok(all(w in r['x'] for w in ('AIP van LVNL is leidend', 'Controleer daarom altijd zelf', 'CC BY 4.0', 'ODbL', 'Copernicus', 'Geen cookies', 'GitHub', 'GoatCounter')), 'Over mist een bron, licentie of de disclaimer')
     ok(not re.search(r'(?i)\b(spel|game|games)\b', r['t'] + r['d'] + json.dumps(q['ld'])), "metadata noemt 'spel' of 'game'")
     await b.click('.btn'); await b.wait_for_function('()=>!!window.__vfr&&!window.__vfr.GATE.on', timeout=60000); await b.wait_for_load_state('networkidle')  # 26 dec (se): wegklikken terwijl de app NOTAM en EAUP nog ophaalt, meldt WebKit als paginafout
     ok(b.url.rstrip('/') == base, f'knop gaat niet naar de app: {b.url}')
@@ -5993,7 +5993,7 @@ async def d_andere_datum(a):  # #197 (issue 262). Klassen: (1) een gekozen weekd
         r = await a.ev("""async()=>{const v=window.__vfr;document.querySelector('#modal [data-ac=map]').click();v.RB.ac='motor';v.RB.alt=1500;v.RB.alts=null;v.RB.pts=[[4.776,51.572],[5.86,51.84]].map(q=>v.proj(...q));v.rbShow();await new Promise(r=>setTimeout(r,300));const f=document.getElementById('foot'),k=f.getBoundingClientRect(),B=[...f.querySelectorAll('b')].map(e=>e.getBoundingClientRect());
           const L=document.getElementById('offLbl'),S=document.getElementById('offStart'),q=L.getBoundingClientRect();
           return {voet:f.textContent,lbl:L.hidden?'':L.textContent,start:S.hidden?'':S.textContent,past:B.every(b=>b.left>=-.5&&b.right<=innerWidth+.5&&b.bottom<=k.bottom+1&&b.top>=k.top-1)&&q.right<=innerWidth,rb:document.getElementById('rbValid').textContent}}""")
-        ok(('verlopen op' in r['lbl']) == oud and ('verlopen op' in r['start']) == oud and ('verlopen' in r['rb']) == oud and r['past'] and 'Alleen voor educatie' in r['voet'] and 'leidend' in r['voet'], f'AIRAC {"voorbij" if oud else "nog geldig"}: {r}')
+        ok(('verlopen op' in r['lbl']) == oud and ('verlopen op' in r['start']) == oud and ('verlopen' in r['rb']) == oud and r['past'] and 'is leidend' in r['voet'], f'AIRAC {"voorbij" if oud else "nog geldig"}: {r}')
     await a.shot('airac_oud')
 EXTRA_DET.append(('andere dag, andere hoogte, verlopen AIRAC (#197)', d_andere_datum))
 async def d_tijden_utc(a):  # #202 (Christian 30 dec: 'reken in UTC, toon in Nederlandse tijd'). Klassen: (1) elk vast schema klopt op de minuut in winter, zomer en rond de klokwissel, tegen een eigen berekening in UTC;
@@ -6077,6 +6077,14 @@ async def d_offline(a):  # #215 (Christian 31 dec: offline te gebruiken, 'alle k
         # (6) net terug zonder herladen; eerst de kaart: label en sonde, zonder iets te bedekken
         await a.hit('#modal [data-ac=map]'); await a.frames(3); v = await voet(); ok(v['lbl'] and 'Offline' in v['t'] and v['past'] and not v['bedekt'], f'kaart offline: {v}')
         await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.9,52.3);Object.assign(v.PROBE,{x,n,name:'proef',user:true});v.showProbe()}"); await a.frames(2); so = await a.pg.inner_text('#info'); ok("NOTAM's ontbreken" in so and '✓ Vrij' not in so, f'sonde offline: {so[:200]}'); await a.shot('offline_kaart')
+        # tijdens het vliegen geen label (Christian 1 jan, A55: het lag over het kompas); na herladen staat het in de pauzemelding
+        await a.hit('#btnHome'); await a.hit('#modal [data-ac=motor]'); await pg.wait_for_function("()=>!/wordt gemaakt/.test(window.__vfr.NOTICE)", timeout=90000); await a.settle(); await a.frames(3)
+        ok(await a.v('v.MODE') == 'fly' and not (await voet())['lbl'] and await a.visible('#compass'), 'offline-label in beeld tijdens het vliegen')
+        await a.ev("()=>{sessionStorage.setItem('vt_houd','1');const v=window.__vfr;v.NOTICE='';v.PAUSED=false;Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}")
+        o = json.loads(await a.ev("()=>sessionStorage.getItem('l3d_vlucht')")); o['mis'] = None  # dezelfde vlucht, maar vrij: zonder missie
+        await pg.goto('about:blank'); await a.ctx.add_init_script(f"if(location.search&&!sessionStorage.vt_vrij){{sessionStorage.vt_vrij=1;sessionStorage.setItem('l3d_vlucht',{json.dumps(json.dumps(o))})}}")
+        await open_(); await a.settle(); await a.frames(3); tk = await pg.inner_text('#banner')
+        ok(await a.v('v.MODE') == 'fly' and 'op pauze' in tk and "NOTAM's ontbreken" in tk and not (await voet())['lbl'], f'offline herladen tijdens het vliegen: {tk[:200]}'); await a.shot('offline_vlucht'); await a.ev("()=>sessionStorage.removeItem('vt_houd')")
         await pg.clock.set_fixed_time(datetime.datetime.now(datetime.timezone.utc))
         N.aan = True; await a.ev("()=>dispatchEvent(new Event('online'))"); await pg.wait_for_function("()=>!/Offline/.test(document.getElementById('offLbl').textContent)", timeout=8000)
         # (1) en (5): een nieuwe versie online; de kopie is nog de oude
@@ -7976,6 +7984,17 @@ async def d_even_weg(a):  # Christian 1 jan (A55): terug uit een andere app vloo
         if not uit: await a.shot('terug_kantelen')
     await a.no_errs('even weg')
 EXTRA_DET.append(('even weg: pauze en kantelen terug', d_even_weg))
+
+async def d_start_regel(a):  # Christian 1 jan: een regel voor de gebruiker dat NOTAMs in een missie niet meetellen, en dat CTR Eindhoven in het echt is opgeschort. Klassen: (1) elke missiebriefing zegt het, en de regel staat echt in beeld; (2) vrij vliegen niet: daar tellen ze wel mee;
+    # (3) opgeschort alleen bij een les over die CTR, en alleen zolang precies die NOTAM nu geldt
+    await a.fly('glider'); t = await a.pg.inner_text('#banner'); ok("▶ = start · de NOTAM's van vandaag tellen niet mee" in t, f'missiebriefing zonder de regel: {t[:300]}')
+    r = await a.ev("()=>{const b=document.getElementById('banner'),q=[...b.querySelectorAll('small')].pop().getBoundingClientRect(),z=b.getBoundingClientRect();return [q.left>=0&&q.right<=innerWidth&&q.bottom<=z.bottom+1,z.height/innerHeight]}"); ok(r[0], f'regel valt buiten de briefing: {r}'); await a.shot('start_regel')
+    js = """([id,van,tot,e])=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident==='EHEH'),u=d=>new Date(Date.now()+d*864e5).toISOString();f.ntN=[{nr:'Z0374/26',q:'QACCD',e,van:u(van),tot:u(tot),sched:''}];const t=v.startRegel(id?v.MISSIONS.find(q=>q.id===id):null);f.ntN=[];return t}"""
+    T = 'EHEH CTR SUSPENDED, AIRSPACE GND/A015 CLASS G, AIRSPACE A015/A030 CLASS C (EHEH TMA 1).'
+    for id_, van, tot, e, wel in (('lichtstad', -1, 9, T, True), ('peel', -1, 9, T, True), ('lichtstad', 2, 9, T, False), ('lichtstad', -9, -1, T, False), ('lichtstad', -1, 9, 'EHEH CTR HR CHANGED.', False), ('zijvught', -1, 9, T, False)):
+        t = await a.ev(js, [id_, van, tot, e]); ok(('CTR Eindhoven nu opgeschort' in t and 'Z0374/26' in t) == wel and 'tellen niet mee' in t, f'{id_} {van}..{tot} {e[:20]}: {t}')
+    ok('NOTAM' not in await a.ev(js, [None, -1, 9, T]), 'vrij vliegen: zegt dat NOTAMs niet meetellen'); await a.no_errs('startregel')
+EXTRA_DET.append(('missiebriefing: NOTAMs tellen niet mee', d_start_regel))
 
 async def d_vlucht_terug_rand(a):  # #212: randgevallen. Radio halverwege, kaart, startscherm, kapotte of oude stand, weg tijdens het terugzetten, adres met ?missie=
     await a.ev("()=>sessionStorage.setItem('vt_houd','1')"); await a.fly('motor'); await a.hit('#btnPause'); await a.ev("()=>{const v=window.__vfr;v.SIM_HOLD=true;v.NOTICE='';v.PAUSED=true;v.rtClick('open:EHEH');v.hudTick()}"); await a.frames(2)

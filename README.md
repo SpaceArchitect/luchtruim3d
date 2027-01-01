@@ -4,7 +4,7 @@ Educatieve webtool die het Nederlandse VFR-luchtruim in 3D laat zien, met een ka
 
 Gemaakt door Christian (SpaceArchitect) en Boyd (Blender IT).
 
-**⚠ Alleen voor educatie, niet voor vluchtvoorbereiding. De AIP van LVNL is leidend.**
+**⚠ De AIP van LVNL is leidend. Hulpmiddel bij het leren en bij de vluchtvoorbereiding; vereenvoudigd en niet volledig.**
 
 - Luchtruim: LVNL VFR chart (geoservices.lvnl.nl), AIRAC 13-2026 (24 dec 2026), bijgeknipt en vereenvoudigd.
 - Kaart: © OpenStreetMap-bijdragers (ODbL).

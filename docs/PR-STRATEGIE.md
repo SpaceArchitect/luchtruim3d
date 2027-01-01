@@ -29,7 +29,7 @@
 
 **De site in twee zinnen (zoals op de site zelf):** het Nederlandse luchtruim in 3D. Verken CTR's, TMA's en verboden gebieden op de kaart, of vlieg er zelf doorheen en leer wat de app waarschuwt en waarom. Educatief, gratis, zonder account of cookiemelding.
 
-**Kernpunten (alleen wat waar is):** begrip van het luchtruim, conflicten zien, educatief, gratis, geen account, privacyvriendelijk. Altijd erbij: *alleen voor educatie; de AIP van LVNL is leidend.*
+**Kernpunten (alleen wat waar is):** begrip van het luchtruim, conflicten zien, educatief, gratis, geen account, privacyvriendelijk. Altijd erbij: *de AIP van LVNL is leidend.* ('Alleen voor educatie' is er op 1 jan uit: de app ondersteunt ook de vluchtvoorbereiding, Christian. De concepten hieronder nog aanpassen vóór verzending.)
 
 | Doelgroep | Kernboodschap |
 |---|---|

@@ -38,7 +38,7 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
    "inactief" of "vrij". Wel mag: "niet gepland volgens EAUP van <tijd> (opgehaald <tijd>), lijkt vrij,
    maar kan alsnog actief worden via EUUP/NOTAM: check zelf vóór vertrek". Volume blijft zichtbaar (gedimd mag), nooit groen. De FAA pas live nadat een vergelijking met de
    officiële NOTAMs geen gaten liet zien (#105). Homebriefing nooit automatisch ophalen (voorwaarden).
-   Disclaimer altijd zichtbaar: *alleen voor educatie*.
+   Altijd zichtbaar: *de AIP is leidend* (Christian 1 jan).
 2. **Live is heilig.** `main` = https://luchtruim3d.nl (GitHub Pages). Liever een dag
    niets publiceren dan iets dat op een telefoon stuk gaat. Bewaar vóór elke publicatie
    de vorige live-versie als branch `release/<datum>`. Terugdraaien moet altijd binnen

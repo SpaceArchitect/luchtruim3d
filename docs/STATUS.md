@@ -11,12 +11,12 @@
 - **claude_boyd**: **325 wacht op onze AIP-toets** (zeven punten plus helikoptermissies; vooral `data/enr55.txt`, laatste kolom). 326 is getoetst. 327 t/m 331, 333 en 334: zijn werk.
 
 ## ❗ Wacht op Christian
-- **Korte telefoontest van PR 332, vóór live**: pauze en kantelen (stappen in OVERZICHT). Offline keurde hij 1 jan goed op de A55. #215 graag live vóór 5 jan.
+- Telefoontest gedaan (1 jan, A55): #212, #215 en #207 goed, helikopter 'acceptabel'. **Groene testpoort op develop? Dan mag dit live.** #215 graag vóór 5 jan.
 - Niet méér vragen: hij kan het niet bijbenen (1 jan). Hooguit één bericht per dag, drie vragen (issue 26). Percelen: ja, heel Nederland.
 - Test met leerlingen (#64) · Tim (#139) · werkblokkade luchtruim3d.nl · NOP-mail · BrowserStack feb 2027.
 
 ## Eerstvolgende stappen
-1. PR 332 en de groene PR's van Boyd mergen. 2. Na Christians akkoord op de telefoontest: `release/<datum>`, dan develop → main. 3. **AIRAC 21 jan (#1)**: al nagelopen, alleen twee zweefgebieden vervallen (LOG 1 jan). 4. #193 RT-toets, af vóór 1 feb. 5. Opruimronde (#2) na 21 jan: LOG van december naar het archief.
+1. PR 332 en de groene PR's van Boyd mergen. 2. `release/<datum>`, dan develop → main. Daarna **#222** (te veel meldingen), #224 en #223. 3. **AIRAC 21 jan (#1)**: al nagelopen, alleen twee zweefgebieden vervallen (LOG 1 jan). 4. #193 RT-toets, af vóór 1 feb. 5. Opruimronde (#2) na 21 jan: LOG van december naar het archief.
 Als NL af is: delen van België en Duitsland (#191, #192). Nu nog niet; meld het moment.
 
 ## Werkwijze
