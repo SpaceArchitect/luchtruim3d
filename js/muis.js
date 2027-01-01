@@ -11,8 +11,8 @@ export function maakMuis({el,keys,TAX,vliegt,stuurVerder}){
   function stuur(x,y,mx,my,d,R){const dx=x-mx,dy=y-my,k=Math.min(1,R/Math.max(1,Math.hypot(dx,dy)));zet(uitslag(dx,d,R),uitslag(dy,d,R));
     ring.style.cssText=`left:${mx}px;top:${my}px;width:${2*R}px;height:${2*R}px`;stip.style.transform=`translate(${dx*k}px,${dy*k}px)`;ring.classList.add('aan');}
   if(MUIS==='sleep'){
-    el.addEventListener('pointerdown',e=>{if(!vliegt()||e.pointerType!=='mouse'||e.button||e.shiftKey||e.ctrlKey)return;e.stopImmediatePropagation();van=[e.clientX,e.clientY];gemeld=false;try{el.setPointerCapture(e.pointerId);}catch(_){}stuur(...van,...van,8,110);},true);
-    addEventListener('pointermove',e=>{if(!van)return;if(!vliegt()||!(e.buttons&1)){los();return;}stuur(e.clientX,e.clientY,...van,8,110);if(!gemeld&&(TAX.r||TAX.p)){gemeld=true;stuurVerder('tr');}});
+    el.addEventListener('pointerdown',e=>{if(!vliegt()||e.pointerType!=='mouse'||e.button||e.shiftKey||e.ctrlKey)return;/* niet doorkijken (index.html kijkt naar e.stuur), wel gewoon kunnen klikken op een luchtruim */e.stuur=true;van=[e.clientX,e.clientY];gemeld=false;try{el.setPointerCapture(e.pointerId);}catch(_){}},true);
+    addEventListener('pointermove',e=>{if(!van)return;if(!vliegt()||!(e.buttons&1)){los();return;}if(!ring.classList.contains('aan')&&Math.hypot(e.clientX-van[0],e.clientY-van[1])<=6)return;/* een klik met een kleine trilling is geen sturen */stuur(e.clientX,e.clientY,...van,8,110);if(!gemeld&&(TAX.r||TAX.p)){gemeld=true;stuurVerder('tr');}});
     for(const t of ['pointerup','pointercancel'])addEventListener(t,()=>{if(van)los();});
   }else addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(!vliegt()||e.target!==el||e.buttons){if(ring.classList.contains('aan'))los();return;}
     const R=Math.min(innerWidth,innerHeight)*.38;stuur(e.clientX,e.clientY,innerWidth/2,innerHeight/2,R*.14,R);});

@@ -6572,6 +6572,12 @@ async def d_muis(a):  # #143 (feedback 17 dec): sturen met de muis; slepen is si
         await vlieg(q, kist); await m.move(x, y); await m.down(); await m.move(x + 90, y, steps=4); await a.frames(4); s = await a.ev(S); await m.up(); ok(not s['r'] and not s['ring'] and abs(s['yaw']) > .05, f'{q} {kist}: slepen hoort rondkijken te zijn: {s}')
     await vlieg(''); await m.move(x, y); await m.down(); await m.move(x + 30, y); s1 = await a.ev(S); await m.move(x + 130, y + 60); await a.frames(3); s2 = await a.ev(S); await a.shot('muis_sleep'); await m.up(); s3 = await a.ev(S)
     ok(0 < s1['r'] < .5 and s1['p'] == 0 and s2['r'] == 1 and .3 < s2['p'] < 1 and abs(s2['yaw']) < .01 and s2['ring'], f'slepen stuurt niet geleidelijk: {s1} {s2}'); ok(not s3['r'] and not s3['p'] and not s3['ring'], f'na loslaten niet rechtuit: {s3}')
+    # een klik op een luchtruim opent nog steeds de uitleg (1 jan: sturen at de klik op; gevangen door d_info_after_map)
+    await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=true;const f=v.LAYERS.find(g=>g.ident==="EHEH1");Object.assign(v.PLANE,{x:f.lp[0],n:f.lp[1]-6,alt:1000,hdg:0});v.chase(0,true);v.hudTick()}'); await a.frames(4); open_ = False
+    for fx, fy in ((.5, .35), (.5, .45), (.35, .4), (.65, .4), (.5, .25)):
+        await m.move(W * fx, H * fy); await m.down(); await m.move(W * fx + 2, H * fy + 1); s = await a.ev(S); await m.up(); await a.frames(3); ok(not s['ring'] and not s['r'], f'een klik stuurt: {s}')
+        open_ = open_ or await a.ev("()=>document.getElementById('info').style.display==='block'")
+    ok(open_, 'klikken op een luchtruim opent in de vlucht geen uitleg'); await a.ev("()=>{const v=window.__vfr;document.getElementById('info').style.display='none';v.NOTICE='';v.PAUSED=false;v.hudTick()}"); await m.move(x + 130, y + 60); await a.frames(2)
     await m.down(button='right'); await m.move(x, y, steps=4); await a.frames(4); s = await a.ev(S); await m.up(button='right'); ok(not s['r'] and abs(s['yaw']) > .05, f'rechts slepen kijkt niet rond: {s}')
     h = await a.ev("()=>{const v=window.__vfr,P=v.PLANE,h=P.hdg;v.TAX.r=1;v.keys.tr=true;for(let i=0;i<60;i++)v.sim(1/30);v.keys.tr=false;return (P.hdg-h+360)%360}"); ok(0 < h < 180, f'uitslag naar rechts draait niet rechtsom: {h}')
     await vlieg('wijs'); await m.move(W / 2, H / 2); s1 = await a.ev(S); await m.move(W / 2 - min(W, H) * .25, H / 2); s2 = await a.ev(S); b = await a.pg.locator('#btnMode').bounding_box(); await m.move(b['x'] + 9, b['y'] + 9); s3 = await a.ev(S)

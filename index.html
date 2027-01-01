@@ -426,7 +426,7 @@
 "app/planner":"./js/planner.js?v=96244237",
 "app/opdracht":"./js/opdracht.js?v=9fe9a3f2",
 "app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=f1d6b605",
-"app/muis":"./js/muis.js?v=eb898a3e",
+"app/muis":"./js/muis.js?v=62e6d008",
 "app/heli":"./js/heli.js?v=94f5d53a",
 "app/generator":"./js/generator.js?v=47eca676",
 "app/eerstevlucht":"./js/eerstevlucht.js?v=3e038990"
@@ -1623,7 +1623,7 @@ const KIJK={y:0,p:0,k:'|'};function kijkNaar(){const k=MODE==='fly'&&PAUSED&&NOT
   const q=MELD_H[0];if(!q)return;const dx=q.x-PLANE.x,dn=q.n-PLANE.n,d=Math.hypot(dx,dn);if(d<Math.max(.4,q.r))return;let a=Math.atan2(dx,dn)-PLANE.hdg*Math.PI/180;a=Math.atan2(Math.sin(a),Math.cos(a));
   const half=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect),z=D+d*Math.cos(a);if(Math.abs(a)<.6&&Math.abs(Math.atan2(d*Math.sin(a),z))<half*.75)return;KIJK.y=a-Math.sign(a)*.15;}
 function camReset(){KIJK.y=KIJK.p=0;KIJK.k='|';plafond(null);camYaw=0;CAM.pitch=0;CAM.dist=1;CAM.panX=CAM.panN=0;CAM.free=false;}
-renderer.domElement.addEventListener('pointerdown',e=>{if(MODE!=='fly')return;PTR.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey});if(!dragging){CT.yaw=camYaw;CT.pitch=CAM.pitch;}CT.dist=CAM.dist;dragging=true;try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
+renderer.domElement.addEventListener('pointerdown',e=>{if(MODE!=='fly'||e.stuur)return;PTR.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey});if(!dragging){CT.yaw=camYaw;CT.pitch=CAM.pitch;}CT.dist=CAM.dist;dragging=true;try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
   if(PTR.size===2){const [a,b]=[...PTR.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),dist:CAM.dist,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};}});
 renderer.domElement.addEventListener('contextmenu',e=>{if(MODE==='fly')e.preventDefault();});
 addEventListener('pointermove',e=>{if(MODE!=='fly'||!PTR.has(e.pointerId))return;const p=PTR.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
