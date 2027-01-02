@@ -27,5 +27,7 @@ export function maakBladen({renderer,plek,aan,basis,ext,maat,format=THREE.RGBAFo
   if(PC.mis.size){const nu=performance.now();for(const [k,[t]] of PC.mis){const [a,b]=k.split('_').map(Number);if(Math.abs(a-i)>1||Math.abs(b-j)>1)PC.mis.delete(k);else if(nu>=t&&!PC.wacht.has(k))haal(a,b);}}
   while(PC.rij.length){const [a,b,inh,wis]=PC.rij.shift();teken(a,b,inh);if(wis)PC.slot[md(b)*3+md(a)]='';if(!alles)break;}
   return true;}
+ /* raakt de telefoon de grafische kaart kwijt (te weinig geheugen, lang op de achtergrond), dan is de kaart met bladen daarna leeg: alles opnieuw tekenen */
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{PC.slot.fill('');PC.rij=[];if(PC.ij)PC.ij=[1e9,1e9];});
  addEventListener('online',()=>{for(const q of PC.mis.values())q[0]=0;});
  return {PC,tick,klaar:()=>!PC.wacht.size&&!PC.rij.length};}

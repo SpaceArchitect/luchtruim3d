@@ -111,4 +111,6 @@ function tick(force){const PLANE=toestel();if(!TERR){trees.visible=treesN.visibl
   if(force){scene.traverse(o=>{if(o.isMesh)lcmAdd(o);});/* #124 A2: ook vlakken die niet via terrTree/maskAdd kwamen (regio) in het bodemmasker; eenmalig onder het laadscherm */}
   if(NIEUW.length){for(const F of RIJ)nieuw(F);warm();NIEUW.length=0;}
   if(force)for(const F of RIJ)schuif(F,c,true);else for(const F of RIJ)if((F!==FAR4||fly)&&schuif(F,c))break;}
+/* grafische kaart kwijt en weer terug (2 jan, bij #233): de vier kaarten zijn dan leeg, dus opnieuw tekenen, één per beeld */
+renderer.domElement.addEventListener('webglcontextrestored',()=>{FOREST.dirty=true;});
 return {trees,treesN,treesX,treesH,tick};}
