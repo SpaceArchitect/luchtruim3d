@@ -5008,6 +5008,25 @@ async def d_easyvfr(a):  # #139 (Christian 19 dec, docs/EASYVFR-API.md): 'Inlogg
     if await a.visible('#modal [data-ac=map]'): await a.hit('#modal [data-ac=map]'); await a.frames(2)
     ok('EasyVFR' not in await a.ev("()=>document.getElementById('ntSrcRow').innerText"), 'inlogknop buiten luchtruim3d.nl zonder ?easyvfr=1')
 
+async def d_tik_hoogte(a):  # Christian 2 jan (ballon, 1650 ft bij Someren): 'hij selecteert het verkeerde luchtruim (ik zou Nieuw Milligen bovenaan verwachten)'; bovenaan stond laagvlieggebied GLV VIII (tot 150 ft). 'Kijk naar de huidige hoogte en afstand, met uitzondering van luchtruim waar je ín zit'.
+    # Klassen, over het hele scherm getikt op vier plekken: (1) een laagvlieggebied ver onder je wint nooit van ander luchtruim; (2) iets ver boven of onder je wint niet van iets even zichtbaars rond je hoogte; (3) waar je in zit wint alleen als er niets anders is; (4) vlieg je laag, dan kun je het laagvlieggebied wel aantikken.
+    await a.fly('balloon'); R = []
+    for lo, la in ((5.70, 51.37), (5.10, 51.53), (5.95, 52.15), (5.75, 51.55)):
+        for alt in (1650, 300):
+            await a.place(*(await a.ev('q=>window.__vfr.proj(...q)', [lo, la])), alt, 70, paused=True); await a.frames(30)
+            R.append([alt, lo] + await a.ev("""()=>{const v=window.__vfr,px=innerHeight/(2*Math.tan(v.camera.fov*Math.PI/360));let lfa=0,eigen=0,mis=[],n=0;for(let i=1;i<12;i++)for(let j=4;j<22;j++){v.ray.setFromCamera({x:i/6-1,y:1-j/12},v.camera);const H=v.pickHits(),b=v.pickBest(H),u=b&&b.object.userData;if(!b)continue;n++;const r=v.tikRang(u);if(u.f&&u.f.layer==='LFA')lfa++;if(r===2)eigen++;
+              const z=H.find(h=>{const q=h.object.userData,f=q.f;return v.tikRang(q)<r&&(q.h?!q.h.nt:f&&!f.camInside&&!q.floor&&h.object.material.visible!==false&&(h.object.material.opacity===undefined||h.object.material.opacity>.01))&&h.distance<=40&&v.pickKm(q)/h.distance*px>=24});if(z)mis.push((u.f||u.h).name+' boven '+(z.object.userData.f||z.object.userData.h).name);
+              if(r===3&&H.some(h=>v.tikRang(h.object.userData)===2&&'ABCDE'.includes(h.object.userData.f.cls||'-')))mis.push(u.f.name+' terwijl je in ander luchtruim zit')}return [n,lfa,eigen,mis.length,mis.slice(0,2)]}"""))
+    hoog, laag = [r for r in R if r[0] == 1650], [r for r in R if r[0] == 300]
+    ok(all(r[2] > 20 for r in hoog) and not any(r[5] for r in R), f'tikvolgorde klopt niet: {R}'); ok(any(r[3] for r in laag) and any(r[4] for r in hoog), f'laagvlieggebied (laag) of je eigen luchtruim (hoog) nergens aan te tikken: {R}')
+    # (5) het lijstje na een echte tik: nooit je eigen luchtruim erbij als je iets anders raakt; raak je verder niets, dan staat het er wel (een dode tik is erger)
+    await a.place(*(await a.ev('q=>window.__vfr.proj(...q)', [5.70, 51.37])), 1650, 70, paused=True); await a.frames(30); W = a.pg.viewport_size; L = []
+    for fx, fy in ((.3, .45), (.5, .5), (.3, .6), (.1, .55), (.15, .68)):
+        await a.ev("()=>{const b=document.querySelector('#info .close');if(b)b.click();document.getElementById('info').style.display='none'}"); await a.tap_xy(W['width'] * fx, W['height'] * fy); await a.frames(3)
+        L.append(await a.ev("()=>{const v=window.__vfr,I=document.getElementById('info');if(I.style.display==='none')return null;const N=[...I.querySelectorAll('.item h4')].map(e=>e.textContent),in_=v.INSIDE.map(f=>f.name);return [N,N.filter(n=>in_.includes(n)).length,v.LAYERS.filter(f=>f.layer==='LFA').some(f=>N[0]===f.name)]}"))
+    T = [q for q in L if q]; ok(len(T) >= 2 and not any(q[2] or (q[1] and len(q[0]) > 1) for q in T), f'lijstje na een tik bij Someren: {L}')
+EXTRA_DET.append(('tikken: eerst wat rond je hoogte ligt (Christian 2 jan)', d_tik_hoogte))
+
 async def d_tap_volume(a):  # #140 (Christian 19 dec, mobiel vliegend): 'tik op TRA Maas/Waal → bovenaan info over Nieuw Milligen'. Oorzaak: alles langs de tiklijn werd
     # gesorteerd op ondergrens (hoog → laag) en het hoogste werd 'geselecteerd'. Klasse: een tik op een volume toont dát volume bovenaan en selecteert het
     # (= de eerste treffer langs de tiklijn), voor meerdere volumes en hoogtes; alleen een echte tik op het scherm.
@@ -6846,7 +6865,7 @@ async def d_para_tmz(a):  # Christian 2 jan: 'bij de paraglider was het niet hel
     r = await a.ev("""()=>{const v=window.__vfr,uit=[],T=v.LAYERS.filter(f=>f.layer==='TMZ'&&/^EH/.test(f.ident)&&f.active!==false&&v.noGo(f)),kaal=h=>h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ');let n=0;v.SIM_HOLD=true;
       for(const f of T){const [x,y]=f.lp,al=f.lo+200,m=v.warnText(f,'Over 2 km',{x,n:y,alt:al});if(!/class="d no" data-k="Transponder"/.test(m)||!/verplicht\\. Een paraglider heeft er geen, dus je mag er niet in/.test(kaal(m)))uit.push(f.ident+' vooraf: '+kaal(m).slice(0,120));
         v.newTask();if(!v.GOAL)continue;if(v.applies(v.featsAt(x,y),al).some(g=>g!==f&&(v.noGo(g,v.MISSION)||v.needsClr(g)||v.VFR_BAN(g))))continue;v.FAILS.clear();v.CLR.clear();v.failVrij();Object.assign(v.PLANE,{x,n:y,alt:al});for(const g of v.LAYERS)v.WARNED.add(g.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);for(const o of v.OB)v.WARNED.add('OB'+o.id);v.MELDING='';v.PAUSED=false;v.hudTick();const t=document.getElementById('banner').innerText.replace(/\\s+/g,' ');n++;
-        if(!/mislukt.*Een transponder is daar verplicht en een paraglider heeft er geen/.test(t)||!/eronder/.test(t))uit.push(f.ident+' mislukt: '+t.slice(0,160));}
+        if(!/mislukt.*Een transponder is daar verplicht en een paraglider heeft er geen/.test(t)||!(f.lo>0?/eronder/:/eromheen/).test(t)||/TMZ R?TMZ/.test(t))uit.push(f.ident+' mislukt: '+t.slice(0,160));}
       v.SIM_HOLD=false;return {T:T.length,n,uit:uit.slice(0,4)}}""")
     await a.frames(2); await a.shot('para_tmz')
     ok(r['T'] >= 4 and r['n'] >= 2 and not r['uit'], f'paraglider en TMZ: reden ontbreekt: {r}')
