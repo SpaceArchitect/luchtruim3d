@@ -6,7 +6,7 @@ Een afspraak alleen hielp niet: 'speel de app vóór livegang' stond al sinds 30
   python tools/rondgang.py --check                                                                 rood als een gebied ontbreekt, te oud is, of de app daarna nog is veranderd zonder nakijken
   python tools/rondgang.py --test                                                                  zelftest
 
-Gebieden en opdrachten voor de testers: docs/UX-TESTEN.md, 'Rondgang'. 'na' = na de laatste reparatie zelf nog eens gekeken; die hoort bij de app die live gaat."""
+Gebieden en opdrachten voor de testers: docs/RONDGANG.md. 'na' = na de laatste reparatie zelf nog eens gekeken; die hoort bij de app die live gaat."""
 import datetime, hashlib, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PAD = os.path.join(ROOT, 'docs', 'rondgang.json'); DAGEN = 4
 GEBIED = {'vliegen': 'tools/rondvlucht.py, alle ritten, bladen bekeken', 'kaart': 'tester: kaart, sonde, zoeken, tijd, Weergave', 'lessen': 'tester: missies, radio, quiz, rondleiding, lessen maken', 'planner': 'tester: route, omweg, briefing, PDF', 'na': 'na de laatste reparatie: wat geraakt is opnieuw bekeken'}
