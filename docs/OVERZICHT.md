@@ -2,7 +2,8 @@
 
 *Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 2 jan 2027.*
 
-## Wacht op jou: niets
+## Wacht op jou
+- De extra sessie starten (za 2 of zo 3 jan). Plan: offline klaar voor je vlucht van 5 jan, een knop om feedback te noteren, en jouw testlijst (`docs/OPDRACHT-3jan.md`)
 
 ## Klaar, gaat live zodra de testronde groen is (PR 337)
 - Rustiger meldingen: oranje staat kort in beeld, rood en blauw zetten stil

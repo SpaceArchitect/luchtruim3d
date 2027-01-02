@@ -2,6 +2,8 @@
 
 *Bijgewerkt: 2 jan 2027. Backlog: `docs/BACKLOG.md`. Voor Christian: `docs/OVERZICHT.md`. Volgorde: AIRAC → bugs → rest. Elke sessie ±25 SP. UI/UX: `docs/UX-TESTEN.md`. Eindcontrole: `python tools/eindcontrole.py`.*
 
+**Extra sessie za 2 of zo 3 jan: volg eerst `docs/OPDRACHT-3jan.md`** (Christian vliegt 5 jan, offline).
+
 ## Live
 - **main: stand van 30 dec** (PR 279, 280 en 281). Terug: `release/2026-12-30c`. Op 1 jan is er niets gepubliceerd.
 
