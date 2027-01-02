@@ -401,26 +401,26 @@
 "app/notam":"./js/notam.js?v=c49b9c82",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=b00c72ab",
-"app/gebied":"./js/gebied.js?v=d77f7625",
-"app/gebaren":"./js/gebaren.js?v=cb7894a1",
+"app/gebied":"./js/gebied.js?v=24c5df72",
+"app/gebaren":"./js/gebaren.js?v=86a7f146",
 "app/vfrroute":"./js/vfrroute.js?v=ef19b9db",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
 "app/iconen":"./js/iconen.js?v=c6947d4a",
 "app/bladen":"./js/bladen.js?v=5aa43978",
-"app/straten":"./js/straten.js?v=e6699ce5",
+"app/missielijst":"./js/missielijst.js?v=4bbda02c","app/vondst":"./js/vondst.js?v=800d14e1","app/radio":"./js/radio.js?v=43af40be","app/menu":"./js/menu.js?v=2b1eb076","app/hud":"./js/hud.js?v=8660142c","app/gevaren":"./js/gevaren.js?v=20192f82","app/meter":"./js/meter.js?v=70563662","app/doel":"./js/doel.js?v=7c4a3361","app/straten":"./js/straten.js?v=e6699ce5",
 "app/percelen":"./js/percelen.js?v=d1dfafe9",
 "app/kerken":"./js/kerken.js?v=476575f6",
 "app/vlucht":"./js/vlucht.js?v=da1c859f",
 "app/grondglsl":"./js/grondglsl.js?v=d7ee0c14",
 "app/vormen":"./js/vormen.js?v=03059b9e",
 "app/zicht":"./js/zicht.js?v=cad3a945",
-"app/toestellen":"./js/toestellen.js?v=1a0ca83e",
+"app/toestellen":"./js/toestellen.js?v=a1ca0a0a",
 "app/relief":"./js/relief.js?v=e23a43dd",
 "app/bos":"./js/bos.js?v=eb53b4bf",
 "app/grond":"./js/grond.js?v=83931f2f",
 "app/stroom":"./js/stroom.js?v=eb955b03",
 "app/herkenning":"./js/herkenning.js?v=cee772c6",
-"app/tegels":"./js/tegels.js?v=2aa07e65",
+"app/tegels":"./js/tegels.js?v=e0952d64",
 "app/rondleiding":"./js/rondleiding.js?v=6cab4670",
 "app/quiz":"./js/quiz.js?v=02e0542c",
 "app/feedback":"./js/feedback.js?v=907ea750",
@@ -428,17 +428,17 @@
 "app/pdf":"./js/pdf.js?v=7b3de133",
 "app/aiplink":"./js/aiplink.js?v=4ab82f3a",
 "app/doorsnede":"./js/doorsnede.js?v=ec10e48f",
-"app/route":"./js/route.js?v=46d6cdea",
+"app/route":"./js/route.js?v=787b8c64",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
-"app/meldingen":"./js/meldingen.js?v=4732eb04",
-"app/sonde":"./js/sonde.js?v=6dd4e76a",
-"app/planner":"./js/planner.js?v=96244237",
-"app/opdracht":"./js/opdracht.js?v=9fe9a3f2",
-"app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=a49b93c2",
+"app/meldingen":"./js/meldingen.js?v=a8a3fc8d",
+"app/sonde":"./js/sonde.js?v=0096bd94",
+"app/planner":"./js/planner.js?v=b6896284",
+"app/opdracht":"./js/opdracht.js?v=31cbc1ed",
+"app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=1e9d6548",
 "app/muis":"./js/muis.js?v=62e6d008",
 "app/heli":"./js/heli.js?v=94f5d53a",
-"app/generator":"./js/generator.js?v=6776e828",
-"app/eerstevlucht":"./js/eerstevlucht.js?v=39b718b1"
+"app/generator":"./js/generator.js?v=56468167",
+"app/eerstevlucht":"./js/eerstevlucht.js?v=d8b825d8"
 }}</script>
 </head>
 <body class="welcome">
@@ -548,23 +548,23 @@ const DATA=Object.fromEntries(await Promise.all(DATA_IDS.map(async k=>{const r=a
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import {LON0,LAT0,KX,KY,FT,proj,BBOX,gx0,gn0,gx1,gn1,decode,area,clipBox,insideRing,segDist,labelPoint,along,plen} from 'app/geo';
+import {FT,proj,BBOX,gx0,gn0,gx1,gn1,decode,area,clipBox,insideRing,segDist,labelPoint,along,plen} from 'app/geo';
 import {maakOffline} from 'app/offline';
 import {DAYS,zetKlok,localTime,perMinuut,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive,weekIn,weekTxt} from 'app/tijd';
-import {AIPINFO,AIP_TIJD,inTijd,TMA_WK,tmaWk,TMZ_OFF,TMZ_PARA,CTR_OPG,LE_APP,LE_HRS,LE_MIL,isInfo,MIL_ATC,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
+import {AIPINFO,AIP_TIJD,inTijd,TMA_WK,tmaWk,TMZ_OFF,TMZ_PARA,CTR_OPG,LE_APP,LE_HRS,LE_MIL,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
 import {MISSIONS} from 'app/missies';
 import {ntKleur,ntVerboden,ntSched,ntUur,ntNu,ntKern} from 'app/notam';
 import {ntLees,ntPlaats,ntRand,ntRaakt,ntObst} from 'app/notamvorm';
 import {pgEncode,pgDecode,SET_IDS,SET_K} from 'app/voortgangscode';
-import {contains,MEM,memTxt,isMil,typeKey,CTRL,governing,needsClr,applies,effLo,rtAdvice,R_AIP,rNu,rTxt,VFR_BAN,rmzLive,CTR_FPL} from 'app/regels';
-import {KORT,tikRijen,meldFeit,gebiedRijen,VFR_TA,vfrLvl,fmtAlt,kern,actiefVraag,rtButton,laagDoe,nuDicht,betekenis,laagNaam,rij,blok,GK,overKm,tc,rtLine,unitS,HGT,hgPag,hgWanneer,terreinBlok,obBlok,hgUren} from 'app/gebied';
+import {contains,MEM,governing,needsClr,applies,rtAdvice,R_AIP,rNu,rTxt,VFR_BAN,rmzLive} from 'app/regels';
+import {KORT,tikRijen,meldFeit,vfrLvl,fmtAlt,kern,actiefVraag,laagDoe,nuDicht,betekenis,laagNaam,rij,GK,tc,HGT,hgPag,hgWanneer} from 'app/gebied';
 import {maakGebaren} from 'app/gebaren';
-import {ico,lijn,klik,zetMuis} from 'app/iconen';
+import {ico,lijn,zetMuis} from 'app/iconen';
 if(!matchMedia('(pointer:coarse)').matches)zetMuis(true);/* #175: op een laptop 'klik', op een telefoon 'tik' */
-import {AC,KIST,SCHERM,zonderMotor,alleenDag,zetKist,TEMPOS,WIND,zetWind,windAt,windKt,grondkoers,stuurStap,heliStap,neusStap,hoogteStap,plaatsStap,driftStep,BAL_TAU,balLag,balloonStep,keerRuimte} from 'app/vlucht';
+import {AC,KIST,SCHERM,zonderMotor,alleenDag,zetKist,TEMPOS,WIND,zetWind,windAt,windKt,grondkoers,stuurStap,heliStap,neusStap,hoogteStap,plaatsStap,driftStep,BAL_TAU,balLag,balloonStep} from 'app/vlucht';
 import {TREE_LOD} from 'app/grondglsl';
-import {mergeStatic,flattenGroup,vcGeo,OB_VORM,LM,LM_EDGE,bridgeGroup,brugSoort,lineDist2} from 'app/vormen';
-import {maakToestellen,maakSombrero} from 'app/toestellen';
+import {mergeStatic,flattenGroup,vcGeo,LM,LM_EDGE,bridgeGroup,brugSoort,lineDist2} from 'app/vormen';
+import {maakToestellen} from 'app/toestellen';
 import {CV,zetBolling,TERR,laadRelief,LMU,TU,terrM0,TERR_MATS,terr} from 'app/relief';
 import {FOREST,LCM,FU,FAR3,FAR4,maskAdd,terrTree,maakBos} from 'app/bos';
 import {maakGrond} from 'app/grond';
@@ -574,6 +574,14 @@ import {maakStroom} from 'app/stroom';
 import {maakHerkenning} from 'app/herkenning';
 import {maakPercelen} from 'app/percelen';
 import {maakStraten} from 'app/straten';
+import {maakDoel} from 'app/doel';
+import {maakMeter} from 'app/meter';
+import {maakGevaren} from 'app/gevaren';
+import {maakHud} from 'app/hud';
+import {maakMenu} from 'app/menu';
+import {maakRadio} from 'app/radio';
+import {maakVondsten} from 'app/vondst';
+import {maakMissielijst} from 'app/missielijst';
 import {maakKerken} from 'app/kerken';
 import {REGION,TILES,tileDist,tegelMaterialen,maakZee,maakKassen,maakTegels} from 'app/tegels';
 import {TI_,maakRondleiding} from 'app/rondleiding';
@@ -747,7 +755,7 @@ const LF={value:0};
    hoe ver je bent uitgezoomd. Niets verdwijnt: minstens 25% (vliegen) of 45% (kaart) van de dekking blijft. ?fade=a = zoals voorheen. Hoog contrast: niets vervaagt. */
 const FD={value:new THREE.Vector4(12,35,20,50)},DANGER=new Set(['P','R','D','TRA','TSA','PJA','UAS']);
 function fadePatch(sh){sh.uniforms.lfK=LF;sh.uniforms.uFD=FD;sh.fragmentShader='uniform float lfK;\nuniform vec4 uFD;\n#ifndef FD_AB\nconst float vDG=0.0;\n#endif\n'+sh.fragmentShader.replace('#include <opaque_fragment>','{vec2 fr=mix(uFD.xy,uFD.zw,vDG);diffuseColor.a*=1.0-0.75*lfK*smoothstep(fr.x,fr.y,1.0/gl_FragCoord.w);}\n#include <opaque_fragment>');}
-function distFade(m){m.userData.distFade=true;const prev=m.onBeforeCompile;const key=m.type;m.customProgramCacheKey=()=>'df-'+key;m.onBeforeCompile=sh=>{fadePatch(sh);};return m;}
+function distFade(m){m.userData.distFade=true;const key=m.type;m.customProgramCacheKey=()=>'df-'+key;m.onBeforeCompile=sh=>{fadePatch(sh);};return m;}
 function hatchMat(o){const m=new THREE.MeshBasicMaterial(o);m.userData.hatchFade=true;m.userData.distFade=true;m.customProgramCacheKey=()=>'hatchfade';
   m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
   vec4 sampledDiffuseColor = texture2D( map, vMapUv );
@@ -1165,7 +1173,7 @@ const zweefGroup=new THREE.Group();scene.add(zweefGroup);
      if(a)for(let k=0;k<2;k++){const q=[a[k],a[k+1],b[k+1],a[k],b[k+1],b[k]];for(const [x,n] of q)P.push(x,.003,-n);}a=b;}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gras.push(kl(g,c));};
  const doos=(x,n,w,h,l,rot,c,y=.006)=>{const g=new THREE.BoxGeometry(w,h,l);g.translate(0,y+h/2,0);g.rotateY(rot);g.translate(x,0,-n);spul.push(kl(g,c));};
- for(const l of (DATA.zweef||'').split('\n')){if(l[0]!=='Z')continue;const [,nm,p,bb]=l.split('|'),[fx,fn]=proj(...p.split(',').map(Number)),B=bb?bb.split(';').map(b=>b.split(' ').map(q=>proj(...q.split(',').map(Number)))):[];
+ for(const l of (DATA.zweef||'').split('\n')){if(l[0]!=='Z')continue;const [,,p,bb]=l.split('|'),[fx,fn]=proj(...p.split(',').map(Number)),B=bb?bb.split(';').map(b=>b.split(' ').map(q=>proj(...q.split(',').map(Number)))):[];
   if(!B.length){strook(fx-.25,fn,fx+.25,fn,.16,0xc3dc97);continue;}
   for(const [a,b] of B)strook(a[0],a[1],b[0],b[1],.16,0xc3dc97);
   const [A,Z]=B.reduce((q,b)=>Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1])>Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1])?b:q),L=Math.hypot(Z[0]-A[0],Z[1]-A[1]),ux=(Z[0]-A[0])/L,un=(Z[1]-A[1])/L,at=(t,q)=>[A[0]+ux*t-un*q,A[1]+un*t+ux*q],rot=Math.atan2(ux,-un);
@@ -1353,81 +1361,6 @@ addEventListener('keydown',e=>{const t=e.target.tagName;if(t==='INPUT'||t==='SEL
   if(k==='+'||k==='='){userTempo(TI+1);return;} if(k==='-'||k==='_'){userTempo(TI-1);return;}
   if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){if(k0.startsWith('arrow'))e.preventDefault();if(!e.repeat)stuurVerder(k,e);}keys[k]=true;});
 addEventListener('keyup',e=>{const k0=e.key.toLowerCase();keys[k0]=false;if(KMAP[k0])keys[KMAP[k0]]=false;});
-/* Easter egg (Boyd 8 dec): 'oreo' typen, of 5× snel tikken op de makersregel (⚙ › Over), en het Token Monster vliegt over met een reclamesleep van koekjes,
-   draait een looping en snoept de laatste op. Puur DOM/SVG, pas gebouwd bij de trigger en daarna weer weg: geen invloed op het luchtruim, de 3D-scène of de fps. Geen knop. */
-(function(){let buf='',taps=[],busy=null;const T=11000,L0=3300,L1=5900,R=72,P0=[672,76],TAIL=[-76,-2],MOUTH=[-6,-34],CK0=[40,94];
-  function egg(){if(busy)return busy;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(!$('eggCss')){const s=document.createElement('style');s.id='eggCss';s.textContent=
-      '#egg{position:fixed;left:0;top:22vh;transform:translateX(-100%);width:clamp(420px,62vw,760px);z-index:250;pointer-events:none;animation:eggFly 11s linear forwards}'+
-      '#egg svg{display:block;width:100%;height:auto;overflow:visible;animation:eggBob 1.6s ease-in-out infinite}'+
-      '#egg .ck{animation:eggCk 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}#egg .pr{animation:eggPr .12s linear infinite;transform-box:fill-box;transform-origin:50% 50%}'+
-      '#egg .wb{animation:eggWb .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}#egg .bl{animation:eggBl 2.7s linear infinite;transform-box:fill-box;transform-origin:50% 50%}'+
-      '#egg .bb{opacity:0;animation:eggBb 11s linear forwards}'+
-      '@keyframes eggFly{from{opacity:1}to{opacity:1}}@keyframes eggBob{50%{transform:translateY(7px)}}'+
-      '@keyframes eggCk{0%,100%{transform:rotate(-9deg)}50%{transform:translateY(4px) rotate(9deg)}}@keyframes eggPr{50%{transform:scaleY(.15)}}'+
-      '@keyframes eggWb{from{transform:rotate(-5deg) translateY(-2px)}to{transform:rotate(4deg) translateY(3px)}}@keyframes eggBl{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}}'+
-      '@keyframes eggBb{0%,55%{opacity:0}57%,72%{opacity:1}75%,100%{opacity:0}}'+
-      '#egg.still{left:50%;transform:translateX(-50%);animation:eggStill 5s linear forwards}@keyframes eggStill{0%,90%{opacity:1}to{opacity:0}}#egg.still *{animation:none!important}#egg.still .bb{opacity:1}';
-      document.head.appendChild(s);}
-    const ck=(x,i)=>`<g id="eggCk${i}"><g class="ck" style="animation-delay:${-i*.13}s"><line x1="${x}" y1="70" x2="${x}" y2="78" stroke="#7a6a5a" stroke-width="1.5"/>`+
-      `<circle cx="${x}" cy="102" r="20" fill="#1f1510"/><circle cx="${x}" cy="98" r="20" fill="#f6f1e7"/>`+
-      `<circle cx="${x}" cy="94" r="20" fill="#2e211a"/><circle cx="${x}" cy="94" r="14" fill="none" stroke="#4d3a2d" stroke-width="2" stroke-dasharray="3 3"/>`+
-      `<circle cx="${x}" cy="94" r="5" fill="none" stroke="#4d3a2d" stroke-width="2"/></g></g>`;
-    let cks='';for(let i=0;i<9;i++)cks+=ck(40+i*55,i);
-    let fur='';for(let i=0;i<36;i++){const a=i/36*2*Math.PI,r=i%2?27:31;fur+=(i?'L':'M')+(r*Math.sin(a)).toFixed(1)+' '+(-r*Math.cos(a)).toFixed(1);}
-    const d=document.createElement('div');d.id='egg';d.setAttribute('role','img');
-    d.setAttribute('aria-label','Het Token Monster vliegt over met een reclamesleep van koekjes, draait een looping en snoept de laatste op. OM NOM NOM, over!');
-    /* Eigen figuur: een blauwe harige munt met horentjes, vliegbril en tanden (geen bestaand personage). Vliegtuig lokaal rond (0,0). */
-    d.innerHTML=`<svg viewBox="0 -150 780 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<path id="eggRope" d="" fill="none" stroke="#7a6a5a" stroke-width="1.8"/>${cks}
-<g id="eggPl" transform="translate(${P0})"><g class="wb">
- <path d="M-20 -26 q -30 2 -50 -10 q 18 16 46 20 z" fill="#D55E00"/>
- <path d="M-76 -2 L-68 -36 L-50 -36 L-40 -6 Z" fill="#D55E00" stroke="#8a3a00" stroke-width="2"/>
- <g transform="translate(-8,-36)">
-  <path d="M-14 -24 l-6 -14 l12 8 z M14 -24 l6 -14 l-12 8 z" fill="#f2e6c8" stroke="#8a7a50" stroke-width="1.2"/>
-  <path d="${fur}Z" fill="#2F7FD8" stroke="#1d4f8c" stroke-width="2" stroke-linejoin="round"/>
-  <circle r="21" fill="none" stroke="#9cc7f5" stroke-width="1.5" stroke-dasharray="2 3"/>
-  <text y="22" text-anchor="middle" font-size="6.5" font-weight="700" fill="#cfe4fb" font-family="system-ui,sans-serif">TOKEN</text>
-  <path d="M-30 -15 Q 0 -20 30 -15 L30 -7 Q 0 -12 -30 -7 Z" fill="#6b4a2b" stroke="#3f2a16" stroke-width="1"/><rect x="24" y="-15" width="5" height="8" fill="none" stroke="#c9a24a" stroke-width="1.5"/>
-  <circle cx="-10" cy="-10" r="10" fill="#d9eefc" fill-opacity=".75" stroke="#b8862b" stroke-width="4"/><circle cx="10" cy="-10" r="10" fill="#d9eefc" fill-opacity=".75" stroke="#b8862b" stroke-width="4"/>
-  <circle cx="-10" cy="-10" r="12" fill="none" stroke="#6b4a2b" stroke-width="1.2"/><circle cx="10" cy="-10" r="12" fill="none" stroke="#6b4a2b" stroke-width="1.2"/><path d="M-1 -12 q 1 -3 2 0" fill="none" stroke="#b8862b" stroke-width="3"/>
-  <g class="bl"><circle cx="-8" cy="-9" r="3.8" fill="#111"/><circle cx="12" cy="-9" r="3.8" fill="#111"/><circle cx="-7" cy="-10.5" r="1.2" fill="#fff"/><circle cx="13" cy="-10.5" r="1.2" fill="#fff"/></g><path d="M-16 -14 q 3 -4 7 -4 M4 -14 q 3 -4 7 -4" fill="none" stroke="#fff" stroke-width="1.8" opacity=".8"/>
-  <path d="M-15 3 q 15 18 30 0 z" fill="#3a0d0d"/><path d="M-12 4 l3 4 l3 -4 l3 4 l3 -4 l3 4 l3 -4 l3 4 l3 -4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
- <path d="M-76 -4 Q -66 -18 -32 -18 L40 -18 Q 72 -16 78 0 Q 72 16 40 18 L-32 18 Q -66 14 -76 -4 Z" fill="#E69F00" stroke="#8a5d00" stroke-width="2"/>
- <path d="M18 -18 L28 -34 L36 -34 L32 -18 Z" fill="#9ad0f0" stroke="#4a8ab0" stroke-width="1.5" opacity=".85"/>
- <path d="M-60 4 L48 0 Q 58 4 48 10 L-54 14 Z" fill="#D55E00" stroke="#8a3a00" stroke-width="2"/>
- <circle cx="78" cy="0" r="6" fill="#444"/><ellipse class="pr" cx="83" cy="0" rx="3" ry="26" fill="#666" opacity=".55"/>
- <line x1="18" y1="16" x2="14" y2="36" stroke="#444" stroke-width="2.5"/><circle cx="14" cy="40" r="7" fill="#222"/><circle cx="14" cy="40" r="3" fill="#888"/>
-</g></g>
-<text id="eggNom" x="0" y="0" text-anchor="middle" font-size="18" font-weight="800" fill="#D55E00" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="system-ui,sans-serif" opacity="0">NOM!</text>
-<g class="bb"><rect x="575" y="-42" width="170" height="30" rx="12" fill="#fff" stroke="#333" stroke-width="1.5"/><path d="M660 -12 l2 10 l8 -10 z" fill="#fff" stroke="#333" stroke-width="1.5"/>
- <rect x="659" y="-14" width="12" height="3" fill="#fff"/><text x="660" y="-22" text-anchor="middle" font-size="14" font-weight="700" fill="#111" font-family="system-ui,sans-serif">OM NOM NOM, over!</text></g>
-</svg>`;
-    if(rm)d.classList.add('still');document.body.appendChild(d);
-    const pl=d.querySelector('#eggPl'),rope=d.querySelector('#eggRope'),c0=d.querySelector('#eggCk0'),nom=d.querySelector('#eggNom'),fly=d.getAnimations()[0];
-    /* Looping tussen L0 en L1: het toestel draait een cirkel (straal R) boven zijn baan; halverwege schiet het achterste koekje in een boog naar de bek. */
-    const rot=([x,y],a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
-    function pose(t){const k=Math.max(0,Math.min(1,(t-L0)/(L1-L0))),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,f=e*2*Math.PI;
-      return {x:P0[0]+R*Math.sin(f),y:P0[1]-R+R*Math.cos(f),a:-f,k};}
-    /* Baan over het scherm: u(s)=s−A/2π·[sin 2π(s−c) − sin(−2πc)], snelheid 1−A·cos 2π(s−c): overal vloeiend, het traagst (25%) midden in de looping (c). */
-    const C=(L0+L1)/2/T,A=.75,u=s=>s-A/(2*Math.PI)*(Math.sin(2*Math.PI*(s-C))-Math.sin(-2*Math.PI*C));let W=0;
-    function frame(t){if(!rm){W=W||d.offsetWidth;d.style.transform=`translateX(${(-W+(innerWidth+W)*u(Math.min(1,t/T))).toFixed(1)}px)`;}const p=pose(t),at=(v)=>{const r=rot(v,p.a);return [p.x+r[0],p.y+r[1]];};
-      pl.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${(p.a*180/Math.PI).toFixed(1)})`);
-      const m=at(MOUTH),q=Math.max(0,Math.min(1,(p.k-.3)/.32)),eaten=q>=1,tl=at(TAIL);
-      if(q>0&&!eaten){const s=q*q*(3-2*q),x=CK0[0]+(m[0]-CK0[0])*s,y=CK0[1]+(m[1]-CK0[1])*s-140*Math.sin(Math.PI*q);
-        c0.setAttribute('transform',`translate(${(x-CK0[0]).toFixed(1)},${(y-CK0[1]).toFixed(1)}) rotate(${(q*540).toFixed(0)} ${CK0[0]} ${CK0[1]})`);}
-      c0.style.display=eaten?'none':'';
-      const nt=eaten?(t-(L0+(L1-L0)*.62))/700:-1;nom.setAttribute('opacity',nt>=0&&nt<1?(1-nt).toFixed(2):'0');
-      if(nt>=0&&nt<1){nom.setAttribute('x',m[0].toFixed(0));nom.setAttribute('y',(m[1]-20-20*nt).toFixed(0));}
-      rope.setAttribute('d',`M${(40+55*Math.min(1,q*3)).toFixed(1)} 70 Q 260 82 480 70 T ${tl[0].toFixed(1)} ${tl[1].toFixed(1)}`);}
-    frame(rm?L1+800:0);
-    if(!rm&&fly){const tick=()=>{if(!d.isConnected)return;frame(+fly.currentTime||0);requestAnimationFrame(tick);};requestAnimationFrame(tick);}
-    busy=new Promise(res=>{d.addEventListener('animationend',e=>{if(e.target===d){d.remove();busy=null;res();}});});
-    return busy;}
-  addEventListener('keydown',e=>{const t=e.target.tagName;if(['INPUT','SELECT','TEXTAREA'].includes(t)||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return;
-    buf=(buf+e.key.toLowerCase()).slice(-4);if(buf==='oreo'){buf='';egg();}});
-  const c=$('credits');if(c)c.addEventListener('click',()=>{const n=performance.now();taps=taps.filter(x=>n-x<3000);taps.push(n);if(taps.length>=5){taps=[];egg();}});
-  window.__egg=egg;})();
 /* 24 dec (6 van 12 testers stuurden tijdens een waarschuwing en er gebeurde niets). Alleen bij een naderingsmelding die er al even staat; wie de knop al vasthield toen hij kwam, vliegt niet ongemerkt door. */
 let NT_T=0;function stuurVerder(k,e){if(MODE!=='fly'||!PAUSED||RT||!NOTICE.startsWith(GK)||e&&(e.ctrlKey||e.metaKey||e.altKey||$('banner').contains(document.activeElement)&&document.activeElement!==$('banner'))||['panel','a11y','timePop'].some(id=>!$(id).classList.contains('hidden')))return;const w=700-(performance.now()-NT_T);if(w>0){/* te snel om gelezen te hebben; houd je vast, dan telt hij zo alsnog */const n=NOTICE;setTimeout(()=>{if(keys[k]&&NOTICE===n)stuurVerder(k);},w+1300);/* 2 s na de melding */return;}togglePause();}
 const releaseAll=()=>{for(const k in keys)keys[k]=false;if(typeof PTR!=='undefined'){PTR.clear();pinch0=null;dragging=false;}document.querySelectorAll('[data-k].on').forEach(b=>b.classList.remove('on'));};
@@ -1526,26 +1459,6 @@ function autoTilt(){/* S1c (Christian): op telefoon/tablet standaard kantelen, k
 $('tempo').oninput=e=>userTempo(+e.target.value);
 
 const models=maakToestellen();for(const m of Object.values(models))scene.add(m);
-/* Sombrero (Christian 9 dec, vervangt de hoedentoren #32): easter egg. Typ 'sombrero' (of tik op een telefoon 5× snel op je toestel) → een echte Mexicaanse
-   sombrero op je toestel, tot je het nog eens doet (#154; onthouden op dit toestel). Op 1 april draagt elk toestel de hele dag een sombrero. Eén lowpoly mesh per toestel (vertexkleuren, één draw call), al bij het laden
-   aan het toestel gehangen en verborgen: warmGPU tekent hem onder het laadscherm mee, dus tijdens het vliegen niets nieuws naar de GPU (d_no_new_gpu). Vangnet d_sombrero */
-const SOMB={on:false,meshes:{},taps:0};try{localStorage.removeItem('l3d_sombrero');/* #184: een hoed die vóór 27 dec per ongeluk is opgezet, bleef bewaard. Oude sleutel eenmalig weg; wie hem zelf opzet, krijgt de nieuwe */SOMB.on=localStorage.getItem('l3d_hoed')==='1';}catch(_){}
-
-Object.assign(SOMB,maakSombrero());
-const HAT_AT={glider:[0,.11,-.43+.22,.8],motor:[0,.167,-.12+.185,.8],balloon:[0,1.41,0,1.5]}/* #132: zelfde verschuiving als cg25 */;// anker (bovenop kap / vleugel / ballonkroon) + schaal
-const april1=()=>{const d=new Date();return d.getMonth()===3&&d.getDate()===1;};
-function sombAttach(){for(const k of Object.keys(HAT_AT)){const m=models[k],a=HAT_AT[k];if(!m||SOMB.meshes[k])continue;const h=new THREE.Mesh(SOMB.geo,SOMB.mat);h.name='sombrero';h.position.set(a[0],a[1],a[2]);h.scale.setScalar(a[3]);h.visible=false;m.add(h);SOMB.meshes[k]=h;}}
-function sombrero(){SOMB.on=!SOMB.on;try{SOMB.on?localStorage.setItem('l3d_hoed','1'):localStorage.removeItem('l3d_hoed');}catch(_){}}
-function sombTick(){const on=april1()||SOMB.on;for(const k in SOMB.meshes)SOMB.meshes[k].visible=on;}
-/* Telefoon: 5× tikken op je toestel, kort achter elkaar (Christian 26 dec: 'verschijnt soms onverwacht'). Telde 5 aanrakingen binnen 4 s, ook het begin van een veeg of knijp; rondkijken zette hem dus op.
-   Nu alleen echte tikken: één vinger, korter dan 0,3 s, minder dan 12 px bewogen, en hooguit 0,4 s na de vorige. Al het andere begint opnieuw bij nul. */
-SOMB.neer=null;SOMB.nul=()=>{SOMB.taps=0;SOMB.neer=null;};SOMB.nul();
-addEventListener('pointerdown',e=>{const t=e.timeStamp;/* moment van aanraken, ook als de app even hapert */if(!e.isPrimary||SOMB.neer||e.target.closest&&e.target.closest('button,a,input,select,label,#panel,#info,#modal')/* wel als een doorzichtige balk (#ctrl) over het toestel ligt (kleine iPhone) */){SOMB.nul();return;}
-  const r=typeof acRect==='function'&&acRect();if(!r||e.clientX<r[0]-12||e.clientX>r[2]+12||e.clientY<r[1]-12||e.clientY>r[3]+12){SOMB.nul();return;}
-  if(SOMB.taps&&t-SOMB.op>400)SOMB.taps=0;SOMB.neer={t,x:e.clientX,y:e.clientY};},true);
-addEventListener('pointerup',e=>{const d=SOMB.neer,t=e.timeStamp;if(!d)return;SOMB.neer=null;if(t-d.t>300||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12){SOMB.nul();return;}SOMB.op=t;if(++SOMB.taps>=5){SOMB.nul();sombrero();}},true);
-addEventListener('pointercancel',()=>SOMB.nul(),true);
-addEventListener('keydown',e=>{if(e.key.length!==1||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;SOMB.buf=((SOMB.buf||'')+e.key.toLowerCase()).slice(-8);if(SOMB.buf==='sombrero'){SOMB.buf='';sombrero();}});
 
 const drop=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineDashedMaterial({color:0x1c2024,dashSize:.18,gapSize:.12}));drop.name='drop';drop.computeLineDistances();scene.add(drop);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.22,24),new THREE.MeshBasicMaterial({color:0x1c2024,transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
@@ -1585,7 +1498,7 @@ function sim(dt){FLYT+=dt*1000;if(misKlok(dt*TEMPO()))tijdKop(localTime());
   if(LOOP){loopStep(dt);return;}
   if(!hl)neusStap(PLANE,ACTYPE,climb,dt);VZ=PLANE.alt>GFT||climb>0?climb:0;
   if(PLANE.alt<=GFT&&climb>0&&!TAKEOFF_ASKED&&!RELAX){TAKEOFF_ASKED=true;const fs=applies(featsAt(PLANE.x,PLANE.n),0),g=governing(fs),p=fs.find(f=>f.layer==='P'||f.layer==='R'||f.layer==='UAS');
-    if(needsClr(g)||p){const i=needsClr(g)?AIPINFO[g.ident]:null;PAUSED=true;keys['arrowup']=keys['w']=false;TO_WAIT=true;
+    if(needsClr(g)||p){PAUSED=true;keys['arrowup']=keys['w']=false;TO_WAIT=true;
       const op=needsClr(g)?g:p,bal=needsClr(g)&&ACTYPE==='balloon'&&g.layer==='CTR';NOTICE=bal?`${GK}${gebied(op,PLANE.x,PLANE.n,PLANE.alt,'Opstijgen in',['cl','Klaring','nodig',` · bel ATC ≥ 4 uur én ≤ 15 min vooraf${/EHAM/.test(g.ident)?' (Schiphol: bijna nooit)':''}`])}<small>${UPK()} = toch opstijgen · AIP ENR 1.2 §10.3</small>`:`${GK}${gebied(op,PLANE.x,PLANE.n,PLANE.alt,'Opstijgen in')}<small>${UPK()} = toch opstijgen${aipA(op)}</small>`;return;}}
   if(PLANE.alt>GFT)TAKEOFF_ASKED=false;
   {const vr=hoogteStap(PLANE,ACTYPE,hl?PLANE.vs:climb,T,dt,GFT,CAP-100);VFPM+=(vr-VFPM)*Math.min(1,dt*6);}
@@ -1674,80 +1587,17 @@ let GEN_AREA=null,GEN_HERE=false;/* #50 (Christian 5 dec: 'de generator verzint 
 let GEN_STEPS=0;let EV=null,EV_HOLD=null;/* toestel van een eerste vlucht die je voor de kaart onderbrak: terug = opnieuw beginnen */
 /* #54: wat de schermen in js/ van de app gebruiken. get = verandert of bestaat pas later; set = een scherm mag het ook zetten */
 const HELIK=maakHeli({PLANE,$,stuurVerder});
-const APP={zetScherm,metKist,get TOESTEL(){return SCHERM||ACTYPE},get VLIEG_KIST(){return VLIEG_KIST},WAS_HIER,DATA,SUP0322_SPLIT,LAYERS,E2E,scene,camera,controls,CITYXY,TOWNXY,update,$,oneMenu,featsAt,inNL,applyTime,setRelax,tweenCam,setMode,openChooser,TYPE_TXT,renderer,vis,FIELDS,VRP,TILE_ST,tileTick,nearBuilt,gndFt,PROBE,models,REDUCED,whereText,plaatsBij,dpUnit,hudTick,nextTo,obNear,hgNear,gatePrep,ray,pickHits,infoBelowHeader,winchNote,PLANE,OSM,tileLoad,genTiles,LAND_KM,lowTown,START,WARNED,REFUSED,tempoMem,tempoLoad,setTempo,COARSE,chase,FAILS,CLR,MIS_TD,genKey,newTask,setApply,setSave,startRoom,obDist,nearestOn,
-  get startGet(){return startGet},get startSet(){return startSet},get isNieuw(){return isNieuw},get NL_PLACES(){return NL_PLACES},get planNo(){return planNo},get planRoute(){return planRoute},get ntHier(){return ntHier},get ntOp(){return ntOp},get ntKop(){return ntKop},get ntLim(){return ntLim},get freeStop(){return freeStop},get freeLine(){return freeLine},ntMist(){try{return OFFLINE.mist()}catch(_){return false}}/* tijdens het opstarten bestaat OFFLINE nog niet */,get short(){return short},get aupHm(){return aupHm},get ntStale(){return ntStale},get NOTAM(){return NOTAM},get ntEsc(){return ntEsc},get ntT(){return ntT},get ntSrc(){return ntSrc},get notamFor(){return notamFor},get ntBlock(){return ntBlock},get gebied(){return gebied},get showProbe(){return showProbe},get TOUR_F(){return TOUR_F},set TOUR_F(v){TOUR_F=v},get WJ_STOP(){return WJ_STOP},set WJ_STOP(v){WJ_STOP=v},get CAP(){return CAP},get EXAG(){return EXAG},get FOCUS(){return FOCUS},set FOCUS(v){FOCUS=v},get selected(){return selected},set selected(v){selected=v},get RELAX(){return RELAX},get TIMEMODE(){return TIMEMODE},set TIMEMODE(v){TIMEMODE=v},get CUSTOM(){return CUSTOM},set CUSTOM(v){CUSTOM=v},get TIMELABEL(){return TIMELABEL},get MODE(){return MODE},get qzAsk(){return qzAsk},get qzShow(){return qzShow},get qzStop(){return qzStop},get lesEnd(){return lesEnd},get lesTop(){return lesTop},get lesRestore(){return lesRestore},get GATE(){return GATE},get ACTYPE(){return ACTYPE},get CHOSEN(){return CHOSEN},get AIRAC(){return AIRAC},get aipRef(){return aipRef},get drawProfile(){return drawProfile},get RB(){return RB},get BET(){return BET},get erger(){return erger},get rbAdd(){return rbAdd},get HG(){return HG},get OB_KM(){return OB_KM},get obTxt(){return obTxt},get hgR(){return hgR},get BAND(){return BAND},get selHg(){return selHg},set selHg(v){selHg=v},get aupTxt(){return aupTxt},get notamHere(){return notamHere},get lmAdd(){return lmAdd},get aipA(){return aipA},get aipL(){return aipL},get XS(){return XS},get showXS(){return showXS},get zkOpen(){return zkOpen},get TASK(){return TASK},set TASK(v){TASK=v},get TI(){return TI},get PAUSED(){return PAUSED},set PAUSED(v){PAUSED=v},get NOTICE(){return NOTICE},set NOTICE(v){NOTICE=v},get LASTGOAL(){return LASTGOAL},set LASTGOAL(v){LASTGOAL=v},get GOAL(){return GOAL},set GOAL(v){GOAL=v},get DAY_REQ(){return DAY_REQ},set DAY_REQ(v){DAY_REQ=v},get LAST_DAY(){return LAST_DAY},set LAST_DAY(v){LAST_DAY=v},get MISSION(){return MISSION},set MISSION(v){MISSION=v},get MDIST(){return MDIST},set MDIST(v){MDIST=v},get MREF(){return MREF},set MREF(v){MREF=v},get MLAST(){return MLAST},set MLAST(v){MLAST=v},get MRT(){return MRT},set MRT(v){MRT=v},get MNEAR(){return MNEAR},set MNEAR(v){MNEAR=v},get MLOW(){return MLOW},set MLOW(v){MLOW=v},get PLAY_REQ(){return PLAY_REQ},set PLAY_REQ(v){PLAY_REQ=v},get MIS_T(){return MIS_T},set MIS_T(v){MIS_T=v},get MIS_T0(){return MIS_T0},set MIS_T0(v){MIS_T0=v},get GEN_AREA(){return GEN_AREA},set GEN_AREA(v){GEN_AREA=v},get GEN_HERE(){return GEN_HERE},set GEN_HERE(v){GEN_HERE=v},get GEN_STEPS(){return GEN_STEPS},set GEN_STEPS(v){GEN_STEPS=v},get EV(){return EV},set EV(v){EV=v},get driftHits(){return driftHits},get driftMist(){return driftMist},get balloonPlan(){return balloonPlan},get balloonSim(){return balloonSim},get PLAN_BAD(){return PLAN_BAD},get planBlocked(){return planBlocked},get pickTask(){return pickTask},get MPT0(){return MPT0},get MPT(){return MPT},get misDone(){return misDone},get DAY_L(){return DAY_L},get dayStreak(){return dayStreak},get misFree(){return misFree},get MIS_ST(){return MIS_ST},get lineInNL(){return lineInNL},get LVL(){return LVL},get misRef(){return misRef},get misStars(){return misStars},get MIS_LIM(){return MIS_LIM},get misSeries(){return misSeries},get atMisTime(){return atMisTime},get misTimeOn(){return misTimeOn},get misTimeOff(){return misTimeOff},get udpNog(){return udpNog},get nextMission(){return nextMission},get MIS_OK(){return MIS_OK},get misVerify(){return misVerify},get misLegGoal(){return misLegGoal},get misTask(){return misTask},get GEN(){return GEN},get genAsync(){return genAsync},get rmzOk(){return rmzOk},get ST0(){return ST0},set ST0(v){ST0=v},get FAIL_SHOWN(){return FAIL_SHOWN},set FAIL_SHOWN(v){FAIL_SHOWN=v},get nm(){return nm},get OB(){return OB},get klokStand(){return klokStand}};
+const APP={zetScherm,metKist,get TOESTEL(){return SCHERM||ACTYPE},get VLIEG_KIST(){return VLIEG_KIST},WAS_HIER,DATA,SUP0322_SPLIT,LAYERS,E2E,scene,camera,controls,CITYXY,TOWNXY,update,$,oneMenu,featsAt,inNL,applyTime,setRelax,tweenCam,setMode,openChooser,TYPE_TXT,renderer,vis,FIELDS,VRP,TILE_ST,tileTick,nearBuilt,gndFt,PROBE,models,REDUCED,get whereText(){return whereText},get plaatsBij(){return plaatsBij},get dpUnit(){return dpUnit},get hudTick(){return hudTick},get nextTo(){return nextTo},get obNear(){return obNear},get hgNear(){return hgNear},gatePrep,ray,pickHits,infoBelowHeader,winchNote,PLANE,OSM,tileLoad,genTiles,LAND_KM,lowTown,START,WARNED,REFUSED,tempoMem,tempoLoad,setTempo,COARSE,chase,FAILS,CLR,MIS_TD,genKey,newTask,setApply,setSave,get startRoom(){return startRoom},get obDist(){return obDist},get nearestOn(){return nearestOn},
+  get startGet(){return startGet},get startSet(){return startSet},get isNieuw(){return isNieuw},get NL_PLACES(){return NL_PLACES},get planNo(){return planNo},get planRoute(){return planRoute},get ntHier(){return ntHier},get ntOp(){return ntOp},get ntKop(){return ntKop},get ntLim(){return ntLim},get freeStop(){return freeStop},get freeLine(){return freeLine},ntMist(){try{return OFFLINE.mist()}catch(_){return false}}/* tijdens het opstarten bestaat OFFLINE nog niet */,get short(){return short},get aupHm(){return aupHm},get ntStale(){return ntStale},get NOTAM(){return NOTAM},get ntEsc(){return ntEsc},get ntT(){return ntT},get ntSrc(){return ntSrc},get notamFor(){return notamFor},get ntBlock(){return ntBlock},get gebied(){return gebied},get showProbe(){return showProbe},get TOUR_F(){return TOUR_F},set TOUR_F(v){TOUR_F=v},get WJ_STOP(){return WJ_STOP},set WJ_STOP(v){WJ_STOP=v},get CAP(){return CAP},get EXAG(){return EXAG},get FOCUS(){return FOCUS},set FOCUS(v){FOCUS=v},get selected(){return selected},set selected(v){selected=v},get RELAX(){return RELAX},get TIMEMODE(){return TIMEMODE},set TIMEMODE(v){TIMEMODE=v},get CUSTOM(){return CUSTOM},set CUSTOM(v){CUSTOM=v},get TIMELABEL(){return TIMELABEL},get MODE(){return MODE},get qzAsk(){return qzAsk},get qzShow(){return qzShow},get qzStop(){return qzStop},get lesEnd(){return lesEnd},get lesTop(){return lesTop},get lesRestore(){return lesRestore},get GATE(){return GATE},get ACTYPE(){return ACTYPE},get CHOSEN(){return CHOSEN},get AIRAC(){return AIRAC},get aipRef(){return aipRef},get drawProfile(){return drawProfile},get RB(){return RB},get BET(){return BET},get erger(){return erger},get rbAdd(){return rbAdd},get HG(){return HG},get OB_KM(){return OB_KM},get obTxt(){return obTxt},get hgR(){return hgR},get BAND(){return BAND},get selHg(){return selHg},set selHg(v){selHg=v},get aupTxt(){return aupTxt},get notamHere(){return notamHere},get lmAdd(){return lmAdd},get aipA(){return aipA},get aipL(){return aipL},get XS(){return XS},get showXS(){return showXS},get zkOpen(){return zkOpen},get TASK(){return TASK},set TASK(v){TASK=v},get TI(){return TI},get PAUSED(){return PAUSED},set PAUSED(v){PAUSED=v},get NOTICE(){return NOTICE},set NOTICE(v){NOTICE=v},get LASTGOAL(){return LASTGOAL},set LASTGOAL(v){LASTGOAL=v},get GOAL(){return GOAL},set GOAL(v){GOAL=v},get DAY_REQ(){return DAY_REQ},set DAY_REQ(v){DAY_REQ=v},get LAST_DAY(){return LAST_DAY},set LAST_DAY(v){LAST_DAY=v},get MISSION(){return MISSION},set MISSION(v){MISSION=v},get MDIST(){return MDIST},set MDIST(v){MDIST=v},get MREF(){return MREF},set MREF(v){MREF=v},get MLAST(){return MLAST},set MLAST(v){MLAST=v},get MRT(){return MRT},set MRT(v){MRT=v},get MNEAR(){return MNEAR},set MNEAR(v){MNEAR=v},get MLOW(){return MLOW},set MLOW(v){MLOW=v},get PLAY_REQ(){return PLAY_REQ},set PLAY_REQ(v){PLAY_REQ=v},get MIS_T(){return MIS_T},set MIS_T(v){MIS_T=v},get MIS_T0(){return MIS_T0},set MIS_T0(v){MIS_T0=v},get GEN_AREA(){return GEN_AREA},set GEN_AREA(v){GEN_AREA=v},get GEN_HERE(){return GEN_HERE},set GEN_HERE(v){GEN_HERE=v},get GEN_STEPS(){return GEN_STEPS},set GEN_STEPS(v){GEN_STEPS=v},get EV(){return EV},set EV(v){EV=v},get driftHits(){return driftHits},get driftMist(){return driftMist},get balloonPlan(){return balloonPlan},get balloonSim(){return balloonSim},get PLAN_BAD(){return PLAN_BAD},get planBlocked(){return planBlocked},get pickTask(){return pickTask},get MPT0(){return MPT0},get MPT(){return MPT},get misDone(){return misDone},get DAY_L(){return DAY_L},get dayStreak(){return dayStreak},get misFree(){return misFree},get MIS_ST(){return MIS_ST},get lineInNL(){return lineInNL},get LVL(){return LVL},get misRef(){return misRef},get misStars(){return misStars},get MIS_LIM(){return MIS_LIM},get misSeries(){return misSeries},get atMisTime(){return atMisTime},get misTimeOn(){return misTimeOn},get misTimeOff(){return misTimeOff},get udpNog(){return udpNog},get nextMission(){return nextMission},get MIS_OK(){return MIS_OK},get misVerify(){return misVerify},get misLegGoal(){return misLegGoal},get misTask(){return misTask},get GEN(){return GEN},get genAsync(){return genAsync},get rmzOk(){return rmzOk},get ST0(){return ST0},set ST0(v){ST0=v},get FAIL_SHOWN(){return FAIL_SHOWN},set FAIL_SHOWN(v){FAIL_SHOWN=v},get nm(){return nm},get OB(){return OB},get klokStand(){return klokStand},get MIS_PASS(){return MIS_PASS},get misPassed(){return misPassed},get genId(){return genId},get CHOICE(){return CHOICE},set CHOICE(v){CHOICE=v},get tilesProgress(){return tilesProgress},get leaveWelcome(){return leaveWelcome},get tourStart(){return tourStart},get acRect(){return acRect},get REFW(){return REFW},get RT(){return RT},set RT(v){RT=v},get CLRF(){return CLRF},get goalNear(){return goalNear},get INSIDE(){return INSIDE},get cleared(){return cleared},get GROUPS(){return GROUPS},get PRIO(){return PRIO},get onGround(){return onGround},get SLICE(){return SLICE},set SLICE(v){SLICE=v},get MELD_F(){return MELD_F},set MELD_F(v){MELD_F=v},get MELD_H(){return MELD_H},set MELD_H(v){MELD_H=v},get HAZ(){return HAZ},get MELD_K(){return MELD_K},set MELD_K(v){MELD_K=v},get meldPlek(){return meldPlek},get udpOnly(){return udpOnly},get UDP_SUB(){return UDP_SUB},get LMS(){return LMS},get nearRoad(){return nearRoad},get SVG(){return SVG},get isHeli(){return isHeli},get nuKt(){return nuKt},get SEEN(){return SEEN},get WARN_LAYERS(){return WARN_LAYERS},get TAKEOFF_ASKED(){return TAKEOFF_ASKED},get TO_WAIT(){return TO_WAIT},set TO_WAIT(v){TO_WAIT=v},get bovenVrij(){return bovenVrij},get warnText(){return warnText},get BANNER_OPEN(){return BANNER_OPEN},get VFPM(){return VFPM},get LOOP(){return LOOP},get AT_EDGE(){return AT_EDGE},get FIRST_WARN_DONE(){return FIRST_WARN_DONE},set FIRST_WARN_DONE(v){FIRST_WARN_DONE=v},get TEMPO(){return TEMPO},get keys(){return keys},get NT_T(){return NT_T},set NT_T(v){NT_T=v},get T_DEF(){return T_DEF},get kbText(){return kbText},get grond(){return grond},get DRIFT(){return DRIFT},get kijkKoers(){return kijkKoers},get FLYT(){return FLYT},get TMZW(){return TMZW},get LASTAHEAD(){return LASTAHEAD},set LASTAHEAD(v){LASTAHEAD=v},get kijkNaar(){return kijkNaar},get LAND_HINT(){return LAND_HINT},set LAND_HINT(v){LAND_HINT=v},get HELIK(){return HELIK},get goalDist(){return goalDist},get nearRing(){return nearRing},get distPoly(){return distPoly},get dayRecord(){return dayRecord},get misMark(){return misMark},get misStar(){return misStar},get misScore(){return misScore},get noGo(){return noGo},get noGoTxt(){return noGoTxt},get misLesson(){return misLesson},get evTick(){return evTick},get clrBtn(){return clrBtn},get TMZ_FREE(){return TMZ_FREE},get ntRow(){return ntRow},get rzOf(){return rzOf},get setHTML(){return setHTML},get misNextName(){return misNextName},get mlEsc(){return mlEsc},get esc(){return esc},get ntBinnen(){return ntBinnen},get ntVliegt(){return ntVliegt},get ntGroup(){return ntGroup},get nietVrij(){return nietVrij},get sqkOf(){return sqkOf},get gebiedMeld(){return gebiedMeld},get FB(){return FB},get COLUMN(){return COLUMN},set COLUMN(v){COLUMN=v},set INSIDE(v){INSIDE=v},get V_HINT(){return V_HINT},set V_HINT(v){V_HINT=v},get menuCls(){return menuCls},get meldLicht(){return meldLicht},get hgWarn(){return hgWarn},get obAhead(){return obAhead},get distFade(){return distFade},get addLabel(){return addLabel},get HGSEL(){return HGSEL},set HGSEL(v){HGSEL=v},get windGroup(){return windGroup},get WTB(){return WTB},get OBZ(){return OBZ},get LMK(){return LMK},get AIPREF(){return AIPREF},get aipP(){return aipP},get RELIEF(){return RELIEF},set RELIEF(v){RELIEF=v},get terrSet(){return terrSet},get TILT(){return TILT},get GEN_RUN(){return GEN_RUN},get terrY(){return terrY},get GLINES(){return GLINES}};
+const {SOMB,sombAttach,sombrero,sombTick}=maakVondsten(APP);
+const {plaatsBij,whereText,aheadKl,gkKl,status,scanAhead,turnNeed,startRoom,userTempo,dpUnit,ntMeld,hudTick,nm,nextTo,cleared,short,drawCompass}=maakHud(APP);
 const {driftHits,driftMist,balloonPlan,balloonSim,planNo,PLAN_BAD,planBlocked,planRoute}=maakPlanner(APP);
 const {TASKF,balloonReach,pickTask,GLINES,goalDist,goalNear,nearRing,distPoly,MPT0,MPT,NL_PLACES,MPT_EXTRA,misDone,DAY_L,daySeed,dayLog,dayRecord,dayStreak,dayShareText,startDay,dayShare,misMark,misFree,MIS_ST,misStart,lineInNL,LVL,misRef,misStars,misStar,MIS_LIM,misScore,MIS_ORDER,misSeries,MIS_PASS,misPassed,genId,nextGen,atMisTime,misTimeOn,misTimeOff,misKlok,klokStand,udpNog,nextMission,MIS_OK,noGo,noGoTxt,misVerify,misLegGoal,misTask,misLesson}=maakOpdracht(APP);
 const {pgImport}=maakVoortgang(APP);
 const {GEN,genPool,lineAreas,genReg,genTrack,genHow,genNear,genIsCall,genIsWind,windIn,genIsGang,genWall,ringD,genMarge,genGang,genMission,genDay,GEN_RUN,GEN_WAIT,genAsync}=maakGenerator(APP);
 const {startGet,startSet,isNieuw,evStap,evPlek,evStart,evTaak,evTick,randomStart}=maakEersteVlucht(APP);
-// ---------- RT-blok: klaring aanvragen (suggestie Dinant, VCZ; Christian: ATC weigert vaak) ----------
-const CALLSIGN='PH-ABC',ACNAME={para:'paraglider',ulv:'microlight',heli:'helicopter',glider:'glider',motor:'Cessna 172',balloon:'balloon'};
-function posEN(x,n){let b=null,bd=1e9;for(const c of [...CITYXY,...TOWNXY]){if(c.nm==='Lommel')continue;const d=Math.hypot(c.x-x,c.n-n);if(d<bd){bd=d;b=c;}}
-  if(bd<1.5)return 'overhead '+b.nm;const br=(Math.atan2(x-b.x,n-b.n)*180/Math.PI+360)%360;return Math.max(1,Math.round(bd/1.852))+' NM '+['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(br/45)%8]+' of '+b.nm;}
-// 24 nov (Evoluon-bug): klaring aanvragen moet kunnen zolang je een klaringsgebied nadert of erin zit, niet alleen bij de eerste melding
-/* 11 dec (CI, missie Twente 'dismiss'): na een weggetikte RMZ-melding was er geen oproepknop meer → wel voor een actieve RMZ op de koers, net als klaring */const clrBtn=(f,lbl)=>!RELAX&&f&&(needsClr(f)||rmzLive(f))&&!VFR_BAN(f)&&!cleared(f)&&AIPINFO[f.ident]&&AIPINFO[f.ident].freq?` <button class="nt mini" data-rt="open:${f.ident}" aria-label="${f.layer==='RMZ'?'Oproepen':'Klaring aanvragen'} bij ${unitS(AIPINFO[f.ident].unit)} ${AIPINFO[f.ident].freq}">📻 <span class="vk">${f.layer==='RMZ'?'Oproepen':'<span class="vr">Vraag </span>klaring'}</span>${lbl?' '+lbl:''}</button>`:'';
-
-/* Christian 5 dec ('overprikkeld'): AIP ENR 1.2 §4: zweefvliegtuigen zijn vrijgesteld van de TMZ Schiphol Area → geen melding, tag of squawk voor zweef (sonde en routebriefing noemen de vrijstelling) */
-const TMZ_FREE=f=>!!f&&f.layer==='TMZ'&&f.ident==='EHAMTMZ'&&(ACTYPE==='glider'||zonderMotor());
-/* #93 (testpanel 6 dec): de knoppen aan het eind van een melding in één rij die onderaan de (scrollende) banner blijft staan; de tekst scrollt erachter */
-function ntRow(h){let ml='';if(matchMedia('(max-width:380px),(max-height:500px)').matches)h=h.replace(/\s*·\s*<button class="mllink"[^>]*>[^<]*<\/button>/,m=>{ml=m.replace(/^\s*·\s*/,'');return '';});/* smal/liggend: 'overzicht ›' mee in de rij */
-  return h.replace(/((?:\s*<button class="nt[^"]*"[^>]*>[^<]*<\/button>)+)\s*$/,(m,b)=>'<span class="ntrow">'+b+(ml?' '+ml:'')+'</span>');}
-
-const rmzOk=(f,set)=>cleared(f)||set.some(g=>g!==f&&g.layer==='CTR'&&g.active!==false&&cleared(g));// Christian 21 nov: met klaring van de CTR-verkeersleiding (Deelen Tower) heb je al tweezijdig contact; dat dekt de RMZ die over de CTR ligt (vereenvoudigd)
-const rzOf=here=>here.find(f=>rmzLive(f)&&!INSIDE.includes(f)&&!rmzOk(f,here));
-/* alleen meldpunten van het veld dat je oproept: Rotterdam Tower kent WHISKEY van Eindhoven niet */
-const RT_VELD={Eindhoven:'EHEH',Schiphol:'EHAM',Beek:'EHBK',Maastricht:'EHBK',Eelde:'EHGG',Lelystad:'EHLE',Rotterdam:'EHRD'};
-function posRT(x,n,st='Eindhoven Tower'){const vd=/^De Kooy/.test(st)?'EHKD':RT_VELD[st.split(' ')[0]];let b=null,bd=1e9;for(const k in VRP){if(k==='EHEH'||(k.includes(':')?k.slice(0,4):'EHEH')!==vd)continue;const d=Math.hypot(VRP[k][0]-x,VRP[k][1]-n);if(d<bd){bd=d;b=k;}}// meldpunt van de kaart als het dichtbij is (panel 10, Joris)
-  if(b&&bd<1.5)return 'overhead '+b.replace(/^.*:/,'');if(b&&bd<8){const br=(Math.atan2(x-VRP[b][0],n-VRP[b][1])*180/Math.PI+360)%360;return Math.max(1,Math.round(bd/1.852))+' NM '+['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(br/45)%8]+' of '+b.replace(/^.*:/,'');}return posEN(x,n);}
-const RTOUT=new Map();
-const rtBtn=(parts,k)=>`<button class="rt" data-rt="${k}">${parts.map(p=>`<span>${p}</span>`).join('<i>·</i>')}</button>`;
-/* ENR 1.7 §1.1: VFR boven 3500 ft = flight level, ook op de radio */const rtLvl=a=>a>VFR_TA?'FL'+String(Math.round(a/100)).padStart(3,'0'):'altitude '+a+' ft';
-const RTCLOSE='<button class="nt" data-rt="close" aria-label="Sluiten">✕</button>';
-/* #161: AIP ENR 1.2 §3.2.5.3 (oversteken van een CTR): roepnaam en type · vliegregels · vertrek- en bestemmingsveld · positie · 'request crossing' met route en hoogte; 2 minuten vóór de grens.
-   De app vliegt van punt naar punt, dus vertrek = het veld dat het dichtst bij het begin van de vlucht ligt en bestemming = het veld bij het laatste doel (nooit een veld in de CTR zelf: dan steek je niet over). Oefengegevens. */
-let ST0=null;const F_MIL=['EHGR','EHVK','EHDP','EHDL','EHWO','EHLW','EHKD','EHAM'];
-function rtField(x,n,f,not){let b=null,bd=1e9;const L=ACTYPE==='balloon'?CITYXY.filter(c=>c.nm!=='Lommel').map(c=>[c.nm,c.x,c.n]):FIELDS.filter(([ic,nm,,,g])=>!F_MIL.includes(ic)&&(ACTYPE==='glider'?!!g||ic==='EHTL':!g&&ic!=='EHTL')).map(([,nm,lo,la])=>[nm,...proj(lo,la)]);
-  const bs=f.ident.replace(/\d+$/,''),D=LAYERS.filter(g=>g.layer==='CTR'&&g.ident.replace(/\d+$/,'')===bs);/* alle delen van deze CTR (Lelystad 1 en 2, Maastricht) */
-  for(const [nm,a,c] of L){if(nm===not||D.some(g=>g.rings.some(r=>insideRing([a,c],r))))continue;const d=Math.hypot(a-x,c-n);if(d<bd){bd=d;b=nm;}}return b;}
-function rtPlan(f){const s=ST0||[PLANE.x,PLANE.n],P=MPT(),g=GOAL?goalNear(GOAL,PLANE.x,PLANE.n):null,e=MISSION&&P[MISSION.legs[MISSION.legs.length-1]]||g||[PLANE.x+40*Math.sin(PLANE.hdg*Math.PI/180),PLANE.n+40*Math.cos(PLANE.hdg*Math.PI/180)],from=rtField(s[0],s[1],f);
-  return {from,to:rtField(e[0],e[1],f,from),via:GOAL&&GOAL.name?GOAL.name.replace(/<[^>]+>/g,'').replace(/^de /,''):''};}
-/* hoogste hoogte voor VFR in een CTR volgens AD 2: Eelde 'at or below 1500 FT AMSL' (AD 2 EHGG); De Kooy oversteken 'at 1500 FT AMSL' (AD 2 EHKD §4.1) */const RT_MAX={EHGG:1500,EHKD:1500};
-/* één ronde van het gesprek: kop met de stand, wat het station net zei, de vraag en twee antwoorden. fout = uitleg bij een verkeerde keuze, in dezelfde ronde */
-const rtKop=()=>`📻 <b>${RT.st} ${RT.kop}</b> · ${RT.n+1}/${RT.N}<br>`;
-function rtRonde(fout=''){const r=RT.R[RT.n],i1=isInfo(RT.st);NOTICE=rtKop()+(fout?`❌ ${fout}`:(RT.n===1?`<i>"${CALLSIGN}, ${RT.st}"</i><br>`:'')+r.t)+r.k.map((q,j)=>rtBtn(q[0],'pick:'+j)).join('')+(RT.n||fout?'':`<small class="rtnote">${i1?'Positie meteen: AIP ENR 1.2. ':''}${RT.note}</small>`)+RTCLOSE;hudTick();}
-/* #193 (Christian 29 dec, uit de RT-cursus): eerst station + volledige roepnaam, het station antwoordt met beide roepnamen, dan pas het hele bericht. Bij Dutch MIL Info hoort je positie al in de eerste oproep (AIP ENR 1.2 §8.3) */
-function rtClick(k){dpUnit(PLANE.x,PLANE.n);const [act,arg]=k.split(':');
-  if(act==='close'){RT=null;NOTICE='';hudTick();return;}
-  /* tijd verspringt terwijl je belt: klasse D wordt E (22:00, SUP 03/2022), de toren sluit of een andere eenheid neemt het over */
-  const gone=f=>f.active===false?`${short(f)} is nu dicht.${f.viaRmz?` Er geldt een RMZ: roep ${f.viaRmz.unit} ${f.viaRmz.freq} op.`:''}`:f.layer!=='RMZ'&&!needsClr(f)?`${short(f)} is nu klasse ${f.cls}: geen klaring nodig.`:'',say0=s=>{NOTICE=`🕐 ${s}`;RT=null;hudTick();};
-  if(act!=='open'&&RT){const s=gone(RT.f)||(((AIPINFO[RT.f.ident]||{}).unit||'Tower').replace(/\s*\(.*$/,'')!==RT.st?`Voor ${short(RT.f)} roep je nu een andere eenheid op: ${AIPINFO[RT.f.ident].unit} ${AIPINFO[RT.f.ident].freq}.`:'');if(s){say0(s);return;}}
-  if(act==='open'){const f=LAYERS.find(g=>g.ident===arg);if(!f||VFR_BAN(f))return;const g0=gone(f);if(g0){if(NOTICE)say0(g0);return;}const i=AIPINFO[f.ident]||{},st=(i.unit||'Tower').replace(/\s*\(.*$/,''),isR=f.layer==='RMZ';
-    const alt=Math.round(PLANE.alt/100)*100,where=posRT(PLANE.x,PLANE.n,st),req=isR?'entering radio mandatory zone':f.layer==='CTR'?(MISSION&&MISSION.land&&(MISSION.les||'').replace(/\d+$/,'')===f.ident.replace(/\d+$/,'')?'request to enter control zone for landing':'request crossing control zone'):'request crossing controlled airspace';
-    /* Christian 29 dec: 'een hele muur tekst ineens' → korte rondes: contact, je bericht (oversteken: twee delen, ENR 1.2 §3.2.5.3), klaring teruglezen. Per ronde één keuze uit twee */
-    const X=req==='request crossing control zone',pl=X?rtPlan(f):null,pos=isInfo(st)?[where]:[],ac=ACNAME[SCHERM||ACTYPE],
-      R=[{t:'Eerste oproep:',k:[[[st,CALLSIGN,...pos],1],[[CALLSIGN,st,...pos],0]],f:'Eerst wie je roept (het station), dan wie je bent.',m:'eerst het station, dan je roepnaam'}];
-    if(X)R.push({t:'Geef je bericht:',k:[[[CALLSIGN,ac,'VFR',`from ${pl.from} to ${pl.to}`],1],[[CALLSIGN,ac],0]],f:'Noem ook je vliegregels (VFR), vertrek en bestemming.',m:'oproep zonder vertrek en bestemming'},
-      {t:'Geef je verzoek:',k:[[[where,req+(pl.via?' via '+pl.via:' direct'),rtLvl(alt),CALLSIGN],1],[[where,req,CALLSIGN],0]]/* loopt het gesprek eenmaal, dan komt de roepnaam achteraan (RT-lesblad van Christian, 30 dec; de AIP zegt er niets over) */,f:'Noem ook je route en je hoogte: dan weet de verkeersleider waar je heen gaat.',m:'oproep zonder route en hoogte'});
-    else if(pos.length){const q=rtPlan(f);/* Dutch MIL Info = vluchtinformatie: ook vertrek en bestemming, geen ETA (Christian 30 dec). Positie zat al in de eerste oproep (ENR 1.2 §8.3) */R.push({t:'Geef je bericht:',k:[[[CALLSIGN,ac,'VFR',`from ${q.from} to ${q.to}`,rtLvl(alt),req],1],[[CALLSIGN,ac,req],0]],f:'Noem ook je vliegregels (VFR), vertrek, bestemming en hoogte.',m:'oproep zonder vertrek, bestemming en hoogte'});}
-    else R.push({t:'Geef je bericht:',k:[[[CALLSIGN,'VFR '+ac,where],1],[[CALLSIGN,'VFR '+ac],0]],f:'Noem ook je positie: dan weet het station waar het je zoekt.',m:'oproep zonder positie'},
-      {t:isR?'Meld wat je gaat doen:':'Geef je verzoek:',k:[[[rtLvl(alt),req],1],[[req],0]],f:'Noem ook je hoogte.',m:'oproep zonder hoogte'});
-    for(const r of R)if(Math.random()<.5)r.k.reverse();
-    RT={f,st,alt,R,n:0,X,N:R.length+(isR?0:1),kop:i.freq||'',note:(X?'Roep minstens 2 minuten vóór de grens op (AIP ENR 1.2). ':req.endsWith('landing')?'Noem in het echt ook de ATIS-letter, je route en wat je wilt (full stop'+(/^EHLE/.test(f.ident)?', AD 2 EHLE':'')+'). ':'')+(f.layer==='CTR'&&!f.viaRmz&&CTR_FPL.some(q=>f.ident.startsWith(q))?'Vliegplan verplicht. ':'')};rtRonde();return;}
-  if(act==='pick'&&RT){const r=RT.R[RT.n],o=r&&r.k[+arg];if(!o)return;
-    if(!o[1]){if(MISSION)MRT.push(r.m);rtRonde(r.f);return;}
-    if(++RT.n<RT.R.length){rtRonde();return;}
-    const f=RT.f;if(f.layer==='RMZ'){CLR.add(f.ident);WARNED.add(f.ident);NOTICE=`📻 <i>"${CALLSIGN}, ${RT.st}, roger"</i><br>✅ Opgeroepen. Blijf uitluisteren op <b>${(AIPINFO[f.ident]||{}).freq||''}</b> zolang je in ${short(f)} bent.<br><small>(vereenvoudigd)</small>`;RT=null;hudTick();return;}
-    {const c=RTOUT.get(f.ident);if(!c||performance.now()-c.t>45000)RTOUT.set(f.ident,{t:performance.now(),o:(c&&c.o!=='yes')||Math.random()<.65?'yes':['traffic','expect entry in 10 minutes','runway change in progress'][Math.floor(Math.random()*3)]});}const out=MISSION&&MISSION.zelf&&f.ident===MISSION.les?'traffic'/* 24 dec: 4 van 4 spelers vroegen klaring en misten de les (eronder door). De verkeersleiding zegt hier dus nee; dat gebeurt in het echt ook */:RTOUT.get(f.ident).o;// zelfde antwoord bij direct opnieuw vragen; na ~45 s mag je het opnieuw proberen
-    const area=f.layer==='CTR'?'control zone':'controlled airspace',info=isInfo(RT.st),who=info?`Antwoord van de <b>${MIL_ATC}</b>, niet van Info:<br>`:'',say=RT.say=info?CALLSIGN:CALLSIGN+', '+RT.st;
-    if(out==='yes'){if(RT_MAX[f.ident])RT.alt=Math.min(RT.alt,RT_MAX[f.ident]);/* #193: op een hoogte hoort de QNH erbij, op een flight level niet. Hoogte en hoogtemeterinstelling lees je altijd terug (SERA.8015 e.1.iii). Oefenwaarde 1013: de app rekent overal met standaarddruk */const qnh=RT.alt>VFR_TA?[]:['QNH 1013'],mnt=`maintain ${rtLvl(RT.alt)}`;RT.clr=[`cleared to enter ${area}`,mnt,...qnh].join(', ');
-      const rb=[[[`Cleared to enter ${area}`,mnt,...qnh,CALLSIGN],1],[['Roger',CALLSIGN],'roger'],qnh.length&&Math.random()<.5?[[`Cleared to enter ${area}`,mnt,CALLSIGN],'qnh']:[[`Cleared to enter ${area}`,...qnh,CALLSIGN],'alt']].sort(()=>Math.random()-.5);RT.rb=rb;
-      NOTICE=rtKop()+`${who}<i>"${say}, ${RT.clr}"</i><br>Lees de klaring terug:`+rb.map((o,j)=>rtBtn(o[0],'rb:'+j)).join('')+RTCLOSE;}
-    else{NOTICE=`🚫 📻 ${who}<i>"${say}, remain outside ${area}, ${out}"</i><br>${MISSION&&MISSION.zelf&&f.ident===MISSION.les?`Geweigerd. In deze missie krijg je geen klaring: daal op tijd onder ${f.loTxt}.`:`Geweigerd. Dat gebeurt: ${ACTYPE==='balloon'?`kies een hoogte waarop de wind je erlangs zet${f.lo>0?' of blijf eronder':''}, of vraag het`:`vlieg eromheen${f.lo>0?' of eronder':''}, of cirkel erbuiten en vraag het`} over een minuut opnieuw (📻 Klaring in de balk).`}<br><small>(vereenvoudigd)</small>`+RTCLOSE;RT=null;REFUSED.add(f.ident);REFW.delete(f.ident);}
-    hudTick();return;}
-  if(act==='rb'&&RT){const o=RT.rb[+arg];
-    if(o[1]!==1){if(MISSION)MRT.push(o[1]==='roger'?'"roger" in plaats van readback':o[1]==='qnh'?'readback zonder QNH':'readback zonder hoogte');NOTICE=`❌ ${o[1]==='roger'?'"Roger" is niet genoeg: een klaring lees je terug.':o[1]==='qnh'?'Ook de QNH lees je terug: daarmee stel je je hoogtemeter in.':'Ook de hoogte hoort in je readback.'}<br><i>"${RT.say}, ${RT.clr}"</i>`+RT.rb.map((q,j)=>rtBtn(q[0],'rb:'+j)).join('')+RTCLOSE;hudTick();return;}
-    CLR.add(RT.f.ident);CLRF[RT.f.ident]=(AIPINFO[RT.f.ident]||{}).freq;WARNED.add(RT.f.ident);NOTICE=`✅ Klaring voor <b>${short(RT.f)}</b>. Blijf op ${fmtAlt(RT.alt)}: hoger of lager kan ander luchtruim zijn.<br><small>(vereenvoudigd)</small>`;RT=null;hudTick();}}
+let ST0=null;
+const {clrBtn,TMZ_FREE,ntRow,rmzOk,rzOf,posRT,RTOUT,F_MIL,rtPlan,rtClick}=maakRadio(APP);
 let FAIL_SHOWN=false;
 /* Christian 7 dec: ↻ Opnieuw = dezelfde missie, niet de eerstvolgende uit de reeks (sprong van 4 naar 7 bij een missie uit het overzicht). Alleen bij een echte druk op ↻/▶: een oude melding bij een moduswissel telt niet (testpoort PR 52). */
 function misAgain(){if(MISSION&&!MISSION.day&&/↻ Opnieuw/.test(NOTICE))PLAY_REQ={ac:MISSION.ac,id:MISSION.id};newTask();}
@@ -1785,7 +1635,7 @@ function setMode(m,ac){
   document.body.classList.toggle('looking',m!=='fly');document.body.classList.toggle('balloon',ACTYPE==='balloon');
   $('btnMode').innerHTML=m==='fly'?'<span class="ar">→ </span>Kaart':'<span class="ar">→ </span><span class="vl">Vliegen</span>';$('btnMode').setAttribute('aria-label',m==='fly'?'Naar de kaart':'Vliegen');
   if(m==='fly'&&(prev!=='fly'||ac)){camReset();keyCardAuto();}else if(m!=='fly')keyCardClose();// elke vlucht begint met de camera achter het toestel
-  if(m==='fly'&&prev!=='fly'&&PROBE.user){{const lo=PROBE.x/KX+LON0,la=PROBE.n/KY+LAT0;GEN_AREA=[Math.round(PROBE.x/10)*10,Math.round(PROBE.n/10)*10];GEN_HERE=!RELAX;}PLANE.x=PROBE.x;PLANE.n=PROBE.n;PLANE.alt=probeStartAlt(PROBE.x,PROBE.n,ACTYPE);/* Christian 5 dec: niet 1000 ft (dat is de minimumhoogte boven bebouwing), zweef kruist ±700 m; was de verborgen hoogtesnede = 2000 ft of de vorige vlucht */PROBE.user=false;ST0=[PLANE.x,PLANE.n];WARNED.clear();FAILS.clear();CLR.clear();
+  if(m==='fly'&&prev!=='fly'&&PROBE.user){{GEN_AREA=[Math.round(PROBE.x/10)*10,Math.round(PROBE.n/10)*10];GEN_HERE=!RELAX;}PLANE.x=PROBE.x;PLANE.n=PROBE.n;PLANE.alt=probeStartAlt(PROBE.x,PROBE.n,ACTYPE);/* Christian 5 dec: niet 1000 ft (dat is de minimumhoogte boven bebouwing), zweef kruist ±700 m; was de verborgen hoogtesnede = 2000 ft of de vorige vlucht */PROBE.user=false;ST0=[PLANE.x,PLANE.n];WARNED.clear();FAILS.clear();CLR.clear();
     if(GEN_HERE){gatePrep('Opdracht rond deze plek…',newTask);}else{MISSION=null;zetWind(null);/* vrij vliegen vanaf de sonde: niets van de vorige missie */probeTask();if(!TASK&&window.GATE_WAIT&&GATE_WAIT()){PROBE_PEND=true;if(typeof gateShow==='function'&&!(GATE&&GATE.on))gateShow('Missie klaarzetten…',600,false,10);}}/* heel NL: tegels bouwen nog → opnieuw zodra ze klaar zijn */}
   if(m==='fly'&&prev!=='fly'&&terug&&MISSION&&MISSION.ac===(SCHERM||ACTYPE)&&GOAL&&GOAL.mis===MISSION.id&&!RELAX&&(MISSIONS.includes(MISSION)||MISSION.t))misTimeOn(MISSION,true);/* review 23 dec: even naar de kaart en terug = de missie loopt door, dus ook haar tijd (za 14:00: RMZ actief) */
   if(m==='fly'){$('info').style.display='none';if(prev!=='fly')chase(0,true);}
@@ -1807,37 +1657,7 @@ let CHOICE='mis';const DAY_ACS=['glider','motor','balloon'];
 function dayAc(){let h=daySeed();h=Math.imul(h^(h>>>13),2654435761)>>>0;return DAY_ACS[h%3];}
 function tilesProgress(){document.body.classList.toggle('nieuw',isNieuw());{const b=document.querySelector('#modal [data-tile=tour]'),nw=isNieuw()&&!startGet()['v'];b.classList.toggle('nieuw',nw);b.querySelector('span').textContent=nw?'Begin hier':'Rondleiding';}/* #88b */const n=MISSIONS.filter(m=>misPassed(m.id)).length;$('flySub').innerHTML='Missies · <button class="mllink" data-mlopen aria-label="Mijn missies: '+n+' van '+MISSIONS.length+' gehaald">'+n+'/'+MISSIONS.length+'</button>';/* Christian 7 dec (KISS): 'Missies · n/25', n/25 = ingang naar het overzicht *//* korter dan 'Missies met een leerdoel · n van 25 gehaald': blijft op één regel, het startvenster verschuift niet (d_mission_list) */
   const st=dayStreak(),nm={glider:'zweefvliegtuig',motor:'motorvliegtuig',balloon:'ballon'}[dayAc()];$('dayTxt').textContent=`${nm[0].toUpperCase()+nm.slice(1)}${st?` · reeks ${st}`:''}`;}
-/* #88 missieoverzicht (docs/ONTWERP-88.md). Reeks per toestel; status per regel: door (sterren) · volgende (eerste die nog niet door is) · op slot. */
-let ML_AC='glider',ML_WAS=false;
-function mlRows(ac){const done=misDone(),st=misStars(),rows=[];let open=true;
-  const row=(id,nr,title,sub,goal,gen)=>{const pass=misPassed(id,done,st),state=pass?'pass':open?'next':'lock';if(!pass)open=false;rows.push({id,nr,title,sub,goal,gen,state,n:st[id]});};
-  misSeries(ac).forEach((m,i)=>row(m.id,i+1,m.title,LVL[m.lvl]||'',m.goal,false));
-  /* #103 (Christian 9 dec): Missies = de vaste reeks; Oefenvluchten = de gegenereerde, eigen kopje en nummering, pas in de lijst als alle missies ≥ 4 ⭐ hebben. Niet te maken niveaus (GEN null) overslaan, net als nextGen. */
-  if(open)for(let L=1;L<=99&&open;L++){const id='gen-'+ac+'-'+L;if(GEN.get(ac+L)===null&&!misPassed(id,done,st))continue;row(id,L,'Oefenvlucht '+L,L<=2?'één keerpunt':L<=5?'twee keerpunten':'meerdere keerpunten','',true);}
-  return rows;}
-/* #103: de knop in de eindmelding noemt wat hij opent: de eerste regel zonder 4 ⭐ (zelfde regel als het blauwe kader in 'Mijn missies'). Alleen opslag lezen, geen nextMission() (zwaar). */
-function misNextName(ac){if(RELAX)return '';if(GEN_HERE){const done=misDone(),st=misStars();let L=1;while(misPassed(genId(ac,L),done,st)||GEN.get(genKey(ac,L,0))===null)L++;return 'Oefenvlucht '+L;}
-  const r=mlRows(ac).find(x=>x.state==='next');return r?r.title:'';}
-const mlEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function mlRender(){document.querySelectorAll('#mlDlg [data-mlac]').forEach(b=>b.setAttribute('aria-selected',b.dataset.mlac===ML_AC?'true':'false'));
-  const LOCK='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  const stars=n=>n===undefined?'':`<i aria-hidden="true">${'★'.repeat(n)}<span class="e">${'☆'.repeat(5-n)}</span></i><span class="s1" aria-hidden="true">★</span> ${n}/5`;
-  const rows=mlRows(ML_AC),g0=rows.findIndex(r=>r.gen),SEP=`<li class="mlsep">${g0<0?'Daarna: <b>oefenvluchten</b>, steeds moeilijker':'<b>Oefenvluchten</b> · steeds moeilijker'}</li>`;
-  /* #88b */const sg=startGet(),BEG=isNieuw()&&!(sg.r&&sg.v)?'<li class="mlsep"><b>Beginnen</b> · mag je overslaan</li>'+[['tour','r','Rondleiding','De soorten luchtruim in 1 minuut'],['ev','v','Eerste vlucht','Sturen, klimmen, dalen en stilzetten']].map(([k,f,t,u])=>`<li class="${sg[f]?'pass':''}"><button data-start="${k}"><span class="mn">${sg[f]?'✓':'▸'}</span><span class="mt"><b>${t}</b><small>${u}</small></span><span class="ms">${sg[f]?'Gedaan':'▶'}</span></button></li>`).join(''):'';
-  $('mlRows').innerHTML=BEG+`<li class="mlsep"><b>Missies</b> · ${MIS_PASS} van de 5 ⭐ opent de volgende</li>`/* testers 22 dec: kop boven elke groep, regel scrolt mee (liggend waren er maar 2 rijen te zien) */+rows.map((r,i)=>{
-    const sub=r.state==='next'?`<span class="nx">Volgende</span> · ${r.n!==undefined?`nog ${MIS_PASS-r.n} ⭐ nodig om door te gaan`:mlEsc(r.goal||r.sub)}`/* #186: de grens van 4 ⭐ staat al in de kop; hier wat je leert */:mlEsc(r.sub)+(r.goal?`<span class="mg"> · ${mlEsc(r.goal)}</span>`:'');
-    const lab=`${r.gen?'':r.nr+'. '}${r.title}, ${r.sub}. ${r.goal?r.goal+'. ':''}`+(r.state==='lock'?'Op slot: eerst de vorige met 4 van de 5 sterren.':r.state==='next'?'Volgende missie.'+(r.n!==undefined?` ${r.n} van 5 sterren.`:''):r.n!==undefined?`Gehaald, ${r.n} van 5 sterren.`:'Gehaald.');
-    return (i===g0?SEP:'')+`<li class="${r.state}"><button data-mid="${r.id}" aria-label="${mlEsc(lab)}"${r.state==='lock'?' aria-disabled="true"':''}><span class="mn">${r.state==='lock'?LOCK:r.nr}</span><span class="mt"><b>${mlEsc(r.title)}</b><small>${sub}</small></span><span class="ms">${r.state==='lock'?'':r.state==='next'&&r.n===undefined?'▶':stars(r.n)||'✓'}</span></button></li>`;}).join('')+(g0<0?SEP:'');
-  const nx=$('mlRows').querySelector('.next');if(nx)nx.scrollIntoView({block:'nearest'});}
-function mlOpen(){ML_WAS=PAUSED;if(MODE==='fly')PAUSED=true;['panel','a11y','timePop'].forEach(id=>$(id).classList.add('hidden'));if(innerWidth<=700||MODE==='fly')$('info').style.display='none';
-  ML_AC=MODE==='fly'||CHOSEN?VLIEG_KIST||ACTYPE:'glider';if(!misSeries(ML_AC).length)ML_AC='motor';$('mlDlg').hidden=false;mlRender();$('mlX').focus();if(MODE==='fly')hudTick();}
-function mlClose(){if($('mlDlg').hidden)return;$('mlDlg').hidden=true;tilesProgress();}
-document.addEventListener('click',e=>{if(e.target.closest('[data-mlopen]')){e.preventDefault();e.stopPropagation();mlOpen();}},true);
-$('mlX').onclick=mlClose;$('mlDlg').addEventListener('click',e=>{if(e.target===$('mlDlg'))mlClose();});
-document.querySelectorAll('#mlDlg [data-mlac]').forEach(b=>b.onclick=()=>{ML_AC=b.dataset.mlac;mlRender();});
-$('mlRows').onclick=e=>{const s0=e.target.closest('[data-start]');if(s0){$('mlDlg').hidden=true;if(s0.dataset.start==='tour'){leaveWelcome();tourStart();}else{CHOICE='ev';document.querySelector(`#modal .acrow [data-ac=${ML_AC}]`).click();}return;}const b=e.target.closest('[data-mid]');if(!b||b.getAttribute('aria-disabled')==='true')return;
-  PLAY_REQ={ac:ML_AC,id:b.dataset.mid};$('mlDlg').hidden=true;CHOICE='mis';PROBE.user=false;document.querySelector(`#modal .acrow [data-ac=${ML_AC}]`).click();};
-addEventListener('keydown',e=>{if($('mlDlg').hidden)return;e.stopPropagation();/* geen sneltoetsen (spatie = ▶) achter het venster; Enter/spatie op een knop werkt gewoon */if(e.key==='Escape')mlClose();},true);
+const {mlRows,misNextName,mlEsc,mlOpen}=maakMissielijst(APP);
 function openChooser(k){CHOICE=k==='ev'?'ev':'mis';oneMenu('modal');tilesProgress();$('modal').classList.add('acOnly');{const t=[...document.querySelectorAll('#modal .card b')].find(b=>/^(Vliegen|Eerste vlucht)/.test(b.textContent));if(t)t.textContent=CHOICE==='ev'?'Eerste vlucht: kies je toestel':'Vliegen';}$('modal').style.display='flex';}
 function goHome(){PAUSED=true;if(MODE==='fly')hudTick();tilesProgress();oneMenu('modal');$('modal').classList.remove('acOnly');$('modal').style.display='flex';}
 /* #122 (Christian 9 dec: 'Esc is terug naar home'): Esc sluit eerst het bovenste venster of de lade; pas als er niets open is → startscherm (goHome pauzeert).
@@ -1854,60 +1674,7 @@ const leaveWelcome=()=>{$('modal').style.display='none';document.body.classList.
 document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dataset.tile;if(t==='tour'&&isNieuw()&&!startGet().v){openChooser('ev');return;}
   if(t==='day'){CHOICE='day';document.querySelector(`#modal .acrow [data-ac=${dayAc()}]`).click();return;}
   leaveWelcome();CHOICE='mis';if(t==='tour')tourStart();else if(t==='quiz')qzStart();});
-/* ⚙ kort (6 dec): bedient de bestaande schakelaars, zodat beide menu's hetzelfde doen */
-{document.body.classList.add('menuKort');$('moreSet').open=false;
- const fire=(el,v)=>{if(el.type==='checkbox'){if(el.checked!==v){el.checked=v;el.dispatchEvent(new Event('change'));}}else{el.value=v;el.dispatchEvent(new Event('change'));el.dispatchEvent(new Event('input'));}};
- const segSync=()=>{const b=$('band').value;document.querySelectorAll('#segBand button').forEach(x=>{const on=x.dataset.v===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});const rijk=$('optLm').checked;document.querySelectorAll('#segScene button').forEach(x=>{const on=(x.dataset.v==='rijk')===rijk;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});$('optRead').checked=$('optBig').checked;const sh=showNow();document.querySelectorAll('#segShow button').forEach(x=>{const on=x.dataset.v===sh;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});};
- document.querySelectorAll('#segBand button').forEach(x=>x.onclick=()=>{fire($('band'),x.dataset.v);segSync();});
- const SHOW={alles:null,ctrtma:['ctr','tma','atz'],gevaar:['prd','mil','pja','uas','lfa'],zones:['zone']};/* #77 (instructeur 6 dec): één balk om per soort uit te leggen */
- const showNow=()=>{for(const [k,ids] of Object.entries(SHOW)){if(GROUPS.every(g=>$('g_'+g.id).checked===(!ids||ids.includes(g.id))))return k;}return '';};
- document.querySelectorAll('#segShow button').forEach(x=>x.onclick=()=>{const ids=SHOW[x.dataset.v];for(const g of GROUPS)fire($('g_'+g.id),!ids||ids.includes(g.id));segSync();});
- document.querySelectorAll('#segScene button').forEach(x=>x.onclick=()=>{const r=x.dataset.v==='rijk';fire($('optLm'),r);segSync();});
- $('optRead').onchange=e=>{fire($('optBig'),e.target.checked);fire($('optHC'),e.target.checked);};
- document.querySelectorAll('#quick [data-q]').forEach(x=>x.onclick=()=>$(x.dataset.q).click());
-
- /* #99 (Christian 8 dec: 'een hoop nutteloze knoppen', elke instelling één keer): variant ?menu=schoon, ter keuze naast het huidige menu.
-    Zelfde elementen (ids en handlers blijven), alleen anders gegroepeerd; dubbele wegen verdwijnen uit beeld. Ontwerp: docs/ONTWERP-99.md */
- {/* 9 dec: schoon = standaard (Christian: ziet er goed uit); ?menu=kort = vorige versie */document.body.classList.add('menuSchoon');const q=$('quick'),more=$('moreSet'),row=id=>$(id).closest('.row');
-  const sec=(t,...els)=>{const h=document.createElement('h3');h.textContent=t;const d=document.createElement('div');d.className='msec';d.append(h,...els.filter(Boolean));return d;};
-  const hideWithHead=el=>{if(!el)return;let h=el.previousElementSibling;if(h&&h.tagName==='H3')h.style.display='none';el.style.display='none';const n=el.nextElementSibling;if(n&&n.classList.contains('note')&&!n.id?.startsWith('pg'))n.style.display='none';};
-  /* weg uit beeld (blijven bestaan als bron van de toestand): Rustig/Rijk, 'Toon tot', 'Ik vlieg tot'-keuzelijst, 2e Feedback, Ander toestel (⌂ Home en het toesteltje doen dit), gecombineerde leesrij */
-  hideWithHead(row('cap'));hideWithHead(row('band'));$('bandNote').style.display='none';
-  q.querySelector('.qbtns').style.display='none';$('btnAc').style.display='none';
-  /* luchtruim: de snelle keuze én de lagen per soort op één plek */
-  const tg=$('toggles');tg.previousElementSibling.style.display='none';const lagen=document.createElement('details');lagen.className='lagen';const sm=document.createElement('summary');sm.textContent='Per soort aan/uit';lagen.append(sm,tg);
-  $('showNote').after(lagen);$('segShow').previousElementSibling.textContent='Luchtruim';
-  /* landschap: vier vinkjes, geen Rustig/Rijk ernaast */
-  /* Landschap (Christian 9 dec): alleen Rustig/Rijk; reliëf altijd aan (ook bij Rustig); Rijk = herkenningspunten + iconische gebouwen */
-  for(const id of ['optRelief','optLm'])row(id).classList.add('schoonWeg');
-  /* lezen (Christian 9 dec): op elk toestel bovenaan in ⚙, geen Aa-knop in de bovenbalk meer */
-  const nr=document.createElement('div');nr.className='row';nr.innerHTML='<input type="checkbox" id="optNight"><label for="optNight">Donker</label>';
-  const lees=sec('Lezen',row('optBig'),row('optHC'),nr);lees.classList.add('leesSec');q.prepend(lees);
-  /* nachtmodus (Christian 9 dec: 'derde knop voor lezen, nachtmodus?'): donkere UI, alleen lokaal onthouden (functioneel, geen ID) */
-  try{$('optNight').checked=localStorage.getItem('l3d_nacht')==='1';}catch(_){}document.body.classList.toggle('night',$('optNight').checked);
-  $('optNight').onchange=e=>{document.body.classList.toggle('night',e.target.checked);try{localStorage.setItem('l3d_nacht',e.target.checked?'1':'0')}catch(_){}};
-  /* leren: drie knoppen naast elkaar, 'Les maken' nu vindbaar */
-  const lr=document.createElement('div');lr.className='qbtns leren';for(const [id,t] of [['btnTour','🎬 Rondleiding'],['btnQuiz','❓ Waar ben ik?'],['btnLesMk','🎓 Les maken']]){$(id).innerHTML=lijn(t);$(id).classList.remove('xsbtn');lr.append($(id));}
-  q.append(sec('Leren',lr));
-  /* testronde 9 dec (4 testers, WCAG): uitleg korter, toetsenbordtips alleen met muis, Leren op één regel, Lezen naast elkaar, Relaxmodus bij Luchtruim */
-  const notes=[...q.querySelectorAll('.flysec .note')];notes[0].textContent='×1 = echte snelheid.';notes[1].classList.add('kbOnly');
-  $('band').closest('.row');$('segBand').nextElementSibling.textContent='Wat boven je hoogte begint, wordt vaag.';
-  $('showNote').textContent='Gevaren = P, R, D, militair, para, drones, laagvliegen.';$('segScene').nextElementSibling.style.display='none';
-  /* Christian 9 dec: overdrijvingsschuif weg, vast 6× (EXAG-standaard) */{const r=$('exag').closest('.row');r.previousElementSibling.style.display='none';r.nextElementSibling.style.display='none';r.classList.add('schoonWeg');}
-  for(const [id,t] of [['btnTour','Rondleiding'],['btnQuiz','Waar ben ik?'],['btnLesMk','Les maken']])$(id).textContent=t;
-  const rr=row('optRelax'),hh=rr.previousElementSibling;lagen.after(rr);rr.querySelector('label').textContent='Relaxmodus: luchtruim en meldingen verbergen';
-  {let h=$('optRelief').closest('.row').previousElementSibling;while(h&&h.tagName!=='H3')h=h.previousElementSibling;if(h)h.style.display='none';}/* #177: kop 'Hulpmiddelen' is leeg */
-  /* Christian 9 dec: Luchtruim = Alles · CTR/TMA · Verberg ('alleen RMZ/TMZ is de minst interessante laag'; panel: 'Uit' leest als 'vrij' → Verberg); = luchtruim en meldingen weg (was Relaxmodus) */
-  const ss=$('segShow');ss.innerHTML='<button data-v="alles">Alles</button><button data-v="ctrtma">CTR/TMA</button><button data-v="uit">Verberg</button>';$('showNote').style.display='none';rr.classList.add('schoonWeg');
-  const shSync=()=>{const sh=$('optRelax').checked?'uit':showNow();ss.querySelectorAll('button').forEach(x=>{const on=x.dataset.v===sh;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});};
-  ss.querySelectorAll('button').forEach(x=>x.onclick=()=>{const v=x.dataset.v;fire($('optRelax'),v==='uit');if(v!=='uit'){const ids=SHOW[v];for(const g of GROUPS)fire($('g_'+g.id),!ids||ids.includes(g.id));if($('g_notam'))fire($('g_notam'),!ids);}shSync();});
-  $('btnPanel').addEventListener('click',()=>setTimeout(shSync,0));$('optRelax').addEventListener('change',shSync);shSync();
-  /* één stijl (Christian 9 dec: 'hokjes en knoppen door elkaar is lelijk; liever knoppen, makkelijker klikken'): elk vinkje is een aan/uit-knop (blauw + ✓ = aan); de checkbox blijft voor schermlezers */
-  for(const r of $('toggles').querySelectorAll('.row')){const sw=r.querySelector('.sw'),lb=r.querySelector('label');if(sw&&lb)lb.prepend(sw);}
-  /* meer: camera, overdrijving, hulpmiddelen, voortgang, over (+ één keer Feedback) */
-  /* Christian 9 dec: Feedback zat te ver weggestopt → zichtbaar onder Leren (zonder 'Meer' open), één plek */const fb=$('btnFeedback'),fbn=fb.nextElementSibling;fbn.textContent='Opent een formulier op GitHub. Alleen plek, tijd en schermgrootte gaan mee, geen ID\'s.';q.append(fb,fbn);
-  $('optHC').nextElementSibling.textContent='Contrast';/* Christian 9 dec: 'Hoog contrast' op twee regels */}
- $('btnPanel').addEventListener('click',()=>setTimeout(segSync,0));segSync();}
+maakMenu(APP);
 $('btnHome').onclick=goHome;$('acClose').onclick=()=>{CHOICE='mis';$('modal').style.display='none';$('modal').classList.remove('acOnly');};
 setTimeout(tilesProgress,0);/* na de hele module: dayStreak e.a. bestaan dan */
 document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(b.dataset.ac!=='map')autoTilt();$('modal').style.display='none';$('modal').classList.remove('acOnly');document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');let a=b.dataset.ac;
@@ -1929,205 +1696,8 @@ function setSave(){if(SET_BUSY)return;try{localStorage.setItem(SET_K,JSON.string
 const {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntHier,ntOp,ntKop,ntLim,ntBlock,EVFR,evfrLogout,notamIngest}=maakMeldingen(APP);
 const {probeAt,freeStop,nietVrij,freeLine,fbUrl,fbCtx,sqkOf,sondeOne,sondeKort,lagen,gebied,gebiedMeld,showProbe}=maakSonde(APP);
 const FB=maakFeedback(APP,{fbUrl,fbCtx});window.__fb=FB;
-// ---------- HUD ----------
-const DIRS=['N','NO','O','ZO','Z','ZW','W','NW'];
-/* 1 jan: uit de lijst van heel NL, niet uit de tegels die toevallig geladen zijn ('68 km N van Wormer' voor Texel). Een klein dorp alleen als het minstens twee keer zo dichtbij ligt: je zoekt een naam die je kent. */
-function plaatsBij(x,n){let best=null,bd=1e9,w=1e9;for(const c of NL_PLACES){const d=Math.hypot(c.x-x,c.n-n),q=c.k==='v'?2*d:d;if(q<w){w=q;bd=d;best=c;}}return {c:best,d:bd};}
-function whereText(x,n){const {c:best,d:bd}=plaatsBij(x,n);
-  let s;if(bd<1.5)s='boven '+best.nm;else{const b=(Math.atan2(x-best.x,n-best.n)*180/Math.PI+360)%360;s=Math.round(bd)+' km '+DIRS[Math.round(b/45)%8]+' van '+best.nm;}
-  return s;}
-function extraWhere(x,n){const r=nearRoad(x,n);let lm=null,ld=1e9;for(const l of LMS){const d=Math.hypot(l.x-x,l.n-n);if(d<ld){ld=d;lm=l;}}
-  return (r?' · boven de '+r:'')+(ld<3?' · '+(ld<.6?'boven ':String(Math.round(ld*10)/10).replace('.',',')+' km van ')+lm.nm:'');}
 let COLUMN=[],INSIDE=[];
-const curAlt=()=>MODE==='fly'?PLANE.alt:SLICE;
-const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
-const aheadKl=a=>nuDicht(a.f)||a.f.cls==='A'?'no':a.f.layer==='R'?'op':a.clr||a.call?'cl':a.f.layer==='TMZ'?'ok':'op';
-/* de ergste rij in een gebiedsmelding bepaalt de rand */const gkKl=h=>['no','cl','op'].find(k=>h.includes(`class="d ${k}" data-k="Klaring"`))||(/class="d no"/.test(h)?'no':/class="d op"/.test(h)?'op':'ok');
-function status(inside,x,n){
-  const sub=[];const has=l=>inside.find(f=>f.layer===l);const g=governing(inside);const tags=[];let cls='ok',head;
-  const where=g?short(g):'Klasse G';
-  if(has('P')){cls='bad';tags.push(tag('bad','VERBODEN'));head=nm(has('P'));}
-  else if(g&&g.cls==='A'){cls='bad';tags.push(tag('bad','GEEN VFR'));head=where;}
-  else if(needsClr(g)&&cleared(g)){tags.push(tag('ok','✓ KLARING GEKREGEN'));head=where;}
-  else if(needsClr(g)){cls='clr';tags.push(clrBtn(g).trim()||tag('clr','🔶 KLARING'));head=where;}
-  else if(!g&&!inNL(x,n)){cls='warn';tags.push(tag('warn','? BUITEN NL'));head='luchtruim van dit land staat niet in de app';}// geen klasse G claimen buiten NL (Christian 14 nov)
-  else{if(!has('R')&&!has('TRA')&&!has('TSA')&&!inside.some(nietVrij)&&!inside.some(q=>q.layer==='RMZ'&&rmzLive(q)||q.ident==='EHAARTMZ'||q.layer==='TMZ'&&!TMZ_FREE(q)))tags.push(tag('ok','✓ VRIJ'));/* 24 dec: geen 'vrij' naast 'als actief verboden'; 25 dec: ook niet naast 'Oproepen' in een RMZ; #171: en niet naast een transponderplicht */head=where;}
-  if(has('R')){cls=cls==='ok'?'warn':cls;tags.push(tag('warn','BEPERKT'));}
-  if(udpOnly()&&MODE==='fly'&&!udpNow(localTime()).inUdp){cls=cls==='ok'?'warn':cls;const v=tags.findIndex(t=>t.includes('✓ VRIJ'));if(v>=0)tags.splice(v,1);/* 28 dec (Christian: '2× buiten daglicht'): staat alleen nog bij de hoogte, daar valt het nooit weg; en geen 'vrij' als je niet mag vliegen */sub.push(UDP_SUB[SCHERM||ACTYPE]);}/* #71b */
-  if(has('TRA')||has('TSA')){cls=cls==='ok'?'warn':cls;tags.push(tag('warn',`<span class="pf">${inside.some(isMil)?'MIL':inside.some(f=>MEM[f.ident])?'HERDENKING':'DRONES'} · </span>ALS ACTIEF VERBODEN`));}
-  const rzl=inside.find(rmzLive);/* 29 dec (Christian: 'Klaring en Oproepen is dubbelop'): in een CTR dekt de klaring ook het radiocontact voor de RMZ (rmzOk), dus één knop */const inCtr=g&&g.layer==='CTR'&&needsClr(g)&&(cleared(g)||!!clrBtn(g));if(rzl&&!inCtr){if(rmzOk(rzl,inside))tags.push(tag('ok','✓ OPGEROEPEN'));else{cls=cls==='ok'?'clr':cls;tags.push(RELAX?tag('clr','📻 OPROEPEN'):`<button class="nt mini" data-rt="open:${rzl.ident}">📻 Oproepen</button>`);/* S1c (Christian): in de RMZ altijd kunnen oproepen */}tags.push(tag('warn','RMZ'));}
-  if(inside.some(f=>f.layer==='TMZ'&&!TMZ_FREE(f))){tags.push(tag('info','TMZ'));sub.push('Transponder aan · squawk '+sqkOf(inside));}
-  if(has('D'))tags.push(tag('warn','GEVAAR'));
-  if(has('PJA')){cls=cls==='ok'?'warn':cls;tags.push(tag('warn','PARA'));}
-  if(has('UAS')){cls=cls==='ok'?'warn':cls;tags.push(tag('warn','DRONES'));}
-  if(has('ATZ'))tags.push(tag('info','ATZ'));
-  if(has('GLD'))tags.push(tag('info','ZWEEFGEBIED'));if(has('CLIMB')&&!has('PJA'))tags.push(tag('info','KLIMGEBIED PARA'));
-  let radio='';if(needsClr(g)){const i=AIPINFO[g.ident];if(i)radio=`📻 ${unitS(i.unit)} ${i.freq}`;}
-  const rmz=inside.find(rmzLive);if(!radio&&rmz)radio=`📻 ${AIPINFO[rmz.ident].unit} ${AIPINFO[rmz.ident].freq}`;// D2: RMZ-frequentie zichtbaar in de ene regel
-  if(!radio&&inside.some(f=>f.layer==='TMZ'&&!TMZ_FREE(f)))radio=(zonderMotor()?'transponder verplicht, ':'')/* testers 30 dec: een scherm heeft er vaak geen, 'squawk 7000' zegt dan niet dat je eruit moet blijven */+'squawk '+sqkOf(inside).replace(/ \(advies.*/,'')/* de kopregel blijft kort */;
-  if(onGround()&&ACTYPE==='balloon')sub.unshift('Geland');
-  if(!inNL(x,n))sub.push('Buiten NL: data onvolledig');
-  /* #203, #210: een NOTAM die hier nu geldt telt mee in de balk: verboden = rood, anders let op; nooit 'vrij' ernaast */
-  const nt=MODE==='fly'&&vis.notam!==false?ntOp(ntHier(x,n),PLANE.alt):[],nv=nt.some(ntVerboden);if(nt.length){const v=tags.findIndex(t=>t.includes('✓ VRIJ'));if(v>=0)tags.splice(v,1);tags.unshift(nv?tag('bad','VERBODEN · NOTAM'):tag('warn','NOTAM'));}
-  /* dezelfde vier betekenissen als de routelijn (Christian 26 dec: 'ook in het blokje bovenaan') */
-  const heb=!inside.some(f=>f.ident==='EHAARTMZ')/* boven zee: radio en vliegplan blijven nodig */&&(!needsClr(g)||cleared(g))&&(!inside.some(rmzLive)||rmzOk(inside.find(rmzLive),inside)),buiten=udpOnly()&&MODE==='fly'&&!udpNow(localTime()).inUdp;
-  cls=buiten?'bad':!g&&!inNL(x,n)?'warn':{ok:'ok',cl:'clr',op:'warn',no:'bad'}[betekenis(g,inside.filter(f=>!CTRL.includes(f.layer)),ACTYPE,heb)];if(nv)cls='bad';else if(nt.length&&cls==='ok')cls='warn';
-  return {cls,head,tags,sub,radio};
-}
-/* Eerste gebied op de koers waarvoor je iets moet doen (klaring, oproepen, P/R/…); stappen van 0,5 km. Gebruikt door de waarschuwing én de tempobegrenzing (1 dec, 0f) */
-/* 4 dec (d_tempo_start, Gilze ×2): stappen van 0,5 km → de rand lag tot 0,5 km dichterbij dan gemeld, en de waarschuwing kwam dan ná de omkeerafstand.
-   Nu verfijnen we de afstand tot de rand (binair, ±30 m), zodat 'Over x km' en het waarschuwmoment kloppen. P/IN: ook voor een startpunt (#8 startRoom). */
-function scanAhead(h,maxD,P=PLANE,IN=INSIDE){const r=scanAhead0(h,maxD,P,IN);if(!r||r.d<=.5)return r;const sx=Math.sin(h),cx=Math.cos(h);let lo=r.d-.5,hi=r.d;
-  for(let i=0;i<4;i++){const m=(lo+hi)/2;if(applies(featsAt(P.x+sx*m,P.n+cx*m),P.alt).includes(r.f))hi=m;else lo=m;}r.d=Math.round(hi*100)/100;return r;}
-function scanAhead0(h,maxD,P=PLANE,IN=INSIDE){for(let d=.5;d<=maxD;d+=.5){const ax=P.x+Math.sin(h)*d,an=P.n+Math.cos(h)*d;const here=applies(featsAt(ax,an),P.alt);
-    const g=governing(here),gNow=governing(IN);
-    if(needsClr(g)&&g!==gNow&&(!needsClr(gNow)||((AIPINFO[g.ident]||{}).freq!==(AIPINFO[gNow.ident]||{}).freq)))return {f:g,d,clr:true};
-    if(rzOf(here))return {f:rzOf(here),d,call:true};
-    const fs=here.filter(f=>!IN.includes(f)&&!TMZ_FREE(f)&&['P','R','PJA','UAS','TRA','TSA','TMZ','RMZ','ATZ'].includes(f.layer));if(fs.length){fs.sort((a,b)=>(PRIO[a.layer]||9)-(PRIO[b.layer]||9));return {f:fs[0],d};}}return null;}
-
-const turnNeed=(ti,ac=ACTYPE,alt=PLANE.alt)=>keerRuimte(ti,ac,alt);
-/* #8: geen tempoverlaging meer bij de start → elke missie start zo ver vóór het eerste gebied op de koers dat omkeren past op het standaardtempo van dat toestel (×10, ballon ×30).
-   Op het hoogste tempo (motor ×30: 18 km nodig) past dat in Zuid-NL nergens; wie sneller zet, krijgt direct de gewone waarschuwing + pauze (leren, niet verbieden). Keuze voorgelegd aan Christian (PR #8/#9). */
-function startRoom(x,n,alt,hdg,ac,wind=null){const W0=WIND;if(ac!=='balloon')zetWind(wind);/* niet afhankelijk van de wind van de missie die toevallig speelt */try{return startRoom0(x,n,alt,hdg,ac);}finally{zetWind(W0);}}
-function startRoom0(x,n,alt,hdg,ac){const need=turnNeed(TEMPOS.indexOf(T_DEF[ac]),ac,alt),a=scanAhead(hdg*Math.PI/180,Math.min(30,need+1),{x,n,alt},applies(featsAt(x,n),alt));return !a||a.d>need+.5;}
-function userTempo(i){setTempo(i);try{localStorage.setItem('l3d_tempo',JSON.stringify({...tempoMem(),[ACTYPE]:TEMPO()}))}catch(e){}}
-let V_HINT='';let NOTICE_PREV='';/* 24 dec (#165): CTR De Peel heeft twee torens. ENR 2.1: 'For crossing clearance of De Peel CTR adjacent to Eindhoven CTR contact Eindhoven TWR ... adjacent to Volkel CTR contact Volkel TWR'. Dichtst bij Volkel (en Volkel open) → Volkel Tower; anders Eindhoven Tower (vereenvoudigd: de AIP geeft geen scheidslijn). */
-const DP_C=[proj(5.7078,51.6572),proj(5.3745,51.45)];function dpUnit(x,n){const I=AIPINFO.EHDP,k=LAYERS.find(f=>f.ident==='EHVK'),vk=k&&k.active!==false&&Math.hypot(x-DP_C[0][0],n-DP_C[0][1])<Math.hypot(x-DP_C[1][0],n-DP_C[1][1]);if(I){I.unit=vk?'Volkel Tower':'Eindhoven Tower';I.freq=vk?'136.080':'131.005';}}
-/* 29 dec (keuze Christian): op een staande telefoon viel in de statusregel de gebiedsnaam weg ('Klaring …'). Nu staat de naam er altijd voluit: eerst proberen of alles op één regel past zonder wat al ergens anders staat (frequentie, 'MIL ·', klasse);
-   lukt dat niet, dan alles terug en verder op een tweede regel. Nooit meer dan twee. Meet alleen als de tekst, de breedte of de lettergrootte wijzigt, niet per beeld. */
-/* #186 (Christian 30 dec: 'de meer-knop alleen als het echt nodig is; de rest laat je weg, of je laat het passen op één regel'). Per uitleg in een vliegmelding: staat hij al in het venster van de knop (Klaring, Oproepen)? Weg. Past hij op één regel naast het boekje? Dan staat hij er gewoon. Anders '▾ meer'. */
-/* #199: NOTAM in sleutelwoorden (ntKern); nummer, geldigheid, schema en ophaaltijd altijd in beeld. De Engelse tekst staat in de sonde (Christian 30 dec: 'ik neig naar weglaten'); alleen wat de app niet kan samenvatten, toont hier zijn tekst */
-function ntMeld(m,pre){const k=ntKern(m),W=k.wat?k.wat[0].toUpperCase()+k.wat.slice(1)+' · ':'',tot=m.tot==='PERM'?'tot nader order':'t/m '+ntT(m.tot);
-  return `${GK}${meldLicht(['NT'+esc(m.nr)])}${blok(ntKleur(m),pre,`${ntLim(m.lo)} – ${ntLim(m.hi)}`,W+'NOTAM '+esc(m.nr),rij([ntVerboden(m)?'no':'op','Let op',k.wie?'geldt voor '+k.wie:k.moet||(k.wat?'kijk goed uit':'lees de tekst'),''])+rij(['','Geldt',m.sched?esc(m.sched)+' (UTC)':tot,m.sched?' · '+tot:'']))}<div class="vt"><details class="mr${k.wat||k.wie?'':' tekst'}"><summary aria-label="Meer uitleg"></summary><p class="rtadv">${k.wat||k.wie?'':`<q>${esc(m.e.slice(0,300))}${m.e.length>300?'…':''}</q><br>`}Opgehaald ${aupHm(NOTAM.opg)}</p></details></div>`;}
-/* #199 (Christian 30 dec: 'klaring alleen met militaire toestemming, let op nu verboden: dat voelt dubbelop'): in een vliegmelding elk feit één keer. De regels zelf (laagDoe) blijven voor sonde en briefing heel; hier alleen wat er in beeld komt.
-   verbod: één regel, met 'Let op' ervoor in plaats van Klaring · knop Klaring of Oproepen: dan volstaat wie je roept · 'niet nodig' vraagt niets van je */
-function ontdubbel(n){const L=n.querySelectorAll(':scope>.lgn');if(L.length!==1)return;const D=[...L[0].querySelectorAll('.d')],K=D.find(e=>e.dataset.k==='Klaring'),let_=D.filter(e=>e.dataset.k==='Let op'),p=n.querySelector('.vt>details.mr:not(.tekst) p'),weg=e=>e.classList.add('weg'),v=K&&K.lastElementChild;if(KORT&&p&&(/^(CTR|TMA|CTA|TMZ|RMZ)$/.test(p.textContent.trim())||/^Toestemming: /.test(p.textContent)&&/Twijfel of toestemming/.test(L[0].textContent)||/^Actief via NOTAM$/i.test(p.textContent.trim())&&/verboden bij NOTAM/.test(L[0].textContent)||/^Herdenking · /.test(p.textContent)&&L[0].textContent.includes(p.textContent.slice(13).trim().replace(/ van (\d\d:\d\d) tot /,' $1–'))))weg(p.parentElement);if(!K)return;/* wie toestemming geeft, hoort in dezelfde regel (instructeur 30 dec, ENR 5.2) */
-  if(K.classList.contains('no')){if(let_.some(e=>e.classList.contains('no')&&/verboden/.test(e.textContent)))weg(K);else if(!KORT)K.firstElementChild.textContent='Let op';if(p&&/^altijd verboden/i.test(p.textContent)&&/altijd verboden/i.test(L[0].textContent))weg(p.parentElement);}
-  else if(n.querySelector(':scope>.ntrow [data-rt]')&&K.classList.contains('cl')){const m=/ · (.+)$/.exec(v.textContent);if(m){if(!KORT)K.firstElementChild.textContent='Radio';v.textContent=m[1];v.style.fontWeight=700;}}
-  else if(K.classList.contains('ok')&&let_.length)weg(K);
-  {const w=p&&/^Toestemming: (.+)$/.exec(p.textContent),b=w&&v.querySelector('b');if(w&&b&&/^(militaire toestemming als actief|Als het actief is: alleen met militaire toestemming)/.test(b.textContent)){b.textContent=KORT?'Als het actief is: toestemming via '+w[1]:w[1]+', als het actief is';weg(p.parentElement);}}}
-function meerNodig(b){for(const n of b.querySelectorAll('.notice.gk'))ontdubbel(n);for(const d of b.querySelectorAll('.notice.gk .vt>details.mr')){if(d.classList.contains('weg'))continue;const v=d.parentElement,p=d.querySelector('p');if(v.parentElement.querySelector(':scope>.ntrow [data-rt]')){d.classList.add('weg');continue;}
-  if(!p||d.classList.contains('tekst'))continue;const L=v.parentElement.querySelectorAll(':scope>.lgn'),vol=p.innerHTML,B=p.firstElementChild,r0=L.length===1&&L[0].textContent.toLowerCase();
-  if(B&&B.tagName==='B'&&p.firstChild===B&&r0&&r0.includes(B.textContent.toLowerCase().replace(/^nu /,''))){const m=/^<b>[^<]*<\/b>:? ?[^.<]*\. (\S.*)$/s.exec(vol);if(m)p.innerHTML=m[1];}/* 'verboden gebied' staat al in de rij erboven */
-  d.open=true;d.classList.add('direct');if(L.length===1){const h0=L[0].offsetHeight;v.classList.add('naast');if(L[0].offsetHeight>h0||b.scrollWidth>b.clientWidth+1||p.getBoundingClientRect().right>b.getBoundingClientRect().right-4)v.classList.remove('naast');}const terug=()=>{d.open=false;d.classList.remove('direct');v.classList.remove('naast');p.innerHTML=vol;},q=d.getBoundingClientRect(),a=v.querySelector('a.nta'),z=a&&a.getBoundingClientRect();if(!q.height)/* melding niet in beeld */{terug();continue;}if(q.height>24||(z&&Math.abs(z.top+z.height/2-q.top-q.height/2)>14))terug();}}
-function balkPas(b){const C=document.body.classList,k=innerWidth+(C.contains('big')?'b':'')+(innerHeight>innerWidth?'s':'l');if(b.__pas===k||b.classList.contains('hasAhead')||C.contains('looking'))return;const h=b.querySelector('.head');if(!h||!h.offsetWidth)return;b.__pas=k;
-  for(const e of h.querySelectorAll('.weg'))e.classList.remove('weg');h.classList.remove('nl','krap');if(!matchMedia('(max-width:700px) and (orientation:portrait)').matches){/* 30 dec (galerij, 'Tower 136.0…'): liggend en op de computer staat alles op één regel; past het niet, dan een stuk heel weg in plaats van een halve frequentie */const af=()=>[h,...h.querySelectorAll('*')].some(e=>e.offsetWidth&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX!=='visible');for(const q of ['.vr','.pf','.hr']){if(!af())return;if(q==='.hr'&&[...h.querySelectorAll(q)].some(e=>/squawk|uitluister/.test(e.textContent)))return;for(const e of h.querySelectorAll(q))e.classList.add('weg');}return;}
-  const regels=()=>{const m=[...h.children].filter(e=>e.offsetHeight).map(e=>e.offsetTop+e.offsetHeight/2).sort((x,y)=>x-y);return m.filter((y,i)=>!i||y-m[i-1]>8).length;},weg=(q,aan=true)=>{for(const e of h.querySelectorAll(q))e.classList.toggle('weg',aan);};
-  const RMZ=!!h.querySelector('[data-rt*="RMZ"]')||[...h.querySelectorAll('.hr')].some(e=>/squawk/.test(e.textContent))/* 30 dec: ook squawk en uitluisterfrequentie van een TMZ zijn verplicht en vallen dus nooit weg */,KORT=RMZ?['.vr','.pf','.hk']:['.vr','.hr','.pf','.hk'];/* in een RMZ blijft de frequentie staan: die heb je nodig om op te roepen */for(const q of KORT){if(regels()<2)return;weg(q);}if(regels()<2)return;if(RMZ){h.classList.add('krap');if(regels()<2)return;h.classList.remove('krap');}/* één regel met iets kleinere letters gaat voor een tweede regel */
-  for(const q of KORT)weg(q,false);const vol=regels();if(!RMZ){weg('.hr');if(regels()===vol)weg('.hr',false);}/* anders krijgt de frequentie geen eigen regel: hij staat ook achter Klaring */
-  const mis=()=>regels()>2||[...h.children].some(e=>e.offsetWidth&&e.offsetLeft+e.offsetWidth>h.offsetLeft+h.offsetWidth+1);/* te hoog, of één label breder dan de balk (iPhone-letters, 'HERDENKING · ALS ACTIEF VERBODEN') */
-  /* na elke stap twee volgordes proberen: naam direct na de knop, of (lange naam) na de labels */const past=()=>{h.classList.remove('nl');if(!mis())return true;h.classList.add('nl');return !mis();};
-  if(past())return;for(const q of ['.pf',RMZ?'':'.hr','.hk','.tag.info:last-of-type','.tag.info','.hu'/* de roepnaam vervalt vóór de frequentie */])if(q){weg(q);if(past())return;}if(RMZ){h.classList.add('krap');if(past())return;if(/ALS ACTIEF VERBODEN/.test(h.textContent)&&!/7020/.test(h.textContent)){weg('.hr');if(past())return;}/* iPhone-letters, 30 dec: past het echt niet, dan gaat 'als actief verboden' vóór de gewone squawk 7000 */}/* laatste stap: iets kleinere letters, in plaats van iets verplichts weglaten. 'uitluisterplicht' wordt daar 'uitluisteren' (Christian 30 dec) */h.classList.remove('nl');}
-function hudTick(){{const q=isHeli();if(document.body.classList.contains('heli')!==q)document.body.classList.toggle('heli',q);if(q)HELIK.teken();}if(MISSION&&MODE==='fly'){const p=[PLANE.x,PLANE.n];if(MLAST&&!PAUSED){const d=Math.hypot(p[0]-MLAST[0],p[1]-MLAST[1]);if(d<3)MDIST+=d;}MLAST=p;}menuCls();if(PAUSED&&TAKEOFF_ASKED&&onGround()&&NOTICE){const up=isHeli()?PLANE.coll>0:keys['arrowup']||keys['w']||keys['tu'];if(!up)TO_WAIT=false;else if(!TO_WAIT){PAUSED=false;NOTICE='';}}
-  const px=MODE==='fly'?PLANE.x:PROBE.x,pn=MODE==='fly'?PLANE.n:PROBE.n,alt=curAlt();
-  dpUnit(px,pn);evTick();COLUMN=featsAt(px,pn);INSIDE=applies(COLUMN,alt).filter(f=>f.layer!=='LFA');
-  const h=(ACTYPE!=='balloon'&&(WIND||isHeli())?grond().trk:PLANE.hdg)*Math.PI/180;let ahead=null;/* #44: vooruitkijken langs de grondkoers */
-  const NOW=FLYT/* vliegtijd, geen klok: lezen in de pauze telt niet mee (24 dec) */,spd=(ACTYPE==='balloon'?windAt(PLANE.alt).kt:Math.max(20,nuKt()))*1.852/3600*TEMPO(),TR=AC[ACTYPE].turn?spd/(AC[ACTYPE].turn*Math.PI/180):0,TURN_NEED=spd*6+2.5*TR+windKt(ACTYPE,PLANE.alt)*1.852/3600*TEMPO()*13,WD=Math.max(0.4,Math.min(20,Math.max(spd*8,TURN_NEED)));// waarschuwen ~8 s schermtijd vooraf, en altijd ver genoeg om zelf om te keren
-  /* Christian 28 nov (×10, klaring De Peel geweigerd → kon niet meer omkeren): draaien gaat 25°/s in échte tijd, vooruit vliegen schaalt met het tempo → draaicirkelstraal TR groeit ×tempo. TURN_NEED = 6 s reactie + 2,5 × TR (ook bij geleidelijk kantelen = halve draaisnelheid) */
-  if(MODE==='fly')ahead=scanAhead(h,Math.max(6,WD+1));
-  LASTAHEAD=ahead&&{id:ahead.f.ident,d:ahead.d,clr:!!ahead.clr,call:!!ahead.call,WD};
-  /* 0j (Christian 1 dec, A55: 'moet er bovenop zitten voor een luchtruimlabel'): 'dichtbij' was afstand tot het labelpunt (midden van het gebied, bij een CTR/TMA al gauw > 10 km) en op een smal scherm helemaal niet → nu afstand tot de rand, ook staand. Gevaren verder. */
-  const NR=innerWidth>600?10:6;for(const f of LAYERS)f.near=INSIDE.includes(f)||(ahead&&ahead.f===f)||(f.active!==false&&nearRing(f,px,pn,NR*(HAZ.has(f.layer)?1.5:1)));
-  if(MODE==='fly'){
-    const st=status(INSIDE,PLANE.x,PLANE.n);const above=COLUMN.filter(f=>f.lo>PLANE.alt&&f.layer!=='LFA').sort((a,b)=>a.lo-b.lo)[0];
-    // eerste keer een klaringsgebied vóór je: even pauzeren en uitleggen
-    if(RELAX)ahead=null;/* 24 dec (4 van 4 testers): een gebied dat pas ná je einddoel begint is geen reden om te stoppen, zolang je op dat doel af vliegt; de regel in beeld blijft */const naDoel=!!(ahead&&GOAL&&GOAL.d!=null&&MISSION&&GOAL.mis===MISSION.id&&GOAL.li===MISSION.legs.length-1&&!MISSION.land&&ahead.d>GOAL.d&&(()=>{const [gx,gn]=goalNear(GOAL,PLANE.x,PLANE.n),q=Math.atan2(gx-PLANE.x,gn-PLANE.n)-h;return Math.cos(q)>0&&Math.abs(Math.sin(q))*GOAL.d<1.1;/* je koerslijn raakt het doel (straal 1,5 km), dan eindigt de missie vóór dat gebied */})()),WDd=naDoel?0:WD;const verderop=ahead?{x:PLANE.x+Math.sin(h)*(ahead.d+.1),n:PLANE.n+Math.cos(h)*(ahead.d+.1)}:{};/* de regels gelden dáár, niet waar je nu bent */
-    if(ahead&&!ahead.clr&&ahead.d<=WDd&&WARN_LAYERS.includes(ahead.f.layer)&&!WARNED.has(ahead.f.ident)&&!PAUSED){WARNED.add(ahead.f.ident);ahead.f.forceShow=true;update();PAUSED=true;NOTICE=warnText(ahead.f,overKm(ahead.d),verderop);}
-    if(ahead&&ahead.clr&&!cleared(ahead.f)&&ahead.d<=WDd&&!WARNED.has(ahead.f.ident)&&!PAUSED){WARNED.add(ahead.f.ident);FIRST_WARN_DONE=true;PAUSED=true;NOTICE=gebiedMeld(ahead.f,overKm(ahead.d),{...verderop,knop:(AIPINFO[ahead.f.ident]||{}).freq});}
-    if(ahead&&ahead.call&&ahead.d<=WDd&&!WARNED.has(ahead.f.ident)&&!PAUSED&&!RELAX){WARNED.add(ahead.f.ident);PAUSED=true;NOTICE=gebiedMeld(ahead.f,overKm(ahead.d),{...verderop,knop:true});}
-    if(ahead&&!ahead.clr&&!ahead.call&&ahead.f.layer==='TMZ'&&!TMZ_FREE(ahead.f)&&ahead.d<=WDd&&!WARNED.has(ahead.f.ident)&&!PAUSED&&!RELAX){WARNED.add(ahead.f.ident);PAUSED=true;NOTICE=gebiedMeld(ahead.f,overKm(ahead.d),verderop);}/* #48: TMZ = transponder (squawk alleen hier) */
-    /* 0c (Christian 28 nov): ballon laag boven bebouwing. SERA.5005(f)(1): boven bebouwing minstens 1000 ft boven het hoogste obstakel binnen 600 m, behalve bij opstijgen en landen (vereenvoudigd: 1000 ft boven de grond) */
-    const lowB=ACTYPE==='balloon'&&PLANE.alt>50&&lowTown(PLANE.x,PLANE.n,PLANE.alt,GOAL&&[GOAL.x,GOAL.n],.8);if(lowB)SEEN.set('BUILT',NOW);if(lowB&&GOAL&&GOAL.mis&&MISSION&&!RELAX)MLOW=true;/* #31: telt als overtreding voor de 2e ster (geen mislukte missie) *//* zoals luchtruim: pas opnieuw na ≥ 4 s niet laag boven bebouwing */
-    if(lowB&&!PAUSED&&!RELAX&&!WARNED.has('BUILT')){WARNED.add('BUILT');PAUSED=true;NOTICE='🏘 <b>Boven bebouwing</b>: minstens 1000 ft boven het hoogste obstakel binnen 600 m (SERA.5005(f), behalve bij opstijgen en landen). Stijg, of drijf eerst voorbij de bebouwde kom.'+(gndFt(PLANE.x,PLANE.n)?` De grond ligt hier op ±${Math.round(gndFt(PLANE.x,PLANE.n)/50)*50} ft boven zeeniveau: je hoogtemeter moet dus minstens <b>${Math.ceil((1000+gndFt(PLANE.x,PLANE.n))/100)*100} ft</b> aanwijzen.`:'')+'<br><small>vereenvoudigd</small>';}
-    // D2: na een geweigerde klaring opnieuw waarschuwen vlak vóór de grens (anders kwam de eerste melding pas als je er al in zat)
-    if(ahead&&ahead.clr&&REFUSED.has(ahead.f.ident)&&!cleared(ahead.f)&&ahead.d<=Math.max(1,TURN_NEED)&&!REFW.has(ahead.f.ident)&&!PAUSED&&!RELAX){REFW.add(ahead.f.ident);PAUSED=true;NOTICE=gebiedMeld(ahead.f,`Nog ${ahead.d.toFixed(1).replace('.',',')} km`,{...verderop,knop:true,anders:['no','Klaring','geweigerd',''],zin:ACTYPE==='balloon'?`Kies een hoogte waarop de wind je erlangs zet${ahead.f.lo>0?`, of daal onder ${fmtAlt(ahead.f.lo)}`:', of land ervoor'}.`:`Draai weg${ahead.f.lo>0?` of daal onder ${fmtAlt(ahead.f.lo)}`:''}, of cirkel en vraag het straks opnieuw.`});}
-    if(!PAUSED&&!RELAX&&vis.gld&&PLANE.alt>0){for(const h of hgNear(PLANE.x,PLANE.n,3)){if(PLANE.alt>h.topA+500||Math.hypot(h.x-PLANE.x,h.n-PLANE.n)>hgR(h)+(hgR(h)>h.r?.8:1.2))continue;if(WARNED.has('HG'+h.ident))continue;WARNED.add('HG'+h.ident);for(const g of h.shared)WARNED.add('HG'+g.ident);PAUSED=true;NOTICE=hgWarn(h);break;}}
-    if(!PAUSED&&!RELAX&&PLANE.alt>0&&!onGround()){const hb=ACTYPE==='balloon'?(windAt(PLANE.alt).from+180)*Math.PI/180:grond().trk*Math.PI/180,a=obAhead(hb,Math.max(1.5,Math.min(6,WD)));if(a){const k='OB'+a.o.id;SEEN.set(k,NOW);if(!WARNED.has(k)){WARNED.add(k);PAUSED=true;NOTICE=`${GK}${meldLicht(['OB'+a.o.id])}${obBlok(a.o,a.d<.3?'Vlak bij je':overKm(a.d),` · jij vliegt op ${fmtAlt(PLANE.alt)}`)}<p class="rg">Ga eromheen of klim er ruim boven.</p><div class="vt">${aipA({ident:'OB'+a.o.id,layer:'OB'},'')}</div>`;}}}
-    /* #46 deel 3: een NOTAM-volume (dat nu geldt) op je koers en hoogte → één melding + pauze, zoals luchtruim (leren, niet verbieden). Hoogte vereenvoudigd: AGL ≈ AMSL */
-    if(!PAUSED&&!RELAX&&!MIS_T0/* missie op eigen tijd (di 10:00): NOTAMs van vandaag horen daar niet bij */&&ntGroup.visible&&NOTAM.on&&NOTAM.st==='ok'&&NOTAM.list.length){const h=grond().trk*Math.PI/180;if(!NOTAM.vT||performance.now()-NOTAM.vT>5000){NOTAM.vT=performance.now();NOTAM.vNu=ntVliegt();}/* elke 5 s: ook wat tijdens de vlucht ingaat */for(const m of NOTAM.vNu){if(m.sched&&!WARNED.has('NT'+m.nr)&&ntSched(m)===false)continue;/* nu buiten het schema: geen pauze, wel zichtbaar (gedimd) */if(PLANE.alt<m.loFt-200||PLANE.alt>Math.min(m.hiFt,CAP)+(m.ob?300/* zelfde marge als een obstakel uit ENR 5.4 */:200)||Math.hypot(m.xy[0]-PLANE.x,m.xy[1]-PLANE.n)-Math.max(m.rKm,.15)>WD)continue;const d0=ntRand(m,PLANE.x,PLANE.n);
-      if(d0>WD||(d0>0&&!ntRaakt(m,PLANE.x,PLANE.n,Math.sin(h),Math.cos(h),.3)))continue;SEEN.set('NT'+m.nr,NOW);if(WARNED.has('NT'+m.nr))continue;WARNED.add('NT'+m.nr);PAUSED=true;
-      NOTICE=ntMeld(m,d0<=0?'Je bent erin':overKm(d0));break;}}
-    // opdracht: geslaagd of gefaald (Christian 11 nov): fout = verboden gebied, gecontroleerd luchtruim zonder klaring, para- of dronegebied
-    if(GOAL&&!RELAX&&PLANE.alt>0){const gg=governing(INSIDE);const inCtr=gg&&gg.layer==='CTR'&&needsClr(gg)&&!cleared(gg);/* #208: in een CTR dekt de klaring ook de RMZ eroverheen (rmzOk); zonder klaring gaat de fout dus over de CTR, net als de waarschuwing */for(const f of INSIDE){if(rmzLive(f)&&!rmzOk(f,INSIDE)&&!inCtr)FAILS.set(f.ident,short(f)+' zonder oproep');if(noGo(f,MISSION))FAILS.set(f.ident,noGoTxt(f));/* niet 'verboden gebied Verboden Vught' (Christian) */}
-      if(needsClr(gg)&&!cleared(gg))FAILS.set(gg.ident,short(gg)+(gg.cls==='A'?': klasse A, geen VFR':' zonder klaring'));
-      if(GOAL.mis&&udpNog()!==null&&udpNog()<=0)FAILS.set('UDP','de daglichtperiode (UDP) was voorbij voordat je binnen was');/* #176: ENR 1.2 §3.1a */
-      /* #31: 5e ster. Binnen 200 ft onder of boven een grens van luchtruim waar je nu niet in mag (zelfde regels als hierboven); alleen verticaal, vereenvoudigd */
-      if(GOAL.mis&&MISSION&&!MNEAR&&!PAUSED){const A=PLANE.alt;for(const b of [A+199,A-199]){if(b<0)continue;const fb=applies(COLUMN,b),g2=governing(fb);
-        const bad=fb.find(f=>f.layer!=='LFA'&&!INSIDE.includes(f)&&(noGo(f,MISSION)||(rmzLive(f)&&!rmzOk(f,fb))||(f===g2&&needsClr(f)&&!cleared(f))));
-        if(bad){MNEAR={f:bad,d:Math.max(1,Math.min(199,Math.round(b>A?bad.lo-A:A-bad.hi))),side:b>A?'onder':'boven'};break;}}}
-      /* Christian 26 nov: fout tijdens een missie → meteen stoppen met de reden, ↻ Opnieuw (▶/Spatie) of toch doorvliegen. Niet automatisch herstarten: je moet kunnen zien wáár het misging. Eén keer per missie; ▶/Spatie/tik/knop = opnieuw. */
-      if(GOAL&&GOAL.mis&&MISSION&&FAILS.size&&!FAIL_SHOWN&&!PAUSED){FAIL_SHOWN=true;PAUSED=true;const [fid,why]=[...FAILS][0];
-        NOTICE=`❌ <b>Missie mislukt</b>: ${why}.<br><small>${fid==='UDP'?'Tip: vlieg de kortste route die mag, en kijk naar de klok in de opdrachtregel.':ACTYPE==='balloon'?'Tip: kies eerder een andere hoogte (andere wind).':MISSION.wind?'Tip: stuur op tijd tegen de wind in. Schuift een punt op de horizon opzij, dan zet de wind je weg.':(f=>{const w=[...(f.lo>0?['eronder']:[]),...(f.layer!=='P'&&f.layer!=='R'||bovenVrij(f)?['erboven']:[])];/* UX-ronde 30 dec: 'eronder' kan niet als het gebied op de grond begint */return (noGo(f,MISSION)?'Tip: ga eromheen':f.layer==='RMZ'?'Tip: roep op tijd op (📻), of ga eromheen':'Tip: vraag op tijd klaring (📻), of ga eromheen')+(w.length?' of '+w.join(' of '):'')+'.';})(LAYERS.find(f=>f.ident===fid)||{lo:0,layer:'P',hi:9e9})}</small><span class="naastel"><button class="nt">↻ Opnieuw</button>${aipA(LAYERS.find(f=>f.ident===fid),'')}</span>`;}/* 'Toch doorvliegen' weg (Christian 26 nov: nut? — missie is al mislukt; elke knop moet zich bewijzen) */
-      const dg=goalDist(GOAL,PLANE.x,PLANE.n),REACH=GOAL.pts?(ACTYPE==='balloon'?0.8:0.5):1.5;/* ballon stuurt niet: iets ruimer bij een lijn */GOAL.min=Math.min(GOAL.min??dg,dg);GOAL.d=dg;
-      {const [gnx,gnn]=goalNear(GOAL,PLANE.x,PLANE.n),rel=(((Math.atan2(gnx-PLANE.x,gnn-PLANE.n)*180/Math.PI-kijkKoers())%360)+540)%360-180;GOAL.arrow=['⬇','↙','⬅','↖','⬆','↗','➡','↘','⬇'][Math.round((rel+180)/45)];
-       if(dg>GOAL.min+2&&!GOAL.missed&&!PAUSED&&ACTYPE==='balloon'){PAUSED=true;NOTICE=`❌ <b>Missie mislukt</b>: je bent ${GOAL.name} voorbij gedreven. Een ballon kan niet omdraaien.<br><small>Tip: kies eerder een andere hoogte (andere wind) · ▶ = volgende opdracht</small> <button class="nt">🎯 Nieuwe opdracht</button>`;GOAL=null;TASK='';}
-       else if(dg>GOAL.min+(GOAL.mis?7:2)&&!GOAL.missed&&!PAUSED){GOAL.missed=true;PAUSED=true;NOTICE=`↩ <b>Doel gemist</b>: draai om (pijl ${GOAL.arrow} in de opdrachtregel)`;}if(GOAL&&dg<GOAL.min+0.5)GOAL.missed=false;}
-      if(GOAL&&GOAL.mis&&MISSION&&dg<REACH&&!PAUSED&&GOAL.li<MISSION.legs.length-1){const li=GOAL.li+1;GOAL={...misLegGoal(MISSION,li),mis:MISSION.id,li};TASK=misTask(MISSION,li);PAUSED=true;NOTICE=`✓ Keerpunt ${li}/${MISSION.legs.length} gehaald. Nu: ${misTask(MISSION,li)}<br><small>▶ = verder</small>`/* Christian 21 nov: op desktop staat hier 'Spatie = verder' */;}
-      else if(GOAL&&dg<REACH&&!PAUSED&&MISSION&&MISSION.land&&GOAL.mis===MISSION.id&&PLANE.alt>MISSION.land){if(LAND_HINT!==MISSION.id){LAND_HINT=MISSION.id;PAUSED=true;NOTICE=`🛬 Je bent boven <b>${GOAL.name}</b>. Om te landen daal je tot onder ${MISSION.land} ft${featsAt(PLANE.x,PLANE.n).some(f=>f.layer==='CTR'&&f.active!==false)?': in de CTR, dus met klaring':''}.`;}}/* landdoel (28 nov): overvliegen is geen landen */
-      else if(GOAL&&dg<REACH&&!PAUSED){PAUSED=true;const fl=[...FAILS.values()];const M=GOAL.mis&&MISSION&&MISSION.id===GOAL.mis?MISSION:null;let SC=null;if(M){SC=misScore(fl.length);misStar(M.id,SC.n);if(!fl.length)misMark(M.id);if(M.day){dayRecord(M,fl.length?0:SC.n);LAST_DAY={m:M,n:fl.length?0:SC.n};}}NOTICE=fl.length?`❌ <b>Missie mislukt</b> bij ${GOAL.name}<br>Je vloog door: ${fl.slice(0,3).join(', ')}<br><small>Tip: kies een route of hoogte eromheen · ▶ = volgende opdracht</small> <button class="nt">🎯 Nieuwe opdracht</button>`:`✅ <b>Missie geslaagd!</b> Doel bereikt (${GOAL.name})${M?'':CLR.size?' met klaring van de verkeersleiding ('+CLR.size+'×), zonder verboden gebied':' zonder klaring of verboden gebied'}<br><small>▶ = volgende opdracht</small> <button class="nt">🎯 Nieuwe opdracht</button>${M&&M.day?' <button class="nt dshare">📋 Delen</button>':' <button class="nt day">📅 Uitdaging van vandaag</button>'}`;if(M&&M.day)NOTICE=NOTICE.replace('<br><small>',`<br>📅 Reeks: <b>${dayStreak()} ${dayStreak()===1?'dag':'dagen'}</b> op rij<br><small>`);if(M)NOTICE=NOTICE.replace('<br><small>',`<br><b>${SC.txt}</b>`+misLesson(M)+(M.day?'<br><small>':`<br>${MISSIONS.filter(x=>x.ac===MISSION.ac&&misPassed(x.id)).length}/${MISSIONS.filter(x=>x.ac===MISSION.ac).length} missies met dit toestel · ⭐ ${MISSIONS.filter(x=>x.ac===MISSION.ac).reduce((t,x)=>t+(misStars()[x.id]||0),0)}<br><small>`));if(M&&!fl.length&&!M.day&&SC.n<MIS_PASS)NOTICE=NOTICE.replace('<small>▶ = volgende opdracht',`<b>Nog ${MIS_PASS-SC.n} ⭐ nodig om door te gaan.</b> <small>▶ = opnieuw`).replace('🎯 Nieuwe opdracht','↻ Opnieuw');/* #88 (Christian 6 dec): harde eis 4/5 */if(M&&!M.day)NOTICE=NOTICE.replace(/missies met dit toestel · ⭐ (\d+)/,'missies met dit toestel · $1 ⭐ totaal · <button class="mllink" data-mlopen>overzicht ›</button>');{const nn=M?misNextName(SCHERM||ACTYPE):'';if(nn&&/🎯 Nieuwe opdracht/.test(NOTICE))NOTICE=NOTICE.replace('🎯 Nieuwe opdracht','🎯 Volgende: '+mlEsc(nn)).replace('<br><small>▶ = volgende opdracht</small>','').replace(' · ▶ = volgende opdracht</small>','</small>');}/* #103; de knop zegt al wat ▶ doet (3 testers 22 dec) *//* #88: tekstlink achter de bestaande teller, de melding wordt niet hoger (de UI staat) */GOAL=null;TASK='';}}
-    let vHint='';// verticaal: stijgen of dalen een gebied in (Christian 11-13 nov)
-    {const traag=ACTYPE==='balloon'||isHeli(),cl=(isHeli()?0/* de pijlen zijn daar de stick: neus omhoog is afremmen, niet stijgen (Christian 1 jan: 'TMZ boven je' zonder te stijgen) */:(keys['arrowup']||keys['w']||keys['tu']?1:0)-(keys['arrowdown']||keys['s']||keys['td']?1:0))||(traag&&Math.abs(PLANE.vs)>.15?Math.sign(PLANE.vs):0);/* #49a: ballon loopt na loslaten nog door: ook dan waarschuwen */
-     /* #129 (Christian 9 dec: ballon ×60 op 3500 ft kreeg al een melding voor de TMA vanaf FL065): de vooruitblik was max. stijgsnelheid × tempo × 6 s (tot 3000 ft),
-        hoe langzaam je ook stijgt. Nu twee trappen: vroeg (zelfde vooruitblik) alleen een hint zonder pauze; pauze pas als je met je échte stijg-/daalsnelheid binnen
-        2 s + uitwijktijd de grens raakt (uitwijken: zweef/motor ±0,5 s toets loslaten, ballon ±2 × de traagheid). */
-     const vRate=traag?Math.abs(PLANE.vs)*AC[ACTYPE].fpm/60:(cl?AC[ACTYPE].fpm/60:0),vStop=ACTYPE==='balloon'?vRate*2*BAL_TAU:vRate*.5*TEMPO(),dzP=Math.max(50,vRate*TEMPO()*2.25+vStop);/* +0,25 s: één trage frame (WebKit-CI ×60 kwam op 1,96 s) mag de 2 s niet opeten */
-     if(cl&&PLANE.alt>0&&!PAUSED&&!RELAX&&!NOTICE){const dz=Math.max(150,Math.min(3000,AC[ACTYPE].fpm/60*TEMPO()*6)),here2=applies(COLUMN,Math.max(0,PLANE.alt+cl*dz)),g2=governing(here2),gN=governing(INSIDE);let vf=null;
-      if(needsClr(g2)&&!cleared(g2)&&g2!==gN&&(!needsClr(gN)||((AIPINFO[g2.ident]||{}).freq!==(AIPINFO[gN.ident]||{}).freq)))vf={f:g2,clr:true};
-      else{const fs=here2.filter(f=>!INSIDE.includes(f)&&(WARN_LAYERS.includes(f.layer)||(f.layer==='TMZ'&&!TMZ_FREE(f))));if(fs.length)vf={f:fs[0]};}
-      const vb=vf&&(cl>0?(effLo(vf.f,COLUMN)??vf.f.lo):vf.f.hi),vGap=vf?Math.abs(vb-PLANE.alt):1e9;
-      if(vf&&(vGap>dzP||WARNED.has(vf.f.ident))){SEEN.set(vf.f.ident,NOW);/* hint blijft, ook na de melding (review 24 dec) */vHint=`${cl>0?'⬆ Boven':'⬇ Onder'} je ${cl>0?'vanaf':'tot'} ${fmtAlt(vb)}: ${short(vf.f)}${vf.clr?(VFR_BAN(vf.f)?' · verboden voor VFR (klasse A)':' · klaring nodig'):vf.f.layer==='P'?' · verboden':vf.f.layer==='TMZ'?' · transponder':''}`;vf=null;}
-      if(vf){SEEN.set(vf.f.ident,NOW);if(!WARNED.has(vf.f.ident)){const b=vb;WARNED.add(vf.f.ident);PAUSED=true;vf.f.forceShow=true;update();const pre=`${cl>0?'Boven':'Onder'} je ${cl>0?'vanaf':'tot'} ${fmtAlt(b)}`,o={alt:b+cl*50,knop:vf.clr&&(AIPINFO[vf.f.ident]||{}).freq};
-        NOTICE=WARN_LAYERS.includes(vf.f.layer)?warnText(vf.f,pre,o):gebiedMeld(vf.f,pre,o);}}}}
-    {const c=$('vChip');if(c){if(c.textContent!==vHint)c.textContent=vHint;const on=!!vHint&&!PAUSED;if((c.style.display==='block')!==on)c.style.display=on?'block':'none';}}V_HINT=vHint;
-    // opnieuw waarschuwen na verlaten: wat ~4 s niet meer binnen of vóór je ligt, mag weer
-    for(const f of INSIDE)SEEN.set(f.ident,NOW);if(ahead)SEEN.set(ahead.f.ident,NOW);
-    for(const h of hgNear(PLANE.x,PLANE.n,3.2))if(PLANE.alt<=h.topA+700)SEEN.set('HG'+h.ident,NOW);/* terrein blijft 'gezien' zolang je in de buurt bent: één melding per nadering (Christian 21 nov) */
-    for(const f of COLUMN)if(f.layer==='TMZ'&&WARNED.has(f.ident)){if(!TMZW.has(f.ident))TMZW.set(f.ident,NOW);if(NOW-TMZW.get(f.ident)<30000&&Math.min(Math.abs(f.lo-PLANE.alt),Math.abs(f.hi-PLANE.alt))<700)SEEN.set(f.ident,NOW);}for(const k of TMZW.keys())if(!WARNED.has(k))TMZW.delete(k);/* TMZ vlak boven of onder je: hooguit één melding per halve minuut vliegen, niet bij elke keer klimmen */
-    for(const id of [...WARNED])if(!PAUSED&&NOW-(SEEN.get(id)||0)>4000)WARNED.delete(id);for(const id of [...REFW])if(!PAUSED&&NOW-(SEEN.get(id)||0)>4000)REFW.delete(id);
-    if(ACTYPE==='balloon'){const w=windAt(PLANE.alt),dh=((w.from+180)%360)*Math.PI/180,L=w.kt*1.852/60*10;let hit=null;
-      for(let d=.5;d<=L&&!hit;d+=.5){const fs=applies(featsAt(PLANE.x+Math.sin(dh)*d,PLANE.n+Math.cos(dh)*d),PLANE.alt);const g=governing(fs);const p=fs.find(f=>f.layer==='P'||f.layer==='R');
-        if(p&&!INSIDE.includes(p))hit={f:p,d,why:p.layer==='P'?'VERBODEN GEBIED':'BEPERKT GEBIED'};else if(needsClr(g)&&g!==governing(INSIDE))hit={f:g,d,why:'KLARING NODIG'};}
-      if(hit&&!ahead)ahead={f:hit.f,d:hit.d,clr:true,drift:hit.why};}
-    document.body.classList.toggle('inmis',!!(MISSION||EV)&&!!GOAL||!!EV);const b=$('banner');b.className='banner '+st.cls+(BANNER_OPEN?' open':'')+(ahead?' hasAhead':'');
-    /* #89 (issue 45): een nieuwe melding sluit elk open menu; melding wint (body.menuopen verbergt de banner). Alleen bij de overgang geen → wel melding: daarna mag je ⚙ weer openen. */if(NOTICE!==NOTICE_PREV)NT_T=performance.now();if(NOTICE&&!NOTICE_PREV){for(const id of ['panel','a11y','timePop'])$(id).classList.add('hidden');document.body.classList.remove('menuopen');}NOTICE_PREV=NOTICE;MELD_F=(/data-f="(\w+)"/.exec(NOTICE)||[])[1]||'';{const k=(/data-h="([^"]+)"/.exec(NOTICE)||[])[1]||'';if(k!==MELD_K){MELD_K=k;MELD_H=k?k.split(' ').map(meldPlek).filter(Boolean):[];}}/* 30 dec: elk terrein, obstakel en elke NOTAM-cirkel uit de melding licht op */
-    if(NOTICE){b.className='banner noticeonly'+(NOTICE.startsWith(GK)?' k-'+gkKl(NOTICE):'');const rz=!RELAX&&!/data-rt=|Missie (?:mislukt|geslaagd)/.test(NOTICE)/* #208: na afloop valt er niets meer op te roepen */&&INSIDE.find(f=>rmzLive(f)&&!rmzOk(f,INSIDE));/* 22 nov: een melding mag de RMZ-oproepknop niet verdringen */b.__html=`<div class="notice${NOTICE.startsWith(GK)?' gk':''}">${ntRow(kbText(NOTICE))}${rz?(NOTICE.startsWith(GK)?'':'<br>')+rtButton(rz):''}${FB.vraag(NOTICE)}</div>`;}else b.__html=(TASK?`<div class="task${EV?' ev':''}"><span class="tn">🎯 ${TASK.replace(/(<span class="mbrief">)?<br>.*$/,'').replace(/<\/?b>/g,'').replace(/\s*\(\d+ km\)/,'')}</span>${GOAL&&GOAL.d!=null?`<span class="gd"> · ${GOAL.arrow||''} nog ${GOAL.d<10?GOAL.d.toFixed(1).replace('.',','):Math.round(GOAL.d)} km${udpNog()!==null?` · 🕙 ${Math.max(0,udpNog())} min<span class="vh"> daglicht</span>`:''}</span>`:''}${FAILS.size?' · ❌<span class="vh">mislukt</span>':''}</div>`:'')+`<div class="head">${st.tags.join(' ')} <span class="hn">${st.head.replace(/ \([A-G]\)$/,'<span class="hk">$&</span>')}</span>${st.radio?`<span class="hr"><span class="sep"> · </span><b>${st.radio.replace(/^(?!squawk)(\S+) (.+) (?=\d{3}\.\d+$)/,'$1 <span class="hu">$2 </span>').replace(/ · 📻 uitluisterplicht (.+)$/,'</b></span><span class="hr"><span class="sep"> · </span><b>📻 uitluister<span class="pl">plicht</span><span class="pk">en</span> $1')/* twee losse stukken: op een smal scherm staat uitluisteren op de tweede regel */}</b></span>`:''}</div>`+
-     (ahead?`<div class="ahead k-${aheadKl(ahead)}">⚠ ${ahead.drift?`Drift naar <b>${short(ahead.f)}</b> (${ahead.d.toFixed(1).replace('.',',')} km) · andere hoogte?`:`${ahead.d.toFixed(1).replace('.',',')} km: <b>${short(ahead.f)}</b>${clrBtn(ahead.f)?clrBtn(ahead.f,AIPINFO[ahead.f.ident].freq)/* frequentie in de knop: past op één regel (iPhone SE) */:ahead.clr&&AIPINFO[ahead.f.ident]?` · ${unitS(AIPINFO[ahead.f.ident].unit)} ${AIPINFO[ahead.f.ident].freq}`:''}`}</div>`:'')+
-     
-     (AT_EDGE?'<div class="ahead">Rand van het kaartgebied: draai om.</div>':'');
-    if(b.__html!==b.__last){b.__last=b.__html;const nw=b.__nt!==NOTICE;b.__nt=NOTICE;b.innerHTML=lijn(b.__html);meerNodig(b);if(nw)b.scrollTop=0;b.__pas='';}balkPas(b);// alleen herbouwen bij wijziging: anders vallen klikken op knoppen weg (bug 13 nov)
-    setHTML($('loc'),`<button class="acsw" aria-label="Ander toestel kiezen" title="Ander toestel">${SVG[SCHERM||ACTYPE]}</button> <b>${fmtAlt(PLANE.alt)}</b>${isHeli()?` · <b>${Math.round(PLANE.u/5)*5} kt</b>`:''}${(()=>{const v=ACTYPE==='motor'&&Math.abs(VFPM)<100&&!LOOP?vfrLvl(PLANE.alt,PLANE.hdg):'';return v?` <b class="vario dn" title="VFR boven 3500 ft: kruisniveau bij je koers (AIP ENR 1.7)">VFR: ${v}</b>`:''})()}${udpOnly()&&!udpNow(localTime()).inUdp?' <b class="vario dn udpx" role="button" tabindex="0" title="Wat is de daglichtperiode (UDP)?">buiten daglicht ⓘ</b>':''}${Math.abs(VFPM)>=20&&!PAUSED&&!LOOP?` <b class="vario ${VFPM>0?'up':'dn'}">${VFPM>0?'↑':'↓'} ${Math.round(Math.abs(VFPM)/10)*10} ft/min</b>`:''}${ACTYPE==='balloon'||WIND?(()=>{const w=windAt(PLANE.alt);return ` · ${ACTYPE==='balloon'?'wind ':''}<span style="display:inline-block;transform:rotate(${Math.round(w.from+180)}deg)">⬆</span> ${Math.round(w.kt)} kt`;})():''}<span class="mh"> · ${ACTYPE==='balloon'&&onGround()?'<b>geland</b>':(ACTYPE==='balloon'?'drijft naar':'koers')+' '+String(Math.round(PLANE.hdg)%360).padStart(3,'0')+'°'+(ACTYPE!=='balloon'&&WIND&&!onGround()?' · grondkoers '+String(Math.round(grond().trk)%360).padStart(3,'0')+'°':'')} · tempo ×${TEMPO()}</span><span class="pt"> · </span>${whereText(PLANE.x,PLANE.n)}<span class="mh">${extraWhere(PLANE.x,PLANE.n)}</span>${PAUSED?'<span class="pz"> · <b>PAUZE</b></span>':''}<span class="mh tl"> · ${TIMELABEL}</span>`);
-    $('btnPause').innerHTML=PAUSED?'▶'+'<small>Start</small>':'❚❚<small>Pauze</small>';
-    SLICE=Math.floor(PLANE.alt/50)*50;
-    {const up=document.querySelector('#ctrl [data-k="arrowup"]');if(up){const hl=isHeli(),lab=hl?'↑<small>vooruit</small>':onGround()?(ACTYPE==='glider'?'↑<small>lierstart</small>':'↑<small>opstijgen</small>'):'↑';if(up.innerHTML!==lab){up.innerHTML=lab;up.setAttribute('aria-label',hl?'Vooruit, sneller':onGround()?(ACTYPE==='glider'?'Lierstart':'Opstijgen'):'Stijgen');const dn=document.querySelector('#ctrl [data-k="arrowdown"]');dn.innerHTML=hl?'↓<small>rem</small>':'↓';dn.setAttribute('aria-label',hl?'Afremmen':'Dalen');}}}
-  } else $('loc').innerHTML=`Sonde: ${PROBE.name}${extraWhere(PROBE.x,PROBE.n)} · ${TIMELABEL}`;
-  const cx=camera.position.x,cn=-camera.position.z,ca=camera.position.y/(FT*EXAG);
-  for(const f of LAYERS)f.camInside=f.rings.some(r=>cx>=r.bb[0]&&cx<=r.bb[2]&&cn>=r.bb[1]&&cn<=r.bb[3]&&insideRing([cx,cn],r))&&contains(f,ca);ntBinnen(cx,cn);
-  kijkNaar();update();
-}
-
-const nm=f=>{const m=f.name.match(/^(.*?)\s+(CTR|TMA|ATZ|CTA|RMZ|TMZ)\b\s*(.*)$/);return m?`${m[2]}${m[3]?' '+m[3]:''} ${tc(m[1])}`:tc(f.name);};
-/* #157: oproepen in een RMZ (Dutch MIL Info 132.350) telde als klaring voor elke TMA met dezelfde frequentie, en een klaring in het oosten ook voor een TMA aan de kust. Een klaring deel je alleen met een
-   aangrenzend gebied (≤ 0,3 km, of erboven/eronder) dat nu ook klaring vraagt. */
-const NEXT=new Map(),NEAR0=.3;function nextTo(f,g){if(f===g)return true;const k=f.ident<g.ident?f.ident+'|'+g.ident:g.ident+'|'+f.ident;let v=NEXT.get(k);if(v===undefined){const one=(A,B)=>A.rings.some(a=>B.rings.some(b=>{const c=[...b,b[0]];return !(a.bb[0]>b.bb[2]+NEAR0||a.bb[2]<b.bb[0]-NEAR0||a.bb[1]>b.bb[3]+NEAR0||a.bb[3]<b.bb[1]-NEAR0)&&a.some(p=>insideRing(p,b)||distPoly(p[0],p[1],c)<NEAR0);}));v=one(f,g)||one(g,f);NEXT.set(k,v);}return v;}
-function cleared(f){if(!f)return false;if(CLR.has(f.ident))return true;const i=AIPINFO[f.ident];return !!(i&&i.freq&&[...CLR].some(id=>{const j=AIPINFO[id];if(!j||(id==='EHDP'&&CLRF[id]||j.freq)!==i.freq)return false;if(f.layer==='RMZ')return true;const g=LAYERS.find(q=>q.ident===id);return !!g&&g.layer!=='RMZ'&&g.active!==false&&needsClr(g)&&nextTo(f,g);}));}// S1 (vereenvoudigd): klaring van dezelfde verkeersleiding/frequentie geldt ook voor het aangrenzende gebied (AIP ENR 2.1: De Peel CTR naast Eindhoven CTR → Eindhoven TWR)
-
-const TYP={P:'Verboden',R:'Beperkt',D:'Gevaar',TRA:'TRA',TSA:'TSA',PJA:'Para',UAS:'Drones',TMZ:'TMZ',RMZ:'RMZ',ATZ:'ATZ'};
-const short=f=>{let n=nm(f);const t=TYP[f.layer];if(t&&!n.toUpperCase().includes(t.toUpperCase()))n=t+' '+n;if(isMil(f))n+=' (mil.)';return `${n}${f.cls?' ('+f.cls+')':''}`;};
-const dpr=Math.min(devicePixelRatio,2);
-/* 28 nov (30 fps): canvasmaten niet elk frame opvragen. placeLabels schrijft eerst stijlen; daarna clientWidth lezen dwong elk frame een volledige layout (honderden labels) */
-const SZ=new WeakMap(),RO=typeof ResizeObserver!=='undefined'?new ResizeObserver(es=>{for(const e of es)SZ.set(e.target,[e.target.clientWidth,e.target.clientHeight]);}):null;
-function csz(c){let v=SZ.get(c);if(!v){v=[c.clientWidth,c.clientHeight];SZ.set(c,v);if(RO)RO.observe(c);}return v;}
-function prep(c){const [W,H]=csz(c);if(c.width!==W*dpr||c.height!==H*dpr){c.width=W*dpr;c.height=H*dpr;}const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);return [g,W,H];}
-function drawCompass(){if(MODE!=='fly'){const d=controls.target.clone().sub(camera.position);const h=Math.atan2(d.x,-d.z);$('northIn').style.transform=`rotate(${-h}rad)`;return;}const [g,W,H]=prep($('compass'));const span=120,px=W/span;
-  g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.roundRect(0,0,W,H,8);g.fill();
-  g.strokeStyle='#1c2024';g.fillStyle='#1c2024';g.textAlign='center';g.font='700 13px system-ui';
-  const h=kijkKoers();
-  g.lineJoin='round';for(let d=Math.ceil((h-span/2)/5)*5;d<=h+span/2;d+=5){const x=W/2+(d-h)*px;const dd=((d%360)+360)%360;
-    const big=dd%10===0;g.beginPath();g.moveTo(x,H-2);g.lineTo(x,H-(big?10:6));g.lineWidth=1;g.stroke();
-    if(dd%30===0){const t={0:'N',90:'O',180:'Z',270:'W'}[dd]||String(dd).padStart(3,'0');g.strokeStyle='#fff';g.lineWidth=5;g.strokeText(t,x,16);g.strokeStyle='#1c2024';g.fillText(t,x,16);}}/* #171 (spelers 24 dec): '09 · 12 · 15' las als een tijdbalk; nu windrichtingen en hele graden */
-  /* #207: zelfde symbolen als op een Garmin. Ruitje onderin, vast in het midden = waar je heen gaat; driehoek bovenin = je neus, schuift opzij bij wind */
-  g.fillStyle='#1c2024';const nx=W/2+Math.max(-span/2,Math.min(span/2,-DRIFT))*px,vorm=P=>{g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();};
-  vorm([[W/2,H-13],[W/2+5.5,H-6.5],[W/2,H],[W/2-5.5,H-6.5]]);vorm([[nx-6,0],[nx+6,0],[nx,7]]);}
+let V_HINT='';
 // ---------- loop ----------
 /* 28 nov (Raquel, iPhone 14): grijze strook rechts. iOS Safari meldt na draaien soms een verouderde innerWidth in het resize-event → canvas te smal. Vangnet: elke ±0,5 s vergelijken en zelf herstellen (goedkoop: 2 getallen) */
 const VSZ=new THREE.Vector2();function fitView(){const w=innerWidth,h=innerHeight;renderer.getSize(VSZ);if(w===VSZ.x&&h===VSZ.y&&Math.abs(camera.aspect-w/h)<1e-6)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
@@ -2147,119 +1717,15 @@ const {lesParse,lesMake,lesStart,lesEnd,lesTop,lesResultText,lesRestore,lesLinkU
 const {AIPREF,AIRAC,aipL,aipA,aipP,aipRef}=maakAipLink(DATA.aiptxt);
 /* #197 (issue 262): na 28 dagen geldt een nieuwe AIRAC. Is onze data dan nog de oude, dan zegt de voetregel dat (altijd in beeld, elke modus) */
 const OFFLINE=maakOffline({AIRAC,NOTAM,laadLive(){notamLoad();aupLoad();},kaart:document.querySelector('script[type=importmap]').textContent,bestanden:[...DATA_IDS.map(k=>'data/'+k+'.txt'),'data/relief.png',...TILES.map(t=>`data/osm-nl/${t.id}.json`)]});/* #215: en offline zegt hij dat ook */
+const {HG,HG_FOOT,hgGroup,hgCyl,meldLicht,hgWarn,OB,OB_KM,obDist,obNear,obAhead,obTxt,obGroup,obModel,hgR,hgNear}=maakGevaren(APP);
 const {XS,xsClose,xsStart,showXS,xsNotams,drawProfile}=maakDoorsnede(APP);
 const {RB,RB_ALTS,BET,rbFt,rbSquawk,rbPath,rbHoogten,rbAnalyze,RB_NEAR,rbNotams,rbNear,rbFree,rbLvlOk,rbSuggest,rbLinkUrl,rbParse,erger,rbZicht,rbSnap,rbStart,rbAdd,gCat,gAction,gStops,rbVerdict,G,rbVooraf,gGoto,rbShow,rbClose,omwegPunten,vfrR,vfrKeus,vfrZet,vfrTekst,rbNeem,rbRideTick,rbBriefingHtml,rbPdf,rbDownload,rbNext}=maakRoute(APP);
 const {zkLijst,zkOpen}=maakZoekvak(APP);
-// ---------- lierterreinen scherm-/deltavliegen (LVNL Geoportaal, laag Aerodrome/Hangglider, CC BY 4.0, ingang 29 okt 2026) ----------
-
-const HG=DATA.enr55.trim().split('\n').map(l=>{const [typ,nm,ident,lo,la,r,top,ref,op,com,nw,uren]=l.split('|');const [x,n]=proj(+lo,+la);
-  const g=terrM0(x,n)*3.281;return {typ,nm:nm.replace(/^(.+)\/\1$/,'$1')/* plaats/veld uit de AIP: 'Texel/Texel' is gewoon Texel */,ident,x,n,r:+r,top:+top,ref,gft:g,topA:+top+(ref==='AGL'?g:0)/* #19: bovengrens in ft AMSL (AGL + maaiveld ter plaatse); top blijft de AIP-waarde voor de tekst */,op,com,nowinch:nw==='nowinch',uren,lim:'grond – '+top+' ft'+(ref==='AGL'?' AGL':'')/* zelfde schrijfwijze als bij het luchtruim (UX-ronde 30 dec); AMSL is de gewone maat */};}).filter(h=>HGT[h.typ]);
-// Gedeelde terreinen (A3, Christian 23 nov): twee ENR 5.5-cirkels die overlappen = één terrein, één melding. De AIP zegt niets over
-// gelijktijdig gebruik; alleen voor Malden weten we (Christian, lid) dat model- en zweefvliegen nooit tegelijk gebeuren → lokale afspraak.
-/* #135 (12 dec): HG_LOCAL (Malden 'nooit tegelijk') niet meer getoond: Christian wil twee gebieden, elk met eigen AIP-verwijzing */
-for(const h of HG)h.shared=HG.filter(g=>g!==h&&g.typ!==h.typ&&Math.hypot(g.x-h.x,g.n-h.n)<g.r+h.r);
-/* #135: hgShareTxt ('gedeeld terrein') vervallen */
-/* Christian 25 nov: ring zweefde (y=.05 = 50 m) boven de cilindervoet (y=0); nu beide op de grond, net boven de bodemlagen (zand .004) */const HG_FOOT=.006;const hgGroup=new THREE.Group();scene.add(hgGroup);const hgCyl=new THREE.Group();hgCyl.position.y=HG_FOOT;hgGroup.add(hgCyl);
-{const M={};for(const [k,t] of Object.entries(HGT))M[k]={ring:new THREE.MeshBasicMaterial({color:t.c,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide}),
-   cyl:new THREE.MeshBasicMaterial({color:t.c,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}),edge:new THREE.LineBasicMaterial({color:t.c,transparent:true,opacity:.9})};
- for(const k in M)for(const q in M[k])distFade(M[k][q]);/* #97: terreinen op 40 km zijn alleen ruis aan de horizon */
- for(const h of HG){const m=M[h.typ];const r=new THREE.Mesh(new THREE.RingGeometry(h.r*.8,h.r,40).rotateX(-Math.PI/2),m.ring);/* Christian 23 nov: één cilinder met de AIP-straal; de ring is alleen de voet (was min. 850 m → leek een tweede, grotere cirkel) */r.position.set(h.x,h.gft*FT,-h.n);hgCyl.add(r);
-  const G0=h.gft*FT,H=Math.max(.01,h.topA*FT-G0),c=new THREE.Mesh(new THREE.CylinderGeometry(h.r,h.r,H,32,1,true),m.cyl);c.position.set(h.x,G0+H/2,-h.n);/* #19: voet op het maaiveld */c.userData.hg=h.nm;c.userData.typ=h.typ;c.userData.h=h;c.layers.set(1);hgCyl.add(c);const cd=new THREE.Mesh(c.geometry,m.cyl);cd.position.copy(c.position);hgCyl.add(cd);
-  const top=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([...Array(32)].map((_,i)=>new THREE.Vector3(Math.cos(i/32*2*Math.PI)*h.r,0,Math.sin(i/32*2*Math.PI)*h.r))),m.edge);top.position.set(h.x,G0+H,-h.n);hgCyl.add(top);
-  if(h.typ==='gld')continue;/* zweefvliegvelden hebben al een veldlabel */
-  const t=HGT[h.typ],L=addLabel(t.icon+' '+t.lbl+' · '+h.nm+' · <span class="lim">'+h.lim+'</span>'+'','lm hg',()=>new THREE.Vector3(h.x,h.topA*FT*EXAG,-h.n),h.typ==='uas'?2:3);L.isHg=true;L.top=h.topA;L.hg=h;}
- /* #140: één vaste markeercilinder voor het aangetikte terrein (geen nieuw GPU-werk tijdens het vliegen) */
- HGSEL=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,32,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide}));HGSEL.visible=false;HGSEL.userData.sel=true;HGSEL.userData.g0=HGSEL.geometry;HGSEL.renderOrder=5;
- mergeStatic(hgCyl);{const g=new THREE.Group();g.position.y=HG_FOOT;g.add(HGSEL);scene.add(g);}/* eigen groep: ook voor een NOTAM, los van de terreinenlaag *//* 4 dec + 21 dec (#5): ring, cilinder en bovenrand per soort samengevoegd (was tot 269 draw calls). De losse cilinders (laag 1) worden niet getekend: alleen aantikbaar (pickHits). */}
-
-/* 30 dec (Christian, Malden: 'ziet er lelijk uit'; alleen het lierveld lichtte op): zelfde opbouw als elke melding (regels · ▾ meer · AIP), en alles wat in de melding staat licht op. Liggen er twee velden op één plek, dan staat onder ▾ meer per veld: naam, uitleg, eigen knop */
-const meldLicht=ids=>`<i hidden data-h="${ids.join(' ')}"></i>`;
-/* #199: de rijen zeggen al wat er is; hier alleen nog wanneer, en bij een lier hoe ver de kabel reikt (ENR 5.5). Bij twee velden op dezelfde AIP-pagina volstaat één boekje */
-const hgKern=g=>g.typ==='gas'?'kan altijd · motor kan haperen':hgUren(g)+((g.typ==='hg'||g.typ==='gld')&&!g.nowinch?' · kabel tot 1 NM':'');
-/* #218 (Christian 30 en 31 dec, Malden): elk veld heeft zijn eigen rij in ENR 5.5, dus ook zijn eigen knop onder zijn eigen kopje, ook als de pagina dezelfde is */
-function hgWarn(h){const A=[h,...h.shared],twee=A.length>1,groot=t=>t[0].toUpperCase()+t.slice(1);
-  return `${GK}${meldLicht(A.map(g=>g.ident))}${terreinBlok(h,'',PLANE.alt)}<div class="vt"><details class="mr"><summary aria-label="Meer uitleg"></summary>${A.map(g=>twee?`<p class="rtadv"><b>${HGT[g.typ].what} ${g.nm}</b>: ${hgKern(g)}</p>${aipP({ident:g.ident,layer:'GLD'}).replace('aria-label="','aria-label="'+HGT[g.typ].what+': ')}`:`<p class="rtadv">${groot(hgKern(g))}</p>`).join('')}</details>${twee?'':aipA({ident:h.ident,layer:'GLD'},'')}</div>`;}
-/* #166 (24 dec): hoge obstakels uit ENR 5.4 (≥ 328 ft boven de grond; tools/build_obstakels.py). De Gerbrandytoren (1234 ft) en de toren bij Smilde (1033 ft) steken boven de gewone vlieghoogte uit, en niets waarschuwde.
-   Meer punten = windpark of lijn: afstand tot de lijn ertussen, of 0 erbinnen (vereenvoudigd). Modellen: zie obGroup hieronder. */
-/* #179: de naam die iedereen kent en de vorm waar ENR 5.4 alleen 'obstakel' zegt (OSM). Op de plek uit de AIP, niet op het nummer: verhuist of vervalt het punt, dan vervalt de naam mee. */
-const OB_NAAM={'4.9169,52.3450':'Rembrandttoren','4.9261,51.9703':'KNMI-mast Cabauw','4.3603,52.0122':'Nieuwe Kerk Delft','4.3358,52.0808':'Zendmast Bezuidenhout','4.3242,52.0717':'Het Strijkijzer','6.9011,52.2161':'Alphatoren','5.7042,51.5264':'KPN-toren De Mortel','3.8844,51.5108':'Televisietoren Goes','6.6175,53.1983':'Zendmast Groningen','4.6697,52.3881':'KPN-toren Haarlem','5.8467,50.8750':'Zendmast Emmaberg','5.8356,51.1769':'Mast Ittervoort','5.7917,53.1981':'Achmeatoren','5.4378,52.5261':'KPN-toren Lelystad','6.4417,52.2369':'Televisietoren Markelo','5.6047,51.4381':'Televisietoren Mierlo','5.9756,51.1839':'Televisietoren Roermond','4.4486,51.8758':'Telecomtoren Waalhaven','4.4667,51.9056':'Euromast','4.4786,51.9250':'De Hofpoort','4.4933,51.9089':'Maastoren','4.7625,52.3075':'Verkeerstoren Schiphol','5.6989,52.9092':'Toren van Spannenburg','5.1214,52.0906':'Domtoren','5.1431,52.0778':'Galghenwert','3.6692,51.6219':'De Lange Neel','4.7961,52.4978':'Toren van Wormer','5.0536,52.0100':'Gerbrandytoren','4.4808,51.9103':'Zalmhaventoren','4.4878,51.9092':'Erasmusbrug'},OB_WAT={'4.3603,52.0122':'kerk','5.1214,52.0906':'kerk','4.7625,52.3075':'verkeerstoren','4.8414,51.7056':'gebouw','5.9069,51.1567':'gebouw'};
-var OB=(DATA.obstakels||'').trim().split('\n').filter(Boolean).map(l=>{const [id,pl,soort,top,hgt,P,sup]=l.split('|'),pts=P.split(';').map(q=>proj(...q.split(',').map(Number)));
-  if(sup)AIPREF['OB'+id]={page:'SUP '+sup.slice(0,7).replace('-','/'),sup};/* #165: tijdelijk obstakel, bron is de SUP en niet ENR 5.4 */else if(!AIPREF['OB'+id])AIPREF['OB'+id]={page:'ENR 5.4',anchor:'',text:id,na:pl};/* #211: de rij is 'nummer, plaats'; een park met een regel per molen staat in aiptxt */
-  return {id,wat:OB_WAT[P],nm:OB_NAAM[P]||(soort[0].toUpperCase()+soort.slice(1)+' '+pl.replace(/^([^,]+), (Windpark .*)$/,'$2')).replace(/^Windpark Windpark/,'Windpark')+(sup?' (tijdelijk)':''),soort,top:+top,hgt:+hgt,pts,x:pts.reduce((a,q)=>a+q[0],0)/pts.length,n:pts.reduce((a,q)=>a+q[1],0)/pts.length};}).map(o=>({...o,r:Math.max(...o.pts.map(q=>Math.hypot(q[0]-o.x,q[1]-o.n)))}));
-const OB_KM=.6;
-function obDist(o,x,n){const c=Math.hypot(o.x-x,o.n-n)-o.r;if(c>6)return c;let d=1e9;for(let i=0;i<o.pts.length;i++){d=Math.min(d,Math.hypot(o.pts[i][0]-x,o.pts[i][1]-n));if(i)d=Math.min(d,segDist([x,n],o.pts[i-1],o.pts[i]));}return o.soort==='windpark'&&o.pts.length>3&&insideRing([x,n],o.pts)?0:d;}
-function obNear(x,n,km,alt){return OB.filter(o=>o.top>=alt&&obDist(o,x,n)<km).sort((a,b)=>b.top-a.top);}
-/* eerste obstakel op je pad (tot maxD km) dat minder dan 300 ft onder je ligt of hoger is */
-function obAhead(h,maxD){const near=OB.filter(o=>o.top+300>PLANE.alt&&Math.hypot(o.x-PLANE.x,o.n-PLANE.n)-o.r<maxD+OB_KM);if(!near.length)return null;for(let d=0;d<=maxD;d+=.25){const x=PLANE.x+Math.sin(h)*d,n=PLANE.n+Math.cos(h)*d,o=near.find(q=>obDist(q,x,n)<OB_KM);if(o)return {o,d};}return null;}
-const obIc=o=>/^wind/.test(o.soort)?'🌀':({gebouw:'🏢',kerk:'⛪',brug:'🌉'})[obVorm(o)]||'🗼',obTxt=o=>`${obIc(o)} <b>${o.nm}</b>: top <b>${o.top} ft</b> (AMSL)`;
-/* #179 (Christian 26 dec: 'geen bruine lijnen meer, ieder obstakel een mooie visual'): elk punt een model in de vorm van zijn soort, top = AIP-hoogte op de schaal van het luchtruim. Alles samen één mesh (één draw call); de breedte is vast (#182: van ver werden ze breder); ver weg zijn ze niet te zien, zie OBZ.
-   */
-const obVorm=o=>o.wat||(o.soort==='antenne'?'mast':OB_VORM[o.soort]?o.soort:'mast');
-const obGroup=new THREE.Group();scene.add(obGroup);
-{const V={},G=[];for(const o of OB){if(/^wind/.test(o.soort))continue;const k=obVorm(o),g0=V[k]||(V[k]=vcGeo(OB_VORM[k]())),H=o.hgt*FT,lijn=o.soort==='hoogspanningslijn'&&o.pts.length>1,a=lijn?Math.atan2(o.pts[1][1]-o.pts[0][1],o.pts[1][0]-o.pts[0][0])+Math.PI/2:(o.x*7.919%1)*.6;
-   for(const [x,n] of o.pts){const g=g0.clone().scale(1,H,1).rotateY(a),N=g.attributes.position.count,A=new Float32Array(N*2);for(let i=0;i<N;i++){A[i*2]=x;A[i*2+1]=-n;}g.setAttribute('aO',new THREE.BufferAttribute(A,2));G.push(g);}
-   if(lijn)for(let i=1;i<o.pts.length;i++){/* draden tussen de masten, in een lichte boog */const [p,q]=[o.pts[i-1],o.pts[i]],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ux=(q[1]-p[1])/L,uz=(q[0]-p[0])/L,P=[],A=[];for(const [w,h] of [[-.016,.73],[.016,.73],[-.011,.87],[.011,.87]]){const pt=t=>[p[0]+(q[0]-p[0])*t,H*(h-.35*t*(1-t)),-(p[1]+(q[1]-p[1])*t)];for(let k=0;k<8;k++){const a=pt(k/8),b=pt((k+1)/8);for(const [c,e] of [[a,-1],[b,-1],[b,1],[a,-1],[b,1],[a,1]]){P.push(ux*(w+e*.0005),c[1],uz*(w+e*.0005));A.push(c[0],c[2]);}}}
-     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(P.map((_,i)=>[.36,.4,.44][i%3]),3));g.setAttribute('aO',new THREE.Float32BufferAttribute(A,2));G.push(g);}}
- const m=terr(new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})),ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,LMK.u);sh.vertexShader='attribute vec2 aO;uniform float uLB;\n'+sh.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=vec3(aO.x+position.x*uLB,position.y,aO.y+position.z*uLB);/*obz*/`);OBZ.patch(sh,'vec3(aO.x,0.0,aO.y)');};m.customProgramCacheKey=()=>'obst';
- const L=new THREE.Mesh(mergeGeometries(G),m);L.name='obstakels';L.frustumCulled=false;obGroup.add(L);
- for(const o of OB){const bij=()=>{if(o.pts.length<2)return o.pts[0];const c=MODE==='fly'?[PLANE.x,PLANE.n]:[controls.target.x,-controls.target.z];if(Math.hypot(o.x-c[0],o.n-c[1])>40)return o.pts[0];let b=o.pts[0],d=1e9;for(const q of o.pts){const e=Math.hypot(q[0]-c[0],q[1]-c[1]);if(e<d){d=e;b=q;}}return b;};/* de naam hangt aan de dichtstbijzijnde molen of toren van de groep */
-  const l=addLabel(`${obIc(o)} ${o.nm} · <span class="lim">${o.top} ft</span>`,'lm hg',()=>{const q=bij();return new THREE.Vector3(q[0],o.top*FT*EXAG,-q[1]);},o.top<700?2.4:1.9);l.isHg=true;l.isOb=true;l.top=o.top;l.dicht=o.top<700;}}/* 24 dec (Christian: 'allemaal bruine torens, wat zijn dat?'): elk obstakel heeft dichtbij een naam */
-/* 24 dec (Christian: 'klopt de hoogte van de torens?'): het luchtruim staat op hoogteschaal EXAG, de molenmodellen op de helft daarvan, en molens zonder bekende hoogte op 100 m. Wat in ENR 5.4 staat, krijgt nu de AIP-hoogte op dezelfde schaal; wiektip (1,45 × de mast) = top. */
-let OBF=0;function obModel(){const f=EXAG/Math.max(1,EXAG/2);if(f===OBF)return;OBF=f;const M=new THREE.Matrix4();WTB.list.forEach(([x,n,h],i)=>{let o=null,d=.35;for(const q of OB)if(/^wind/.test(q.soort)&&Math.hypot(q.x-x,q.n-n)<q.r+.4)for(const p of q.pts){const e=Math.hypot(p[0]-x,p[1]-n);if(e<d){d=e;o=q}}if(!o&&!(o=OB.find(q=>q.soort==='windpark'&&Math.hypot(q.x-x,q.n-n)<q.r+.4&&obDist(q,x,n)<.35)))return;/* de dichtstbijzijnde molen uit de AIP telt; pas daarna het park waar hij in staat */const H=o.hgt*FT*f/1.45;for(const g of windGroup.children)if(g.isInstancedMesh){g.setMatrixAt(i,M.makeScale(H,H,H).setPosition(x,0,-n));g.instanceMatrix.needsUpdate=true;}});}
-/* 24 dec: ENR 5.5: 'The winch cable forms an almost invisible obstacle APRX 1 NM around the geographical position'; de app rekende met de cirkel van 250 m. hgR = straal waarbinnen je de kabel kunt raken */
-var hgR=h=>(h.typ==='gld'||h.typ==='hg')&&!h.nowinch?Math.max(h.r,1.852):h.r;
-function hgNear(x,n,r){return HG.filter(h=>Math.hypot(h.x-x,h.n-n)<r).sort((a,b)=>Math.hypot(a.x-x,a.n-n)-Math.hypot(b.x-x,b.n-n));}
-// ---------- missiedoel in de wereld (Boyd 14 nov: "kon de A67 niet vinden") ----------
-const goalViz=new THREE.Group();goalViz.visible=false;scene.add(goalViz);let GVK=null;
-/* Christian 30 dec: niet meer goud, dat leek op 'let op'. Magenta ligt het verst van alle gebieds- en betekeniskleuren, en is de kleur van de koerslijn op een vliegtuig-GPS. */const DOEL_C=0xff2fd6;
-const BEAMTX=(()=>{/* #233 (Christian 2 jan: de kegel verdwijnt af en toe): geen plaatje van de browser maar eigen bytes; een telefoon met weinig geheugen levert een leeg plaatje en dan is de kegel onzichtbaar */const N=128,b=new Uint8Array(N*4);for(let i=0;i<N;i++){const t=1-(i+.5)/N;b.set([255,47,214,Math.round(255*(t<.55?t/.55*.3:.3+(t-.55)/.45*.4))],i*4);}const x=new THREE.DataTexture(b,1,N);x.minFilter=x.magFilter=THREE.LinearFilter;x.needsUpdate=true;return x;})();
-const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.14,.32,1,24,1,true).translate(0,.5,0),new THREE.MeshBasicMaterial({map:BEAMTX,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide}));beacon.renderOrder=3;
-/* #159 (Christian 22 dec, Reusel: maar een stuk van de ring te zien): ring, golf en wegstrook lagen op een vaste hoogte (y=0,07), onder het reliëf. Nu volgen ze het reliëf (terr) en worden ze zoals
-   wegen en bos direct na de grond getekend, zonder dieptetest: verderop is het grondraster grof (1,6 km) en stak het er anders alsnog doorheen. Bomen, toestel en luchtruim komen er gewoon overheen (d_goal_ring). */
-const gFlat=o=>{const m=new THREE.MeshBasicMaterial({color:DOEL_C,transparent:false,blending:THREE.CustomBlending,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,/* anders wordt het canvas daar doorzichtig en de ring lichtgeel */opacity:o,depthWrite:false,depthTest:false,fog:false,side:THREE.DoubleSide});m.userData.goal=1;return terr(m,false);},ribMat=gFlat(.85);
-const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,64,2).rotateX(-Math.PI/2),gFlat(.8));ring.position.y=.07;ring.renderOrder=-.1;ring.frustumCulled=false;
-const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.45,0).scale(1,1.6,1),new THREE.MeshBasicMaterial({color:DOEL_C,fog:false}));const ripple=new THREE.Mesh(new THREE.RingGeometry(1.1,1.25,64).rotateX(-Math.PI/2),gFlat(.7));ripple.position.y=.08;ripple.renderOrder=-.1;ripple.frustumCulled=false;
-const goalLbl=addLabel('','goal',()=>cap.position.clone().add(new THREE.Vector3(0,.9*cap.scale.y,0)),0);goalLbl.isGoal=true;
-function nearestOn(pts,x,n){let b=null,bd=1e9;for(let i=0;i+1<pts.length;i++){const [ax,an]=pts[i],[bx,bn]=pts[i+1],dx=bx-ax,dn=bn-an,L=dx*dx+dn*dn||1;let t=((x-ax)*dx+(n-an)*dn)/L;t=Math.max(0,Math.min(1,t));const px=ax+t*dx,pn=an+t*dn,d=Math.hypot(px-x,pn-n);if(d<bd){bd=d;b=[px,pn];}}return b||pts[0];}
-function goalVizTick(t){const g=MODE==='fly'&&GOAL&&!RELAX?GOAL:null;
-  if(g!==GVK){GVK=g;for(const c of [...goalViz.children]){goalViz.remove(c);if(c.userData.own)c.geometry.dispose();}
-    if(g){goalViz.add(beacon,ring,cap,ripple);
-      if(g.pts){const pos=[],W=.22;for(const gp of GLINES(g))for(let i=0;i+1<gp.length;i++){const [ax,an]=gp[i],[bx,bn]=gp[i+1],L=Math.hypot(bx-ax,bn-an)||1,ox=-(bn-an)/L*W,on=(bx-ax)/L*W,y=.06,K=Math.ceil(L/.25);/* stukjes ≤ 250 m (rastermaat van het reliëf) */
-          for(let q=0;q<K;q++){const cx=ax+(bx-ax)*q/K,cn=an+(bn-an)*q/K,ex=ax+(bx-ax)*(q+1)/K,en=an+(bn-an)*(q+1)/K;pos.push(cx+ox,y,-(cn+on),ex+ox,y,-(en+on),ex-ox,y,-(en-on), cx+ox,y,-(cn+on),ex-ox,y,-(en-on),cx-ox,y,-(cn-on));}}
-        const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const rib=new THREE.Mesh(geo,ribMat);rib.userData.own=true;rib.renderOrder=-.1;rib.frustumCulled=false;goalViz.add(rib);}}}
-  goalViz.visible=!!g;if(!g)return;
-  const [gx,gn]=goalNear(g,PLANE.x,PLANE.n),gy=terrY(gx,gn),H=Math.max(gy+1.2,(Math.max(PLANE.alt,0)+800)*FT*EXAG);// top net boven je eigen hoogte: op de horizon zichtbaar
-  beacon.position.set(gx,gy,-gn);beacon.scale.y=H-gy;ring.position.x=gx;ring.position.z=-gn;cap.position.set(gx,H,-gn);
-  {const d=Math.hypot(gx-PLANE.x,gn-PLANE.n).toFixed(1).replace('.',',');const h=`🎯 ${g.name.replace(/^de /,'')} · ${d} km`;if(goalLbl.raw!==h){goalLbl.raw=h;goalLbl.el.innerHTML=lijn(h);goalLbl.w=0;}}
-  const k=.5+.5*Math.sin(t/350);beacon.material.opacity=.75+.25*k;ring.scale.setScalar(1);const ph=(t/1600)%1;ripple.position.x=gx;ripple.position.z=-gn;ripple.scale.setScalar(1+ph*2.2);ripple.material.opacity=.7*(1-ph);cap.rotation.y=t/700;
-  const dc=camera.position.distanceTo(cap.position),sc=Math.max(.8,dc/40);cap.scale.setScalar(sc);beacon.scale.x=beacon.scale.z=Math.max(1,dc/40);}
+const {goalViz,beacon,cap,nearestOn,goalVizTick}=maakDoel(APP);
 let last=performance.now(),acc=0;
 /* Christian 26 nov (spoor knipperde): platte lijnen op de grond (spoor, randen, banen, wegen) schrijven geen diepte. Twee lijnen 1–2 m boven elkaar vochten anders per frame om voorrang (z-fighting, vooral op telefoons). Een lijn hoeft niets af te dekken; renderOrder bepaalt wat boven ligt. Vangnet d_no_zfight. */
 {const T=THREE,b=new T.Box3();scene.updateMatrixWorld(true);scene.traverse(o=>{if(!(o.isLine||o.isLineSegments)||!o.material)return;b.setFromObject(o);if(!b.isEmpty()&&b.max.y<.05&&b.max.y-b.min.y<.002)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.depthWrite=false);});}
-/* Christian 26 nov: 'kleine stotter ½ s na de start' (A55), headless niet te zien → meetlat op de telefoon zelf: ?fps=1 toont frametijden; na ▶ het traagste frame + wanneer (ms na ▶) en wat er toen gebeurde */
-const FPS=/[?&]fps=(1|lab)/.test(location.search)?(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:4px;z-index:99;background:#000c;color:#0f0;font:11px monospace;padding:3px 5px;border-radius:4px;pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 18px)';document.body.appendChild(d);return {d,t0:0,max:[0,0],ev:''};})():null;
-function fpsTick(now,raw){if(!FPS)return;FPS.glp=fpsGl();if(document.hidden||FPS.hid){FPS.hid=document.hidden;return;}if(LAB&&labTick(raw))return;/* achtergrond (tab weg, melding) telt niet: dan tekent de browser niets */
-  if(FPS.wasP&&!PAUSED){FPS.t0=now;FPS.top=[];}else if(PAUSED&&!FPS.wasP)FPS.hnd=0;FPS.wasP=PAUSED;const since=now-FPS.t0;
-  if(FPS.t0&&since<10000){FPS.top.push([Math.round(raw),Math.round(since),(NOTICE?'melding ':'')+(TILT&&TILT.pend?'ijken ':'')+(GEN_RUN.size?'generator':''),(FPS.seg||[]).join('/'),Math.round(FPS.hnd||0),FPS.glp||'']);FPS.hnd=0;FPS.top.sort((a,b)=>b[0]-a[0]);FPS.top.length=Math.min(3,FPS.top.length);}
-  FPS.n=(FPS.n||0)+1;if(FPS.n%10===0)FPS.d.textContent=`frame ${Math.round(raw)} ms · scherpte ${renderer.getPixelRatio().toFixed(1)}`+(FPS.top||[]).map((t,i)=>`\nna ▶ #${i+1}: ${t[0]} ms @ ${t[1]} ms ${t[2]}\n   js ${t[3]} (sim/render/labels/hud) · knop ${t[4]}`+(t[5]?`\n   ${t[5]}`:'')).join('')+(GATE&&GATE.offAt&&FPS.t0&&GATE.offAt>FPS.t0?`\nlaadscherm weg @ ${Math.round(GATE.offAt-FPS.t0)} ms na ▶`:'')+`\nversie ${FPS_VER}`;}
-const SCHERP=maakScherpte({max:Math.min(devicePixelRatio,2),zet:q=>renderer.setPixelRatio(q),lees:()=>{try{return E2E||/[?&]fps=lab/.test(location.search)?null:localStorage.getItem('l3d_scherp');}catch(_){return null;}},schrijf:t=>{try{localStorage.setItem('l3d_scherp',t);}catch(_){}}});/* #198: js/scherpte.js */
-/* #101 (Christian 8 dec: 'kleine fps-daling sinds het landschap', alleen op de A55 te meten): ?fps=lab meet tijdens het vliegen per onderdeel de frametijd.
-   Zes standen na elkaar (elk LAB_S s, de eerste 1,5 s telt niet: omschakelen), daarna alles terug zoals het was en één tabel om te screenshotten.
-   Telt alleen frames waarin echt gevlogen wordt (niet gepauzeerd, geen melding, tab zichtbaar). Verandert niets aan de app zonder ?fps=lab. */
-const LAB=/[?&]fps=lab/.test(location.search)?{i:-1,t:0,n:0,res:[],s:+((location.search.match(/[?&]labs=(\d+)/)||[])[1]||8)*1000,
-  st:[['alles aan',()=>{}],['bomen buiten beeld ook (oud)',()=>{FOREST.heel=true;}],['bomen uit',()=>{FOREST.on=false;}],['reliëf + bomen uit',()=>{RELIEF=false;terrSet();}],['alles aan, DPR 1,4',()=>renderer.setPixelRatio(1.4)],['alles aan, DPR 1',()=>renderer.setPixelRatio(1)]]}:null;
-function labReset(){FOREST.on=true;FOREST.heel=false;RELIEF=!!$('optRelief').checked;terrSet();renderer.setPixelRatio(LAB.dpr);}
-function labTick(raw){const L=LAB;if(L.i>=L.st.length)return !L.dicht;/* #198: de tabel blijft staan tot je hem wegtikt; de gewone meter schreef er meteen overheen */if(L.i>=0&&MODE==='fly'&&PAUSED&&NOTICE&&!RT){PAUSED=false;NOTICE='';}/* tijdens de meting houden meldingen je niet op; zelf pauzeren kan wel */const fly=MODE==='fly'&&!PAUSED&&!NOTICE;if(!fly){FPS.d.textContent=L.i<0?'meetstand #101: start een vlucht (▶)\nversie '+FPS_VER:FPS.d.textContent;return true;}
-  if(L.i<0||L.t>=L.s){if(L.i>=0){const f=L.f.sort((a,b)=>a-b),q=k=>f[Math.min(f.length-1,Math.floor(f.length*k))]||0;L.res.push([L.st[L.i][0],q(.5),q(.95),Math.round(100*f.filter(x=>x>20).length/Math.max(1,f.length)),Math.round(L.calls/Math.max(1,f.length))]);labReset();}
-    if(L.i<0)L.dpr=renderer.getPixelRatio();L.i++;L.t=0;L.f=[];L.calls=0;if(L.i<L.st.length)L.st[L.i][1]();else{FPS.d.style.pointerEvents='auto';FPS.d.addEventListener('click',()=>{L.dicht=true;FPS.d.style.pointerEvents='none';},{once:true});FPS.d.textContent='meetstand #101 klaar (screenshot graag, tik hier om te sluiten):\n'+L.res.map(r=>`${r[0]}: mediaan ${Math.round(r[1])} ms · p95 ${Math.round(r[2])} ms · >20 ms ${r[3]}% · ${r[4]} calls`).join('\n')+'\n'+navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/,'$1').slice(0,60)+'\nversie '+FPS_VER;return true;}}
-  L.t+=Math.min(raw,100);if(L.t>1500){L.f.push(raw);L.calls+=renderer.info.render.calls;}
-  if(++L.n%10===0)FPS.d.textContent=`meetstand #101: ${L.i+1}/${L.st.length} ${L.st[L.i][0]} · ${Math.ceil((L.s-L.t)/1000)} s\nframe ${Math.round(raw)} ms\nversie ${FPS_VER}`;return true;}
-/* 28 nov: JS-tijd per frame (sim/render/labels/hud, van het vorige frame) en de duur van de ▶-handler naast de frame-gap: grote gap + kleine JS = GPU/pipeline-stall; grote render-JS = shader-link; grote knop = synchrone missieberekening */
-const FPS_VER='meetstand-198c';
-/* 1 dec (BACKLOG 0h stap 1): wat ging er in een traag frame naar de GPU? WebGL-aanroepen tellen (alleen met ?fps=1): shader compileren/linken, buffers, texturen, en het aantal draw calls */
-if(FPS){try{const gl=renderer.getContext(),C=FPS.gl={};for(const [n,k] of [['compileShader','sh'],['linkProgram','prog'],['createBuffer','buf'],['bufferData','bd'],['bufferSubData','bsd'],['createTexture','tex'],['texImage2D','up'],['texSubImage2D','up'],/* #198: alles wat dit beeld getekend is, ook de kaarten buiten het scherm; 'calls' telt alleen de laatste tekenronde */['drawElements','dr'],['drawArrays','dr'],['drawElementsInstanced','dr'],['drawArraysInstanced','dr']]){const f=gl[n];if(!f)continue;gl[n]=function(...x){C[k]=(C[k]||0)+1;if(n==='bufferData'&&x[1]&&x[1].byteLength)C.kB=(C.kB||0)+x[1].byteLength/1024;return f.apply(this,x)}}}catch(_){}}
-function fpsGl(){const C=FPS.gl;if(!C)return '';const t=Object.entries(C).filter(([k,v])=>v).map(([k,v])=>`${k}+${Math.round(v)}`).join(' ');for(const k in C)C[k]=0;return (t?'gl '+t+' · ':'')+'calls '+renderer.info.render.calls;}
-document.addEventListener('visibilitychange',()=>{if(FPS)FPS.hid=true;});
+const {FPS,fpsTick,SCHERP,LAB}=maakMeter(APP);
 /* #138 (issue 150, Christian 12 dec: 'na enkele minuten vliegen op mobiel gaat het scherm uit'). Oorzaak: tijdens het vliegen raak je het scherm niet aan (kantelen), dus de telefoon ging na de time-out slapen. Fix: Screen Wake Lock zolang je vliegt en de pagina zichtbaar is; de kaart houdt het gewone gedrag. De browser laat het slot los bij verbergen → 1×/s opnieuw vragen. Geen ondersteuning = niets doen */
 const WL={lock:null,busy:false,n:0};setInterval(()=>{const want=MODE==='fly'&&!document.hidden;if(!navigator.wakeLock||WL.busy)return;if(want&&!WL.lock){WL.busy=true;navigator.wakeLock.request('screen').then(l=>{WL.n++;WL.lock=l;l.addEventListener('release',()=>{if(WL.lock===l)WL.lock=null;});if(MODE!=='fly'){WL.lock=null;l.release();}}).catch(()=>{}).finally(()=>{WL.busy=false;});}else if(!want&&WL.lock){const l=WL.lock;WL.lock=null;l.release().catch(()=>{});}},1000);
 /* 26 nov (stotter A55, 112 ms bij ▶): shaders van alles wat later pas in beeld komt (doel, schaduw, verre volumes) bij het laden al compileren, ook wat nu verborgen is; anders compileert de GPU midden in de vlucht */

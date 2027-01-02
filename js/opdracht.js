@@ -7,7 +7,7 @@ import {perMinuut,udpNow} from 'app/tijd';
 import {AC,WIND,zetWind,windAt,basis,geenXpdr} from 'app/vlucht';
 
 export function maakOpdracht(app){
-const {DATA,LAYERS,CITYXY,TOWNXY,FIELDS,OSM,featsAt,inNL,applyTime,FAILS,CLR,MIS_TD,genKey,driftHits,driftMist,balloonPlan,balloonSim,planBlocked,planRoute,newTask,startRoom,hudTick,nextTo,obNear,hgNear,nearestOn}=app;
+const {DATA,LAYERS,CITYXY,TOWNXY,FIELDS,OSM,featsAt,inNL,applyTime,FAILS,CLR,MIS_TD,genKey,driftHits,driftMist,balloonPlan,balloonSim,planBlocked,planRoute,newTask,startRoom,hudTick,nextTo}=app;
 // ---------- OPDRACHT ----------
 // ---------- willekeurige start + passende opdracht ----------
 const TASKF=(()=>{const out=[];for(const [t,name,a,b] of OSM){if(t==='L'){if(name==='Zweefveld Malden')continue;const [x,n]=proj(+a,+b);out.push({t,name,pts:[[x,n]]});}
@@ -23,14 +23,14 @@ function pickTask(x,n,hdg,ac){let best=null;
   if(ac==='balloon')return `Drijf naar <b>${f.name}</b> (${km} km)`+Q;
   return f.t==='L'?`Vlieg naar <b>${f.name}</b> (${km} km)`+Q:`Vlieg naar de <b>${f.name}</b> (${km} km)`+Q;}// D2: 'vlieg naar', geen 'volg'; richting staat al in de pijl
 const GLINES=g=>g.lines||[g.pts];function goalDist(g,x,n){return g.pts?Math.min(...GLINES(g).map(p=>distPoly(x,n,p))):Math.hypot(g.x-x,g.n-n);}
-function goalNear(g,x,n){return g.pts?GLINES(g).map(p=>nearestOn(p,x,n)).reduce((b,q)=>Math.hypot(q[0]-x,q[1]-n)<Math.hypot(b[0]-x,b[1]-n)?q:b):[g.x,g.n];}
+function goalNear(g,x,n){return g.pts?GLINES(g).map(p=>app.nearestOn(p,x,n)).reduce((b,q)=>Math.hypot(q[0]-x,q[1]-n)<Math.hypot(b[0]-x,b[1]-n)?q:b):[g.x,g.n];}
 function nearRing(f,x,n,R){for(const r of f.rings){const b=r.bb;if(!b||x<b[0]-R||x>b[2]+R||n<b[1]-R||n>b[3]+R)continue;if(distPoly(x,n,r)<=R||Math.hypot(r[0][0]-r[r.length-1][0],r[0][1]-r[r.length-1][1])>.01&&distPoly(x,n,[r[r.length-1],r[0]])<=R)return true;}return false;}
 function distPoly(x,n,pts){let m=1e9;for(let i=0;i<pts.length;i++){const [ax,an]=pts[i];if(pts.length===1||i===pts.length-1){m=Math.min(m,Math.hypot(ax-x,an-n));continue;}const [bx,bn]=pts[i+1],dx=bx-ax,dn=bn-an,L=dx*dx+dn*dn||1e-9,t=Math.max(0,Math.min(1,((x-ax)*dx+(n-an)*dn)/L));m=Math.min(m,Math.hypot(ax+t*dx-x,an+t*dn-n));}return m;}
 // ---------- MISSIES (Christian 21 nov: 'interessantere missies dan 5 km rechtuit') ----------
 
 /* #94 (7 dec): de pool alleen uit ingebakken data (OSM-regio, steden, velden, plaatsen.txt), niet uit geladen tegels, en op naam gesorteerd:
    dan is de reeks en de dagelijkse uitdaging voor iedereen gelijk, waar je ook eerder was (vangnet d_gen_deterministic) */
-const MPT0=()=>{const L={};for(const f of TASKF)if(f.t==='L'&&!f.tile)L[f.name]=f.pts[0];for(const c of CITYXY)if(!c.tile)L[c.nm]=[c.x,c.n];for(const [ic,nm,lo,la,g] of FIELDS)L[(g?'Zweefveld ':'Vliegveld ')+nm]=proj(lo,la);
+const MPT0=()=>{const L={};for(const f of TASKF)if(f.t==='L'&&!f.tile)L[f.name]=f.pts[0];for(const c of CITYXY)if(!c.tile)L[c.nm]=[c.x,c.n];for(const [,nm,lo,la,g] of FIELDS)L[(g?'Zweefveld ':'Vliegveld ')+nm]=proj(lo,la);
   for(const t of TOWNXY)if(!t.tile&&!L[t.nm])L[t.nm]=[t.x,t.n];for(const p of NL_PLACES)if(p.k!=='v'&&!L[p.nm])L[p.nm]=[p.x,p.n];Object.assign(L,MPT_EXTRA);return Object.fromEntries(Object.entries(L).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));};
 const MPT=()=>{const L=MPT0();for(const p of NL_PLACES)if(p.k==='v'&&!L[p.nm])L[p.nm]=[p.x,p.n];/* #15: kleine dorpen alleen als doel van vaste missies (De Cocksdorp), niet in de generatorpool */for(const f of TASKF)if(f.t==='L'&&!L[f.name])L[f.name]=f.pts[0];for(const c of CITYXY)if(!L[c.nm])L[c.nm]=[c.x,c.n];for(const t of TOWNXY)if(!L[t.nm])L[t.nm]=[t.x,t.n];return L;};/* #94: ingebakken eerst (zelfde plek als de generator), tegels vullen alleen aan */
 /* #67 (5 dec): alle steden en dorpen van heel NL (data/plaatsen.txt, tools/build_places.py) voor missies, ook als de tegel nog niet geladen is; geen labels */
@@ -51,7 +51,7 @@ function startDay(){app.DAY_REQ=app.ACTYPE;newTask();hudTick();}
 async function dayShare(){const m=app.LAST_DAY;if(!m)return;const t=dayShareText(m.m,m.n);try{if(navigator.share){await navigator.share({text:t});return;}}catch(_){}
   try{await navigator.clipboard.writeText(t);app.NOTICE=app.NOTICE.replace(/📋 Delen/,'✓ Gekopieerd');hudTick();}catch(_){prompt('Kopieer:',t);}}
 function misMark(id){try{const d=misDone();if(!d.includes(id)){d.push(id);localStorage.setItem('l3d_missies',JSON.stringify(d));document.body.classList.remove('nieuw');}}catch(_){}}
-function misFree(x,n,alt){if(x<gx0+4||x>gx1-4||n<gn0+4||n>gn1-4||!inNL(x,n))return false;if(hgNear(x,n,2.6).some(h=>alt<=h.topA+700))return false;/* niet starten naast een ENR 5.5-terrein: anders eerst een waarschuwing i.p.v. de opdracht (full suite 21 nov) */if(obNear(x,n,1.5,alt-300).length)return false;const fs=applies(featsAt(x,n),alt);return !needsClr(governing(fs))&&!fs.some(f=>['P','R','UAS','PJA','TRA','TSA'].includes(f.layer)||rmzLive(f));}
+function misFree(x,n,alt){if(x<gx0+4||x>gx1-4||n<gn0+4||n>gn1-4||!inNL(x,n))return false;if(app.hgNear(x,n,2.6).some(h=>alt<=h.topA+700))return false;/* niet starten naast een ENR 5.5-terrein: anders eerst een waarschuwing i.p.v. de opdracht (full suite 21 nov) */if(app.obNear(x,n,1.5,alt-300).length)return false;const fs=applies(featsAt(x,n),alt);return !needsClr(governing(fs))&&!fs.some(f=>['P','R','UAS','PJA','TRA','TSA'].includes(f.layer)||rmzLive(f));}
 const MIS_ST=new Map();function misStart(m){if(MIS_ST.has(m.id))return MIS_ST.get(m.id);return app.metKist(m.ac,()=>misStart1(m));}
 function misStart1(m){if((m.t||m.udp)&&!atT(misT(m)))return atMisTime(()=>misStart(m),m);/* #43: eigen tijd geldt altijd, wie het ook vraagt */const W0=WIND;zetWind(m.wind||null);try{const r=misStart0(m);MIS_ST.set(m.id,r);return r;}finally{zetWind(W0);}}
 /* 5 dec: met #8 (omkeerruimte) kwam 'tmam' 16 km van Reusel te liggen; de rechte lijn liep over België, de planner blijft in NL → geen route zonder klaring, leerdoel weg (d_stars). Startlijn moet binnen NL blijven. */

@@ -53,7 +53,7 @@ const NOTAM_DEF=!/[?&]notam=0\b/.test(location.search),NOTAM={on:NOTAM_DEF,st:'l
 const ntEsc=t=>esc(t);/* rbBriefingHtml heeft een eigen esc */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function notamIngest(d){const by={},L=[],C=LAYERS.filter(f=>f.layer==='CTR'),had=C.some(f=>f.ntN&&f.ntN.length);for(const f of C)f.ntN=[];
+function notamIngest(d){const by={},L=[],C=LAYERS.filter(f=>f.layer==='CTR');for(const f of C)f.ntN=[];
   for(const n of d.notams||[]){if(!n||!n.nr)continue;
     if(ntVeld(n.q)){/* #188: hoort bij de CTR van dat veld; geen CTR = niets te melden over het luchtruim */if(/^EH[A-Z]{2}$/.test(n.ad||''))for(const f of C)if(f.ident.replace(/\d+$/,'')===n.ad){f.ntN.push(n);(by[f.ident]=by[f.ident]||[]).push(n);}continue;}
     if(ntDienst(n.q)){/* #188: hoort bij de TMA's die de tekst noemt; onder de genoemde hoogte */const t=/BELOW FL(\d{3})/.exec(n.e||'');for(const f of LAYERS)if(f.layer==='TMA'&&/^EH/.test(f.ident)&&ntTma(n.e,f.name)&&(!t||f.lo<t[1]*100))(by[f.ident]=by[f.ident]||[]).push(n);continue;}
