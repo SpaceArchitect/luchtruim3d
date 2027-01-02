@@ -1,10 +1,10 @@
 /* De quiz 'Waar ben ik?' (#54). QZ = de lopende quiz of les (null = geen), ook gebruikt door js/leslink.js; andere modules zetten hem met zetQZ().
    maakQuiz(app) hangt de knoppen eraan en geeft terug wat index.html nodig heeft. app = zie 'const APP' in index.html. */
 import * as THREE from 'three';
-import {fmtAlt} from 'app/gebied';
+import {fmtAlt,laagNaam} from 'app/gebied';
 import {FT,gx0,gn0,gx1,gn1} from 'app/geo';
 import {ico,lijn} from 'app/iconen';
-import {isMil,governing,needsClr,applies,rNu,rmzLive} from 'app/regels';
+import {CTRL,isMil,governing,needsClr,applies,rNu,rmzLive} from 'app/regels';
 
 export let QZ=null;
 export const zetQZ=v=>{QZ=v;};
@@ -23,7 +23,7 @@ function qzRegel(col,alt){const at=applies(col,alt);if(needsClr(governing(at))||
   const k=[at.some(f=>f.layer==='RMZ'),at.some(f=>f.layer==='TMZ'),at.some(isMil)];if(at.some(f=>f.layer==='TSA'&&!isMil(f)))return null;const n=k.filter(Boolean).length;
   return n>1?null:n===0?QZ_REGEL[0]:QZ_REGEL[1+k.indexOf(true)];}
 const qzWhere=(col,alt)=>{const at=applies(col,alt);return at.find(f=>f.layer==='P')||at.find(f=>f.layer==='R')||governing(at)||null;};
-const qzName=f=>f?`${short(f).replace(/ \(([A-G])\)$/,'')}${f.cls?' · klasse '+f.cls:''}`:'Klasse G (geen gecontroleerd luchtruim)';
+const qzName=f=>f?CTRL.includes(f.layer)?laagNaam(f)/* zelfde naam als in de sonde en op de kaart: 'Klasse D · Deelen CTR' */:short(f):'Klasse G (geen gecontroleerd luchtruim)';
 const qzCeil=a=>a===null?`Hoger dan ${fmtAlt(app.CAP)}`:a<=0?'Nergens: al vanaf de grond':`Tot ${fmtAlt(a)}`;
 /* les-link (Boyd 8 dec): één vraag voor één plek, hoogte en soort; ook de les uit een link bouwt hiermee (geen tweede waarheid). null = hier niet te stellen. */
 function qzAsk(kind,x,n,col,alt,shuf,strict){
@@ -74,7 +74,7 @@ function qzShow(){const q=QZ.qs[QZ.i];QZ.answered=false;setRelax(true);$('relaxC
 function qzAnswer(k){if(!QZ||QZ.answered)return;const q=QZ.qs[QZ.i],pick=q.opts[k],good=pick===q.good;QZ.answered=true;if(good)QZ.score++;if(QZ.les){QZ.les.res.push(good);(QZ.les.pick=QZ.les.pick||[]).push(pick);app.lesTop();}
   for(const b of $('quizOpts').querySelectorAll('.qopt')){const o=q.opts[+b.dataset.k];b.disabled=true;if(o===q.good)b.classList.add('good');else if(o===pick)b.classList.add('bad');}
   setRelax(QZ.relax0);if(!QZ.relax0)$('relaxChip').style.display='none';const col=featsAt(q.x,q.n).filter(f=>f.layer!=='LFA'),fl=freeLine(col,q.x,q.n,[]);
-  $('quizWhy').innerHTML=`${good?'<b class="qverdict">✓ Goed.</b>':'<b class="qverdict">✗ Niet goed:</b> het is <b>'+q.good+'</b>.'} <span class="free ${fl.cls}">Sonde ${q.place}: ${fl.txt}</span><small>Vereenvoudigd; de AIP is leidend.</small>`;
+  $('quizWhy').innerHTML=`${good?'<b class="qverdict">✓ Goed.</b>':'<b class="qverdict">✗ Niet goed.</b> Het juiste antwoord: <b>'+q.good+'</b>.'} <span class="free ${fl.cls}">Sonde ${q.place}: ${fl.txt}</span><small>Vereenvoudigd; de AIP is leidend.</small>`;
   $('quizNext').hidden=false;$('quizNext').textContent=QZ.i===QZ.qs.length-1?'Uitslag ▶':'Volgende ▶';
   {const w=$('quizWhy').querySelector('.free').getBoundingClientRect(),n=$('quizNext').getBoundingClientRect(),over=w.bottom-n.top;if(over>0&&w.right>n.left)$('quiz').scrollTop+=over+2;}/* 25 dec: bij een lange vraag schoof de plakkende knop over de uitleg */}
 function qzNext(){if(!QZ)return;if(!QZ.answered)return;QZ.i++;if(QZ.i<QZ.qs.length){qzShow();return;}if(QZ.les){app.lesEnd();return;}

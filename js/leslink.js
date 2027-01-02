@@ -10,7 +10,7 @@ import {DAYS,localTime,hm} from 'app/tijd';
 export let LSM=null;
 let LM_MEM=null;
 export function maakLes(app){
-const {E2E,scene,camera,controls,CITYXY,TOWNXY,$,oneMenu,featsAt,inNL,applyTime,tweenCam,setMode,qzAsk,qzShow,qzStop}=app;
+const {E2E,scene,camera,controls,plaatsBij,$,oneMenu,featsAt,inNL,applyTime,tweenCam,setMode,qzAsk,qzShow,qzStop}=app;
 // ---------- LES-LINK (Boyd 8 dec; ontwerp en testplan: docs/ONTWERP-les-link.md) ----------
 // Een instructeur deelt een link met 1–8 stops (plek, hoogte, soort vraag) rond zijn eigen veld; de leerling loopt ze af in de quizkaart.
 // ?les=lon,lat,hoogte_ft,soort;…  soort: w = welk luchtruim, k = klaring nodig, p = hoe hoog zonder klaring, r = wat regelen · &tijd=<dag 0–6>-<uumm>[h] · &naam=<titel>
@@ -23,7 +23,7 @@ function lesParse(s){const u=new URLSearchParams(s),r=u.get('les');if(r===null)r
     return {x,n,alt:isFinite(a)?Math.min(9500,Math.max(500,Math.round(a/100)*100)):2000,kind:LES_K[(c[3]||'').trim()]||'waar'};});
   const stops=all.filter(Boolean).slice(0,LES_MAX),m=/^([0-6])-?(\d\d)(\d\d)(h?)$/.exec(u.get('tijd')||'');
   return {raw:r,stops,dropped:parts.length-stops.length,time:m&&+m[2]<24&&+m[3]<60?{dow:+m[1],min:+m[2]*60+ +m[3],hol:!!m[4]}:null,name:lesName(u.get('naam')||'')};}
-function lesPlace(x,n){let b=null,d=1e9;for(const k of CITYXY){const e=Math.hypot(k.x-x,k.n-n);if(e<d){d=e;b=k;}}for(const k of TOWNXY){const e=Math.hypot(k.x-x,k.n-n);if(e<d){d=e;b=k;}}return b?(d>2?'bij ':'')+b.nm:'deze plek';}
+function lesPlace(x,n){const {c:b,d}=plaatsBij(x,n);return b?(d>2?'bij ':'')+b.nm:'deze plek';}
 function lesMake(L){let s=2166136261;for(let i=0;i<L.raw.length;i++)s=Math.imul(s^L.raw.charCodeAt(i),16777619)>>>0;/* zelfde link = zelfde volgorde van de antwoorden, voor elke leerling */
   const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;},shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   return L.stops.map(p=>{const col=featsAt(p.x,p.n).filter(f=>f.layer!=='LFA'),q=qzAsk(p.kind,p.x,p.n,col,p.alt,shuf,false)||qzAsk('klaring',p.x,p.n,col,p.alt,shuf,false);/* soort hier niet te stellen (bv. te weinig afleiders) → 'klaring nodig?' kan altijd */

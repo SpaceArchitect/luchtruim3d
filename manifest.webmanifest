@@ -1,7 +1,7 @@
 {
   "name": "Luchtruim 3D",
   "short_name": "Luchtruim 3D",
-  "description": "Educatieve 3D-kaart van het Nederlandse luchtruim, voor (leerling-)vliegers. Alleen voor educatie; de AIP van LVNL is leidend.",
+  "description": "Educatieve 3D-kaart van het Nederlandse luchtruim, voor (leerling-)vliegers. De AIP van LVNL is leidend.",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",

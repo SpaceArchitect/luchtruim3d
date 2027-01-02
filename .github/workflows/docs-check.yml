@@ -5,10 +5,10 @@ name: docs-check
 on:
   pull_request:
     branches: [develop, main]
-    paths: ['docs/**', '*.md', 'tools/check_*.py', 'tools/test_check_*.py', 'tools/bugregister.*', 'tools/nms_vers.py', 'tools/raakt.py', 'tools/e2e.py', 'index.html', 'tools/fetch_nms.py', '.github/workflows/docs-check.yml']
+    paths: ['docs/**', '*.md', 'tools/check_*.py', 'tools/test_check_*.py', 'tools/bugregister.*', 'tools/nms_vers.py', '.github/workflows/data-nms.yml', 'tools/raakt.py', 'tools/e2e.py', 'index.html', 'tools/fetch_nms.py', '.github/workflows/docs-check.yml']
   push:
     branches: [develop, main]
-    paths: ['docs/**', '*.md', 'tools/check_*.py', 'tools/test_check_*.py', 'tools/bugregister.*', 'tools/nms_vers.py', 'tools/raakt.py', 'tools/e2e.py', 'index.html', 'tools/fetch_nms.py', '.github/workflows/docs-check.yml']
+    paths: ['docs/**', '*.md', 'tools/check_*.py', 'tools/test_check_*.py', 'tools/bugregister.*', 'tools/nms_vers.py', '.github/workflows/data-nms.yml', 'tools/raakt.py', 'tools/e2e.py', 'index.html', 'tools/fetch_nms.py', '.github/workflows/docs-check.yml']
 permissions:
   contents: read
 jobs:

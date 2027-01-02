@@ -16,13 +16,12 @@ Daarvoor hebben we twee modi:
 
 Elke keuze toets je aan één vraag:
 **"Ziet een leerling-vlieger hiermee sneller waar het conflict zit dan met de papieren kaart?"**
-Gevaren en conflictgebieden gaan voor mooie dingen.
+Gevaren en conflictgebieden gaan voor mooie dingen. Ook bij de voorbereiding van een echte vlucht: dan zeggen we wat we niet weten.
 
 ## 🪂 Vrijheid
 
 Je kiest zelf wat je bouwt, in welke volgorde, hoe je het test en hoe je het opschrijft.
-Er zijn geen sprints, geen PI's, geen DFMEA-tabellen en geen verplichte panelrondes.
-Gebruik zo'n middel alleen als het jou helpt; het is nooit een ritueel.
+Geen sprints, PI's, DFMEA of verplichte panelrondes, tenzij het jou helpt.
 Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en zet in
 `docs/LOG.md` waarom.
 
@@ -38,7 +37,7 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
    "inactief" of "vrij". Wel mag: "niet gepland volgens EAUP van <tijd> (opgehaald <tijd>), lijkt vrij,
    maar kan alsnog actief worden via EUUP/NOTAM: check zelf vóór vertrek". Volume blijft zichtbaar (gedimd mag), nooit groen. De FAA pas live nadat een vergelijking met de
    officiële NOTAMs geen gaten liet zien (#105). Homebriefing nooit automatisch ophalen (voorwaarden).
-   Disclaimer altijd zichtbaar: *alleen voor educatie*.
+   Altijd zichtbaar: *de AIP is leidend* (Christian 1 jan).
 2. **Live is heilig.** `main` = https://luchtruim3d.nl (GitHub Pages). Liever een dag
    niets publiceren dan iets dat op een telefoon stuk gaat. Bewaar vóór elke publicatie
    de vorige live-versie als branch `release/<datum>`. Terugdraaien moet altijd binnen
@@ -172,7 +171,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
   begrip voor een leerling-vlieger, of stories komen steeds terug na zijn test.
 - **Zelf publiceren mag** als de volledige suite groen is en het geen kantelen/touch/sensoren raakt.
   Raakt het dat wel: previewlink in STATUS, Christian test, dan pas live.
-- **Licht genoeg:** middenklasse Android van een paar jaar oud ≥ 30 fps, pagina < 2 MB. **Harde eis (Christian 28 nov): na het laadscherm nooit haperen, stabiel 30 fps.** Zwaar werk (missie maken, startpunt, tegels) alleen onder één laadscherm per nieuwe missie (mag 5–10 s); niets zwaars tijdens het vliegen. Vangnet: d_smooth_flight.
+- **Licht genoeg:** start ≤ 2 MB over de lijn, de rest bijladen (Christian 1 jan), A55 ≥ 30 fps. **Harde eis (Christian 28 nov): na het laadscherm nooit haperen, stabiel 30 fps.** Zwaar werk (missie maken, startpunt, tegels) alleen onder één laadscherm per nieuwe missie (mag 5–10 s); niets zwaars tijdens het vliegen. Vangnet: d_smooth_flight.
 - **Geen handmatige acties van Christian.** Zoek eerst zelf een route (GitHub Actions, openbare
   bronnen). Alleen inloggen/2FA blijft van hem (grens 4).
 - **Model:** sessies draaien op Opus (ontwerp, bugs, AIP-juistheid); routinewerk (data omzetten,

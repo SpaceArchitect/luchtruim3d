@@ -41,6 +41,7 @@ BEWIJS = {
     ('EHSE', 'D', 'WHISKEY'): ['follow the highway and climb to 730 FT AMSL. Leave the circuit area via WHISKEY', 'parachute dropping zone'],
 }
 KAARTDATUM = {'EHBK': '19 MAR 2026', 'EHGG': '19 MAR 2026', 'EHKD': '19 FEB 2026', 'EHSE': '26 NOV 2026'}  # nieuwe kaart: volgorde en (De Kooy) punten opnieuw aflezen
+LIJNDATUM = {'EHRD': '19 MAR 2026', 'EHLE': '11 JUN 2026', 'EHBK': '19 MAR 2026', 'EHGG': '19 MAR 2026'}  # nieuwe kaart: tools/vfr_lijn.py --write opnieuw draaien en naast de kaart leggen
 VOLGORDE = {('EHBK', 'A', 'BRAVO'): 'BRAVO,SIERRA,GOLF', ('EHBK', 'A', 'ZULU'): 'ZULU,PAPA,VICTOR,INDIA,GOLF', ('EHBK', 'A', 'UNIFORM'): 'UNIFORM,HOTEL,ROMEO', ('EHGG', 'A', 'YANKEE'): 'YANKEE,NOVEMBER', ('EHGG', 'A', 'ROMEO'): 'ROMEO,TANGO', ('EHGG', 'D', 'X-RAY'): 'PAPA,X-RAY', ('EHGG', 'D', 'UNIFORM'): 'VICTOR,UNIFORM'}  # met de hand van de kaart gelezen, 26 dec
 
 
@@ -104,6 +105,10 @@ def controleer():
                 if andere and alt not in andere: fout.append(f'{id_}: AIP noemt {sorted(andere)} ft, wij {alt}')
         for s, nm, rwy in K:
             if not any(k[:2] == (s, nm) and k[2] in ('', rwy) for k in van): fout.append(f'{ad} {s} {nm} {rwy}: route in de AIP ontbreekt bij ons')
+    for ad, dat in LIJNDATUM.items():
+        k = kaart(ad)
+        if k is None: print(f'LET OP      {ad}: lijn van de VAC-kaart niet gecontroleerd (geen pdftotext of kaart)')
+        elif dat not in k: fout.append(f'{ad}: nieuwe VAC-kaart (lijn gelezen van die van {dat}): tools/vfr_lijn.py --write')
     return fout, len(R)
 
 

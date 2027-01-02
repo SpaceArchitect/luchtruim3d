@@ -1,6 +1,7 @@
 """#173 (25 dec, Chris: 'de zee ligt over het zuiden van Vlissingen'): Nederlandse kust uit OpenStreetMap in plaats van Natural Earth.
 Natural Earth 10m zit er tot ±1 km naast. Van Zwin tot Eems komt de kust nu uit OSM (natural=coastline, tools/osm_kust.py, Action data-osm-pbf);
 verderop (België, Duitsland, Engeland) blijft Natural Earth staan (build_sea.py, eerst draaien als die bron wijzigt).
+Draai hierna altijd `python tools/build_relief.py --kust`: duin en strand hangen aan de kustlijn (vangnet d_strand).
 Gebruik: python tools/build_sea_osm.py <kust.json> [tolerantie in graden]   ·   leest en schrijft data/zee.txt, dus herhalen mag."""
 import json, os, sys
 from shapely.geometry import Polygon, box

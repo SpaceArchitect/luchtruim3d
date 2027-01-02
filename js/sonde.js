@@ -33,7 +33,7 @@ function freeStop(col){for(let a=0;a<app.CAP;a+=50){const at=applies(col,a);cons
 /* 24 dec: hier is geen klaring voor nodig, maar 'vrij' is het ook niet. ATZ Budel: 'only for flights to and from Budel AD and circuit flights' (ENR 2.2); D-gebieden: 'Prohibited when activated' (ENR 5.1) */
 const nietVrij=f=>/^EHBDATZ/.test(f.ident)||(f.layer==='D'&&!!R_AIP[f.ident]);
 /* #210 (Christian 30 dec, Klundert: groen 'Vrij tot FL055' terwijl NOTAM Z0224/26 gold): een NOTAM die nu geldt staat vooraan in de kop, met hoogte, en dan is hij niet groen. Verboden (ntVerboden) telt als grens, net als een P-gebied. De quiz geeft [] mee: die gaat over het luchtruim uit de AIP. */
-function freeLine(col,x,n,NT=app.ntHier(x,n)){
+function freeLine(col,x,n,NT0){const quiz=!!NT0,NT=NT0||app.ntHier(x,n);
   if(!inNL(x,n))return {cls:'warn',txt:'Buiten Nederland: de luchtruimdata in dit prototype is hier onvolledig. Geen uitspraak mogelijk.'};
   let stop=freeStop(col);const zw=NT.filter(ntVerboden).sort((a,b)=>a.loFt-b.loFt)[0];if(zw&&zw.loFt<(stop?stop.a:app.CAP)||zw&&zw.loFt<=0)stop={a:Math.max(0,zw.loFt),nt:zw};
   const cond=[];const firstAt=l=>{const f=col.filter(f=>f.layer===l&&effLo(f,col)!==null&&effLo(f,col)<(stop?stop.a:app.CAP)).sort((p,q)=>effLo(p,col)-effLo(q,col))[0];return f?{...f,loTxt:effLo(f,col)<=0?'de grond':fmtAlt(effLo(f,col))}:null;};
@@ -44,23 +44,26 @@ function freeLine(col,x,n,NT=app.ntHier(x,n)){
   {const lim=stop?stop.a:app.CAP,b=col.find(f=>/^EHBDATZ/.test(f.ident)&&f.lo<lim);if(b)cond.push(`ATZ Budel tot ${b.hiTxt}: alleen van en naar Budel`);
    for(const d of col.filter(f=>f.layer==='D'&&R_AIP[f.ident]&&f.lo<lim))cond.push(`${d.loTxt}–${d.hiTxt}: gevaarlijk gebied ${d.name}, verboden als het actief is (check NOTAM)`);}
   const bij=NT.filter(m=>m!==(stop&&stop.nt)&&m.loFt<(stop&&stop.a>0?stop.a:app.CAP)).sort((a,b)=>a.loFt-b.loFt);cond.unshift(...bij.map(m=>'⚠ '+app.ntKop(m)));
+  /* #215 (panel 1 jan, alle vier: '✓ Vrij tot 3500 ft' zonder NOTAMs is het echte risico): ontbreken de NOTAMs, of zijn ze oud, dan geen ✓ en geen groen. Een missie vliegt op een vaste dag, de quiz gaat over de AIP: daar niet */
+  const leeg=!quiz&&!app.MIS_T0&&(app.NOTAM.on?['fout','oud'].includes(app.NOTAM.st):app.ntMist());if(leeg)cond.unshift("⚠ NOTAM's ontbreken");
   let txt,cls;
   if(stop&&stop.a===0&&stop.nt){txt=`<b>Verboden vanaf de grond</b> — ${app.ntKop(stop.nt)}.`;cls='bad';}
   else if(stop&&stop.a===0&&stop.r){const nu=rNu(stop.r.ident);txt=`<b>Beperkt gebied vanaf de grond</b> — ${stop.r.name}: ${R_AIP[stop.r.ident]==='h'?'altijd verboden':nu?'nu verboden':'verboden als het actief is'}, tot ${stop.r.hiTxt}.`;cls=nu?'bad':'warn';}
   else if(stop&&stop.a===0){txt=`<b>Klaring nodig vanaf de grond</b> — ${stop.why}.`;cls=stop.why.startsWith('verboden')?'bad':'clr';if(stop.why.startsWith('verboden'))txt=`<b>Verboden vanaf de grond</b> — ${stop.why}.`;}
-  else if(stop){if(stop.nt)cond.unshift('⛔ '+app.ntKop(stop.nt)+', verboden');txt=`${bij.length||stop&&stop.nt?'':'✓ '}Vrij tot <b>${fmtAlt(stop.a)}</b>`;cls=cond.length?'warn':'ok';}
-  else{txt=`${bij.length||stop&&stop.nt?'':'✓ '}Vrij tot ≥ <b>${fmtAlt(app.CAP)}</b>`;cls=cond.length?'warn':'ok';}
+  else if(stop){if(stop.nt)cond.unshift('⛔ '+app.ntKop(stop.nt)+', verboden');txt=`${bij.length||leeg||stop&&stop.nt?'':'✓ '}Vrij tot <b>${fmtAlt(stop.a)}</b>`;cls=cond.length?'warn':'ok';}
+  else{txt=`${bij.length||leeg||stop&&stop.nt?'':'✓ '}Vrij tot ≥ <b>${fmtAlt(app.CAP)}</b>`;cls=cond.length?'warn':'ok';}
   if(cond.length)txt+=' · '+cond.join(' · ');
   return {cls,txt};
 }
 /* #64 (Christian 3 dec, mijlpaal RT-groep): feedbackweg zonder server. Vooringevuld GitHub-issue (label feedback); alleen context die de gebruiker
    in het formulier ziet en zelf kan aanpassen: plek, tijd in de app, modus/toestel, schermgrootte, wat de sonde zegt. Geen ID's, geen localStorage. */
-function fbUrl(src){const ll=(x,n)=>`${(LON0+x/KX).toFixed(3)}, ${(LAT0+n/KY).toFixed(3)}`,airac=(document.getElementById('foot')||{}).textContent||'';/* 6 dec: de bronregel staat nu in de voetregel (#82) */
-  const L=['Wat klopt er niet, of wat kan beter?','','','---','_Automatisch ingevuld, pas gerust aan of haal weg:_',`- Bron in de app: ${src}`,`- Data: ${(airac.match(/AIRAC[^)]*/)||[''])[0]}`,
-    `- Modus: ${app.MODE==='fly'?'vliegen ('+app.ACTYPE+')':'kaart'}`,`- Tijd in de app: ${app.TIMELABEL.replace(/<[^>]+>/g,'')}`,`- Scherm: ${innerWidth}×${innerHeight} (${innerWidth>innerHeight?'liggend':'staand'})`];
-  if(src==='sonde'){const col=featsAt(PROBE.x,PROBE.n).filter(f=>f.layer!=='LFA');L.push(`- Sonde: ${PROBE.name} (${ll(PROBE.x,PROBE.n)})`,`- Sonde zegt: ${freeLine(col,PROBE.x,PROBE.n).txt.replace(/<[^>]+>/g,'')}`);}
-  else if(app.MODE==='fly')L.push(`- Toestel: ${Math.round(PLANE.alt)} ft bij ${whereText(PLANE.x,PLANE.n).replace(/<[^>]+>/g,'')} (${ll(PLANE.x,PLANE.n)})`);
-  const t=src==='sonde'?`Klopt dit niet? Sonde ${PROBE.name}`:'Feedback';
+function fbCtx(src){const ll=(x,n)=>`${(LON0+x/KX).toFixed(3)}, ${(LAT0+n/KY).toFixed(3)}`,airac=(document.getElementById('foot')||{}).textContent||'';/* 6 dec: de bronregel staat nu in de voetregel (#82) */
+  const L=[`Bron in de app: ${src}`,`Data: ${(airac.match(/AIRAC[^)]*/)||[''])[0]}`,
+    `Modus: ${app.MODE==='fly'?'vliegen ('+app.ACTYPE+')':'kaart'}`,`Tijd in de app: ${app.TIMELABEL.replace(/<[^>]+>/g,'')}`,`Scherm: ${innerWidth}×${innerHeight} (${innerWidth>innerHeight?'liggend':'staand'})`];
+  if(src==='sonde'){const col=featsAt(PROBE.x,PROBE.n).filter(f=>f.layer!=='LFA');L.push(`Sonde: ${PROBE.name} (${ll(PROBE.x,PROBE.n)})`,`Sonde zegt: ${freeLine(col,PROBE.x,PROBE.n).txt.replace(/<[^>]+>/g,'')}`);}
+  else if(app.MODE==='fly')L.push(`Toestel: ${Math.round(PLANE.alt)} ft bij ${whereText(PLANE.x,PLANE.n).replace(/<[^>]+>/g,'')} (${ll(PLANE.x,PLANE.n)})`);
+  return L;}
+function fbUrl(src,tekst=''){const L=[tekst||'Wat klopt er niet, of wat kan beter?','','','---','_Automatisch ingevuld, pas gerust aan of haal weg:_',...fbCtx(src).map(r=>'- '+r)],t=src==='sonde'?`Klopt dit niet? Sonde ${PROBE.name}`:'Feedback';
   return 'https://github.com/SpaceArchitect/luchtruim3d/issues/new?labels=feedback&title='+encodeURIComponent(t)+'&body='+encodeURIComponent(L.join('\n'));}
 {const b=$('btnFeedback');const up=()=>{b.href=fbUrl('menu');};b.addEventListener('pointerdown',up);b.addEventListener('focus',up);b.addEventListener('click',up);}
 /* #121 (Christian 9 dec: sonde-lade 'een hele muur tekst, moet korter; directe links naar de AIP zoals bij de routeplanner'). Standaard sinds 12 dec (Christian: 'ja is goed'):
@@ -111,4 +114,4 @@ function showProbe(){if(app.MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(app.s
     /* #140: een gebied binnen de laag openen licht precies dat volume op */d.querySelectorAll('.bin>details.kort').forEach((k,j)=>{const f=L[i].all[j];k.ontoggle=e=>{e.stopPropagation();if(!k.isConnected)return;if(k.open){box.querySelectorAll('details.kort[open]').forEach(q=>{if(q!==k)q.open=false;});app.selected=f;}else if(app.selected===f)app.selected=d.open?t:null;else return;update();};});});}
   box.querySelector('#zkOpen').onclick=e=>{e.stopPropagation();app.zkOpen();};box.style.display='block';infoBelowHeader();naarGrond();if(innerWidth<=700)$('panel').classList.add('hidden');box.querySelector('.close').onclick=()=>{box.style.display='none';};}
 
-return {probeAt,freeStop,nietVrij,freeLine,fbUrl,sqkOf,sondeOne,sondeKort,lagen,gebied,gebiedMeld,showProbe};}
+return {probeAt,freeStop,nietVrij,freeLine,fbUrl,fbCtx,sqkOf,sondeOne,sondeKort,lagen,gebied,gebiedMeld,showProbe};}

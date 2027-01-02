@@ -14,7 +14,7 @@ Een DSM bevat bomen en gebouwen: per blok van ±240 m nemen we het 20e percentie
 een lichte vervaging, zodat bosranden en steden geen 'kliffen' worden. Zee en polders onder NAP worden 0 (vereenvoudigd).
 """
 import argparse, json, math, os, struct, sys, urllib.request, zlib
-import numpy as np, tifffile
+import numpy as np
 
 URL = 'https://copernicus-dem-30m.s3.amazonaws.com/{n}/{n}.tif'
 BBOX = (3.3, 50.7, 7.3, 53.6)  # = BBOX in index.html
@@ -30,6 +30,7 @@ def load_tile(lat, lon, cache):
             urllib.request.urlretrieve(URL.format(n=n), p)
         except Exception as e:  # zee-tegels bestaan niet
             print('  geen tegel', n, e, file=sys.stderr); return None
+    import tifffile  # alleen nodig met downloads
     return tifffile.imread(p).astype(np.float32)  # rij 0 = noordrand (lat+1), kolom 0 = westrand (lon)
 
 
@@ -42,7 +43,7 @@ def write_png(path, a):
 
 def coast_class(hm, W, H):
     """#20 duinen (Christian 7 dec): kustduinen = hoger dan 4 m binnen 6 km van zee; strand = lager dan 4 m binnen 500 m van zee.
-    Zee = data/zee.txt (Natural Earth 10m, tools/build_sea.py). Vereenvoudigd: geen OSM-klasse, alleen hoogte + afstand tot zee."""
+    Zee = data/zee.txt; verandert die kust, draai dan --kust, anders ligt het strand op de oude kustlijn. Vereenvoudigd: geen OSM-klasse, alleen hoogte + afstand tot zee."""
     from PIL import Image, ImageDraw
     x0, y0, x1, y1 = BBOX; im = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(im)
     px = lambda lo, la: ((lo - x0) / (x1 - x0) * W, (y1 - la) / (y1 - y0) * H)
@@ -62,13 +63,26 @@ def coast_class(hm, W, H):
     for _ in range(4):  # strand alleen vóór de duinen (niet langs dijken en kwelders van Wadden en Delta)
         n2 = dn.copy(); n2[1:] |= dn[:-1]; n2[:-1] |= dn[1:]; n2[:, 1:] |= dn[:, :-1]; n2[:, :-1] |= dn[:, 1:]; dn = n2
     st = np.zeros(sea.shape, np.uint8); st[(~sea) & (d <= 2) & (hm < 4) & dn] = 255
+    eerste = (d == 1) & dn; st[eerste] = 255; c[eerste] = 0  # 1 jan: vóór duinen is het eerste vak land altijd strand, ook als het uitgemiddelde vak hoger is dan 4 m
+    for _ in range(2):  # twee vakken de zee in (daar ligt water overheen): de app mengt tussen vakken, anders is de waterlijn half strand en half weiland
+        for m in (c, st):
+            n2 = m.copy()
+            for z, t in (((slice(1, None),), (slice(None, -1),)), ((slice(None, -1),), (slice(1, None),)), ((slice(None), slice(1, None)), (slice(None), slice(None, -1))), ((slice(None), slice(None, -1)), (slice(None), slice(1, None)))): n2[z] = np.maximum(n2[z], m[t])
+            leeg = sea & (c == 0) & (st == 0); m[leeg] = n2[leeg]
     return c, st
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--cell', type=float, default=250, help='m per pixel (oost-west op 52 N)')
     ap.add_argument('--out', default='data/relief.png'); ap.add_argument('--cache', default=os.path.join(os.path.expanduser('~'), '.cache', 'l3d-dem'))
-    o = ap.parse_args(); x0, y0, x1, y1 = BBOX
+    ap.add_argument('--kust', action='store_true', help='alleen duin en strand opnieuw, op de hoogtes die al in het bestand staan (geen downloads; afgeronde hoogte, dus 3,75 telt als 4 m)')
+    o = ap.parse_args()
+    if o.kust:
+        from PIL import Image
+        a = np.array(Image.open(o.out).convert('RGB'))[:, :, 0]; oud = np.array(Image.open(o.out).convert('RGB')); H, W = a.shape
+        coast, strand = coast_class(a.astype(np.float32) * STEP + .25, W, H); write_png(o.out, np.dstack([a, coast, strand]))
+        print(f'duin {(oud[:, :, 1] > 0).sum()} naar {(coast > 0).sum()} vakken, strand {(oud[:, :, 2] > 0).sum()} naar {(strand > 0).sum()}', os.path.getsize(o.out), 'bytes'); return
+    x0, y0, x1, y1 = BBOX
     dlon = o.cell / (111320 * math.cos(math.radians(52))); dlat = dlon * math.cos(math.radians(52)) * 111320 / 111250
     W = int(round((x1 - x0) / dlon)); H = int(round((y1 - y0) / dlat))
     out = np.zeros((H, W), np.float32)

@@ -7,6 +7,8 @@ on:
   # de eerste stap slaat een ronde over als er minder dan 50 minuten geleden is opgehaald (afspraak: hooguit 1x per uur).
   schedule: [{cron: '20 6-20 * * *'}, {cron: '7 6-9 * * *'}, {cron: '41 6-9 * * *'}, {cron: '13 0-5/2 * * *'}]
   workflow_dispatch:
+    inputs:
+      wacht: {description: 'middag = niet ophalen, maar later op de dag nog vijf keer starten (doet de ochtendtaak zelf)', default: ''}
 permissions:
   contents: write
   issues: write   # alleen voor de versheidscontrole van de NOTAM-lijst (#189)
@@ -29,7 +31,26 @@ jobs:
             if [ "$doel" -le "$nu" ] || [ "$doel" -gt "$eind" ]; then echo "$t: niet in dit venster"; continue; fi
             sleep $((doel - nu)); gh workflow run data-aup.yml -R "$GITHUB_REPOSITORY" --ref main && echo "$t: gestart"
           done
+          if [ "$(date -u +%-H)" -ge 9 ]; then gh workflow run data-aup.yml -R "$GITHUB_REPOSITORY" --ref main -f wacht=middag && echo "middag: gestart"; fi
+  # #11 (1 jan): na 09:25 UTC was er vaak pas om 13-16 UTC weer een ronde, terwijl het plan overdag wijzigt (28 dec: wijziging van 12:01, opgehaald om 16:02).
+  # Zelfde aanpak als 's ochtends, in een eigen taak omdat een taak hooguit 6 uur mag duren.
+  middag:
+    if: inputs.wacht == 'middag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    permissions: {actions: write}
+    concurrency: {group: data-aup-middag, cancel-in-progress: false}
+    steps:
+      - name: Wachten tot 10:30, 11:35, 12:40, 13:45 en 14:50 UTC
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          for t in 10:30 11:35 12:40 13:45 14:50; do
+            doel=$(date -u -d "$(date -u +%F) $t" +%s); nu=$(date +%s)
+            [ "$doel" -gt "$nu" ] || { echo "$t: al voorbij"; continue; }
+            sleep $((doel - nu)); gh workflow run data-aup.yml -R "$GITHUB_REPOSITORY" --ref main && echo "$t: gestart"
+          done
   fetch:
+    if: inputs.wacht != 'middag'
     concurrency: {group: data-aup, cancel-in-progress: false}
     runs-on: ubuntu-latest
     timeout-minutes: 20
