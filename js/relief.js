@@ -2,7 +2,7 @@
    Kent geen scène. Of het reliëf aanstaat en hoe hoog het getekend wordt, zet index.html in TU (terrSet). */
 import * as THREE from 'three';
 import {gx0,gn0,gx1,gn1} from 'app/geo';
-import {TGLSL,LCGLSL} from 'app/grondglsl';
+import {TGLSL,LCGLSL,LUCHT,WATER,SNELWEG,ASFALT,WTGLSL} from 'app/grondglsl';
 
 /* #153 bolling van de aarde: CV[0] = hoeveel alles zakt per km² (0 = plat; index.html zet hem per frame), CV_GLSL = het bijbehorende stukje shader. zetBolling(true) één keer, vóór het eerste beeld. */
 export const CV=new Float32Array(1);
@@ -23,7 +23,7 @@ export const laadRelief=async()=>{TERR=await (async()=>{try{const r=await fetch(
   tex.magFilter=tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;tex.unpackAlignment=1;tex.needsUpdate=true;return {W,H,h,tex,step:1.25};}catch(e){console.warn('reliëf niet geladen',e);return null;}})();if(TERR){TU.uTH.value=TERR.tex;TU.uTI.value.set(1/TERR.W,1/TERR.H);}};
 /* #124 A2: bodemmasker (LCM) → fijn grondraster; uLMD = rechthoek (x0,n0,x1,n1) waar de losse bodemvlakken niets tekenen (masker ∩ fijn raster), uLMB = maskervak (x0,n0,maat) */
 export const LMU={uLMD:{value:new THREE.Vector4(0,0,-1,-1)},uLMB:{value:new THREE.Vector3(0,0,-1)},uLMT:{value:null}};
-export const TU={uTH:{value:null},uTB:{value:new THREE.Vector4(gx0,gn0,gx1,gn1)},uTS:{value:0},uTK:{value:0},uTI:{value:new THREE.Vector2(1,1)}};
+export const TU={uTH:{value:null},uTB:{value:new THREE.Vector4(gx0,gn0,gx1,gn1)},uTS:{value:0},uTK:{value:0},uTI:{value:new THREE.Vector2(1,1)},uKT:{value:null},uKA:{value:new THREE.Vector4(0,0,0,0)},uKC:{value:new THREE.Vector3(0,0,0)},uKP:{value:new THREE.Vector2()},uKF:{value:new Float32Array(9)},uST:{value:null},uSA:{value:new THREE.Vector4(0,0,0,0)},uSC:{value:new THREE.Vector3(0,0,0)},uSP:{value:new THREE.Vector2()},uSF:{value:new Float32Array(9)}/* #100: percelen (uK), #107: straten (uS) */};
 /* hoogte van het echte maaiveld (m), ook als het reliëf in ⚙ uit staat: voor AGL-grenzen uit de AIP (#19) */
 export function terrM0(x,n){if(!TERR)return 0;const u=(x-gx0)/(gx1-gx0),v=1-(n-gn0)/(gn1-gn0);if(u<=0||u>=1||v<=0||v>=1)return 0;
   const fx=u*TERR.W-.5,fy=v*TERR.H-.5,i=Math.max(0,Math.min(TERR.W-2,Math.floor(fx))),j=Math.max(0,Math.min(TERR.H-2,Math.floor(fy))),a=fx-i,b=fy-j,H=TERR.h,W=TERR.W;
@@ -36,11 +36,11 @@ export function terrMax(x0,n0,x1,n1){if(!TERR)return 0;const W=TERR.W,H=TERR.H,Q
   const I=x=>(x-gx0)/(gx1-gx0)*W/Q,J=n=>(1-(n-gn0)/(gn1-gn0))*H/Q,c=(v,m)=>Math.max(0,Math.min(m-1,Math.floor(v)));let m=0;for(let j=c(J(n1)-.1,h);j<=c(J(n0)+.1,h);j++)for(let i=c(I(x0)-.1,w);i<=c(I(x1)+.1,w);i++)m=Math.max(m,GROF[j*w+i]);return m*TERR.step;}
 
 export const TERR_MATS=new Set();
-export function terr(mat,shade=true,lcSet){if(lcSet&&mat)mat.userData.lc=lcSet;if(!TERR||!mat||mat.userData.terr||mat.isShaderMaterial||mat.isSpriteMaterial||mat.isPointsMaterial)return mat;const lc=shade?(mat.userData.lc||0):0;mat.userData.terr=1;TERR_MATS.add(mat);
+export function terr(mat,shade=true,lcSet){if(lcSet&&mat)mat.userData.lc=lcSet;if(!TERR||!mat||mat.userData.terr||mat.isShaderMaterial||mat.isSpriteMaterial||mat.isPointsMaterial)return mat;const wt=LUCHT&&shade&&mat.color&&mat.color.getHex()===WATER;if(LUCHT&&mat.color&&mat.color.getHex()===SNELWEG)mat.color.setHex(ASFALT);const lc=shade?(mat.userData.lc||0):0;mat.userData.terr=1;TERR_MATS.add(mat);
   /* landbedekking (bos, heide, zand, water, wegen) schrijft geen diepte en heeft weinig hoekpunten: tussen twee hoekpunten zou de heuvel erdoorheen steken.
      Ze worden direct na de grond getekend (renderOrder < 0), dus zonder dieptetest liggen ze altijd óp het reliëf; alles daarna (toestel, luchtruim) toetst nog wel. */
   if(mat.depthWrite===false&&!mat.transparent&&(mat.userData.lc||mat.userData.noTree))mat.depthTest=false;/* alleen landbedekking; veldiconen e.d. houden hun dieptetest (Christian 8 dec: Malden-cirkel lag over het zweefvliegtuig) */
-  const lcm=mat.userData.lcm||([1,2,3,5].includes(mat.userData.lc)&&mat.depthWrite===false?mat.userData.lc:0);/* #124 A2: vlak dat in het bodemmasker staat */
+  const lcm=mat.userData.lcm||([1,2,3,5,7].includes(mat.userData.lc)&&mat.depthWrite===false?mat.userData.lc:0);/* #124 A2: vlak dat in het bodemmasker staat */
   mat.onBeforeCompile=s=>{Object.assign(s.uniforms,TU);if(lcm&&shade)Object.assign(s.uniforms,LMU);
     s.vertexShader=TGLSL+'\nvarying vec2 vTW;\n'+s.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=vec4(transformed,1.0);
 #ifdef USE_INSTANCING
@@ -48,5 +48,5 @@ mvPosition=instanceMatrix*mvPosition;
 #endif
 vec4 tw4=modelMatrix*mvPosition;vTW=tw4.xz;tw4.y+=terrH(tw4.xz);mvPosition=viewMatrix*tw4;${CV_GLSL}gl_Position=projectionMatrix*mvPosition;`);
     if(shade&&lcm)s.fragmentShader='uniform vec4 uLMD;\n'+s.fragmentShader.replace('void main() {','void main() {\nif(vTW.x>uLMD.x&&vTW.x<uLMD.z&&-vTW.y>uLMD.y&&-vTW.y<uLMD.w)discard;');
-    if(shade)s.fragmentShader=TGLSL+(lc?'\n#define LC '+lc+'\n'+LCGLSL:'')+'\nvarying vec2 vTW;\n'+s.fragmentShader.replace('#include <opaque_fragment>',(lc?'outgoingLight=lcDetail(outgoingLight,vTW,1.0/gl_FragCoord.w);\n':'')+'outgoingLight*=terrShade(vTW);\n#include <opaque_fragment>');};
-  mat.customProgramCacheKey=()=>'terr'+(shade?1:0)+'lc'+lc+'m'+(shade?lcm:0);mat.needsUpdate=true;return mat;}
+    if(shade)s.fragmentShader=TGLSL+(wt?'\n'+WTGLSL:'')+(lc?'\n#define LC '+lc+'\n'+LCGLSL:'')+'\nvarying vec2 vTW;\n'+s.fragmentShader.replace('#include <opaque_fragment>',(lc?'outgoingLight=lcDetail(outgoingLight,vTW,1.0/gl_FragCoord.w);\n':'')+(wt?'outgoingLight=waterK(vTW,1.0/gl_FragCoord.w,'+(mat.userData.lcm===6?'0.62':'0.28')+');\n':'')+'outgoingLight*=terrShade(vTW);\n#include <opaque_fragment>');};
+  mat.customProgramCacheKey=()=>'terr'+(shade?1:0)+'lc'+lc+'m'+(shade?lcm:0)+(wt?'w'+(mat.userData.lcm||0):'');mat.needsUpdate=true;return mat;}

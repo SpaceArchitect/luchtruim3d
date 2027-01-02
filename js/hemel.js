@@ -43,16 +43,50 @@ vec3 neer(vec3 d){float k=kim(normalize(d.xz+1e-6));return el(d,asin(clamp(d.y,-
 const VOL='void main(){gl_Position=vec4(position.xy,1.0,1.0);}';
 const vlak=()=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
 const NEVEL=[230,237,244];/* = scene.fog overdag */
+/* #107 wolken (Christian 1 jan: 'leuk', en graag ook stapelwolken). ?wolken=uit zet ze uit. Hoge bewolking als achtergrond, in de lucht zelf gerekend (geen driehoeken). Ze staan alleen waar niets voor staat, dus nooit voor het luchtruim of het landschap,
+   en ze schuiven mee met waar je bent. Ze zeggen niets over het echte weer. Zonder de schakelaar staat er geen regel extra in de shader. */
+const WOLKEN=typeof location!=='undefined'&&!/[?&]wolken=uit\b/.test(location.search);
+const WOLKFN=WOLKEN?'uniform sampler2D uWk;float wolk(vec2 p){return texture2D(uWk,p).r;}\n':'';
+/* één plaatje van 256 × 256 grijswaarden dat naadloos herhaalt, één keer gemaakt bij het laden: per beeldpunt twee keer opzoeken in plaats van 32 keer rekenen (op een telefoon zijn de beeldpunten het knelpunt, #198) */
+function wolkPlaat(){const N=256,d=new Uint8Array(N*N),laag=(P,k)=>{const h=new Float32Array(P*P).map((_,i)=>{const x=Math.sin(i*127.1+P*311.7)*43758.5453;return x-Math.floor(x);});
+    return (x,y)=>{const a=x*P/N,b=y*P/N,i=Math.floor(a),j=Math.floor(b),s=t=>t*t*(3-2*t),u=s(a-i),v=s(b-j),q=(m,n)=>h[(n%P)*P+m%P];return k*((q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v);};},
+    L=[laag(7,.5),laag(15,.27),laag(31,.15),laag(64,.08)];for(let y=0;y<N;y++)for(let x=0;x<N;x++)d[y*N+x]=255*L.reduce((t,f)=>t+f(x,y),0);
+  const t=new THREE.DataTexture(d,N,N,THREE.RedFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;}
+const WOLKMAIN=WOLKEN?`
+  if(d.y>0.015){vec2 q=(cameraPosition.xz+d.xz/(d.y+0.05)*9.0)*0.0229;float w=wolk(q),m=smoothstep(0.54,0.70,w)*smoothstep(0.015,0.10,d.y)*0.65;
+    if(m>0.0){float l=clamp(0.5+(w-wolk(q+normalize(uZon.xz+1e-5)*0.03))*3.0,0.0,1.0);/* lichte kant naar de zon */
+      vec3 wit=mix(uHor,vec3(1.0),0.75*smoothstep(-0.05,0.25,uZon.y))+uGk*uGl*0.18;c=mix(c,mix(mix(uMid,wit,0.55),wit,l),m);}}`:'';
+
+/* stapelwolken: één tekenopdracht met 169 staande vlakken op een vast raster van 6,5 km, alles in de shader (geen rekenwerk per beeld op de processor). Basis ±3800 ft, top tot ±6000 ft.
+   Nooit in de weg van een missie: ze worden met diepte 'oneindig' getekend, dus alleen waar niets voor staat, en onder het luchtruim. Binnen 10 km van je toestel lossen ze op, zodat je er nooit in vliegt
+   en je nooit hoeft te denken dat je ervoor moet uitwijken. Alleen vliegend (uCv > 0), want boven de kaart zouden ze het land afdekken. */
+function stapelVorm(){const K=6,P=[],I=[];let n=0;for(let i=-K;i<=K;i++)for(let j=-K;j<=K;j++){for(const q of [[-1,0],[1,0],[1,1],[-1,1]])P.push(i,j,q[0]+4*q[1]);I.push(n,n+1,n+2,n,n+2,n+3);n+=4;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);return g;}
+const STAPELV=`uniform float uCv[1],uSch;varying vec2 vP;varying vec3 vS;varying float vA;
+float h1(vec2 p){p=fract(p*vec2(0.1031,0.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y);}
+void main(){vec2 C=vec2(6.5),c=floor(cameraPosition.xz/C)+position.xy;float ty=step(2.0,position.z),tx=position.z-4.0*ty;/* tx -1..1, ty 0..1 */
+  float a=h1(c),b=h1(c+17.3),e=h1(c+41.7);vec2 m=(c+0.5+(vec2(b,e)-0.5)*0.8)*C;vec3 w=vec3(m.x,(3800.0+300.0*(e-0.5))*0.0003048*uSch,m.y);vec2 q=w.xz-cameraPosition.xz;float d=length(q);
+  float br=mix(1.5,3.0,b),ho=mix(900.0,2100.0,b*0.7+e*0.3)*0.0003048*uSch;vA=step(0.58,a)*smoothstep(10.0,15.0,d)*(1.0-smoothstep(29.0,37.0,d))*step(1e-9,uCv[0]);vP=vec2(tx,ty);vS=vec3(a*37.0,b*11.0,d);
+  if(vA<=0.0){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}
+  vec2 rt=vec2(-q.y,q.x)/d;w.xz+=rt*tx*br;w.y+=ty*ho;float k=sqrt(max(cameraPosition.y,0.01)/uCv[0]);w.y-=uCv[0]*(d<k?d*d:k*(2.0*d-k));/* bolling, zelfde regel als relief.js */
+  gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0);gl_Position.z=gl_Position.w;}`;
+const STAPELF=`uniform sampler2D uWk;uniform vec3 uMid,uHor,uGk,uZon;uniform float uGl;varying vec2 vP;varying vec3 vS;varying float vA;
+void main(){vec2 w=vS.xy;float n=texture2D(uWk,vP*vec2(0.16,0.09)+w).r-0.5,n2=texture2D(uWk,vP*vec2(0.45,0.25)+w).r-0.5;vec2 p=vP+vec2(n*0.22+n2*0.10,n*0.30+n2*0.22);float t=-1.0,li=0.0;
+  for(int i=0;i<8;i++){float f=float(i),u=fract(sin(f*12.9+vS.x*7.1)*437.5),v=fract(sin(f*78.2+vS.y*3.7)*437.5),hg=step(4.5,f),x=mix((f-2.0)*0.33,(f-6.0)*0.30,hg)+(u-0.5)*0.20,r=mix(0.30,0.42,v)*(1.0-0.45*abs(x))*mix(1.0,0.85,hg);
+    vec2 o=(p-vec2(x,mix(0.14+r*0.35,0.44+0.14*u-0.35*abs(x),hg)))/vec2(r,r*0.92);float k=1.0-length(o);if(k>t){t=k;li=o.y*0.6+o.x*0.3;}}
+  float m=smoothstep(0.0,0.20,t)*smoothstep(0.03,0.13,p.y)*vA;if(m<0.004)discard;
+  float l=clamp(0.34+0.42*li+0.55*vP.y+n2*0.5,0.0,1.0);vec3 wit=mix(uHor,vec3(1.0),0.85*smoothstep(-0.05,0.25,uZon.y))+uGk*uGl*0.18,c=mix(mix(uMid,uHor,0.35)*0.90,wit,l);
+  gl_FragColor=vec4(mix(c,uHor,smoothstep(12.0,40.0,vS.z)*0.45),m*0.94);}`;
 
 export function maakHemel({scene,renderer,rustig,grond}){
-  const V=()=>({value:new THREE.Vector3()}),U={uCv:{value:CV},uTop:V(),uMid:V(),uHor:V(),uGk:V(),uGl:{value:0},uZon:V(),uMaan:V(),uMs:{value:0}};
+  const V=()=>({value:new THREE.Vector3()}),U={uCv:{value:CV},uTop:V(),uMid:V(),uHor:V(),uGk:V(),uGl:{value:0},uZon:V(),uMaan:V(),uMs:{value:0}};if(WOLKEN)U.uWk={value:wolkPlaat()};
   const S={aan:true,ms:NaN,st:null,l:null,vast:null,nacht:false};
   const erin=(o,order,nm)=>{o.frustumCulled=false;o.renderOrder=order;o.name=nm;o.raycast=()=>{};scene.add(o);return o;};
   /* de lucht: alleen de beeldpunten waar niets voor staat (diepte = oneindig) */
   const lucht=erin(new THREE.Mesh(vlak(),new THREE.ShaderMaterial({uniforms:U,depthWrite:false,depthFunc:THREE.LessEqualDepth,toneMapped:false,
     vertexShader:'varying vec3 vD;void main(){vD=vec3(position.x/projectionMatrix[0][0],position.y/projectionMatrix[1][1],-1.0)*mat3(viewMatrix);gl_Position=vec4(position.xy,1.0,1.0);}',
-    fragmentShader:KIM+`varying vec3 vD;uniform vec3 uTop,uMid,uHor,uGk,uZon,uMaan;uniform float uGl,uMs;
-void main(){vec3 d=op(normalize(vD));float e=max(d.y,0.0);vec3 c=mix(uHor,uMid,smoothstep(0.0,0.2,e));c=mix(c,uTop,smoothstep(0.12,0.75,e));
+    fragmentShader:KIM+WOLKFN+`varying vec3 vD;uniform vec3 uTop,uMid,uHor,uGk,uZon,uMaan;uniform float uGl,uMs;
+void main(){vec3 d=op(normalize(vD));float e=max(d.y,0.0);vec3 c=mix(uHor,uMid,smoothstep(0.0,0.2,e));c=mix(c,uTop,smoothstep(0.12,0.75,e));${WOLKMAIN}
   /* gloed: breed langs de horizon aan de kant van de zon, en een krans om de zon zelf */
   float a=max(dot(normalize(d.xz+1e-5),normalize(uZon.xz+1e-5)),0.0),z=dot(d,uZon);c=mix(c,uGk,clamp(uGl*pow(a,3.0)*exp(-e*6.5),0.0,1.0));
   float boven=smoothstep(-0.003,0.003,d.y);c+=vec3(1.0,0.85,0.6)*(0.35*pow(max(z,0.0),220.0)+0.12*pow(max(z,0.0),24.0))*boven*smoothstep(-0.12,0.02,uZon.y);
@@ -78,6 +112,9 @@ void main(){vec3 d=uH*position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix
   gl_PointSize=clamp(4.2-0.62*aM.x,1.5,5.2)*uPx;a*=clamp(1.15-0.17*aM.x,0.3,1.0);
   vC=vec4(aM.y<0.5?vec3(0.78,0.86,1.0):aM.y<1.5?vec3(0.9,0.94,1.0):aM.y<2.5?vec3(1.0,0.98,0.92):aM.y<3.5?vec3(1.0,0.88,0.7):vec3(1.0,0.76,0.55),a);if(a<=0.0)gl_Position=vec4(2.0,2.0,2.0,1.0);}`,
     fragmentShader:'varying vec4 vC;void main(){float r=length(gl_PointCoord-0.5)*2.0;gl_FragColor=vec4(vC.rgb*vC.a*(1.0-smoothstep(0.25,1.0,r)),0.0);}'})),53,'sterren');
+  if(WOLKEN)U.uSch={value:6};
+  const stapel=WOLKEN?erin(new THREE.Mesh(stapelVorm(),new THREE.ShaderMaterial({uniforms:U,depthWrite:false,depthFunc:THREE.LessEqualDepth,toneMapped:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,
+    vertexShader:STAPELV,fragmentShader:STAPELF})),54,'stapelwolken'):null;
   /* het dimvlak: vermenigvuldigt alles wat er al staat. De nevel hoort daarna bij het gedimde landschap, anders zou ver luchtruim 's nachts naar wit vervagen */
   const DU={uDim:V()},dim=erin(new THREE.Mesh(vlak(),new THREE.ShaderMaterial({uniforms:DU,depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.ZeroFactor,blendDst:THREE.SrcColorFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,
     vertexShader:VOL,fragmentShader:'uniform vec3 uDim;void main(){gl_FragColor=vec4(uDim,1.0);}'})),50,'dimvlak');
@@ -85,7 +122,7 @@ void main(){vec3 d=uH*position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix
   /* stadslichten: op de bebouwde kom, per 30 m een lampje; verder weg een egale gloed (geen geflikker van losse puntjes). Bleek geel en niet oranje: oranje betekent 'let op' */
   /* #220 (Christian 31 dec, Beuningen op 450 ft: huizen zweven): de stadsvorm volgt het reliëf alleen op zijn eigen hoekpunten en lag dus meters naast de grond. Dichtbij, waar huizen staan, hangen de lichten
      daarom aan het fijne grondraster zelf (grond), op de bebouwing uit het bodemmasker; de stadsvorm doet alleen de rest. Dezelfde verdeling als overdag (uLMD). */
-  const LU={uStad:{value:0},uVer:{value:new THREE.Vector2(160,340)}},maakLamp=dicht=>{const lamp=terr(new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,depthWrite:false,fog:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}),false),ob=lamp.onBeforeCompile;
+  const LU={uStad:{value:0},uVer:{value:new THREE.Vector2(160,340)}},maakLamp=(dicht,kas=false)=>{const lamp=terr(new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:kas,side:THREE.DoubleSide,depthWrite:false,fog:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}),false),ob=lamp.onBeforeCompile;
   lamp.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,LU,LMU);if(!/varying vec2 vTW;/.test(sh.vertexShader))sh.vertexShader='varying vec2 vTW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvTW=(modelMatrix*vec4(transformed,1.0)).xz;');
     /* 4% dichter bij de camera: de stadsvorm heeft weinig hoekpunten, anders steekt een heuvel erdoorheen; een toestel ervoor blijft ervoor */
     if(!dicht)sh.vertexShader=sh.vertexShader.replace('#include <logdepthbuf_vertex>','#include <logdepthbuf_vertex>\n#if defined(USE_LOGDEPTHBUF)&&defined(USE_LOGDEPTHBUF_EXT)\nvFragDepth=1.0+gl_Position.w*0.96;\n#else\ngl_Position.z=-projectionMatrix[2][2]*gl_Position.w+projectionMatrix[3][2]/0.96;\n#endif');
@@ -93,14 +130,17 @@ void main(){vec3 d=uH*position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix
 float lpH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec3 lpLaag(vec2 p,float s,float vol,float r0){vec2 q=p*s,i=floor(q),f=fract(q)-0.5;float w=max(fwidth(q.x),fwidth(q.y)),h=lpH(i),k=lpH(i+17.0);vec2 o=(vec2(lpH(i+3.1),lpH(i+9.7))-0.5)*0.5;
   float r=max(r0,w*0.55),st=step(1.0-vol,h)*(1.0-smoothstep(r*0.35,r,length(f-o)))*mix(0.55,1.0,k),uit=smoothstep(0.35,0.8,w);vec3 kl=mix(vec3(1.0,0.8,0.55),vec3(1.0,0.95,0.84),step(0.6,k));return mix(kl*st,vec3(1.0,0.86,0.66)*vol*0.3,uit);}
-`+sh.fragmentShader.replace('void main() {','void main() {\nvec2 lpP=vec2(vTW.x,-vTW.y);bool lpB=lpP.x>uLMD.x&&lpP.x<uLMD.z&&lpP.y>uLMD.y&&lpP.y<uLMD.w;\n'+(dicht?'if(!lpB||int(texture(uLMT,fract(lpP/uLMB.z)).a*8.0+0.5)!=5)discard;':'if(lpB)discard;')).replace('#include <opaque_fragment>','float lpD=1.0/gl_FragCoord.w;float lpK=uStad*(1.0-smoothstep(uVer.x*0.6,uVer.y,lpD));outgoingLight=(lpLaag(vTW,30.0,0.42,0.17)*1.1+lpLaag(vTW+3.7,7.0,0.4,0.08)*0.8+vec3(0.115,0.1,0.08))*lpK;\n#include <opaque_fragment>\ngl_FragColor.a=0.6*lpK;/* het koele nachtblauw van de grond wijkt voor warm licht; optellen gaf grijs */').replace('#include <colorspace_fragment>','');};
-  lamp.customProgramCacheKey=()=>'stadslicht'+(dicht?'d':'');lamp.userData.dicht=dicht;return lamp;},lamp=maakLamp(false);
+`+sh.fragmentShader.replace('void main() {','void main() {\nvec2 lpP=vec2(vTW.x,-vTW.y);bool lpB=lpP.x>uLMD.x&&lpP.x<uLMD.z&&lpP.y>uLMD.y&&lpP.y<uLMD.w;\n'+(dicht?`if(!lpB)discard;/* het masker heeft vakjes van 17,6 m; een rand per vakje gaf 's nachts een zaagtand langs elke kas (Christian 1 jan). Nu telt elk punt zijn 3×3 vakjes zacht mee, dus de gloed loopt vloeiend langs de rand */
+  vec2 lpU=lpP/uLMB.z*float(textureSize(uLMT,0).x),lpI=floor(lpU),lpF=lpU-lpI;vec3 lpX=vec3(0.5*(1.0-lpF.x)*(1.0-lpF.x),0.75-(lpF.x-0.5)*(lpF.x-0.5),0.5*lpF.x*lpF.x),lpY=vec3(0.5*(1.0-lpF.y)*(1.0-lpF.y),0.75-(lpF.y-0.5)*(lpF.y-0.5),0.5*lpF.y*lpF.y);
+  float lpS=0.0,lpG=0.0,lpT=0.0;ivec2 lpN=textureSize(uLMT,0);for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec4 m=texelFetch(uLMT,((ivec2(lpI)+ivec2(i,j))%lpN+lpN)%lpN,0);float w=lpX[i+1]*lpY[j+1];int k=int(m.a*8.0+0.5);if(k==5)lpS+=w;else if(k==7){lpG+=w;lpT+=w*m.g;}}
+  if(lpS+lpG<0.2)discard;int lpC=lpG>lpS?7:5;if(lpG>0.0)lpT/=lpG;float lpZ=smoothstep(0.2,0.8,lpS+lpG);`:'if(lpB)discard;float lpZ=1.0;int lpC='+(kas?'7;float lpT=vColor.g;':'5;float lpT=0.0;'))).replace('#include <opaque_fragment>','float lpD=1.0/gl_FragCoord.w;float lpK=lpZ*uStad*(1.0-smoothstep(uVer.x*0.6,uVer.y,lpD));outgoingLight=(lpC==7?vec3(1.0,0.82,0.6)*(0.16+0.34*lpT*lpT):lpLaag(vTW,30.0,0.42,0.17)*1.1+lpLaag(vTW+3.7,7.0,0.4,0.08)*0.8+vec3(0.115,0.1,0.08))*lpK;\n#include <opaque_fragment>\ngl_FragColor.a=0.6*lpK;/* kassen (#107): egaal groeilicht, per kas een eigen sterkte (schermen open of dicht) *//* het koele nachtblauw van de grond wijkt voor warm licht; optellen gaf grijs */').replace('#include <colorspace_fragment>','');};
+  lamp.customProgramCacheKey=()=>'stadslicht'+(dicht?'d':kas?'k':'');lamp.userData.dicht=dicht;return lamp;},lamp=maakLamp(false),kasLamp=maakLamp(false,true);
   const steden=[];
   const hang=(m,ouder)=>{m.renderOrder=51;m.name='stadslicht';m.raycast=()=>{};m.visible=S.nacht;ouder.add(m);steden.push(m);};
   if(grond){const m=new THREE.Mesh(grond.geometry,maakLamp(true));m.frustumCulled=false;hang(m,grond);}
   /* geeft elke stadsvorm in een groep zijn lichten (zelfde vorm, geen extra geheugen) */
-  function stad(groep,is){const L=[];groep.traverse(o=>{if(o.isMesh&&!o.userData.lamp&&is(o.material)){o.userData.lamp=true;L.push(o);}});
-    for(const o of L){const m=new THREE.Mesh(o.geometry,lamp);m.position.copy(o.position);m.rotation.copy(o.rotation);m.frustumCulled=o.frustumCulled;hang(m,o.parent);}}
+  function stad(groep,is,kas){const L=[];groep.traverse(o=>{if(o.isMesh&&!o.userData.lamp&&is(o.material)){o.userData.lamp=true;L.push(o);}});
+    for(const o of L){const m=new THREE.Mesh(o.geometry,kas?kasLamp:lamp);m.position.copy(o.position);m.rotation.copy(o.rotation);m.frustumCulled=o.frustumCulled;hang(m,o.parent);}}
   function zet(ms){S.ms=ms;const s=S.st=stand(ms),l=S.l=licht(s.zon.h),c=(u,v)=>u.value.set(v[0]/255,v[1]/255,v[2]/255);
     /* een hoge, volle maan geeft wat licht op het land */
     const mh=s.maan.h>0&&s.zon.h<0?s.maan.deel**2*Math.min(1,s.maan.h/25)*Math.min(1,-s.zon.h/12):0,D=l.dim.map((x,i)=>Math.min(1,x+[.06,.07,.08][i]*mh));S.dim=D;S.nacht=l.stad>0;
@@ -109,8 +149,8 @@ vec3 lpLaag(vec2 p,float s,float vol,float r0){vec2 q=p*s,i=floor(q),f=fract(q)-
     SU.uSt.value=l.ster*(1-.25*mh);sterren.visible=l.ster>0;if(l.ster>0){const d=draaiing(ms),a=d([1,0,0]),b=d([0,1,0]),e=d([0,0,1]);SU.uH.value.set(a[0],b[0],e[0],a[1],b[1],e[1],a[2],b[2],e[2]);}
     LU.uStad.value=l.stad;for(const m of steden)m.visible=S.nacht;}
   /* elk beeld. Zet je de klok om, dan loopt de zon in ±1 s naar zijn nieuwe plek; staat de tijd stil, dan gebeurt hier niets. dag = altijd daglicht (Landschap op Rustig, of hoog contrast) */
-  function tick(dt,doel,dag){scene.fog.color.copy(FD);SU.uPx.value=renderer.getPixelRatio();LU.uVer.value.set(scene.fog.near,scene.fog.far);
-    lucht.visible=S.aan&&!dag;if(!lucht.visible){dim.visible=sterren.visible=false;if(S.ms===S.ms){for(const m of steden)m.visible=false;S.ms=NaN;}return;}
+  function tick(dt,doel,dag,schaal=6){if(stapel){stapel.visible=S.aan&&!dag;U.uSch.value=schaal;}scene.fog.color.copy(FD);SU.uPx.value=renderer.getPixelRatio();LU.uVer.value.set(scene.fog.near,scene.fog.far);
+    lucht.visible=S.aan&&!dag;/* achter het landschap altijd een dekkende kleur (na het dimvlak = de horizon). Zonder dat bleef het canvas doorzichtig waar een kabel of rand voor de lucht staat, en scheen de lichte pagina erdoor: spierwitte gebouwen in de nacht (Christian 1 jan) */renderer.setClearColor(FD,lucht.visible?1:0);if(!lucht.visible){dim.visible=sterren.visible=false;if(S.ms===S.ms){for(const m of steden)m.visible=false;S.ms=NaN;}return;}
     const t=S.vast===null?doel:S.vast;if(t===S.ms)return;const v=t-S.ms;if(!(Math.abs(v)>4*6e4)||rustig()||!(dt>0))zet(t);else zet(S.ms+v*Math.min(1,dt*4));}
   return {S,U,tick,stad,zet,lucht,dim,sterren,steden,lamp};}
 /* het moment van vandaag dat bij de tijd in de app hoort (min = minuten lokale tijd, off = verschil met UTC): zelfde dag als de UDP in het tijdmenu */
