@@ -112,7 +112,7 @@ we zo op: **hoe dichter bij de gebruiker, hoe strenger.**
 |---|---|
 | Tijdens het werk | draai wat `tools/raakt.py` noemt |
 | Commit op een werkbranch | `--quick` |
-| Publiceren naar `main` | volledige suite (`e2e.py`), 4 schermvormen, én zelf vliegen: `tools/rondvlucht.py`, 5 min per rit, bladen bekijken |
+| Publiceren naar `main` | volledige suite (`e2e.py`), 4 schermvormen, én de rondgang: overal geklikt en gevlogen (UX-TESTEN; slot: `tools/rondgang.py`) |
 | Raakt het sensoren of touch (kantelen, gebaren, draaien)? | test met *realistische* ruis (±5° trillende hand), en Christian test op zijn telefoon vóór of direct na live |
 | Nieuwe AIRAC (elke 28 dagen, donderdag) | `git fetch origin data/lvnl data/eaip` → `python tools/build_airspace.py --check` en `python tools/aip_check.py`, daarna **`python tools/mission_report.py --fly --gen 8`** en `e2e.py -k "uitvliegen|generator"`: elke vaste missie moet nog gehaald worden (de app slaat een onhaalbare missie wel over, maar dan mist er een leerdoel) |
 | Na publicatie, als de pc bereikbaar is | open de live site in Chrome; anders controleer je de Pages-deploy via GitHub |
