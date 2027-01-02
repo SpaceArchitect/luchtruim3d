@@ -7485,13 +7485,13 @@ async def d_agl_grond(a):  # #19 (1 jan): hoogtes in ft AGL telden als AMSL. Kla
       return {bad:bad.slice(0,8),aantal:bad.length,n,vl,plat,txt:T.loTxt,g:Math.round(g)}}""")
     ok(not r['bad'] and r['n'] > 200 and r['vl'] > 20, f"hoogte boven de grond klopt niet: {r}"); ok(not r['plat'] and r['txt'] == '925 ft AGL', f'AMSL-grens of AIP-tekst veranderd: {r}')
     nt = await a.ev("""()=>{const v=window.__vfr,z=u=>new Date(Date.now()+u*36e5).toISOString(),N=(nr,c,hi,hiFt)=>({nr,q:'QWULW',c,rNM:.6,e:'UAS TEST',ids:[],lo:'GND',hi,loFt:0,hiFt,van:z(-1),tot:z(9),sched:''}),V=[50.7685,6.0],F=[52.5,5.5];
-      v.NOTAM.on=true;v.notamIngest({opgehaald:z(0),notams:[N('A1/27',V,'400FT AGL',400),N('A2/27',F,'400FT AGL',400),N('A3/27',V,'1500FT AMSL',1500)]});v.notamBuild();
-      const m=k=>v.NOTAM.list.find(q=>q.nr===k),[x,n]=v.proj(V[1],V[0]),g=v.terrM(x,n)*3.281,W=(h)=>v.ntOp(v.ntHier(x,n),h).map(q=>q.nr).includes('A1/27');return {g:Math.round(g),hi:['A1/27','A2/27','A3/27'].map(k=>m(k).hiFt),op:W(g+300),boven:W(3000),t:m('A1/27').hi,vol:v.NOTAM.vol.length}}""")
-    ok(nt['g'] > 350 and nt['op'] and not nt['boven'] and nt['hi'][0] >= 400 + nt['g'] and nt['hi'][1] <= 430 and nt['hi'][2] == 1500 and nt['t'] == '400FT AGL', f'NOTAM in ft AGL telt niet vanaf de grond: {nt}')
+      v.NOTAM.on=true;v.notamIngest({opgehaald:z(0),notams:[N('A1/27',V,'400FT AGL',400),N('A2/27',F,'400FT AGL',400),N('A3/27',V,'1500FT AMSL',1500),{...N('A4/27',V,'FL100',10000),lo:'500FT AGL',loFt:500}]});v.notamBuild();
+      const m=k=>v.NOTAM.list.find(q=>q.nr===k),[x,n]=v.proj(V[1],V[0]),g=v.terrM(x,n)*3.281,W=(h)=>v.ntOp(v.ntHier(x,n),h).map(q=>q.nr).includes('A1/27');return {g:Math.round(g),hi:['A1/27','A2/27','A3/27'].map(k=>m(k).hiFt),op:W(g+300),rand:W(g+480),boven:W(3000),lo:m('A4/27').loFt,t:m('A1/27').hi,vol:v.NOTAM.vol.length}}""")
+    ok(nt['g'] > 350 and nt['op'] and not nt['boven'] and nt['rand'] and nt['hi'][0] >= 500 + nt['g'] and nt['hi'][0] % 100 == 0 and 500 <= nt['lo'] <= 400 + nt['g'] and nt['lo'] % 100 == 0 and nt['hi'][1] <= 430 and nt['hi'][2] == 1500 and nt['t'] == '400FT AGL', f'NOTAM in ft AGL telt niet vanaf de grond: {nt}')
     u = await a.ev("""()=>{const v=window.__vfr,c=document.getElementById('optRelief'),y=()=>Math.max(...v.LAYERS.find(q=>q.ident==='EHBK1').edges.flatMap(e=>{const A=e.geometry.attributes.position.array,o=[];for(let i=1;i<A.length;i+=3)if(A[i]/.0003048<1200)o.push(A[i]/.0003048);return o})),zet=b=>{c.checked=b;c.dispatchEvent(new Event('change'));return Math.round(y())};return [zet(false),zet(true)]}""")
     ok(u[0] == 0 and u[1] > 200, f'voetlijn volgt ⚙ 3D-landschap niet: {u}')
     s = await a.ev("""()=>{const v=window.__vfr,T=v.LAYERS.find(f=>f.ident==='EHTLGLD003'),[x,n]=T.lp;Object.assign(v.PROBE,{x,n,user:true});v.showProbe();const t=document.getElementById('info').textContent,i=t.indexOf('Hier ligt de grond');return i<0?'':t.slice(i,i+120)}""")
-    ok('op je hoogtemeter' in s, f'sonde legt ft AGL niet uit: {s!r}')
+    ok('boven zeeniveau' in s and 'hoogtemeter' not in s, f'sonde legt ft AGL niet uit: {s!r}')  # wat je hoogtemeter aanwijst, hangt af van QNH of QFE (Christian 2 jan)
 EXTRA_DET.append(('ft AGL telt vanaf de grond: volume, melding, sonde en NOTAM (#19)', d_agl_grond))
 
 GL_COUNT = """()=>{const v=window.__vfr,gl=v.renderer.getContext();if(gl.__w5)return;gl.__w5=1;const C=window.__G5={on:false,n:{},F:[],D:[]};
