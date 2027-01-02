@@ -65,7 +65,7 @@ class App:
     def __init__(s, pg, form, ctx):
         s.pg, s.form, s.ctx, s.errs = pg, form, ctx, []
         s.touch = form != 'desk'
-        pg.on('pageerror', lambda e: s.errs.append('PAGEERR ' + str(e)[:200]))
+        pg.on('pageerror', lambda e: re.search(r'/[0-9a-f]{8}-[0-9a-f-]{27} due to access control checks', str(e)) or s.errs.append('PAGEERR ' + str(e)[:200]))  # 2 jan: WebKit meldt een eigen blob-adres als de test wegnavigeert terwijl een kaartblad nog wordt uitgepakt; de app merkt er niets van
         pg.on('console', lambda m: s.errs.append('CONSOLE ' + m.text[:200]) if m.type == 'error' else None)
     async def ev(s, js, arg=None): return await s.pg.evaluate(js, arg)
     async def v(s, expr): return await s.pg.evaluate('()=>{const v=window.__vfr;return ' + expr + '}')
