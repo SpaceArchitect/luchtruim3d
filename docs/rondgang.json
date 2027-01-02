@@ -18,5 +18,10 @@
   "datum": "2027-01-02",
   "app": "129110e6291b",
   "verslag": "Twee testers: route, omweg, briefing en PDF. Gevonden en hersteld: Infinity en undefined, stop buiten de balk, kniebord in de PDF in de verkeerde volgorde, twee gelijke stops."
+ },
+ "na": {
+  "datum": "2027-01-02",
+  "app": "43e7ca6fa720",
+  "verslag": "Na de laatste reparaties gekeken op Pixel 7 en iPhone SE: sonde in- en uitgeklapt, paraglider in een TMZ, briefing, lierterrein Ameide op koers, Vliegen naar Kaart. Alles leesbaar en vrij van overlap."
  }
 }
