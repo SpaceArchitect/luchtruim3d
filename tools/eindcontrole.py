@@ -56,7 +56,7 @@ def main(argv):
         fout.append(f"KLAAR: #{n} staat in LOG als klaar/geschrapt maar nog in BACKLOG")
     live = [r for r in log.splitlines() if '**live**' in r and dag(r)]
     bij = re.search(r"Bijgewerkt: ([^*(]+)", status)
-    if live and bij and dag(bij.group(1)) and dag(bij.group(1)) < dag(live[-1]):
+    if live and bij and dag(bij.group(1)) and 0 < ((dag(live[-1])[0] - dag(bij.group(1))[0]) * 31 + dag(live[-1])[1] - dag(bij.group(1))[1]) % 372 < 186:  # over de jaarwisseling heen: 2 jan is nieuwer dan 26 dec
         fout.append(f"STATUS: bijgewerkt '{bij.group(1).strip()}' is ouder dan de laatste live-gang ({live[-1][2:20]}…)")
     sp = [r for r in regels if re.match(r"^- [^:]{1,20} SP", r)]
     gem = [float(m.group(1).replace(',', '.')) for r in sp if (m := re.search(r"gemeten ±?(\d+(?:[.,]\d+)?)", r))]
