@@ -406,7 +406,7 @@
 "app/vfrroute":"./js/vfrroute.js?v=ef19b9db",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
 "app/iconen":"./js/iconen.js?v=c6947d4a",
-"app/bladen":"./js/bladen.js?v=ef84f729",
+"app/bladen":"./js/bladen.js?v=5aa43978",
 "app/straten":"./js/straten.js?v=e6699ce5",
 "app/percelen":"./js/percelen.js?v=d1dfafe9",
 "app/kerken":"./js/kerken.js?v=476575f6",
@@ -416,7 +416,7 @@
 "app/zicht":"./js/zicht.js?v=cad3a945",
 "app/toestellen":"./js/toestellen.js?v=1a0ca83e",
 "app/relief":"./js/relief.js?v=e23a43dd",
-"app/bos":"./js/bos.js?v=6be94a84",
+"app/bos":"./js/bos.js?v=eb53b4bf",
 "app/grond":"./js/grond.js?v=83931f2f",
 "app/stroom":"./js/stroom.js?v=eb955b03",
 "app/herkenning":"./js/herkenning.js?v=cee772c6",
@@ -2212,7 +2212,7 @@ function hgNear(x,n,r){return HG.filter(h=>Math.hypot(h.x-x,h.n-n)<r).sort((a,b)
 // ---------- missiedoel in de wereld (Boyd 14 nov: "kon de A67 niet vinden") ----------
 const goalViz=new THREE.Group();goalViz.visible=false;scene.add(goalViz);let GVK=null;
 /* Christian 30 dec: niet meer goud, dat leek op 'let op'. Magenta ligt het verst van alle gebieds- en betekeniskleuren, en is de kleur van de koerslijn op een vliegtuig-GPS. */const DOEL_C=0xff2fd6;
-const BEAMTX=(()=>{const c=document.createElement('canvas');c.width=4;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,47,214,0)');gr.addColorStop(.55,'rgba(255,47,214,.3)');gr.addColorStop(1,'rgba(255,47,214,.7)');g.fillStyle=gr;g.fillRect(0,0,4,128);return new THREE.CanvasTexture(c);})();
+const BEAMTX=(()=>{/* #233 (Christian 2 jan: de kegel verdwijnt af en toe): geen plaatje van de browser maar eigen bytes; een telefoon met weinig geheugen levert een leeg plaatje en dan is de kegel onzichtbaar */const N=128,b=new Uint8Array(N*4);for(let i=0;i<N;i++){const t=1-(i+.5)/N;b.set([255,47,214,Math.round(255*(t<.55?t/.55*.3:.3+(t-.55)/.45*.4))],i*4);}const x=new THREE.DataTexture(b,1,N);x.minFilter=x.magFilter=THREE.LinearFilter;x.needsUpdate=true;return x;})();
 const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.14,.32,1,24,1,true).translate(0,.5,0),new THREE.MeshBasicMaterial({map:BEAMTX,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide}));beacon.renderOrder=3;
 /* #159 (Christian 22 dec, Reusel: maar een stuk van de ring te zien): ring, golf en wegstrook lagen op een vaste hoogte (y=0,07), onder het reliëf. Nu volgen ze het reliëf (terr) en worden ze zoals
    wegen en bos direct na de grond getekend, zonder dieptetest: verderop is het grondraster grof (1,6 km) en stak het er anders alsnog doorheen. Bomen, toestel en luchtruim komen er gewoon overheen (d_goal_ring). */
@@ -2281,7 +2281,10 @@ function premeasureLabels(){try{const todo=labels.filter(L=>!L.w&&L.el);for(cons
 function gatePrep(txt,fn){if(!GATE){fn();return;}gateShow(txt,600,false,10);GATE.work=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{try{fn();sombAttach();premeasureLabels();}finally{warmAll(()=>{GATE.work=false;GATE.ok=0;GATE.t0=performance.now();});}}));}
 function gateShow(txt,min=350,soft=true,need=4){if(!GATE)return;const L=document.getElementById('loadScr');GATE.on=true;GATE.ok=0;GATE.need=need;GATE.t0=performance.now();GATE.min=min;document.getElementById('loadTxt').textContent=txt;L.classList.toggle('soft',soft);L.classList.remove('off');}
 function gateTick(raw){if(!GATE)return;if(raw>0)GATE.best=Math.min(GATE.best,Math.max(8,raw));if(!GATE.on)return;GATE.ok=raw<=Math.max(70,GATE.best*1.6+4)?GATE.ok+1:0;/* ≥ 70 ms: een telefoon die tussen 16 en 33 ms wisselt is vloeiend genoeg; alleen echte haperingen houden het scherm vast */const el=performance.now()-GATE.t0;
-  if((GATE.ok>=(GATE.need||4)&&el>=GATE.min&&!GATE.work&&!(typeof GEN_RUN!=='undefined'&&[...GEN_RUN.values()].some(c=>c.fg))&&!(PERC&&el<6000&&!PERC.klaar())&&!(el<6000&&!STRA.klaar())/* #100: de percelen om je heen liggen er al als het laadscherm weggaat */&&!(window.GATE_WAIT&&window.GATE_WAIT()))||(el>20000&&!GATE.work)){GATE.pre=true;premeasureLabels();/* 4 dec (merge heel NL): elke keer, niet alleen de eerste: tegels die onder dit laadscherm klaarkwamen hebben nieuwe labels */GATE.on=false;GATE.offAt=performance.now();document.getElementById('loadScr').classList.add('off');}}
+  /* 2 jan: pas oordelen als alles er is. 'best' kwam van de eerste, nog lege beelden; met percelen en straten erbij haalde geen beeld dat nog en bleef het scherm op een trage machine de volle 20 s staan */
+  const vol=!GATE.work&&!(typeof GEN_RUN!=='undefined'&&[...GEN_RUN.values()].some(c=>c.fg))&&!(PERC&&el<6000&&!PERC.klaar())&&!(el<6000&&!STRA.klaar())/* #100: de percelen om je heen liggen er al als het laadscherm weggaat */&&!(window.GATE_WAIT&&window.GATE_WAIT());
+  if(vol&&!GATE.vol){GATE.best=1e9;GATE.ok=0;}GATE.vol=vol;
+  if((vol&&GATE.ok>=(GATE.need||4)&&el>=GATE.min)||(el>20000&&!GATE.work)){GATE.pre=true;premeasureLabels();/* 4 dec (merge heel NL): elke keer, niet alleen de eerste: tegels die onder dit laadscherm klaarkwamen hebben nieuwe labels */GATE.on=false;GATE.offAt=performance.now();document.getElementById('loadScr').classList.add('off');}}
 let SIM_HOLD=false;/* #69: alleen voor de tests: de test vliegt zelf en is de enige klok, zodat de uitkomst niet van de machinesnelheid afhangt */
 (function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);fpsTick(now,now-last);if(!E2E&&!LAB)SCHERP.tik(now-last,MODE==='fly'&&!PAUSED&&!GATE.on&&!document.hidden);gateTick(now-last);last=now;
   if(camTween){const k=Math.min(1,(now-camTween.st)/camTween.ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.position.lerpVectors(camTween.p0,camTween.p1,e);controls.target.lerpVectors(camTween.t0,camTween.t1,e);if(k>=1)camTween=null;}

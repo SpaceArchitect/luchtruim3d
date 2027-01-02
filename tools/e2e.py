@@ -65,7 +65,7 @@ class App:
     def __init__(s, pg, form, ctx):
         s.pg, s.form, s.ctx, s.errs = pg, form, ctx, []
         s.touch = form != 'desk'
-        pg.on('pageerror', lambda e: re.search(r'/[0-9a-f]{8}-[0-9a-f-]{27} due to access control checks', str(e)) or s.errs.append('PAGEERR ' + str(e)[:200]))  # 2 jan: WebKit meldt een eigen blob-adres als de test wegnavigeert terwijl een kaartblad nog wordt uitgepakt; de app merkt er niets van
+        pg.on('pageerror', lambda e: re.search(r'/([0-9a-f]{8}-[0-9a-f-]{27}|data/(percelen|straten)/[^/ ]+) due to access control checks', str(e)) or s.errs.append('PAGEERR ' + str(e)[:200]))  # 2 jan: WebKit meldt een eigen blob-adres als de test wegnavigeert terwijl een kaartblad nog wordt uitgepakt; of nog binnenkomt (eigen server, dus nooit een echte weigering); de app merkt er niets van
         pg.on('console', lambda m: s.errs.append('CONSOLE ' + m.text[:200]) if m.type == 'error' else None)
     async def ev(s, js, arg=None): return await s.pg.evaluate(js, arg)
     async def v(s, expr): return await s.pg.evaluate('()=>{const v=window.__vfr;return ' + expr + '}')
@@ -4099,8 +4099,9 @@ async def d_loading(a):  # 28 nov (Christian): één laadscherm per nieuwe missi
     # klasse: telefoon die tussen 16 en 33 ms wisselt (30–60 fps) is vloeiend → scherm moet dicht; een hapering van 2,9 s houdt het open
     await a.pg.wait_for_function('()=>{const v=window.__vfr;return [v.PERC,v.STRA].every(b=>!b||b.klaar())}', timeout=60000)  # 2 jan: het laadscherm wacht ook op percelen en straten (hooguit 6 s); hier gaat het om de beeldtijd
     r = await a.ev("""()=>{const v=window.__vfr,G=v.GATE;const best=G.best;v.gateShow('test',0);G.best=16;const seq=[];for(let k=0;k<20&&G.on;k++){v.gateTick(k%2?33:16);seq.push(k)}const jit=!G.on;
-      v.gateShow('test',0);G.best=16;v.gateTick(16);v.gateTick(2900);const stall=G.on;for(let k=0;k<12;k++)v.gateTick(17);const after=!G.on;G.best=best;return {jit,stall,after,n:seq.length}}""")
+      v.gateShow('test',0);G.best=16;v.gateTick(16);v.gateTick(2900);const stall=G.on;for(let k=0;k<12;k++)v.gateTick(17);const after=!G.on;G.best=best;/* 2 jan (testmachines: 20 s laadscherm bij elke start): de eerste beelden zijn nog leeg en dus snel; daarna is elk beeld zwaarder. Oordeel dus over de beelden nadat alles er is */v.gateShow('test',0);G.vol=false;G.best=16;let traag=0;for(;traag<20&&G.on;traag++)v.gateTick(150);G.best=best;return {jit,stall,after,traag,n:seq.length}}""")
     ok(r['jit'], f'laadscherm blijft hangen bij wisselend 16/33 ms (30–60 fps): {r}')
+    ok(r['traag'] < 12, f'trage machine (elk beeld 150 ms, de eerste lege beelden sneller): laadscherm blijft tot de grens van 20 s staan: {r}')
     ok(r['stall'] and r['after'], f'hapering van 2,9 s niet achter het laadscherm, of daarna niet dicht: {r}')
 
 async def d_ctr_hours(a):  # heel NL 28 nov: CTR-openingstijden uit de AIP-tekst (AD 2.17, ENR 2.2; wintertijd UTC+1). Was: buiten de oude regio altijd actief
@@ -6073,6 +6074,18 @@ async def d_nooit_zwart(a):  # #233 (Christian 2 jan: bij Middelharnis was de gr
         finally: await p.close()
     ok(not uit, f'zwarte grond bij Middelharnis: {uit}')
 EXTRA_DET.append(('grond nooit zwart, en zuinig met geheugen (#233, #234)', d_nooit_zwart))
+
+async def d_kaart_kwijt(a):  # #233 (Christian 2 jan, Epe en Kampen: zwarte percelen en de magenta missiekegel verdwijnt af en toe). Klasse: iets op de grafische kaart raakt leeg. (1) de telefoon neemt de grafische kaart even af (geheugen, lang op de achtergrond): bos, bodem, percelen en straten moeten daarna terugkomen; (2) de kegel hangt van een plaatje van de browser af.
+    p = await a.ctx.new_page(); fout = []; p.on('pageerror', lambda e: fout.append(str(e)[:160]))
+    try:
+        await p.goto(a.pg.url.split('#')[0] + '&vlieg=5.9,52.35,12,5'); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on&&window.__vfr.MODE==="fly"', timeout=90000)
+        r = await p.evaluate("""async()=>{const v=window.__vfr,gl=v.renderer.getContext(),x=gl.getExtension('WEBGL_lose_context');if(!x)return null;const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight>>1,rust=async()=>{for(let i=0;i<200&&!(i>12&&[v.PERC,v.STRA].every(b=>b.klaar()&&b.PC.slot.every(s=>s)));i++)await new Promise(q=>requestAnimationFrame(q));for(let i=0;i<8;i++)await new Promise(q=>requestAnimationFrame(q))},lees=()=>{v.PERC.tick(true,1);v.STRA.tick(true,1);const b=new Uint8Array(W*H*4);v.renderer.render(v.scene,v.camera);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b};
+          v.SIM_HOLD=true;v.PAUSED=true;await rust();const A=lees();await new Promise(q=>{v.renderer.domElement.addEventListener('webglcontextrestored',()=>setTimeout(q,50),{once:true});x.loseContext();setTimeout(()=>x.restoreContext(),300);setTimeout(q,5000)});await rust();const B=lees();let n=0;for(let i=0;i<A.length;i+=4)if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>45)n++;return {anders:+(400*n/A.length).toFixed(1),slot:v.PERC.PC.slot.filter(s=>s).length}}""")
+        ok(r is None or r['anders'] < 4 and r['slot'] == 9 and not fout, f'na verlies van de grafische kaart is het landschap anders (procent van het beeld): {r} {fout[:1]}')
+    finally: await p.close()
+    await a.fly('glider'); k = await a.ev("""()=>{const uit=[];window.__vfr.scene.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.map&&m.map.isCanvasTexture)uit.push(o.type+' '+(m.color?m.color.getHexString():''))});return uit}""")
+    ok(not k, f'hangt van een plaatje van de browser af, dat op een telefoon leeg kan raken: {k[:4]}')
+EXTRA_DET.append(('landschap en kegel overleven verlies van de grafische kaart (#233)', d_kaart_kwijt))
 
 async def d_bladen_opnieuw(a):  # claude_chris 2 jan: een tegel die door het net mislukte, bleef voorgoed weg. Klassen, voor percelen en straten: (1) netfout of 5xx wordt niet opnieuw geprobeerd; (2) ook niet als de lijst zelf mislukte; (3) meteen elk beeld opnieuw (stormloop); (4) een blad dat echt niet bestaat (404) blijft maar gevraagd worden; (5) het laadscherm wacht er eeuwig op; (6) bladen van een oude plek blijven in het geheugen.
     r = await a.ev("""async()=>{const v=window.__vfr,B=await import('app/bladen'),G0=await import('app/geo'),V0=()=>({value:new v.THREE.Vector4()}),echt=window.fetch,uit={},raf=window.requestAnimationFrame,tik=r=>{const c=new MessageChannel();c.port1.onmessage=()=>setTimeout(r,2);c.port2.postMessage(0)};let stil=null;window.requestAnimationFrame=f=>{stil=f;return 0};/* de app tekent even niet: anders wacht elke stap op een heel beeld en duurt dit minuten */for(const [nm,stuk] of [['net',()=>Promise.reject(new TypeError('x'))],['server',()=>Promise.resolve(new Response('',{status:503}))],['lijst','lijst'],['404',()=>Promise.resolve(new Response('',{status:404}))]]){let n=0,heel=false,getekend=0;
