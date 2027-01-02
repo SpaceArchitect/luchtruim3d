@@ -73,7 +73,7 @@
   "d_startrichting": {"vinger": "ef1c2a7f4edc", "gewijzigd": ["2027-01-01: keuze gelijk (neus naar het doel); het beeld meet nu tegen de grondkoers, akkoord Christian 30 dec (#207)"]},
   "d_startrichting_ballon": {"vinger": "cfd73f29848e", "gewijzigd": ["2027-01-01: keuze gelijk (neus naar het doel); het beeld meet nu tegen de grondkoers, akkoord Christian 30 dec (#207)"]},
   "d_tik_kort": {"vinger": "54c1fa09abe9"},
-  "d_tik_regel": {"vinger": "a01d755654ae", "gewijzigd": ["2027-01-01: de keuze blijft gelijk; de test kent de korte woorden 'Verboden bij NOTAM' en 'Nu' (#214)"]},
+  "d_tik_regel": {"vinger": "dfd3277a4d3f", "gewijzigd": ["2027-01-01: de keuze blijft gelijk; de test kent de korte woorden 'Verboden bij NOTAM' en 'Nu' (#214)", "2027-01-02: zelfde keuze; de regel zegt nu 'Alleen verboden bij NOTAM' (Christian 2 jan: duidelijk of je erin mag)"]},
   "d_trees_on_ground": {"vinger": "b4dcd19182f9"},
   "d_trees_steady": {"vinger": "e2401e1cf6fd"},
   "d_windpark_molens": {"vinger": "60c3d50a2d2e"}
