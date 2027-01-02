@@ -112,7 +112,7 @@ we zo op: **hoe dichter bij de gebruiker, hoe strenger.**
 |---|---|
 | Tijdens het werk | draai wat `tools/raakt.py` noemt |
 | Commit op een werkbranch | `--quick` |
-| Publiceren naar `main` | de volledige suite (`e2e.py`, ±40 min), alle 4 schermvormen |
+| Publiceren naar `main` | volledige suite (`e2e.py`), 4 schermvormen, én zelf vliegen: `tools/rondvlucht.py`, 5 min per rit, bladen bekijken |
 | Raakt het sensoren of touch (kantelen, gebaren, draaien)? | test met *realistische* ruis (±5° trillende hand), en Christian test op zijn telefoon vóór of direct na live |
 | Nieuwe AIRAC (elke 28 dagen, donderdag) | `git fetch origin data/lvnl data/eaip` → `python tools/build_airspace.py --check` en `python tools/aip_check.py`, daarna **`python tools/mission_report.py --fly --gen 8`** en `e2e.py -k "uitvliegen|generator"`: elke vaste missie moet nog gehaald worden (de app slaat een onhaalbare missie wel over, maar dan mist er een leerdoel) |
 | Na publicatie, als de pc bereikbaar is | open de live site in Chrome; anders controleer je de Pages-deploy via GitHub |
@@ -188,7 +188,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - `docs/BACKLOG.md`: **de enige backlog**, op prioriteit (P0–P4, open vragen, niet doen). Alles wat nog moet of
   kan, staat hier; nieuwe feedback (chat, app-issues, testers) eerst hier. Klaar = schrappen + regel in LOG.
 - `docs/OPDRACHT-<datum>.md`: een uitgewerkte opdracht van Christian. De nieuwste waar STATUS naar
-  verwijst, is leidend; lees hem als STATUS of een story ernaar verwijst. Nu: `docs/OPDRACHT-4dec.md` (pakket Boyd landen); `docs/OPDRACHT-23nov.md` blijft de koers.
+  verwijst, is leidend; lees hem als STATUS of een story ernaar verwijst. `docs/OPDRACHT-23nov.md` blijft de koers.
 - **Vaste leesstof per sessie (voorstel Boyd 4 dec):** lees bij de start CLAUDE.md, STATUS en van BACKLOG de kop plus P0–P1
   (tot `## P2`). Van LOG alleen het blok "in het kort" en de laatste ±10 regels. Al het andere (rest van BACKLOG, LOG, OPDRACHT,
   KENNIS, archief) zoek je gericht op (grep op #nr of trefwoord) als je werk het raakt. Dat is ±35 kB in plaats van ±86 kB per start.
