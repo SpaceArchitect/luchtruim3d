@@ -256,7 +256,7 @@
   body.looking .banner{display:none}
   body.onlymap #btnMode,body.onlymap #ctrl,body.onlymap #compass,body.onlymap .banner{display:none}
   #flash{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(28,32,36,.8);color:#fff;font-weight:700;font-size:20px;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:4}
-  #info .free{margin:8px 0;padding:7px 9px;border-radius:8px;font-size:13px}/* #111 (9 dec): hier stonden ook .ok/.bad-achtergronden van vóór #81; die overschreven de donkere balk (wit op lichtroze, 1,1:1). Kleuren staan alleen nog bij #info .free.* hierboven */
+  #info .free{margin:8px 0;padding:7px 52px 7px 9px/* ✕ hangt eroverheen zodra je scrolt */;border-radius:8px;font-size:13px;position:sticky;top:0;z-index:1}/* #111 (9 dec): hier stonden ook .ok/.bad-achtergronden van vóór #81; die overschreven de donkere balk (wit op lichtroze, 1,1:1). Kleuren staan alleen nog bij #info .free.* hierboven */
   .note{color:var(--muted);font-size:11.5px;line-height:1.4}
   #info{position:absolute;right:10px;top:70px;width:330px;max-height:calc(100% - 80px);overflow:auto;background:var(--panel);border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.15);padding:12px 14px;font-size:13px;display:none}
   #info .item{border-left:4px solid #999;padding:4px 0 6px 10px;margin:8px 0}
@@ -399,7 +399,7 @@
 "app/notam":"./js/notam.js?v=c49b9c82",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=eb41a51e",
-"app/gebied":"./js/gebied.js?v=2f6d0f34",
+"app/gebied":"./js/gebied.js?v=ec7ef591",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=ef19b9db",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
@@ -425,7 +425,7 @@
 "app/route":"./js/route.js?v=97a07119",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
 "app/meldingen":"./js/meldingen.js?v=6bba458a",
-"app/sonde":"./js/sonde.js?v=72235dda",
+"app/sonde":"./js/sonde.js?v=93464666",
 "app/planner":"./js/planner.js?v=96244237",
 "app/opdracht":"./js/opdracht.js?v=9fe9a3f2",
 "app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=a49b93c2",
