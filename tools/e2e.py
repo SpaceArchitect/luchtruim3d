@@ -2826,6 +2826,25 @@ async def d_sea(a):  # #74 (Christian 5 dec): Noordzee en Waddenzee ontbraken al
     ok(r['wadden'] and r['noordzee'] and r['achter_eilanden'] and r['ver_noordzee'] and r['westerschelde'], f'zee ontbreekt (5 dec: ook achter de eilanden en ver op de Noordzee): {r}')
     ok(not r['amsterdam'] and not r['texel'], f'land als zee getekend: {r}')
 
+async def d_groot_water(a):  # Christian 2 jan (Zeeland, zonder internet): 'Water in Zeeland klopt voor geen hol. Hoezo blijft dit over het water steeds terugkomen?' Oorzaken: groot binnenwater zat alleen in de tegels, en een mislukte tegel werd nooit opnieuw geprobeerd.
+    # Elke watertest hiervoor keek met alle tegels binnen. Klasse: groot water is water in élke toestand: tegels geblokkeerd, tegels binnen, ver uitgezoomd; en land is land. Plus: komt het net terug, dan komen de tegels vanzelf.
+    NAT = {'Oosterschelde': (3.95, 51.60), 'Grevelingenmeer': (3.98, 51.75), 'Haringvliet': (4.25, 51.75), 'Hollands Diep': (4.55, 51.70), 'Volkerak': (4.33, 51.66), 'Krammer': (4.15, 51.66), 'Westerschelde': (3.75, 51.40), 'IJsselmeer': (5.35, 52.85), 'Markermeer': (5.20, 52.55), 'Lauwersmeer': (6.20, 53.35), 'Waddenzee': (5.30, 53.25)}
+    DROOG = {'Zierikzee': (3.92, 51.65), 'Goes': (3.89, 51.50), 'Middelharnis': (4.16, 51.755), 'Tholen': (4.10, 51.57), 'Urk': (5.61, 52.66), 'Lelystad': (5.47, 52.51), 'Beemster': (4.91, 52.55)}
+    dicht = [True]; p = await a.ctx.new_page(); fouten = []; p.on('pageerror', lambda e: fouten.append(str(e)[:120]))
+    async def tegel(route): await (route.abort() if dicht[0] else route.fallback())
+    KIJK = """(P)=>{const v=window.__vfr,T=v.THREE,rc=new T.Raycaster(),uit=[],M=[];const zicht=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true};v.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0x6fa8dc&&zicht(o))M.push(o)});v.scene.updateMatrixWorld();
+      for(const [k,[lo,la]] of Object.entries(P)){const [x,n]=v.proj(lo,la);let raak=0;for(const [dx,dn] of [[0,0],[.4,0],[-.4,0],[0,.4],[0,-.4]]){rc.set(new T.Vector3(x+dx,500,-n-dn),new T.Vector3(0,-1,0));if(rc.intersectObjects(M,false).length)raak++}uit.push([k,raak])}return Object.fromEntries(uit)}"""
+    async def kijk(stand):
+        r = await p.evaluate(KIJK, {**NAT, **DROOG}); mis = [k for k in NAT if r[k] < 3]; nat = [k for k in DROOG if r[k] > 2]; ok(not mis and not nat, f'{stand}: groot water ontbreekt: {mis}; land onder water: {nat}')
+    try:
+        await p.route('**/data/osm-nl/**', tegel); await p.goto(a.pg.url.split('#')[0] + '&x=water'); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000); await p.evaluate("()=>document.querySelector('#modal [data-ac=map]').click()"); await p.wait_for_timeout(800)
+        naar = "([lo,la,h])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x,h,-n+h*.2);v.controls.update();v.tileTick()}"
+        await p.evaluate(naar, [3.95, 51.62, 110]); await p.wait_for_timeout(700); await kijk('zonder tegels')
+        dicht[0] = False; await p.wait_for_function("()=>{const v=window.__vfr;v.tileTick();return v.TILE_ST['nl-10']&&v.TILE_ST['nl-10'].state==='ready'}", timeout=60000); await kijk('net terug, tegels binnen')  # zonder de kaart te verschuiven
+        ok(not await p.evaluate("()=>window.__vfr.WATER['nl-10'].visible"), 'grove basisoever staat nog aan naast de precieze tegel')
+        await p.evaluate(naar, [5.3, 52.2, 420]); await p.wait_for_timeout(700); await kijk('ver uitgezoomd'); ok(not fouten, f'fout op de pagina: {fouten[:2]}')
+    finally: await p.close()
+
 async def d_relief(a):  # #18/#19 (Christian 7 dec: 'glooiende landschappen'): reliëf uit Copernicus GLO-30 (data/relief.png). Klasse 1: elk grondmateriaal
     # (grond, bos, heide, zand, water, wegen, spoor, landingsbanen, ook in de tegels) volgt het reliëf; een nieuw grondobject zonder terr() faalt hier
     # (anders steekt de heuvel erdoorheen). Klasse 2: de grond van de vliegsim = het reliëf (geen toestel ín een heuvel). Standaard aan, uit in ⚙.
@@ -3151,6 +3170,7 @@ async def d_ver_weg(a):  # Christian 2 jan: 'op 200 km hoef ik geen lierterrein 
     ok(r['terug'] > 0, 'hoger luchtruim komt niet terug als je stijgt'); ok(r['melding'], 'gebied uit de melding is verborgen')
     await a.ev("()=>{window.__vfr.SIM_HOLD=false}"); await a.hit('#btnMode'); await a.frames(4); ok(await a.ev("()=>{const v=window.__vfr;return v.WG.value.x>1e5&&v.LAYERS.filter(f=>/^EH/.test(f.ident)&&f.meshes.some(m=>m.visible)).length>150}"), 'de kaart verbergt ook luchtruim')
 EXTRA_DET.append(('ver weg en ver boven je: geen luchtruim (Christian 2 jan)', d_ver_weg))
+EXTRA_DET.append(('groot water staat er altijd, ook zonder tegels (Christian 2 jan)', d_groot_water))
 
 async def d_class_a(a):  # 5 dec (AIP ENR 1.4: klasse A = alleen IFR): bij Schiphol TMA 1/3 (klasse A) bood de app 'Klaring aanvragen bij Schiphol Approach'
     # aan en de routeplanner vloog er 'met klaring' doorheen. Klasse: elk klasse A-volume (TMA/CTA): geen klaringsknop in de melding, de melding zegt dat VFR er
