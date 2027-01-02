@@ -87,6 +87,8 @@ class App:
         t0 = time.time()
         await s.pg.wait_for_function("()=>{if(!document.getElementById('modal')||window.__klaar)return true;const v=window.__vfr;return !!v&&!(v.GATE&&v.GATE.on)&&(window.__klaar=true)}", timeout=60000)
         if time.time() - t0 > .5: KLAAR.setdefault(s.form, []).append(time.time() - t0)
+        if time.time() - t0 > 8 and not KLAAR.get('traag'):  # 2 jan: op de testmachines stond het laadscherm 17 s open en lokaal niet; zeg één keer waarop het wachtte
+            KLAAR['traag'] = 1; print('TRAAG laadscherm', await s.pg.evaluate("()=>{const v=window.__vfr,G=v&&v.GATE;return G?{ok:G.ok,best:G.best,n:G.n,sinds:G.tv&&performance.now()-G.tv,open:G.offAt-G.t0,perc:v.PERC&&v.PERC.klaar(),stra:v.STRA&&v.STRA.klaar(),tegels:!!(window.GATE_WAIT&&window.GATE_WAIT())}:null}"), flush=True)
         try: await el.wait_for(state='visible', timeout=8000)
         except Exception as x:  # 26 dec (se, vier keer 'Timeout 8000ms' zonder reden): zeg erbij of de pagina vastliep, een fout gaf of het element verborgen hield
             t0 = time.time()
@@ -4099,8 +4101,9 @@ async def d_loading(a):  # 28 nov (Christian): één laadscherm per nieuwe missi
     # klasse: telefoon die tussen 16 en 33 ms wisselt (30–60 fps) is vloeiend → scherm moet dicht; een hapering van 2,9 s houdt het open
     await a.pg.wait_for_function('()=>{const v=window.__vfr;return [v.PERC,v.STRA].every(b=>!b||b.klaar())}', timeout=60000)  # 2 jan: het laadscherm wacht ook op percelen en straten (hooguit 6 s); hier gaat het om de beeldtijd
     r = await a.ev("""()=>{const v=window.__vfr,G=v.GATE;const best=G.best;v.gateShow('test',0);G.best=16;const seq=[];for(let k=0;k<20&&G.on;k++){v.gateTick(k%2?33:16);seq.push(k)}const jit=!G.on;
-      v.gateShow('test',0);G.best=16;v.gateTick(16);v.gateTick(2900);const stall=G.on;for(let k=0;k<12;k++)v.gateTick(17);const after=!G.on;G.best=best;/* 2 jan (testmachines: 20 s laadscherm bij elke start): de eerste beelden zijn nog leeg en dus snel; daarna is elk beeld zwaarder. Oordeel dus over de beelden nadat alles er is */v.gateShow('test',0);G.vol=false;G.best=16;let traag=0;for(;traag<20&&G.on;traag++)v.gateTick(150);G.best=best;return {jit,stall,after,traag,n:seq.length}}""")
+      v.gateShow('test',0);G.best=16;v.gateTick(16);v.gateTick(2900);const stall=G.on;for(let k=0;k<12;k++)v.gateTick(17);const after=!G.on;G.best=best;/* 2 jan (testmachines: 20 s laadscherm bij elke start): de eerste beelden zijn nog leeg en dus snel; daarna is elk beeld zwaarder. Oordeel dus over de beelden nadat alles er is */v.gateShow('test',0);G.vol=false;G.best=16;let traag=0;for(;traag<20&&G.on;traag++)v.gateTick(150);v.gateShow('test',0);G.vol=false;let wissel=0;for(;wissel<40&&G.on;wissel++){v.gateTick(wissel%2?16:300);G.tv-=300}/* tekent nooit gelijkmatig */G.best=best;return {jit,stall,after,traag,wissel,n:seq.length}}""")
     ok(r['jit'], f'laadscherm blijft hangen bij wisselend 16/33 ms (30–60 fps): {r}')
+    ok(12 <= r['wissel'] < 20, f'machine die nooit gelijkmatig tekent (16 en 300 ms om en om): laadscherm moet na 3 s dicht, niet pas na 20: {r}')
     ok(r['traag'] < 12, f'trage machine (elk beeld 150 ms, de eerste lege beelden sneller): laadscherm blijft tot de grens van 20 s staan: {r}')
     ok(r['stall'] and r['after'], f'hapering van 2,9 s niet achter het laadscherm, of daarna niet dicht: {r}')
 
