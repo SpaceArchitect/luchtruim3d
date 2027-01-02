@@ -5997,6 +5997,18 @@ async def d_rondgang_lessen(a):  # 2 jan (eerste rondgang, tester lessen). Klass
     q = await a.ev("()=>{const Q=document.getElementById('quiz').getBoundingClientRect(),b=document.getElementById('quizNext').getBoundingClientRect(),w=document.querySelector('.qverdict').getBoundingClientRect();return [w.top>=Q.top-1,w.bottom<=Q.bottom+1,b.bottom<=Math.min(Q.bottom,innerHeight)+1,b.height]}"); ok(all(q[1:3]) and q[3] > 30, f'quiz: uitslag of Volgende buiten beeld: {q}')
 EXTRA_DET.append(('lessen en missies: nooit vast, briefing wacht, nooit vrij over militair (rondgang 2 jan)', d_rondgang_lessen))
 
+async def d_rondgang_planner(a):  # 2 jan (eerste rondgang, tester planner): ballon '±Infinity min', obstakels 'undefined–undefined', en in de stappenbalk ontbrak de stop waar je was. Klassen: nergens in planner, stops of briefing staat Infinity, NaN, undefined of null, met welk toestel ook; de huidige stop staat altijd in beeld in de balk; twee keer dezelfde plek is één punt; in klasse A geen transponderadvies.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    R = [[[4.72, 51.56], [5.12, 51.60], [4.90, 52.85]], [[5.37, 51.45], [4.77, 52.20]], [[5.9, 52.9], [6.6, 52.2], [5.9, 51.5]]]
+    r = await a.ev("""async(R)=>{const v=window.__vfr,uit=[],raf=()=>new Promise(q=>requestAnimationFrame(q)),fout=/Infinity|NaN|undefined|\\bnull\\b/;v.TIMEMODE='wkday';v.applyTime();let stops=0,meest=0;
+      for(const ac of ['motor','glider','balloon','para','ulv','heli'])for(const P of R){v.metKist(ac,()=>{});v.RB.pick=false;v.RB.ac=['para'].includes(ac)?'glider':['ulv','heli'].includes(ac)?'motor':ac;v.RB.alt=1000;v.RB.alts=null;v.RB.pts=P.map(q=>v.proj(...q));v.rbShow();await raf();const K=document.getElementById('rb'),kijk=w=>{const t=K.innerText;if(fout.test(t))uit.push(ac+' '+w+': '+(t.match(/.{0,25}(Infinity|NaN|undefined|null).{0,15}/)||[''])[0]);};kijk('kaart');const n=v.G.S.length;meest=Math.max(meest,n);
+        for(let i=0;i<n;i+=Math.max(1,Math.floor(n/7))){v.gGoto(i);await raf();stops++;kijk('stop '+(i+1));const b=K.querySelector('.gdots'),o=b&&b.querySelector('.gdot.on');if(b&&b.offsetHeight&&n>1){const B=b.getBoundingClientRect(),q=o&&o.getBoundingClientRect();if(!o||q.left<B.left-20||q.right>B.right+20)uit.push(ac+' stop '+(i+1)+' van '+n+' niet in de balk')}}
+        const h=v.rbBriefingHtml();if(fout.test(h.replace(/<style.*?<\\/style>|<svg.*?<\\/svg>|data:[^"]*/gs,'')))uit.push(ac+' briefing: '+(h.match(/.{0,30}(Infinity|NaN|undefined).{0,15}/)||[''])[0]);}
+      v.rbClose();const z=v.LAYERS.find(f=>f.ident==='EHAM1'),t=v.gebiedMeld(z,'Over 2 km',{x:z.lp[0],n:z.lp[1],alt:z.lo+300});if(/data-k="Transponder"/.test(t))uit.push('klasse A: transponderadvies');
+      v.RB.pts=[];v.RB.pick=true;const [x,n]=v.proj(5.9,52.3);v.rbAdd(x,n);v.rbAdd(x,n);if(v.RB.pts.length!==1)uit.push('zelfde plek twee keer: '+v.RB.pts.length+' punten');v.rbClose();return {uit:[...new Set(uit)],stops,meest}}""", R)
+    ok(r['stops'] > 40 and r['meest'] >= 7, f"te weinig stops om iets te bewijzen: {r['stops']}, hooguit {r['meest']}"); ok(not r['uit'], f"planner ({len(r['uit'])}x): {r['uit'][:8]}")
+EXTRA_DET.append(('planner: geen Infinity of undefined, huidige stop in de balk (rondgang 2 jan)', d_rondgang_planner))
+
 async def d_diepte_lin(a):  # #198 (c): proef ?diepte=lin, zonder logaritmische diepte (die laat de telefoon verborgen pixels toch uitrekenen). Klasse: iets verdwijnt achter de grond of knippert omdat de diepte te grof is. Zelfde uitzicht, laag en hoog, en hooguit 0,5% van de pixels anders.
     import base64
     async def beelden(q):

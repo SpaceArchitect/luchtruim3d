@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #230**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #231**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -40,6 +40,7 @@
 
 ## P2 — daarna
 ### Epic — UI: less is more
+- **#230** · 3 SP · **Rest van de rondgang van 2 jan** — planner: punten verplaatsen, tussenvoegen en wissen na 'Klaar'; 'vlieg deze route' vindbaar; bij een aankomstroute eerder dalen als de aanvlieging in klasse A ligt; lange routenaam kapt de tijd af; radio: vertrek en bestemming logischer (Volkel: 'from Eindhoven to Hilversum'). Kaart: ver uitgezoomd en gekanteld houdt de wereld op; ✕ over de sondetekst. Lessen: slot aantikken zegt niets. Nog niet getest: PDF, verslepen, les wissen. Vangnet: volgende rondgang. (testers 2 jan)
 - **#200** · 3 SP · **UX-rondes 30 dec: rest** — kleinste iPhone: route-uitslag toont geen aantal gevaren en klaringen, 'Vliegen' is alleen een icoon. Liggend: CTR-waarschuwing van de route buiten beeld, uitgeklapte sonde 78% van de hoogte. Tikvenster tijdens het vliegen is liggend juist te laag (108 px). Knop in de regel vooruit is 26 px en zegt niet 'Vraag klaring'. Sondepin dekt een label af. Vangnet: d_ux_30dec, d_kleur_vast. (UX-rondes 30 dec)
 - **#169** · 1 SP · **Routeplanner: rest van de UX-ronde** — open: ✕ gooit je route weg (wel terug via 'Vorige route'). Vangnet: d_route_in_beeld, d_omweg_neem, d_omweg_hoogte. (spelers 24 dec)
 - **#174** · 1 SP · **VFR-routes: echte knikken in de lijn** — 48 routes van 9 velden gebouwd; de app tekent tussen meldpunten een rechte lijn, in het echt volg je spoor, weg of kanaal. Eerst kijken of dat voor een leerling uitmaakt. (Christian 26 dec)
