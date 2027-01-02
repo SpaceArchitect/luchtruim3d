@@ -5161,7 +5161,7 @@ async def d_cam_above_ground(a):  # #150 (Christian 21 dec, A55): kijkhoek laag 
     # Klasse: waar en hoe laag je ook kijkt (kaart: gekanteld tot de horizon, elke afstand; vliegen: laag boven heuvels), de camera zit boven het maaiveld, ook vlak om zich heen.
     await a.hit('#modal [data-ac=map]'); await a.frames(3); bad = []
     js = "()=>{const v=window.__vfr,p=v.camera.position;let g=0;for(const [a,b] of [[0,0],[.4,0],[-.4,0],[0,.4],[0,-.4]])g=Math.max(g,v.terrY(p.x+a,-p.z+b));return [p.y,g]}"
-    for nm, lo, la in (('Eindhoven', 5.42, 51.45), ('Vaals', 6.00, 50.77), ('Posbank', 6.02, 52.03), ('Holterberg', 6.42, 52.29), ('Schiphol', 4.76, 52.31)):
+    for nm, lo, la in (('Eindhoven', 5.42, 51.45), ('Vaals', 6.00, 50.77), ('Vaalserberg', 6.02, 50.755), ('Gulpen', 5.89, 50.81), ('Posbank', 6.02, 52.03), ('Holterberg', 6.42, 52.29), ('Schiphol', 4.76, 52.31)):
         for dist in (3.2, 8, 25):
             for az in (0, 2.1, 4.2):
                 await a.ev("([lo,la,d,az])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);v.controls.target.set(x,0,-n);v.camera.position.set(x+Math.sin(az)*d,.01,-n+Math.cos(az)*d)}", [lo, la, dist, az]); await a.frames(3)

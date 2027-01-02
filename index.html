@@ -678,7 +678,8 @@ function terrM(x,n){return RELIEF?terrM0(x,n):0;}
 const terrY=(x,n)=>terrM(x,n)/1000*EXAG;
 /* #150 (Christian 21 dec: kijkhoek dicht bij de grond = half scherm effen groen): de ondergrens van de camera was de oude platte grond (y=0). Sinds het reliëf (#124) ligt de grond bij
    Eindhoven op y≈0,2 (hoogteschaal), dus de camera zakte eronder en keek door de onderkant. Nu: overal boven het hoogste punt van het maaiveld vlakbij, iets meer dan het near-vlak (0,5 km) ver kijkt. */
-function camFloor(m){const p=camera.position;let y=0;for(const [a,b] of [[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]])y=Math.max(y,terrY(p.x+a,-p.z+b));if(p.y<y+m){p.y=y+m;return true;}return false;}
+/* 2 jan: in Zuid-Limburg is het raster nu 90 m; vier punten op 600 m misten een helling op 400 m. Nu twee ringen van acht */const CAMV=[[0,0],...[.3,.6].flatMap(r=>[0,1,2,3,4,5,6,7].map(k=>[r*Math.sin(k*Math.PI/4),r*Math.cos(k*Math.PI/4)]))];
+function camFloor(m){const p=camera.position;let y=0;for(const [a,b] of CAMV)y=Math.max(y,terrY(p.x+a,-p.z+b));if(p.y<y+m){p.y=y+m;return true;}return false;}
 const onGround=()=>PLANE.alt<=terrM(PLANE.x,PLANE.n)*3.281+1;
 
 const grid=new THREE.GridHelper(600,60,0xcfd5cc,0xdbe0d6);grid.visible=false;grid.position.y=-0.05;grid.renderOrder=-1;grid.material.depthWrite=false;scene.add(grid);
