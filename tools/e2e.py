@@ -87,6 +87,8 @@ class App:
         t0 = time.time()
         await s.pg.wait_for_function("()=>{if(!document.getElementById('modal')||window.__klaar)return true;const v=window.__vfr;return !!v&&!(v.GATE&&v.GATE.on)&&(window.__klaar=true)}", timeout=60000)
         if time.time() - t0 > .5: KLAAR.setdefault(s.form, []).append(time.time() - t0)
+        if time.time() - t0 > 8 and not KLAAR.get('traag'):  # 2 jan: op de testmachines stond het laadscherm 17 s open en lokaal niet; zeg één keer waarop het wachtte
+            KLAAR['traag'] = 1; print('TRAAG laadscherm', await s.pg.evaluate("()=>{const v=window.__vfr,G=v&&v.GATE;return G?{ok:G.ok,best:G.best,n:G.n,sinds:G.tv&&performance.now()-G.tv,open:G.offAt-G.t0,perc:v.PERC&&v.PERC.klaar(),stra:v.STRA&&v.STRA.klaar(),tegels:!!(window.GATE_WAIT&&window.GATE_WAIT())}:null}"), flush=True)
         try: await el.wait_for(state='visible', timeout=8000)
         except Exception as x:  # 26 dec (se, vier keer 'Timeout 8000ms' zonder reden): zeg erbij of de pagina vastliep, een fout gaf of het element verborgen hield
             t0 = time.time()
