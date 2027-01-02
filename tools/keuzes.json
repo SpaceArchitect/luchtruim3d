@@ -62,7 +62,7 @@
   "d_notam_overal_rood": {"vinger": "8d6ff7d4b08f"},
   "d_notam_rood": {"vinger": "fab4790692d8"},
   "d_notam_status": {"vinger": "efa53d9663bc"},
-  "d_obstakel_kleur": {"vinger": "6a56d5fc296e"},
+  "d_obstakel_kleur": {"vinger": "9aeb13f9c3f5", "gewijzigd": ["2027-01-02: zelfde keuze: obstakel is overal oranje; in de melding is dat sinds 2 jan alleen de buitenrand (Christian: één kleur per melding)"]},
   "d_obstakels": {"vinger": "5c33421280f1"},
   "d_one_ground_layer": {"vinger": "5a8204c07a5b"},
   "d_rt_contact": {"vinger": "307d8ef99a49"},
