@@ -1,25 +1,28 @@
 # Overzicht voor Christian
 
-*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 1 jan 2027.*
+*Eén scherm. Elke sessie werkt dit bij aan het eind. Bijgewerkt: 2 jan 2027.*
 
-## Wacht op jou: niets om te testen
-Je testte op 1 jan de pauze, het kantelen na herladen, offline, de camera en de helikopter. Zijn de tests groen, dan gaat het live; je krijgt bericht.
+## Wacht op jou
+- De extra sessie starten (za 2 of zo 3 jan). Plan: offline klaar voor je vlucht van 5 jan, een knop om feedback te noteren, en jouw testlijst (`docs/OPDRACHT-3jan.md`)
 
-## Mag later, geen haast
-- Camera volgt je grondkoers, zonder stippellijn: **goedgekeurd**, komt met PR 328. Helikopter: **acceptabel**, claude_boyd herstelt nog twee bugs
-- **Kleuren**: je ziet ze nog één keer als ze zijn aangepast (één kleur per categorie, effen, zonder arcering)
-- Kassen, kerken, rijtjeshuizen, korte meldingen, beginbeeld en muis: claude_boyd kiest zelf, jij draait het om als het niet bevalt
+## Klaar, gaat live zodra de testronde groen is (PR 337)
+- Rustiger meldingen: oranje staat kort in beeld, rood en blauw zetten stil
+- Luchtruim ver weg of ver boven je verdwijnt; 'Ik vlieg tot' is weg
+- Offline te gebruiken, met het water op de goede plek
+- Tikken kijkt naar je hoogte; het luchtruim waar je in zit staat niet op het lijstje
+- Paraglider: uitleg waarom je een TMZ niet in mag, en je start bij de plek die je koos
+- Lierterrein waarschuwt opnieuw als je tussen de kabels zakt; kniebord in de PDF op volgorde
+- Tempo per toestel, EasyVFR-knop bij de meldingen, minder haperingen, jouw bugs van 30 en 31 dec
 
-## Klaar, nog niet live
-- Alle vaste tijden rekenen in UTC, zoals in de AIP (#202). Je ziet geen verschil: geen tijd verandert vandaag
-- Offline te gebruiken, met alle kaarttegels (#215)
-- Jouw bugs van 30 en 31 dec: zwevende huizen, AIP-link per veld, bruggen in het donker, windpark oranje, groene sonde bij een NOTAM, klaring bij de juiste toren
-- Opgeloste bugs kunnen niet meer stil terugkomen: 33 keuzes van jou zijn vastgelegd
+## Bij claude_boyd
+- Percelen, straten en nieuwe kleuren. Gaat pas live als de zwarte grond bij Middelharnis en het herladen van de pagina weg zijn. Daarna ook offline
 
-## Hierna
-- **AIRAC van 21 januari**: al nagelopen. Alleen de zweefgebieden Hoek van Holland en Valkenburg vervallen
-- AIP-links op de juiste plek (#211), RT-toets af vóór 1 feb (#193), helikoptermissies (#176)
-- Later: delen van België en Duitsland (#191, #192)
+## Hierna, eerst een plaatje voor jou
+- ULV als trike (#229) · landen op Eindhoven, later Schiphol (#235) · joystick en muis voor alle toestellen (#236)
+
+## Ook hierna
+- **AIRAC van 21 januari**: nagelopen, alleen de zweefgebieden Hoek van Holland en Valkenburg vervallen
+- RT-toets af vóór 1 feb (#193) · AIP-links op de juiste plek (#211) · helikoptermissies (#176)
 
 ## Wacht op anderen of op een moment
 - Test met leerlingen bij de workshop · werkblokkade luchtruim3d.nl · verzoek aan Eurocontrol via de CVZ (12 jan) · Aviosim · BrowserStack in februari
