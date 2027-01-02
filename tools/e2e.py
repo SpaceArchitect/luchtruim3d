@@ -151,7 +151,7 @@ class App:
         await s.frames(3)
         ok(await s.v('v.MODE') == 'fly' and await s.v('v.ACTYPE') == ac, f'niet in vliegmodus met {ac}')
     async def place(s, x, n, alt, hdg, paused=False):
-        await s.ev('([x,n,a,h,p])=>{const v=window.__vfr;Object.assign(v.PLANE,{x,n,alt:a,hdg:h,bank:0,pitch:0,vs:0,heat:0});v.NOTICE="";v.PAUSED=p;v.WARNED.clear();v.FAILS.clear();v.CLR.clear();v.REFUSED.clear();v.GOAL=null;v.TASK="";v.hudTick()}', [x, n, alt, hdg, paused])
+        await s.ev('([x,n,a,h,p])=>{const v=window.__vfr;Object.assign(v.PLANE,{x,n,alt:a,hdg:h,bank:0,pitch:0,vs:0,heat:0});v.MELDING="";v.PAUSED=p;v.WARNED.clear();v.FAILS.clear();v.CLR.clear();v.REFUSED.clear();v.GOAL=null;v.TASK="";v.hudTick()}', [x, n, alt, hdg, paused])
 
 async def new_app(p, b, form, url):
     spec = FORMS[form]
@@ -1352,8 +1352,8 @@ async def d_rmz_inside_call(a):  # Christian 14 nov: in RMZ Gilze-Rijen stond 'o
     await rt_rondes(a)
     ok('Opgeroepen' in (await a.v('v.NOTICE') or '') and '132.350' in (await a.v('v.NOTICE') or ''), 'oproep Dutch MIL Info 132.350 niet bevestigd')
     for _ in range(6):  # ENR 5.5-terreinen bij Gilze-Rijen geven elk één melding; die eerst wegklikken
-        await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false;v.hudTick()}'); await a.frames(2)
-        if not await a.v('v.NOTICE'): break
+        await a.ev('()=>{const v=window.__vfr;v.MELDING="";v.PAUSED=false;v.hudTick()}'); await a.frames(2)
+        if not await a.v('v.MELDING'): break
     ok('OPGEROEPEN' in await a.ev('()=>(document.querySelector("#banner .head")||{innerText:""}).innerText'), 'statusregel toont geen OPGEROEPEN: ' + str(await a.v('v.NOTICE'))[:100])
 
 async def d_zoom_desktop(a):  # Christian 14 nov: geen manier om in/uit te zoomen op desktop (Shift+scrollen = horizontaal in Chrome)
@@ -4153,7 +4153,7 @@ async def d_rt_notice(a):  # #48 (4 dec): naderingsmelding bevat precies de 'Wat
             await a.place(e[0], e[1], al, e[2], paused=False)
             n = ''
             for _ in range(300):
-                await a.frames(1); n = await a.v('v.NOTICE') or ''
+                await a.frames(1); n = await a.v('v.MELDING') or ''
                 if n: break
             exp = await a.ev('(id)=>{const v=window.__vfr;return v.rtAdvice(v.LAYERS.find(f=>f.ident===id))}', ident)
             tn, te = await a.ev(strip, n), await a.ev(strip, exp)
@@ -4164,6 +4164,7 @@ async def d_rt_notice(a):  # #48 (4 dec): naderingsmelding bevat precies de 'Wat
         if layer != 'TMZ': ok('7000' not in tn, f'{layer} {ident}: squawk in de melding, maar alleen bij een TMZ: {tn}')
         else: ok('7000' in tn, f'TMZ {ident}: geen squawk 7000: {tn}')
         await a.frames(2)
+        if not await a.v('v.PAUSED'): await a.hit('#banner .lg'); await a.frames(3)  # #222: een TMZ-melding staat kort in beeld; een tik erop zet stil en laat hem rustig lezen
         if await a.visible('#banner .notice details>summary'): await a.hit('#banner .notice details>summary'); await a.frames(2)  # 30 dec: '▾ meer' alleen als het nodig is (meerNodig) · #167: de uitleg staat achter 'Wat doe je?'; openklappen is geen 'verder'
         ok(await a.v('v.PAUSED'), f'{layer} {ident}: tik op Wat doe je? vliegt door')
         r = await a.ev("""()=>{const b=document.getElementById('banner'),r=b.getBoundingClientRect(),c=document.getElementById('ctrl'),cr=c&&getComputedStyle(c).display!=='none'?c.getBoundingClientRect():null;
