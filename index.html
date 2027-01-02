@@ -406,8 +406,8 @@
 "app/vfrroute":"./js/vfrroute.js?v=ef19b9db",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
 "app/iconen":"./js/iconen.js?v=c6947d4a",
-"app/bladen":"./js/bladen.js?v=ef84f729",
-"app/missielijst":"./js/missielijst.js?v=4bbda02c","app/vondst":"./js/vondst.js?v=800d14e1","app/radio":"./js/radio.js?v=43af40be","app/menu":"./js/menu.js?v=2b1eb076","app/hud":"./js/hud.js?v=8660142c","app/gevaren":"./js/gevaren.js?v=20192f82","app/meter":"./js/meter.js?v=70563662","app/doel":"./js/doel.js?v=010c70f2","app/labels":"./js/labels.js?v=decd3537","app/zweefvelden":"./js/zweefvelden.js?v=f7512451","app/obstakelbeeld":"./js/obstakelbeeld.js?v=ecba942c","app/aantikken":"./js/aantikken.js?v=471f170b","app/straten":"./js/straten.js?v=e6699ce5",
+"app/bladen":"./js/bladen.js?v=5aa43978",
+"app/missielijst":"./js/missielijst.js?v=4bbda02c","app/vondst":"./js/vondst.js?v=800d14e1","app/radio":"./js/radio.js?v=43af40be","app/menu":"./js/menu.js?v=2b1eb076","app/hud":"./js/hud.js?v=8660142c","app/gevaren":"./js/gevaren.js?v=20192f82","app/meter":"./js/meter.js?v=70563662","app/doel":"./js/doel.js?v=7c4a3361","app/labels":"./js/labels.js?v=decd3537","app/zweefvelden":"./js/zweefvelden.js?v=f7512451","app/obstakelbeeld":"./js/obstakelbeeld.js?v=ecba942c","app/aantikken":"./js/aantikken.js?v=471f170b","app/straten":"./js/straten.js?v=e6699ce5",
 "app/percelen":"./js/percelen.js?v=d1dfafe9",
 "app/kerken":"./js/kerken.js?v=476575f6",
 "app/vlucht":"./js/vlucht.js?v=da1c859f",
@@ -416,7 +416,7 @@
 "app/zicht":"./js/zicht.js?v=cad3a945",
 "app/toestellen":"./js/toestellen.js?v=a1ca0a0a",
 "app/relief":"./js/relief.js?v=e23a43dd",
-"app/bos":"./js/bos.js?v=6be94a84",
+"app/bos":"./js/bos.js?v=eb53b4bf",
 "app/grond":"./js/grond.js?v=83931f2f",
 "app/stroom":"./js/stroom.js?v=eb955b03",
 "app/herkenning":"./js/herkenning.js?v=cee772c6",
@@ -1545,7 +1545,10 @@ function premeasureLabels(){try{const todo=labels.filter(L=>!L.w&&L.el);for(cons
 function gatePrep(txt,fn){if(!GATE){fn();return;}gateShow(txt,600,false,10);GATE.work=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{try{fn();sombAttach();premeasureLabels();}finally{warmAll(()=>{GATE.work=false;GATE.ok=0;GATE.t0=performance.now();});}}));}
 function gateShow(txt,min=350,soft=true,need=4){if(!GATE)return;const L=document.getElementById('loadScr');GATE.on=true;GATE.ok=0;GATE.need=need;GATE.t0=performance.now();GATE.min=min;document.getElementById('loadTxt').textContent=txt;L.classList.toggle('soft',soft);L.classList.remove('off');}
 function gateTick(raw){if(!GATE)return;if(raw>0)GATE.best=Math.min(GATE.best,Math.max(8,raw));if(!GATE.on)return;GATE.ok=raw<=Math.max(70,GATE.best*1.6+4)?GATE.ok+1:0;/* ≥ 70 ms: een telefoon die tussen 16 en 33 ms wisselt is vloeiend genoeg; alleen echte haperingen houden het scherm vast */const el=performance.now()-GATE.t0;
-  if((GATE.ok>=(GATE.need||4)&&el>=GATE.min&&!GATE.work&&!(typeof GEN_RUN!=='undefined'&&[...GEN_RUN.values()].some(c=>c.fg))&&!(PERC&&el<6000&&!PERC.klaar())&&!(el<6000&&!STRA.klaar())/* #100: de percelen om je heen liggen er al als het laadscherm weggaat */&&!(window.GATE_WAIT&&window.GATE_WAIT()))||(el>20000&&!GATE.work)){GATE.pre=true;premeasureLabels();/* 4 dec (merge heel NL): elke keer, niet alleen de eerste: tegels die onder dit laadscherm klaarkwamen hebben nieuwe labels */GATE.on=false;GATE.offAt=performance.now();document.getElementById('loadScr').classList.add('off');}}
+  /* 2 jan: pas oordelen als alles er is. 'best' kwam van de eerste, nog lege beelden; met percelen en straten erbij haalde geen beeld dat nog en bleef het scherm op een trage machine de volle 20 s staan */
+  const vol=!GATE.work&&!(typeof GEN_RUN!=='undefined'&&[...GEN_RUN.values()].some(c=>c.fg))&&!(PERC&&el<6000&&!PERC.klaar())&&!(el<6000&&!STRA.klaar())/* #100: de percelen om je heen liggen er al als het laadscherm weggaat */&&!(window.GATE_WAIT&&window.GATE_WAIT());
+  if(vol&&!GATE.vol){GATE.best=1e9;GATE.ok=0;}GATE.vol=vol;
+  if((vol&&GATE.ok>=(GATE.need||4)&&el>=GATE.min)||(el>20000&&!GATE.work)){GATE.pre=true;premeasureLabels();/* 4 dec (merge heel NL): elke keer, niet alleen de eerste: tegels die onder dit laadscherm klaarkwamen hebben nieuwe labels */GATE.on=false;GATE.offAt=performance.now();document.getElementById('loadScr').classList.add('off');}}
 let SIM_HOLD=false;/* #69: alleen voor de tests: de test vliegt zelf en is de enige klok, zodat de uitkomst niet van de machinesnelheid afhangt */
 (function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);fpsTick(now,now-last);if(!E2E&&!LAB)SCHERP.tik(now-last,MODE==='fly'&&!PAUSED&&!GATE.on&&!document.hidden);gateTick(now-last);last=now;
   if(camTween){const k=Math.min(1,(now-camTween.st)/camTween.ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.position.lerpVectors(camTween.p0,camTween.p1,e);controls.target.lerpVectors(camTween.t0,camTween.t1,e);if(k>=1)camTween=null;}
