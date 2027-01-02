@@ -3171,6 +3171,7 @@ async def d_ver_weg(a):  # Christian 2 jan: 'op 200 km hoef ik geen lierterrein 
     await a.ev("()=>{window.__vfr.SIM_HOLD=false}"); await a.hit('#btnMode'); await a.frames(4); ok(await a.ev("()=>{const v=window.__vfr;return v.WG.value.x>1e5&&v.LAYERS.filter(f=>/^EH/.test(f.ident)&&f.meshes.some(m=>m.visible)).length>150}"), 'de kaart verbergt ook luchtruim')
 EXTRA_DET.append(('ver weg en ver boven je: geen luchtruim (Christian 2 jan)', d_ver_weg))
 EXTRA_DET.append(('groot water staat er altijd, ook zonder tegels (Christian 2 jan)', d_groot_water))
+EXTRA_DET.append(('tempo past bij elk toestel (Christian 2 jan)', d_tempo_gelijk))
 
 async def d_class_a(a):  # 5 dec (AIP ENR 1.4: klasse A = alleen IFR): bij Schiphol TMA 1/3 (klasse A) bood de app 'Klaring aanvragen bij Schiphol Approach'
     # aan en de routeplanner vloog er 'met klaring' doorheen. Klasse: elk klasse A-volume (TMA/CTA): geen klaringsknop in de melding, de melding zegt dat VFR er
@@ -4221,6 +4222,13 @@ async def d_tempo_per_ac(a):  # #8 + #9 (Christian 28 nov + 2 dec: 'less UI, les
     await a.fly('balloon'); c = await chip(); ok(c == '×20', f'ballon niet onthouden: {c}')
     await a.pg.reload(); await a.wait(1800); await a.frames(2)
     await a.fly('motor'); c = await chip(); ok(c == '×30', f'motor na herladen: {c}, verwacht ×30 (onthouden)')
+
+async def d_tempo_gelijk(a):  # Christian 2 jan: 'versnelling (10x, 30x, 60x) per toestel afstemmen, met name de nieuw toegevoegde toestellen'. Oorzaak: alle nieuwe toestellen kregen hetzelfde vaste tempo, los van hun snelheid. Klasse: elk toestel, ook een volgend: bij de start ongeveer even vlot over het landschap, en op het hoogste tempo nog te besturen.
+    uit = {}
+    for ac in ('glider', 'motor', 'balloon', 'para', 'ulv', 'heli'):
+        await a.ev("(k)=>{localStorage.removeItem('l3d_tempo');window.__vfr.setMode('map')}", ac); await a.ev("(k)=>window.__vfr.setMode('fly',k)", ac); await a.frames(2)
+        uit[ac] = await a.ev("()=>{const v=window.__vfr,t=+document.getElementById('tChip').textContent.replace(/\\D/g,''),k=v.ACTYPE==='balloon'?v.windAt(2000).kt||15:v.AC[v.ACTYPE].kt,n=v.TEMPOS;v.setTempo(99);const m=+document.getElementById('tChip').textContent.replace(/\\D/g,'');return [t,m,Math.round(k*t*1.852/6)/10,Math.round(k*m*1.852/6)/10]}")
+    print('    tempo', uit); ok(all(12 <= q[2] <= 32 for q in uit.values()), f'start te traag of te snel (×, max ×, km/min, km/min op max): {uit}'); ok(all(q[3] <= 95 for q in uit.values()) and all(q[1] == (60 if k in ('balloon', 'para') else 30) for k, q in uit.items()), f'hoogste tempo klopt niet: {uit}')
 
 async def d_quiz(a):  # #29 (Christian 23 nov, OPDRACHT-23nov §E): 'Waar ben ik?'-ronde van 10. Klasse: (1) het goede antwoord = wat de sonde zegt (eigen
     # berekening hier uit featsAt/applies/governing/freeLine, niet uit de quizcode); (2) luchtruim verborgen tijdens de vraag, terug na het antwoord;

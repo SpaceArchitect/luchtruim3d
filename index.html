@@ -1408,9 +1408,10 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
   const off=()=>{keys[k]=false;b.classList.remove('on');};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);});
 // #8/#9 (Christian 28 nov + 2 dec): vaste schaal per toestel (zweef/motor ×1–×30, ballon ×1–×60), geen dynamische begrenzing; standaard ×10 / ballon ×30; laatste keuze per toestel onthouden (localStorage, geen ID)
-const tiMax=(ac=ACTYPE)=>ac==='balloon'?TEMPOS.length-1:TEMPOS.indexOf(30),T_DEF={glider:10,motor:10,balloon:30,para:20,ulv:20,heli:20};
+/* Christian 2 jan: 'versnelling per toestel afstemmen, met name de nieuwe'. Ze kregen alle drie ×20: de helikopter schoot met 56 km per minuut over het land, de paraglider kroop (12). Nu 15 tot 31 km per minuut voor elk toestel, en de trage twee mogen tot ×60 */
+const tiMax=(ac=SCHERM||ACTYPE)=>['balloon','para'].includes(ac)?TEMPOS.length-1:TEMPOS.indexOf(30),T_DEF={glider:10,motor:10,balloon:30,para:30,ulv:10,heli:10};
 function tempoMem(){try{return JSON.parse(localStorage.getItem('l3d_tempo'))||{}}catch(e){return {}}}
-function tempoLoad(){const t=tempoMem()[SCHERM||ACTYPE]||(SCHERM?20:T_DEF[ACTYPE])||10;setTempo(TEMPOS.indexOf(t)<0?TEMPOS.indexOf(T_DEF[ACTYPE]||10):TEMPOS.indexOf(t));}
+function tempoLoad(){const t=tempoMem()[SCHERM||ACTYPE]||T_DEF[SCHERM||ACTYPE]||10;setTempo(TEMPOS.indexOf(t)<0?TEMPOS.indexOf(T_DEF[SCHERM||ACTYPE]||10):TEMPOS.indexOf(t));}
 function setTempo(i){TI=Math.max(0,Math.min(tiMax(),i));$('tempo').max=tiMax();$('tempo').value=TI;$('tempoVal').textContent='×'+TEMPO();$('tChip').textContent='×'+TEMPO();}
 /* Op desktop heet ▶ gewoon Spatie; een afgeronde missie toont 'Volgende missie (spatie)' (Christian 21 nov) */
 /* ?v=kort: geslaagd = sterren, één les, één knop; de rest achter een regel */
