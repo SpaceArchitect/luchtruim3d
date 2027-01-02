@@ -6516,7 +6516,7 @@ async def d_scherm(a):  # #176. Klassen: (1) paraglider, ULV en helikopter vlieg
         ok(s['ac'] == bas and s['kt'] < 30 and s['mis'] == 'pvught' and s['goal'] and not s['ev'] and 'Verboden, ook voor jou' in s['n'] and s['vrij'] and naam in s['tr'] and 'niet verplicht' in s['tr'] and not s['lus'], f'{ac}: {s}')
         kt[ac] = {t: await tmz(t) for t in ('wkday', 'weekend')}
         d = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHTMZD1'),[x,n]=v.proj(5.35,52.05);v.TIMEMODE='wkday';v.applyTime();v.keyCardClose();v.keyCard();const k=document.getElementById('keycard').textContent;v.keyCardClose();return {rij:v.laagDoe({g:null,o:[f]},v.ACTYPE).find(q=>q[1]==='Transponder').join(' '),k}}""")
-        ok('een paraglider heeft er geen: blijf eruit' in d['rij'] and 'looping' not in d['k'] and 'neus' not in d['k'], f'{ac}, uitleg van een ander toestel: {d}')  # testers 30 dec
+        ok('Een paraglider heeft er geen, dus je mag er niet in' in d['rij'] and 'looping' not in d['k'] and 'neus' not in d['k'], f'{ac}, uitleg van een ander toestel: {d}')  # testers 30 dec
         await a.ev("()=>{window.__vfr.TIMEMODE='wkday';window.__vfr.applyTime()}"); await a.shot('scherm_' + ac)
     P = await a.ev('()=>window.__vfr.TMZ_PARA')
     # helikopter (Christian 30 dec): gewone motorregels, dus geen vrijstelling, geen hogere ondergrens en niet aan de UDP gebonden; een ULV ook, maar alleen binnen de UDP (ENR 1.2 §3.1a)
@@ -6800,9 +6800,9 @@ EXTRA_DET.append(('missie mislukt: zelfde gebied als de waarschuwing (#208)', d_
 async def d_para_tmz(a):  # Christian 2 jan: 'bij de paraglider was het niet helemaal duidelijk waarom de missie gefaald was toen ik door een TMZ vloog'. Klasse: elke TMZ die voor een paraglider dicht is zegt vooraf (rood, met stilstand) en bij 'Missie mislukt' de reden: transponder verplicht, een paraglider heeft er geen; en wat je wel kunt.
     await a.ev("()=>{const v=window.__vfr;localStorage.setItem('l3d_missies','[]');v.setMode('fly','para')}"); await a.pg.wait_for_function("()=>{const v=window.__vfr;return v.MODE==='fly'&&!(v.GATE&&v.GATE.on)}", timeout=60000)
     r = await a.ev("""()=>{const v=window.__vfr,uit=[],T=v.LAYERS.filter(f=>f.layer==='TMZ'&&/^EH/.test(f.ident)&&f.active!==false&&v.noGo(f)),kaal=h=>h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ');let n=0;v.SIM_HOLD=true;
-      for(const f of T){const [x,y]=f.lp,al=f.lo+200,m=v.warnText(f,'Over 2 km',{x,n:y,alt:al});if(!/class="d no" data-k="Transponder"/.test(m)||!/een paraglider heeft er geen/.test(kaal(m)))uit.push(f.ident+' vooraf: '+kaal(m).slice(0,120));
+      for(const f of T){const [x,y]=f.lp,al=f.lo+200,m=v.warnText(f,'Over 2 km',{x,n:y,alt:al});if(!/class="d no" data-k="Transponder"/.test(m)||!/verplicht\\. Een paraglider heeft er geen, dus je mag er niet in/.test(kaal(m)))uit.push(f.ident+' vooraf: '+kaal(m).slice(0,120));
         v.newTask();if(!v.GOAL)continue;if(v.applies(v.featsAt(x,y),al).some(g=>g!==f&&(v.noGo(g,v.MISSION)||v.needsClr(g)||v.VFR_BAN(g))))continue;v.FAILS.clear();v.CLR.clear();v.failVrij();Object.assign(v.PLANE,{x,n:y,alt:al});for(const g of v.LAYERS)v.WARNED.add(g.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);for(const o of v.OB)v.WARNED.add('OB'+o.id);v.MELDING='';v.PAUSED=false;v.hudTick();const t=document.getElementById('banner').innerText.replace(/\\s+/g,' ');n++;
-        if(!/mislukt.*transponder verplicht, en een paraglider heeft er geen/.test(t)||!/eronder/.test(t))uit.push(f.ident+' mislukt: '+t.slice(0,160));}
+        if(!/mislukt.*Een transponder is daar verplicht en een paraglider heeft er geen/.test(t)||!/eronder/.test(t))uit.push(f.ident+' mislukt: '+t.slice(0,160));}
       v.SIM_HOLD=false;return {T:T.length,n,uit:uit.slice(0,4)}}""")
     await a.frames(2); await a.shot('para_tmz')
     ok(r['T'] >= 4 and r['n'] >= 2 and not r['uit'], f'paraglider en TMZ: reden ontbreekt: {r}')
