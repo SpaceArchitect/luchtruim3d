@@ -6,8 +6,8 @@ import {AIPINFO} from 'app/aip';
 import {MISSIONS} from 'app/missies';
 import {ntKleur,ntVerboden,ntSched,ntKern} from 'app/notam';
 import {ntRand,ntRaakt} from 'app/notamvorm';
-import {contains,MEM,isMil,CTRL,governing,needsClr,applies,effLo,R_AIP,rNu,VFR_BAN,rmzLive} from 'app/regels';
-import {KORT,vfrLvl,fmtAlt,rtButton,betekenis,rij,blok,GK,overKm,tc,unitS,obBlok} from 'app/gebied';
+import {contains,MEM,isMil,CTRL,governing,needsClr,applies,effLo,VFR_BAN,rmzLive} from 'app/regels';
+import {KORT,vfrLvl,fmtAlt,rtButton,nuDicht,betekenis,rij,blok,GK,overKm,tc,unitS,obBlok} from 'app/gebied';
 import {lijn} from 'app/iconen';
 import {AC,SCHERM,zonderMotor,TEMPOS,WIND,zetWind,windAt,windKt,BAL_TAU,keerRuimte} from 'app/vlucht';
 
@@ -25,7 +25,7 @@ function extraWhere(x,n){const r=app.nearRoad(x,n);let lm=null,ld=1e9;for(const 
 
 const curAlt=()=>app.MODE==='fly'?app.PLANE.alt:app.SLICE;
 const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
-const aheadKl=a=>a.f.layer==='P'||a.f.cls==='A'||R_AIP[a.f.ident]==='h'||rNu(a.f.ident)?'no':a.f.layer==='R'?'op':a.clr||a.call?'cl':a.f.layer==='TMZ'?'ok':'op';
+const aheadKl=a=>nuDicht(a.f)||a.f.cls==='A'?'no':a.f.layer==='R'?'op':a.clr||a.call?'cl':a.f.layer==='TMZ'?'ok':'op';
 /* de ergste rij in een gebiedsmelding bepaalt de rand */const gkKl=h=>['no','cl','op'].find(k=>h.includes(`class="d ${k}" data-k="Klaring"`))||(/class="d no"/.test(h)?'no':/class="d op"/.test(h)?'op':'ok');
 function status(inside,x,n){
   const sub=[];const has=l=>inside.find(f=>f.layer===l);const g=governing(inside);const tags=[];let cls='ok',head;
@@ -85,7 +85,7 @@ function ntMeld(m,pre){const k=ntKern(m),W=k.wat?k.wat[0].toUpperCase()+k.wat.sl
   return `${GK}${app.meldLicht(['NT'+app.esc(m.nr)])}${blok(ntKleur(m),pre,`${app.ntLim(m.lo)} – ${app.ntLim(m.hi)}`,W+'NOTAM '+app.esc(m.nr),rij([ntVerboden(m)?'no':'op','Let op',k.wie?'geldt voor '+k.wie:k.moet||(k.wat?'kijk goed uit':'lees de tekst'),''])+rij(['','Geldt',m.sched?app.esc(m.sched)+' (UTC)':tot,m.sched?' · '+tot:'']))}<div class="vt"><details class="mr${k.wat||k.wie?'':' tekst'}"><summary aria-label="Meer uitleg"></summary><p class="rtadv">${k.wat||k.wie?'':`<q>${app.esc(m.e.slice(0,300))}${m.e.length>300?'…':''}</q><br>`}Opgehaald ${app.aupHm(app.NOTAM.opg)}</p></details></div>`;}
 /* #199 (Christian 30 dec: 'klaring alleen met militaire toestemming, let op nu verboden: dat voelt dubbelop'): in een vliegmelding elk feit één keer. De regels zelf (laagDoe) blijven voor sonde en briefing heel; hier alleen wat er in beeld komt.
    verbod: één regel, met 'Let op' ervoor in plaats van Klaring · knop Klaring of Oproepen: dan volstaat wie je roept · 'niet nodig' vraagt niets van je */
-function ontdubbel(n){const L=n.querySelectorAll(':scope>.lgn');if(L.length!==1)return;const D=[...L[0].querySelectorAll('.d')],K=D.find(e=>e.dataset.k==='Klaring'),let_=D.filter(e=>e.dataset.k==='Let op'),p=n.querySelector('.vt>details.mr:not(.tekst) p'),weg=e=>e.classList.add('weg'),v=K&&K.lastElementChild;if(KORT&&p&&(/^(CTR|TMA|CTA|TMZ|RMZ)$/.test(p.textContent.trim())||/^Toestemming: /.test(p.textContent)&&/Twijfel of toestemming/.test(L[0].textContent)||/^Herdenking · /.test(p.textContent)&&L[0].textContent.includes(p.textContent.slice(13).trim().replace(/ van (\d\d:\d\d) tot /,' $1–'))))weg(p.parentElement);if(!K)return;/* wie toestemming geeft, hoort in dezelfde regel (instructeur 30 dec, ENR 5.2) */
+function ontdubbel(n){const L=n.querySelectorAll(':scope>.lgn');if(L.length!==1)return;const D=[...L[0].querySelectorAll('.d')],K=D.find(e=>e.dataset.k==='Klaring'),let_=D.filter(e=>e.dataset.k==='Let op'),p=n.querySelector('.vt>details.mr:not(.tekst) p'),weg=e=>e.classList.add('weg'),v=K&&K.lastElementChild;if(KORT&&p&&(/^(CTR|TMA|CTA|TMZ|RMZ)$/.test(p.textContent.trim())||/^Toestemming: /.test(p.textContent)&&/Twijfel of toestemming/.test(L[0].textContent)||/^Actief via NOTAM$/i.test(p.textContent.trim())&&/verboden bij NOTAM/.test(L[0].textContent)||/^Herdenking · /.test(p.textContent)&&L[0].textContent.includes(p.textContent.slice(13).trim().replace(/ van (\d\d:\d\d) tot /,' $1–'))))weg(p.parentElement);if(!K)return;/* wie toestemming geeft, hoort in dezelfde regel (instructeur 30 dec, ENR 5.2) */
   if(K.classList.contains('no')){if(let_.some(e=>e.classList.contains('no')&&/verboden/.test(e.textContent)))weg(K);else if(!KORT)K.firstElementChild.textContent='Let op';if(p&&/^altijd verboden/i.test(p.textContent)&&/altijd verboden/i.test(L[0].textContent))weg(p.parentElement);}
   else if(n.querySelector(':scope>.ntrow [data-rt]')&&K.classList.contains('cl')){const m=/ · (.+)$/.exec(v.textContent);if(m){if(!KORT)K.firstElementChild.textContent='Radio';v.textContent=m[1];v.style.fontWeight=700;}}
   else if(K.classList.contains('ok')&&let_.length)weg(K);

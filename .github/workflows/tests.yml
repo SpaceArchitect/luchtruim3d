@@ -57,17 +57,18 @@ jobs:
   suite:
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    name: ${{ matrix.form }} ${{ matrix.shard }}/${{ matrix.form == 'se' && 3 || 5 }}
+    name: ${{ matrix.form }} ${{ matrix.shard }}/${{ matrix.form == 'se' && 3 || 6 }}
     runs-on: ubuntu-latest
     timeout-minutes: 60  # desk 2/3 duurt ±40–45 min; 45 gaf afbrekingen zonder rode test (PR 52/53, 7 dec)
     strategy:
       fail-fast: false
       matrix:
         form: [desk, p7, p7l, se]
-        shard: [1, 2, 3, 4, 5]
-        exclude:  # 26 dec: desk zat op 58 en 60 minuten (afgebroken); se is in 30 minuten klaar. Nu 5 delen, se 3: samen 18 (was 16)
+        shard: [1, 2, 3, 4, 5, 6]
+        exclude:  # 26 dec: desk zat op 58 en 60 minuten (afgebroken); se is in 30 minuten klaar. 2 jan: met 5 delen weer 51 tot 60 minuten, nu 6, se 3: samen 21
           - {form: se, shard: 4}
           - {form: se, shard: 5}
+          - {form: se, shard: 6}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -89,7 +90,7 @@ jobs:
           E2E_SHOTS: ${{ runner.temp }}/shots
         run: |
           WK=""; [ "${{ matrix.form }}" = se ] && WK="--webkit se"
-          K="${{ inputs.k }}"; python -u tools/e2e.py --forms ${{ matrix.form }} --shard ${{ matrix.shard }}/${{ matrix.form == 'se' && 3 || 5 }} --skip-logic $WK ${K:+-k "$K"}
+          K="${{ inputs.k }}"; python -u tools/e2e.py --forms ${{ matrix.form }} --shard ${{ matrix.shard }}/${{ matrix.form == 'se' && 3 || 6 }} --skip-logic $WK ${K:+-k "$K"}
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
