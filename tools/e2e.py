@@ -6069,7 +6069,7 @@ async def d_nooit_zwart(a):  # #233 (Christian 2 jan: bij Middelharnis was de gr
             if h is None:
                 g = await p.evaluate("""async()=>{const v=window.__vfr,L=await import('app/percelen'),b=await L.leesBlad(await (await fetch('data/percelen/34_689.png')).blob()),m=()=>[v.renderer.info.memory.textures,v.renderer.info.programs.length],m0=m();let rij=0;v.PAUSED=false;
                   for(let k=0;k<70;k++){const [x,n]=v.proj(4.2+.03*k,51.7+.018*k);Object.assign(v.PLANE,{x,n,alt:1800,hdg:45});v.NOTICE='';await new Promise(q=>requestAnimationFrame(q));rij=Math.max(rij,v.PERC.PC.rij.length,v.STRA.PC.rij.length)}return {blad:b.px.byteLength,rij,tex:m()[0]-m0[0],prog:m()[1]-m0[1]}}""")
-                ok(g['blad'] <= 6e5 and g['rij'] <= 27 and g['tex'] <= 0 and g['prog'] <= 0, f'geheugen: een blad kost {g["blad"]} bytes, wachtrij {g["rij"]}, texturen +{g["tex"]}, programma\'s +{g["prog"]} na een lange vlucht')
+                ok(g['blad'] <= 6e5 and g['rij'] <= 18 and g['tex'] <= 0 and g['prog'] <= 0, f'geheugen: een blad kost {g["blad"]} bytes, wachtrij {g["rij"]}, texturen +{g["tex"]}, programma\'s +{g["prog"]} na een lange vlucht')
         finally: await p.close()
     ok(not uit, f'zwarte grond bij Middelharnis: {uit}')
 EXTRA_DET.append(('grond nooit zwart, en zuinig met geheugen (#233, #234)', d_nooit_zwart))
