@@ -20,14 +20,14 @@ assert {r[0] for r in RITTEN.values()} == {'glider', 'motor', 'balloon', 'para',
 STAND = """()=>{const v=window.__vfr,t=i=>{const e=document.getElementById(i);return e?e.innerText.replace(/\\s+/g,' ').slice(0,170):''};return {p:v.PAUSED,m:t('banner'),l:t('loc'),k:document.getElementById('banner').className}}"""
 
 
-async def rit(p, map_, naam, minuten):
+async def rit(p, map_, naam, minuten, url):
     from PIL import Image
     ac, lo, la, uur, offl, extra = RITTEN[naam]; b = await p.chromium.launch(args=e2e.ARGS, executable_path=os.environ.get('PW_CHROMIUM') or ('/opt/pw-browsers/chromium' if os.path.exists('/opt/pw-browsers/chromium') else None))
     c = await b.new_context(**p.devices['Pixel 7']); await c.add_init_script(KLOK); g = await c.new_page(); fout, beelden, log = [], [], []; g.on('pageerror', lambda e: fout.append(str(e)[:200]))
     dicht = [False]
     async def net(r): await (r.abort() if dicht[0] else r.fallback())
     await c.route('**/data/osm-nl/**', net); dicht[0] = offl  # offline: wat nog niet geladen was, komt niet meer
-    await g.goto(e2e.serve().split('?')[0]); await g.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000); await g.wait_for_timeout(1500)
+    await g.goto(url); await g.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000); await g.wait_for_timeout(1500)
     await g.evaluate("([u])=>{const v=window.__vfr;v.CUSTOM={dow:2,min:u*60,hol:false};v.TIMEMODE='custom';v.applyTime()}", [uur])
     await g.tap('#modal [data-ac=map]'); await g.wait_for_timeout(1500); await g.evaluate("([lo,la])=>{const v=window.__vfr,[x,n]=v.proj(lo,la);Object.assign(v.PROBE,{x,n,user:true,name:'rondvlucht'});v.showProbe()}", [lo, la]); await g.wait_for_timeout(800)
     await g.evaluate("(a)=>window.__vfr.setMode('fly',a)", ac); await g.wait_for_timeout(6000)
@@ -53,6 +53,7 @@ async def rit(p, map_, naam, minuten):
 
 async def main():
     a = argparse.ArgumentParser(); a.add_argument('map'); a.add_argument('rit', nargs='*'); a.add_argument('--min', type=float, default=5); o = a.parse_args(); os.makedirs(o.map, exist_ok=True)
+    url = e2e.serve().split('?')[0]  # één server voor alle ritten; per rit een nieuwe gaf 'Address already in use' bij de tweede (2 jan)
     async with async_playwright() as p:
-        for r in o.rit or RITTEN: await rit(p, o.map, r, o.min)
+        for r in o.rit or RITTEN: await rit(p, o.map, r, o.min, url)
 if __name__ == '__main__': asyncio.run(main())
