@@ -4,7 +4,7 @@
 **Balans (Christian 1 dec):** niet alleen zweefvliegen/vliegmodus; elke sessie ook iets voor de kaart of voor motor/ballon.
 **Vorm:** **Epic** = kopje zonder nummer. **Story** = één regel van hooguit 500 tekens: `- **#nr** · SP · **titel** — wat nog open is. Vangnet: … (bron, datum)`. Geschiedenis en wat al gedaan is horen in `docs/LOG.md`, niet hier. Een story past in één sessie (≤ ±10 SP); groter → opsplitsen.
 **Klaar = schrappen**, niet afvinken: geen "*live …*" of "*klaar …*" voor een story laten staan; wel één regel in LOG. Deels klaar → alleen het open deel laten staan. `python tools/check_backlog.py` bewaakt dit (Action `docs-check`).
-**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #229**).
+**Nummers** zijn vast en worden niet hergebruikt; nieuw punt = volgend vrij nummer (**nu #230**).
 **SP** = schatting in % van de weeklimiet (1 SP = 1%). Nieuwe feedback (chat, app, testers, issues met label `feedback`) komt hier binnen.
 
 ## Vaste thema's (Christian 28 dec: 'schone UI, schone code, tevreden opdrachtgever') — nooit schrappen
@@ -57,6 +57,7 @@
 - **#91** · 3 SP · **PR-strategie en concepten (outreach)** — concepten klaar voor zijn akkoord; overleg zo 13 dec (`docs/PR-STRATEGIE.md`). Niets gaat weg zonder zijn ja. (issue 43)
 
 ## P3 — koers en groter werk
+- **#229** · 4 SP · **Realistischere toestelmodellen** — alle zes, passend bij het nieuwe landschap: betere vormen, kleurvlakken, ramen, draaiende propeller en rotor. Licht blijven: één tekenopdracht per toestel, geen grote bestanden; eigen vormen of een vrije licentie. Eerst één toestel als voorbeeld laten zien. Vangnet: d_ac_models, d_draw_calls. (Christian 2 jan)
 - **#226** · 2 SP · **Installeerbare app** — het besluit 'geen app in de stores' (31 dec) is nu 'later'. Stap 1: installeren vanaf de site zelf (kan met #215); nagaan op Android en iPhone (na lang weg verversen de NOTAMs al meteen). Stap 2, bij vraag: Play Store met dezelfde site. Eerst #225 en een verlopen AIRAC die je niet mist. Vangnet: d_offline, installatietest op de telefoon. (Christian 1 jan)
 - **#107** · 2 SP · **Plan + fps-budget voor herkenbaar NL** — Na #101 meten wat de A55 over heeft; dan kleine stappen met vóór/na: zadeldaken/rijtjes, Waalbrug, torens, kassen/dijken. NL2000 alleen met schriftelijke toestemming; met #16. Vangnet: d_no_new_gpu. (Christian 8 dec)
 - **#19** · 2 SP · **Terrein als geometrie: rest** — open: luchtruim-GND op het maaiveld bij hoge terreinen, hoge randen buiten het raster. Vangnet: d_relief, d_ground_ref.
