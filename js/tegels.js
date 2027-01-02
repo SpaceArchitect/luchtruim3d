@@ -33,7 +33,12 @@ export function maakZee(tekst,mat,bol){const geos=[];for(const l of tekst.split(
  if(geos.length){const m=new THREE.Mesh(geos.length>1?mergeGeometries(geos):geos[0],mat);m.position.y=-.037;m.renderOrder=-.46;m.userData.sea=true;return m;}
  return null;}
 
-export function maakTegels({scene,controls,toestel,vliegt,schaal,TM,PWM,pwGroup,LMK,lmkAdd,addLabel,dubbel,vindbaar,lijsten,klaar}){
+/* 2 jan (Christian: 'Water in Zeeland klopt voor geen hol. Hoezo blijft dit steeds terugkomen?'): Oosterschelde, Grevelingen, Haringvliet, IJsselmeer … zijn geen zee en zaten alleen in de tegels. Zonder tegel (geen net, nog niet binnen,
+   ver weg) was dat land. Nu staat groot binnenwater in de basis (data/water.txt, tools/build_water.py), per kaartvak; het gaat uit zodra de tegel met de precieze oever er staat. geeft {id: mesh} */
+export function maakWater(tekst,mat,bol){const R={},uit={};for(const l of tekst.split('\n')){if(!l||l[0]==='#')continue;const i=l.indexOf('|');(R[l.slice(0,i)]=R[l.slice(0,i)]||[]).push(l.slice(i+1));}
+ for(const id in R){const m=maakZee(R[id].join('\n'),mat,bol);m.userData.sea=false;m.userData.water=id;uit[id]=m;}return uit;}
+
+export function maakTegels({scene,controls,toestel,vliegt,schaal,TM,PWM,pwGroup,LMK,lmkAdd,addLabel,dubbel,vindbaar,lijsten,klaar,WATER}){
 const TILE_ST={},TILE_BR=[];
 function tileMesh(geos,mat,y,order,grp){if(!geos.length)return;const g=mergeGeometries(geos.map(x=>x.index?x.toNonIndexed():x));geos.forEach(x=>x.dispose());const m=new THREE.Mesh(g,mat);m.position.y=y;if(mat===TM.forest)maskAdd(m,true);else if(mat.userData.noTree)maskAdd(m,false);m.position.y=y;m.renderOrder=order;grp.add(m);}
 async function buildTile(id,d){const {TASKF,CITYXY,TOWNXY,BRIDGES,URBAN}=lijsten();/* in plakjes van ±6 ms (telefoon ±4× trager): een tegel bouwen mag zelf geen stotter geven */let tY=performance.now(),busy=0;const Y=async()=>{if(performance.now()-tY>6){const dt=performance.now()-tY;busy+=dt;TILE_ST[id].max=Math.max(TILE_ST[id].max||0,Math.round(dt));await new Promise(r=>setTimeout(r));tY=performance.now();}};const AL=(...a)=>{const L=addLabel(...a);L.tile=id;st.nlab=(st.nlab||0)+1;return L;};const T0=performance.now(),st=TILE_ST[id],grp=new THREE.Group(),lab=[];grp.visible=false;scene.add(grp);
@@ -76,11 +81,14 @@ async function buildTile(id,d){const {TASKF,CITYXY,TOWNXY,BRIDGES,URBAN}=lijsten
   if(rail.length){const S=[],D=[];for(const pts of rail)for(let i=1;i<pts.length;i++){S.push(new THREE.Vector3(pts[i-1][0],.006,-pts[i-1][1]),new THREE.Vector3(pts[i][0],.006,-pts[i][1]));D.push(new THREE.Vector3(pts[i-1][0],.007,-pts[i-1][1]),new THREE.Vector3(pts[i][0],.007,-pts[i][1]));}
     const a=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(S),TM.rail),b=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(D),TM.railW);b.computeLineDistances();a.renderOrder=2;b.renderOrder=3;grp.add(a,b);}
   if(P3.length)pwGroup.add(st.pw3=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P3),PWM.far));if(st.pw3)st.pw3.visible=st.on;if(P1.length)pwGroup.add(st.pw1=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P1),TM.pw1));
-  terrTree(grp);st.group=grp;grp.visible=st.on;st.state='ready';klaar();busy+=performance.now()-tY;st.ms=Math.round(busy);st.wall=Math.round(performance.now()-T0);}
+  terrTree(grp);st.group=grp;grp.visible=st.on;st.state='ready';basisWater();klaar();busy+=performance.now()-tY;st.ms=Math.round(busy);st.wall=Math.round(performance.now()-T0);}
 const wacht=()=>{const c=vliegt()?[toestel().x,toestel().n]:[controls.target.x,-controls.target.z];if(!TILE_AT||Math.hypot(c[0]-TILE_AT[0],c[1]-TILE_AT[1])>=2)tileTick();return TILES.some(t=>TILE_ST[t.id]&&TILE_ST[t.id].state==='loading'&&tileDist(t,c[0],c[1])<30);};
-function tileLoad(t){const st=TILE_ST[t.id]={state:'loading',on:true};fetch(`data/osm-nl/${t.id}.json`).then(r=>r.ok?r.json():null).then(j=>{if(j)buildTile(t.id,j);else st.state='missing';}).catch(()=>{st.state='missing';});return st;}
-let TILE_AT=null;function tileTick(cc){const c=cc||(vliegt()?[toestel().x,toestel().n]:[controls.target.x,-controls.target.z]);if(!cc){if(TILE_AT&&Math.hypot(c[0]-TILE_AT[0],c[1]-TILE_AT[1])<2)return;TILE_AT=c;}/* cc: tegels vooraf laden rond een punt (#61 camerarit) */
+function tileLoad(t){const st=TILE_ST[t.id]={state:'loading',on:true};fetch(`data/osm-nl/${t.id}.json`).then(r=>r.ok?r.json():null).then(j=>{if(j)buildTile(t.id,j);else st.state='missing';}).catch(()=>{st.state='missing';st.weg=performance.now();});return st;}
+/* 2 jan: één mislukte tegel bleef voorgoed weg, ook als het net terugkwam. Nu elke 10 s opnieuw, zolang hij in de buurt is (404 = bestaat niet, dus niet) */
+function weerProberen(){for(const t of TILES){const st=TILE_ST[t.id];if(st&&st.on&&st.weg&&performance.now()-st.weg>1e4)tileLoad(t);}}
+function basisWater(){for(const id in WATER||{}){const s=TILE_ST[id];WATER[id].visible=!(s&&s.on&&s.state==='ready');}}
+let TILE_AT=null;function tileTick(cc){weerProberen();const c=cc||(vliegt()?[toestel().x,toestel().n]:[controls.target.x,-controls.target.z]);if(!cc){if(TILE_AT&&Math.hypot(c[0]-TILE_AT[0],c[1]-TILE_AT[1])<2)return;TILE_AT=c;}/* cc: tegels vooraf laden rond een punt (#61 camerarit) */
   for(const t of TILES){const d=tileDist(t,c[0],c[1]);let st=TILE_ST[t.id];
     if(!st&&d<TILE_R)st=tileLoad(t);
-    if(st){st.on=d<TILE_R+20;if(st.group)st.group.visible=st.on;if(st.pw3)st.pw3.visible=st.on;if(st.pw1)st.pw1.visible=st.on;}}}
+    if(st){st.on=d<TILE_R+20;if(st.group)st.group.visible=st.on;if(st.pw3)st.pw3.visible=st.on;if(st.pw1)st.pw1.visible=st.on;}}basisWater();}
 return {TILE_ST,TILE_BR,tileLoad,tileTick,wacht};}

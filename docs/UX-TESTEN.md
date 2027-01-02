@@ -21,7 +21,7 @@ Bij **elke** wijziging die de gebruiker ziet: eerst twee keer nadenken.
    - knoppen ≥ 44 px, UI ≤ ⅓ van het scherm in de app, disclaimer zichtbaar, één menu tegelijk;
    - bovenbalk past (geen horizontale overloop: `innerWidth` = schermbreedte).
 4. **Galerij van de héle app**, niet alleen het gewijzigde scherm: start, missie klaar, vliegen, ⌂ Home, kaart + sonde, ⚙, rondleiding, quiz, uitdaging van vandaag, toestel wisselen — × 4 vormen, per vorm één overzichtsblad. **Verplicht vóór Christian iets ziet, ook na een kleine wijziging:** `python tools/galerij.py <map>` (±2 min) en bekijk alle bladen. Vlieg daarna 2 minuten met `tools/speel.py` en tik onderweg 3 gebieden aan.
-   **Ook op echte scherpte kijken (Christian 26 en 28 dec).** Ook bij bugs nabootsen en beelden voor Christian: `__vfr.renderer.setPixelRatio(2)`. De testsuite tekent 3D op 0,35× en een overzichtsblad is verkleind: lijndikte zie je zo niet. Bekijk elk geraakt scherm óók los op `deviceScaleFactor` 2, en beantwoord apart: *klopt het?* en *is het mooi?* Kies een haalbare stand.
+   **Ook op echte scherpte kijken (Christian 26 en 28 dec).** Ook bij bugs nabootsen en beelden voor Christian: `__vfr.renderer.setPixelRatio(2)`. De testsuite tekent 3D op 0,35× en een overzichtsblad is verkleind: lijndikte zie je zo niet. Bekijk elk geraakt scherm óók los op `deviceScaleFactor` 2, en beantwoord apart: *klopt het?* en *is het mooi?*
 5. **Testteam (subagents, Sonnet, parallel, elk een vaste rol, zonder code, ontwerp of mijn mening).** Uiterlijk (kleur, tekst, uitlijning): op screenshots. Gebruik (knop, menu, volgorde, uitleg, missie): **ze spelen de app echt**, zie 'Spelen' hieronder. Gevoel (sturen, kantelen, tempo): een mens op een telefoon. Rollen:
    - leerling-vlieger 17 jr, alleen telefoon, ongeduldig, leest weinig;
    - instructeur PPL/zweef, desktop/tablet, let op didactiek en luchtvaarttaal;
@@ -41,6 +41,8 @@ Bij **elke** wijziging die de gebruiker ziet: eerst twee keer nadenken.
 4. Wat ze doen telt zwaarder dan wat ze zeggen: meet uit `log.jsonl`, niet uit het verslag.
 5. Loopt iemand vast, speel het zelf na: ligt het aan de app of aan de speelbank?
 6. Grote verandering: ook een of twee echte mensen.
+
+Vóór live: `docs/RONDGANG.md`.
 
 ## Wat we betaald hebben
 - 6 dec: de eerste previews waren 'schots en scheef' → testers en Christian beoordeelden lelijkheid in plaats van de flow.

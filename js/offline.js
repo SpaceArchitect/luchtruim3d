@@ -11,15 +11,14 @@ let WAS=null;function voet(){const a=mist(),b=AIRAC.oud,k=a+'|'+b;if(k===WAS)ret
 /* navigator.onLine zegt alleen dat er een netwerk is, niet of het werkt: vraag de site zelf ('net' gaat langs de kopie heen) */
 async function peil(){if(NET&&navigator.onLine!==false)return;let ok=false;try{ok=(await fetch('manifest.webmanifest?net='+Date.now(),{cache:'no-store'})).ok;}catch(_){}
   if(ok&&!NET){NET=true;voet();laadLive();}}
-/* #226: een app op het beginscherm (of een tabblad) blijft dagen openstaan. Kom je na 10 minuten of langer terug, dan haalt hij meteen de NOTAMs en het militaire plan; anders keek je tot een uur naar de stand van vóór je weg was.
-   Na 12 uur, of als er intussen een nieuwe AIRAC geldt, laadt de pagina zelf opnieuw: op een iPhone heeft een app op het beginscherm geen knop om te verversen. Alleen op de kaart en als je nergens mee bezig bent, en één keer per AIRAC.
+/* #226: een app op het beginscherm (of een tabblad) blijft dagen openstaan. De NOTAMs verversen zelf bij terugkomst (js/meldingen.js), maar het luchtruim en de app bleven die van de eerste dag, en op een iPhone heeft een app
+   op het beginscherm geen knop om te verversen. Na 12 uur weg, of als er na 10 minuten weg een nieuwe AIRAC geldt, laadt de pagina daarom zelf opnieuw: alleen op de kaart, als je nergens mee bezig bent, en één keer per AIRAC.
    GEZIEN = wanneer deze pagina voor het laatst in beeld was; dat merkt ook een laptop die sliep. */
 let GEZIEN=Date.now();
-async function terug(){if(document.hidden)return;const nu=Date.now(),weg=nu-GEZIEN;GEZIEN=nu;if(weg<6e5)return;voet();if(!NET)return peil();
+async function terug(){if(document.hidden)return;const nu=Date.now(),weg=nu-GEZIEN;GEZIEN=nu;if(weg<6e5||!NET)return;
   let k=null;try{k=sessionStorage.getItem('l3d_vers');}catch(_){}
-  if((weg>=432e5||AIRAC.oud&&k!==AIRAC.nr)&&rustig()){let ok=false;try{ok=(await fetch('manifest.webmanifest?net='+nu,{cache:'no-store'})).ok;}catch(_){}
-    if(ok&&rustig()){if(AIRAC.oud)try{sessionStorage.setItem('l3d_vers',AIRAC.nr);}catch(_){}location.reload();return;}}
-  laadLive();}
+  if(!(weg>=432e5||AIRAC.oud&&k!==AIRAC.nr)||!rustig())return;let ok=false;try{ok=(await fetch('manifest.webmanifest?net='+nu,{cache:'no-store'})).ok;}catch(_){}
+  if(ok&&rustig()){if(AIRAC.oud)try{sessionStorage.setItem('l3d_vers',AIRAC.nr);}catch(_){}location.reload();}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)GEZIEN=Date.now();else terug();});
 addEventListener('offline',()=>{NET=false;voet();});addEventListener('online',peil);setInterval(()=>{if(!document.hidden){terug();peil();}voet();},6e4);voet();if(!NET)setTimeout(voet,3000);
 
