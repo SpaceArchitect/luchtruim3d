@@ -6001,6 +6001,20 @@ async def d_route_buiten_nl(a):  # 2 jan (eerste rondgang, tester kaart): een ro
     ok(not r, f'oordeel over een route buiten Nederland: {r}')
 EXTRA_DET.append(('route buiten Nederland: geen ✓ (rondgang 2 jan)', d_route_buiten_nl))
 
+async def d_terrein_koers(a):  # Christian 2 jan (ULV bij Lopik, 1800 ft): lierterrein Ameide lichtte op terwijl hij er ruim langs vloog; 'je moet op de cilinder afvliegen, of erboven vliegen en dreigen erin te zakken'. Klasse, voor elk terrein (lier, zweef, model, ULV):
+    # op hoogte erop af = melding; ruim erlangs of ervan af = niets; op gelijke hoogte erboven langs = niets, ook recht erboven; dalend zodat je er onderweg onder komt = wel; een beetje dalend maar er ruim overheen = niets.
+    await a.fly('motor')
+    r = await a.ev("""()=>{const v=window.__vfr,uit=[];let laatst='';v.SIM_HOLD=true;v.TI=v.TEMPOS.indexOf(10);const P=v.PLANE;let n=0;
+      const kijk=(h,x,y,hdg,alt,vs=0)=>{v.WARNED.clear();for(const g of v.LAYERS)v.WARNED.add(g.ident);for(const o of v.OB)v.WARNED.add('OB'+o.id);for(const g of v.HG)if(g!==h)v.WARNED.add('HG'+g.ident);v.WARNED.add('BUILT');v.MELDING='';Object.assign(P,{x,n:y,hdg,trk:hdg,alt});v.VFPM=vs;v.PAUSED=false;v.GOAL=null;v.hudTick();laatst=v.MELDING;return new RegExp('data-h="[^"]*'+h.ident).test(laatst)};
+      for(const h of v.HG.filter(h=>v.inNL(h.x,h.n)&&!h.nt&&h.topA>300&&h.topA<4000)){const lier=[h,...h.shared].some(g=>v.inLier(g,0)),top=Math.max(h.topA,...h.shared.map(g=>g.topA)),R=lier?v.hgR(h):h.r+.3,d=R+.6,in_=Math.max(100,top-200),op=top+300;n++;
+        const T=(nm,w,...q)=>{if(kijk(h,...q)!==w)uit.push(h.nm+': '+nm+(w?', geen melding: ':', toch een melding: ')+laatst.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').slice(0,80))},z=Math.min(d-.05,R+.25);
+        T('erop af',true,h.x-d,h.n,90,in_);T('ruim erlangs',false,h.x-Math.sqrt(d*d-z*z),h.n-z,90,in_);T('ervan af',false,h.x+d,h.n,90,in_);T('teruggedraaid',true,h.x+d,h.n,270,in_);T('erin',true,h.x,h.n,90,in_);
+        if(h.topA<1200){v.TI=v.TEMPOS.indexOf(20);T('op tijd bij ×20',true,h.x-R-3,h.n,90,in_);v.TI=v.TEMPOS.indexOf(1);T('te vroeg bij ×1',false,h.x-R-3,h.n,90,in_);v.TI=v.TEMPOS.indexOf(10);}
+        T('op gelijke hoogte eroverheen',false,h.x-d,h.n,90,op);T('recht erboven',false,h.x,h.n,90,op);T('dalend erin',true,h.x-d,h.n,90,op,-1500);T('licht dalend, ruim eroverheen',false,h.x-d,h.n,90,top+480,-30);T('dalend ernaast',false,h.x-Math.sqrt(d*d-z*z),h.n-z,90,op,-1500);}
+      v.SIM_HOLD=false;return {n,fout:uit.length,uit:uit.slice(0,6)}}""")
+    ok(r['n'] > 60 and not r['fout'], f'terreinmelding: {r}')
+EXTRA_DET.append(('terrein: alleen als je erin dreigt te vliegen (Christian 2 jan)', d_terrein_koers))
+
 async def d_lier_dalen(a):  # 2 jan (rondvlucht, ballon boven Wijchen): gewaarschuwd op 650 ft ('tot 500 ft, je zit erboven'), gezakt naar 150 ft: de tekst bleef staan en er kwam niets meer. Klasse: elk lierterrein waarschuwt opnieuw, rood en met stilstand, zodra je tussen de kabels zakt; één keer, niet steeds.
     await a.fly('motor')
     uit = await a.ev("""async()=>{const v=window.__vfr,raf=()=>new Promise(q=>requestAnimationFrame(q)),uit=[];v.SIM_HOLD=true;v.newFree&&v.newFree();const H=v.HG.filter(h=>v.inLier(h,0)&&/Wijchen|Terlet|Malden/.test(h.nm));
