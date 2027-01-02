@@ -76,6 +76,7 @@ function qzAnswer(k){if(!QZ||QZ.answered)return;const q=QZ.qs[QZ.i],pick=q.opts[
   setRelax(QZ.relax0);if(!QZ.relax0)$('relaxChip').style.display='none';const col=featsAt(q.x,q.n).filter(f=>f.layer!=='LFA'),fl=freeLine(col,q.x,q.n,[]);
   $('quizWhy').innerHTML=`${good?'<b class="qverdict">✓ Goed.</b>':'<b class="qverdict">✗ Niet goed.</b> Het juiste antwoord: <b>'+q.good+'</b>.'} <span class="free ${fl.cls}">Sonde ${q.place}: ${fl.txt}</span><small>Vereenvoudigd; de AIP is leidend.</small>`;
   $('quizNext').hidden=false;$('quizNext').textContent=QZ.i===QZ.qs.length-1?'Uitslag ▶':'Volgende ▶';
+  {const Q=$('quiz');if(Q.scrollHeight>Q.clientHeight+2)Q.scrollTop=Q.scrollHeight;}/* 2 jan (rondgang): op een kleine iPhone stonden uitslag en Volgende buiten beeld */
   {const w=$('quizWhy').querySelector('.free').getBoundingClientRect(),n=$('quizNext').getBoundingClientRect(),over=w.bottom-n.top;if(over>0&&w.right>n.left)$('quiz').scrollTop+=over+2;}/* 25 dec: bij een lange vraag schoof de plakkende knop over de uitleg */}
 function qzNext(){if(!QZ)return;if(!QZ.answered)return;QZ.i++;if(QZ.i<QZ.qs.length){qzShow();return;}if(QZ.les){app.lesEnd();return;}
   let m={};try{m=JSON.parse(localStorage.getItem('l3d_quiz'))||{};}catch(_){}m.best=Math.max(m.best||0,QZ.score);m.rounds=(m.rounds||0)+1;const up=QZ.score>=QZ_PASS&&QZ.lvl<3;m.lvl=up?QZ.lvl+1:QZ.lvl;try{localStorage.setItem('l3d_quiz',JSON.stringify(m));}catch(_){}

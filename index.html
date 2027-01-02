@@ -399,7 +399,7 @@
 "app/notam":"./js/notam.js?v=c49b9c82",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=eb41a51e",
-"app/gebied":"./js/gebied.js?v=9a0c3ee9",
+"app/gebied":"./js/gebied.js?v=2f6d0f34",
 "app/gebaren":"./js/gebaren.js?v=cb7894a1",
 "app/vfrroute":"./js/vfrroute.js?v=ef19b9db",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
@@ -416,16 +416,16 @@
 "app/herkenning":"./js/herkenning.js?v=cee772c6",
 "app/tegels":"./js/tegels.js?v=d5963c16",
 "app/rondleiding":"./js/rondleiding.js?v=6cab4670",
-"app/quiz":"./js/quiz.js?v=02e0542c",
+"app/quiz":"./js/quiz.js?v=a4ef1e73",
 "app/feedback":"./js/feedback.js?v=907ea750",
  "app/leslink":"./js/leslink.js?v=734866a0",
 "app/pdf":"./js/pdf.js?v=7b3de133",
 "app/aiplink":"./js/aiplink.js?v=4ab82f3a",
 "app/doorsnede":"./js/doorsnede.js?v=ec10e48f",
-"app/route":"./js/route.js?v=6b3f4877",
+"app/route":"./js/route.js?v=5552f1b9",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
 "app/meldingen":"./js/meldingen.js?v=6bba458a",
-"app/sonde":"./js/sonde.js?v=787dfa70",
+"app/sonde":"./js/sonde.js?v=72235dda",
 "app/planner":"./js/planner.js?v=96244237",
 "app/opdracht":"./js/opdracht.js?v=9fe9a3f2",
 "app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=a49b93c2",
@@ -1771,7 +1771,7 @@ function setMode(m,ac){
     if(ac!=='init')showProbe();}
   hudTick();
 }
-$('btnMode').onclick=()=>{if(MODE==='fly')setMode('map');else if(EV_HOLD===ACTYPE&&!PROBE.user)gatePrep('Eerste vlucht klaarzetten…',()=>evStart(ACTYPE));else if(CHOSEN){PAUSED=false;setMode('fly');}else openChooser();};
+$('btnMode').onclick=()=>{if(MODE==='fly')setMode('map');else if(EV_HOLD===ACTYPE&&!PROBE.user)gatePrep('Eerste vlucht klaarzetten…',()=>evStart(ACTYPE));else if(CHOSEN){PAUSED=!!NOTICE;/* 2 jan (rondgang): na Kaart en terug vloog hij al, terwijl de briefing of 'Missie mislukt' er nog stond */setMode('fly');}else openChooser();};
 $('btnAc')&&($('btnAc').onclick=openChooser);
 $('loc').addEventListener('click',e=>{if(e.target.closest('.acsw')){e.stopPropagation();PAUSED=true;openChooser();}});
 $('loc').addEventListener('click',e=>{if(!RELAX&&e.target.closest('.udpx')){e.stopPropagation();const u=udpNow(localTime());NOTICE=`🌙 <b>Buiten de UDP</b> (uniforme daglichtperiode, AIP GEN 2.7): vandaag ${hm(u.from)}–${hm(u.to)}. ${ACTYPE==='balloon'?UDP_SUB.balloon:'Zweefvliegtuigen, MLA en MLH vliegen alleen VFR binnen de UDP (ENR 1.2)'}. Kies met de klok bovenin een tijd overdag.`;PAUSED=true;hudTick();}});/* #81 (leerling 6 dec: 'buiten UDP snap ik niet') */// Fleur 14 nov: toestel wisselen was onvindbaar → tik op het toesteltje
@@ -1813,18 +1813,21 @@ document.querySelectorAll('#mlDlg [data-mlac]').forEach(b=>b.onclick=()=>{ML_AC=
 $('mlRows').onclick=e=>{const s0=e.target.closest('[data-start]');if(s0){$('mlDlg').hidden=true;if(s0.dataset.start==='tour'){leaveWelcome();tourStart();}else{CHOICE='ev';document.querySelector(`#modal .acrow [data-ac=${ML_AC}]`).click();}return;}const b=e.target.closest('[data-mid]');if(!b||b.getAttribute('aria-disabled')==='true')return;
   PLAY_REQ={ac:ML_AC,id:b.dataset.mid};$('mlDlg').hidden=true;CHOICE='mis';PROBE.user=false;document.querySelector(`#modal .acrow [data-ac=${ML_AC}]`).click();};
 addEventListener('keydown',e=>{if($('mlDlg').hidden)return;e.stopPropagation();/* geen sneltoetsen (spatie = ▶) achter het venster; Enter/spatie op een knop werkt gewoon */if(e.key==='Escape')mlClose();},true);
-function openChooser(k){CHOICE=k==='ev'?'ev':'mis';oneMenu('modal');tilesProgress();$('modal').classList.add('acOnly');{const t=[...document.querySelectorAll('#modal .card b')].find(b=>/^(Vliegen|Eerste vlucht)/.test(b.textContent));if(t)t.textContent=CHOICE==='ev'?'Eerste vlucht: kies je toestel':'Vliegen';}$('modal').style.display='flex';}
-function goHome(){PAUSED=true;if(MODE==='fly')hudTick();tilesProgress();oneMenu('modal');$('modal').classList.remove('acOnly');$('modal').style.display='flex';}
+function kiesKop(){const t=[...document.querySelectorAll('#modal .card b')].find(b=>/^(Vliegen|Eerste vlucht)/.test(b.textContent));if(t)t.textContent=CHOICE==='ev'?'Eerste vlucht: kies je toestel':'Vliegen';}
+function openChooser(k){CHOICE=k==='ev'?'ev':'mis';oneMenu('modal');tilesProgress();$('modal').classList.add('acOnly');kiesKop();$('modal').style.display='flex';}
+/* 2 jan (rondgang): vers geopend → 'Begin hier' → ✕ liet je achter op een kaart zonder één knop: de welkomstkaart verbergt ze. Koos je nog niets, dan terug naar het startscherm */
+function sluitKies(){CHOICE='mis';$('modal').classList.remove('acOnly');kiesKop();if(document.body.classList.contains('welcome')){goHome();return;}$('modal').style.display='none';}
+function goHome(){CHOICE='mis';kiesKop();$('rbWeg').classList.add('hidden');/* 2 jan: de kop bleef 'Eerste vlucht' */PAUSED=true;if(MODE==='fly')hudTick();tilesProgress();oneMenu('modal');$('modal').classList.remove('acOnly');$('modal').style.display='flex';}
 /* #122 (Christian 9 dec: 'Esc is terug naar home'): Esc sluit eerst het bovenste venster of de lade; pas als er niets open is → startscherm (goHome pauzeert).
    Niet in invoervelden; missieoverzicht, routekaart en sneltoetskaart hebben hun eigen Esc (eerder in de keten). */
 function escTop(){const vis=id=>$(id)&&!$(id).classList.contains('hidden');
   for(const id of ['panel','a11y','timePop'])if(vis(id)){$(id).classList.add('hidden');return 'menu';}
   if(vis('xs')){xsClose();return 'xs';}if(typeof RB!=='undefined'&&(RB.pick||RB.open)){rbClose();return 'route';}if(vis('tour')){tourStop();return 'tour';}
   if(QZ){qzStop();return 'quiz';}if(LSM){lmClose();return 'les';}
-  if($('modal').style.display==='flex'){if($('modal').classList.contains('acOnly')){CHOICE='mis';$('modal').style.display='none';$('modal').classList.remove('acOnly');return 'kies';}return 'start';}
+  if($('modal').style.display==='flex'){if($('modal').classList.contains('acOnly')){sluitKies();return 'kies';}return 'start';}
   if($('info').style.display!=='none'&&$('info').offsetParent){$('info').style.display='none';return 'sonde';}
   goHome();return 'home';}
-addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||$('keycard'))return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||document.body.classList.contains('welcome'))return;e.preventDefault();escTop();});
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||$('keycard'))return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||document.body.classList.contains('welcome')&&!$('modal').classList.contains('acOnly'))return;e.preventDefault();escTop();});
 const leaveWelcome=()=>{$('modal').style.display='none';document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');};
 document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dataset.tile;if(t==='tour'&&isNieuw()&&!startGet().v){openChooser('ev');return;}
   if(t==='day'){CHOICE='day';document.querySelector(`#modal .acrow [data-ac=${dayAc()}]`).click();return;}
@@ -1882,7 +1885,7 @@ document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const t=b.dat
   /* Christian 9 dec: Feedback zat te ver weggestopt → zichtbaar onder Leren (zonder 'Meer' open), één plek */const fb=$('btnFeedback'),fbn=fb.nextElementSibling;fbn.textContent='Opent een formulier op GitHub. Alleen plek, tijd en schermgrootte gaan mee, geen ID\'s.';q.append(fb,fbn);
   $('optHC').nextElementSibling.textContent='Contrast';/* Christian 9 dec: 'Hoog contrast' op twee regels */}
  $('btnPanel').addEventListener('click',()=>setTimeout(segSync,0));segSync();}
-$('btnHome').onclick=goHome;$('acClose').onclick=()=>{CHOICE='mis';$('modal').style.display='none';$('modal').classList.remove('acOnly');};
+$('btnHome').onclick=goHome;$('acClose').onclick=sluitKies;
 setTimeout(tilesProgress,0);/* na de hele module: dayStreak e.a. bestaan dan */
 document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(b.dataset.ac!=='map')autoTilt();$('modal').style.display='none';$('modal').classList.remove('acOnly');document.body.classList.remove('welcome');$('btnMode').style.visibility='visible';$('panel').classList.add('hidden');let a=b.dataset.ac;
   if(a==='map'){setMode('map');setView('schuin');showProbe();wjAuto();return;}

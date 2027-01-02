@@ -46,12 +46,14 @@ function freeLine(col,x,n,NT0){const quiz=!!NT0,NT=NT0||app.ntHier(x,n);
   const bij=NT.filter(m=>m!==(stop&&stop.nt)&&m.loFt<(stop&&stop.a>0?stop.a:app.CAP)).sort((a,b)=>a.loFt-b.loFt);cond.unshift(...bij.map(m=>'⚠ '+app.ntKop(m)));
   /* #215 (panel 1 jan, alle vier: '✓ Vrij tot 3500 ft' zonder NOTAMs is het echte risico): ontbreken de NOTAMs, of zijn ze oud, dan geen ✓ en geen groen. Een missie vliegt op een vaste dag, de quiz gaat over de AIP: daar niet */
   const leeg=!quiz&&!app.MIS_T0&&(app.NOTAM.on?['fout','oud'].includes(app.NOTAM.st):app.ntMist());if(leeg)cond.unshift("⚠ NOTAM's ontbreken");
+  /* 2 jan (rondgang): '✓ Vrij tot FL065 · 1200–2500 ft militair gebied, verboden als het actief is' sprak zichzelf tegen (ook grens 1: nooit 'vrij' over zo'n gebied). Ligt er zo'n gebied onder, dan alleen wat we zeker weten: geen klaring */
+  const kan=mil.some(m=>!MEM[m.ident])||col.some(f=>f.layer==='D'&&R_AIP[f.ident]&&f.lo<(stop?stop.a:app.CAP)),vr=kan?'Geen klaring nodig tot':`${bij.length||leeg||stop&&stop.nt?'':'✓ '}Vrij tot`;
   let txt,cls;
   if(stop&&stop.a===0&&stop.nt){txt=`<b>Verboden vanaf de grond</b> — ${app.ntKop(stop.nt)}.`;cls='bad';}
   else if(stop&&stop.a===0&&stop.r){const nu=rNu(stop.r.ident);txt=`<b>Beperkt gebied vanaf de grond</b> — ${stop.r.name}: ${R_AIP[stop.r.ident]==='h'?'altijd verboden':nu?'nu verboden':'verboden als het actief is'}, tot ${stop.r.hiTxt}.`;cls=nu?'bad':'warn';}
   else if(stop&&stop.a===0){txt=`<b>Klaring nodig vanaf de grond</b> — ${stop.why}.`;cls=stop.why.startsWith('verboden')?'bad':'clr';if(stop.why.startsWith('verboden'))txt=`<b>Verboden vanaf de grond</b> — ${stop.why}.`;}
-  else if(stop){if(stop.nt)cond.unshift('⛔ '+app.ntKop(stop.nt)+', verboden');txt=`${bij.length||leeg||stop&&stop.nt?'':'✓ '}Vrij tot <b>${fmtAlt(stop.a)}</b>`;cls=cond.length?'warn':'ok';}
-  else{txt=`${bij.length||leeg||stop&&stop.nt?'':'✓ '}Vrij tot ≥ <b>${fmtAlt(app.CAP)}</b>`;cls=cond.length?'warn':'ok';}
+  else if(stop){if(stop.nt)cond.unshift('⛔ '+app.ntKop(stop.nt)+', verboden');txt=`${vr} <b>${fmtAlt(stop.a)}</b>`;cls=cond.length?'warn':'ok';}
+  else{txt=`${vr} ≥ <b>${fmtAlt(app.CAP)}</b>`;cls=cond.length?'warn':'ok';}
   if(cond.length)txt+=' · '+cond.join(' · ');
   return {cls,txt};
 }

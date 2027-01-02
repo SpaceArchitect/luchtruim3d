@@ -5979,6 +5979,24 @@ async def d_rondgang_kaart(a):  # 2 jan (eerste rondgang): (1) een nieuwe sonde 
     ok(max(z) < 20, f'route vult het beeld zwart (% van het scherm, zes standen): {z}')
 EXTRA_DET.append(('kaart: sonde begint bovenaan, route vult het beeld niet (rondgang 2 jan)', d_rondgang_kaart))
 
+async def d_rondgang_lessen(a):  # 2 jan (eerste rondgang, tester lessen). Klassen: (1) nooit een scherm zonder uitweg: vers geopend, 'Begin hier', ✕ of Esc → startscherm, en de kop van Home klopt; (2) een melding die op start wacht (briefing, 'Missie mislukt') wacht ook na Kaart en terug; (3) 'Vrij tot' gaat nooit over een gebied heen dat verboden kan zijn; (4) na een antwoord in de quiz zijn uitslag en Volgende in beeld.
+    await a.ev("()=>localStorage.clear()"); u = a.pg.url.split('#')[0]
+    for weg in ('x', 'esc'):
+        await a.pg.goto(u); await a.pg.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=60000); await a.frames(3)
+        await a.ev("()=>{window.__vfr.openChooser('ev')}"); await a.frames(2)
+        if weg == 'x': await a.hit('#acClose')
+        else: await a.pg.keyboard.press('Escape')
+        await a.frames(3); r = await a.ev("()=>{const v=q=>{const e=document.querySelector(q);return !!e&&e.offsetHeight>0&&getComputedStyle(e).visibility!=='hidden'};return {start:v('#modal .card'),knop:v('#btnHome'),kop:/Eerste vlucht: kies/.test(document.getElementById('modal').innerText),kaart:v('#modal [data-ac=map]')}}")
+        ok((r['start'] and r['kaart'] or r['knop']) and not r['kop'], f'✕ bij kies je toestel ({weg}): vast of verkeerde kop: {r}')
+    await a.fly('motor'); n0 = await a.v('v.NOTICE'); ok('start' in n0, 'opzet: geen briefing'); await a.hit('#btnMode'); await a.frames(3); await a.hit('#btnMode'); await a.frames(6)
+    ok(await a.v('v.PAUSED') and await a.v('v.NOTICE') == n0, 'briefing staat er nog, maar de vlucht loopt al na Kaart en terug')
+    f = await a.ev("""()=>{const v=window.__vfr,uit=[];v.TIMEMODE='wkday';v.applyTime();let n=0;for(const g of v.LAYERS.filter(f=>/^EH/.test(f.ident||'')&&(['TRA','TSA'].includes(f.layer)||f.layer==='D')&&!v.MEM[f.ident])){const [x,y]=g.lp,c=v.featsAt(x,y).filter(f=>f.layer!=='LFA'),r=v.freeLine(c,x,y,[]);if(!r.txt.includes('verboden als het actief is'))continue;n++;if(/Vrij tot|✓/.test(r.txt))uit.push(g.ident+': '+r.txt.slice(0,90))}return [n,uit]}""")
+    ok(f[0] > 8 and not f[1], f"'vrij' over een gebied dat verboden kan zijn ({len(f[1])} van {f[0]}): {f[1][:4]}")
+    if await a.v('v.MODE') == 'fly': await a.hit('#btnMode'); await a.frames(2)
+    await a.ev("()=>document.getElementById('btnQuiz').click()"); await a.frames(4); await a.hit('#quizOpts .qopt'); await a.frames(4)
+    q = await a.ev("()=>{const Q=document.getElementById('quiz').getBoundingClientRect(),b=document.getElementById('quizNext').getBoundingClientRect(),w=document.querySelector('.qverdict').getBoundingClientRect();return [w.top>=Q.top-1,w.bottom<=Q.bottom+1,b.bottom<=Math.min(Q.bottom,innerHeight)+1,b.height]}"); ok(all(q[1:3]) and q[3] > 30, f'quiz: uitslag of Volgende buiten beeld: {q}')
+EXTRA_DET.append(('lessen en missies: nooit vast, briefing wacht, nooit vrij over militair (rondgang 2 jan)', d_rondgang_lessen))
+
 async def d_diepte_lin(a):  # #198 (c): proef ?diepte=lin, zonder logaritmische diepte (die laat de telefoon verborgen pixels toch uitrekenen). Klasse: iets verdwijnt achter de grond of knippert omdat de diepte te grof is. Zelfde uitzicht, laag en hoog, en hooguit 0,5% van de pixels anders.
     import base64
     async def beelden(q):
