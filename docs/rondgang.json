@@ -1,0 +1,22 @@
+{
+ "vliegen": {
+  "datum": "2027-01-02",
+  "app": "129110e6291b",
+  "verslag": "Zeven ritten van 5 min, alle zes toestellen, ook offline en bij nacht; alle ritten bekeken. Gevonden en hersteld: lierterrein zonder tweede melding, sonde half uit beeld, klasse A met klaringstip."
+ },
+ "kaart": {
+  "datum": "2027-01-02",
+  "app": "129110e6291b",
+  "verslag": "Tester kaart, sonde, zoeken, tijd en Weergave plus een tweede ronde Vliegen-Kaart-sonde. Gevonden en hersteld: route buiten NL met een vinkje, sonde halverwege open, routelijn die het beeld vult."
+ },
+ "lessen": {
+  "datum": "2027-01-02",
+  "app": "129110e6291b",
+  "verslag": "Tester missies, radio, quiz, rondleiding tot het einde, les maken, wissen en terugzetten. Gevonden en hersteld: scherm zonder uitweg, vlucht die doorliep, vrij over militair gebied, quizuitslag buiten beeld."
+ },
+ "planner": {
+  "datum": "2027-01-02",
+  "app": "129110e6291b",
+  "verslag": "Twee testers: route, omweg, briefing en PDF. Gevonden en hersteld: Infinity en undefined, stop buiten de balk, kniebord in de PDF in de verkeerde volgorde, twee gelijke stops."
+ }
+}
