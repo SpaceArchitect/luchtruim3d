@@ -5963,6 +5963,22 @@ async def d_oordeel_lijn(a):  # 1 jan: van 4000 willekeurige routes hadden er ru
     ok(r['n'] > 150 and not r['o'], f"oordeel milder dan de lijn bij {len(r['o'])} van {r['n']} routes: {r['o'][:6]}")
 EXTRA_DET.append(('oordeel nooit milder dan de lijn', d_oordeel_lijn))
 
+async def d_route_buiten_nl(a):  # 2 jan (eerste rondgang, tester kaart): een route door België kreeg een ✓ met 'geen verboden of militair gebied'. d_oordeel_lijn nam alleen plaatsen in Nederland. Klasse: elke route die (deels) buiten Nederland ligt zegt dat de app daar niets over weet, nooit 'Vrij' of een ✓; een route binnen Nederland zegt het niet.
+    r = await a.ev("""()=>{const v=window.__vfr,uit=[],K=[['belgie',[[5.0,50.95],[5.3,51.0]],1],['grens',[[5.0,51.35],[5.45,51.45]],1],['duitsland',[[6.6,51.6],[6.9,51.75]],1],['binnen',[[5.9,52.3],[6.1,52.35]],0]];v.TIMEMODE='wkday';v.applyTime();
+      for(const [nm,P,bui] of K)for(const alt of [1000,2000]){v.RB.alts=null;v.RB.alt=alt;v.RB.ac='motor';v.RB.pts=P.map(q=>v.proj(...q));v.RB.P=v.rbPath(v.RB.pts);v.RB.res=v.rbAnalyze(v.RB.P,alt,'motor');v.RB.F={lo:0,free:[]};v.RB.sug=null;const w=v.rbVerdict(),z=/[Bb]uiten Nederland/.test(w.t+w.s);if(bui?!z||w.o<0||w.i==='ok'||/^Vrij|geen verboden/.test(w.t+' '+w.s):z)uit.push([nm,alt,w.o,w.i,w.t,w.s])}v.RB.pts=[];v.RB.P=v.RB.res=null;return uit}""")
+    ok(not r, f'oordeel over een route buiten Nederland: {r}')
+EXTRA_DET.append(('route buiten Nederland: geen ✓ (rondgang 2 jan)', d_route_buiten_nl))
+
+async def d_rondgang_kaart(a):  # 2 jan (eerste rondgang): (1) een nieuwe sonde opende halverwege de vorige, met het antwoord uit beeld; (2) met de kaart plat gekanteld vulde een routepunt of -lijn het halve scherm zwart. Klassen: elke nieuwe plek begint bovenaan; niets van de route vult het beeld, hoe dicht de camera er ook bij staat.
+    await a.hit('#modal [data-ac=map]'); await a.frames(3)
+    r = await a.ev("""async()=>{const v=window.__vfr,I=document.getElementById('info'),raf=()=>new Promise(q=>requestAnimationFrame(q)),ga=async(lo,la)=>{const [x,n]=v.proj(lo,la);Object.assign(v.PROBE,{x,n,user:true,name:'x'});v.showProbe();await raf();await raf();const m=I.querySelector('.more,[aria-expanded=false]');if(m)m.click();await raf()};await ga(5.87,52.02);I.scrollTop=9999;await raf();const diep=I.scrollTop;v.showProbe();await raf();await raf();const zelfde=I.scrollTop;await ga(5.71,51.65);return [diep,zelfde,I.scrollTop]}""")
+    ok(r[0] > 30 and r[2] == 0, f'nieuwe plek opent niet bovenaan (gescrold, zelfde plek, nieuwe plek): {r}')
+    z = await a.ev("""async()=>{const v=window.__vfr,R=v.renderer,gl=R.getContext(),raf=()=>new Promise(q=>requestAnimationFrame(q));document.querySelector('#info .close')?.click();v.RB.pts=[[5.80,51.80],[5.86,51.85],[5.95,51.90]].map(q=>v.proj(...q));v.RB.pick=true;v.rb3Dpick();const zw=[];
+      for(const [d,h] of [[.15,.25],[.6,.35],[2,.6]]){const a=v.RB.pts[0],b=v.RB.pts[1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,un=(b[1]-a[1])/l;for(const st of [0,l*.5]){const x=a[0]+ux*(st-d),n=a[1]+un*(st-d);v.camera.position.set(x,h,-n);v.camera.lookAt(x+ux*5,h-.3,-(n+un*5));v.camera.updateMatrixWorld();R.render(v.scene,v.camera);const W=R.domElement.width,H=R.domElement.height,q=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,q);let k=0;for(let i=0;i<q.length;i+=4)if(q[i]<45&&q[i+1]<50&&q[i+2]<55)k++;zw.push(Math.round(100*k/(W*H)))}}
+      v.RB.pick=false;v.RB.pts=[];v.rbClose();return zw}""")
+    ok(max(z) < 20, f'route vult het beeld zwart (% van het scherm, zes standen): {z}')
+EXTRA_DET.append(('kaart: sonde begint bovenaan, route vult het beeld niet (rondgang 2 jan)', d_rondgang_kaart))
+
 async def d_diepte_lin(a):  # #198 (c): proef ?diepte=lin, zonder logaritmische diepte (die laat de telefoon verborgen pixels toch uitrekenen). Klasse: iets verdwijnt achter de grond of knippert omdat de diepte te grof is. Zelfde uitzicht, laag en hoog, en hooguit 0,5% van de pixels anders.
     import base64
     async def beelden(q):
