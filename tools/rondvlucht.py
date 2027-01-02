@@ -14,7 +14,9 @@ from speel import KLOK
 from playwright.async_api import async_playwright
 # naam: toestel, lengte, breedte, uur, offline, tempo-stappen omhoog
 RITTEN = {'zeeland-offline': ('motor', 4.05, 51.60, 12, True, 0), 'wadden': ('ulv', 5.75, 53.26, 12, False, 0), 'randstad': ('heli', 4.55, 52.02, 15, False, 0),
-          'veluwe': ('glider', 5.88, 52.08, 12, False, 0), 'limburg-nacht': ('motor', 5.85, 50.90, 22, False, 0), 'betuwe-ballon': ('balloon', 5.60, 51.90, 9, False, 1)}
+          'veluwe': ('glider', 5.88, 52.08, 12, False, 0), 'limburg-nacht': ('motor', 5.85, 50.90, 22, False, 0), 'betuwe-ballon': ('balloon', 5.60, 51.90, 9, False, 1),
+          'kust-paraglider': ('para', 4.62, 52.62, 14, False, 1)}
+assert {r[0] for r in RITTEN.values()} == {'glider', 'motor', 'balloon', 'para', 'ulv', 'heli'}, 'elk toestel minstens één rit'  # 2 jan: de paraglider ontbrak (Christian)
 STAND = """()=>{const v=window.__vfr,t=i=>{const e=document.getElementById(i);return e?e.innerText.replace(/\\s+/g,' ').slice(0,170):''};return {p:v.PAUSED,m:t('banner'),l:t('loc'),k:document.getElementById('banner').className}}"""
 
 

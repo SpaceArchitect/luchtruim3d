@@ -3190,6 +3190,8 @@ async def d_class_a(a):  # 5 dec (AIP ENR 1.4: klasse A = alleen IFR): bij Schip
             await a.frames(3); n = await a.v('v.NOTICE') or ''
             if n: break
         btn = await a.ev('()=>[...document.querySelectorAll("#banner [data-rt^=open]")].map(b=>b.textContent)')
+        vo = await a.ev("()=>{const v=window.__vfr;v.NOTICE='';v.PAUSED=true;v.hudTick();const e=document.querySelector('#banner .ahead');return e?e.textContent:''}")  # 2 jan (rondvlucht paraglider): de balk toonde 'Approach 119.055' bij klasse A
+        if vo and (re.search(r'1[1-3]\d\.\d', vo) or 'geen VFR' not in vo): bad.append(f'{id_}: balk nodigt uit om te bellen: {vo}')
         if btn: bad.append(f'{id_}: klaringsknop bij klasse A ({btn})')
         if n and 'VFR' not in n: bad.append(f'{id_}: melding noemt niet dat VFR er niet in mag: {re.sub("<[^>]+>", "", n)[:120]}')
         r = await a.ev("""([id,x,n,alt,h])=>{const v=window.__vfr,f=v.LAYERS.find(g=>g.ident===id),[cx,cn]=f.lp,to=[cx+(cx-x),cn+(cn-n)],r=v.planRoute([x,n],to,alt,{ac:'motor'});
