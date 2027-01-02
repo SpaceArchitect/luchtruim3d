@@ -3143,13 +3143,13 @@ async def d_huizen_rij(a):  # #107 (1 jan): huizen in rijtjes langs de echte str
         const pl=new T.Mesh(new T.PlaneGeometry(2*R,2*R),new T.ShaderMaterial({uniforms:{...TU,...v.FU},vertexShader:'varying vec2 vp;void main(){vec4 w=modelMatrix*vec4(position,1.0);vp=vec2(w.x,-w.z);gl_Position=projectionMatrix*viewMatrix*w;}',
           fragmentShader:G+'varying vec2 vp;uniform sampler2D uFM;uniform vec3 uFB;void main(){vec2 s=straat(vp);gl_FragColor=vec4(s.x,step(0.5,texture2D(uFM,fract(vp/uFB.z)).b),s.y,1.0);}'}));
         pl.rotation.x=-Math.PI/2;pl.position.set(x,0,-cn);sc.add(pl);const A=g();sc.remove(pl);const h=new T.Mesh(t.geometry,t.material);h.frustumCulled=false;h.onBeforeRender=t.onBeforeRender;sc.add(h);const B=g();rt.dispose();
-        let nH=0,straat=0,rij=0,buiten=0;for(let i=0;i<W*W;i++){const k=i*4;if(!B[k+3])continue;const xs=i%W,ys=(i/W)|0;if(xs<12||ys<12||xs>W-12||ys>W-12)continue;
+        let nH=0,straat=0,rij=0,buiten=0;for(let i=0;i<W*W;i++){const k=i*4;if(!B[k+3]||B[k+1]>B[k]&&B[k+1]>B[k+2]/* groen = een boom in een park (Utrecht, liggend beeld), geen huis */)continue;const xs=i%W,ys=(i/W)|0;if(xs<12||ys<12||xs>W-12||ys>W-12)continue;
           if(A[k+1]<128){buiten++;continue;}nH++;const m=(1-A[k]/255)*40;if(m<4)straat++;if(m>=4&&m<32)rij++;}
         out.push({nH,straat:+(straat/nH).toFixed(3),rij:+(rij/nH).toFixed(3),buiten:+(buiten/(nH+buiten)).toFixed(3),bekend:A[(W/2*W+W/2)*4+2]/255,err:v.renderer.getContext().getError()});}
       return out}""")
     for q in r:
         ok(q['nH'] > 2000 and q['err'] == 0, f'te weinig huizen om te meten: {r}')
-        ok(q['bekend'] > .95 and q['straat'] < .045 and q['rij'] > .92, f'huizen staan niet langs de straat: {r}')
+        ok(q['bekend'] > .95 and q['straat'] < .045 and q['rij'] > .94, f'huizen staan niet langs de straat: {r}')
         ok(q['buiten'] < .05, f'huizen buiten de bebouwing of in het water: {r}')
 EXTRA_DET.append(('huizen in rijtjes langs de straat (#107)', d_huizen_rij))
 
@@ -5965,7 +5965,7 @@ async def d_water_lucht(a):  # #107 (proef ?land=lucht): water en snelwegen zoal
         await p.goto(a.pg.url.split('#')[0] + '&land=lucht'); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000)
         r = await p.evaluate("""async()=>{const v=window.__vfr,T=v.THREE,R=v.renderer,gl=R.getContext(),uit={};v.setMode('fly','motor');v.GOAL=null;v.MISSION=null;v.SIM_HOLD=true;v.PAUSED=true;
           const kl=(lo,la)=>{const [x,n]=v.proj(lo,la),q=new T.Vector3(x,v.terrM?v.terrM(x,n)*v.EXAG/1000:0,-n).project(v.camera),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,px=Math.round((q.x+1)/2*W),py=Math.round((q.y+1)/2*H),b=new Uint8Array(4);if(px<1||py<1||px>=W||py>=H||q.z>1)return null;gl.readPixels(px,py,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);return [...b].slice(0,3);};
-          for(const [nm,lo,la,pl,pn] of [['Gooimeer',5.22,52.327,5.22,52.285/* 52.30 viel op een iPhone SE onder de schermrand */],['Markermeer',5.10,52.42,5.10,52.36],['Waal Nijmegen',5.8479,51.8547,5.8479,51.81]]){const [x,n]=v.proj(pl,pn);Object.assign(v.PLANE,{x,n,alt:2500,hdg:0,bank:0,pitch:0});v.chase(0,true);v.tileTick();for(let i=0;i<150;i++){await new Promise(q=>setTimeout(q,100));if(i>25&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break}for(let i=0;i<30;i++){v.forestTick();v.fgTick()}
+          for(const [nm,lo,la,pl,pn] of [['Gooimeer',5.22,52.327,5.22,52.265/* 52.30 viel op een iPhone SE en liggend onder de schermrand */],['Markermeer',5.10,52.42,5.10,52.36],['Waal Nijmegen',5.8479,51.8547,5.8479,51.80]]){const [x,n]=v.proj(pl,pn);Object.assign(v.PLANE,{x,n,alt:2500,hdg:0,bank:0,pitch:0});v.chase(0,true);v.tileTick();for(let i=0;i<150;i++){await new Promise(q=>setTimeout(q,100));if(i>25&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break}for(let i=0;i<30;i++){v.forestTick();v.fgTick()}
             const zicht=[];v.scene.traverse(o=>{const m=[].concat(o.material||[])[0];if(m&&(m.transparent||o.isSprite||o.isLine)&&o.visible){o.visible=false;zicht.push(o)}});v.chase(0,true);R.render(v.scene,v.camera);uit[nm]=kl(lo,la);for(const o of zicht)o.visible=true;}
           return uit}""")
         ok(not fout, f'fout of shader compileert niet: {fout[:2]}')
