@@ -49,7 +49,7 @@
   "d_kleur_vlucht": {"vinger": "de721acf7cae"},
   "d_lier_hoogte": {"vinger": "28e2cfea6ce5"},
   "d_link_per_veld": {"vinger": "4bb9b6f3f141"},
-  "d_meer_nodig": {"vinger": "6c6fbaebf4c3", "gewijzigd": ["2027-01-01: de keuze blijft gelijk; de test kent de korte woorden en telt 'RMZ' of een herdenking die al in de rij staat niet als reden voor de knop (#214)", "2027-01-01: de keuze blijft gelijk; de test kent de korte woorden en telt 'RMZ' of een herdenking die al in de rij staat niet als reden voor de knop (#214)"]},
+  "d_meer_nodig": {"vinger": "e07927a426f2", "gewijzigd": ["2027-01-01: de keuze blijft gelijk; de test kent de korte woorden en telt 'RMZ' of een herdenking die al in de rij staat niet als reden voor de knop (#214)", "2027-01-01: de keuze blijft gelijk; de test kent de korte woorden en telt 'RMZ' of een herdenking die al in de rij staat niet als reden voor de knop (#214)", "2027-01-02: Keuze gelijk: 'meer' alleen als het nodig is. De test ziet nu dat '4 mei van 19:00 tot 21:00' hetzelfde zegt als '4 mei 19:00–21:00' in de melding"]},
   "d_melding_kort": {"vinger": "6574e480a1d6", "gewijzigd": ["2027-01-01: de keuze blijft gelijk; de test slaat een regel over die bij de korte meldingen verborgen is (#214)"]},
   "d_melding_licht": {"vinger": "ace4ef3495c3"},
   "d_melding_net": {"vinger": "78b6f1063f15"},
