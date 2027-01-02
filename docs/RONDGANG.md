@@ -5,3 +5,5 @@
 3. **Nalopen:** speel elke gemelde bug zelf na. Echt? Dan een test die eerst faalt, dan de fix. Hoog of midden gaat voor de livegang; laag mag naar BACKLOG.
 4. **Na de laatste reparatie** nog eens kijken naar wat geraakt is, en vastleggen met `--vast na`.
 Wat dit niet ziet: haperen, knipperen, kantelen en Safari op een iPhone. Daarvoor één gebundelde telefoontest van Christian, alleen als zoiets geraakt is.
+
+**Wie:** claude_chris, bij develop → main, voor alles wat erin zit, ook het werk van claude_boyd. Voor een PR naar develop is er geen plicht; de gereedschappen mogen daar wel. Kleine fouten herstelt claude_chris zelf na de merge; grote gaan met stappen en beeld naar de maker.
