@@ -407,7 +407,7 @@
 "app/zoek":"./js/zoek.js?v=6c924a4b",
 "app/iconen":"./js/iconen.js?v=c6947d4a",
 "app/bladen":"./js/bladen.js?v=5aa43978",
-"app/missielijst":"./js/missielijst.js?v=4bbda02c","app/vondst":"./js/vondst.js?v=800d14e1","app/radio":"./js/radio.js?v=43af40be","app/menu":"./js/menu.js?v=2b1eb076","app/hud":"./js/hud.js?v=8660142c","app/gevaren":"./js/gevaren.js?v=20192f82","app/meter":"./js/meter.js?v=70563662","app/doel":"./js/doel.js?v=7c4a3361","app/straten":"./js/straten.js?v=e6699ce5",
+"app/missielijst":"./js/missielijst.js?v=4bbda02c","app/vondst":"./js/vondst.js?v=800d14e1","app/radio":"./js/radio.js?v=43af40be","app/menu":"./js/menu.js?v=2b1eb076","app/hud":"./js/hud.js?v=8660142c","app/gevaren":"./js/gevaren.js?v=20192f82","app/meter":"./js/meter.js?v=70563662","app/doel":"./js/doel.js?v=7c4a3361","app/labels":"./js/labels.js?v=decd3537","app/zweefvelden":"./js/zweefvelden.js?v=f7512451","app/obstakelbeeld":"./js/obstakelbeeld.js?v=ecba942c","app/aantikken":"./js/aantikken.js?v=471f170b","app/straten":"./js/straten.js?v=e6699ce5",
 "app/percelen":"./js/percelen.js?v=d1dfafe9",
 "app/kerken":"./js/kerken.js?v=476575f6",
 "app/vlucht":"./js/vlucht.js?v=da1c859f",
@@ -547,23 +547,22 @@ const WAS_HIER=(()=>{try{return Object.keys(localStorage).some(k=>/^(l3d|vfr3d)_
 const DATA=Object.fromEntries(await Promise.all(DATA_IDS.map(async k=>{const r=await fetch('data/'+k+'.txt',{cache:'no-cache'});if(!r.ok)throw new Error('data/'+k+'.txt: '+r.status);return [k,await r.text()];})).catch(e=>{const t=document.getElementById('loadTxt');if(t)t.textContent='Kaartgegevens niet geladen. Controleer je verbinding en herlaad de pagina.';throw e;}));
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import {FT,proj,BBOX,gx0,gn0,gx1,gn1,decode,area,clipBox,insideRing,segDist,labelPoint,along,plen} from 'app/geo';
+import {FT,proj,gx0,gn0,gx1,gn1,decode,area,clipBox,insideRing,segDist,labelPoint,along,plen} from 'app/geo';
 import {maakOffline} from 'app/offline';
 import {DAYS,zetKlok,localTime,perMinuut,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive,weekIn,weekTxt} from 'app/tijd';
 import {AIPINFO,AIP_TIJD,inTijd,TMA_WK,tmaWk,TMZ_OFF,TMZ_PARA,CTR_OPG,LE_APP,LE_HRS,LE_MIL,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
 import {MISSIONS} from 'app/missies';
-import {ntKleur,ntVerboden,ntSched,ntUur,ntNu,ntKern} from 'app/notam';
+import {ntVerboden,ntSched,ntUur,ntNu,ntKern} from 'app/notam';
 import {ntLees,ntPlaats,ntRand,ntRaakt,ntObst} from 'app/notamvorm';
 import {pgEncode,pgDecode,SET_IDS,SET_K} from 'app/voortgangscode';
 import {contains,MEM,governing,needsClr,applies,rtAdvice,R_AIP,rNu,rTxt,VFR_BAN,rmzLive} from 'app/regels';
-import {KORT,tikRijen,meldFeit,vfrLvl,fmtAlt,kern,actiefVraag,laagDoe,nuDicht,betekenis,laagNaam,rij,GK,tc,HGT,hgPag,hgWanneer} from 'app/gebied';
+import {KORT,meldFeit,vfrLvl,fmtAlt,kern,actiefVraag,laagDoe,nuDicht,betekenis,laagNaam,GK,tc,HGT} from 'app/gebied';
 import {maakGebaren} from 'app/gebaren';
 import {ico,lijn,zetMuis} from 'app/iconen';
 if(!matchMedia('(pointer:coarse)').matches)zetMuis(true);/* #175: op een laptop 'klik', op een telefoon 'tik' */
 import {AC,KIST,SCHERM,zonderMotor,alleenDag,zetKist,TEMPOS,WIND,zetWind,windAt,windKt,grondkoers,stuurStap,heliStap,neusStap,hoogteStap,plaatsStap,driftStep,BAL_TAU,balLag,balloonStep} from 'app/vlucht';
 import {TREE_LOD} from 'app/grondglsl';
-import {mergeStatic,flattenGroup,vcGeo,LM,LM_EDGE,bridgeGroup,brugSoort,lineDist2} from 'app/vormen';
+import {mergeStatic,flattenGroup,bridgeGroup,brugSoort,lineDist2} from 'app/vormen';
 import {maakToestellen} from 'app/toestellen';
 import {CV,zetBolling,TERR,laadRelief,LMU,TU,terrM0,TERR_MATS,terr} from 'app/relief';
 import {FOREST,LCM,FU,FAR3,FAR4,maskAdd,terrTree,maakBos} from 'app/bos';
@@ -574,6 +573,10 @@ import {maakStroom} from 'app/stroom';
 import {maakHerkenning} from 'app/herkenning';
 import {maakPercelen} from 'app/percelen';
 import {maakStraten} from 'app/straten';
+import {maakAantikken} from 'app/aantikken';
+import {maakObstakelbeeld} from 'app/obstakelbeeld';
+import {maakZweefvelden} from 'app/zweefvelden';
+import {maakLabels} from 'app/labels';
 import {maakDoel} from 'app/doel';
 import {maakMeter} from 'app/meter';
 import {maakGevaren} from 'app/gevaren';
@@ -863,80 +866,7 @@ for(const [ic,n,lo,la,g] of FIELDS){const [x,y]=proj(lo,la);addLabel((g?'zweefve
 TICKS.forEach(t=>{const L=addLabel(t[2]||t[0]+' ft','tick'+(t[1]?' key':''),()=>new THREE.Vector3(gx0+1.4,t[0]*FT*EXAG,-gn0),0);L.tickFt=t[0];});
 
 const HAZ=new Set(['CTR','TMA','CTA','ATZ','P','R','D','TRA','TSA','PJA','UAS','LFA']);
-const v=new THREE.Vector3();
-const _ab=new THREE.Box3(),_av=new THREE.Vector3();
-function acRect(){const o=MODE!=='fly'&&RB.open&&RB.mk&&RB.mk.visible?RB.mk/* 24 dec (Christian): in de routebriefing lag 'Modelvliegen Rosmalen' over het toestel; de vrije zone gold alleen voor je eigen vliegtuig */:models[SCHERM||ACTYPE];if(!o||!o.visible)return null;o.updateMatrixWorld(true);_ab.setFromObject(o);if(_ab.isEmpty())return null;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
-  for(let i=0;i<8;i++){_av.set(i&1?_ab.max.x:_ab.min.x,i&2?_ab.max.y:_ab.min.y,i&4?_ab.max.z:_ab.min.z).project(camera);if(_av.z>1)return null;const sx=(_av.x+1)/2*innerWidth,sy=(1-_av.y)/2*innerHeight;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy);}
-  return [x0,y0,x1,y1];}
-/* 26 nov: verborgen labels maten 0 → standaard 80×16 (2–5× te klein: overlap, budget). Meten in één batch: eerst alles uitklappen (schrijven), dan alles lezen (één layout), dan terug. Per label meten gaf op de Galaxy A55 een frame van 112 ms bij ▶ (Christian, ?fps=1) */
-function measureLabels(list){const todo=list.filter(L=>L.ok&&!L.w);if(!todo.length)return;const hid=todo.filter(L=>L.el.style.display!=='block');
-  for(const L of hid){L.el.style.visibility='hidden';L.el.style.display='block';}for(const L of todo){L.w=L.el.offsetWidth||80;L.h=L.el.offsetHeight||16;}for(const L of hid){L.el.style.display='none';L.el.style.visibility='';}}
-function placeLabels(){lmMinSize();
-  const W=innerWidth,H=innerHeight,placed=[];const cam=camera.position;
-  /* Christian 5 dec ('alleen labels, geen kaart' ver uitgezoomd; 'Leeuwarden boven de Amercentrale', labels > 200 km): een label alleen als wat erbij hoort zichtbaar is.
-     Kaart: mist schuift mee met de zoom (kaart blijft zichtbaar), labels niet voorbij de mist. Vliegen: niet verder dan het zicht (40 km) en de horizon vanaf je hoogte. Doel blijft. */
-  LF.value=HC?0:MODE==='fly'?1:.73;if(MODE==='fly')FD.value.set(12,35,20,50);if(MODE!=='fly'){const vd=cam.distanceTo(controls.target),fa=vd+Math.max(25,vd*.6),fb=vd+Math.max(80,vd*2);FD.value.set(fa,fb,vd+(fa-vd)*1.6,vd+(fb-vd)*1.5);scene.fog.near=Math.max(160,vd*1.4);scene.fog.far=Math.max(340,vd*2.8);}else if(BOL){const hz=Math.max(35,3.83*Math.sqrt(Math.max(30,cam.y/EXAG*1000)));scene.fog.near=hz*.55;scene.fog.far=hz*1.35;}/* nevel naar de horizon toe: ver = minder scherp */else{scene.fog.near=160;scene.fog.far=340;}
-  /* Christian 12 dec: 'dichtbij meer labels, verder minder; voorbij de horizon sowieso geen' (vervangt de vaste 40 km van 5 dec). Horizon = 3,83·√h[m] km (met refractie,
-     9 dec) op de echte hoogte, ook voor de kaartcamera als die laag kijkt. Dichtheid: een label reikt tot LBL_R/prio km (belangrijker = verder). */
-  const hzn=m=>3.83*Math.sqrt(Math.max(30,m)),LBLMAX=MODE==='fly'?hzn(PLANE.alt*.3048):Math.min(scene.fog.near,hzn(cam.y/EXAG*1000)),LBL_R=80+(MODE==='fly'?PLANE.alt*.3048*.04:0);/* hoger = meer overzicht: op 2000 m reikt een label 2× zo ver */
-  const dG=L=>{const q=L.pos3();return Math.hypot(q.x-PLANE.x,-q.z-PLANE.n);};/* dichtheid op grondafstand tot het toestel, niet tot de camera (die hangt hoog en achter) */
-  const naastJe=L=>MODE==='fly'&&L.isHg&&L.top+300>PLANE.alt&&dG(L)<(L.isOb?6:4);/* #172 obstakel, #171 terrein (modelvliegkoker, lier) op jouw hoogte en dichtbij: dan hoort de naam erbij */
-  for(const L of labels){L.prev=L.show;L.show=false;}// eerst: hysterese moet het vorige frame lezen, niet dat van twee frames terug (dat gaf knipperen 0101…, bug 24 nov Deelen)
-  const list=labels.filter(L=>{
-    if(!L.isGoal&&L.pos3().distanceTo(cam)>LBLMAX*(L.prev?1.05:1))return false;
-    if(L.tile&&!TILE_ST[L.tile].on)return false;// heel NL: labels van een verre tegel niet
-    if(MODE==='fly'&&!L.isAir&&!L.isGoal&&!L.isPin&&L.prio>0&&dG(L)>LBL_R/L.prio*(L.prev?1.08:1))return false;
-    if(L.ref&&(L.ref.hidden||!(vis[L.ref.group.id]||L.ref.forceShow)))return false;
-    if(L.tickFt!==undefined&&L.tickFt>CAP)return false;
-    if(L.ref&&L.ref.lo!==undefined&&aboveBand(L.ref))return false;
-    if(L.ref&&typeof MODE!=='undefined'&&MODE==='fly'&&!L.ref.near)return false;
-    if(L.isAir&&L.ref&&(typeof MODE==='undefined'||MODE!=='fly')&&!L.ref.forceShow){// kaart: label aan/uit op afstand (geen vervaging); gevaren reiken verder
-      const vd=camera.position.distanceTo(controls.target),far=vd*(HAZ.has(L.ref.layer)?1.6:1.0)*(L.prev?1.1:1);if(L.pos3().distanceTo(cam)>Math.max(far,(HAZ.has(L.ref.layer)?45:35)*(L.prev?1.1:1)))return false;}/* 0j: luchtruim reikt minstens zo ver als plaatsnamen (was 25 vs 45) */
-    if(L.isAir&&L.ref&&(typeof MODE==='undefined'||MODE!=='fly')&&!L.ref.forceShow){/* heel NL (26 nov): uitgezoomd alleen labels van volumes die op het scherm groot genoeg zijn; gevaren eerder. Hysterese tegen knipperen */
-      const R=Math.sqrt(L.ref.size||1),k=R/Math.max(1,L.pos3().distanceTo(cam))*(L.prev?1.2:1);if(k<(HAZ.has(L.ref.layer)?.045:.09))return false;}
-    if(MODE!=='fly'&&typeof RB!=='undefined'&&(RB.pick||RB.open)&&(L.isPin||L.isLake||L.isLm||/\b(road|knp|water)\b/.test(L.el.className)))return false;/* 26 dec (speelronde, 4 van 4): ook bij een stop geen stadions, meren, wegbordjes of 'sonde'; plaatsen, terreinen en torens blijven */
-    if(MODE!=='fly'&&typeof RB!=='undefined'&&(RB.pick||RB.open&&!$('rb').classList.contains('stop'))){/* 24 dec: een route kies je op plaatsnaam; niemand vond Breda of Nijmegen */const c=L.el.className;if(/\b(road|knp)\b/.test(c)||L.isLm||L.isHg)return false;if(L.isAir&&L.ref&&L.ref.lo>Math.max(RB.alt,2000)+1500)return false;}
-    if(L.isPin&&MODE==='fly')return false;
-    if(L.isGoal&&!goalViz.visible)return false;
-    if(L.isHg&&(!vis.gld&&!L.isOb/* #179: een obstakel staat er altijd, ook met de zweefvelden uit */||RELAX||(L.isOb?(MODE==='fly'?dG(L):L.pos3().distanceTo(cam))>OBZ.km()*(L.prev?.95:.9)/* #182: naam en model verschijnen samen, vanaf je toestel gemeten */:L.pos3().distanceTo(cam)>(MODE==='fly'?15:60)*(L.dicht?.55:1))))return false;
-    if(RELAX&&(L.isPin||L.isAir))return false;
-    if(WJ_STOP&&!L.isAir&&!L.isTown){if(L.vlv===undefined)L.vlv=L.el.textContent.includes('✈');if(!L.vlv)return false;}/* #24 (testpanel 22 dec, 4/4): alleen het gebied, vliegvelden en plaatsen; geen wegen en kanalen */
-    if(TOUR_F&&L.isAir&&L!==TOUR_F.label)return false;/* #81 (instructeur 6 dec): in de rondleiding alleen het label van het besproken gebied */
-    if(L.isKnp&&L.pos3().distanceTo(cam)>6)return false;
-    if(L.isTown&&(innerWidth<=600&&MODE!=='fly'||(MODE==='fly'?dG(L)>14:L.pos3().distanceTo(cam)>45)))return false;/* 12 dec: vliegend grondafstand tot het toestel (camera hangt hoog en achter) */
-    if(L.isLm&&!L.isGoal&&MODE==='fly'&&MISSION&&dG(L)>8)return false;
-    if(L.isLake&&L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?12:LM_NEAR))return false;
-    if(L.isVrp&&(RELAX||L.pos3().distanceTo(cam)>(typeof MODE!=='undefined'&&MODE==='fly'?20:40)))return false;
-    if(L.isLm&&(!LM_ON||((typeof MODE==='undefined'||MODE!=='fly')&&L.pos3().distanceTo(cam)>LM_NEAR*(L.prev?1.15:1))))return false;
-    if(typeof MODE!=='undefined'&&MODE==='fly'&&L.tickFt!==undefined)return false;
-    return true;});
-  for(const L of list){const p=cvDrop(L.pos3());L.d=p.distanceTo(cam);v.copy(p).project(camera);L.sx=(v.x+1)/2*W;L.sy=(1-v.y)/2*H;L.ok=v.z<1&&L.sx>-50&&L.sx<W+50&&L.sy>-20&&L.sy<H+20;}
-  /* 0j (Christian 1 dec): volgorde = soort + afstand. Alleen 'soort' liet een stad of herkenningspunt op 40 km vóór een CTR op 5 km gaan (prio 1,5–2 vs 1–3).
-     Nu telt elke 15 km als één prioriteitsstap: luchtruim dichtbij eerst, dan plaatsen/herkenningspunten van dichtbij naar ver (oriëntatie blijft). */
-  const kies=MODE!=='fly'&&typeof RB!=='undefined'&&(RB.pick||RB.open&&!$('rb').classList.contains('stop')),pr=L=>L.isPin?-99:kies&&L.prio===9?-50+(L.stad?0:5)+(L.d||0)/15:MODE!=='fly'&&(L.stad||L.ref&&HAZ.has(L.ref.layer))?(L.stad?.4:L.prio-4)+(L.d||0)/15-(L.prev?.5:0)/* 24 dec (5 van 5 kaarttesters: geen naam bij Den Bosch, op geen enkel zoomniveau; de Sint-Jan en de A59 gingen voor): op de kaart gevaren eerst, dan grote steden */:(MODE==='fly'&&!L.isAir?(naastJe(L)?.8:L.prio)*(1+dG(L)/10):L.prio+(L.d||0)/15)-(L.prev?0.5:0);/* 12 dec (Christian: 'dichtbij meer, verder minder'): vliegend weegt afstand zwaarder, op grondafstand *//* #61: de sonde gaat altijd voor (anders verdween hij achter een label dichterbij) */list.sort((a,b)=>pr(a)-pr(b)||a.idx-b.idx);
-  const BR=(()=>{const t=performance.now();if(t-BR_C.t<500)return BR_C.r;BR_C.t=t;const r=[];/* 12 dec: niet alleen het missievak; geen label onder een knop of chip (tempo ×10 over een brugnaam, SE liggend) */
-    for(const e of document.querySelectorAll('#banner,#ctrl,#coll,#tChip,#loc,#timebar,#btnMode,#btnPanel,#btnHome,#btnRoute,#compass,#north,#offLbl,#rbTop,#vChip,#relaxChip')){if(e.closest('.hidden'))continue;const q=e.getBoundingClientRect();/* verborgen = maat 0; niet op style.display kijken: het kompas heeft daar 'none' en wordt via de CSS getoond */if(q.width>0&&q.height>0)r.push([q.left,q.top,q.right,q.bottom]);}BR_C.vrij=Math.max(W*H*.3,W*H-r.reduce((o,q)=>o+Math.max(0,Math.min(W,q[2])-Math.max(0,q[0]))*Math.max(0,Math.min(H,q[3])-Math.max(0,q[1])),0));return BR_C.r=r;})();/* hooguit 2×/s meten: geen layout per frame (30 fps) */
-  const AR=(()=>{const A=acRect();return A&&((typeof MODE!=='undefined'&&MODE==='fly')||(A[2]-A[0])*(A[3]-A[1])>400)?A:null;})();/* 1 dec (Christian, A55 kaartmodus): toestel staat ook in de kaart in beeld → labels ook daar eromheen (was alleen vliegmodus); een stipje in de verte (< 400 px²) blokkeert niets (d_label_near_air p7l: CTR-label weg door 11×2 px toestel) */
-  /* Christian 26 nov: niet te druk. Budget: luchtruim, doel en sonde altijd; de rest (wegen, water, plaatsen, herkenningspunten, terreinen) samen ≤ 15% van het scherm in de kaart, ≤ 10% in vliegmodus. Al getoond = 10% marge (geen knipperen). */
-  const FLY=typeof MODE!=='undefined'&&MODE==='fly',BUD=FLY?.08*BR_C.vrij:W*H*.15;let usedA=0,airA=0,SPELD=null;/* #194 (Christian 30 dec: 'het gaat om hoeveel ruimte de labels innemen', niet om een aantal): in de vlucht delen alle labels samen 8% van de vrije ruimte: het venster zonder adresbalk, min onze eigen knoppen en meldingen. Een laptop toont dus veel, liggend op een telefoon blijft het minste over. Luchtruim staat er altijd en gaat er eerst af; van de rest telt iets op 30 km twee keer zo zwaar als iets binnen 15 km */// Christian 25 nov: labels bedekten het eigen toestel → vrije zone; hysterese (al getoond = kleinere marge) tegen knipperen
-  for(const L of list){if(!L.ok)continue;if(!L.w){const e=L.el,hid=e.style.display!=='block';if(hid){e.style.visibility='hidden';e.style.display='block';}L.w=e.offsetWidth||80;L.h=e.offsetHeight||16;if(hid){e.style.display='none';e.style.visibility='';}}/* stotter-a: per label meten (zoals vóór 26 nov 20:58) */
-    const isTick=L.tickFt!==undefined;if(!isTick&&(L.sx<(L.prev?-6:2)||L.sx>W-(L.prev?-6:2)))continue;let x0=isTick?L.sx:Math.max(4,Math.min(W-L.w-4,L.sx-L.w/2))/* #81: helemaal in beeld of niet; bij de rand schuift het label mee naar binnen */;let y0=L.isPin?L.sy-L.h-6:L.sy-L.h/2;/* #61: ▼ wijst naar de tikplek op de grond */const r=[x0-2,y0-2,x0+L.w+2,y0+L.h+2];
-    /* 24 dec: raakt het een knop of het kompas aan de rand, dan schuift het ernaast, zolang het punt onder het label blijft; anders was een CTR-label op 320 px weg door één pixel kompas */
-    if(!isTick&&!L.isPin){const B=BR.find(B=>r[0]<B[2]&&r[2]>B[0]&&r[1]<B[3]&&r[3]>B[1]);if(B){const nx=(B[0]+B[2])/2<L.sx?B[2]+4:B[0]-L.w-4;if(nx>=4&&nx+L.w<=W-4&&nx<L.sx&&nx+L.w>L.sx){x0=nx;r[0]=x0-2;r[2]=x0+L.w+2;}
-      else{const dn=B[3]+3-y0,up=y0+L.h+3-B[1],d=dn<=up?dn:-up;if(Math.abs(d)<=L.h){y0+=d;r[1]=y0-2;r[3]=y0+L.h+2;}}/* te breed (Safari op 320 px): een klein stukje eronder of erboven */}}
-    if(SPELD&&!isTick&&!L.isPin){const S=SPELD,over=q=>[...placed,...BR].some(z=>q[0]<z[2]&&q[2]>z[0]&&q[1]<z[3]&&q[3]>z[1]);if(r[0]<S[2]&&r[2]>S[0]&&r[1]<S[3]&&r[3]>S[1]){/* de ▼ van de sonde lag op de bovengrens van de CTR eronder ('grond – ▼00 ft'): de naam schuift eronder of erboven, als daar plek is; anders blijft hij staan (#61: de sonde duwt geen naam weg) */
-      const dn=S[3]+1-r[1],up=r[3]-S[1]+1,m=L.onder===undefined?0:10,o=dn+(L.onder===false?m:0)<=up+(L.onder?m:0);for(const k of [...(o?[dn,-up]:[-up,dn]),...(o?[dn+L.h+3,-up-L.h-3]:[-up-L.h-3,dn+L.h+3])/* kleine iPhone met brede letter: dan één regel verder */])if(!over([r[0],r[1]+k,r[2],r[3]+k])){y0+=k;r[1]+=k;r[3]+=k;L.onder=k>0;break;}/* geen plek ernaast: een wegnummer of waternaam wijkt voor de plek waar je kijkt; luchtruim blijft altijd staan */if(!L.isAir&&!L.isGoal&&!naastJe(L)&&r[0]<S[2]&&r[2]>S[0]&&r[1]<S[3]&&r[3]>S[1])continue;}else L.onder=undefined;}
-    const gev=naastJe(L);/* #172 (25 dec): obstakel op jouw hoogte en dichtbij = gevaar: de naam gaat voor het labelbudget, en schuift naast of boven wat er al staat in plaats van te verdwijnen */
-    const bots=q=>placed.some(z=>q[0]<z[2]&&q[2]>z[0]&&q[1]<z[3]&&q[3]>z[1]);if(bots(r)){if(!gev)continue;let k=1;while(k<=4&&bots([r[0],r[1]-k*(L.h+5),r[2],r[3]-k*(L.h+5)]))k++;if(k>4||r[1]-k*(L.h+5)<4)continue;const u=k*(L.h+5);y0-=u;r[1]-=u;r[3]-=u;}
-    if(BR.some(B=>r[0]<B[2]&&r[2]>B[0]&&r[1]<B[3]&&r[3]>B[1]))continue;/* #81 (6 dec, kleine iPhone): geen label onder het missievak */
-    if(AR&&!L.isPin){const m=L.prev?2:14;if(r[0]<AR[2]+m&&r[2]>AR[0]-m&&r[1]<AR[3]+m&&r[3]>AR[1]-m){if(!L.isOb&&!gev)continue;/* een herkenningspunt recht vooruit (Domtoren) schuift ook naast het toestel */const vrij=q=>q[0]>=4&&q[2]<=W-4&&q[1]>=4&&![...placed,...BR].some(z=>q[0]<z[2]&&q[2]>z[0]&&q[1]<z[3]&&q[3]>z[1]),nx=L.sx>(AR[0]+AR[2])/2?AR[2]+17:AR[0]-17-L.w,op=y0+L.h+3-(AR[1]-14);
-      if(nx<L.sx&&nx+L.w>L.sx&&vrij([nx-2,r[1],nx+L.w+2,r[3]])){x0=nx;r[0]=nx-2;r[2]=nx+L.w+2;}else if(gev&&op<=110&&vrij([r[0]+2,r[1]-op,r[2]-2,r[3]-op])){y0-=op;r[1]-=op;r[3]-=op;}else continue;}}
-    if(L.prio>=9&&L.d>140&&!(kies&&L.stad))continue;
-    {const ess=L.isAir||L.isGoal||L.isPin||gev,la=L.w*L.h;const kost=FLY&&!ess?la*Math.max(1,dG(L)/15):la;if(!ess&&usedA+kost>(FLY?Math.max(BUD*.4,BUD-airA):BUD)*(L.prev?1.1:1))continue;if(FLY&&ess)airA+=la;else usedA+=kost;}
-    if(L.isPin)SPELD=r;else placed.push(r);/* #61: de sonde ligt bovenop (z-index) en duwt geen luchtruimlabel weg (d_defaults_labels/d_label_near_air 6 dec) */L.show=true;{const tf=`translate(${Math.round(x0)}px,${Math.round(y0)}px)`;if(L.tf!==tf){L.tf=tf;L.el.style.transform=tf;}}/* 28 nov: alleen bij verandering (minder stijlwerk) */}
-  for(const L of labels){const disp=L.show?'block':'none';if(L.el.style.display!==disp)L.el.style.display=disp;}
-}
-
+const {acRect,measureLabels,placeLabels}=maakLabels({BOL,cvDrop,scene,camera,controls,BR_C,aboveBand,vis,LF,FD,labels,HAZ,lmMinSize,get TOUR_F(){return TOUR_F},get WJ_STOP(){return WJ_STOP},get CAP(){return CAP},get EXAG(){return EXAG},get $(){return $},get OBZ(){return OBZ},get LM_ON(){return LM_ON},get RELAX(){return RELAX},get HC(){return HC},get LM_NEAR(){return LM_NEAR},get TILE_ST(){return TILE_ST},get PLANE(){return PLANE},get ACTYPE(){return ACTYPE},get MODE(){return MODE},get models(){return models},get MISSION(){return MISSION},get RB(){return RB},get goalViz(){return goalViz}});
 // ---------- update ----------
 /* heel NL 26 nov: in vliegmodus geen volumes tekenen die > 80 km van het toestel liggen (tekenkosten; je ziet ze toch niet). bbox per volume, eenmalig */
 function farAway(f,k){if(!k&&(typeof MODE==='undefined'||MODE!=='fly'||typeof PLANE==='undefined'))return false;if(!f.bb){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const r of f.rings)for(const [x,n] of r){a=Math.min(a,x);b=Math.min(b,n);c=Math.max(c,x);d=Math.max(d,n);}f.bb=[a,b,c,d];}if(k)return false;
@@ -1004,58 +934,7 @@ for(const q of ['rust','kort'])document.body.classList.add('v-'+q);/* UX-ronde 2
 {controls.touches={ONE:null,TWO:null};controls.mouseButtons={LEFT:null,MIDDLE:null,RIGHT:null};controls.enableZoom=false;}
 const GM=maakGebaren({el:renderer.domElement,camera,controls,grens:[gx0,gn0,gx1,gn1],aan:()=>MODE==='map',pakt:()=>{VIEW_N++;camTween=null;},kies:e=>probeAt(e),minder:()=>REDUCED});
 $('north').addEventListener('click',e=>{e.stopPropagation();if(MODE==='map'){VIEW_N++;GM.noord();}});$('north').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();$('north').click();}});
-// ---------- aanklikken ----------
-const ray=new THREE.Raycaster();ray.layers.enable(1);/* laag 1 = niet getekend, wel aantikbaar (#5) */const down={x:0,y:0};
-renderer.domElement.addEventListener('pointerdown',e=>{down.x=e.clientX;down.y=e.clientY;});
-/* iPhone (WebKit, testpoort 4 dec): na een tik op de kaart vuurt WebKit de 'click' af op wat er dán onder de vinger ligt. Opent de tik een paneel (doorsnede, sonde),
-   dan raakte die klik het ✕ van dat nieuwe paneel en ging het meteen weer dicht. Een klik buiten het canvas vlak na een tik op het canvas is zo'n spookklik: negeren. */
-let TAP_T=0;addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)TAP_T=0;},true);/* nieuwe echte aanraking elders = geen spookklik */addEventListener('click',e=>{if(performance.now()-TAP_T<500&&e.target!==renderer.domElement){e.stopPropagation();e.preventDefault();TAP_T=0;}},true);
-renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerType==='touch')TAP_T=performance.now();if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)return;
-  if(MODE==='map'){GM.tik(e);return;}
-  ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),camera);
-  const hits=pickHits();
-  const fs=[...new Set(hits.map(h=>h.object.userData.f))].filter(Boolean);// S1 fuzz: meshes zonder luchtruim (bv. onderplaat) gaven een crash
-  const hs=[...new Set(hits.map(h=>h.object.userData.h))].filter(Boolean);
-  if(!fs.length&&!hs.length){closeInfo();return;}
-  /* #140 (Christian 19 dec, mobiel: 'tik op TRA Maas/Waal → bovenaan Nieuw Milligen'): alles langs de tiklijn werd op ondergrens gesorteerd en het hoogste geselecteerd.
-     Nu: wat je aantikt (pickBest) bovenaan en geselecteerd; daaronder de rest van hoog naar laag. */
-  /* #140 rest (Christian 21 dec: 'bovenste regel is niet altijd het volume dat oplicht'): een lier-/modelterrein dat ergens op de lijn lag, stond altijd bovenaan, terwijl het volume
-     erachter oplichtte. Nu telt een terrein mee als gewone treffer: aangeraakt = bovenaan = opgelicht. */
-  const o1=(pickBest(hits)||{object:{userData:{}}}).object.userData,tap=o1.f||o1.h||null;
-  fs.sort((a,b)=>(b===tap)-(a===tap)||b.lo-a.lo);hs.sort((a,b)=>(b===tap)-(a===tap));selHg=o1.h||null;selected=selHg?null:fs[0]||null;showInfo(fs,hs,!!tap,!!selHg);update();});
-// Christian 25 nov: álles aanklikbaar, ook ENR 5.5-terreinen (lier, zweef, model, ULV); volgorde = wat je raakt
-function pickHits(){if(RELAX)return [];const ms=airGroup.children.filter(o=>o.isMesh&&o.visible&&o.userData.f);if(hgGroup.visible)ms.push(...hgCyl.children.filter(o=>o.isMesh&&o.userData.h));
-  if(ntGroup.visible)ms.push(...ntGroup.children.filter(o=>o.isMesh&&o.userData.nts));/* 22 dec (Christian, A55: 'klikken op de NOTAM was onmogelijk'): NOTAM-cilinders deden helemaal niet mee */
-  /* bolling (#153): wat ver weg is, staat lager in beeld dan het ligt. De tiklijn buigt mee: in stukken van 8 km, elk zo veel omhoog als het beeld daar zakt */
-  let H=[];if(CV[0]){const o=ray.ray.origin,y=o.y;for(let k=0;k<6;k++){const m=k*8+4;ray.near=k*8;ray.far=k<5?k*8+8:Infinity;o.y=y+CV[0]*m*m;H.push(...ray.intersectObjects(ms,false));}o.y=y;ray.near=0;ray.far=Infinity;}else H=ray.intersectObjects(ms,false);
-  return H.map(h=>h.object.userData.nts?{distance:h.distance,point:h.point,object:{material:h.object.material,userData:{h:h.object.userData.nts.find(q=>h.faceIndex<q.tot)}}}:h);}
-/* 22 dec (Christian: 'tikken nog niet betrouwbaar genoeg'): de eerste wand langs de tiklijn was vaak een grote, bijna doorzichtige TMA vóór het ding dat je bedoelt. Nu wint een duidelijk kleiner zichtbaar
-   volume op de lijn, mits het op het scherm groot genoeg is om aan te wijzen (≥ 24 px) en niet verder dan 40 km. Anders: de eerste zichtbare wand, zoals eerst. */
-const pickKm=u=>{if(u.h)return 2*u.h.r;const f=u.f;if(!f.pkm){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const r of f.rings)for(const [x,n] of r){a=Math.min(a,x);b=Math.min(b,n);c=Math.max(c,x);d=Math.max(d,n);}f.pkm=Math.hypot(c-a,d-b);}return f.pkm;};
-function pickBest(hits){
-  /* zichtbaar = niet het volume waar de camera zelf in hangt (wanden dan onzichtbaar, maar de raycast raakt ze wel: camera 6 km achter het toestel zat in Gilze CTR/Nieuw Milligen TMA) */
-  const seen=h=>{const f=h.object.userData.f;return f&&!f.camInside&&!h.object.userData.floor&&h.object.material.visible!==false/* RMZ/TMZ: alleen omlijnd, geen wand om aan te raken */&&(h.object.material.opacity===undefined||h.object.material.opacity>.01);};
-  const inNt=h=>h.nt&&Math.hypot(camera.position.x-h.x,-camera.position.z-h.n)<h.r,V=hits.filter(h=>h.object.userData.h?!inNt(h.object.userData.h):seen(h)),px=innerHeight/(2*Math.tan(camera.fov*Math.PI/360));let best=V[0]||null,bk=best?pickKm(best.object.userData):0;
-  for(const h of V){const k=pickKm(h.object.userData);if(h.distance<=40&&k/h.distance*px>=24&&(k<bk*.78||(k<bk&&Math.abs(h.distance-best.distance)<.05/* gedeelde wand: altijd dezelfde keuze */))){bk=k;best=h;}}/* pas als het duidelijk (> 22%) kleiner is: bij twee bijna even grote oefengebieden wint gewoon het voorste (testpoort 22 dec) */
-  return best||hits.find(h=>h.object.userData.f&&!h.object.userData.f.camInside)||null;}
-/* #72 (Christian 5 dec, desktop): sondelade lag over 'Route' rechtsboven: de lade stond vast op 70 px, de knoppenrij loopt op sommige breedtes lager. Lade begint onder de echte onderkant van de knoppen rechts (alleen als hij daar naast/onder ligt). */
-function infoBelowHeader(){const box=$('info');if(!box||box.style.display==='none')return;box.style.removeProperty('top');box.style.removeProperty('max-height');const ib=box.getBoundingClientRect();let low=0;
-  for(const b of document.querySelectorAll('header button')){const r=b.getBoundingClientRect(),cs=getComputedStyle(b);if(!r.width||cs.visibility==='hidden'||cs.display==='none')continue;if(r.right>ib.left&&r.left<ib.right&&r.top<ib.bottom&&r.bottom>ib.top-4)low=Math.max(low,r.bottom);}/* 6 dec: ook knoppen die lager staan dan de bovenkant van de lade (rij loopt door tot onder de titel) */
-  if(low&&low+6>ib.top){box.style.setProperty('top',(low+8)+'px','important');box.style.setProperty('max-height',`calc(100% - ${low+18}px)`,'important');}}/* #82 (6 dec): lager gezet = ook minder hoog, anders liep de lade onder de onderrand (en nu onder de voetregel) *//* CSS heeft top:…!important per vorm */
-addEventListener('resize',()=>infoBelowHeader());
-function closeInfo(){$('info').style.display='none';selected=null;selHg=null;update();}
-/* #140: gaat de sonde op een andere manier dicht (menu, moduswissel, ✕ in de kaart), dan gaat ook het licht uit; in de kaart bleef het volume van de vlucht anders opgelicht */
-new MutationObserver(()=>{if($('info').style.display==='none'&&(selHg||selected&&!TOUR_F))closeInfo();}).observe($('info'),{attributes:true,attributeFilter:['style']});
-/* #71c (5 dec): AIP ENR 1.6 (AIRAC 12-2026): 'Gliders starting with the use of a winch are advised to activate the transponder only after the winch is disconnected' (anders ACAS-RA's door de steile klim). Advies, geen plicht. */
-const winchNote=h=>ACTYPE==='glider'&&!SCHERM&&h.typ==='gld'&&!h.nowinch?' Advies bij een lierstart: zet je transponder pas aan na het ontkoppelen (AIP ENR 1.6).':'';
-const WINCH_TIP=' · advies: transponder pas aan na het ontkoppelen (AIP ENR 1.6)';
-const hgItem=h=>{if(h.nt)return `<div class="item" style="border-left-color:${ntKleur(h.nt)}"><h4>⚠️ ${h.nm}</h4><p>${ntLine(h.nt)}</p><p><small>${ntSrc()}</small></p></div>`;const t=HGT[h.typ];return `<div class="item hgitem" style="border-left-color:#${t.c.toString(16).padStart(6,'0')}"><h4>${t.icon} ${t.what} ${h.nm}</h4><div class="lim">${hgPag(h)} · GND – ${h.top} ft ${h.ref}</div><p>${t.txt}${h.nowinch?' (geen lierstarts)':''}.${winchNote(h)} Blijf erbuiten of eroverheen; ${hgWanneer(h)} (AIP ${hgPag(h)}).${h.com?' Radio: <b>'+h.com+'</b> (uitluisteren).':''}</p>${aipP(h,'GLD')}</div>`;};
-function showInfo(fs,hs=[],tapped=false,hgTop=false){
-  const box=$('info');box.classList.remove('mini');/* Christian 28 nov: sonde-lade 'mini' uit de kaart bleef staan → in de vliegmodus alleen ✕ zichtbaar */box.scrollTop=0;box.innerHTML='<button class="close">✕</button><div class="note">'+(fs.length+hs.length<2?'':tapped?'Aangetikt, daaronder de rest langs de kijklijn (hoog → laag):':'Langs deze kijklijn, van hoog naar laag:')+'</div>'+(F=>hgTop||!F.length||!tapped?hs.map(hgItem).join('')+F.join(''):F[0]+hs.map(hgItem).join('')+F.slice(1).join(''))(fs.map(f=>`<div class="item" style="border-left-color:${f.color}"><h4>${f.name}</h4>
-  <div class="lim">${f.layer}${f.cls?' · klasse '+f.cls:''} · ${f.loTxt} – ${f.hiTxt}</div>
-  ${(R=>R?`<div class="lgn een"><div class="lg">${R}</div></div>`:'')(tikRijen(f,ACTYPE).map(rij).join(''))}${(au=>au?`<details class="mr"><summary aria-label="Dagplan"></summary><p>${au}</p></details>`:'')(aupTxt(f))/* alleen het actuele dagplan (EAUP) is een klik waard */}${aipP(f)}</div>`));if(!/check zelf/i.test(box.innerHTML))box.insertAdjacentHTML('beforeend','<p class="note">Vereenvoudigd. Controleer altijd de AIP en NOTAMs.</p>');
-  lijnVast(box);box.style.display='block';box.scrollTop=0;/* 30 dec: op 0 zetten terwijl hij dicht is, doet niets; hij opende dan halverwege, zonder titel */infoBelowHeader();box.querySelector('.close').onclick=closeInfo;}
-
+const {ray,pickHits,pickBest,infoBelowHeader,winchNote,WINCH_TIP,hgItem,showInfo}=maakAantikken({renderer,camera,airGroup,update,$,GM,lijnVast,get TOUR_F(){return TOUR_F},get selected(){return selected},set selected(v){selected=v},get selHg(){return selHg},set selHg(v){selHg=v},get RELAX(){return RELAX},get ACTYPE(){return ACTYPE},get MODE(){return MODE},get aupTxt(){return aupTxt},get ntLine(){return ntLine},get ntSrc(){return ntSrc},get ntGroup(){return ntGroup},get aipP(){return aipP},get hgGroup(){return hgGroup},get hgCyl(){return hgCyl}});
 // ---------- HERKENNINGSPUNTEN (variant C) ----------
 const OSM=DATA.osm.trim().split('\n').map(l=>l.split('|'));
 const lmGroup=new THREE.Group();scene.add(lmGroup);
@@ -1091,29 +970,7 @@ const vrpGroup=new THREE.Group();scene.add(vrpGroup);const vrpM=new THREE.MeshBa
  mergeStatic(areaGroup);mergeStatic(vrpGroup);}
 // ---------- hoogspanning (≥150 kV) en windmolens: eigen laag, standaard uit ----------
 const {PWM,tick:pwTick}=maakStroom({camera,controls,toestel:()=>PLANE,vliegt:()=>MODE==='fly'});
-const pwGroup=new THREE.Group();pwGroup.add(PWM.mesh);pwGroup.visible=true;scene.add(pwGroup);const windGroup=new THREE.Group();scene.add(windGroup);/* los van pwGroup: een windmolen is een obstakel en blijft ook bij Landschap Rustig staan */const WTB={list:[],u:{uWS:{value:1},uWR:{value:0}}};
-/* #182 (idee Christian 28 dec): obstakels staan EXAG× (6×) zo hoog, dus zijn ze ook 6× zo dichtbij pas te zien: in het echt ±40 km, hier 6,7 km, vanaf 6 km helemaal, met naam (#172: een obstakel op jouw hoogte binnen 6 km heeft een naam, zoals de Gerbrandytoren). Vliegend gemeten vanaf het toestel, op de kaart vanaf de camera (die staat verder weg: 3×).
-   Zacht in- en uitfaden met een puntjespatroon: geen doorzichtigheid, dus geen sortering of extra tekenwerk. Buiten bereik krimpt het model tot niets. De waarschuwing (obAhead) staat hier los van. */
-const OBZ={u:{uOZ:{value:new THREE.Vector4(0,0,0,5)}},km:()=>40/EXAG*(MODE==='fly'?1:3),tick(){const p=MODE==='fly'?OBZ.u.uOZ.value.set(PLANE.x,0,-PLANE.n,OBZ.km()):OBZ.u.uOZ.value.set(camera.position.x,camera.position.y,camera.position.z,OBZ.km());return p;},
-  patch(sh,plek){Object.assign(sh.uniforms,OBZ.u);sh.vertexShader='uniform vec4 uOZ;varying float vOZ;\n'+sh.vertexShader.replace('/*obz*/',`vOZ=1.0-smoothstep(uOZ.w*0.9,uOZ.w,distance(uOZ.xyz,${plek}));if(vOZ<=0.0)transformed=vec3(0.0);`);
-    sh.fragmentShader='varying float vOZ;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vOZ<fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(0.06711056,0.00583715)))))discard;');}};
-{const raw=DATA.pwdata.trim().split('\n');const dec=s=>{let x=0,y=0;return s.split(' ').map(p=>{const v=p.split(',').map(Number);x+=v[0];y+=v[1];return [x/1e4,y/1e4,v[2]||0];});};
- 
- for(const l of raw){const [k,body]=l.split('|');const P=dec(body).filter(([lo,la])=>lo>=BBOX.x0&&lo<=BBOX.x1&&la>=BBOX.y0&&la<=BBOX.y1);if(P.length<2&&k[0]==='P')continue;
-  if(k[0]==='P'){const H=k==='P3'?.055:.045;const v=P.map(([lo,la])=>{const [x,n]=proj(lo,la);return new THREE.Vector3(x,H,-n);});
-   PWM.add(v.map(p=>[p.x,-p.z]),H,pwGroup);}
-  else for(const [lo,la,h] of P)WTB.list.push([...proj(lo,la),(h||100)/1000]);}
- /* #179 (Christian 26 dec: 'als het een windpark is, waarom zie ik dan geen windmolens?'): molenmodellen kwamen alleen uit OSM in de eerste regio; elders stond er alleen een bruine streep. Elk punt dat ENR 5.4 voor een windpark of windmolen noemt, krijgt nu een molen (wiektip = AIP-hoogte, zie obModel), en geen streep meer */
- {const A=[];for(const l of (DATA.obstakels||'').trim().split('\n')){const a=l.split('|');if(!/^wind/.test(a[2]||''))continue;for(const q of a[5].split(';')){const [x,n]=proj(...q.split(',').map(Number)),h=+a[4]*.0003048/1.45,d=A.find(w=>Math.hypot(w[0]-x,w[1]-n)<.02);if(d)d[2]=Math.max(d[2],h);else A.push([x,n,h]);}}
-  WTB.list=[...WTB.list.filter(w=>!A.some(q=>Math.hypot(w[0]-q[0],w[1]-q[1])<.2)),...A];}/* de AIP gaat voor: een OSM-molen binnen 200 m is dezelfde molen (Dronten: anders kreeg een hoge de hoogte van zijn lage buur) */
- /* 21 dec (#5): elke windmolen was 4 losse meshes (tot 340 draw calls in beeld). Nu 2 InstancedMeshes voor heel de regio; draaien en meeschalen met de hoogteschaal doet de vertex shader (2 uniforms, geen werk per molen). */
- {const N=WTB.list.length,mast=new THREE.CylinderGeometry(.018,.035,1,5,1,true).translate(0,.5,0),bl=[0,1,2].map(b=>new THREE.BoxGeometry(.03,.45,.015).translate(0,.225,0).rotateZ(b*2*Math.PI/3)),mk=(geo,rot)=>{
-   const m=terr(new THREE.MeshBasicMaterial({color:0xf2f3f5})),ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,WTB.u);sh.vertexShader='uniform float uWS;uniform float uWR;\n'+sh.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;
-${rot?'{float c=cos(uWR),s=sin(uWR);transformed.xy=mat2(c,s,-s,c)*transformed.xy;transformed=vec3((transformed.x+transformed.z)*0.7071,transformed.y+1.0,(transformed.z-transformed.x)*0.7071-0.03);}':''}
-transformed.xz*=uWS;/*obz*/`);OBZ.patch(sh,'vec3(instanceMatrix[3].x,0.0,instanceMatrix[3].z)');};m.customProgramCacheKey=()=>'wt'+(rot?1:0);
-   const o=new THREE.InstancedMesh(geo,m,N),M=new THREE.Matrix4();WTB.list.forEach(([x,n,h],i)=>{o.setMatrixAt(i,M.makeScale(h,h,h).setPosition(x,0,-n));});o.frustumCulled=false;windGroup.add(o);};
-  if(N){mk(mast,false);mk(mergeGeometries(bl),true);}}
- mergeStatic(pwGroup);}
+const {pwGroup,windGroup,WTB,OBZ}=maakObstakelbeeld({DATA,scene,camera,PWM,get EXAG(){return EXAG},get PLANE(){return PLANE},get MODE(){return MODE}});
 let LM_ON=true,RELAX=false,HC=false;const LM_NEAR=35;// km camera-afstand waarbinnen labels van herkenningspunten op de kaart verschijnen
 function lmMinSize(){OBZ.tick();if(typeof OB!=='undefined'&&OB)obModel();const S=Math.max(1,EXAG/2);eftGroup.scale.y=S;pwGroup.scale.y=windGroup.scale.y=S;if(typeof obGroup!=='undefined')obGroup.scale.y=EXAG;WTB.u.uWS.value=S;WTB.u.uWR.value=(WTB.u.uWR.value+.03)%(2*Math.PI);if(!LM_ON)return;const H=innerHeight,P=document.body.classList.contains('big')?22:14,base=Math.max(1,EXAG/2),t=2*Math.tan(camera.fov*Math.PI/360);
   for(const g of lmGroup.children){const d=camera.position.distanceTo(g.position);g.scale.setScalar(Math.min(g.userData.bridge?base:base*3,Math.max(g.userData.bridge?1:base,P*t*d/(0.1*H))));}}/* brug dichtbij op ware grootte (×1), ver weg hooguit ×base *//* Christian 26 nov: bruggen werden op 80 km ×30 (een plaat van 21 km over het scherm). Plafond: brug nooit groter dan schaal 'base' (±2 km), andere punten ×3; ver weg vertelt het label het */
@@ -1163,66 +1020,7 @@ window.GATE_WAIT=wacht;
 function genTiles(ac,L,seed){if(ac!=='balloon')return [];const own=GEN_AREA&&!seed,reg=own?GEN_AREA:genReg(L,seed),a=proj(REGION.x0,REGION.y0),b=proj(REGION.x1,REGION.y1),B=own?[]:[[a[0]-25,a[1]-25,b[0]+25,b[1]+25]];
   if(reg)B.push([reg[0]-65,reg[1]-65,reg[0]+65,reg[1]+65]);return TILES.filter(t=>B.some(q=>t.x1>q[0]&&t.x0<q[2]&&t.n1>q[1]&&t.n0<q[3]));}
 
-/* #108 (Christian 8 dec: Terlet en Malden zien er heel anders uit): elk zweefveld dezelfde look, uit de échte grasbanen (data/zweef.txt, OSM; tools/build_glidfields.py):
-   open gemaaid veld rond de banen (gumt bos uit), lierkabel over de langste baan met lier aan het ene en een rijtje kisten aan het andere eind, hangaar ernaast.
-   Alle velden samen 2 draw calls (vertexkleuren). Maten ×3 en banen ×2,5 zoals de andere banen: herkenbaar vanaf 1000 ft. Plaats van lier, kisten en hangaar = illustratie. */
-const zweefGroup=new THREE.Group();scene.add(zweefGroup);
-{const gras=[],spul=[],kl=(g,c)=>{g=g.index?g.toNonIndexed():g;for(const a of Object.keys(g.attributes))if(a!=='position')g.deleteAttribute(a);const k=new THREE.Color(c),n=g.attributes.position.count,C=new Float32Array(n*3);for(let i=0;i<n;i++)C.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(C,3));return g;};
- const strook=(x0,n0,x1,n1,w,c)=>{/* capsule langs de baan, om de ±60 m een rij hoekpunten: volgt het reliëf */const L=Math.hypot(x1-x0,n1-n0)||1e-6,ux=(x1-x0)/L,un=(n1-n0)/L,N=Math.max(4,Math.ceil((L+2*w)/.06)),P=[];let a=null;
-   for(let i=0;i<=N;i++){const t=-w+(L+2*w)*i/N,o=t<0?-t:t>L?t-L:0,h=Math.sqrt(Math.max(0,w*w-o*o)),cx=x0+ux*t,cn=n0+un*t,b=[[cx-un*h,cn+ux*h],[cx,cn],[cx+un*h,cn-ux*h]];
-     if(a)for(let k=0;k<2;k++){const q=[a[k],a[k+1],b[k+1],a[k],b[k+1],b[k]];for(const [x,n] of q)P.push(x,.003,-n);}a=b;}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gras.push(kl(g,c));};
- const doos=(x,n,w,h,l,rot,c,y=.006)=>{const g=new THREE.BoxGeometry(w,h,l);g.translate(0,y+h/2,0);g.rotateY(rot);g.translate(x,0,-n);spul.push(kl(g,c));};
- for(const l of (DATA.zweef||'').split('\n')){if(l[0]!=='Z')continue;const [,,p,bb]=l.split('|'),[fx,fn]=proj(...p.split(',').map(Number)),B=bb?bb.split(';').map(b=>b.split(' ').map(q=>proj(...q.split(',').map(Number)))):[];
-  if(!B.length){strook(fx-.25,fn,fx+.25,fn,.16,0xc3dc97);continue;}
-  for(const [a,b] of B)strook(a[0],a[1],b[0],b[1],.16,0xc3dc97);
-  const [A,Z]=B.reduce((q,b)=>Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1])>Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1])?b:q),L=Math.hypot(Z[0]-A[0],Z[1]-A[1]),ux=(Z[0]-A[0])/L,un=(Z[1]-A[1])/L,at=(t,q)=>[A[0]+ux*t-un*q,A[1]+un*t+ux*q],rot=Math.atan2(ux,-un);
-  const nK=Math.max(2,Math.round(L/.06));for(let i=0;i<nK;i++){const [x,n]=at(.08+(L-.1)*(i+.5)/nK,0);doos(x,n,.0035,.003,(L-.1)/nK,rot,0x3b4046,.014);}/* lierkabel */
-  {const [x,n]=at(L+.01,0);doos(x,n,.014,.012,.024,rot,0xf2c230);}
-  for(let i=0;i<4;i++){const [x,n]=at(.03+i*.034,.082);/* kist: romp, vleugel, stabilo */doos(x,n,.0035,.004,.022,rot,0xffffff);const [vx,vn]=at(.03+i*.034+.004,.082);doos(vx,vn,.056,.0018,.0042,rot,0xffffff,.009);const [sx,sn]=at(.03+i*.034-.01,.082);doos(sx,sn,.011,.0015,.003,rot,0xffffff,.011);}
-  {const [x,n]=at(.09,.15);doos(x,n,.03,.012,.06,rot,0x9aa3ab);doos(x,n,.032,.004,.062,rot,0x8a4a3c,.018);}}
- if(gras.length){const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,depthWrite:false});m.userData.noTree=2;const g=new THREE.Mesh(mergeGeometries(gras),m);g.renderOrder=-.2;g.userData.gras=true;zweefGroup.add(g);}
- if(spul.length)zweefGroup.add(new THREE.Mesh(mergeGeometries(spul),new THREE.MeshBasicMaterial({vertexColors:true})));}
-/* #117 (Christian 9 dec: 'Efteling lijkt niet op de Efteling'): het park zoals je het van boven ziet, op ware grootte uit OSM (data/efteling.txt, tools/build_efteling.py): vijvers, parkeerterreinen,
-   gebouwen en achtbanen. Hoogtes ×EXAG/2 zoals de andere herkenningspunten. Geen eigen ondergrond: het bos uit de tegels loopt gewoon door, alleen water, asfalt, daken en een strook langs de banen gummen bomen uit.
-   Vier gebouwen hebben een eigen vorm (Pagode, Huis van de Vijf Zintuigen, Symbolica, Fata Morgana); vorm, kleuren en het hoogteverloop van de banen zijn vereenvoudigd. Samen 3 draw calls. */
-const eftGroup=new THREE.Group();eftGroup.name='efteling';scene.add(eftGroup);
-{const [cx,cn]=(l=>proj(+l[2],+l[3]))(OSM.find(l=>l[0]==='L'&&l[1]==='Efteling')),kleur=(g,c)=>{g=g.index?g.toNonIndexed():g;for(const a of Object.keys(g.attributes))if(a!=='position')g.deleteAttribute(a);const k=new THREE.Color(c),n=g.attributes.position.count,C=new Float32Array(n*3);for(let i=0;i<n;i++)C.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(C,3));return g;};
- const water=[],gras=[],vlak=[],bouw=[],R=s=>s.split(' ').map(p=>p.split(',').map(v=>v/1000)),plat=g=>g.rotateX(-Math.PI/2);
- const shape=s=>{const [o,...h]=s.split(';').map(r=>R(r).map(p=>new THREE.Vector2(p[0],p[1]))),S=new THREE.Shape(o);for(const q of h)S.holes.push(new THREE.Path(q));return S;};
- const strook=(P,w)=>{const o=[];for(let i=1;i<P.length;i++){const [ax,an]=P[i-1],[bx,bn]=P[i],L=Math.hypot(bx-ax,bn-an)||1,ux=(bx-ax)/L*w/2,un=(bn-an)/L*w/2,q=[[ax-un-ux,an+ux-un],[ax+un-ux,an-ux-un],[bx+un+ux,bn-ux+un],[bx-un+ux,bn+ux+un]];for(const k of [0,1,2,0,2,3])o.push(q[k][0],0,-q[k][1]);}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o,3));return g;};
- const cyl=(x,n,r0,r1,y,h,c,s=8)=>bouw.push([new THREE.CylinderGeometry(r1,r0,h,s).translate(x,y+h/2,-n),c]),doos=(x,n,w,h,l,c,y=0,rot=0)=>bouw.push([new THREE.BoxGeometry(w,h,l).translate(0,y+h/2,0).rotateY(rot).translate(x,0,-n),c]);
- const punt=(x,n,r,h,c,y=0,s=8)=>bouw.push([new THREE.LatheGeometry([[r,0],[r*.62,h*.22],[r*.3,h*.5],[r*.1,h*.78],[0,h]].map(p=>new THREE.Vector2(...p)),s).translate(x,y,-n),c]);/* holle punt: rieten dak, torenspits */
- const koepel=(x,n,r,y,c)=>{bouw.push([new THREE.SphereGeometry(r,10,5,0,Math.PI*2,0,Math.PI/2).translate(x,y,-n),c]);cyl(x,n,r*.12,0,y+r*.95,r*.7,0xd9b23c,5);};
- const DAK={'Vogel Rok':0x2f5f8f,'Droomvlucht':0x4f6f5a,'Carnaval Festival':0xb5563c,'De Vliegende Hollander':0x6b4a35,'Station De Oost':0x8a4a3c,'Raveleijn':0x8a4a3c},mid=P=>P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);
- for(const l of DATA.efteling.split('\n')){const [k,nm,a,b]=l.split('|');
-  if(k==='W'){water.push(plat(new THREE.ShapeGeometry(shape(a))));if(/Siervijver|Fantasie/.test(nm)){const P=R(a.split(';')[0]);gras.push(strook([...P,P[0]],.05));}/* open oever */}
-  else if(k==='P'){vlak.push(kleur(plat(new THREE.ShapeGeometry(shape(a))),0x8d9298));
-   /* rijen auto's: lichte strepen om de 32 m, dwars geknipt op de rand (oneven-evenregel) */const P=R(a),lo=Math.min(...P.map(p=>p[1])),hi=Math.max(...P.map(p=>p[1]));for(let n=lo+.016;n<hi;n+=.032){const X=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length];if((p[1]>n)!==(q[1]>n))X.push(p[0]+(n-p[1])/(q[1]-p[1])*(q[0]-p[0]));});X.sort((u,v)=>u-v);for(let i=0;i+1<X.length;i+=2)if(X[i+1]-X[i]>.03)vlak.push(kleur(strook([[X[i]+.012,n],[X[i+1]-.012,n]],.009),0xc9ced3));}}
-  else if(k==='B'){const P=R(b),[mx,mn]=mid(P);gras.push(strook([...P,P[0]],.06));vlak.push(kleur(strook([...P,P[0]],.016),0xd8cdb0));
-   if(nm==='Pagode'){/* tempel op een arm, 45 m hoog (nl.wikipedia); twee keer zo breed getekend, net als de andere herkenningspunten dikker dan echt */cyl(mx,mn,.02,.02,0,.003,0xb8b2a4,14);cyl(mx,mn,.007,.005,.003,.032,0xf0ece2,8);cyl(mx,mn,.026,.026,.034,.002,0xb8372f,14);cyl(mx,mn,.016,.016,.036,.003,0xf0e6cf);cyl(mx,mn,.03,.009,.0385,.003,0xd9a032);cyl(mx,mn,.006,0,.0415,.004,0xd9a032,6);}
-   else if(/Zintuigen/.test(nm)){/* rieten dak met vijf punten; hoogste punt uit OSM */const h=+a/1000,r=.03;for(const [dx,dn,q,t] of [[0,0,1,1],[-.028,.005,.8,.72],[.028,.005,.8,.72],[-.014,-.02,.75,.6],[.016,-.02,.75,.6]])punt(mx+dx,mn+dn,r*q,h*t,dx||dn?0x9c8459:0xa98f60);}
-   else{const h=(+a||9)/1000,s=shape(b);bouw.push([plat(new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false})),0xd9c8a8],[plat(new THREE.ExtrudeGeometry(s,{depth:.0012,bevelEnabled:false})).translate(0,h,0),DAK[nm]||0x7a5a4a]);
-    if(nm==='De Vliegende Hollander')cyl(mx,mn,.006,0,h,.008,0x3b4046,4);}}
-  else if(k==='X'){const [[x,n]]=R(a);gras.push(strook([[x-.04,n],[x+.04,n]],.12));vlak.push(kleur(strook([[x-.026,n],[x+.026,n]],.06),0xd8cdb0));
-   if(nm==='Symbolica'){doos(x,n,.05,.012,.034,0xe6d3b1);doos(x,n,.052,.002,.036,0x3f7f7a,.012);for(const [dx,dn,h] of [[-.024,-.016,.02],[.024,-.016,.02],[-.024,.016,.02],[.024,.016,.02],[0,-.012,.027]]){cyl(x+dx,n+dn,.0045,.0045,0,h,0xe6d3b1);punt(x+dx,n+dn,.006,.012,0x3f7f7a,h);}}
-   else{doos(x,n,.056,.01,.04,0xf0e6cf);koepel(x,n,.011,.01,0x3d8fb0);for(const [dx,dn] of [[-.02,.012],[.02,.012],[-.02,-.012],[.02,-.012]])koepel(x+dx,n+dn,.0055,.01,0xd9b23c);for(const dx of [-.027,.027]){cyl(x+dx,n+.02,.002,.0017,0,.026,0xf0e6cf,6);punt(x+dx,n+.02,.003,.006,0x3d8fb0,.026,6);}}}
-  else if(k==='S'){const P=R(a),c={'Python':0xd2452f,'Baron 1898':0x4a4f55,'Joris en de Draak':0xe3cda0,'De Vliegende Hollander':0x5b6f7a}[nm]||0x3f7fc0,o=[];gras.push(strook(P,.06));vlak.push(kleur(strook(P,.018),0xd8cdb0));
-   for(let i=1;i<P.length;i++){const [ax,an,ah]=P[i-1],[bx,bn,bh]=P[i],L=Math.hypot(bx-ax,bn-an)||1,ux=(bx-ax)/L*.0022,un=(bn-an)/L*.0022,Q=[[ax-un,ah,an+ux],[ax+un,ah,an-ux],[bx+un,bh,bn-ux],[bx-un,bh,bn+ux]],V=[[ax,ah,an],[ax,ah-.0022,an],[bx,bh-.0022,bn],[bx,bh,bn]];for(const q of [Q,V])for(const j of [0,1,2,0,2,3])o.push(q[j][0],q[j][1],-q[j][2]);}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o,3));bouw.push([g,c]);
-   let w=0;for(let i=1;i<P.length;i++){w+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(w>.012&&P[i][2]>.004){w=0;doos(P[i][0],P[i][1],.0009,P[i][2],.0009,nm==='Joris en de Draak'?0xc9ad78:0xe8eaec);}}}}
- const mat=o=>{const m=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,...o});return m;},M=(g,m,o,nm)=>{const q=new THREE.Mesh(g,m);q.renderOrder=o;q.name=nm;eftGroup.add(q);};
- const mv=mat({vertexColors:true,depthWrite:false}),mw=mat({color:0x5f9fd8,depthWrite:false});mv.userData.noTree=mw.userData.noTree=2;
- vlak.unshift(...gras.map(g=>kleur(g,0xb4d391)));/* open terrein rond water, gebouwen en banen: anders verstopt het (te groot getekende) bos alles */
- M(mergeGeometries(vlak),mv,-.21,'eft-vlak');M(mergeGeometries(water.map(g=>{g=g.toNonIndexed();for(const a of ['normal','uv'])g.deleteAttribute(a);return g;})),mw,-.2,'eft-water');M(vcGeo(bouw),mat({vertexColors:true}),0,'eft-bouw');eftGroup.position.set(cx,0,-cn);}
-
-for(const [t,name,lo,la] of OSM){if(t!=='L'||!LM[name])continue;const [x,n]=proj(+lo,+la);const g=new THREE.Group();LM[name].build(g);
-  g.traverse(o=>{if(o.isMesh)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),LM_EDGE));});
-  g.position.set(x,0,-n);flattenGroup(g);lmGroup.add(g);
-  {const LL=addLabel(LM[name].icon+' '+name.replace('skathedraal',''),'lm',()=>new THREE.Vector3(x,(name==='Efteling'?.03:.26)*EXAG+.15,-n),2);LL.isLm=true;}}/* Efteling: lage gebouwen op ware grootte, dus het label vlak boven het park */
-// Snelwegbruggen over grote rivieren (Christian 21 nov: "bij Maas en Waal mis ik bruggen"): berekend als kruising snelweg × rivier uit de OSM-data.
-// Rivieren zijn in OSM bij bruggen opgeknipt: losse stukken van dezelfde rivier worden eerst verbonden (gat < 0,04°).
+const {zweefGroup,eftGroup}=maakZweefvelden({DATA,scene,addLabel,OSM,lmGroup,get EXAG(){return EXAG}});
 const BRIDGES=(()=>{const big=/^(Maas|Waal|Nederrijn|Lek|Bergsche Maas|Amer|Boven-Rijn|IJssel|Afgedamde Maas|Pannerdensch Kanaal)$/;
   const R=OSM.filter(r=>r[0]==='R').map(([t,ref,s])=>({ref:ref.replace(' ','').replace('E34','A67'),p:decode(s)}));
   const W=OSM.filter(r=>r[0]==='W'&&big.test(r[1])).map(([t,nm,s])=>({nm,p:decode(s)}));
