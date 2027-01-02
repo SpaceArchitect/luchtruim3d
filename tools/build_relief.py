@@ -5,19 +5,21 @@ Bron: Copernicus DEM GLO-30 (DSM, 30 m), openbaar op AWS (copernicus-dem-30m.s3.
 Licentie: vrij te gebruiken met bronvermelding ("Copernicus DEM GLO-30 © DLR e.V. 2010-2014 en
 © Airbus Defence and Space GmbH 2014-2018, geleverd onder COPERNICUS door de EU en ESA").
 
-    pip install numpy tifffile imagecodecs
-    python tools/build_relief.py              # schrijft data/relief.png + data/relief.json
+    pip install numpy scipy pillow tifffile imagecodecs
+    python tools/build_relief.py              # schrijft data/relief.png, data/relief-zl.png en data/relief.json
 
 Uitvoer: 8-bit RGB-PNG: R = hoogte, G = 255 duin, B = 255 strand (#20). Was grijswaarden op het lon/lat-raster van de app (BBOX in index.html; de app projecteert lineair,
 dus de PNG ligt 1-op-1 op de grond), noord boven. Waarde = hoogte / STEP meter (0 = zeeniveau of lager).
 Een DSM bevat bomen en gebouwen: per blok van ±240 m nemen we het 20e percentiel (benadert het maaiveld) en daarna
-een lichte vervaging, zodat bosranden en steden geen 'kliffen' worden. Zee en polders onder NAP worden 0 (vereenvoudigd).
+in vlak land een lichte vervaging, zodat bosranden en steden geen 'kliffen' worden. Zee en polders onder NAP worden 0 (vereenvoudigd).
 """
 import argparse, json, math, os, struct, sys, urllib.request, zlib
 import numpy as np
+from scipy.ndimage import map_coordinates, maximum_filter, minimum_filter, uniform_filter
 
 URL = 'https://copernicus-dem-30m.s3.amazonaws.com/{n}/{n}.tif'
 BBOX = (3.3, 50.7, 7.3, 53.6)  # = BBOX in index.html
+FIJN = (5.61, 50.71, 6.13, 51.01)  # = FIJN in js/relief.js: Zuid-Limburg op 90 m
 STEP = 1.25  # m per grijswaarde → 0–319 m (Vaalserberg 322 m wordt 319)
 
 
@@ -32,6 +34,21 @@ def load_tile(lat, lon, cache):
             print('  geen tegel', n, e, file=sys.stderr); return None
     import tifffile  # alleen nodig met downloads
     return tifffile.imread(p).astype(np.float32)  # rij 0 = noordrand (lat+1), kolom 0 = westrand (lon)
+
+
+def _deel(j):
+    from scipy.ndimage import percentile_filter
+    return percentile_filter(j[0], j[1], size=j[2])
+
+
+def schuif(a, q, size, P=20, S=8):
+    """percentiel in een schuivend venster, in stroken parallel (± 1 minuut)"""
+    from concurrent.futures import ProcessPoolExecutor
+    n = -(-len(a) // S); uit = np.zeros_like(a)
+    with ProcessPoolExecutor() as e:
+        for k, d in enumerate(e.map(_deel, [(a[max(0, i * n - P):(i + 1) * n + P], q, size) for i in range(S)])):
+            o = P if k else 0; uit[k * n:(k + 1) * n] = d[o:o + len(uit[k * n:(k + 1) * n])]
+    return uit
 
 
 def write_png(path, a):
@@ -76,6 +93,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--cell', type=float, default=250, help='m per pixel (oost-west op 52 N)')
     ap.add_argument('--out', default='data/relief.png'); ap.add_argument('--cache', default=os.path.join(os.path.expanduser('~'), '.cache', 'l3d-dem'))
     ap.add_argument('--kust', action='store_true', help='alleen duin en strand opnieuw, op de hoogtes die al in het bestand staan (geen downloads; afgeronde hoogte, dus 3,75 telt als 4 m)')
+    ap.add_argument('--hoogte', action='store_true', help='alleen de hoogte opnieuw; duin en strand blijven zoals ze in het bestand staan')
     o = ap.parse_args()
     if o.kust:
         from PIL import Image
@@ -85,14 +103,16 @@ def main():
     x0, y0, x1, y1 = BBOX
     dlon = o.cell / (111320 * math.cos(math.radians(52))); dlat = dlon * math.cos(math.radians(52)) * 111320 / 111250
     W = int(round((x1 - x0) / dlon)); H = int(round((y1 - y0) / dlat))
-    out = np.zeros((H, W), np.float32)
+    out = np.zeros((H, W), np.float32); M = np.zeros((4 * 3600, 5 * 2400), np.float32)  # M = 30 m, 50–54 N en 3–8 O
     lons = x0 + (np.arange(W) + .5) * (x1 - x0) / W; lats = y1 - (np.arange(H) + .5) * (y1 - y0) / H
     for la in range(int(math.floor(y0)), int(math.floor(y1)) + 1):
         for lo in range(int(math.floor(x0)), int(math.floor(x1)) + 1):
             t = load_tile(la, lo, o.cache)
             if t is None: continue
             th, tw = t.shape
-            # blokken van ±240 m: 20e percentiel (maaiveld uit een DSM)
+            r0, c0 = int(round((54 - la - 1) * 3600)), int(round((lo - 3) * 2400))
+            M[r0:r0 + 3600, c0:c0 + 2400] = np.maximum(t, 0)
+            # vlak land: blokken van ±240 m, 20e percentiel (maaiveld uit een DSM)
             by = max(1, int(round(240 / (111250 / th)))); bx = max(1, int(round(240 / (111320 * math.cos(math.radians(la + .5)) / tw))))
             hb, wb = th // by, tw // bx
             blk = np.percentile(t[:hb * by, :wb * bx].reshape(hb, by, wb, bx).transpose(0, 2, 1, 3).reshape(hb, wb, by * bx), 20, axis=2)
@@ -100,13 +120,28 @@ def main():
             if not len(jj) or not len(ii): continue
             r = np.clip(((la + 1 - lats[jj]) * hb).astype(int), 0, hb - 1); c = np.clip(((lons[ii] - lo) * wb).astype(int), 0, wb - 1)
             out[np.ix_(jj, ii)] = blk[np.ix_(r, c)]
+    # heuvels (#19, Christian 2 jan): het 20e percentiel in een venster dat per 30 m meeschuift, zonder vervaging. De blokken plus vervaging drukten toppen omlaag (Vaalserberg 1016 in plaats van 1046 ft)
+    G = schuif(M, 20, (7, 11))
+    op = lambda a, la_, lo_: map_coordinates(a, np.meshgrid((54 - la_) * 3600 - .5, (lo_ - 3) * 2400 - .5, indexing='ij'), order=1, mode='nearest')
     k = np.array([1, 4, 6, 4, 1], np.float32); k /= k.sum()  # lichte vervaging (binomiaal 5)
     for ax in (0, 1): out = np.apply_along_axis(lambda m: np.convolve(np.pad(m, 2, mode='edge'), k, 'valid'), ax, out)
+    fijn = op(uniform_filter(G, (round(o.cell / 30.9), round(o.cell / 28.6))), lats, lons)
+    spr = maximum_filter(out, 5) - minimum_filter(out, 5); w = np.clip((spr - 6) / 10, 0, 1)  # meer dan 16 m verschil binnen 1 km = heuvel; onder 6 m blijft het land zoals het was (rustig beeld)
+    out = out * (1 - w) + fijn * w
     a = np.clip(np.round(out / STEP), 0, 255).astype(np.uint8)
-    coast, strand = coast_class(out, W, H)
+    # Zuid-Limburg: eigen raster van 90 m; de rand (10 punten) loopt over in het landelijke raster, zodat er geen naad is
+    fx0, fy0, fx1, fy1 = FIJN; fw, fh = round((fx1 - fx0) * 111320 * math.cos(math.radians(50.85)) / 90), round((fy1 - fy0) * 111250 / 90)
+    flo, fla = np.linspace(fx0, fx1, fw), np.linspace(fy1, fy0, fh); z = op(uniform_filter(G, 3), fla, flo)
+    land = map_coordinates(a * STEP, np.meshgrid((y1 - fla) / (y1 - y0) * H - .5, (flo - x0) / (x1 - x0) * W - .5, indexing='ij'), order=1, mode='nearest')
+    rand = lambda n: np.minimum(1, np.minimum(np.arange(n), np.arange(n)[::-1]) / 10); m = np.minimum.outer(rand(fh), rand(fw))
+    write_png(os.path.join(os.path.dirname(o.out), 'relief-zl.png'), np.clip(np.round((z * m + land * (1 - m)) / STEP), 0, 255).astype(np.uint8))
+    if o.hoogte:
+        from PIL import Image
+        _, coast, strand = np.moveaxis(np.array(Image.open(o.out).convert('RGB')), 2, 0)
+    else: coast, strand = coast_class(out, W, H)
     os.makedirs(os.path.dirname(o.out) or '.', exist_ok=True); write_png(o.out, np.dstack([a, coast, strand]))
     meta = {'bbox': [x0, y0, x1, y1], 'w': W, 'h': H, 'cell_m': o.cell, 'step_m': STEP, 'max_m': round(float(a.max()) * STEP),
-            'bron': 'Copernicus DEM GLO-30 (DSM), 20e percentiel per ±240 m + vervaging; onder NAP = 0'}
+            'bron': 'Copernicus DEM GLO-30 (DSM), 20e percentiel per ±240 m, vlak land vervaagd; onder NAP = 0', 'fijn': {'bbox': list(FIJN), 'w': fw, 'h': fh, 'cell_m': 90}}
     json.dump(meta, open(os.path.splitext(o.out)[0] + '.json', 'w'), indent=1); print(meta, os.path.getsize(o.out), 'bytes')
 
 

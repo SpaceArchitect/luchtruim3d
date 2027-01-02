@@ -7,7 +7,7 @@ import {DAYS,hm} from 'app/tijd';
 import {zetWind,windAt} from 'app/vlucht';
 
 export function maakEersteVlucht(app){
-const {LAYERS,featsAt,inNL,START,PLANE,WARNED,REFUSED,setRelax,PROBE,tempoMem,tempoLoad,setTempo,COARSE,chase,FAILS,CLR,planNo,pickTask,NL_PLACES,misDone,LVL,misRef,misStars,misSeries,misTimeOn,misTimeOff,nextMission,misLegGoal,misTask,genAsync,newTask,setMode,hudTick,hgNear}=app;
+const {LAYERS,featsAt,kolom,inNL,START,PLANE,WARNED,REFUSED,setRelax,PROBE,tempoMem,tempoLoad,setTempo,COARSE,chase,FAILS,CLR,planNo,pickTask,NL_PLACES,misDone,LVL,misRef,misStars,misSeries,misTimeOn,misTimeOff,nextMission,misLegGoal,misTask,genAsync,newTask,setMode,hudTick,hgNear}=app;
 // ---------- EERSTE VLUCHT ----------
 /* #88b (24 dec): beginnen. Nieuwe bezoeker: 'Begin hier' (= de rondleiding) → Eerste vlucht → missie 1. Alles mag je overslaan; wie al een missie haalde, ziet er niets van.
    Eerste vlucht: vijf oefeningen in het gewone missievak, in vrije lucht op di 10:00, in rustig tempo. De volgende komt als de vorige lukt. Onthouden: l3d_start (r = rondleiding, v = vlucht), lokaal, geen ID. */
@@ -33,7 +33,7 @@ function randomStart(ac){if(app.EV)tempoLoad();app.EV=null;app.FAIL_SHOWN=false;
     const hdg=ac==='balloon'?Math.round((windAt(alt).from+180)%360):Math.round(Math.random()*360);let ok=true;
     for(let d=0;d<=12&&ok;d+=1){const h=hdg*Math.PI/180,ax=x+Math.sin(h)*d,an=n+Math.cos(h)*d;
       if(ax<gx0+3||ax>gx1-3||an<gn0+3||an>gn1-3){ok=false;break;}
-      const fs=applies(featsAt(ax,an),alt);if(needsClr(governing(fs))||fs.some(f=>['P','R','UAS','PJA'].includes(f.layer)||(d<=4&&rmzLive(f))))ok=false;}
+      const fs=applies(kolom(ax,an),alt);if(needsClr(governing(fs))||fs.some(f=>['P','R','UAS','PJA'].includes(f.layer)||(d<=4&&rmzLive(f))))ok=false;}
     if(!ok||hgNear(x,n,2.6).some(h=>alt<=h.topA+700))continue;const task=pickTask(x,n,hdg,ac);if(!task)continue;return {x,n,alt,hdg,task};}
   return {...START,task:null};}
 return {startGet,startSet,isNieuw,evStap,evPlek,evStart,evTaak,evTick,randomStart};}

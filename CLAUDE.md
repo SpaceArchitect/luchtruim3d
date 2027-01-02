@@ -60,10 +60,10 @@ Is iets in deze briefing in de weg voor de noordster? Pas de briefing dan aan en
   duidelijkst; het landschap is gedempt genoeg om de kleuren van de volumes niet te verdringen.
 - **Labels staan rechtop, zijn scherp en hebben een vaste grootte.** Inhoud:
   `naam · klasse · ondergrens–bovengrens`. Een label is er óf niet. Gevaren reiken verder.
-- **Visuele consistentie is heilig .** Zelfde ding = zelfde lijn, kleur, icoon, woord, in elke modus en elk menu.
+- **Visuele consistentie is heilig.** Zelfde ding = zelfde lijn, kleur, icoon, woord, in elke modus en elk menu.
 - **Kleur = betekenis, overal dezelfde.** Groen = vrij · blauw = klaring/oproep · oranje = let op · rood = verboden ·
   zwart = neutraal. Volumes: Okabe-Ito, arcering P/R/D. Ook tekst.
-- **Leren, niet verbieden.** Naderen = melding + pauze, ▶ = toch verder.
+- **Leren, niet verbieden.** Rood/blauw naderen = melding + pauze, ▶ = toch verder; oranje 6 s in beeld.
   Missie geslaagd/mislukt met de reden erbij. Grond raken = leermoment, geen explosie.
 - **Alles standaard aan.** Elke groep kan uit in ⚙ Weergave.
 - **Toegankelijk:** WCAG 2.2 AA waar het kan, knoppen ≥ 44 px, "minder beweging" respecteren.
@@ -112,7 +112,7 @@ we zo op: **hoe dichter bij de gebruiker, hoe strenger.**
 |---|---|
 | Tijdens het werk | draai wat `tools/raakt.py` noemt |
 | Commit op een werkbranch | `--quick` |
-| Publiceren naar `main` | de volledige suite (`e2e.py`, ±40 min), alle 4 schermvormen |
+| Publiceren naar `main` | volledige suite (`e2e.py`), 4 schermvormen, én overal geklikt en gevlogen (RONDGANG.md; `tools/rondgang.py`) |
 | Raakt het sensoren of touch (kantelen, gebaren, draaien)? | test met *realistische* ruis (±5° trillende hand), en Christian test op zijn telefoon vóór of direct na live |
 | Nieuwe AIRAC (elke 28 dagen, donderdag) | `git fetch origin data/lvnl data/eaip` → `python tools/build_airspace.py --check` en `python tools/aip_check.py`, daarna **`python tools/mission_report.py --fly --gen 8`** en `e2e.py -k "uitvliegen|generator"`: elke vaste missie moet nog gehaald worden (de app slaat een onhaalbare missie wel over, maar dan mist er een leerdoel) |
 | Na publicatie, als de pc bereikbaar is | open de live site in Chrome; anders controleer je de Pages-deploy via GitHub |
@@ -188,7 +188,7 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - `docs/BACKLOG.md`: **de enige backlog**, op prioriteit (P0–P4, open vragen, niet doen). Alles wat nog moet of
   kan, staat hier; nieuwe feedback (chat, app-issues, testers) eerst hier. Klaar = schrappen + regel in LOG.
 - `docs/OPDRACHT-<datum>.md`: een uitgewerkte opdracht van Christian. De nieuwste waar STATUS naar
-  verwijst, is leidend; lees hem als STATUS of een story ernaar verwijst. Nu: `docs/OPDRACHT-4dec.md` (pakket Boyd landen); `docs/OPDRACHT-23nov.md` blijft de koers.
+  verwijst, is leidend; lees hem als STATUS of een story ernaar verwijst. `docs/OPDRACHT-23nov.md` blijft de koers.
 - **Vaste leesstof per sessie (voorstel Boyd 4 dec):** lees bij de start CLAUDE.md, STATUS en van BACKLOG de kop plus P0–P1
   (tot `## P2`). Van LOG alleen het blok "in het kort" en de laatste ±10 regels. Al het andere (rest van BACKLOG, LOG, OPDRACHT,
   KENNIS, archief) zoek je gericht op (grep op #nr of trefwoord) als je werk het raakt. Dat is ±35 kB in plaats van ±86 kB per start.
@@ -219,11 +219,11 @@ Regel: `- <datum> SP: <model> · schatting X · werkelijk Y · <plan/les>`.
 - **Zuinig met context:** zeg het als een nieuwe chat goedkoper is (lange chat, ander
   onderwerp) of als Sonnet volstaat (teksten, data, routinefixes).
 
-## 📚 Vastgelegde kennis
+## 📚 Kennis
 AIP-kennis (TMZ D, CTR-tijden, FMC/squawks, feestdagen, AIP SUP, wat nog te verifiëren is), licenties en de feedback van de eerste
 gebruikers staan in **`docs/KENNIS.md`**. Lees die bij AIRAC-werk en bij alles wat de AIP raakt. Ideeën en "niet doen": `docs/BACKLOG.md`.
 
-## 🧠 Lessen die we al betaald hebben
+## 🧠 Betaalde lessen
 
 - Een tester die alleen de happy flow probeert, mist alles. Fuzz en randgevallen vinden de echte bugs.
 - Een sensorsimulatie zonder ruis bewijst niets (kantel-bug 15 nov).
@@ -236,4 +236,4 @@ gebruikers staan in **`docs/KENNIS.md`**. Lees die bij AIRAC-werk en bij alles w
 - Mail verstuurd? Lees het verzonden bericht terug (9 dec: URL herschreven).
 - CI-tijd is schaars (9 dec): één werkbranch per sessie, geen twee PR's van dezelfde branch (annuleren elkaar), PR zonder inhoudsverschil = geen suite (#116).
 
-*Vliegen is: de juiste beslissing op tijd nemen. Bouwen ook. Veel plezier!* ✈️
+*Vliegen is: de juiste beslissing op tijd nemen. Bouwen ook. Veel plezier!*

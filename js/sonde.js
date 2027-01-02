@@ -7,10 +7,10 @@ import {LON0,LAT0,KX,KY,gx0,gn0,gx1,gn1} from 'app/geo';
 import {ico,lijn} from 'app/iconen';
 import {LSM} from 'app/leslink';
 import {ntVerboden} from 'app/notam';
-import {MEM,memTxt,isMil,viaNotam,typeKey,governing,needsClr,exOn,applies,effLo,rtAdvice,R_AIP,R_WHEN,rNu,rTxt,tmzTxt} from 'app/regels';
+import {MEM,loOp,hiOp,memTxt,isMil,viaNotam,typeKey,governing,needsClr,exOn,applies,effLo,rtAdvice,R_AIP,R_WHEN,rNu,rTxt,tmzTxt} from 'app/regels';
 
 export function maakSonde(app){
-const {TYPE_TXT,camera,update,$,oneMenu,ray,pickHits,infoBelowHeader,winchNote,featsAt,inNL,PLANE,PROBE,aupTxt,notamFor,notamHere,whereText,dpUnit,hudTick,obNear,hgNear}=app;
+const {TYPE_TXT,camera,update,$,oneMenu,ray,pickHits,infoBelowHeader,winchNote,kolom,inNL,PLANE,PROBE,aupTxt,notamFor,notamHere,whereText,dpUnit,hudTick,obNear,hgNear}=app;
 // ---------- sonde ----------
 function probeAt(e){const v=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v,camera);
   const o=ray.ray.origin,d=ray.ray.direction,t=Math.abs(d.y)<1e-6?-1:-o.y/d.y;
@@ -46,12 +46,14 @@ function freeLine(col,x,n,NT0){const quiz=!!NT0,NT=NT0||app.ntHier(x,n);
   const bij=NT.filter(m=>m!==(stop&&stop.nt)&&m.loFt<(stop&&stop.a>0?stop.a:app.CAP)).sort((a,b)=>a.loFt-b.loFt);cond.unshift(...bij.map(m=>'⚠ '+app.ntKop(m)));
   /* #215 (panel 1 jan, alle vier: '✓ Vrij tot 3500 ft' zonder NOTAMs is het echte risico): ontbreken de NOTAMs, of zijn ze oud, dan geen ✓ en geen groen. Een missie vliegt op een vaste dag, de quiz gaat over de AIP: daar niet */
   const leeg=!quiz&&!app.MIS_T0&&(app.NOTAM.on?['fout','oud'].includes(app.NOTAM.st):app.ntMist());if(leeg)cond.unshift("⚠ NOTAM's ontbreken");
+  /* 2 jan (rondgang): '✓ Vrij tot FL065 · 1200–2500 ft militair gebied, verboden als het actief is' sprak zichzelf tegen (ook grens 1: nooit 'vrij' over zo'n gebied). Ligt er zo'n gebied onder, dan alleen wat we zeker weten: geen klaring */
+  const kan=mil.some(m=>!MEM[m.ident])||col.some(f=>f.layer==='D'&&R_AIP[f.ident]&&f.lo<(stop?stop.a:app.CAP)),vr=kan?'Geen klaring nodig tot':`${bij.length||leeg||stop&&stop.nt?'':'✓ '}Vrij tot`;
   let txt,cls;
   if(stop&&stop.a===0&&stop.nt){txt=`<b>Verboden vanaf de grond</b> — ${app.ntKop(stop.nt)}.`;cls='bad';}
   else if(stop&&stop.a===0&&stop.r){const nu=rNu(stop.r.ident);txt=`<b>Beperkt gebied vanaf de grond</b> — ${stop.r.name}: ${R_AIP[stop.r.ident]==='h'?'altijd verboden':nu?'nu verboden':'verboden als het actief is'}, tot ${stop.r.hiTxt}.`;cls=nu?'bad':'warn';}
   else if(stop&&stop.a===0){txt=`<b>Klaring nodig vanaf de grond</b> — ${stop.why}.`;cls=stop.why.startsWith('verboden')?'bad':'clr';if(stop.why.startsWith('verboden'))txt=`<b>Verboden vanaf de grond</b> — ${stop.why}.`;}
-  else if(stop){if(stop.nt)cond.unshift('⛔ '+app.ntKop(stop.nt)+', verboden');txt=`${bij.length||leeg||stop&&stop.nt?'':'✓ '}Vrij tot <b>${fmtAlt(stop.a)}</b>`;cls=cond.length?'warn':'ok';}
-  else{txt=`${bij.length||leeg||stop&&stop.nt?'':'✓ '}Vrij tot ≥ <b>${fmtAlt(app.CAP)}</b>`;cls=cond.length?'warn':'ok';}
+  else if(stop){if(stop.nt)cond.unshift('⛔ '+app.ntKop(stop.nt)+', verboden');txt=`${vr} <b>${fmtAlt(stop.a)}</b>`;cls=cond.length?'warn':'ok';}
+  else{txt=`${vr} ≥ <b>${fmtAlt(app.CAP)}</b>`;cls=cond.length?'warn':'ok';}
   if(cond.length)txt+=' · '+cond.join(' · ');
   return {cls,txt};
 }
@@ -60,7 +62,7 @@ function freeLine(col,x,n,NT0){const quiz=!!NT0,NT=NT0||app.ntHier(x,n);
 function fbCtx(src){const ll=(x,n)=>`${(LON0+x/KX).toFixed(3)}, ${(LAT0+n/KY).toFixed(3)}`,airac=(document.getElementById('foot')||{}).textContent||'';/* 6 dec: de bronregel staat nu in de voetregel (#82) */
   const L=[`Bron in de app: ${src}`,`Data: ${(airac.match(/AIRAC[^)]*/)||[''])[0]}`,
     `Modus: ${app.MODE==='fly'?'vliegen ('+app.ACTYPE+')':'kaart'}`,`Tijd in de app: ${app.TIMELABEL.replace(/<[^>]+>/g,'')}`,`Scherm: ${innerWidth}×${innerHeight} (${innerWidth>innerHeight?'liggend':'staand'})`];
-  if(src==='sonde'){const col=featsAt(PROBE.x,PROBE.n).filter(f=>f.layer!=='LFA');L.push(`Sonde: ${PROBE.name} (${ll(PROBE.x,PROBE.n)})`,`Sonde zegt: ${freeLine(col,PROBE.x,PROBE.n).txt.replace(/<[^>]+>/g,'')}`);}
+  if(src==='sonde'){const col=kolom(PROBE.x,PROBE.n,true);L.push(`Sonde: ${PROBE.name} (${ll(PROBE.x,PROBE.n)})`,`Sonde zegt: ${freeLine(col,PROBE.x,PROBE.n).txt.replace(/<[^>]+>/g,'')}`);}
   else if(app.MODE==='fly')L.push(`Toestel: ${Math.round(PLANE.alt)} ft bij ${whereText(PLANE.x,PLANE.n).replace(/<[^>]+>/g,'')} (${ll(PLANE.x,PLANE.n)})`);
   return L;}
 function fbUrl(src,tekst=''){const L=[tekst||'Wat klopt er niet, of wat kan beter?','','','---','_Automatisch ingevuld, pas gerust aan of haal weg:_',...fbCtx(src).map(r=>'- '+r)],t=src==='sonde'?`Klopt dit niet? Sonde ${PROBE.name}`:'Feedback';
@@ -73,9 +75,9 @@ const sqkOf=fs=>fs.some(f=>f.ident==='EHAMTMZ')?'7020 · 📻 uitluisterplicht 1
 
 const zin1=t=>(t.match(/^.*?\.(?=\s|$)/)||[t])[0];/* eerste zin; 'ENR 2.2' is geen zinseinde */
 function sondeOne(f){if(f.ident==='EHAAGLD087')return 'Zweefvlieggebied van vrijdag 17:00 tot maandag 09:00 en op feestdagen (AIP ENR 5.5). Alleen dan geldt TMZ D hier niet.';if(f.ident==='EHAACLIM21')return 'Klimgebied van paravliegtuigen: alleen za, zo en feestdagen, van het begin van de UDP tot 20:00 (zomer 21:00) (AIP ENR 5.5). Kijk goed uit.';if(MEM[f.ident])return memTxt(f.ident);const au=typeof aupTxt==='function'?aupTxt(f):'';if(f.layer==='TRA'||f.layer==='TSA')return (viaNotam(f)?'Militair: alleen actief via NOTAM. Dan verboden zonder toestemming.':isMil(f)?'Militair: actief volgens AUP/UUP of NOTAM'+(!au&&/^EHTRA1/.test(f.ident)?' (vaste tijden '+R_WHEN.m+')':'')+'. Dan verboden zonder toestemming.':'Drones: als het actief is (NOTAM), verboden zonder toestemming.')+(au?' '+au:'');if(/^EHAAGLD08[1-4]$/.test(f.ident))return 'Zweefvlieggebied, mogelijk actief binnen de UDP. Als het actief is, geldt hier klasse G in plaats van Schiphol TMA (AIP ENR 5.5). Vlieg je er niet te zweven: blijf er dan weg.';if((f.layer==='R'||f.layer==='D')&&R_AIP[f.ident])return rTxt(f.ident)+(au?' '+au:'');if(f.ident==='EHD70')return AIPINFO.EHD70.warn;if(au)return zin1(TYPE_TXT[typeKey(f)]||'')+' '+au;if(f.layer==='TMZ')return tmzTxt(f);const a=rtAdvice(f);if(a)return a.replace(/: roepnaam, type.*?route(?=\.)/,'')/* #121: de sonde blijft kort; wat je zegt staat bij de melding en de briefing */;const t=TYPE_TXT[typeKey(f)]||'';return typeKey(f)==='ATZB'?t:zin1(t);}
-function sondeKort(f,col,l=null){/* l = de laag waarin dit gebied staat; loopt het gebied verder dan die laag, zeg dat (instructeur 26 dec: '3000 ft – FL055' en uitgeklapt '1500 ft – FL065' leek tegenstrijdig) */const heel=l&&(l.a!==f.lo||l.b<Math.min(f.hi,app.CAP)-1);const r=app.aipRef(f.ident,f.layer),i=AIPINFO[f.ident],ex=EXCL[f.ident]&&col.some(g=>EXCL[f.ident].includes(g.ident)&&exOn(g));
-  return `<details class="item kort${f.lo>=app.BAND?' above':''}" style="border-left-color:${f.color}"><summary><span class="lim">${heel?'heel gebied: ':''}${f.loTxt} – ${f.hiTxt}</span> ${f.name}${f.cls?' · klasse '+f.cls:''}${f.lo>=app.BAND?' <small>(boven jouw hoogte)</small>':''}</summary>`+
-   `<p>${sondeOne(f)}${notamFor(f)}${ex?' Het deel dat overlapt met '+col.filter(g=>EXCL[f.ident].includes(g.ident)&&exOn(g)).map(g=>g.name).join(', ')+' is uitgezonderd.':''}</p>`+
+function sondeKort(f,col,l=null){/* l = de laag waarin dit gebied staat; loopt het gebied verder dan die laag, zeg dat (instructeur 26 dec: '3000 ft – FL055' en uitgeklapt '1500 ft – FL065' leek tegenstrijdig) */const g=col.g||0,heel=l&&(l.a!==loOp(f,g)||l.b<Math.min(hiOp(f,g),app.CAP)-1),agl=g>=50&&(f.loAgl||f.hiAgl)/* #19 */;const r=app.aipRef(f.ident,f.layer),i=AIPINFO[f.ident],ex=EXCL[f.ident]&&col.some(g=>EXCL[f.ident].includes(g.ident)&&exOn(g));
+  return `<details class="item kort" style="border-left-color:${f.color}"><summary><span class="lim">${heel?'heel gebied: ':''}${f.loTxt} – ${f.hiTxt}</span> ${f.name}${f.cls?' · klasse '+f.cls:''}</summary>`+
+   `<p>${agl?`Hier ligt de grond op ongeveer ${fmtAlt(Math.round(g/10)*10)}, dus dit geldt ${[...(f.loAgl?['vanaf '+fmtAlt(Math.round(loOp(f,g)/10)*10)]:[]),...(f.hiAgl?['tot '+fmtAlt(Math.round(hiOp(f,g)/10)*10)]:[])].join(' ')} boven zeeniveau. `:''}${sondeOne(f)}${notamFor(f)}${ex?' Het deel dat overlapt met '+col.filter(g=>EXCL[f.ident].includes(g.ident)&&exOn(g)).map(g=>g.name).join(', ')+' is uitgezonderd.':''}</p>`+
    `<p class="kl">${app.aipL(r)}${i&&i.freq?`<span class="rad"><span aria-hidden="true">📻</span> ${i.unit.replace(/\s*\(.*\)/,'')} ${i.freq} MHz</span>`:''}</p></details>`;}
 /* #25 (Christian 1 dec: de kolom 'Boven de sonde' is verwarrend). Eén lijst zoals je omhoog kijkt: bovenaan hoog, onderaan de grond. Per laag: welke hoogte, welk luchtruim telt daar, wat moet jij doen. Vervangt lijst én kolom.
    Testpanel 24 dec: 3 van 4 rollen kozen deze boven de versie met een hoogtebalk ernaast (die is weg). */
@@ -86,12 +88,12 @@ document.body.classList.add('sondeV');
 const wieVlieg=()=>app.MODE==='fly'?app.ACTYPE:app.RB.open?app.RB.ac:null,lagen=col=>lagenVan(col,app.CAP,wieVlieg());
 
 /* de plek, de tijd en het toestel van nu erbij; de opmaak en de regels staan in js/gebied.js en js/regels.js */
-function gebied(f,x,n,alt,pre='',anders=null){if(f.ident==='EHDP')dpUnit(x,n);return gebiedBlok(f,applies(featsAt(x,n),alt),wieVlieg(),pre,anders);}
+function gebied(f,x,n,alt,pre='',anders=null){if(f.ident==='EHDP')dpUnit(x,n);return gebiedBlok(f,applies(kolom(x,n),alt),wieVlieg(),pre,anders);}
 const gebiedMeld=(f,pre,o={})=>meldBlok(f,gebied(f,o.x??PLANE.x,o.n??PLANE.n,o.alt??PLANE.alt,pre,o.anders),{...o,knop:o.knop&&!app.RELAX,aip:app.aipA(f,'')});
 
 function lagenHtml(col){const h=laagH,ac=wieVlieg();
   return `<div class="lgn">`+lagen(col).map(l=>`<details class="lg" style="border-left-color:${laagKl(l)}"><summary><span class="h">${h(l.a)} – ${h(l.b)}${l.b>=app.CAP?' en hoger':''}</span><span class="w">${l.g?laagNaam(l.g):'Klasse G'}</span>${laagRijen(l,ac)}</summary><div class="bin">${l.all.map(f=>sondeKort(f,col,l)).join('')||'<p>Geen bijzonder luchtruim. De gewone VFR-regels gelden (AIP ENR 1.2).</p>'}</div></details>`).join('')+'<div class="gr">Grond</div></div>';}
-function showProbe(){if(app.MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(app.selected||app.selHg){app.selected=app.selHg=null;update();}oneMenu('info');const col=featsAt(PROBE.x,PROBE.n).filter(f=>f.layer!=='LFA').sort((a,b)=>a.lo-b.lo||a.hi-b.hi);
+let OUD='';function showProbe(){if(app.MODE!=='map')return;/* 2 jan (rondgang): een nieuwe plek opende halverwege de vorige, met het antwoord uit beeld. Nu telkens vanaf boven, dan pas naar de grondlaag; het antwoord (.free) blijft plakken */const nu=PROBE.x+'|'+PROBE.n,nieuw=nu!==OUD;OUD=nu;dpUnit(PROBE.x,PROBE.n);if(app.selected||app.selHg){app.selected=app.selHg=null;update();}oneMenu('info');const col=kolom(PROBE.x,PROBE.n,true).sort((a,b)=>a.lo-b.lo||a.hi-b.hi);
   const fl=freeLine(col,PROBE.x,PROBE.n);
   const PB='<div class="pbtns"><button class="xsbtn" id="xsStart">📏 Doorsnede vanaf hier</button><button class="xsbtn" id="rbStart">🧭 Route vanaf hier</button></div>';
   /* NOTAMs, terreinen en obstakels: onder de lagen, zodat de lagen altijd op dezelfde plek beginnen */const EX=`${(()=>{const A=hgNear(PROBE.x,PROBE.n,2),K=A.find(q=>q.typ==='gld'||q.typ==='hg');/* 25 dec: een gasstation verdrong het lierterrein ernaast; lierkabels eerst */return [...new Set([K,A[0]].filter(Boolean))].map(h=>`<div class="hgnote">${terreinBlok(h,'Dichtbij')}${winchNote(h)?`<p class="tip">${winchNote(h).trim()}</p>`:''}<p>${[h,...h.shared].map(g=>{const r=app.aipRef(g.ident,'GLD');return app.aipL(r).replace('aria-label="','aria-label="'+HGT[g.typ].what+': ')}).join(' ')}</p></div>`).join('')})()}
@@ -112,6 +114,6 @@ function showProbe(){if(app.MODE!=='map')return;dpUnit(PROBE.x,PROBE.n);if(app.s
     fr.onclick=e=>{if(e.target!==mb)mb.click();};}
   {const L=lagen(col);box.querySelectorAll('details.lg').forEach((d,i)=>{const t=L[i].g||L[i].o[0]||null;d.ontoggle=e=>{if(e.target!==d||!d.isConnected)return;if(d.open){box.querySelectorAll('details.lg[open]').forEach(q=>{if(q!==d)q.open=false;});app.selected=t;}else if(app.selected===t)app.selected=null;update();};
     /* #140: een gebied binnen de laag openen licht precies dat volume op */d.querySelectorAll('.bin>details.kort').forEach((k,j)=>{const f=L[i].all[j];k.ontoggle=e=>{e.stopPropagation();if(!k.isConnected)return;if(k.open){box.querySelectorAll('details.kort[open]').forEach(q=>{if(q!==k)q.open=false;});app.selected=f;}else if(app.selected===f)app.selected=d.open?t:null;else return;update();};});});}
-  box.querySelector('#zkOpen').onclick=e=>{e.stopPropagation();app.zkOpen();};box.style.display='block';infoBelowHeader();naarGrond();if(innerWidth<=700)$('panel').classList.add('hidden');box.querySelector('.close').onclick=()=>{box.style.display='none';};}
+  box.querySelector('#zkOpen').onclick=e=>{e.stopPropagation();app.zkOpen();};box.style.display='block';infoBelowHeader();{const t=box.querySelector('.ptitle'),f=box.querySelector('.free');if(t&&f){const v=t.offsetHeight+(parseFloat(getComputedStyle(t).top)||0);f.style.setProperty('--vt',v+'px');requestAnimationFrame(()=>{box.style.scrollPaddingTop=v+f.offsetHeight+8+'px';});/* wat je met Tab of een schermlezer bereikt, schuift niet onder het plakkende antwoord (WCAG 2.4.11; testpoort 2 jan: 'Doorsnede' lag eronder) */}}/* onder de titel, die plakt ook */if(nieuw)box.scrollTop=0;naarGrond();if(innerWidth<=700)$('panel').classList.add('hidden');box.querySelector('.close').onclick=()=>{box.style.display='none';};}
 
 return {probeAt,freeStop,nietVrij,freeLine,fbUrl,fbCtx,sqkOf,sondeOne,sondeKort,lagen,gebied,gebiedMeld,showProbe};}

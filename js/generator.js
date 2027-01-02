@@ -8,7 +8,7 @@ import {inRegion} from 'app/tegels';
 import {WIND,KIST,SCHERM,zetWind,windAt,basis,cijfers} from 'app/vlucht';
 
 export function maakGenerator(app){
-const {LAYERS,TILE_ST,tileLoad,genTiles,featsAt,inNL,genKey,balloonPlan,balloonSim,planNo,PLAN_BAD,planBlocked,planRoute,MPT0,MPT,DAY_L,misFree,MIS_ST,lineInNL,MIS_LIM,atMisTime,MIS_OK,misVerify,startRoom}=app;
+const {LAYERS,TILE_ST,tileLoad,genTiles,featsAt,kolom,inNL,genKey,balloonPlan,balloonSim,planNo,PLAN_BAD,planBlocked,planRoute,MPT0,MPT,DAY_L,misFree,MIS_ST,lineInNL,MIS_LIM,atMisTime,MIS_OK,misVerify,startRoom}=app;
 // ---------- missiegenerator ----------
 // Elke uitdaging is 100% haalbaar: de 3D-planner vindt een route zónder klaring (omvliegen, stijgen of dalen), dus ook als de toren weigert.
 // Moeilijker per niveau: meer keerpunten, meer gebieden op de rechte lijn, hoogtewissels nodig, grotere omweg. Zelfde niveau = zelfde missie (seed).
@@ -18,7 +18,7 @@ function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(se
 function genPool(ac,area){const L=MPT0(),out=[],nMax=proj(5.5,51.98)[1];for(const [nm,p] of Object.entries(L)){const [x,n]=p;if(/^(Lommel|Turnhout|Arendonk|Neerpelt|Hamont|Bimmen)$/.test(nm)/* buitenland: geen luchtruimdata */||(area?Math.hypot(x-area[0],n-area[1])>40:(n>nMax||!inRegion(x/KX+LON0,n/KY+LAT0)))/* kerngebied: Brabant, Rivierenland, Arnhem–Nijmegen. 4 dec: alleen de ingebakken regio, niet wat er toevallig aan tegels geladen is (anders hangt de reeks, en de dagelijkse uitdaging, af van waar je eerder was) */||!inNL(x,n)||x<gx0+5||x>gx1-5||n<gn0+5||n>gn1-5)continue;
   if(planBlocked(x,n,1000,true,.3,[x,n])&&planBlocked(x,n,500,true,.3,[x,n]))continue;out.push({nm,x,n});}return out;}// doelen buiten CTR's en verboden gebieden
 function lineAreas(a,b,alt){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),on=new Map();for(let s2=0;s2<=d;s2+=.3){const x=a[0]+(b[0]-a[0])*s2/d,n=a[1]+(b[1]-a[1])*s2/d;
-  for(const f of applies(featsAt(x,n),alt))if(planNo(f)||needsClr(f))on.set(f.ident,f);for(const h of app.HG)if(Math.hypot(h.x-x,h.n-n)<h.r+.3&&alt<=h.topA+700&&Math.hypot(h.x-b[0],h.n-b[1])>1.5)on.set('HG'+h.nm,{ident:'HG'+h.ident,layer:'HG',name:h.nm});}return [...on.values()];}
+  for(const f of applies(kolom(x,n),alt))if(planNo(f)||needsClr(f))on.set(f.ident,f);for(const h of app.HG)if(Math.hypot(h.x-x,h.n-n)<h.r+.3&&alt<=h.topA+700&&Math.hypot(h.x-b[0],h.n-b[1])>1.5)on.set('HG'+h.nm,{ident:'HG'+h.ident,layer:'HG',name:h.nm});}return [...on.values()];}
 /* #86 (Christian 5 dec, #39 punt 7): reeks en dagelijkse uitdaging ook buiten Brabant. Niveau 1–2 in het kerngebied (beginners); vanaf 3 per niveau een andere streek, de dagelijkse uitdaging per dag (voor iedereen gelijk). Lukt een streek niet, dan slaat de app het niveau over (nextGen). */
 const GEN_REG=[null,[4.80,52.62],[5.80,53.08],[6.60,52.95],[6.45,52.25],[3.85,51.50],[5.95,51.20]].map(c=>c&&proj(c[0],c[1]));
 const genReg=(L,seed)=>seed?(seed%3===0?null/* #80: corridor-dag in het kerngebied (lage plafonds: TMA Eindhoven/Schiphol) */:GEN_REG[seed%GEN_REG.length]):L<=2?null:GEN_REG[(L-3)%GEN_REG.length];
@@ -37,7 +37,7 @@ function genHow(tr,ar){const how={};for(const f of ar){if(f.layer==='HG'){const 
   let u=0,o=0,i=0;for(const p of tr){if(!genIn(f,p))continue;if(p.alt<f.lo)u++;else if(p.alt>=f.hi)o++;else i++;}how[f.ident]=i?'door':u&&u>=o?'onder':o?'over':'om';}return how;}
 function genNear(tr,ar){const on=new Set(ar.map(f=>f.ident)),bad=f=>planNo(f)||needsClr(f);for(let k=0;k<tr.length;k+=3){const p=tr[k];
   for(const f of featsAt(p.x,p.n))if(bad(f)&&((p.alt<f.lo&&f.lo-p.alt<=500)||(p.alt>=f.hi&&p.alt-f.hi<=500)))on.add(f.ident);
-  for(const [dx,dn] of [[1,0],[-1,0],[0,1],[0,-1]])for(const f of applies(featsAt(p.x+dx,p.n+dn),p.alt))if(bad(f))on.add(f.ident);}return on.size;}
+  for(const [dx,dn] of [[1,0],[-1,0],[0,1],[0,-1]])for(const f of applies(kolom(p.x+dx,p.n+dn),p.alt))if(bad(f))on.add(f.ident);}return on.size;}
 const genCap=(ac,L)=>(ac==='balloon'?Math.min(1+Math.floor((L-1)/3),2):Math.min(1+Math.floor((L-1)/2),4))+2;/* plafond = het minimum op de rechte lijn + 2 (gemeten 23 dec: niveau 1–8 raakt 1–5 gebieden; +1 gooide op niveau 1 juist de les 'om P Vught' weg) */
 /* waarom je eruit blijft, per soort (zelfde regels als de uitleg in misLesson0; klasse A = alleen IFR, ENR 1.4; TRA/TSA/R nooit 'inactief') */
 const genWhy=f=>({P:'daar mag je nooit in',R:'in een beperkt gebied mag je alleen als het niet actief is',TRA:'het kan actief zijn (check AUP/UUP en NOTAM)',TSA:MEM[f.ident]?'daar kan een herdenking zijn (check NOTAM)':'het kan actief zijn (check AUP/UUP en NOTAM)',PJA:'daar kunnen parachutisten springen',UAS:'daar kunnen drones vliegen',TMZ:'zonder transponder mag je er niet in'})[f.layer]||(f.cls==='A'?'klasse A is alleen voor IFR':'erin mag niet zonder klaring');
@@ -51,7 +51,7 @@ function* genSteps(ac,L,seed=0){const key=genKey(ac,L,seed);if(GEN.has(key))retu
 function* genSteps0(ac,L,seed,area,key){const pool=genPool(ac,area);yield 0;if(!pool.length){GEN.set(key,null);return null;}/* fuzz 7 dec (seed 693799): lege pool (ballon vanaf de sonde) gaf pool[0]=undefined → TypeError; geen doelen = geen uitdaging, net als bij een mislukte zoektocht */let best=null,spare=null,over=null;const capC=genCap(ac,L);
   const WA=(L>=3&&L%2===1||seed%3===0&&seed>0)&&ac!=='balloon';/* #80 deel 2: ook elke 3e dagelijkse uitdaging */
   /* #80 deel 2 (Gemini via Christian 6 dec): corridor-doelen liggen bewust ónder een klasse A/C/D-volume met ondergrens 1000–1500 ft (op 2000 ft zit je erin) */
-  const lowCeil=q=>applies(featsAt(q.x,q.n),2000).find(f=>needsClr(f)&&f.lo>=1000&&f.lo<=1500&&f.layer!=='CTR'),poolC=WA?pool.filter(q=>lowCeil(q)):[];
+  const lowCeil=q=>applies(kolom(q.x,q.n),2000).find(f=>needsClr(f)&&f.lo>=1000&&f.lo<=1500&&f.layer!=='CTR'),poolC=WA?pool.filter(q=>lowCeil(q)):[];
   /* #155 (22 dec): de ballonuitdaging ging vier dagen achter elkaar naar Swalmen (buurdagen = buurseeds, en weinig haalbare doelen). Elke plaats hoort bij één van de 5 dagen (naam-hash), dus
      hetzelfde eerste doel kan pas na 5 dagen terugkomen; de derde poging mag weer alles, zodat er altijd een missie is. */
   const dn=seed?Math.round(Date.UTC(Math.floor(seed/1e4),Math.floor(seed/100)%100-1,seed%100)/864e5):0,nmH=t=>{let h=7;for(const c of t)h=Math.imul(h,31)+c.charCodeAt(0)|0;return (h>>>3)%5;},dag=L0=>{const q=seed?L0.filter(p=>nmH(p.nm)===dn%5):L0;return q.length?q:L0;};

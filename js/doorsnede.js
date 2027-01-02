@@ -5,12 +5,12 @@ import {ntSnij} from 'app/notamvorm';
 
 export let xsLine=null;
 export function maakDoorsnede(app){
-const {scene,vis,$,oneMenu,featsAt,PROBE,NOTAM,ntBlock,whereText,short}=app;
+const {scene,vis,$,oneMenu,kolom,PROBE,NOTAM,ntBlock,whereText,short}=app;
 // ---------- DOORSNEDE langs een lijn (backlog M4: 'Terlet → Texel'): verticaal profiel van alle luchtruimen ----------
 const XS={a:null,b:null,pick:false};
 function xsClose(){document.body.classList.remove('xsopen');$('xs').classList.add('hidden');XS.pick=false;$('xsHint').style.display='none';if(xsLine){scene.remove(xsLine);xsLine.geometry.dispose();xsLine=null;}}
 function xsStart(){XS.a=[PROBE.x,PROBE.n];XS.pick=true;$('info').style.display='none';$('xsHint').style.display='block';}
-function xsSample(a,b,N){const out=[];for(let i=0;i<=N;i++){const t=i/N,x=a[0]+(b[0]-a[0])*t,n=a[1]+(b[1]-a[1])*t;out.push(featsAt(x,n).filter(f=>vis[f.group.id]&&f.active!==false&&f.layer!=='LFA'));}return out;}
+function xsSample(a,b,N){const out=[];for(let i=0;i<=N;i++){const t=i/N,x=a[0]+(b[0]-a[0])*t,n=a[1]+(b[1]-a[1])*t;const K=kolom(x,n,true),L=K.filter(f=>vis[f.group.id]&&f.active!==false);L.g=K.g;out.push(L);}return out;}
 function showXS(){oneMenu('xs');$('info').style.display='none';const [a,b]=[XS.a,XS.b],D=Math.hypot(b[0]-a[0],b[1]-a[1]);if(D<0.3){xsClose();return;}
   $('xsTitle').textContent=`Doorsnede: ${whereText(a[0],a[1]).replace(/^boven /,'')} → ${whereText(b[0],b[1]).replace(/^boven /,'')} · ${D.toFixed(1).replace('.',',')} km`;
   $('xs').classList.remove('hidden');document.body.classList.add('xsopen');

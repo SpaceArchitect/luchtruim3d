@@ -1,11 +1,13 @@
 /* Shadertekst van de grond (#54): reliëf, bodemsoorten en het in elkaar overlopen van de bomenlagen. Alleen tekst; de uniforms en materialen staan in index.html. */
 
-export const TGLSL=`uniform sampler2D uTH;uniform vec4 uTB;uniform float uTS;uniform float uTK;uniform vec2 uTI;
+export const TGLSL=`uniform sampler2D uTH;uniform vec4 uTB;uniform float uTS;uniform float uTK;uniform vec2 uTI;uniform vec4 uTP;uniform vec4 uTQ;uniform float uTV;
 vec2 terrUV(vec2 xz){return vec2((xz.x-uTB.x)/(uTB.z-uTB.x),1.0-((-xz.y)-uTB.y)/(uTB.w-uTB.y));}
-float terrE(vec2 uv){return clamp(min(min(uv.x,1.0-uv.x),min(uv.y,1.0-uv.y))*40.0,0.0,1.0);}
-float terrH(vec2 xz){if(uTS<=0.0)return 0.0;vec2 uv=terrUV(xz);if(uv.x<=0.0||uv.x>=1.0||uv.y<=0.0||uv.y>=1.0)return 0.0;return texture(uTH,uv).r*255.0*uTS*terrE(uv);}
+/* het raster op een plek: in Zuid-Limburg het fijne deel (uTP = waar, uTQ = waar het in de textuur staat), elders het landelijke. Altijd één textuurlezing */
+vec4 terrT(vec2 uv){vec2 p=(uv-uTP.xy)/(uTP.zw-uTP.xy);bool f=all(greaterThan(p,vec2(0.0)))&&all(lessThan(p,vec2(1.0)));return texture(uTH,f?mix(uTQ.xy,uTQ.zw,p):vec2(uv.x,uv.y*uTV));}
+float terrE(vec2 uv){return clamp(min(min(uv.x,1.0-uv.x),min(uv.y,1.0-uv.y))*60.0,0.0,1.0);}
+float terrH(vec2 xz){if(uTS<=0.0)return 0.0;vec2 uv=terrUV(xz);if(uv.x<=0.0||uv.x>=1.0||uv.y<=0.0||uv.y>=1.0)return 0.0;return terrT(uv).r*255.0*uTS*terrE(uv);}
 float terrShade(vec2 xz){if(uTK<=0.0)return 1.0;vec2 uv=terrUV(xz);if(uv.x<=0.0||uv.x>=1.0||uv.y<=0.0||uv.y>=1.0)return 1.0;
-  float l=texture(uTH,uv-vec2(uTI.x,0.0)).r,r=texture(uTH,uv+vec2(uTI.x,0.0)).r,s=texture(uTH,uv+vec2(0.0,uTI.y)).r,nn=texture(uTH,uv-vec2(0.0,uTI.y)).r;
+  float l=terrT(uv-vec2(uTI.x,0.0)).r,r=terrT(uv+vec2(uTI.x,0.0)).r,s=terrT(uv+vec2(0.0,uTI.y)).r,nn=terrT(uv-vec2(0.0,uTI.y)).r;
   /* helling in m/m (cel 250 m, 1,25 m per waarde), voor de schaduw 3× overdreven (net als het luchtruim leesbaar, niet realistisch) */
   float k=255.0*1.25/(2.0*250.0)*3.0;vec3 nrm=normalize(vec3(-(r-l)*k,-(nn-s)*k,1.0));vec3 L=normalize(vec3(-0.55,0.6,0.58));
   float d=dot(nrm,L)/L.z;return mix(1.0,clamp(0.35+0.65*d,0.62,1.12),uTK*terrE(uv));}`;
@@ -31,7 +33,7 @@ vec3 lcDetail(vec3 c,vec2 xz,float d){float near=1.0-smoothstep(4.0,22.0,d),fine
   float sh=clamp((h0-h1)*14.0,-0.16,0.16);c*=1.0+sh*mix(0.45,1.0,near);c=mix(c,c*vec3(1.05,1.04,1.0),smoothstep(0.55,0.8,h0));
   float gv=smoothstep(0.62,0.82,lcN(p*6.0+3.3))*0.55;c=mix(c,vec3(0.42,0.44,0.27),gv*mix(0.6,1.0,near));c*=mix(1.0,0.95+0.1*lcN(p*40.0),near*fine);
 #elif LC==4
-  vec4 tx=texture(uTH,terrUV(xz));float du=smoothstep(0.35,0.8,tx.g),sb=smoothstep(0.35,0.8,tx.b)*(1.0-du);
+  vec4 tx=terrT(terrUV(xz));float du=smoothstep(0.35,0.8,tx.g),sb=smoothstep(0.35,0.8,tx.b)*(1.0-du);
   if(du>0.0){float hb=lcN(p*14.0),gr=lcN(p*48.0);vec3 dc=mix(vec3(0.84,0.82,0.62),vec3(0.66,0.72,0.5),smoothstep(0.35,0.75,gr*0.6+hb*0.4));dc*=mix(1.0,0.86+0.24*hb,near);c=mix(c,dc,du);}
   c=mix(c,vec3(0.95,0.9,0.76),sb);if(du+sb>0.6)return c;
 ${KAAL?'':`  /* #107: verkaveling. Christian 8 dec wilde geen lappendeken van gelijke vierkantjes, daarom: blokken van ±1,5 km met een kromme rand, elk met een eigen richting, daarin lange smalle kavels van wisselende breedte

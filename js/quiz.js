@@ -4,12 +4,12 @@ import * as THREE from 'three';
 import {fmtAlt,laagNaam} from 'app/gebied';
 import {FT,gx0,gn0,gx1,gn1} from 'app/geo';
 import {ico,lijn} from 'app/iconen';
-import {CTRL,isMil,governing,needsClr,applies,rNu,rmzLive} from 'app/regels';
+import {CTRL,loOp,hiOp,isMil,governing,needsClr,applies,rNu,rmzLive} from 'app/regels';
 
 export let QZ=null;
 export const zetQZ=v=>{QZ=v;};
 export function maakQuiz(app){
-const {scene,camera,CITYXY,TOWNXY,$,oneMenu,featsAt,inNL,setRelax,tweenCam,setMode,freeStop,freeLine,short}=app;
+const {scene,camera,CITYXY,TOWNXY,$,oneMenu,featsAt,kolom,inNL,setRelax,tweenCam,setMode,freeStop,freeLine,short}=app;
 // ---------- "WAAR BEN IK?"-QUIZ (BACKLOG #29, Christian 23 nov, OPDRACHT-23nov §E) ----------
 // Stilstaan op een plek en hoogte, luchtruim verborgen, alleen landschap en herkenningspunten. Meerkeuze; daarna komt het luchtruim terug met de uitleg.
 // Eén waarheid: de antwoorden komen uit dezelfde functies als de sonde (featsAt/applies/governing/freeStop/freeLine). Score alleen lokaal (l3d_quiz, geen ID).
@@ -39,14 +39,14 @@ function qzAsk(kind,x,n,col,alt,shuf,strict){
       const g=f&&(['P','R'].includes(f.layer)||f.cls==='A')?O[3]:/* 24 dec: klasse A gaf 'ja, eerst klaring vragen'; VFR mag daar nooit in (ENR 1.2 §3.1) */needsClr(f)?O[2]:rmz?O[1]:O[0];return {kind,ask:`Je vliegt hier op <b>${fmtAlt(alt)}</b>.${mg.length?` ${mg.map(q=>q.ident.replace(/^EH/,'')).join(' en ')}: niet actief (gecheckt).`:''} Is klaring vereist?`,good:g,opts:O.slice()};}
     else if(kind==='regel'){const g=qzRegel(col,alt);if(!g||(strict&&g===QZ_REGEL[0]))return null;
       return {kind,ask:`Je vliegt hier op <b>${fmtAlt(alt)}</b>, zonder klaring. Wat moet je regelen?`,good:g,opts:QZ_REGEL.slice()};}
-    else{const st=freeStop(col),a=st?st.a:null,good=qzCeil(a),cand=new Set();for(const f of col){for(const h of [f.lo,f.hi])if(h>0&&h<app.CAP&&h!==a)cand.add(qzCeil(h));}
+    else{const st=freeStop(col),a=st?st.a:null,good=qzCeil(a),cand=new Set();for(const f of col){for(const h of [loOp(f,col.g),hiOp(f,col.g)])if(h>0&&h<app.CAP&&h!==a)cand.add(qzCeil(h));}
       for(const h of [1500,2500,3500,6500])if(h!==a)cand.add(qzCeil(h));if(a!==null&&a>0)cand.add(qzCeil(0));cand.delete(good);if(cand.size<2)return null;
       return {kind,ask:'Hoe hoog mag je hier vliegen zonder klaring?',good,opts:shuf([good,...shuf([...cand]).slice(0,3)])};}
 }
 function qzMake(rnd,lvl=1){const pool=[...CITYXY,...TOWNXY].filter(c=>inNL(c.x,c.n)&&c.x>gx0+3&&c.x<gx1-3&&c.n>gn0+3&&c.n<gn1-3),qs=[],used=new Set();
   const pick=a=>a[Math.floor(rnd()*a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const kinds=lvl>=3?['waar','regel','klaring','regel','plafond']:['waar','klaring','plafond'];
-  for(let t=0;t<1500&&qs.length<QZ_N;t++){const c=pick(pool);if(used.has(c.nm))continue;const col=featsAt(c.x,c.n).filter(f=>f.layer!=='LFA'),kind=kinds[qs.length%kinds.length],alt=pick(lvl===1?QZ_LALTS:QZ_ALTS);
+  for(let t=0;t<1500&&qs.length<QZ_N;t++){const c=pick(pool);if(used.has(c.nm))continue;const col=kolom(c.x,c.n,true),kind=kinds[qs.length%kinds.length],alt=pick(lvl===1?QZ_LALTS:QZ_ALTS);
     const strict=t<1200;/* lukt het niveau niet binnen de pogingen, dan vult een gewone vraag aan (altijd 10 vragen) */
     if(strict&&kind!=='regel'){const st=kind==='plafond'?freeStop(col):null,f=kind==='plafond'?(st?qzDecider(col,st.a):null):qzDecider(col,alt),L=f?f.layer:null;
       if(lvl===1&&L&&!['CTR','P','R'].includes(L))continue;
@@ -73,9 +73,10 @@ function qzShow(){const q=QZ.qs[QZ.i];QZ.answered=false;setRelax(true);$('relaxC
   tweenCam(p1.add(sh),P.clone().add(sh),1200);}
 function qzAnswer(k){if(!QZ||QZ.answered)return;const q=QZ.qs[QZ.i],pick=q.opts[k],good=pick===q.good;QZ.answered=true;if(good)QZ.score++;if(QZ.les){QZ.les.res.push(good);(QZ.les.pick=QZ.les.pick||[]).push(pick);app.lesTop();}
   for(const b of $('quizOpts').querySelectorAll('.qopt')){const o=q.opts[+b.dataset.k];b.disabled=true;if(o===q.good)b.classList.add('good');else if(o===pick)b.classList.add('bad');}
-  setRelax(QZ.relax0);if(!QZ.relax0)$('relaxChip').style.display='none';const col=featsAt(q.x,q.n).filter(f=>f.layer!=='LFA'),fl=freeLine(col,q.x,q.n,[]);
+  setRelax(QZ.relax0);if(!QZ.relax0)$('relaxChip').style.display='none';const col=kolom(q.x,q.n,true),fl=freeLine(col,q.x,q.n,[]);
   $('quizWhy').innerHTML=`${good?'<b class="qverdict">✓ Goed.</b>':'<b class="qverdict">✗ Niet goed.</b> Het juiste antwoord: <b>'+q.good+'</b>.'} <span class="free ${fl.cls}">Sonde ${q.place}: ${fl.txt}</span><small>Vereenvoudigd; de AIP is leidend.</small>`;
   $('quizNext').hidden=false;$('quizNext').textContent=QZ.i===QZ.qs.length-1?'Uitslag ▶':'Volgende ▶';
+  {const Q=$('quiz');if(Q.scrollHeight>Q.clientHeight+2)Q.scrollTop=Q.scrollHeight;}/* 2 jan (rondgang): op een kleine iPhone stonden uitslag en Volgende buiten beeld */
   {const w=$('quizWhy').querySelector('.free').getBoundingClientRect(),n=$('quizNext').getBoundingClientRect(),over=w.bottom-n.top;if(over>0&&w.right>n.left)$('quiz').scrollTop+=over+2;}/* 25 dec: bij een lange vraag schoof de plakkende knop over de uitleg */}
 function qzNext(){if(!QZ)return;if(!QZ.answered)return;QZ.i++;if(QZ.i<QZ.qs.length){qzShow();return;}if(QZ.les){app.lesEnd();return;}
   let m={};try{m=JSON.parse(localStorage.getItem('l3d_quiz'))||{};}catch(_){}m.best=Math.max(m.best||0,QZ.score);m.rounds=(m.rounds||0)+1;const up=QZ.score>=QZ_PASS&&QZ.lvl<3;m.lvl=up?QZ.lvl+1:QZ.lvl;try{localStorage.setItem('l3d_quiz',JSON.stringify(m));}catch(_){}

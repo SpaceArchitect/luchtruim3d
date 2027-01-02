@@ -2,12 +2,16 @@
 import {localTime,udpNow,hm,weekTxt} from 'app/tijd';
 import {EXCL,AIPINFO,TMZ_OFF,isInfo,MIL_ATC,milNight,inTijd,AIP_TIJD} from 'app/aip';
 
-export const contains=(f,alt)=>alt>=f.lo&&alt<f.hi;
+/* #19: staat een grens in ft AGL in de AIP (loAgl, hiAgl), dan telt hij vanaf de grond: ft AMSL = AIP-waarde + maaiveld. g = maaiveld ter plaatse in ft; kolom() zet het als .g op de lijst */
+export const loOp=(f,g=0)=>f.loAgl?f.lo+g:f.lo,hiOp=(f,g=0)=>f.hiAgl?f.hi+g:f.hi;
+export const contains=(f,alt,g=0)=>alt>=loOp(f,g)&&alt<hiOp(f,g);
 /* 24 dec: soorten die in de data één laag delen, maar volgens de AIP iets anders zijn */
 /* 24 dec: 'Memorial TSA' (AIP ENR 2.2 §7): herdenkingen, geen militaire oefeningen. De app noemde ze militair en zei bij een leeg EAUP 'lijkt vrij'; ze staan daar niet in. Datum en tijd staan er letterlijk zoals in de AIP (#202: tussen haakjes = UTC in de zomer); MEM is de Nederlandse tekst. */
 export const MEM_UTC={EHTSA16A:'04 MAY - (1655-1930)',EHTSA16B:'04 MAY - (1758-1804)',EHTSA17:'04 MAY - (1200-1300)',EHTSA18:'04 MAY - (1730-1830)',EHTSA19:'04 MAY - (1710-1840)',EHTSA20:'15 AUG - (1700-2100)',EHTSA21:'04 MAY - (1700-1900)',EHTSA22:'04 OCT - (1600-1700)'};
 const memNl=s=>{const [,d,mn,a,b]=/^(\d\d) ([A-Z]{3}) - \((\d{4})-(\d{4})\)$/.exec(s),z=x=>hm(+x.slice(0,2)*60+ +x.slice(2)+120);return `${+d} ${({MAY:'mei',AUG:'augustus',OCT:'oktober'})[mn]} van ${z(a)} tot ${z(b)}`;};
 export const MEM={...Object.fromEntries(Object.entries(MEM_UTC).map(([k,v])=>[k,memNl(v)])),EHTSA23:'de laatste zondag van mei',EHTSA24:'4 mei en rond 1 juli',EHTSA27:'Veteranendag, de laatste zaterdag van juni',EHTSA28:'de eerste zaterdag van september'};
+/* 2 jan (zelf gevonden in de eerste rondvlucht): op een gewone dinsdag zette 'Roermond, verboden de eerste zaterdag van september' de vlucht stil. Kan de herdenking op deze datum zijn? Hele dag, ruim genomen; de tijd zelf staat in de tekst */
+export function memKan(id,d){const m=d.getMonth()+1,g=d.getDate(),w=d.getDay(),laatste=n=>g+7>n;return {EHTSA20:m===8&&g===15,EHTSA22:m===10&&g===4,EHTSA23:m===5&&w===0&&laatste(31),EHTSA24:m===5&&g===4||m===6&&g>=24||m===7&&g<=8,EHTSA27:m===6&&w===6&&laatste(30),EHTSA28:m===9&&w===6&&g<=7}[id]??(m===5&&g===4);}
 export const memTxt=id=>`Herdenking: verboden op ${MEM[id]}${['EHTSA20','EHTSA22'].includes(id)?'':['EHTSA23','EHTSA24','EHTSA27','EHTSA28'].includes(id)?'; tijden via NOTAM':'; andere dagen via NOTAM'} (AIP ENR 2.2).`,isMil=f=>(f.layer==='TRA'||f.layer==='TSA')&&!MEM[f.ident]&&f.ident!=='EHTSA67';
 /* ENR 5.2 per gebied: 10A, 10B, 12, 12A, 15, 15A 'AUP/UUP or NOTAM outside defined period' (MON-THU 0700-2300, FRI 0700-1600 UTC, zomer een uur eerder), 80 'AUP/UUP or NOTAM'; de rest alleen 'Activated by NOTAM' */
 export const AUP_ID=/^EHTRA(10A|10B|12A?|15A?|80)$/,viaNotam=f=>isMil(f)&&/^EH/.test(f.ident)&&!AUP_ID.test(f.ident);
@@ -19,9 +23,9 @@ export function governing(list){const c=list.filter(f=>CTRL.includes(f.layer)&&f
 export const needsClr=f=>f&&['A','B','C','D'].includes(f.cls);
 /* ENR 5.5: Malden Area bestaat alleen 'FRI 1600 (1500)-MON 0800 (0700), HOL H24' = vr 17:00 t/m ma 09:00 lokaal; doordeweeks geldt TMZ D daar dus gewoon (tot 24 dec: altijd uitgezonderd) */
 export const maldenOn=t=>inTijd('malden',t),exOn=g=>g.ident!=='EHAAGLD087'||maldenOn(localTime());
-export const excludedBy=(f,list,alt)=>(EXCL[f.ident]||[]).map(id=>list.find(g=>g.ident===id&&contains(g,alt)&&exOn(g))).find(Boolean);
-export const applies=(list,alt)=>list.filter(f=>contains(f,alt)&&!excludedBy(f,list,alt));
-export function effLo(f,col){let lo=f.lo;for(let k=0;k<4;k++){const ex=(EXCL[f.ident]||[]).map(id=>col.find(g=>g.ident===id&&contains(g,lo)&&exOn(g))).find(Boolean);if(!ex)break;lo=ex.hi;}return lo<f.hi?lo:null;}
+export const excludedBy=(f,list,alt)=>(EXCL[f.ident]||[]).map(id=>list.find(g=>g.ident===id&&contains(g,alt,list.g)&&exOn(g))).find(Boolean);
+export const applies=(list,alt)=>list.filter(f=>contains(f,alt,list.g)&&!excludedBy(f,list,alt));
+export function effLo(f,col){let lo=loOp(f,col.g);for(let k=0;k<4;k++){const ex=(EXCL[f.ident]||[]).map(id=>col.find(g=>g.ident===id&&contains(g,lo,col.g)&&exOn(g))).find(Boolean);if(!ex)break;lo=hiOp(ex,col.g);}return lo<hiOp(f,col.g)?lo:null;}
 /* RT per blok (BACKLOG P3, 28 nov): wat je op de radio en met de transponder doet. CTR = klaring, RMZ = tweewegcontact zonder klaring,
    TMZ = transponder (SERA.6005); eenheden/frequenties uit AIPINFO (eAIP); EHEH: CTR = eerst Tower, TMA oversteken = Arrival (AD 2.17/2.18, geverifieerd 28 nov). Vereenvoudigd. */
 /* AD 2.22: 'All VFR flights within the … CTR shall submit a flight plan' */

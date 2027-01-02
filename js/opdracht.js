@@ -7,7 +7,7 @@ import {perMinuut,udpNow} from 'app/tijd';
 import {AC,WIND,zetWind,windAt,basis,geenXpdr} from 'app/vlucht';
 
 export function maakOpdracht(app){
-const {DATA,LAYERS,CITYXY,TOWNXY,FIELDS,OSM,featsAt,inNL,applyTime,FAILS,CLR,MIS_TD,genKey,driftHits,driftMist,balloonPlan,balloonSim,planBlocked,planRoute,newTask,startRoom,hudTick,nextTo,obNear,hgNear,nearestOn}=app;
+const {DATA,LAYERS,CITYXY,TOWNXY,FIELDS,OSM,featsAt,kolom,inNL,applyTime,FAILS,CLR,MIS_TD,genKey,driftHits,driftMist,balloonPlan,balloonSim,planBlocked,planRoute,newTask,startRoom,hudTick,nextTo,obNear,hgNear,nearestOn}=app;
 // ---------- OPDRACHT ----------
 // ---------- willekeurige start + passende opdracht ----------
 const TASKF=(()=>{const out=[];for(const [t,name,a,b] of OSM){if(t==='L'){if(name==='Zweefveld Malden')continue;const [x,n]=proj(+a,+b);out.push({t,name,pts:[[x,n]]});}
@@ -51,7 +51,7 @@ function startDay(){app.DAY_REQ=app.ACTYPE;newTask();hudTick();}
 async function dayShare(){const m=app.LAST_DAY;if(!m)return;const t=dayShareText(m.m,m.n);try{if(navigator.share){await navigator.share({text:t});return;}}catch(_){}
   try{await navigator.clipboard.writeText(t);app.NOTICE=app.NOTICE.replace(/📋 Delen/,'✓ Gekopieerd');hudTick();}catch(_){prompt('Kopieer:',t);}}
 function misMark(id){try{const d=misDone();if(!d.includes(id)){d.push(id);localStorage.setItem('l3d_missies',JSON.stringify(d));document.body.classList.remove('nieuw');}}catch(_){}}
-function misFree(x,n,alt){if(x<gx0+4||x>gx1-4||n<gn0+4||n>gn1-4||!inNL(x,n))return false;if(hgNear(x,n,2.6).some(h=>alt<=h.topA+700))return false;/* niet starten naast een ENR 5.5-terrein: anders eerst een waarschuwing i.p.v. de opdracht (full suite 21 nov) */if(obNear(x,n,1.5,alt-300).length)return false;const fs=applies(featsAt(x,n),alt);return !needsClr(governing(fs))&&!fs.some(f=>['P','R','UAS','PJA','TRA','TSA'].includes(f.layer)||rmzLive(f));}
+function misFree(x,n,alt){if(x<gx0+4||x>gx1-4||n<gn0+4||n>gn1-4||!inNL(x,n))return false;if(hgNear(x,n,2.6).some(h=>alt<=h.topA+700))return false;/* niet starten naast een ENR 5.5-terrein: anders eerst een waarschuwing i.p.v. de opdracht (full suite 21 nov) */if(obNear(x,n,1.5,alt-300).length)return false;const fs=applies(kolom(x,n),alt);return !needsClr(governing(fs))&&!fs.some(f=>['P','R','UAS','PJA','TRA','TSA'].includes(f.layer)||rmzLive(f));}
 const MIS_ST=new Map();function misStart(m){if(MIS_ST.has(m.id))return MIS_ST.get(m.id);return app.metKist(m.ac,()=>misStart1(m));}
 function misStart1(m){if((m.t||m.udp)&&!atT(misT(m)))return atMisTime(()=>misStart(m),m);/* #43: eigen tijd geldt altijd, wie het ook vraagt */const W0=WIND;zetWind(m.wind||null);try{const r=misStart0(m);MIS_ST.set(m.id,r);return r;}finally{zetWind(W0);}}
 /* 5 dec: met #8 (omkeerruimte) kwam 'tmam' 16 km van Reusel te liggen; de rechte lijn liep over België, de planner blijft in NL → geen route zonder klaring, leerdoel weg (d_stars). Startlijn moet binnen NL blijven. */
@@ -113,8 +113,8 @@ function nextMission(ac){if(app.RELAX)return null;const done=misDone();
 const MIS_OK=new Map();
 /* review 23 dec: dwars door Oldebroek (R, H24 verboden) gaf 'geslaagd, 5/5'. Verboden = P, PJA, drones, een R-gebied dat volgens de AIP-tijden nu actief is, en in een gangmissie de twee wanden (ook TRA/TSA: kan actief zijn). Eén regel voor overtreding, margester en vlucht-check. */
 const noGo=(f,m)=>['P','PJA','UAS'].includes(f.layer)||(f.layer==='R'&&rNu(f.ident)===true)||!!(m&&m.gang&&['R','TRA','TSA'].includes(f.layer)&&m.gang.ids.includes(f.ident))||geenXpdr(f);
-const noGoTxt=f=>f.layer==='TMZ'?app.nm(f).replace(/^(TMZ )?/i,'TMZ ')+' zonder transponder':({P:'verboden gebied ',PJA:'paradropzone ',UAS:'dronegebied ',R:'beperkt gebied '}[f.layer]||(isMil(f)?'militair gebied ':'tijdelijk gebied '))+app.nm(f).replace(/^(verboden|para|drones?|beperkt)\s+/i,'');
-function misFailAt(x,n,alt,allowClr){const ins=applies(featsAt(x,n),alt).filter(f=>f.layer!=='LFA');if(ins.some(f=>noGo(f)))return true;return !allowClr&&needsClr(governing(ins));}
+const noGoTxt=f=>f.layer==='TMZ'?app.nm(f).replace(/^(?!RTMZ)(TMZ )?/i,'TMZ ')+'. Een transponder is daar verplicht en een paraglider heeft er geen'/* Christian 2 jan: 'niet helemaal duidelijk waarom de missie gefaald was' */:({P:'verboden gebied ',PJA:'paradropzone ',UAS:'dronegebied ',R:'beperkt gebied '}[f.layer]||(isMil(f)?'militair gebied ':'tijdelijk gebied '))+app.nm(f).replace(/^(verboden|para|drones?|beperkt)\s+/i,'');
+function misFailAt(x,n,alt,allowClr){const ins=applies(kolom(x,n),alt).filter(f=>f.layer!=='LFA');if(ins.some(f=>noGo(f)))return true;return !allowClr&&needsClr(governing(ins));}
 function misVerify(m,st){if(MIS_OK.has(m.id))return MIS_OK.get(m.id);return app.metKist(m.ac,()=>misVerify1(m,st));}
 function misVerify1(m,st){if((m.t||m.udp)&&!atT(misT(m)))return atMisTime(()=>misVerify(m,st),m);const L=MPT(),W0=WIND;zetWind(m.wind||null);let ok=true,from=[st.x,st.n],alt=st.alt;
   try{for(const nm of m.legs){const g=L[nm];if(!g){ok=false;break;}
