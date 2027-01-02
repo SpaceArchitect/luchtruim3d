@@ -6321,6 +6321,18 @@ async def d_offline(a):  # #215 (Christian 31 dec: offline te gebruiken, 'alle k
     finally: N.aan = True; N.srv.shutdown()
 EXTRA_DET.append(('offline te gebruiken (#215)', d_offline))
 
+async def d_data_opnieuw(a):  # #215 (2 jan): één gesneuveld verzoek om een gegevensbestand (slecht bereik) liet de app voor altijd op het laadscherm staan. Klassen: (1) even weg = gewoon starten; (2) echt weg = de uitleg, geen eindeloos proberen.
+    n = {'air': 0}; pg = a.pg; goed = 2
+    async def h(q):
+        n['air'] += 1
+        await (q.abort() if n['air'] <= goed else q.continue_())
+    await pg.route('**/data/airspace.txt', h); await pg.reload(); await pg.wait_for_function('()=>!!window.__vfr', timeout=60000)
+    ok(n['air'] == 3 and await a.ev('()=>window.__vfr.LAYERS.length') > 200, f'na twee gesneuvelde verzoeken start de app niet goed: {n}')
+    n['air'] = 0; goed = 99; await pg.reload(); await pg.wait_for_function("()=>/niet geladen/.test((document.getElementById('loadTxt')||{}).textContent||'')", timeout=30000)
+    await a.wait(1500); ok(n['air'] == 4, f'blijft proberen of geeft te vroeg op: {n}')
+    await pg.unroute('**/data/airspace.txt'); await pg.reload(); await pg.wait_for_function('()=>!!window.__vfr', timeout=60000); a.errs.clear()
+EXTRA_DET.append(('gegevensbestand sneuvelt één keer: app start toch (#215)', d_data_opnieuw))
+
 async def d_scherm_route(a):  # #176, routeplanner. Klassen: (1) een scherm plant met zijn eigen snelheid en TMZ-ondergrens; (2) die grenzen lekken niet: ander toestel of planner dicht = de gewone; (3) buiten de UDP mag geen van beide; (4) TMZ zonder transponder = wegblijven, TMZ Schiphol Area = vrijgesteld;
     # (5) 'Vorige route', een deellink en het onthouden toestel kennen het scherm; (6) wie vliegt, houdt zijn eigen toestel.
     await a.hit('#modal [data-ac=map]'); await a.frames(2)
