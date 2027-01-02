@@ -10,5 +10,16 @@
  "cell_m": 250,
  "step_m": 1.25,
  "max_m": 319,
- "bron": "Copernicus DEM GLO-30 (DSM), 20e percentiel per \u00b1240 m + vervaging; onder NAP = 0"
+ "bron": "Copernicus DEM GLO-30 (DSM), 20e percentiel per \u00b1240 m, vlak land vervaagd; onder NAP = 0",
+ "fijn": {
+  "bbox": [
+   5.61,
+   50.71,
+   6.13,
+   51.01
+  ],
+  "w": 406,
+  "h": 371,
+  "cell_m": 90
+ }
 }

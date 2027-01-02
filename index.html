@@ -395,7 +395,7 @@
 "app/tijd":"./js/tijd.js?v=a8956dfd",
 "app/aip":"./js/aip.js?v=b25ffc4e",
 "app/missies":"./js/missies.js?v=7acdfd13",
-"app/notamvorm":"./js/notamvorm.js?v=85e16cd5",
+"app/notamvorm":"./js/notamvorm.js?v=ca2d3f72",
 "app/notam":"./js/notam.js?v=c49b9c82",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=2260d1ad",
@@ -405,11 +405,11 @@
 "app/zoek":"./js/zoek.js?v=6c924a4b",
 "app/iconen":"./js/iconen.js?v=c6947d4a",
 "app/vlucht":"./js/vlucht.js?v=da1c859f",
-"app/grondglsl":"./js/grondglsl.js?v=1d4f784c",
+"app/grondglsl":"./js/grondglsl.js?v=f96c3ce3",
 "app/vormen":"./js/vormen.js?v=03059b9e",
 "app/zicht":"./js/zicht.js?v=cad3a945",
 "app/toestellen":"./js/toestellen.js?v=1a0ca83e",
-"app/relief":"./js/relief.js?v=5505dbfe",
+"app/relief":"./js/relief.js?v=14e12815",
 "app/bos":"./js/bos.js?v=aeb6db19",
 "app/grond":"./js/grond.js?v=3d73f8ee",
 "app/stroom":"./js/stroom.js?v=eb955b03",
@@ -2139,7 +2139,7 @@ const {qzLvl,QZ_REGEL,qzRegel,qzWhere,qzAsk,qzMake,qzStart,qzShow,qzStop}=maakQu
 const {lesParse,lesMake,lesStart,lesEnd,lesTop,lesResultText,lesRestore,lesLinkUrl,lmOpen,lmClose,lmAdd,lmRender,LES_Q}=maakLes(APP);
 const {AIPREF,AIRAC,aipL,aipA,aipP,aipRef}=maakAipLink(DATA.aiptxt);
 /* #197 (issue 262): na 28 dagen geldt een nieuwe AIRAC. Is onze data dan nog de oude, dan zegt de voetregel dat (altijd in beeld, elke modus) */
-const OFFLINE=maakOffline({AIRAC,NOTAM,laadLive(){notamLoad();aupLoad();},rustig:()=>MODE==='map'&&!RB.open&&!RB.pick&&!RB.pts.length&&!LSM&&!document.querySelector('#quiz:not(.hidden),#tour:not(.hidden),#xs:not(.hidden)')&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName),kaart:document.querySelector('script[type=importmap]').textContent,bestanden:[...DATA_IDS.map(k=>'data/'+k+'.txt'),'data/relief.png',...TILES.map(t=>`data/osm-nl/${t.id}.json`)]});/* #215: en offline zegt hij dat ook */
+const OFFLINE=maakOffline({AIRAC,NOTAM,laadLive(){notamLoad();aupLoad();},rustig:()=>MODE==='map'&&!RB.open&&!RB.pick&&!RB.pts.length&&!LSM&&!document.querySelector('#quiz:not(.hidden),#tour:not(.hidden),#xs:not(.hidden)')&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName),kaart:document.querySelector('script[type=importmap]').textContent,bestanden:[...DATA_IDS.map(k=>'data/'+k+'.txt'),'data/relief.png','data/relief-zl.png',...TILES.map(t=>`data/osm-nl/${t.id}.json`)]});/* #215: en offline zegt hij dat ook */
 const {XS,xsClose,xsStart,showXS,xsNotams,drawProfile}=maakDoorsnede(APP);
 const {rb3Dpick,RB,RB_ALTS,BET,rbFt,rbSquawk,rbPath,rbHoogten,rbAnalyze,RB_NEAR,rbNotams,rbNear,rbFree,rbLvlOk,rbSuggest,rbLinkUrl,rbParse,erger,rbZicht,rbSnap,rbStart,rbAdd,gCat,gAction,gStops,rbVerdict,G,rbVooraf,gGoto,rbShow,rbClose,omwegPunten,vfrR,vfrKeus,vfrZet,vfrTekst,rbNeem,rbRideTick,rbBriefingHtml,rbPdf,rbDownload,rbNext}=maakRoute(APP);
 const {zkLijst,zkOpen}=maakZoekvak(APP);

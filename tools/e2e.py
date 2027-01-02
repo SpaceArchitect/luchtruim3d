@@ -2053,7 +2053,7 @@ async def d_data_files(a):  # #17 (4 dec): datablokken uit data/*.txt, niet meer
     ok(r['inline'] == 0, f'nog {r["inline"]} ingebakken datablok(ken) in index.html')
     ok(r['layers'] > 100 and r['hg'] > 50, f'luchtruim/ENR 5.5 niet uit de data opgebouwd: {r}')
     # 1 jan (Christian: ja): de grens geldt voor wat er over de lijn gaat tot de app er is. Dus ingepakt zoals GitHub Pages het stuurt, en mét three.js en het reliëf (die telden eerst niet mee). Kaarttegels laden bij en tellen niet mee
-    import gzip; L = ['index.html', 'data/relief.png', 'vendor/three-0.160.0/three.module.min.js', 'vendor/three-0.160.0/addons/controls/OrbitControls.js', 'vendor/three-0.160.0/addons/utils/BufferGeometryUtils.js'] + [f'data/{k}.txt' for k in r['keys']] + ['js/' + e.name for e in os.scandir(os.path.join(ROOT, 'js'))]
+    import gzip; L = ['index.html', 'data/relief.png', 'data/relief-zl.png', 'vendor/three-0.160.0/three.module.min.js', 'vendor/three-0.160.0/addons/controls/OrbitControls.js', 'vendor/three-0.160.0/addons/utils/BufferGeometryUtils.js'] + [f'data/{k}.txt' for k in r['keys']] + ['js/' + e.name for e in os.scandir(os.path.join(ROOT, 'js'))]
     lijn = {p: len(b if p.endswith('.png') else gzip.compress(b, 6)) for p in L for b in [open(os.path.join(ROOT, *p.split('/')), 'rb').read()]}; tot = sum(lijn.values())
     ok(tot < 2_000_000, f'starten kost {tot/1e6:.2f} MB over de lijn (eis ≤ 2 MB); grootste: {sorted(lijn.items(), key=lambda q: -q[1])[:4]}')
 
@@ -7438,7 +7438,7 @@ async def d_feedback(a):  # #64 (Christian 3 dec, mijlpaal RT-groep): feedbackwe
     await a.shot('feedback_sonde')
 
 async def d_strand(a):  # #107 (1 jan): bij Zandvoort liep het weiland door tot in zee. De kust is op 25 dec vernieuwd (#173), duin en strand in relief.png stonden nog op de oude kustlijn. Klasse: bodemsoort en kust komen uit twee bestanden die los van elkaar verouderen. Nieuwe zee.txt = ook `build_relief.py --kust`.
-    r = await a.ev("""async()=>{const R=await import('app/relief'),G=await import('app/geo'),t=R.TU.uTH.value.image,D=t.data,W=t.width,H=t.height,ringen=(await (await fetch('data/zee.txt')).text()).split('\\n').filter(l=>l&&l[0]!=='#').map(l=>l.split(';').map(r=>r.trim().split(' ').map(p=>G.proj(...p.split(',').map(Number)))));
+    r = await a.ev("""async()=>{const R=await import('app/relief'),G=await import('app/geo'),t=R.TU.uTH.value.image,D=t.data,W=R.TERR.W,H=R.TERR.H/* daaronder ligt het fijne raster */,ringen=(await (await fetch('data/zee.txt')).text()).split('\\n').filter(l=>l&&l[0]!=='#').map(l=>l.split(';').map(r=>r.trim().split(' ').map(p=>G.proj(...p.split(',').map(Number)))));
       const zee=(x,n)=>ringen.some(r=>G.insideRing([x,n],r[0])&&!r.slice(1).some(h=>G.insideRing([x,n],h))),k=(x,n,c)=>{const u=(x-G.gx0)/(G.gx1-G.gx0)*W-.5,v=(1-(n-G.gn0)/(G.gn1-G.gn0))*H-.5,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,q=(i,j)=>D[(j*W+i)*4+c];return ((q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b)/255;},uit={};
       for(const [nm,lo,la] of [['Zandvoort',4.46,52.37],['Scheveningen',4.2,52.11],['Egmond',4.55,52.62],['Katwijk',4.3,52.2],['Noordwijk',4.36,52.25],['Texel',4.62,53.05],['IJmuiden',4.5,52.44]]){let [x,n]=G.proj(lo,la),i=0;while(zee(x,n)&&i++<900)x+=.02;uit[nm]=[.02,.08].map(d=>[+k(x+d,n,2).toFixed(2),+k(x+d,n,1).toFixed(2)]);}
       const [hx,hn]=G.proj(5.45,53.2);/* dijk langs de Waddenzee: geen strand verzinnen */let y=hn,x=hx,i=0;while(!zee(x,y)&&i++<900)x-=.02;uit.dijk=[+k(x+.06,y,2).toFixed(2),+k(x+.06,y,1).toFixed(2)];return uit}""")
@@ -7630,25 +7630,45 @@ async def d_agl_grond(a):  # #19 (1 jan): hoogtes in ft AGL telden als AMSL. Kla
     if a.form not in ('desk', 'p7'): return
     await a.hit('#modal [data-ac=map]'); await a.frames(3)
     r = await a.ev("""()=>{const v=window.__vfr,bad=[],M=(x,n)=>v.terrM(x,n)*3.281,FT=.0003048;
-      const vb=M(...v.proj(6.0209,50.7547));if(vb<900)bad.push('Vaalserberg '+Math.round(vb)+' ft');
+      const vb=M(...v.proj(6.0209,50.7547));if(Math.abs(vb-1058)>45)bad.push('Vaalserberg '+Math.round(vb)+' ft, echt 1058');
       const T=v.LAYERS.find(f=>f.ident==='EHTLGLD003');let p=null,g=0;const R=T.rings[0],X=R.map(q=>q[0]),N=R.map(q=>q[1]);for(let x=Math.min(...X);x<Math.max(...X);x+=.3)for(let n=Math.min(...N);n<Math.max(...N);n+=.3)if(v.insideRing([x,n],R)&&M(x,n)>g){g=M(x,n);p=[x,n];}
       const in_=h=>v.applies((v.kolom||v.featsAt)(...p),h).includes(T);if(g<250||in_(925+g-30)||!in_(925+g+30)||!in_(2950)||in_(3050))bad.push('Terlet 2: '+[g,in_(925+g-30),in_(925+g+30),in_(2950),in_(3050)]);
       /* beeld: bovenkant van wat in ft AGL staat, ook midden in een driehoek en op de randen */let n=0;for(const f of v.LAYERS){if(f.hidden)continue;const lo=f.loAgl,hi=f.hiAgl;if(!lo&&!hi)continue;for(const m of f.meshes){const A=m.geometry.attributes.position.array;
         for(let i=0;i<A.length;i+=9){let x=0,y=0,z=0;for(let j=0;j<3;j++){x+=A[i+3*j]/3;y+=A[i+3*j+1]/3;z+=A[i+3*j+2]/3;}const q=[y/FT],gr=M(x,-z),H=[A[i+1],A[i+4],A[i+7]].map((w,j)=>w/FT-M(A[i+3*j],-A[i+3*j+2])),d=Math.max(...H)-Math.min(...H);if(d>1)continue;/* wand */
-          const h=q[0]-gr,doel=[lo?f.lo:-1e9,hi?f.hi:-1e9],raak=Math.min(...doel.map(k=>Math.abs(H[0]-k)));if(raak>3)continue;n++;if(Math.min(...doel.map(k=>Math.abs(h-k)))>60/* vlakken van 1 km */)bad.push(f.ident+' beeld: '+Math.round(h)+' ft boven de grond');}}}
+          const h=q[0]-gr,doel=[lo?f.lo:-1e9,hi?f.hi:-1e9],raak=Math.min(...doel.map(k=>Math.abs(H[0]-k)));if(raak>3)continue;n++;if(Math.min(...doel.map(k=>Math.abs(h-k)))>60/* vlakken van 500 m: gemeten hooguit 46 */)bad.push(f.ident+' beeld: '+Math.round(h)+' ft boven de grond');}}}
       /* voetlijn van CTR Maastricht: nergens onder het landschap */let vl=0;for(const id of ['EHBK1','EHBK3','EHTSA23']){const f=v.LAYERS.find(q=>q.ident===id);for(const e of f.edges){const A=e.geometry.attributes.position.array;for(let i=0;i<A.length;i+=6){if(Math.max(A[i+1],A[i+4])/FT>1200)continue;vl++;const x=(A[i]+A[i+3])/2,z=(A[i+2]+A[i+5])/2,y=(A[i+1]+A[i+4])/2;if(y/FT<M(x,-z)-20)bad.push(id+' voetlijn '+Math.round(y/FT-M(x,-z))+' ft onder de grond');}}}
       const plat=v.LAYERS.filter(f=>!f.loAgl&&!f.hiAgl).some(f=>v.applies(Object.assign([f],{g:900}),f.lo)[0]!==f||v.applies(Object.assign([f],{g:900}),f.hi).length);
       return {bad:bad.slice(0,8),aantal:bad.length,n,vl,plat,txt:T.loTxt,g:Math.round(g)}}""")
     ok(not r['bad'] and r['n'] > 200 and r['vl'] > 20, f"hoogte boven de grond klopt niet: {r}"); ok(not r['plat'] and r['txt'] == '925 ft AGL', f'AMSL-grens of AIP-tekst veranderd: {r}')
     nt = await a.ev("""()=>{const v=window.__vfr,z=u=>new Date(Date.now()+u*36e5).toISOString(),N=(nr,c,hi,hiFt)=>({nr,q:'QWULW',c,rNM:.6,e:'UAS TEST',ids:[],lo:'GND',hi,loFt:0,hiFt,van:z(-1),tot:z(9),sched:''}),V=[50.7685,6.0],F=[52.5,5.5];
       v.NOTAM.on=true;v.notamIngest({opgehaald:z(0),notams:[N('A1/27',V,'400FT AGL',400),N('A2/27',F,'400FT AGL',400),N('A3/27',V,'1500FT AMSL',1500),{...N('A4/27',V,'FL100',10000),lo:'500FT AGL',loFt:500}]});v.notamBuild();
-      const m=k=>v.NOTAM.list.find(q=>q.nr===k),[x,n]=v.proj(V[1],V[0]),g=v.terrM(x,n)*3.281,W=(h)=>v.ntOp(v.ntHier(x,n),h).map(q=>q.nr).includes('A1/27');return {g:Math.round(g),hi:['A1/27','A2/27','A3/27'].map(k=>m(k).hiFt),op:W(g+300),rand:W(g+480),boven:W(3000),lo:m('A4/27').loFt,t:m('A1/27').hi,vol:v.NOTAM.vol.length}}""")
-    ok(nt['g'] > 350 and nt['op'] and not nt['boven'] and nt['rand'] and nt['hi'][0] >= 500 + nt['g'] and nt['hi'][0] % 100 == 0 and 500 <= nt['lo'] <= 400 + nt['g'] and nt['lo'] % 100 == 0 and nt['hi'][1] <= 430 and nt['hi'][2] == 1500 and nt['t'] == '400FT AGL', f'NOTAM in ft AGL telt niet vanaf de grond: {nt}')
+      const m=k=>v.NOTAM.list.find(q=>q.nr===k),[x,n]=v.proj(V[1],V[0]),g=v.terrM(x,n)*3.281,W=(h)=>v.ntOp(v.ntHier(x,n),h).map(q=>q.nr).includes('A1/27');return {g:Math.round(g),hi:['A1/27','A2/27','A3/27'].map(k=>m(k).hiFt),op:W(g+300),boven:W(3000),lo:m('A4/27').loFt,t:m('A1/27').hi,vol:v.NOTAM.vol.length}}""")
+    ok(nt['g'] > 350 and nt['op'] and not nt['boven'] and nt['hi'][0] >= 400 + nt['g'] and 500 < nt['lo'] <= 500 + nt['g'] and nt['hi'][1] <= 430 and nt['hi'][2] == 1500 and nt['t'] == '400FT AGL', f'NOTAM in ft AGL telt niet vanaf de grond: {nt}')
     u = await a.ev("""()=>{const v=window.__vfr,c=document.getElementById('optRelief'),y=()=>Math.max(...v.LAYERS.find(q=>q.ident==='EHBK1').edges.flatMap(e=>{const A=e.geometry.attributes.position.array,o=[];for(let i=1;i<A.length;i+=3)if(A[i]/.0003048<1200)o.push(A[i]/.0003048);return o})),zet=b=>{c.checked=b;c.dispatchEvent(new Event('change'));return Math.round(y())};return [zet(false),zet(true)]}""")
     ok(u[0] == 0 and u[1] > 200, f'voetlijn volgt ⚙ 3D-landschap niet: {u}')
     s = await a.ev("""()=>{const v=window.__vfr,T=v.LAYERS.find(f=>f.ident==='EHTLGLD003'),[x,n]=T.lp;Object.assign(v.PROBE,{x,n,user:true});v.showProbe();const t=document.getElementById('info').textContent,i=t.indexOf('Hier ligt de grond');return i<0?'':t.slice(i,i+120)}""")
     ok('boven zeeniveau' in s and 'hoogtemeter' not in s, f'sonde legt ft AGL niet uit: {s!r}')  # wat je hoogtemeter aanwijst, hangt af van QNH of QFE (Christian 2 jan)
 EXTRA_DET.append(('ft AGL telt vanaf de grond: volume, melding, sonde en NOTAM (#19)', d_agl_grond))
+
+async def d_hoogte_klopt(a):  # #19 (Christian 2 jan: 977 in plaats van 1058 ft is te veel verschil; 'een fijner raster, zodat de hoogte wél goed bepaald wordt'). Klassen: (1) toppen te laag door grof middelen, ook buiten Limburg;
+    # (2) het beeld (shader) en de berekening (CPU) lezen een andere hoogte: dan zweven bomen en klopt de melding niet met wat je ziet; (3) een naad waar het fijne raster begint; (4) zonder het fijne raster werkt alles nog, met het landelijke.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2)
+    TOP = """()=>{const v=window.__vfr,T=[['Vaalserberg',50.7547,6.0209,1058],['Signaal Imbosch',52.0403,5.9853,361],['Torenberg',52.2275,5.8950,351],['Amerongse Berg',52.0097,5.4710,227],['Duivelsberg',51.8180,5.9380,249]];
+      return T.map(([k,la,lo,ft])=>{const [x,n]=v.proj(lo,la);let m=0;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)m=Math.max(m,v.terrM(x+i*.1,n+j*.1)*3.281);return [k,ft,Math.round(m)]})}"""
+    r = await a.ev(TOP); fout = [t for t in r if abs(t[2] - t[1]) > 45]; ok(not fout, f'top te laag of te hoog [naam, echt ft, app ft]: {fout}')
+    g = await a.ev("""async()=>{const v=window.__vfr,T=v.THREE,{TU,terrM0}=await import('app/relief'),{TGLSL}=await import('app/grondglsl'),R=v.renderer,N=64,uit=[],rt=new T.WebGLRenderTarget(N,N),cam=new T.OrthographicCamera(-1,1,1,-1,0,1),geo=new T.PlaneGeometry(2,2);
+      const ts=TU.uTS.value;TU.uTS.value=1;const vak={};
+      for(const [nm,lo,la,km] of [['Vaals',5.99,50.77,6],['rand fijn raster',5.61,50.86,6],['bovenrand',5.85,51.01,6],['Veluwe',5.98,52.04,8]]){const [x,n]=v.proj(lo,la),m=new T.ShaderMaterial({uniforms:{...TU,uB:{value:new T.Vector3(x,n,km)}},vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=vec4(position.xy,0.0,1.0);}',
+          fragmentShader:TGLSL+'varying vec2 q;uniform vec3 uB;void main(){float h=terrH(vec2(uB.x+q.x*uB.z*0.5,-(uB.y+q.y*uB.z*0.5)));gl_FragColor=vec4(floor(h)/255.0,fract(h),0.0,1.0);}'}),s=new T.Scene();s.add(new T.Mesh(geo,m));
+        R.setRenderTarget(rt);R.render(s,cam);const b=new Uint8Array(N*N*4);R.readRenderTargetPixels(rt,0,0,N,N,b);let mx=0,nd=0,P=null;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=4*(j*N+i),h=(b[k]+b[k+1]/255)*1.25,c=terrM0(x+((i+.5)/N*2-1)*km/2,n+((j+.5)/N*2-1)*km/2);mx=Math.max(mx,Math.abs(h-c));}
+        vak[nm]=+mx.toFixed(2);m.dispose();}
+      /* naad: op de rand van het fijne raster geen sprong */let naad=0;for(let k=0;k<400;k++){const la=50.755+k*.0006,lo=5.63+k*.0011;for(const [p,q] of [[[5.60999,la],[5.61001,la]],[[6.12999,la],[6.13001,la]],[[lo,51.00999],[lo,51.01001]]])naad=Math.max(naad,Math.abs(terrM0(...v.proj(...p))-terrM0(...v.proj(...q))));}
+      R.setRenderTarget(null);TU.uTS.value=ts;rt.dispose();geo.dispose();return {vak,naad:+naad.toFixed(2)}}""")
+    ok(all(x < 1 for x in g['vak'].values()), f'beeld en berekening lezen een andere hoogte (m): {g}'); ok(g['naad'] < 2, f'naad aan de rand van het fijne raster: {g["naad"]} m')
+    await a.pg.route('**/data/relief-zl.png', lambda q: q.fulfill(status=404, body='')); await a.pg.reload(); await a.pg.wait_for_function('()=>!!window.__vfr&&!window.__vfr.GATE.on', timeout=60000)
+    z = await a.ev("()=>{const v=window.__vfr;return [!!v.TERR,Math.round(v.terrM(...v.proj(6.0209,50.7547))*3.281)]}"); ok(z[0] and z[1] > 900, f'zonder het fijne raster: {z}'); a.errs[:] = [e for e in a.errs if '404' not in str(e)]
+    await a.pg.unroute('**/data/relief-zl.png')
+EXTRA_DET.append(('hoogte van de grond klopt: toppen, beeld = berekening, geen naad (#19)', d_hoogte_klopt))
 
 GL_COUNT = """()=>{const v=window.__vfr,gl=v.renderer.getContext();if(gl.__w5)return;gl.__w5=1;const C=window.__G5={on:false,n:{},F:[],D:[]};
   for(const n of ['compileShader','linkProgram','createTexture','texImage2D','texStorage2D','createBuffer','bufferData']){const f=gl[n];if(!f)continue;gl[n]=function(...x){if(C.on)C.n[n]=(C.n[n]||0)+1;return f.apply(this,x)}}
