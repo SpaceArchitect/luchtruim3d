@@ -401,26 +401,26 @@
 "app/notam":"./js/notam.js?v=c49b9c82",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=b00c72ab",
-"app/gebied":"./js/gebied.js?v=e6fa92c2",
-"app/gebaren":"./js/gebaren.js?v=cb7894a1",
+"app/gebied":"./js/gebied.js?v=d31396fc",
+"app/gebaren":"./js/gebaren.js?v=86a7f146",
 "app/vfrroute":"./js/vfrroute.js?v=ef19b9db",
 "app/zoek":"./js/zoek.js?v=6c924a4b",
 "app/iconen":"./js/iconen.js?v=c6947d4a",
 "app/bladen":"./js/bladen.js?v=d5fd4fb5",
-"app/missielijst":"./js/missielijst.js?v=e6177b49","app/vondst":"./js/vondst.js?v=800d14e1","app/radio":"./js/radio.js?v=43af40be","app/menu":"./js/menu.js?v=1a1e38ff","app/hud":"./js/hud.js?v=8e491636","app/gevaren":"./js/gevaren.js?v=20192f82","app/meter":"./js/meter.js?v=70563662","app/doel":"./js/doel.js?v=010c70f2","app/straten":"./js/straten.js?v=e6699ce5",
+"app/missielijst":"./js/missielijst.js?v=4bbda02c","app/vondst":"./js/vondst.js?v=800d14e1","app/radio":"./js/radio.js?v=43af40be","app/menu":"./js/menu.js?v=2b1eb076","app/hud":"./js/hud.js?v=1f0834ef","app/gevaren":"./js/gevaren.js?v=20192f82","app/meter":"./js/meter.js?v=70563662","app/doel":"./js/doel.js?v=010c70f2","app/straten":"./js/straten.js?v=e6699ce5",
 "app/percelen":"./js/percelen.js?v=f3685af3",
 "app/kerken":"./js/kerken.js?v=476575f6",
 "app/vlucht":"./js/vlucht.js?v=da1c859f",
 "app/grondglsl":"./js/grondglsl.js?v=df91e611",
 "app/vormen":"./js/vormen.js?v=03059b9e",
 "app/zicht":"./js/zicht.js?v=cad3a945",
-"app/toestellen":"./js/toestellen.js?v=1a0ca83e",
+"app/toestellen":"./js/toestellen.js?v=a1ca0a0a",
 "app/relief":"./js/relief.js?v=e23a43dd",
 "app/bos":"./js/bos.js?v=6be94a84",
 "app/grond":"./js/grond.js?v=83931f2f",
 "app/stroom":"./js/stroom.js?v=eb955b03",
 "app/herkenning":"./js/herkenning.js?v=cee772c6",
-"app/tegels":"./js/tegels.js?v=2aa07e65",
+"app/tegels":"./js/tegels.js?v=e0952d64",
 "app/rondleiding":"./js/rondleiding.js?v=6cab4670",
 "app/quiz":"./js/quiz.js?v=02e0542c",
 "app/feedback":"./js/feedback.js?v=907ea750",
@@ -428,17 +428,17 @@
 "app/pdf":"./js/pdf.js?v=7b3de133",
 "app/aiplink":"./js/aiplink.js?v=4ab82f3a",
 "app/doorsnede":"./js/doorsnede.js?v=ec10e48f",
-"app/route":"./js/route.js?v=46d6cdea",
+"app/route":"./js/route.js?v=787b8c64",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
 "app/meldingen":"./js/meldingen.js?v=b5824043",
 "app/sonde":"./js/sonde.js?v=0096bd94",
 "app/planner":"./js/planner.js?v=b6896284",
-"app/opdracht":"./js/opdracht.js?v=81b07ce5",
-"app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=a49b93c2",
+"app/opdracht":"./js/opdracht.js?v=31cbc1ed",
+"app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=1e9d6548",
 "app/muis":"./js/muis.js?v=62e6d008",
 "app/heli":"./js/heli.js?v=94f5d53a",
-"app/generator":"./js/generator.js?v=6776e828",
-"app/eerstevlucht":"./js/eerstevlucht.js?v=4459023f"
+"app/generator":"./js/generator.js?v=56468167",
+"app/eerstevlucht":"./js/eerstevlucht.js?v=d8b825d8"
 }}</script>
 </head>
 <body class="welcome">
@@ -548,7 +548,7 @@ const DATA=Object.fromEntries(await Promise.all(DATA_IDS.map(async k=>{const r=a
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import {LON0,LAT0,KX,KY,FT,proj,BBOX,gx0,gn0,gx1,gn1,decode,area,clipBox,insideRing,segDist,labelPoint,along,plen} from 'app/geo';
+import {FT,proj,BBOX,gx0,gn0,gx1,gn1,decode,area,clipBox,insideRing,segDist,labelPoint,along,plen} from 'app/geo';
 import {maakOffline} from 'app/offline';
 import {DAYS,zetKlok,localTime,perMinuut,utcOffsetMin,hm,udpUTC,udpNow,holidayName,hrsSched,hrsActive,weekIn,weekTxt} from 'app/tijd';
 import {AIPINFO,AIP_TIJD,inTijd,TMA_WK,tmaWk,TMZ_OFF,TMZ_PARA,CTR_OPG,LE_APP,LE_HRS,LE_MIL,MIL_INFO,TMA_SHUT,milNight,TMA_OPEN,leOpen,SUP0322_D,SUP0322,sup0322Cls} from 'app/aip';
@@ -754,7 +754,7 @@ const LF={value:0};
    hoe ver je bent uitgezoomd. Niets verdwijnt: minstens 25% (vliegen) of 45% (kaart) van de dekking blijft. ?fade=a = zoals voorheen. Hoog contrast: niets vervaagt. */
 const FD={value:new THREE.Vector4(12,35,20,50)},DANGER=new Set(['P','R','D','TRA','TSA','PJA','UAS']);
 function fadePatch(sh){sh.uniforms.lfK=LF;sh.uniforms.uFD=FD;sh.fragmentShader='uniform float lfK;\nuniform vec4 uFD;\n#ifndef FD_AB\nconst float vDG=0.0;\n#endif\n'+sh.fragmentShader.replace('#include <opaque_fragment>','{vec2 fr=mix(uFD.xy,uFD.zw,vDG);diffuseColor.a*=1.0-0.75*lfK*smoothstep(fr.x,fr.y,1.0/gl_FragCoord.w);}\n#include <opaque_fragment>');}
-function distFade(m){m.userData.distFade=true;const prev=m.onBeforeCompile;const key=m.type;m.customProgramCacheKey=()=>'df-'+key;m.onBeforeCompile=sh=>{fadePatch(sh);};return m;}
+function distFade(m){m.userData.distFade=true;const key=m.type;m.customProgramCacheKey=()=>'df-'+key;m.onBeforeCompile=sh=>{fadePatch(sh);};return m;}
 function hatchMat(o){const m=new THREE.MeshBasicMaterial(o);m.userData.hatchFade=true;m.userData.distFade=true;m.customProgramCacheKey=()=>'hatchfade';
   m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
   vec4 sampledDiffuseColor = texture2D( map, vMapUv );
@@ -1169,7 +1169,7 @@ const zweefGroup=new THREE.Group();scene.add(zweefGroup);
      if(a)for(let k=0;k<2;k++){const q=[a[k],a[k+1],b[k+1],a[k],b[k+1],b[k]];for(const [x,n] of q)P.push(x,.003,-n);}a=b;}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gras.push(kl(g,c));};
  const doos=(x,n,w,h,l,rot,c,y=.006)=>{const g=new THREE.BoxGeometry(w,h,l);g.translate(0,y+h/2,0);g.rotateY(rot);g.translate(x,0,-n);spul.push(kl(g,c));};
- for(const l of (DATA.zweef||'').split('\n')){if(l[0]!=='Z')continue;const [,nm,p,bb]=l.split('|'),[fx,fn]=proj(...p.split(',').map(Number)),B=bb?bb.split(';').map(b=>b.split(' ').map(q=>proj(...q.split(',').map(Number)))):[];
+ for(const l of (DATA.zweef||'').split('\n')){if(l[0]!=='Z')continue;const [,,p,bb]=l.split('|'),[fx,fn]=proj(...p.split(',').map(Number)),B=bb?bb.split(';').map(b=>b.split(' ').map(q=>proj(...q.split(',').map(Number)))):[];
   if(!B.length){strook(fx-.25,fn,fx+.25,fn,.16,0xc3dc97);continue;}
   for(const [a,b] of B)strook(a[0],a[1],b[0],b[1],.16,0xc3dc97);
   const [A,Z]=B.reduce((q,b)=>Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1])>Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1])?b:q),L=Math.hypot(Z[0]-A[0],Z[1]-A[1]),ux=(Z[0]-A[0])/L,un=(Z[1]-A[1])/L,at=(t,q)=>[A[0]+ux*t-un*q,A[1]+un*t+ux*q],rot=Math.atan2(ux,-un);
@@ -1494,7 +1494,7 @@ function sim(dt){FLYT+=dt*1000;if(misKlok(dt*TEMPO()))tijdKop(localTime());
   if(LOOP){loopStep(dt);return;}
   if(!hl)neusStap(PLANE,ACTYPE,climb,dt);VZ=PLANE.alt>GFT||climb>0?climb:0;
   if(PLANE.alt<=GFT&&climb>0&&!TAKEOFF_ASKED&&!RELAX){TAKEOFF_ASKED=true;const fs=applies(featsAt(PLANE.x,PLANE.n),0),g=governing(fs),p=fs.find(f=>f.layer==='P'||f.layer==='R'||f.layer==='UAS');
-    if(needsClr(g)||p){const i=needsClr(g)?AIPINFO[g.ident]:null;PAUSED=true;keys['arrowup']=keys['w']=false;TO_WAIT=true;
+    if(needsClr(g)||p){PAUSED=true;keys['arrowup']=keys['w']=false;TO_WAIT=true;
       const op=needsClr(g)?g:p,bal=needsClr(g)&&ACTYPE==='balloon'&&g.layer==='CTR';NOTICE=bal?`${GK}${gebied(op,PLANE.x,PLANE.n,PLANE.alt,'Opstijgen in',['cl','Klaring','nodig',` · bel ATC ≥ 4 uur én ≤ 15 min vooraf${/EHAM/.test(g.ident)?' (Schiphol: bijna nooit)':''}`])}<small>${UPK()} = toch opstijgen · AIP ENR 1.2 §10.3</small>`:`${GK}${gebied(op,PLANE.x,PLANE.n,PLANE.alt,'Opstijgen in')}<small>${UPK()} = toch opstijgen${aipA(op)}</small>`;return;}}
   if(PLANE.alt>GFT)TAKEOFF_ASKED=false;
   {const vr=hoogteStap(PLANE,ACTYPE,hl?PLANE.vs:climb,T,dt,GFT,CAP-100);VFPM+=(vr-VFPM)*Math.min(1,dt*6);}
@@ -1631,7 +1631,7 @@ function setMode(m,ac){
   document.body.classList.toggle('looking',m!=='fly');document.body.classList.toggle('balloon',ACTYPE==='balloon');
   $('btnMode').innerHTML=m==='fly'?'<span class="ar">→ </span>Kaart':'<span class="ar">→ </span><span class="vl">Vliegen</span>';$('btnMode').setAttribute('aria-label',m==='fly'?'Naar de kaart':'Vliegen');
   if(m==='fly'&&(prev!=='fly'||ac)){camReset();keyCardAuto();}else if(m!=='fly')keyCardClose();// elke vlucht begint met de camera achter het toestel
-  if(m==='fly'&&prev!=='fly'&&PROBE.user){{const lo=PROBE.x/KX+LON0,la=PROBE.n/KY+LAT0;GEN_AREA=[Math.round(PROBE.x/10)*10,Math.round(PROBE.n/10)*10];GEN_HERE=!RELAX;}PLANE.x=PROBE.x;PLANE.n=PROBE.n;PLANE.alt=probeStartAlt(PROBE.x,PROBE.n,ACTYPE);/* Christian 5 dec: niet 1000 ft (dat is de minimumhoogte boven bebouwing), zweef kruist ±700 m; was de verborgen hoogtesnede = 2000 ft of de vorige vlucht */PROBE.user=false;ST0=[PLANE.x,PLANE.n];WARNED.clear();FAILS.clear();CLR.clear();
+  if(m==='fly'&&prev!=='fly'&&PROBE.user){{GEN_AREA=[Math.round(PROBE.x/10)*10,Math.round(PROBE.n/10)*10];GEN_HERE=!RELAX;}PLANE.x=PROBE.x;PLANE.n=PROBE.n;PLANE.alt=probeStartAlt(PROBE.x,PROBE.n,ACTYPE);/* Christian 5 dec: niet 1000 ft (dat is de minimumhoogte boven bebouwing), zweef kruist ±700 m; was de verborgen hoogtesnede = 2000 ft of de vorige vlucht */PROBE.user=false;ST0=[PLANE.x,PLANE.n];WARNED.clear();FAILS.clear();CLR.clear();
     if(GEN_HERE){gatePrep('Opdracht rond deze plek…',newTask);}else{MISSION=null;zetWind(null);/* vrij vliegen vanaf de sonde: niets van de vorige missie */probeTask();if(!TASK&&window.GATE_WAIT&&GATE_WAIT()){PROBE_PEND=true;if(typeof gateShow==='function'&&!(GATE&&GATE.on))gateShow('Missie klaarzetten…',600,false,10);}}/* heel NL: tegels bouwen nog → opnieuw zodra ze klaar zijn */}
   if(m==='fly'&&prev!=='fly'&&terug&&MISSION&&MISSION.ac===(SCHERM||ACTYPE)&&GOAL&&GOAL.mis===MISSION.id&&!RELAX&&(MISSIONS.includes(MISSION)||MISSION.t))misTimeOn(MISSION,true);/* review 23 dec: even naar de kaart en terug = de missie loopt door, dus ook haar tijd (za 14:00: RMZ actief) */
   if(m==='fly'){$('info').style.display='none';if(prev!=='fly')chase(0,true);}

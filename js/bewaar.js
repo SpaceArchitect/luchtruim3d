@@ -1,7 +1,7 @@
 /* #212 (Christian 30 dec: AIP-link geopend, na ±1 minuut terug: pagina herladen, vlucht weg). Een telefoon ruimt een tabblad op de achtergrond op om geheugen vrij te maken; kom je terug, dan laadt de pagina opnieuw.
    Daarom bewaart de app de vlucht zodra je hem verlaat, en zet hem na herladen terug, op pauze. Alleen in dit tabblad (sessionStorage): een nieuw tabblad begint gewoon vooraan, en dicht = weg. Geen ID's.
    maakBewaar(app, V) geeft de functies terug. app = zie 'const APP', V = zie 'const VLUCHT' in index.html: de stand van de vlucht, per naam te lezen en te zetten. */
-import {SCHERM,WIND,zetWind} from 'app/vlucht';
+import {WIND,zetWind} from 'app/vlucht';
 import {MISSIONS} from 'app/missies';
 
 export const BW_K='l3d_vlucht',BW_UUR=12;

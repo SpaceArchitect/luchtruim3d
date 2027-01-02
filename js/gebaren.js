@@ -8,7 +8,7 @@ import * as THREE from 'three';
    dubbeltik = inzoomen op die plek · dubbeltik en vasthouden, dan slepen = zoomen met één vinger · tik met twee vingers = uitzoomen · kompas = noorden boven.
    Muis (Christian 24 dec: 'ook net als Google Maps'): links slepen = schuiven · scrollen of knijpen op het trackpad = zoomen naar de muis · dubbelklik = inzoomen ·
    rechts slepen, of Ctrl/Shift + slepen = draaien (opzij) en kantelen (op en neer). Vliegen: ongewijzigd (rondkijken). OrbitControls houdt alleen de grenzen en het bijwerken over. */
-export function maakGebaren({el,camera,controls,grens:[gx0,gn0,gx1,gn1],aan,pakt,kies,minder}){const P=new Map(),v3=()=>new THREE.Vector3(),gr=new THREE.Raycaster(),up=new THREE.Vector3(0,1,0);let g=null,fl=0,tikT=0,tikE=null,vorig=null,anim=0;
+export function maakGebaren({el,camera,controls,grens:[gx0,gn0,gx1,gn1],aan,pakt,kies,minder}){const P=new Map(),gr=new THREE.Raycaster(),up=new THREE.Vector3(0,1,0);let g=null,fl=0,tikT=0,tikE=null,vorig=null,anim=0;
   const vd=()=>camera.position.distanceTo(controls.target);
   /* grondpunt onder een plek op het scherm; bij of boven de horizon: een vast, ver punt in die richting (geen sprongen) */
   function grond0(x,y){camera.updateMatrixWorld();gr.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera);const o=gr.ray.origin,d=gr.ray.direction,h=Math.hypot(d.x,d.z)||1e-6,cap=vd()*3,k=d.y<-1e-4?Math.min(cap,-o.y/d.y*h):cap;return new THREE.Vector3(o.x+d.x/h*k,0,o.z+d.z/h*k);}

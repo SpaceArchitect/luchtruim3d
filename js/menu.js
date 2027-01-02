@@ -18,7 +18,7 @@ const {$}=app;
 
  /* #99 (Christian 8 dec: 'een hoop nutteloze knoppen', elke instelling één keer): variant ?menu=schoon, ter keuze naast het huidige menu.
     Zelfde elementen (ids en handlers blijven), alleen anders gegroepeerd; dubbele wegen verdwijnen uit beeld. Ontwerp: docs/ONTWERP-99.md */
- {/* 9 dec: schoon = standaard (Christian: ziet er goed uit); ?menu=kort = vorige versie */document.body.classList.add('menuSchoon');const q=$('quick'),more=$('moreSet'),row=id=>$(id).closest('.row');
+ {/* 9 dec: schoon = standaard (Christian: ziet er goed uit); ?menu=kort = vorige versie */document.body.classList.add('menuSchoon');const q=$('quick'),row=id=>$(id).closest('.row');
   const sec=(t,...els)=>{const h=document.createElement('h3');h.textContent=t;const d=document.createElement('div');d.className='msec';d.append(h,...els.filter(Boolean));return d;};
   const hideWithHead=el=>{if(!el)return;let h=el.previousElementSibling;if(h&&h.tagName==='H3')h.style.display='none';el.style.display='none';const n=el.nextElementSibling;if(n&&n.classList.contains('note')&&!n.id?.startsWith('pg'))n.style.display='none';};
   /* weg uit beeld (blijven bestaan als bron van de toestand): Rustig/Rijk, 'Toon tot', 'Ik vlieg tot'-keuzelijst, 2e Feedback, Ander toestel (⌂ Home en het toesteltje doen dit), gecombineerde leesrij */
@@ -45,7 +45,7 @@ const {$}=app;
   $('showNote').textContent='Gevaren = P, R, D, militair, para, drones, laagvliegen.';$('segScene').nextElementSibling.style.display='none';
   /* Christian 9 dec: overdrijvingsschuif weg, vast 6× (EXAG-standaard) */{const r=$('exag').closest('.row');r.previousElementSibling.style.display='none';r.nextElementSibling.style.display='none';r.classList.add('schoonWeg');}
   for(const [id,t] of [['btnTour','Rondleiding'],['btnQuiz','Waar ben ik?'],['btnLesMk','Les maken']])$(id).textContent=t;
-  const rr=row('optRelax'),hh=rr.previousElementSibling;lagen.after(rr);rr.querySelector('label').textContent='Relaxmodus: luchtruim en meldingen verbergen';
+  const rr=row('optRelax');lagen.after(rr);rr.querySelector('label').textContent='Relaxmodus: luchtruim en meldingen verbergen';
   {let h=$('optRelief').closest('.row').previousElementSibling;while(h&&h.tagName!=='H3')h=h.previousElementSibling;if(h)h.style.display='none';}/* #177: kop 'Hulpmiddelen' is leeg */
   /* Christian 9 dec: Luchtruim = Alles · CTR/TMA · Verberg ('alleen RMZ/TMZ is de minst interessante laag'; panel: 'Uit' leest als 'vrij' → Verberg); = luchtruim en meldingen weg (was Relaxmodus) */
   const ss=$('segShow');ss.innerHTML='<button data-v="alles">Alles</button><button data-v="ctrtma">CTR/TMA</button><button data-v="uit">Verberg</button>';$('showNote').style.display='none';rr.classList.add('schoonWeg');
