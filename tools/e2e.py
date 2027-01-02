@@ -151,7 +151,7 @@ class App:
         await s.frames(3)
         ok(await s.v('v.MODE') == 'fly' and await s.v('v.ACTYPE') == ac, f'niet in vliegmodus met {ac}')
     async def place(s, x, n, alt, hdg, paused=False):
-        await s.ev('([x,n,a,h,p])=>{const v=window.__vfr;Object.assign(v.PLANE,{x,n,alt:a,hdg:h,bank:0,pitch:0,vs:0,heat:0});v.NOTICE="";v.PAUSED=p;v.WARNED.clear();v.FAILS.clear();v.CLR.clear();v.REFUSED.clear();v.GOAL=null;v.TASK="";v.hudTick()}', [x, n, alt, hdg, paused])
+        await s.ev('([x,n,a,h,p])=>{const v=window.__vfr;Object.assign(v.PLANE,{x,n,alt:a,hdg:h,bank:0,pitch:0,vs:0,heat:0});v.MELDING="";v.PAUSED=p;v.WARNED.clear();v.FAILS.clear();v.CLR.clear();v.REFUSED.clear();v.GOAL=null;v.TASK="";v.hudTick()}', [x, n, alt, hdg, paused])
 
 async def new_app(p, b, form, url):
     spec = FORMS[form]
@@ -1354,8 +1354,8 @@ async def d_rmz_inside_call(a):  # Christian 14 nov: in RMZ Gilze-Rijen stond 'o
     await rt_rondes(a)
     ok('Opgeroepen' in (await a.v('v.NOTICE') or '') and '132.350' in (await a.v('v.NOTICE') or ''), 'oproep Dutch MIL Info 132.350 niet bevestigd')
     for _ in range(6):  # ENR 5.5-terreinen bij Gilze-Rijen geven elk één melding; die eerst wegklikken
-        await a.ev('()=>{const v=window.__vfr;v.NOTICE="";v.PAUSED=false;v.hudTick()}'); await a.frames(2)
-        if not await a.v('v.NOTICE'): break
+        await a.ev('()=>{const v=window.__vfr;v.MELDING="";v.PAUSED=false;v.hudTick()}'); await a.frames(2)
+        if not await a.v('v.MELDING'): break
     ok('OPGEROEPEN' in await a.ev('()=>(document.querySelector("#banner .head")||{innerText:""}).innerText'), 'statusregel toont geen OPGEROEPEN: ' + str(await a.v('v.NOTICE'))[:100])
 
 async def d_zoom_desktop(a):  # Christian 14 nov: geen manier om in/uit te zoomen op desktop (Shift+scrollen = horizontaal in Chrome)
@@ -4155,7 +4155,7 @@ async def d_rt_notice(a):  # #48 (4 dec): naderingsmelding bevat precies de 'Wat
             await a.place(e[0], e[1], al, e[2], paused=False)
             n = ''
             for _ in range(300):
-                await a.frames(1); n = await a.v('v.NOTICE') or ''
+                await a.frames(1); n = await a.v('v.MELDING') or ''
                 if n: break
             exp = await a.ev('(id)=>{const v=window.__vfr;return v.rtAdvice(v.LAYERS.find(f=>f.ident===id))}', ident)
             tn, te = await a.ev(strip, n), await a.ev(strip, exp)
@@ -4166,6 +4166,7 @@ async def d_rt_notice(a):  # #48 (4 dec): naderingsmelding bevat precies de 'Wat
         if layer != 'TMZ': ok('7000' not in tn, f'{layer} {ident}: squawk in de melding, maar alleen bij een TMZ: {tn}')
         else: ok('7000' in tn, f'TMZ {ident}: geen squawk 7000: {tn}')
         await a.frames(2)
+        if not await a.v('v.PAUSED'): await a.hit('#banner .lg'); await a.frames(3)  # #222: een TMZ-melding staat kort in beeld; een tik erop zet stil en laat hem rustig lezen
         if await a.visible('#banner .notice details>summary'): await a.hit('#banner .notice details>summary'); await a.frames(2)  # 30 dec: '▾ meer' alleen als het nodig is (meerNodig) · #167: de uitleg staat achter 'Wat doe je?'; openklappen is geen 'verder'
         ok(await a.v('v.PAUSED'), f'{layer} {ident}: tik op Wat doe je? vliegt door')
         r = await a.ev("""()=>{const b=document.getElementById('banner'),r=b.getBoundingClientRect(),c=document.getElementById('ctrl'),cr=c&&getComputedStyle(c).display!=='none'?c.getBoundingClientRect():null;
@@ -6559,7 +6560,7 @@ async def d_scherm(a):  # #176. Klassen: (1) paraglider, ULV en helikopter vlieg
         ok(s['ac'] == bas and s['kt'] < 30 and s['mis'] == 'pvught' and s['goal'] and not s['ev'] and 'Verboden, ook voor jou' in s['n'] and s['vrij'] and naam in s['tr'] and 'niet verplicht' in s['tr'] and not s['lus'], f'{ac}: {s}')
         kt[ac] = {t: await tmz(t) for t in ('wkday', 'weekend')}
         d = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHTMZD1'),[x,n]=v.proj(5.35,52.05);v.TIMEMODE='wkday';v.applyTime();v.keyCardClose();v.keyCard();const k=document.getElementById('keycard').textContent;v.keyCardClose();return {rij:v.laagDoe({g:null,o:[f]},v.ACTYPE).find(q=>q[1]==='Transponder').join(' '),k}}""")
-        ok('zonder transponder blijf je hier uit' in d['rij'] and 'looping' not in d['k'] and 'neus' not in d['k'], f'{ac}, uitleg van een ander toestel: {d}')  # testers 30 dec
+        ok('Een paraglider heeft er geen, dus je mag er niet in' in d['rij'] and 'looping' not in d['k'] and 'neus' not in d['k'], f'{ac}, uitleg van een ander toestel: {d}')  # testers 30 dec
         await a.ev("()=>{window.__vfr.TIMEMODE='wkday';window.__vfr.applyTime()}"); await a.shot('scherm_' + ac)
     P = await a.ev('()=>window.__vfr.TMZ_PARA')
     # helikopter (Christian 30 dec): gewone motorregels, dus geen vrijstelling, geen hogere ondergrens en niet aan de UDP gebonden; een ULV ook, maar alleen binnen de UDP (ENR 1.2 §3.1a)
@@ -6597,7 +6598,7 @@ async def d_scherm_missies(a):  # #176 missies voor paraglider en ULV. Klassen: 
     t = await a.ev("""()=>{const v=window.__vfr,f=v.LAYERS.find(f=>f.ident==='EHRDTMZ'),s=v.LAYERS.find(f=>f.ident==='EHAMTMZ'),o={};v.TIMEMODE='wkday';v.applyTime();for(const k of ['para','ulv','glider','motor'])o[k]=v.metKist(k,()=>[v.noGo(f),v.noGo(s),v.planNo(f)]);o.txt=v.metKist('para',()=>v.noGoTxt(f));
       v.mlOpen();const T=[...document.querySelectorAll('#mlDlg [data-mlac]')];for(const b of T)b.style.fontSize='16.5px';/* 14% groter: een ander lettertype op een ander toestel mag niet afgekapt worden (31 dec, alleen rood in de testpoort) */o.tabs=T.map(b=>{const R=document.createRange();R.selectNodeContents(b);const q=R.getBoundingClientRect(),r=b.getBoundingClientRect();return [b.dataset.mlac,q.left>=r.left&&q.right<=r.right&&r.height>=40]});for(const b of T)b.style.fontSize='';T.find(b=>b.dataset.mlac==='para').click();o.rij=document.querySelectorAll('#mlRows [data-mid]').length;return o}""")
     await a.frames(2); await a.shot('scherm_missies')
-    ok(t['para'] == [True, False, True] and all(t[q] == [False, False, False] for q in ('ulv', 'glider', 'motor')) and 'zonder transponder' in t['txt'], f'TMZ per toestel: {t}')
+    ok(t['para'] == [True, False, True] and all(t[q] == [False, False, False] for q in ('ulv', 'glider', 'motor')) and 'een paraglider heeft er geen' in t['txt'], f'TMZ per toestel: {t}')
     ok([q[0] for q in t['tabs']] == ['glider', 'motor', 'balloon', 'para', 'ulv', 'heli'] and all(q[1] for q in t['tabs']) and t['rij'] == 6, f'Mijn missies: {t}')
 EXTRA_DET.append(('missies paraglider en ULV: klok, TMZ, lijst (#176)', d_scherm_missies))
 
@@ -6839,6 +6840,17 @@ async def d_mislukt_zelfde_gebied(a):  # #208 (Christian 30 dec, CTR Deelen): de
       return {ctr,los,A,uit:uit.slice(0,4)}}""")
     ok(r['A'] >= 2 and r['ctr'] >= 8 and r['los'] >= 2 and not r['uit'], f'mislukt-scherm gaat over een ander gebied dan de waarschuwing: {r}')
 EXTRA_DET.append(('missie mislukt: zelfde gebied als de waarschuwing (#208)', d_mislukt_zelfde_gebied))
+
+async def d_para_tmz(a):  # Christian 2 jan: 'bij de paraglider was het niet helemaal duidelijk waarom de missie gefaald was toen ik door een TMZ vloog'. Klasse: elke TMZ die voor een paraglider dicht is zegt vooraf (rood, met stilstand) en bij 'Missie mislukt' de reden: transponder verplicht, een paraglider heeft er geen; en wat je wel kunt.
+    await a.ev("()=>{const v=window.__vfr;localStorage.setItem('l3d_missies','[]');v.setMode('fly','para')}"); await a.pg.wait_for_function("()=>{const v=window.__vfr;return v.MODE==='fly'&&!(v.GATE&&v.GATE.on)}", timeout=60000)
+    r = await a.ev("""()=>{const v=window.__vfr,uit=[],T=v.LAYERS.filter(f=>f.layer==='TMZ'&&/^EH/.test(f.ident)&&f.active!==false&&v.noGo(f)),kaal=h=>h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ');let n=0;v.SIM_HOLD=true;
+      for(const f of T){const [x,y]=f.lp,al=f.lo+200,m=v.warnText(f,'Over 2 km',{x,n:y,alt:al});if(!/class="d no" data-k="Transponder"/.test(m)||!/verplicht\\. Een paraglider heeft er geen, dus je mag er niet in/.test(kaal(m)))uit.push(f.ident+' vooraf: '+kaal(m).slice(0,120));
+        v.newTask();if(!v.GOAL)continue;if(v.applies(v.featsAt(x,y),al).some(g=>g!==f&&(v.noGo(g,v.MISSION)||v.needsClr(g)||v.VFR_BAN(g))))continue;v.FAILS.clear();v.CLR.clear();v.failVrij();Object.assign(v.PLANE,{x,n:y,alt:al});for(const g of v.LAYERS)v.WARNED.add(g.ident);for(const h of v.HG)v.WARNED.add('HG'+h.ident);for(const o of v.OB)v.WARNED.add('OB'+o.id);v.MELDING='';v.PAUSED=false;v.hudTick();const t=document.getElementById('banner').innerText.replace(/\\s+/g,' ');n++;
+        if(!/mislukt.*Een transponder is daar verplicht en een paraglider heeft er geen/.test(t)||!/eronder/.test(t))uit.push(f.ident+' mislukt: '+t.slice(0,160));}
+      v.SIM_HOLD=false;return {T:T.length,n,uit:uit.slice(0,4)}}""")
+    await a.frames(2); await a.shot('para_tmz')
+    ok(r['T'] >= 4 and r['n'] >= 2 and not r['uit'], f'paraglider en TMZ: reden ontbreekt: {r}')
+EXTRA_DET.append(('paraglider: TMZ zegt waarom je er niet in mag (Christian 2 jan)', d_para_tmz))
 
 async def d_klaring_van_wie(a):  # #209 (Christian 30 dec: 'Klaring nodig · Deelen Tower' stond onder Ginkel). Klasse: elk gebied dat in een CTR of TMA ligt, noemt bij Klaring de CTR of TMA waar die bij hoort; een TRA/TSA zegt daarnaast zelf: verboden als het actief is, NOTAM checken en wie het weet.
     await a.hit('#modal [data-ac=map]'); await a.frames(1)
