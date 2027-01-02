@@ -1650,7 +1650,7 @@ let DAY_REQ=null;let LAST_DAY=null;
 let MISSION=null,MDIST=0,MREF=0,MLAST=null,MRT=[],MNEAR=null,MLOW=false;/* #31: radiofouten en eerste keer binnen 200 ft van een grens, per missie */
 let PLAY_REQ=null;/* #88: deze missie uit het overzicht (opnieuw) vliegen */
 const MIS_TD={dow:2,min:10*60,hol:false};let MIS_T=MIS_TD,MIS_T0=null;
-let GEN_AREA=null,GEN_HERE=false;/* #50 (Christian 5 dec: 'de generator verzint voor iedere willekeurige locatie in NL een opdracht'): vanaf de sonde = uitdaging rond die plek, ook de volgende */const genKey=(ac,L,seed)=>ac+L+(seed?'d'+seed:'')+(!seed&&GEN_AREA?'@'+GEN_AREA.join(','):'');
+let GEN_AREA=null,GEN_HERE=false,PLEK=null;/* #50 (Christian 5 dec: 'de generator verzint voor iedere willekeurige locatie in NL een opdracht'): vanaf de sonde = uitdaging rond die plek, ook de volgende */const genKey=(ac,L,seed)=>ac+L+(seed?'d'+seed:'')+(!seed&&GEN_AREA?'@'+GEN_AREA.join(','):'');
 let GEN_STEPS=0;let EV=null,EV_HOLD=null;/* toestel van een eerste vlucht die je voor de kaart onderbrak: terug = opnieuw beginnen */
 /* #54: wat de schermen in js/ van de app gebruiken. get = verandert of bestaat pas later; set = een scherm mag het ook zetten */
 const HELIK=maakHeli({PLANE,$,stuurVerder});
@@ -1768,7 +1768,7 @@ function setMode(m,ac){
   document.body.classList.toggle('looking',m!=='fly');document.body.classList.toggle('balloon',ACTYPE==='balloon');
   $('btnMode').innerHTML=m==='fly'?'<span class="ar">→ </span>Kaart':'<span class="ar">→ </span><span class="vl">Vliegen</span>';$('btnMode').setAttribute('aria-label',m==='fly'?'Naar de kaart':'Vliegen');
   if(m==='fly'&&(prev!=='fly'||ac)){camReset();keyCardAuto();}else if(m!=='fly')keyCardClose();// elke vlucht begint met de camera achter het toestel
-  if(m==='fly'&&prev!=='fly'&&PROBE.user){{const lo=PROBE.x/KX+LON0,la=PROBE.n/KY+LAT0;GEN_AREA=[Math.round(PROBE.x/10)*10,Math.round(PROBE.n/10)*10];GEN_HERE=!RELAX;}PLANE.x=PROBE.x;PLANE.n=PROBE.n;PLANE.alt=probeStartAlt(PROBE.x,PROBE.n,ACTYPE);/* Christian 5 dec: niet 1000 ft (dat is de minimumhoogte boven bebouwing), zweef kruist ±700 m; was de verborgen hoogtesnede = 2000 ft of de vorige vlucht */PROBE.user=false;ST0=[PLANE.x,PLANE.n];WARNED.clear();KORT_M=[];LES_M='';FAILS.clear();CLR.clear();
+  if(m==='fly'&&prev!=='fly'&&PROBE.user){{const lo=PROBE.x/KX+LON0,la=PROBE.n/KY+LAT0;GEN_AREA=[Math.round(PROBE.x/10)*10,Math.round(PROBE.n/10)*10];GEN_HERE=!RELAX;PLEK=[PROBE.x,PROBE.n];}PLANE.x=PROBE.x;PLANE.n=PROBE.n;PLANE.alt=probeStartAlt(PROBE.x,PROBE.n,ACTYPE);/* Christian 5 dec: niet 1000 ft (dat is de minimumhoogte boven bebouwing), zweef kruist ±700 m; was de verborgen hoogtesnede = 2000 ft of de vorige vlucht */PROBE.user=false;ST0=[PLANE.x,PLANE.n];WARNED.clear();KORT_M=[];LES_M='';FAILS.clear();CLR.clear();
     if(GEN_HERE){gatePrep('Opdracht rond deze plek…',newTask);}else{MISSION=null;zetWind(null);/* vrij vliegen vanaf de sonde: niets van de vorige missie */probeTask();if(!TASK&&window.GATE_WAIT&&GATE_WAIT()){PROBE_PEND=true;if(typeof gateShow==='function'&&!(GATE&&GATE.on))gateShow('Missie klaarzetten…',600,false,10);}}/* heel NL: tegels bouwen nog → opnieuw zodra ze klaar zijn */}
   if(m==='fly'&&prev!=='fly'&&terug&&MISSION&&MISSION.ac===(SCHERM||ACTYPE)&&GOAL&&GOAL.mis===MISSION.id&&!RELAX&&(MISSIONS.includes(MISSION)||MISSION.t))misTimeOn(MISSION,true);/* review 23 dec: even naar de kaart en terug = de missie loopt door, dus ook haar tijd (za 14:00: RMZ actief) */
   if(m==='fly'){$('info').style.display='none';if(prev!=='fly')chase(0,true);}
@@ -1900,6 +1900,8 @@ document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(b.dataset.ac
   if(CHOICE==='day'){CHOICE='mis';PROBE.user=false;gatePrep('Uitdaging klaarzetten…',()=>{setMode('fly',a);startDay();});return;}/* #22: uitdaging van vandaag = toestel van de dag, meteen de dagopdracht */
   if(CHOICE==='ev'&&KIST[a])CHOICE='mis';/* #176: geen Eerste vlucht met een scherm, wel vrij vliegen */
   if(CHOICE==='ev'){CHOICE='mis';gatePrep('Eerste vlucht klaarzetten…',()=>evStart(a));return;}/* #88b */
+  /* Christian 2 jan: 'ik wilde bij Nijmegen vliegen met de paraglider, maar hij startte bij Markelo'. Vloog je vanaf je eigen plek op de kaart, dan houdt een ander toestel die plek. Terug naar de vaste reeks: kies een missie uit de lijst */
+  if(!PROBE.user&&GEN_HERE&&PLEK&&!PLAY_REQ&&!RELAX){const [x,n]=PLEK;if(MODE==='fly')setMode('map');Object.assign(PROBE,{x,n,user:true,name:whereText(x,n)});}
   const NOTASK=RELAX,sch=!!KIST[a]&&schermVrij(a);if(!PROBE.user){VLIEG_KIST=KIST[a]?a:'';zetScherm(VLIEG_KIST);}/* de missie wordt met zijn eigen regels gekozen */
   gatePrep('Missie klaarzetten…',()=>{
   let task=null,pend=false;if(a!=='map'&&!PROBE.user){GEN_HERE=false;GEN_AREA=null;/* #50: toestelkeuze = weer de vaste reeks */const st=sch?schermStart(a):randomStart(a);if(sch){PROBE.user=false;NOTICE=schermTask(st);}task=st.task;pend=!!st.pending;GOAL=task&&!RELAX?{...LASTGOAL}:null;ST0=[st.x,st.n];FAILS.clear();CLR.clear();Object.assign(PLANE,{x:st.x,n:st.n,alt:st.alt,hdg:sch?st.hdg:startHdg(st,a),bank:0,pitch:0,u:60,coll:0});PLANE.trk=PLANE.hdg;FIRST_WARN_DONE=false;WARNED.clear();KORT_M=[];LES_M='';}

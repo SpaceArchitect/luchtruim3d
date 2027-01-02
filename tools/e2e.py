@@ -1024,6 +1024,18 @@ async def d_probe_task(a):  # panel ronde 2 (Fatima): vanaf de sonde vliegen = o
         await a.hit('#btnMode')
     ok(got >= 2, f'vanaf de sonde vaak geen opdracht ({got}/3)')
 
+async def d_plek_toestel(a):  # Christian 2 jan: 'ik wilde vliegen met de paraglider bij Nijmegen, maar hij startte bij Markelo; nog een keer: bij Nederweert'. Klasse: kies je een plek op de kaart, dan start elk toestel in die buurt (≤ 40 km, de grens van de generator), ook na Home en een ander toestel; een missie uit de lijst gaat wél naar haar eigen plek.
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); uit = []
+    await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.86,51.82);Object.assign(v.PROBE,{x,n,user:true,name:'proef'});v.showProbe()}")
+    klaar = "()=>{const v=window.__vfr;return v.MODE==='fly'&&!(v.GATE&&v.GATE.on)&&document.getElementById('modal').style.display==='none'}"
+    for ac in ('para', 'motor', 'glider', 'para'):
+        await a.hit('#btnHome'); await a.frames(3); await a.hit(f'#modal .acrow [data-ac={ac}]'); await a.wait(400); await a.pg.wait_for_function(klaar, timeout=60000); await a.frames(2)
+        uit.append([ac] + await a.ev("()=>{const v=window.__vfr,[x,n]=v.proj(5.86,51.82);return [v.SCHERM||v.ACTYPE,Math.round(Math.hypot(v.PLANE.x-x,v.PLANE.n-n)),!!v.TASK]}"))
+    ok(all(q[1] == q[0] and q[2] <= 40 and q[3] for q in uit), f'start niet bij de gekozen plek, verkeerd toestel of geen opdracht [gekozen, toestel, km, opdracht]: {uit}')
+    await a.ev("()=>window.__vfr.kiesMissie({ac:'ulv',id:'uolde'})"); await a.hit('#btnHome'); await a.frames(3); await a.hit('#modal .acrow [data-ac=ulv]'); await a.wait(400); await a.pg.wait_for_function(klaar, timeout=60000); await a.frames(2)
+    ok(await a.v("v.MISSION&&v.MISSION.id") == 'uolde', 'missie uit de lijst start niet: ' + str(await a.v("v.MISSION&&v.MISSION.id")))
+EXTRA_DET.append(('eigen plek blijft bij een ander toestel (Christian 2 jan)', d_plek_toestel))
+
 async def d_fly_start_alt(a):  # Christian 5 dec: vliegen vanaf de sonde start op kruishoogte per toestel (Christian 5 dec: 2000 ft voor alle drie), niet op 1000 ft
     # (= minimumhoogte boven bebouwing) en niet op de vorige vlieghoogte; ligt er lager een klaringsgebied, dan 200 ft eronder, nooit onder 1000 ft.
     # Alleen via de knoppen: tik op de kaart, ✈, terug, nog eens. Verwachting zelf uitgerekend (applies/governing/needsClr), niet uit de app-functie.
