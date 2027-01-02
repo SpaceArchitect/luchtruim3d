@@ -391,7 +391,7 @@
 "app/geo":"./js/geo.js?v=96b6bdf3",
 "app/sterren":"./js/sterren.js?v=56348b3d",
 "app/hemel":"./js/hemel.js?v=05aa08a9","app/scherpte":"./js/scherpte.js?v=a212161d",
-"app/offline":"./js/offline.js?v=77dd9873",
+"app/offline":"./js/offline.js?v=05b1c6f7",
 "app/tijd":"./js/tijd.js?v=a8956dfd",
 "app/aip":"./js/aip.js?v=b25ffc4e",
 "app/missies":"./js/missies.js?v=7acdfd13",
@@ -424,7 +424,7 @@
 "app/doorsnede":"./js/doorsnede.js?v=b9089170",
 "app/route":"./js/route.js?v=38c7f848",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
-"app/meldingen":"./js/meldingen.js?v=b61861b0",
+"app/meldingen":"./js/meldingen.js?v=720890b5",
 "app/sonde":"./js/sonde.js?v=df0923a0",
 "app/planner":"./js/planner.js?v=b0f7df58",
 "app/opdracht":"./js/opdracht.js?v=ac611fde",
@@ -1905,7 +1905,7 @@ function setApply(o){SET_BUSY=true;for(const i of SET_IDS){const e=$(i);if(!e||!
 function setSave(){if(SET_BUSY)return;try{localStorage.setItem(SET_K,JSON.stringify(setNow()));}catch(_){}}
 {let o=null;try{o=JSON.parse(localStorage.getItem(SET_K)||'null');}catch(_){}if(o&&typeof o==='object')setApply(o);for(const i of SET_IDS)if($(i))$(i).addEventListener('change',setSave);}
 
-const {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntHier,ntOp,ntKop,ntLim,ntBlock,EVFR,evfrLogout,notamIngest}=maakMeldingen(APP);
+const {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntHier,ntOp,ntKop,ntLim,ntBlock,EVFR,evfrLogout,evfrFetch,notamIngest}=maakMeldingen(APP);
 const {probeAt,freeStop,nietVrij,freeLine,fbUrl,fbCtx,sqkOf,sondeOne,sondeKort,lagen,gebied,gebiedMeld,showProbe}=maakSonde(APP);
 const FB=maakFeedback(APP,{fbUrl,fbCtx});window.__fb=FB;
 // ---------- HUD ----------
@@ -2125,7 +2125,7 @@ const {qzLvl,QZ_REGEL,qzRegel,qzWhere,qzAsk,qzMake,qzStart,qzShow,qzStop}=maakQu
 const {lesParse,lesMake,lesStart,lesEnd,lesTop,lesResultText,lesRestore,lesLinkUrl,lmOpen,lmClose,lmAdd,lmRender,LES_Q}=maakLes(APP);
 const {AIPREF,AIRAC,aipL,aipA,aipP,aipRef}=maakAipLink(DATA.aiptxt);
 /* #197 (issue 262): na 28 dagen geldt een nieuwe AIRAC. Is onze data dan nog de oude, dan zegt de voetregel dat (altijd in beeld, elke modus) */
-const OFFLINE=maakOffline({AIRAC,NOTAM,laadLive(){notamLoad();aupLoad();},kaart:document.querySelector('script[type=importmap]').textContent,bestanden:[...DATA_IDS.map(k=>'data/'+k+'.txt'),'data/relief.png',...TILES.map(t=>`data/osm-nl/${t.id}.json`)]});/* #215: en offline zegt hij dat ook */
+const OFFLINE=maakOffline({AIRAC,NOTAM,laadLive(){notamLoad();aupLoad();if(EVFR.tok)evfrFetch();},rustig:()=>MODE==='map'&&!RB.open&&!RB.pick&&!RB.pts.length&&!LSM&&!document.querySelector('#quiz:not(.hidden),#tour:not(.hidden),#xs:not(.hidden)')&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName),kaart:document.querySelector('script[type=importmap]').textContent,bestanden:[...DATA_IDS.map(k=>'data/'+k+'.txt'),'data/relief.png',...TILES.map(t=>`data/osm-nl/${t.id}.json`)]});/* #215: en offline zegt hij dat ook */
 const {XS,xsClose,xsStart,showXS,xsNotams,drawProfile}=maakDoorsnede(APP);
 const {RB,RB_ALTS,BET,rbFt,rbSquawk,rbPath,rbHoogten,rbAnalyze,RB_NEAR,rbNotams,rbNear,rbFree,rbLvlOk,rbSuggest,rbLinkUrl,rbParse,erger,rbZicht,rbSnap,rbStart,rbAdd,gCat,gAction,gStops,rbVerdict,G,rbVooraf,gGoto,rbShow,rbClose,omwegPunten,vfrR,vfrKeus,vfrZet,vfrTekst,rbNeem,rbRideTick,rbBriefingHtml,rbPdf,rbDownload,rbNext}=maakRoute(APP);
 const {zkLijst,zkOpen}=maakZoekvak(APP);

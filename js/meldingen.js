@@ -178,4 +178,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const g=$('g_notam'),d=document.createElement('p');d.id='ntSrcRow';d.className='note';const lg=document.querySelector('.lagen'),rw=g&&g.closest('.row');if(rw){if(lg)lg.before(rw,d);else rw.after(d);}ntPanel();$('btnPanel').addEventListener('click',()=>setTimeout(ntPanel,0));setInterval(()=>{if(!$('panel').classList.contains('hidden'))ntPanel();},1000);}
 evfrReturn();setInterval(()=>{if(EVFR.tok&&!document.hidden)evfrFetch();},30*60e3);
 
-return {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntHier,ntOp,ntKop,ntLim,ntBlock,EVFR,evfrLogout,notamIngest};}
+return {AUP,aupHm,aupLoad,aupMark,aupShort,aupTxt,NOTAM,ntEsc,esc,notamLoad,ntT,ntLine,ntSrc,ntStale,notamFor,ntStatus,ntBinnen,notamHere,ntVliegt,ntGroup,notamBuild,ntAt,ntHier,ntOp,ntKop,ntLim,ntBlock,EVFR,evfrLogout,evfrFetch,notamIngest};}

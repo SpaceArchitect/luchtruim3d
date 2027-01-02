@@ -5684,7 +5684,7 @@ async def d_over(a):  # #37: pagina 'Over' en vindbaarheid. Klassen: (1) onvindb
     # 26 dec (testpoort desk en p7l): dezelfde pagina, zoals een gebruiker; met de 3D-app in een tweede tabblad ernaast mislukte de schermfoto ('Unable to capture screenshot')
     await b.wait_for_load_state('networkidle'); await b.goto(base + '/over.html'); r = await b.evaluate("()=>({t:document.title,d:document.querySelector('meta[name=description]').content,w:document.documentElement.scrollWidth<=innerWidth,k:[...document.querySelectorAll('.btn')].every(e=>e.getBoundingClientRect().height>=44),x:document.body.innerText})")
     await b.screenshot(path=f'{SHOTS}/{a.form}_over.png'); ok(r['w'] and r['k'], f'Over past niet of heeft een kleine knop: {r["w"]} {r["k"]}')
-    ok(all(w in r['x'] for w in ('AIP van LVNL is leidend', 'Controleer daarom altijd zelf', 'CC BY 4.0', 'ODbL', 'Copernicus', 'Geen cookies', 'GitHub', 'GoatCounter')), 'Over mist een bron, licentie of de disclaimer')
+    ok(all(w in r['x'] for w in ('AIP van LVNL is leidend', 'Controleer daarom altijd zelf', 'CC BY 4.0', 'ODbL', 'Copernicus', 'Geen cookies', 'GitHub', 'GoatCounter', 'Zet op beginscherm', 'App installeren')), 'Over mist een bron, licentie of de disclaimer')
     ok(not re.search(r'(?i)\b(spel|game|games)\b', r['t'] + r['d'] + json.dumps(q['ld'])), "metadata noemt 'spel' of 'game'")
     await b.click('.btn'); await b.wait_for_function('()=>!!window.__vfr&&!window.__vfr.GATE.on', timeout=60000); await b.wait_for_load_state('networkidle')  # 26 dec (se): wegklikken terwijl de app NOTAM en EAUP nog ophaalt, meldt WebKit als paginafout
     ok(b.url.rstrip('/') == base, f'knop gaat niet naar de app: {b.url}')
@@ -6332,6 +6332,37 @@ async def d_data_opnieuw(a):  # #215 (2 jan): één gesneuveld verzoek om een ge
     await a.wait(1500); ok(n['air'] == 4, f'blijft proberen of geeft te vroeg op: {n}')
     await pg.unroute('**/data/airspace.txt'); await pg.reload(); await pg.wait_for_function('()=>!!window.__vfr', timeout=60000); a.errs.clear()
 EXTRA_DET.append(('gegevensbestand sneuvelt één keer: app start toch (#215)', d_data_opnieuw))
+
+async def d_terug_vers(a):  # #226: de app op het beginscherm blijft dagen open. Klassen: (1) na 10 minuten of langer terug = meteen NOTAMs en EAUP ophalen (was: tot een uur oud), kort weg niet; (2) een laptop die sliep geeft geen 'verborgen', maar telt ook;
+    # (3) na 12 uur of bij een verlopen AIRAC een verse pagina, maar nooit midden in een vlucht, route, quiz of invoer, niet zonder internet, en geen herlaad-lus bij een AIRAC die nog niet vernieuwd is; (4) een iPhone opent hem als app ('standalone'), Android houdt de balk met verversen.
+    m = await a.ev("async()=>(await fetch('manifest.webmanifest')).json()"); ok(m['display'] == 'standalone' and m.get('display_override') == ['minimal-ui'], f"manifest: {m['display']} {m.get('display_override')}")
+    KLAAR = """()=>{window.__vfr.AUP.on=true;/* staat in de testmodus uit */const D=Date.now.bind(Date),F=window.fetch;window.__dt=0;window.__f=[];window.__net=true;window.__hid=false;Date.now=()=>D()+window.__dt;
+      Object.defineProperty(document,'hidden',{get:()=>window.__hid,configurable:true});window.fetch=(u,o)=>{u=String(u&&u.url||u);window.__f.push(u);if(!window.__net)return Promise.reject(new TypeError('geen net'));return F(u,o)};}"""
+    WEG = """async([min])=>{window.__f=[];const V=()=>document.dispatchEvent(new Event('visibilitychange'));window.__hid=true;V();window.__dt+=min*6e4;window.__hid=false;V();await new Promise(r=>setTimeout(r,400));
+      return {notam:window.__f.filter(u=>/app\\.json/.test(u)).length,aup:window.__f.filter(u=>/data\\/aup/.test(u)).length,pagina:window.__f.filter(u=>/manifest/.test(u)).length}}"""
+    weg = lambda n: a.ev(WEG, [n])
+    async def nieuw(n):  # True = de pagina is zelf opnieuw geladen
+        await a.ev("()=>{window.__oud=1}")
+        try: await weg(n)
+        except Exception as x:
+            if 'context' not in str(x).lower() and 'navigat' not in str(x).lower(): raise
+        await a.wait(1200); await a.pg.wait_for_function('()=>!!window.__vfr&&!window.__vfr.GATE.on', timeout=60000)
+        return not await a.ev('()=>!!window.__oud')
+    await a.hit('#modal [data-ac=map]'); await a.frames(2); await a.ev(KLAAR)
+    r = await weg(2); ok(not r['notam'] and not r['aup'], f'twee minuten weg haalt alles al op: {r}')
+    r = await weg(15); ok(r['notam'] and r['aup'] and not r['pagina'], f'na een kwartier terug geen nieuwe NOTAMs en EAUP: {r}')
+    # bezig: wel ophalen, niet herladen
+    await a.hit('#btnRoute'); await a.frames(2); ok(await a.v('v.RB.pick'), 'route aantikken start niet'); ok(not await nieuw(13 * 60), 'herladen terwijl je een route maakt'); await a.ev("()=>{window.__f=[]}"); await a.hit('#btnRoute'); await a.frames(2)
+    await a.ev('()=>{window.__net=false}'); ok(not await nieuw(13 * 60), 'herladen zonder internet'); await a.ev('()=>{window.__net=true}')
+    ok(await nieuw(13 * 60), 'na 13 uur op de kaart geen verse pagina')
+    await a.hit('#modal [data-ac=map]'); await a.ev(KLAAR); ok(not await nieuw(60), 'na een uur al een verse pagina')
+    # AIRAC verlopen terwijl hij openstond: één keer vers, daarna niet opnieuw zolang de gegevens dezelfde zijn
+    EIND = '()=>{window.__vfr.AIRAC.eind=Date.now()-1}'
+    await a.ev(EIND); ok(await nieuw(20), 'verlopen AIRAC: geen verse pagina')
+    await a.hit('#modal [data-ac=map]'); await a.ev(KLAAR); await a.ev(EIND); ok(not await nieuw(20), 'herlaad-lus bij een verlopen AIRAC')
+    await a.fly('glider'); ok(not await nieuw(13 * 60), 'herladen midden in een vlucht')
+    await a.no_errs('terug in de app')
+EXTRA_DET.append(('app weer openen: verse NOTAMs en luchtruim (#226)', d_terug_vers))
 
 async def d_scherm_route(a):  # #176, routeplanner. Klassen: (1) een scherm plant met zijn eigen snelheid en TMZ-ondergrens; (2) die grenzen lekken niet: ander toestel of planner dicht = de gewone; (3) buiten de UDP mag geen van beide; (4) TMZ zonder transponder = wegblijven, TMZ Schiphol Area = vrijgesteld;
     # (5) 'Vorige route', een deellink en het onthouden toestel kennen het scherm; (6) wie vliegt, houdt zijn eigen toestel.
