@@ -6717,8 +6717,9 @@ async def d_mislukt_zelfde_gebied(a):  # #208 (Christian 30 dec, CTR Deelen): de
         if(!p)continue;ctr++;const q=proef(...p,600),nm=v.short(c);if(!q||!/mislukt/.test(q.t)||!q.t.includes(nm+' zonder klaring')||/oproep|RMZ/.test(q.t)||!/vraag op tijd klaring/.test(q.t)||q.rt||!/2\\.1/.test(q.a))uit.push([c.ident,q]);}
       for(const z of v.LAYERS.filter(f=>f.layer==='RMZ'&&f.active!==false&&/^EH/.test(f.ident)&&v.rmzLive(f))){let p=null;const R=z.rings[0];for(let i=0;i<R.length&&!p;i++)for(const k of [.97,.9,.8]){const x=z.lp[0]+(R[i][0]-z.lp[0])*k,n=z.lp[1]+(R[i][1]-z.lp[1])*k,I=v.applies(v.featsAt(x,n),z.lo+300);if(I.includes(z)&&!v.needsClr(v.governing(I))&&!I.some(f=>v.noGo(f))){p=[x,n];break;}}
         if(!p)continue;los++;const q=proef(...p,z.lo+300);if(!q||!/zonder oproep/.test(q.t)||!/roep op tijd op/.test(q.t)||q.rt)uit.push([z.ident,q]);}
-      return {ctr,los,uit:uit.slice(0,4)}}""")
-    ok(r['ctr'] >= 8 and r['los'] >= 2 and not r['uit'], f'mislukt-scherm gaat over een ander gebied dan de waarschuwing: {r}')
+      let A=0;/* 2 jan (rondvlucht): in klasse A zei de tip 'vraag op tijd klaring', maar VFR mag daar niet in */for(const z of v.LAYERS.filter(f=>/^EH/.test(f.ident)&&v.VFR_BAN(f)&&f.active!==false&&f.lo<9000)){const [x,n]=z.lp,al=z.lo+300,I=v.applies(v.featsAt(x,n),al);if(v.governing(I)!==z||I.some(f=>v.noGo(f)))continue;A++;const q=proef(x,n,al);if(!q||!/klasse A/.test(q.t)||/vraag op tijd|erboven/.test(q.t)||!/ga eromheen/.test(q.t))uit.push([z.ident,q]);}
+      return {ctr,los,A,uit:uit.slice(0,4)}}""")
+    ok(r['A'] >= 2 and r['ctr'] >= 8 and r['los'] >= 2 and not r['uit'], f'mislukt-scherm gaat over een ander gebied dan de waarschuwing: {r}')
 EXTRA_DET.append(('missie mislukt: zelfde gebied als de waarschuwing (#208)', d_mislukt_zelfde_gebied))
 
 async def d_klaring_van_wie(a):  # #209 (Christian 30 dec: 'Klaring nodig · Deelen Tower' stond onder Ginkel). Klasse: elk gebied dat in een CTR of TMA ligt, noemt bij Klaring de CTR of TMA waar die bij hoort; een TRA/TSA zegt daarnaast zelf: verboden als het actief is, NOTAM checken en wie het weet.
