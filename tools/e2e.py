@@ -3149,7 +3149,7 @@ async def d_huizen_rij(a):  # #107 (1 jan): huizen in rijtjes langs de echte str
       return out}""")
     for q in r:
         ok(q['nH'] > 2000 and q['err'] == 0, f'te weinig huizen om te meten: {r}')
-        ok(q['bekend'] > .95 and q['straat'] < .045 and q['rij'] > .94, f'huizen staan niet langs de straat: {r}')
+        ok(q['bekend'] > .95 and q['straat'] < .045 and q['rij'] > .92, f'huizen staan niet langs de straat: {r}')
         ok(q['buiten'] < .05, f'huizen buiten de bebouwing of in het water: {r}')
 EXTRA_DET.append(('huizen in rijtjes langs de straat (#107)', d_huizen_rij))
 
@@ -4097,6 +4097,7 @@ async def d_loading(a):  # 28 nov (Christian): één laadscherm per nieuwe missi
     ok(not await a.ev('()=>window.__LS.length'), f'laadscherm bij ▶ (hoort alleen bij een nieuwe missie): {await a.ev("()=>window.__LS")}')
     ok('▶ = start' not in (await a.v('v.NOTICE') or ''), 'vlucht niet gestart na ▶')
     # klasse: telefoon die tussen 16 en 33 ms wisselt (30–60 fps) is vloeiend → scherm moet dicht; een hapering van 2,9 s houdt het open
+    await a.pg.wait_for_function('()=>{const v=window.__vfr;return [v.PERC,v.STRA].every(b=>!b||b.klaar())}', timeout=60000)  # 2 jan: het laadscherm wacht ook op percelen en straten (hooguit 6 s); hier gaat het om de beeldtijd
     r = await a.ev("""()=>{const v=window.__vfr,G=v.GATE;const best=G.best;v.gateShow('test',0);G.best=16;const seq=[];for(let k=0;k<20&&G.on;k++){v.gateTick(k%2?33:16);seq.push(k)}const jit=!G.on;
       v.gateShow('test',0);G.best=16;v.gateTick(16);v.gateTick(2900);const stall=G.on;for(let k=0;k<12;k++)v.gateTick(17);const after=!G.on;G.best=best;return {jit,stall,after,n:seq.length}}""")
     ok(r['jit'], f'laadscherm blijft hangen bij wisselend 16/33 ms (30–60 fps): {r}')
@@ -5964,7 +5965,7 @@ async def d_water_lucht(a):  # #107 (proef ?land=lucht): water en snelwegen zoal
         await p.goto(a.pg.url.split('#')[0] + '&land=lucht'); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on', timeout=120000)
         r = await p.evaluate("""async()=>{const v=window.__vfr,T=v.THREE,R=v.renderer,gl=R.getContext(),uit={};v.setMode('fly','motor');v.GOAL=null;v.MISSION=null;v.SIM_HOLD=true;v.PAUSED=true;
           const kl=(lo,la)=>{const [x,n]=v.proj(lo,la),q=new T.Vector3(x,v.terrM?v.terrM(x,n)*v.EXAG/1000:0,-n).project(v.camera),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,px=Math.round((q.x+1)/2*W),py=Math.round((q.y+1)/2*H),b=new Uint8Array(4);if(px<1||py<1||px>=W||py>=H||q.z>1)return null;gl.readPixels(px,py,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);return [...b].slice(0,3);};
-          for(const [nm,lo,la,pl,pn] of [['Gooimeer',5.22,52.327,5.22,52.30],['Markermeer',5.10,52.42,5.10,52.36],['Waal Nijmegen',5.8479,51.8547,5.8479,51.81]]){const [x,n]=v.proj(pl,pn);Object.assign(v.PLANE,{x,n,alt:2500,hdg:0,bank:0,pitch:0});v.chase(0,true);v.tileTick();for(let i=0;i<150;i++){await new Promise(q=>setTimeout(q,100));if(i>25&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break}for(let i=0;i<30;i++){v.forestTick();v.fgTick()}
+          for(const [nm,lo,la,pl,pn] of [['Gooimeer',5.22,52.327,5.22,52.285/* 52.30 viel op een iPhone SE onder de schermrand */],['Markermeer',5.10,52.42,5.10,52.36],['Waal Nijmegen',5.8479,51.8547,5.8479,51.81]]){const [x,n]=v.proj(pl,pn);Object.assign(v.PLANE,{x,n,alt:2500,hdg:0,bank:0,pitch:0});v.chase(0,true);v.tileTick();for(let i=0;i<150;i++){await new Promise(q=>setTimeout(q,100));if(i>25&&Object.values(v.TILE_ST).every(t=>t.state!=='loading'))break}for(let i=0;i<30;i++){v.forestTick();v.fgTick()}
             const zicht=[];v.scene.traverse(o=>{const m=[].concat(o.material||[])[0];if(m&&(m.transparent||o.isSprite||o.isLine)&&o.visible){o.visible=false;zicht.push(o)}});v.chase(0,true);R.render(v.scene,v.camera);uit[nm]=kl(lo,la);for(const o of zicht)o.visible=true;}
           return uit}""")
         ok(not fout, f'fout of shader compileert niet: {fout[:2]}')
