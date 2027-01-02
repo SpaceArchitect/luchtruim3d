@@ -6196,10 +6196,10 @@ async def d_kaart_per_beeld(a):  # #198 (Christian 27 dec, A55: haperingen). Oor
     ok(max(r['anders']) <= 400 and min(r['gevuld']) > 5000, f"kaart in stroken wijkt af van een kaart in één keer: {r}")
 EXTRA_DET.append(('bos- en bodemkaart: hooguit één strook per beeld (#198)', d_kaart_per_beeld))
 
-async def d_geen_sprong(a):  # 1 jan (Chris, 19:12: 'je ziet de nieuwe vlakken verschijnen'). Oorzaak: lagen verversen per 1 of 2 km, en tekenden tot aan de rand van wat net klaargezet was. Daardoor kwam een strook bosranden op 8 km, een rij masten op 12 km of een groep gebouwen er in één beeld bij.
+async def d_geen_sprong(a, plekken=(0, 2)):  # 1 jan (Chris, 19:12: 'je ziet de nieuwe vlakken verschijnen'). Oorzaak: lagen verversen per 1 of 2 km, en tekenden tot aan de rand van wat net klaargezet was. Daardoor kwam een strook bosranden op 8 km, een rij masten op 12 km of een groep gebouwen er in één beeld bij.
     # Klasse: niets in het landschap springt erin. Zelfde camera, het beeld vóór en na het bijwerken van de lagen: er mag per stap van 100 m maar een handvol beeldpunten verschillen. Bomen hebben hun eigen test (d_trees_steady); luchtruim en hulplijnen staan uit.
     await a.fly('motor'); await gate_off(a)
-    for nm, lo, la, hdg, van, tot in (('bosrand bij Terlet', 5.95, 52.08, 270, 20, 42), ('masten en gebouwen in de Randstad', 4.45, 51.85, 20, 1, 23)):
+    for nm, lo, la, hdg, van, tot in (('bosrand bij Terlet', 5.95, 52.08, 270, 20, 42), ('masten en gebouwen in de Randstad', 4.45, 51.85, 20, 1, 23))[slice(*plekken)]:
         r = await a.ev("""async([lo,la,hdg,van,tot])=>{const v=window.__vfr,P=v.PLANE,[x0,n0]=v.proj(lo,la),h=hdg*Math.PI/180,R=v.renderer,gl=R.getContext(),raf=()=>new Promise(r=>requestAnimationFrame(r)),pr=R.getPixelRatio();v.SIM_HOLD=true;R.setPixelRatio(1);
           for(const f of v.LAYERS)v.WARNED.add(f.ident);for(const q of v.HG)v.WARNED.add('HG'+q.ident);for(const q of v.OB)v.WARNED.add('OB'+q.id);
           /* alleen het landschap: al het andere uit tijdens het meten */const uit=[v.LAYERS.find(f=>f.meshes.length).meshes[0].parent,v.hgGroup,v.hgCyl,v.ntGroup,v.goalViz,v.model(),v.trees,v.treesN,v.treesH,...['treesX','drop','plafond'].map(k=>v.scene.getObjectByName(k))].filter(Boolean);
@@ -6212,7 +6212,9 @@ async def d_geen_sprong(a):  # 1 jan (Chris, 19:12: 'je ziet de nieuwe vlakken v
         print('    sprong', nm, 'hooguit', max(r['o']), 'gewoon', sorted(r['o'])[len(r['o']) // 2], 'van', r['px'])
         ok(r['gevuld'] > 100, f'meting ongeldig bij {nm}: {r}'); m = sorted(r['o'])[len(r['o']) // 2]
         ok(m < .005 * r['px'] and max(r['o']) - m < .002 * r['px'], f'{nm}: het landschap verspringt (hooguit {max(r["o"])} beeldpunten in één beeld, gewoon is {m}): {r}')  # oude code p7: 3126 en 1470 tegen 224 en 413; nu 934 en 758 tegen 481 en 506
-EXTRA_DET.append(('het landschap verschijnt geleidelijk, zonder sprongen (Chris 1 jan)', d_geen_sprong))
+async def d_geen_sprong_bos(a): await d_geen_sprong(a, (0, 1))
+async def d_geen_sprong_stad(a): await d_geen_sprong(a, (1, 2))  # 2 jan (testpoort): samen haalden ze op de desktop de 360 s niet
+EXTRA_DET += [('het landschap verschijnt geleidelijk: bosrand (Chris 1 jan)', d_geen_sprong_bos), ('het landschap verschijnt geleidelijk: masten en gebouwen (Chris 1 jan)', d_geen_sprong_stad)]
 
 async def d_laag_groter(a):  # 1 jan (gebruiker, via Chris: 'objecten zijn wat klein naast het toestel, vooral dicht bij de grond'). Oorzaak: het toestel is ruim 1 km breed getekend en de camera hield op elke hoogte dezelfde afstand.
     # Klassen: (1) laag bij de grond zijn objecten ruim twee keer zo groot naast het toestel; (2) het toestel zelf blijft even groot in beeld, in elk toestel; (3) hoog verandert er niets; (4) geen sprong of pompen: bij klimmen en over heuvels verandert de maat per beeld hooguit een paar procent; (5) op de kaart is het toestel op gewone maat.
@@ -6358,7 +6360,11 @@ async def d_offline(a):  # #215 (Christian 31 dec: offline te gebruiken, 'alle k
     await a.hit('#modal [data-ac=map]'); ok(not await a.ev("async()=>!!(navigator.serviceWorker&&(await navigator.serviceWorker.getRegistrations()).length)"), 'worker ook zonder ?sw=1')
     await a.ctx.route('**://raw.githubusercontent.com/**', lambda q: q.abort())  # zonder internet ook geen echte NOTAMs
     N = NetServer(); pg = a.pg; U = N.url + 'index.html?e2e&t=wkday&sw=1'; KLAAR_JS = '()=>!!window.__vfr&&!!window.__vfr.OFFLINE'
-    async def open_(u=U): await pg.goto(u); await pg.wait_for_function(KLAAR_JS, timeout=60000)
+    mis_ = []; pg.on('requestfailed', lambda q: mis_.append(q.url.rsplit('/', 1)[-1][:60])); stap = [0]
+    async def open_(u=U):
+        stap[0] += 1; mis_.clear(); await pg.goto(u)
+        try: await pg.wait_for_function(KLAAR_JS, timeout=60000)
+        except Exception as x: raise AssertionError(f"app start niet, keer {stap[0]}, net {'aan' if N.aan else 'uit'}: {await pg.evaluate('()=>[document.title,document.documentElement.dataset.kopie,document.readyState,navigator.serviceWorker.controller&&navigator.serviceWorker.controller.state]')}; mislukt: {mis_[:8]}; {a.errs[-4:]}") from x
     voet = lambda: a.ev("""()=>{const f=document.getElementById('foot'),L=document.getElementById('offLbl'),S=document.getElementById('offStart');for(const e of [f,L,S])e.style.letterSpacing='.35px';/* zo breed als de letters in de testpoort en op een iPhone */const z=e=>e.getBoundingClientRect(),vis=e=>!e.hidden&&z(e).height>0,q=vis(S)?z(S):z(L);
       const bedekt=vis(L)?[...document.querySelectorAll('#btnHome,#btnMode,#btnRoute,#btnPanel,#timeBtn,#info,#north')].filter(e=>{const a=z(e),b=z(L);return a.height>0&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom}).map(e=>e.id):[];
       return {voet:f.textContent,t:vis(S)?S.textContent:vis(L)?L.textContent:'',lbl:vis(L),start:vis(S),past:q.left>=-.5&&q.right<=innerWidth+.5,bedekt,kopie:document.documentElement.dataset.kopie||''}}""")
@@ -6376,6 +6382,9 @@ async def d_offline(a):  # #215 (Christian 31 dec: offline te gebruiken, 'alle k
         await a.hit('#modal [data-ac=map]'); r = await a.ev("async()=>{const v=window.__vfr,T=v.TILES.map(t=>t.id),uit=[];for(const id of T){const r=await fetch('data/osm-nl/'+id+'.json').catch(()=>null);if(!r||!r.ok)uit.push(id);}return {lagen:v.LAYERS.length,relief:!!v.TERR,uit,T}}")
         zijn = {os.path.basename(q)[:-5] for q in glob.glob(os.path.join(ROOT, 'data', 'osm-nl', 'nl-??.json'))}
         ok(r['lagen'] == lagen and r['relief'] and not zijn & set(r['uit']) and zijn <= set(r['T']), f'offline ontbreekt iets: {r}, met internet {lagen} lagen')
+        # 2 jan (testpoort p7): de worker onthield alleen in zijn geheugen welke pagina uit de kopie kwam. Het toestel mag hem op elk moment stoppen; daarna laadde het luchtruim offline niet meer
+        cdp = await a.ctx.new_cdp_session(pg); await cdp.send('ServiceWorker.enable'); await cdp.send('ServiceWorker.stopAllWorkers'); await a.wait(500)
+        ok(await a.ev("async()=>{const r=await fetch('data/airspace.txt').catch(()=>null);return !!r&&r.ok}"), 'worker gestopt: luchtruim offline niet meer te laden')
         a.errs[:] = [x for x in a.errs if 'ERR_' not in x and 'Failed to load' not in x]  # zonder net hoort elk mislukt verzoek in de console
         await pg.clock.set_fixed_time((await a.ev('()=>window.__vfr.AIRAC.eind') + 36e5) / 1000); await open_(); v = await voet(); ok('Offline' in v['t'] and 'verlopen op' in v['t'] and v['past'], f'verlopen en offline: {v}'); await a.shot('offline_verlopen')
         # (6) net terug zonder herladen; eerst de kaart: label en sonde, zonder iets te bedekken
