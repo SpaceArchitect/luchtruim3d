@@ -395,7 +395,7 @@
 "app/tijd":"./js/tijd.js?v=a8956dfd",
 "app/aip":"./js/aip.js?v=b25ffc4e",
 "app/missies":"./js/missies.js?v=7acdfd13",
-"app/notamvorm":"./js/notamvorm.js?v=d8932893",
+"app/notamvorm":"./js/notamvorm.js?v=85e16cd5",
 "app/notam":"./js/notam.js?v=c49b9c82",
 "app/voortgangscode":"./js/voortgangscode.js?v=c7877d67",
 "app/regels":"./js/regels.js?v=2bf9cfa1",
@@ -425,7 +425,7 @@
 "app/route":"./js/route.js?v=38c7f848",
 "app/zoekvak":"./js/zoekvak.js?v=f84d4ef7",
 "app/meldingen":"./js/meldingen.js?v=720890b5",
-"app/sonde":"./js/sonde.js?v=df0923a0",
+"app/sonde":"./js/sonde.js?v=655b2210",
 "app/planner":"./js/planner.js?v=b0f7df58",
 "app/opdracht":"./js/opdracht.js?v=ac611fde",
 "app/voortgang":"./js/voortgang.js?v=42f3e46e","app/bewaar":"./js/bewaar.js?v=a49b93c2",
@@ -2017,7 +2017,7 @@ function hudTick(){{const q=isHeli();if(document.body.classList.contains('heli')
     if(ahead&&!ahead.clr&&!ahead.call&&ahead.f.layer==='TMZ'&&!TMZ_FREE(ahead.f)&&ahead.d<=WDd&&!WARNED.has(ahead.f.ident)&&!PAUSED&&!RELAX){WARNED.add(ahead.f.ident);PAUSED=true;NOTICE=gebiedMeld(ahead.f,overKm(ahead.d),verderop);}/* #48: TMZ = transponder (squawk alleen hier) */
     /* 0c (Christian 28 nov): ballon laag boven bebouwing. SERA.5005(f)(1): boven bebouwing minstens 1000 ft boven het hoogste obstakel binnen 600 m, behalve bij opstijgen en landen (vereenvoudigd: 1000 ft boven de grond) */
     const lowB=ACTYPE==='balloon'&&PLANE.alt>50&&lowTown(PLANE.x,PLANE.n,PLANE.alt,GOAL&&[GOAL.x,GOAL.n],.8);if(lowB)SEEN.set('BUILT',NOW);if(lowB&&GOAL&&GOAL.mis&&MISSION&&!RELAX)MLOW=true;/* #31: telt als overtreding voor de 2e ster (geen mislukte missie) *//* zoals luchtruim: pas opnieuw na ≥ 4 s niet laag boven bebouwing */
-    if(lowB&&!PAUSED&&!RELAX&&!WARNED.has('BUILT')){WARNED.add('BUILT');PAUSED=true;NOTICE='🏘 <b>Boven bebouwing</b>: minstens 1000 ft boven het hoogste obstakel binnen 600 m (SERA.5005(f), behalve bij opstijgen en landen). Stijg, of drijf eerst voorbij de bebouwde kom.'+(gndFt(PLANE.x,PLANE.n)?` De grond ligt hier op ±${Math.round(gndFt(PLANE.x,PLANE.n)/50)*50} ft boven zeeniveau: je hoogtemeter moet dus minstens <b>${Math.ceil((1000+gndFt(PLANE.x,PLANE.n))/100)*100} ft</b> aanwijzen.`:'')+'<br><small>vereenvoudigd</small>';}
+    if(lowB&&!PAUSED&&!RELAX&&!WARNED.has('BUILT')){WARNED.add('BUILT');PAUSED=true;NOTICE='🏘 <b>Boven bebouwing</b>: minstens 1000 ft boven het hoogste obstakel binnen 600 m (SERA.5005(f), behalve bij opstijgen en landen). Stijg, of drijf eerst voorbij de bebouwde kom.'+(gndFt(PLANE.x,PLANE.n)?` De grond ligt hier op ±${Math.round(gndFt(PLANE.x,PLANE.n)/50)*50} ft, dus blijf minstens op <b>${Math.ceil((1000+gndFt(PLANE.x,PLANE.n))/100)*100} ft</b> boven zeeniveau.`:'')+'<br><small>vereenvoudigd</small>';}
     // D2: na een geweigerde klaring opnieuw waarschuwen vlak vóór de grens (anders kwam de eerste melding pas als je er al in zat)
     if(ahead&&ahead.clr&&REFUSED.has(ahead.f.ident)&&!cleared(ahead.f)&&ahead.d<=Math.max(1,TURN_NEED)&&!REFW.has(ahead.f.ident)&&!PAUSED&&!RELAX){REFW.add(ahead.f.ident);PAUSED=true;NOTICE=gebiedMeld(ahead.f,`Nog ${ahead.d.toFixed(1).replace('.',',')} km`,{...verderop,knop:true,anders:['no','Klaring','geweigerd',''],zin:ACTYPE==='balloon'?`Kies een hoogte waarop de wind je erlangs zet${ahead.f.lo>0?`, of daal onder ${fmtAlt(ahead.f.lo)}`:', of land ervoor'}.`:`Draai weg${ahead.f.lo>0?` of daal onder ${fmtAlt(ahead.f.lo)}`:''}, of cirkel en vraag het straks opnieuw.`});}
     if(!PAUSED&&!RELAX&&vis.gld&&PLANE.alt>0){for(const h of hgNear(PLANE.x,PLANE.n,3)){if(PLANE.alt>h.topA+500||Math.hypot(h.x-PLANE.x,h.n-PLANE.n)>hgR(h)+(hgR(h)>h.r?.8:1.2))continue;if(WARNED.has('HG'+h.ident))continue;WARNED.add('HG'+h.ident);for(const g of h.shared)WARNED.add('HG'+g.ident);PAUSED=true;NOTICE=hgWarn(h);break;}}
