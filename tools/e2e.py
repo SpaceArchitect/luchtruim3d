@@ -65,7 +65,7 @@ class App:
     def __init__(s, pg, form, ctx):
         s.pg, s.form, s.ctx, s.errs = pg, form, ctx, []
         s.touch = form != 'desk'
-        pg.on('pageerror', lambda e: s.errs.append('PAGEERR ' + str(e)[:200]))
+        pg.on('pageerror', lambda e: re.search(r'/[0-9a-f]{8}-[0-9a-f-]{27} due to access control checks', str(e)) or s.errs.append('PAGEERR ' + str(e)[:200]))  # 2 jan: WebKit meldt een eigen blob-adres als de test wegnavigeert terwijl een kaartblad nog wordt uitgepakt; de app merkt er niets van
         pg.on('console', lambda m: s.errs.append('CONSOLE ' + m.text[:200]) if m.type == 'error' else None)
     async def ev(s, js, arg=None): return await s.pg.evaluate(js, arg)
     async def v(s, expr): return await s.pg.evaluate('()=>{const v=window.__vfr;return ' + expr + '}')
@@ -6048,6 +6048,31 @@ async def d_een_antwoord(a):  # Christian 2 jan (Marnewaard, Wamel): 'oranje en 
       finally{N.by=by;N.st=st;N.opg=opg;v.TIMEMODE=tm;v.NOTICE='';v.applyTime()}return {n:F.length,tel,uit}}""")
     t = r['tel']; ok(r['n'] > 40 and t['NOTAM nu'] == r['n'] and 0 < t['weer voorbij'] < r['n'] and t['weer voorbij'] == t['nu, geen NOTAM'], f"rood volgt niet of het nu verboden is: {t} van {r['n']}"); ok(not r['uit'], f"{len(r['uit'])}x spreken kleuren elkaar tegen: {r['uit'][:8]}")
 EXTRA_DET.append(('een gebied geeft overal hetzelfde antwoord: rood = nu verboden (#206)', d_een_antwoord))
+
+async def d_nooit_zwart(a):  # #233 (Christian 2 jan: bij Middelharnis was de grond zwart, de stad zelf niet) en #234 (de pagina herlaadde tijdens een lange vlucht op x30). Oorzaak #233: de browser leverde bij geheugengebrek een zwart plaatje af en dat ging als kaartblad de grond op. Klassen: (1) blad laat, kapot, half binnen, geweigerd of als zwart plaatje: nooit zwarte grond; (2) een blad kost weer veel geheugen; (3) over een lange vlucht blijft er iets hangen.
+    basis = a.pg.url.split('#')[0]; uit = []
+    async def half(r): b = open(os.path.join(ROOT, 'data/percelen', r.request.url.split('/')[-1].split('?')[0]), 'rb').read(); await r.fulfill(body=b[:len(b) // 2], content_type='image/png')
+    async def laat(r): await asyncio.sleep(6); await r.continue_()
+    async def weg(r): await r.fulfill(status=503, body='')
+    async def rommel(r): await r.fulfill(body=b'<html>wifi-portaal</html>' * 9, content_type='text/html')
+    gevallen = (('gewoon', None), ('half', half), ('rommel', rommel), ('geweigerd', weg), ('laat', laat)) if a.form == 'p7' else (('gewoon', None), ('half', half))
+    for nm, h in gevallen:
+        p = await a.ctx.new_page(); fout = []; p.on('pageerror', lambda e: fout.append(str(e)[:160]))
+        try:
+            # elk plaatje van de browser is hier zwart, zoals op een telefoon zonder geheugen; alleen het relief (een keer bij de start) niet
+            await p.add_init_script("{const echt=window.createImageBitmap;window.createImageBitmap=async(b,...o)=>{const q=await echt(b,...o);if(q.width!==1024||q.height!==1024)return q;q.close();const c=new OffscreenCanvas(1024,1024),x=c.getContext('2d');x.fillRect(0,0,1024,1024);return c.transferToImageBitmap()}}")
+            if h: await p.route('**/data/percelen/*.png*', h)
+            await p.goto(basis + '&vlieg=4.17,51.72,12,5'); await p.wait_for_function('()=>window.__vfr&&!window.__vfr.GATE.on&&window.__vfr.MODE==="fly"', timeout=90000)
+            r = await p.evaluate("""async(gewoon)=>{const v=window.__vfr,gl=v.renderer.getContext(),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight>>1,b=new Uint8Array(W*H*4);v.SIM_HOLD=true;v.PAUSED=true;v.PLANE.alt=1800;for(let i=0;i<(gewoon?200:25)&&!(gewoon&&i>10&&v.PERC.klaar()&&v.PERC.PC.slot.every(s=>s));i++)await new Promise(q=>requestAnimationFrame(q));v.PERC.tick(true);v.chase(0,true);v.renderer.render(v.scene,v.camera);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);let z=0;for(let i=0;i<b.length;i+=4)if(Math.max(b[i],b[i+1],b[i+2])<30)z++;return {zwart:+(100*z/(W*H)).toFixed(2),blad:v.PERC.PC.slot.filter(s=>s).length}}""", h is None)
+            if r['zwart'] > 1.5 or fout: uit.append((nm, r, fout[:1]))
+            if h is None and r['blad'] < 9: uit.append((nm, 'bladen niet binnen', r))
+            if h is None:
+                g = await p.evaluate("""async()=>{const v=window.__vfr,L=await import('app/percelen'),b=await L.leesBlad(await (await fetch('data/percelen/34_689.png')).blob()),m=()=>[v.renderer.info.memory.textures,v.renderer.info.programs.length],m0=m();let rij=0;v.PAUSED=false;
+                  for(let k=0;k<70;k++){const [x,n]=v.proj(4.2+.03*k,51.7+.018*k);Object.assign(v.PLANE,{x,n,alt:1800,hdg:45});v.NOTICE='';await new Promise(q=>requestAnimationFrame(q));rij=Math.max(rij,v.PERC.PC.rij.length,v.STRA.PC.rij.length)}return {blad:b.px.byteLength,rij,tex:m()[0]-m0[0],prog:m()[1]-m0[1]}}""")
+                ok(g['blad'] <= 6e5 and g['rij'] <= 27 and g['tex'] <= 0 and g['prog'] <= 0, f'geheugen: een blad kost {g["blad"]} bytes, wachtrij {g["rij"]}, texturen +{g["tex"]}, programma\'s +{g["prog"]} na een lange vlucht')
+        finally: await p.close()
+    ok(not uit, f'zwarte grond bij Middelharnis: {uit}')
+EXTRA_DET.append(('grond nooit zwart, en zuinig met geheugen (#233, #234)', d_nooit_zwart))
 
 async def d_bladen_opnieuw(a):  # claude_chris 2 jan: een tegel die door het net mislukte, bleef voorgoed weg. Klassen, voor percelen en straten: (1) netfout of 5xx wordt niet opnieuw geprobeerd; (2) ook niet als de lijst zelf mislukte; (3) meteen elk beeld opnieuw (stormloop); (4) een blad dat echt niet bestaat (404) blijft maar gevraagd worden; (5) het laadscherm wacht er eeuwig op; (6) bladen van een oude plek blijven in het geheugen.
     r = await a.ev("""async()=>{const v=window.__vfr,B=await import('app/bladen'),G0=await import('app/geo'),V0=()=>({value:new v.THREE.Vector4()}),echt=window.fetch,uit={},raf=window.requestAnimationFrame,tik=r=>{const c=new MessageChannel();c.port1.onmessage=()=>setTimeout(r,2);c.port2.postMessage(0)};let stil=null;window.requestAnimationFrame=f=>{stil=f;return 0};/* de app tekent even niet: anders wacht elke stap op een heel beeld en duurt dit minuten */for(const [nm,stuk] of [['net',()=>Promise.reject(new TypeError('x'))],['server',()=>Promise.resolve(new Response('',{status:503}))],['lijst','lijst'],['404',()=>Promise.resolve(new Response('',{status:404}))]]){let n=0,heel=false,getekend=0;
